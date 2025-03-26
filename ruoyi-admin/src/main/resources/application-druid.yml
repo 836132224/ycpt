@@ -12,10 +12,11 @@ spring:
             # 从库数据源
             slave:
                 # 从数据源开关/默认关闭
-                enabled: false
-                url: 
-                username: 
-                password: 
+                enabled: true
+                url: jdbc:mysql://172.16.200.48:9030?useUnicode=true&characterEncoding=utf8&useTimezone=true&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
+                username: db_admin
+                password: jzswcw@2024
+                driverClassName: com.mysql.cj.jdbc.Driver
             # 初始连接数
             initialSize: 5
             # 最小连接池数量
