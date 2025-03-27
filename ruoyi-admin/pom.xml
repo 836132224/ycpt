@@ -61,6 +61,12 @@
             <artifactId>ruoyi-generator</artifactId>
         </dependency>
 
+        <dependency>
+            <groupId>com.ruoyi</groupId>
+            <artifactId>ruoyi-price-calculation</artifactId>
+            <version>3.8.9</version>
+        </dependency>
+
     </dependencies>
 
     <build>
