@@ -39,7 +39,7 @@ export default defineConfig(({
       proxy: {
         // https://cn.vitejs.dev/config/#server-proxy
         '/dev-api': {
-          target: 'http://172.16.13.142:8080',
+          target: 'http://172.16.13.142:80',
           changeOrigin: true,
           rewrite: (p) => p.replace(/^\/dev-api/, '')
         }

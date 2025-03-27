@@ -1,14 +1,16 @@
 <template>
-  <section class="app-main">
-    <router-view v-slot="{ Component, route }">
-      <transition name="fade-transform" mode="out-in">
-        <keep-alive :include="tagsViewStore.cachedViews">
-          <component v-if="!route.meta.link" :is="Component" :key="route.path"/>
-        </keep-alive>
-      </transition>
-    </router-view>
-    <iframe-toggle />
-  </section>
+  <div class="app-section">
+    <section class="app-main">
+      <router-view v-slot="{ Component, route }">
+        <transition name="fade-transform" mode="out-in">
+          <keep-alive :include="tagsViewStore.cachedViews">
+            <component v-if="!route.meta.link" :is="Component" :key="route.path" />
+          </keep-alive>
+        </transition>
+      </router-view>
+      <iframe-toggle />
+    </section>
+  </div>
 </template>
 
 <script setup>
@@ -22,11 +24,11 @@ onMounted(() => {
   addIframe()
 })
 
-watch((route) => {
+watch(route, (route) => {
   addIframe()
 })
 
-function addIframe() {
+function addIframe () {
   if (route.meta.link) {
     useTagsViewStore().addIframeView(route)
   }
@@ -34,26 +36,38 @@ function addIframe() {
 </script>
 
 <style lang="scss" scoped>
-.app-main {
-  /* 50= navbar  50  */
-  min-height: calc(100vh - 50px);
+.app-section {
   width: 100%;
-  position: relative;
-  overflow: hidden;
+  padding: 20px 30px;
+  background-color: #f7f6f6;
+  box-sizing: border-box;
 }
 
-.fixed-header + .app-main {
+.app-main {
+  /* 50= navbar  50  */
+  min-height: calc(100vh - 90px);
+  width: 100%;
+  padding: 20px 30px;
+  position: relative;
+  overflow: hidden;
+  background-color: #fff;
+  box-sizing: border-box;
+  border-radius: 20px;
+  box-shadow: 0px 0px 0px 5 rgba(0, 0, 0, 0.3);
+}
+
+.fixed-header+.app-main {
   padding-top: 50px;
 }
 
 .hasTagsView {
   .app-main {
     /* 84 = navbar + tags-view = 50 + 34 */
-    min-height: calc(100vh - 84px);
+    min-height: calc(100vh - 124px);
   }
 
-  .fixed-header + .app-main {
-    padding-top: 84px;
+  .fixed-header+.app-main {
+    padding-top: 104px;
   }
 }
 </style>
@@ -80,4 +94,3 @@ function addIframe() {
   border-radius: 3px;
 }
 </style>
-
