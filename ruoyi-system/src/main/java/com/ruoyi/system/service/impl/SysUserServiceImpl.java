@@ -547,4 +547,10 @@ public class SysUserServiceImpl implements ISysUserService
         }
         return successMsg.toString();
     }
+
+
+    @Override
+    public SysUser selectUserByFeishuUserId(String unionId) {
+        return userMapper.selectUserByFeishuUserId(unionId);
+    }
 }
