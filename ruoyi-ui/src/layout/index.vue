@@ -1,11 +1,13 @@
 <template>
   <div :class="classObj" class="app-wrapper" :style="{ '--current-color': theme }">
-    <div v-if="device === 'mobile' && sidebar.opened" class="drawer-bg" @click="handleClickOutside"/>
-    <sidebar v-if="!sidebar.hide" class="sidebar-container" />
+    <!-- <div v-if="device === 'mobile' && sidebar.opened" class="drawer-bg" @click="handleClickOutside" /> -->
+    <!-- class="sidebar-container" -->
+    <!-- && route.path == '/index' -->
+    <sidebar v-if="!sidebar.hide" class="sidebar-box" />
     <div :class="{ hasTagsView: needTagsView, sidebarHide: sidebar.hide }" class="main-container">
       <div :class="{ 'fixed-header': fixedHeader }">
         <navbar @setLayout="setLayout" />
-        <tags-view v-if="needTagsView" />
+        <!-- <tags-view v-if="needTagsView" /> -->
       </div>
       <app-main />
       <settings ref="settingRef" />
@@ -21,7 +23,7 @@ import defaultSettings from '@/settings'
 
 import useAppStore from '@/store/modules/app'
 import useSettingsStore from '@/store/modules/settings'
-
+const route = useRoute()
 const settingsStore = useSettingsStore()
 const theme = computed(() => settingsStore.theme);
 const sideTheme = computed(() => settingsStore.sideTheme);
@@ -31,10 +33,10 @@ const needTagsView = computed(() => settingsStore.tagsView);
 const fixedHeader = computed(() => settingsStore.fixedHeader);
 
 const classObj = computed(() => ({
-  hideSidebar: !sidebar.value.opened,
+  // hideSidebar: !sidebar.value.opened,
   openSidebar: sidebar.value.opened,
   withoutAnimation: sidebar.value.withoutAnimation,
-  mobile: device.value === 'mobile'
+  // mobile: device.value === 'mobile'
 }))
 
 const { width, height } = useWindowSize();
@@ -55,30 +57,37 @@ watchEffect(() => {
   }
 })
 
-function handleClickOutside() {
+function handleClickOutside () {
   useAppStore().closeSideBar({ withoutAnimation: false })
 }
 
 const settingRef = ref(null);
-function setLayout() {
+function setLayout () {
   settingRef.value.openSetting();
 }
 </script>
 
 <style lang="scss" scoped>
-  @import "@/assets/styles/mixin.scss";
-  @import "@/assets/styles/variables.module.scss";
+@import "@/assets/styles/mixin.scss";
+@import "@/assets/styles/variables.module.scss";
 
 .app-wrapper {
   @include clearfix;
   position: relative;
-  height: 100%;
-  width: 100%;
+  height: 100vh;
+  width: 100vw;
+  display: flex;
+  flex-direction: column;
 
-  &.mobile.openSidebar {
-    position: fixed;
-    top: 0;
-  }
+  // &.mobile.openSidebar {
+  //   position: fixed;
+  //   top: 0;
+  // }
+}
+
+.sidebar-box {
+  width: 100%;
+  height: 56px;
 }
 
 .drawer-bg {
@@ -92,10 +101,10 @@ function setLayout() {
 }
 
 .fixed-header {
-  position: fixed;
-  top: 0;
-  right: 0;
-  z-index: 9;
+  // position: fixed;
+  // top: 0;
+  // right: 0;
+  // z-index: 9;
   width: calc(100% - #{$base-sidebar-width});
   transition: width 0.28s;
 }

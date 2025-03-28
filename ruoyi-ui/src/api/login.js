@@ -58,3 +58,12 @@ export function getCodeImg() {
     timeout: 20000
   })
 }
+
+// 飞书登陆
+export function loginFeishu(code) {
+  return request({
+    url: '/oauth/callback',
+    method: 'get',
+    params: code
+  })
+}

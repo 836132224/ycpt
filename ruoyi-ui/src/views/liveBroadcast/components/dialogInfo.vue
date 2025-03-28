@@ -6,7 +6,7 @@
         <el-table-column type="expand">
           <template #default="props">
 
-            <el-table :data="tableData" :border="childBorder">
+            <el-table :data="tableData" :border="true">
               <el-table-column :prop="item.props" :label="item.label" v-for="item in tableProps">
                 <template #default="scope" v-if="item.props == item.slots">测试 </template>
               </el-table-column>
@@ -15,7 +15,7 @@
           </template>
         </el-table-column>
         <el-table-column :prop="item.props" :label="item.label" v-for="item in tableProps">
-          <template #default="scope" v-if="item.props == item.slots">测试 </template>
+          <template #default="scope" v-if="item.props == item.slots">{{ scope.row.name }} </template>
         </el-table-column>
 
 

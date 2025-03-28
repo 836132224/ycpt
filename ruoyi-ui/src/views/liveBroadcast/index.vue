@@ -79,7 +79,9 @@ const handleClick = (tab, event) => {
 };
 const value = ref('')
 const tableData = ref([
-  { date: '2023-01-01', name: '张三', address: '北京市海淀区' }, { date: '2023-01-01', name: '李四', address: '北京市海淀区' }, { date: '2023-01-01', name: '王五', address: '北京市海淀区' }
+  { date: '2023-01-01', name: '张三', address: '北京市海淀区' },
+  { date: '2023-01-01', name: '李四', address: '北京市海淀区' },
+  { date: '2023-01-01', name: '王五', address: '北京市海淀区' }
 ]);
 const tableProps = [
   { props: 'date', label: '日期' },
