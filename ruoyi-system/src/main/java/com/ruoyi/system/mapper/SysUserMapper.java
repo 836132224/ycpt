@@ -124,4 +124,12 @@ public interface SysUserMapper
      * @return 结果
      */
     public SysUser checkEmailUnique(String email);
+
+    /**
+     * 根据飞书用户ID查询用户
+     *
+     * @param userName 用户名
+     * @return 结果
+     */
+    SysUser selectUserByFeishuUserId(String unionId);
 }

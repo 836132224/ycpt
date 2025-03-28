@@ -70,6 +70,12 @@ public class SysUser extends BaseEntity
     @Excel(name = "最后登录时间", width = 30, dateFormat = "yyyy-MM-dd HH:mm:ss", type = Type.EXPORT)
     private Date loginDate;
 
+    @Excel(name = "飞书UNIONID", type = Type.EXPORT)
+    private String feishuUnionId;
+
+    @Excel(name = "飞书用户ID", type = Type.EXPORT)
+    private String feishuUserId;
+
     /** 部门对象 */
     @Excels({
         @Excel(name = "部门名称", targetAttr = "deptName", type = Type.EXPORT),
@@ -287,6 +293,22 @@ public class SysUser extends BaseEntity
         this.postIds = postIds;
     }
 
+    public String getFeishuUnionId() {
+        return feishuUnionId;
+    }
+
+    public void setFeishuUnionId(String feiShuUnionId) {
+        this.feishuUnionId = feiShuUnionId;
+    }
+
+    public String getFeishuUserId() {
+        return feishuUserId;
+    }
+
+    public void setFeishuUserId(String feiShuUserId) {
+        this.feishuUserId = feiShuUserId;
+    }
+
     public Long getRoleId()
     {
         return roleId;
@@ -316,6 +338,9 @@ public class SysUser extends BaseEntity
             .append("createBy", getCreateBy())
             .append("createTime", getCreateTime())
             .append("updateBy", getUpdateBy())
+            .append("updateTime", getUpdateTime())
+            .append("feishuUnionId", getFeishuUnionId())
+            .append("feiShuUserId", getFeishuUserId())
             .append("updateTime", getUpdateTime())
             .append("remark", getRemark())
             .append("dept", getDept())
