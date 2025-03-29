@@ -46,6 +46,7 @@ public class FeishuAuthServiceImpl implements FeishuAuthService {
         HttpEntity<Map<String, Object>> request = new HttpEntity<>(body, headers);
         ResponseEntity<Map> response = restTemplate.postForEntity(url, request, Map.class);
 
+
         if (response.getStatusCode() == HttpStatus.OK) {
             Map<String, Object> responseBody = response.getBody();
             // 获取 data 对应的值，并将其转换为 Map
