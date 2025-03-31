@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.mapper.TaskMapper">
+
+
+    <select id="getUserHasNotFeishuUserIdList">
+        select
+        *
+        from sys_user su
+        where 1=1
+        and (su.feishu_global_userid  != '' or su.feishu_global_userid is null)
+        and (su.feishu_user_id  = '' or su.feishu_user_id is null)
+        and length(su.feishu_global_userid) = '8'
+    </select>
+
+    <select id="getAccessToken" parameterType="java.lang.String" resultType="java.lang.String">
+        select
+            tenant_access_token
+        from base_dw.dw_app_feishu_info df
+        where 1=1
+        and df.app_id = #{appId}
+    </select>
+
+    <update id="updateUserFeiShuId" parameterType="java.util.Map">
+        update sys_user
+        set feishu_union_id = #{feishu_union_id},
+            feishu_user_id = #{feishu_user_id}
+        where user_id = #{user_id}
+
+    </update>
+
+
+</mapper>

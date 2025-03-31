@@ -156,4 +156,8 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
 		update sys_dept set del_flag = '2' where dept_id = #{deptId}
 	</delete>
 
-</mapper> 
+	<select id="selectFeishuDeptList" resultType="java.util.Map">
+		select * from syn_feishu_group
+	</select>
+
+</mapper>

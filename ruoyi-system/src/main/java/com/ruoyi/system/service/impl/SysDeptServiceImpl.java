@@ -1,8 +1,6 @@
 package com.ruoyi.system.service.impl;
 
-import java.util.ArrayList;
-import java.util.Iterator;
-import java.util.List;
+import java.util.*;
 import java.util.stream.Collectors;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -34,6 +32,11 @@ public class SysDeptServiceImpl implements ISysDeptService
 
     @Autowired
     private SysRoleMapper roleMapper;
+
+
+    private static final Map<String, Integer> idMapping = new HashMap<>();
+    private static final Map<Integer, String> reverseMapping = new HashMap<>();
+    private static int newIdCounter = 200;
 
     /**
      * 查询部门管理数据
@@ -220,6 +223,71 @@ public class SysDeptServiceImpl implements ISysDeptService
         dept.setAncestors(info.getAncestors() + "," + dept.getParentId());
         return deptMapper.insertDept(dept);
     }
+
+
+    public void synFeishuDept()
+    {
+        //获取飞书全量组织结构
+        List<Map<String,Object>> feishuDeptList = deptMapper.selectFeishuDeptList();
+
+
+
+        // 转换处理
+//        processDepartments(feishuDeptList);
+
+    }
+
+
+
+
+
+//    private static void processDepartments(List<Map<String, Object>> deptList) {
+//        for (Map<String, Object> dept : deptList) {
+//            SysDept sysDept = new SysDept();
+//
+//            String oldId = (String) dept.get("id");
+//            String oldParentId = (String) dept.get("parent_id");
+//
+//            // 设置新ID
+//            int newId = idMapping.get(oldId);
+//            sysDept.setDeptId(newId);
+//
+//            // 设置父ID（根节点设为0）
+//            int newParentId = oldParentId != null ? idMapping.getOrDefault(oldParentId, 0) : 0;
+//            sysDept.setParentId(newParentId);
+//
+//            // 生成路径
+//            sysDept.setAncestors(generatePath(oldId));
+//
+//            System.out.printf("转换成功：%s -> %d | 父节点：%d | 路径：%s%n",
+//                    oldId, newId, newParentId, sysDept.getAncestors());
+//        }
+//    }
+
+    private static String generatePath(String oldId) {
+        LinkedList<String> path = new LinkedList<>();
+        String currentOldId = oldId;
+
+        while (true) {
+            String parentOldId = getParentId(currentOldId);
+            if (parentOldId == null || !idMapping.containsKey(parentOldId)) break;
+
+            path.addFirst(String.valueOf(idMapping.get(parentOldId)));
+            currentOldId = parentOldId;
+        }
+
+        return path.isEmpty() ? "" : String.join(",", path);
+    }
+
+    private static String getParentId(String oldId) {
+        // 实际应从原始数据查询
+        return "a6gb"; // 示例返回值
+    }
+
+
+
+
+
 
     /**
      * 修改保存部门信息
