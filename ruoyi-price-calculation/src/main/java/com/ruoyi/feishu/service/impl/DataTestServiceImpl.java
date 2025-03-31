@@ -1,8 +1,8 @@
-package com.ruoyi.service.impl;
+package com.ruoyi.feishu.service.impl;
 
-import com.ruoyi.domain.DataTest;
-import com.ruoyi.mapper.DataTestMapper;
-import com.ruoyi.service.DataTestService;
+import com.ruoyi.feishu.domain.DataTest;
+import com.ruoyi.feishu.mapper.DataTestMapper;
+import com.ruoyi.feishu.service.DataTestService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 

@@ -1,18 +1,15 @@
-package com.ruoyi.service.impl;
+package com.ruoyi.feishu.service.impl;
 
 import com.alibaba.fastjson2.JSON;
 import com.alibaba.fastjson2.JSONObject;
-import com.ruoyi.common.core.domain.AjaxResult;
-import com.ruoyi.config.FeishuConfig;
-import com.ruoyi.domain.UserBasicInfo;
-import com.ruoyi.service.FeishuAuthService;
-import org.springframework.beans.BeanUtils;
+import com.ruoyi.feishu.config.FeishuConfig;
+import com.ruoyi.feishu.domain.UserBasicInfo;
+import com.ruoyi.feishu.service.FeishuAuthService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.*;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 
-import java.sql.SQLOutput;
 import java.util.HashMap;
 import java.util.Map;
 

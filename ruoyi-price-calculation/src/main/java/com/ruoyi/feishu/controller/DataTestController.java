@@ -1,8 +1,8 @@
-package com.ruoyi.controller;
+package com.ruoyi.feishu.controller;
 
 import com.ruoyi.common.core.domain.AjaxResult;
-import com.ruoyi.domain.DataTest;
-import com.ruoyi.service.DataTestService;
+import com.ruoyi.feishu.domain.DataTest;
+import com.ruoyi.feishu.service.DataTestService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;

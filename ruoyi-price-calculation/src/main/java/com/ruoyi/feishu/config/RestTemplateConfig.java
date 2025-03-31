@@ -1,4 +1,4 @@
-package com.ruoyi.config;
+package com.ruoyi.feishu.config;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;

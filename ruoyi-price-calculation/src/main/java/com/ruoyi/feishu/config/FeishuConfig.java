@@ -1,14 +1,19 @@
-package com.ruoyi.config;
+package com.ruoyi.feishu.config;
 
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.stereotype.Component;
 
+/**
+ * 飞书相关参数配置类
+ */
 @Component
 @ConfigurationProperties(prefix = "app")
 public class FeishuConfig {
 
     private String appId;
     private String appSecret;
+
+    private String approvalCode;
 
     private String redirectUrl = "http://internalai1.xajuzi.com/oauth/callback";
     private String authUrl = "https://open.feishu.cn/open-apis/authen/v1/access_token";
@@ -45,5 +50,21 @@ public class FeishuConfig {
 
     public void setRedirectUrl(String redirectUrl) {
         this.redirectUrl = redirectUrl;
+    }
+
+    public String getApprovalCode() {
+        return approvalCode;
+    }
+
+    public void setApprovalCode(String approvalCode) {
+        this.approvalCode = approvalCode;
+    }
+
+    public void setAuthUrl(String authUrl) {
+        this.authUrl = authUrl;
+    }
+
+    public void setUserInfoUrl(String userInfoUrl) {
+        this.userInfoUrl = userInfoUrl;
     }
 }

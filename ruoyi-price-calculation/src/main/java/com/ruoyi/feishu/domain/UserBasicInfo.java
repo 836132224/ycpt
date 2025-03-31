@@ -1,4 +1,4 @@
-package com.ruoyi.domain;
+package com.ruoyi.feishu.domain;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;

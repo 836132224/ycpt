@@ -1,6 +1,6 @@
-package com.ruoyi.service;
+package com.ruoyi.feishu.service;
 
-import com.ruoyi.domain.DataTest;
+import com.ruoyi.feishu.domain.DataTest;
 
 public interface DataTestService {
 

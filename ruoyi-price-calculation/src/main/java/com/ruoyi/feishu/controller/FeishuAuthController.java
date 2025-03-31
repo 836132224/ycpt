@@ -1,13 +1,13 @@
-package com.ruoyi.controller;
+package com.ruoyi.feishu.controller;
 
 import com.ruoyi.common.core.domain.AjaxResult;
 import com.ruoyi.common.core.domain.entity.SysUser;
 import com.ruoyi.common.core.domain.model.LoginUser;
-import com.ruoyi.config.FeishuConfig;
-import com.ruoyi.domain.UserBasicInfo;
+import com.ruoyi.feishu.config.FeishuConfig;
+import com.ruoyi.feishu.domain.UserBasicInfo;
 import com.ruoyi.framework.web.service.SysPermissionService;
 import com.ruoyi.framework.web.service.TokenService;
-import com.ruoyi.service.FeishuAuthService;
+import com.ruoyi.feishu.service.FeishuAuthService;
 import com.ruoyi.system.service.ISysUserService;
 import org.springframework.beans.factory.annotation.Autowired;
 

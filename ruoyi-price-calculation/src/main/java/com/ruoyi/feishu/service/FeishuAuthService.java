@@ -1,7 +1,6 @@
-package com.ruoyi.service;
+package com.ruoyi.feishu.service;
 
-import com.ruoyi.common.core.domain.AjaxResult;
-import com.ruoyi.domain.UserBasicInfo;
+import com.ruoyi.feishu.domain.UserBasicInfo;
 
 import java.util.Map;
 

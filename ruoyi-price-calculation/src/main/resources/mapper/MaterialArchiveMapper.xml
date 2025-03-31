@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.materialarchive.mapper.MaterialArchiveMapper">
+
+    <resultMap type="MaterialArchive" id="MaterialArchiveResult">
+        <result property="id"    column="id"    />
+        <result property="inventorySubject"    column="inventory_subject"    />
+        <result property="inventoryCode"    column="inventory_code"    />
+        <result property="inventoryName"    column="inventory_name"    />
+        <result property="inventoryShortName"    column="inventory_short_name"    />
+        <result property="inventorySpec"    column="inventory_spec"    />
+        <result property="brand"    column="brand"    />
+        <result property="product"    column="product"    />
+        <result property="unitPrice"    column="unit_price"    />
+        <result property="inventoryCost"    column="inventory_cost"    />
+        <result property="taxRate"    column="tax_rate"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectMaterialArchiveVo">
+        select id, inventory_subject, inventory_code, inventory_name, inventory_short_name, inventory_spec, brand, product, unit_price, inventory_cost, tax_rate, create_by, create_time, update_by, update_time from material_archive
+    </sql>
+
+    <select id="selectMaterialArchiveList" parameterType="MaterialArchive" resultMap="MaterialArchiveResult">
+        <include refid="selectMaterialArchiveVo"/>
+        <where>
+            <if test="inventorySubject != null  and inventorySubject != ''"> and inventory_subject = #{inventorySubject}</if>
+            <if test="inventoryCode != null  and inventoryCode != ''"> and inventory_code = #{inventoryCode}</if>
+            <if test="inventoryName != null  and inventoryName != ''"> and inventory_name like concat('%', #{inventoryName}, '%')</if>
+            <if test="inventoryShortName != null  and inventoryShortName != ''"> and inventory_short_name like concat('%', #{inventoryShortName}, '%')</if>
+            <if test="inventorySpec != null  and inventorySpec != ''"> and inventory_spec = #{inventorySpec}</if>
+            <if test="brand != null  and brand != ''"> and brand = #{brand}</if>
+            <if test="product != null  and product != ''"> and product = #{product}</if>
+            <if test="unitPrice != null "> and unit_price = #{unitPrice}</if>
+            <if test="inventoryCost != null "> and inventory_cost = #{inventoryCost}</if>
+            <if test="taxRate != null "> and tax_rate = #{taxRate}</if>
+        </where>
+    </select>
+
+    <select id="selectMaterialArchiveById" parameterType="Long" resultMap="MaterialArchiveResult">
+        <include refid="selectMaterialArchiveVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertMaterialArchive" parameterType="MaterialArchive" useGeneratedKeys="true" keyProperty="id">
+        insert into material_archive
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="inventorySubject != null">inventory_subject,</if>
+            <if test="inventoryCode != null and inventoryCode != ''">inventory_code,</if>
+            <if test="inventoryName != null and inventoryName != ''">inventory_name,</if>
+            <if test="inventoryShortName != null">inventory_short_name,</if>
+            <if test="inventorySpec != null">inventory_spec,</if>
+            <if test="brand != null">brand,</if>
+            <if test="product != null">product,</if>
+            <if test="unitPrice != null">unit_price,</if>
+            <if test="inventoryCost != null">inventory_cost,</if>
+            <if test="taxRate != null">tax_rate,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="inventorySubject != null">#{inventorySubject},</if>
+            <if test="inventoryCode != null and inventoryCode != ''">#{inventoryCode},</if>
+            <if test="inventoryName != null and inventoryName != ''">#{inventoryName},</if>
+            <if test="inventoryShortName != null">#{inventoryShortName},</if>
+            <if test="inventorySpec != null">#{inventorySpec},</if>
+            <if test="brand != null">#{brand},</if>
+            <if test="product != null">#{product},</if>
+            <if test="unitPrice != null">#{unitPrice},</if>
+            <if test="inventoryCost != null">#{inventoryCost},</if>
+            <if test="taxRate != null">#{taxRate},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+        </trim>
+    </insert>
+
+    <update id="updateMaterialArchive" parameterType="MaterialArchive">
+        update material_archive
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="inventorySubject != null">inventory_subject = #{inventorySubject},</if>
+            <if test="inventoryCode != null and inventoryCode != ''">inventory_code = #{inventoryCode},</if>
+            <if test="inventoryName != null and inventoryName != ''">inventory_name = #{inventoryName},</if>
+            <if test="inventoryShortName != null">inventory_short_name = #{inventoryShortName},</if>
+            <if test="inventorySpec != null">inventory_spec = #{inventorySpec},</if>
+            <if test="brand != null">brand = #{brand},</if>
+            <if test="product != null">product = #{product},</if>
+            <if test="unitPrice != null">unit_price = #{unitPrice},</if>
+            <if test="inventoryCost != null">inventory_cost = #{inventoryCost},</if>
+            <if test="taxRate != null">tax_rate = #{taxRate},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteMaterialArchiveById" parameterType="Long">
+        delete from material_archive where id = #{id}
+    </delete>
+
+    <delete id="deleteMaterialArchiveByIds" parameterType="String">
+        delete from material_archive where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

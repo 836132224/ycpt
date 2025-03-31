@@ -1,8 +1,8 @@
-package com.ruoyi.mapper;
+package com.ruoyi.feishu.mapper;
 
 import com.ruoyi.common.annotation.DataSource;
 import com.ruoyi.common.enums.DataSourceType;
-import com.ruoyi.domain.DataTest;
+import com.ruoyi.feishu.domain.DataTest;
 import org.apache.ibatis.annotations.Mapper;
 
 @Mapper
