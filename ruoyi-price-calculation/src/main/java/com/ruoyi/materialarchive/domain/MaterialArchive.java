@@ -55,11 +55,22 @@ public class MaterialArchive extends BaseEntity
     @Excel(name = "存货成本")
     private BigDecimal inventoryCost;
 
+    @Excel(name = "品牌键")
+    private String brandKey;
+
     /** 税率(%) */
     @Excel(name = "税率(%)")
     private BigDecimal taxRate;
 
-    public void setId(Long id) 
+    public String getBrandKey() {
+        return brandKey;
+    }
+
+    public void setBrandKey(String brandKey) {
+        this.brandKey = brandKey;
+    }
+
+    public void setId(Long id)
     {
         this.id = id;
     }

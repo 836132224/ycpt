@@ -59,4 +59,28 @@ public interface IMaterialArchiveService
      * @return 结果
      */
     public int deleteMaterialArchiveById(Long id);
+
+
+    /**
+     * 导入物料档案数据
+     * @param materialArchiveList
+     * @param isUpdateSupport
+     * @param operName
+     * @return
+     */
+    public String importMaterialArchive(List<MaterialArchive> materialArchiveList, Boolean isUpdateSupport, String operName);
+
+    /**
+     * 根据物料编码查询数据信息
+     * @param inventoryCode
+     * @return
+     */
+    List<MaterialArchive> selectAll(String inventoryCode);
+
+    /**
+     * 查询旺店通物料档案信息
+     * @return
+     */
+    List<MaterialArchive> selectFromWdt(String inventoryCode);
+
 }

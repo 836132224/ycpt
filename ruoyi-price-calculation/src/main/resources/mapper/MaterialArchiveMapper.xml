@@ -12,6 +12,7 @@
         <result property="inventoryShortName"    column="inventory_short_name"    />
         <result property="inventorySpec"    column="inventory_spec"    />
         <result property="brand"    column="brand"    />
+        <result property="brandKey"    column="brand_key"    />
         <result property="product"    column="product"    />
         <result property="unitPrice"    column="unit_price"    />
         <result property="inventoryCost"    column="inventory_cost"    />
@@ -23,7 +24,9 @@
     </resultMap>
 
     <sql id="selectMaterialArchiveVo">
-        select id, inventory_subject, inventory_code, inventory_name, inventory_short_name, inventory_spec, brand, product, unit_price, inventory_cost, tax_rate, create_by, create_time, update_by, update_time from material_archive
+        select id, inventory_subject, brand_key, inventory_code, inventory_name, inventory_short_name,
+               inventory_spec, brand, product, unit_price, inventory_cost, tax_rate, create_by, create_time,
+               update_by, update_time from material_archive
     </sql>
 
     <select id="selectMaterialArchiveList" parameterType="MaterialArchive" resultMap="MaterialArchiveResult">
@@ -40,11 +43,32 @@
             <if test="inventoryCost != null "> and inventory_cost = #{inventoryCost}</if>
             <if test="taxRate != null "> and tax_rate = #{taxRate}</if>
         </where>
+        ORDER BY create_time DESC,id DESC
+    </select>
+
+    <!-- 在MaterialArchiveMapper.xml中添加 -->
+    <select id="selectMaterialArchiveByInventoryCode" parameterType="String" resultMap="MaterialArchiveResult">
+        <include refid="selectMaterialArchiveVo"/>
+        where inventory_code = #{inventoryCode}
     </select>
 
     <select id="selectMaterialArchiveById" parameterType="Long" resultMap="MaterialArchiveResult">
         <include refid="selectMaterialArchiveVo"/>
         where id = #{id}
+    </select>
+    <select id="selectAll" resultMap="MaterialArchiveResult">
+        <include refid="selectMaterialArchiveVo"/>
+        where inventory_code like concat('%', #{inventoryCode}, '%')
+    </select>
+    <select id="selectFromWdt" resultType="com.ruoyi.materialarchive.domain.MaterialArchive">
+        SELECT
+            货品编号 as inventoryCode,
+            货品名称 as inventoryName,
+            货品简称 as inventoryShortName,
+            `型号规格/净含量包装规格` as inventorySpec,
+            品牌 as brand
+        FROM ods.ods_jzsw_product_rpa
+        where `货品编号`  like concat('%', #{inventoryCode}, '%');
     </select>
 
     <insert id="insertMaterialArchive" parameterType="MaterialArchive" useGeneratedKeys="true" keyProperty="id">
@@ -56,6 +80,7 @@
             <if test="inventoryShortName != null">inventory_short_name,</if>
             <if test="inventorySpec != null">inventory_spec,</if>
             <if test="brand != null">brand,</if>
+            <if test="brandKey != null">brand_key,</if>
             <if test="product != null">product,</if>
             <if test="unitPrice != null">unit_price,</if>
             <if test="inventoryCost != null">inventory_cost,</if>
@@ -72,6 +97,7 @@
             <if test="inventoryShortName != null">#{inventoryShortName},</if>
             <if test="inventorySpec != null">#{inventorySpec},</if>
             <if test="brand != null">#{brand},</if>
+            <if test="brandKey != null">#{brandKey},</if>
             <if test="product != null">#{product},</if>
             <if test="unitPrice != null">#{unitPrice},</if>
             <if test="inventoryCost != null">#{inventoryCost},</if>
@@ -92,6 +118,7 @@
             <if test="inventoryShortName != null">inventory_short_name = #{inventoryShortName},</if>
             <if test="inventorySpec != null">inventory_spec = #{inventorySpec},</if>
             <if test="brand != null">brand = #{brand},</if>
+            <if test="brandKey != null">brand_key = #{brandKey},</if>
             <if test="product != null">product = #{product},</if>
             <if test="unitPrice != null">unit_price = #{unitPrice},</if>
             <if test="inventoryCost != null">inventory_cost = #{inventoryCost},</if>

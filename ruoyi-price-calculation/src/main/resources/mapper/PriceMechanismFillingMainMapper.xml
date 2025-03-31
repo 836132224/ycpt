@@ -1,0 +1,462 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.pricemechanismfillingmain.mapper.PriceMechanismFillingMainMapper">
+
+    <resultMap type="PriceMechanismFillingMain" id="PriceMechanismFillingMainResult">
+        <id property="id" column="id"/>
+        <result property="createTime" column="create_time"/>
+        <result property="userId" column="user_id"/>
+        <result property="userPhone" column="user_phone"/>
+        <result property="userName" column="user_name"/>
+        <result property="platformKey" column="platform_key"/>
+        <result property="platformType" column="platform_type"/>
+        <result property="platformName" column="platform_name"/>
+        <result property="promotionLevelKey" column="promotion_level_key"/>
+        <result property="promotionLevelValue" column="promotion_level_value"/>
+        <result property="promotionLevelName" column="promotion_level_name"/>
+        <result property="expertName" column="expert_name"/>
+        <result property="expertLevelKey" column="expert_level_key"/>
+        <result property="expertLevelType" column="expert_level_type"/>
+        <result property="expertLevelName" column="expert_level_name"/>
+        <result property="cooperationFrequencyKey" column="cooperation_frequency_key"/>
+        <result property="cooperationFrequencyType" column="cooperation_frequency_type"/>
+        <result property="cooperationFrequencyName" column="cooperation_frequency_name"/>
+        <result property="discountMethodsKey" column="discount_methods_key"/>
+        <result property="discountMethodsType" column="discount_methods_type"/>
+        <result property="discountMethodsName" column="discount_methods_name"/>
+        <result property="brandDictionaryKey" column="brand_dictionary_key"/>
+        <result property="brandDictionaryType" column="brand_dictionary_type"/>
+        <result property="brandDictionaryName" column="brand_dictionary_name"/>
+        <result property="pitFee" column="pit_fee"/>
+        <result property="liveTime" column="live_time"/>
+        <result property="commissionRate" column="commission_rate"/>
+        <result property="liveRoomName" column="live_room_name"/>
+        <result property="pitProductionEstimation" column="pit_production_estimation"/>
+        <result property="roi" column="roi"/>
+        <result property="mechanismType" column="mechanism_type"/>
+        <result property="approvalProcessId" column="approval_process_id"/>
+        <result property="mechanismStatus" column="mechanism_status"/>
+        <result property="approvalResult" column="approval_result"/>
+        <result property="remark" column="remark"/>
+        <result property="approvalCreationTime" column="approval_creation_time"/>
+        <result property="createBy" column="create_by"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="delFlag" column="del_flag"/>
+        <result property="def1" column="def1"/>
+        <result property="def2" column="def2"/>
+        <result property="def3" column="def3"/>
+        <result property="def4" column="def4"/>
+        <result property="def5" column="def5"/>
+    </resultMap>
+
+    <sql id="PriceMechanismFillingMainColumns">
+        id, create_time, user_id, user_phone, user_name, platform_key, platform_type, platform_name,
+        promotion_level_key, promotion_level_value, promotion_level_name, expert_name, expert_level_key,
+        expert_level_type, expert_level_name, cooperation_frequency_key, cooperation_frequency_type,
+        cooperation_frequency_name, discount_methods_key, discount_methods_type, discount_methods_name,
+        brand_dictionary_key, brand_dictionary_type, brand_dictionary_name, pit_fee, live_time, commission_rate,
+        live_room_name, pit_production_estimation, roi, mechanism_type, approval_process_id, mechanism_status,
+        approval_result, remark, approval_creation_time, create_by, update_by, update_time, del_flag, def1, def2, def3, def4, def5
+    </sql>
+
+    <select id="selectPriceMechanismFillingMainList" resultMap="PriceMechanismFillingMainResult">
+        select
+        <include refid="PriceMechanismFillingMainColumns"/>
+        from price_mechanism_filling_main
+        <where>
+            <if test="id != null">
+                and id = #{id}
+            </if>
+            <if test="userId != null">
+                and user_id = #{userId}
+            </if>
+            <if test="userPhone != null and userPhone != ''">
+                and user_phone = #{userPhone}
+            </if>
+            <if test="userName != null and userName != ''">
+                and user_name = #{userName}
+            </if>
+            <if test="platformKey != null and platformKey != ''">
+                and platform_key = #{platformKey}
+            </if>
+            <if test="platformType != null and platformType != ''">
+                and platform_type = #{platformType}
+            </if>
+            <if test="platformName != null and platformName != ''">
+                and platform_name = #{platformName}
+            </if>
+            <if test="promotionLevelKey != null and promotionLevelKey != ''">
+                and promotion_level_key = #{promotionLevelKey}
+            </if>
+            <if test="promotionLevelValue != null and promotionLevelValue != ''">
+                and promotion_level_value = #{promotionLevelValue}
+            </if>
+            <if test="promotionLevelName != null and promotionLevelName != ''">
+                and promotion_level_name = #{promotionLevelName}
+            </if>
+            <if test="expertName != null and expertName != ''">
+                and expert_name = #{expertName}
+            </if>
+            <if test="expertLevelKey != null and expertLevelKey != ''">
+                and expert_level_key = #{expertLevelKey}
+            </if>
+            <if test="expertLevelType != null and expertLevelType != ''">
+                and expert_level_type = #{expertLevelType}
+            </if>
+            <if test="expertLevelName != null and expertLevelName != ''">
+                and expert_level_name = #{expertLevelName}
+            </if>
+            <if test="cooperationFrequencyKey != null and cooperationFrequencyKey != ''">
+                and cooperation_frequency_key = #{cooperationFrequencyKey}
+            </if>
+            <if test="cooperationFrequencyType != null and cooperationFrequencyType != ''">
+                and cooperation_frequency_type = #{cooperationFrequencyType}
+            </if>
+            <if test="cooperationFrequencyName != null and cooperationFrequencyName != ''">
+                and cooperation_frequency_name = #{cooperationFrequencyName}
+            </if>
+            <if test="discountMethodsKey != null and discountMethodsKey != ''">
+                and discount_methods_key = #{discountMethodsKey}
+            </if>
+            <if test="discountMethodsType != null and discountMethodsType != ''">
+                and discount_methods_type = #{discountMethodsType}
+            </if>
+            <if test="discountMethodsName != null and discountMethodsName != ''">
+                and discount_methods_name = #{discountMethodsName}
+            </if>
+            <if test="brandDictionaryKey != null and brandDictionaryKey != ''">
+                and brand_dictionary_key = #{brandDictionaryKey}
+            </if>
+            <if test="brandDictionaryType != null and brandDictionaryType != ''">
+                and brand_dictionary_type = #{brandDictionaryType}
+            </if>
+            <if test="brandDictionaryName != null and brandDictionaryName != ''">
+                and brand_dictionary_name = #{brandDictionaryName}
+            </if>
+            <if test="pitFee != null">
+                and pit_fee = #{pitFee}
+            </if>
+            <if test="liveTime != null">
+                and live_time = #{liveTime}
+            </if>
+            <if test="commissionRate != null">
+                and commission_rate = #{commissionRate}
+            </if>
+            <if test="liveRoomName != null and liveRoomName != ''">
+                and live_room_name = #{liveRoomName}
+            </if>
+            <if test="pitProductionEstimation != null">
+                and pit_production_estimation = #{pitProductionEstimation}
+            </if>
+            <if test="roi != null">
+                and roi = #{roi}
+            </if>
+            <if test="mechanismType != null">
+                and mechanism_type = #{mechanismType}
+            </if>
+            <if test="approvalProcessId != null and approvalProcessId != ''">
+                and approval_process_id = #{approvalProcessId}
+            </if>
+            <if test="mechanismStatus != null">
+                and mechanism_status = #{mechanismStatus}
+            </if>
+            <if test="approvalResult != null and approvalResult != ''">
+                and approval_result = #{approvalResult}
+            </if>
+            <if test="remark != null and remark != ''">
+                and remark = #{remark}
+            </if>
+            <if test="approvalCreationTime != null">
+                and approval_creation_time = #{approvalCreationTime}
+            </if>
+            <if test="createBy != null and createBy != ''">
+                and create_by = #{createBy}
+            </if>
+            <if test="updateBy != null and updateBy != ''">
+                and update_by = #{updateBy}
+            </if>
+            <if test="updateTime != null">
+                and update_time = #{updateTime}
+            </if>
+            <if test="delFlag != null">
+                and del_flag = #{delFlag}
+            </if>
+            <if test="def1 != null and def1 != ''">
+                and def1 = #{def1}
+            </if>
+            <if test="def2 != null and def2 != ''">
+                and def2 = #{def2}
+            </if>
+            <if test="def3 != null and def3 != ''">
+                and def3 = #{def3}
+            </if>
+            <if test="def4 != null and def4 != ''">
+                and def4 = #{def4}
+            </if>
+            <if test="def5 != null and def5 != ''">
+                and def5 = #{def5}
+            </if>
+        </where>
+    </select>
+
+    <select id="selectPriceMechanismFillingMainById" resultMap="PriceMechanismFillingMainResult">
+        select
+        <include refid="PriceMechanismFillingMainColumns"/>
+        from price_mechanism_filling_main
+        where id = #{id}
+    </select>
+
+    <insert id="insertPriceMechanismFillingMain" useGeneratedKeys="true" keyProperty="id">
+        insert into price_mechanism_filling_main
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="id != null">id,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="userId != null">user_id,</if>
+            <if test="userPhone != null">user_phone,</if>
+            <if test="userName != null">user_name,</if>
+            <if test="platformKey != null">platform_key,</if>
+            <if test="platformType != null">platform_type,</if>
+            <if test="platformName != null">platform_name,</if>
+            <if test="promotionLevelKey != null">promotion_level_key,</if>
+            <if test="promotionLevelValue != null">promotion_level_value,</if>
+            <if test="promotionLevelName != null">promotion_level_name,</if>
+            <if test="expertName != null">expert_name,</if>
+            <if test="expertLevelKey != null">expert_level_key,</if>
+            <if test="expertLevelType != null">expert_level_type,</if>
+            <if test="expertLevelName != null">expert_level_name,</if>
+            <if test="cooperationFrequencyKey != null">cooperation_frequency_key,</if>
+            <if test="cooperationFrequencyType != null">cooperation_frequency_type,</if>
+            <if test="cooperationFrequencyName != null">cooperation_frequency_name,</if>
+            <if test="discountMethodsKey != null">discount_methods_key,</if>
+            <if test="discountMethodsType != null">discount_methods_type,</if>
+            <if test="discountMethodsName != null">discount_methods_name,</if>
+            <if test="brandDictionaryKey != null">brand_dictionary_key,</if>
+            <if test="brandDictionaryType != null">brand_dictionary_type,</if>
+            <if test="brandDictionaryName != null">brand_dictionary_name,</if>
+            <if test="pitFee != null">pit_fee,</if>
+            <if test="liveTime != null">live_time,</if>
+            <if test="commissionRate != null">commission_rate,</if>
+            <if test="liveRoomName != null">live_room_name,</if>
+            <if test="pitProductionEstimation != null">pit_production_estimation,</if>
+            <if test="roi != null">roi,</if>
+            <if test="mechanismType != null">mechanism_type,</if>
+            <if test="approvalProcessId != null">approval_process_id,</if>
+            <if test="mechanismStatus != null">mechanism_status,</if>
+            <if test="approvalResult != null">approval_result,</if>
+            <if test="remark != null">remark,</if>
+            <if test="approvalCreationTime != null">approval_creation_time,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="delFlag != null">del_flag,</if>
+            <if test="def1 != null">def1,</if>
+            <if test="def2 != null">def2,</if>
+            <if test="def3 != null">def3,</if>
+            <if test="def4 != null">def4,</if>
+            <if test="def5 != null">def5,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="id != null">#{id},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="userId != null">#{userId},</if>
+            <if test="userPhone != null">#{userPhone},</if>
+            <if test="userName != null">#{userName},</if>
+            <if test="platformKey != null">#{platformKey},</if>
+            <if test="platformType != null">#{platformType},</if>
+            <if test="platformName != null">#{platformName},</if>
+            <if test="promotionLevelKey != null">#{promotionLevelKey},</if>
+            <if test="promotionLevelValue != null">#{promotionLevelValue},</if>
+            <if test="promotionLevelName != null">#{promotionLevelName},</if>
+            <if test="expertName != null">#{expertName},</if>
+            <if test="expertLevelKey != null">#{expertLevelKey},</if>
+            <if test="expertLevelType != null">#{expertLevelType},</if>
+            <if test="expertLevelName != null">#{expertLevelName},</if>
+            <if test="cooperationFrequencyKey != null">#{cooperationFrequencyKey},</if>
+            <if test="cooperationFrequencyType != null">#{cooperationFrequencyType},</if>
+            <if test="cooperationFrequencyName != null">#{cooperationFrequencyName},</if>
+            <if test="discountMethodsKey != null">#{discountMethodsKey},</if>
+            <if test="discountMethodsType != null">#{discountMethodsType},</if>
+            <if test="discountMethodsName != null">#{discountMethodsName},</if>
+            <if test="brandDictionaryKey != null">#{brandDictionaryKey},</if>
+            <if test="brandDictionaryType != null">#{brandDictionaryType},</if>
+            <if test="brandDictionaryName != null">#{brandDictionaryName},</if>
+            <if test="pitFee != null">#{pitFee},</if>
+            <if test="liveTime != null">#{liveTime},</if>
+            <if test="commissionRate != null">#{commissionRate},</if>
+            <if test="liveRoomName != null">#{liveRoomName},</if>
+            <if test="pitProductionEstimation != null">#{pitProductionEstimation},</if>
+            <if test="roi != null">#{roi},</if>
+            <if test="mechanismType != null">#{mechanismType},</if>
+            <if test="approvalProcessId != null">#{approvalProcessId},</if>
+            <if test="mechanismStatus != null">#{mechanismStatus},</if>
+            <if test="approvalResult != null">#{approvalResult},</if>
+            <if test="remark != null">#{remark},</if>
+            <if test="approvalCreationTime != null">#{approvalCreationTime},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="delFlag != null">#{delFlag},</if>
+            <if test="def1 != null">#{def1},</if>
+            <if test="def2 != null">#{def2},</if>
+            <if test="def3 != null">#{def3},</if>
+            <if test="def4 != null">#{def4},</if>
+            <if test="def5 != null">#{def5},</if>
+        </trim>
+    </insert>
+
+
+    <update id="updatePriceMechanismFillingMain">
+        update price_mechanism_filling_main
+        <set>
+            <if test="createTime != null">
+                create_time = #{createTime},
+            </if>
+            <if test="userId != null">
+                user_id = #{userId},
+            </if>
+            <if test="userPhone != null">
+                user_phone = #{userPhone},
+            </if>
+            <if test="userName != null">
+                user_name = #{userName},
+            </if>
+            <if test="platformKey != null">
+                platform_key = #{platformKey},
+            </if>
+            <if test="platformType != null">
+                platform_type = #{platformType},
+            </if>
+            <if test="platformName != null">
+                platform_name = #{platformName},
+            </if>
+            <if test="promotionLevelKey != null">
+                promotion_level_key = #{promotionLevelKey},
+            </if>
+            <if test="promotionLevelValue != null">
+                promotion_level_value = #{promotionLevelValue},
+            </if>
+            <if test="promotionLevelName != null">
+                promotion_level_name = #{promotionLevelName},
+            </if>
+            <if test="expertName != null">
+                expert_name = #{expertName},
+            </if>
+            <if test="expertLevelKey != null">
+                expert_level_key = #{expertLevelKey},
+            </if>
+            <if test="expertLevelType != null">
+                expert_level_type = #{expertLevelType},
+            </if>
+            <if test="expertLevelName != null">
+                expert_level_name = #{expertLevelName},
+            </if>
+            <if test="cooperationFrequencyKey != null">
+                cooperation_frequency_key = #{cooperationFrequencyKey},
+            </if>
+            <if test="cooperationFrequencyType != null">
+                cooperation_frequency_type = #{cooperationFrequencyType},
+            </if>
+            <if test="cooperationFrequencyName != null">
+                cooperation_frequency_name = #{cooperationFrequencyName},
+            </if>
+            <if test="discountMethodsKey != null">
+                discount_methods_key = #{discountMethodsKey},
+            </if>
+            <if test="discountMethodsType != null">
+                discount_methods_type = #{discountMethodsType},
+            </if>
+            <if test="discountMethodsName != null">
+                discount_methods_name = #{discountMethodsName},
+            </if>
+            <if test="brandDictionaryKey != null">
+                brand_dictionary_key = #{brandDictionaryKey},
+            </if>
+            <if test="brandDictionaryType != null">
+                brand_dictionary_type = #{brandDictionaryType},
+            </if>
+            <if test="brandDictionaryName != null">
+                brand_dictionary_name = #{brandDictionaryName},
+            </if>
+            <if test="pitFee != null">
+                pit_fee = #{pitFee},
+            </if>
+            <if test="liveTime != null">
+                live_time = #{liveTime},
+            </if>
+            <if test="commissionRate != null">
+                commission_rate = #{commissionRate},
+            </if>
+            <if test="liveRoomName != null">
+                live_room_name = #{liveRoomName},
+            </if>
+            <if test="pitProductionEstimation != null">
+                pit_production_estimation = #{pitProductionEstimation},
+            </if>
+            <if test="roi != null">
+                roi = #{roi},
+            </if>
+            <if test="mechanismType != null">
+                mechanism_type = #{mechanismType},
+            </if>
+            <if test="approvalProcessId != null">
+                approval_process_id = #{approvalProcessId},
+            </if>
+            <if test="mechanismStatus != null">
+                mechanism_status = #{mechanismStatus},
+            </if>
+            <if test="approvalResult != null">
+                approval_result = #{approvalResult},
+            </if>
+            <if test="remark != null">
+                remark = #{remark},
+            </if>
+            <if test="approvalCreationTime != null and approvalCreationTime != ''">
+                approval_creation_time = #{approvalCreationTime},
+            </if>
+            <if test="createBy != null">
+                create_by = #{createBy},
+            </if>
+            <if test="updateBy != null">
+                update_by = #{updateBy},
+            </if>
+            <if test="updateTime != null">
+                update_time = #{updateTime},
+            </if>
+            <if test="delFlag != null">
+                del_flag = #{delFlag},
+            </if>
+            <if test="def1 != null">
+                def1 = #{def1},
+            </if>
+            <if test="def2 != null">
+                def2 = #{def2},
+            </if>
+            <if test="def3 != null">
+                def3 = #{def3},
+            </if>
+            <if test="def4 != null">
+                def4 = #{def4},
+            </if>
+            <if test="def5 != null">
+                def5 = #{def5},
+            </if>
+        </set>
+        where id = #{id}
+    </update>
+
+    <delete id="deletePriceMechanismFillingMainById">
+        delete from price_mechanism_filling_main
+        where id = #{id}
+    </delete>
+
+    <delete id="deletePriceMechanismFillingMainByIds">
+        delete from price_mechanism_filling_main
+        where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

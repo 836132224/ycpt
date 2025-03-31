@@ -62,4 +62,25 @@ public interface MaterialArchiveMapper
      * @return 结果
      */
     public int deleteMaterialArchiveByIds(Long[] ids);
+
+    /**
+     * 根据存货编码查询物料档案
+     *
+     * @param inventoryCode 存货编码
+     * @return 物料档案
+     */
+    public MaterialArchive selectMaterialArchiveByInventoryCode(String inventoryCode);
+
+    /**
+     * 模糊查询物料档案数据
+     * @return
+     */
+    List<MaterialArchive> selectAll(String inventoryCode);
+
+    /**
+     * 查询旺店通所有物料档案信息
+     * @return
+     */
+    List<MaterialArchive> selectFromWdt(String inventoryCode);
+
 }

@@ -1,0 +1,64 @@
+package com.ruoyi.pricemechanismfillingmain.service;
+
+import com.ruoyi.pricemechanismfillingmain.domain.PriceMechanismFillingMain;
+import com.ruoyi.pricemechanismfillingmain.dto.PriceMechanismFillingDto;
+import com.ruoyi.pricemechanismfillingmain.dto.PriceMechanismFillingRequestDto;
+
+import java.util.List;
+
+public interface IPriceMechanismFillingMainService {
+    /**
+     * 查询价格机制填报主列表
+     *
+     * @param priceMechanismFillingMain 价格机制填报主
+     * @return 价格机制填报主集合
+     */
+    public List<PriceMechanismFillingMain> selectPriceMechanismFillingMainList(PriceMechanismFillingMain priceMechanismFillingMain);
+
+    /**
+     * 查询价格机制填报主
+     *
+     * @param id 价格机制填报主ID
+     * @return 价格机制填报主
+     */
+    public PriceMechanismFillingMain selectPriceMechanismFillingMainById(Long id);
+
+    /**
+     * 新增价格机制填报主
+     *
+     * @param priceMechanismFillingMain 价格机制填报主
+     * @return 结果
+     */
+    public int insertPriceMechanismFillingMain(PriceMechanismFillingMain priceMechanismFillingMain);
+
+    /**
+     * 修改价格机制填报主
+     *
+     * @param priceMechanismFillingMain 价格机制填报主
+     * @return 结果
+     */
+    public int updatePriceMechanismFillingMain(PriceMechanismFillingMain priceMechanismFillingMain);
+
+    /**
+     * 删除价格机制填报主
+     *
+     * @param id 价格机制填报主ID
+     * @return 结果
+     */
+    public int deletePriceMechanismFillingMainById(Long id);
+
+    /**
+     * 批量删除价格机制填报主
+     *
+     * @param ids 需要删除的数据ID
+     * @return 结果
+     */
+    public int deletePriceMechanismFillingMainByIds(Long[] ids);
+
+    /**
+     * 新增价格填报机制
+     * @param priceMechanismFillingRequestDto
+     * @return
+     */
+    int insertPriceMechanism(PriceMechanismFillingRequestDto priceMechanismFillingRequestDto);
+}
