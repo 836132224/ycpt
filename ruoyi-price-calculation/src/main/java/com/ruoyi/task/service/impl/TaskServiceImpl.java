@@ -1,8 +1,8 @@
-package com.ruoyi.service.impl;
+package com.ruoyi.task.service.impl;
 
 import com.alibaba.fastjson2.JSON;
 import com.alibaba.fastjson2.JSONObject;
-import com.ruoyi.mapper.TaskMapper;
+import com.ruoyi.task.mapper.TaskMapper;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.*;
@@ -32,8 +32,9 @@ public class TaskServiceImpl {
     }
 
     /**
+     *
      * 根据全局用户ID获取飞书用户ID
-
+     *
      */
     public void getFeishuUserIdOfGlobalUserId(Map<String,Object> user) throws InterruptedException {
         //获取token
