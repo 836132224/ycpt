@@ -1,5 +1,7 @@
 package com.ruoyi.pricemechanismfillingmain.service.impl;
 
+import com.ruoyi.common.annotation.DataSource;
+import com.ruoyi.common.enums.DataSourceType;
 import com.ruoyi.common.utils.SecurityUtils;
 import com.ruoyi.pricemechanismfillingmain.domain.PriceMechanismActivity;
 import com.ruoyi.pricemechanismfillingmain.domain.PriceMechanismActivityMaterial;
@@ -107,7 +109,7 @@ public class PriceMechanismFillingMainServiceImpl implements IPriceMechanismFill
         //机制主表数据填充
         PriceMechanismFillingMain priceMechanismFillingMain = new PriceMechanismFillingMain();
         priceMechanismFillingMain.setId(UUID.randomUUID().toString().replace("-",""));
-        priceMechanismFillingMain.setUserName("admin");
+        priceMechanismFillingMain.setUserName(SecurityUtils.getUsername());
         //填报人id
         priceMechanismFillingMain.setUserId(userId);
         BeanUtils.copyProperties(priceMechanismFillingRequestDto, priceMechanismFillingMain);
@@ -115,8 +117,9 @@ public class PriceMechanismFillingMainServiceImpl implements IPriceMechanismFill
         BigDecimal pitProductionEstimation = priceMechanismFillingRequestDto.getPitProductionEstimation();
         //佣金比例
         BigDecimal commissionRate = priceMechanismFillingRequestDto.getCommissionRate();
-        //坑位费
+        // 坑位费
         BigDecimal pitFee = priceMechanismFillingRequestDto.getPitFee();
+        BigDecimal dtoRoi = priceMechanismFillingRequestDto.getRoi();
 
         // 计算 ROI
         if (pitProductionEstimation != null && commissionRate != null && pitFee != null) {
@@ -124,7 +127,12 @@ public class PriceMechanismFillingMainServiceImpl implements IPriceMechanismFill
             BigDecimal denominator = pitFee.add(commissionAmount);
             if (denominator.compareTo(BigDecimal.ZERO) != 0) {
                 BigDecimal roi = pitProductionEstimation.divide(denominator, 2, RoundingMode.HALF_UP);
-                priceMechanismFillingMain.setRoi(roi);
+                // 比较计算的ROI和从前端获取的ROI
+                if (roi.compareTo(dtoRoi) == 0) {
+                    priceMechanismFillingMain.setRoi(roi);
+                } else {
+                    return -1;
+                }
             } else {
                 priceMechanismFillingMain.setRoi(BigDecimal.ZERO);
             }
@@ -157,10 +165,13 @@ public class PriceMechanismFillingMainServiceImpl implements IPriceMechanismFill
                 priceMechanismActivity.setMechanismId(priceMechanismFillingMain.getId());
                 priceMechanismActivityMapper.insertPriceMechanismActivity(priceMechanismActivity);
 
+
                 // 机制活动商品数据填充
                 List<PriceMechanismActivityMaterialDto> materials = activityDto.getMaterials();
                 if (materials != null) {
                     for (PriceMechanismActivityMaterialDto materialDto : materials) {
+                        //获取活动主表品牌key
+                        String brandDictionaryName = priceMechanismFillingMain.getBrandDictionaryName();
                         PriceMechanismActivityMaterial priceMechanismActivityMaterial = new PriceMechanismActivityMaterial();
                         BeanUtils.copyProperties(materialDto, priceMechanismActivityMaterial);
                         priceMechanismActivityMaterial.setActivityId(priceMechanismActivity.getId());
@@ -168,7 +179,18 @@ public class PriceMechanismFillingMainServiceImpl implements IPriceMechanismFill
                         priceMechanismActivityMaterial.setId(UUID.randomUUID().toString().replace("-",""));
                         priceMechanismActivityMaterial.setActivityId(priceMechanismActivity.getId());
                         priceMechanismActivityMaterial.setCreateBy(SecurityUtils.getUsername());
-                        priceMechanismActivityMaterialMapper.insertPriceMechanismActivityMaterial(priceMechanismActivityMaterial);
+
+                        //获取物料属性key
+                        String materialPropertiesKey = materialDto.getMaterialPropertiesKey();
+                        if(materialPropertiesKey.equals("0") || materialPropertiesKey.equals("2")){
+                            if(brandDictionaryName.equals(materialDto.getMaterialBrand())){
+                                priceMechanismActivityMaterialMapper.insertPriceMechanismActivityMaterial(priceMechanismActivityMaterial);
+                            }else {
+                                return -2;
+                            }
+                        } else{
+                            priceMechanismActivityMaterialMapper.insertPriceMechanismActivityMaterial(priceMechanismActivityMaterial);
+                        }
                     }
                 }
             }

@@ -24,7 +24,7 @@ public interface PriceMechanismActivityMapper {
      * @param id 机制活动ID
      * @return 机制活动
      */
-    public PriceMechanismActivity selectPriceMechanismActivityById(Long id);
+    public PriceMechanismActivity selectPriceMechanismActivityById(String id);
 
     /**
      * 新增机制活动
@@ -48,7 +48,7 @@ public interface PriceMechanismActivityMapper {
      * @param id 机制活动ID
      * @return 结果
      */
-    public int deletePriceMechanismActivityById(Long id);
+    public int deletePriceMechanismActivityById(String id);
 
     /**
      * 批量删除机制活动
@@ -56,5 +56,5 @@ public interface PriceMechanismActivityMapper {
      * @param ids 需要删除的数据ID
      * @return 结果
      */
-    public int deletePriceMechanismActivityByIds(Long[] ids);
+    public int deletePriceMechanismActivityByIds(String[] ids);
 }

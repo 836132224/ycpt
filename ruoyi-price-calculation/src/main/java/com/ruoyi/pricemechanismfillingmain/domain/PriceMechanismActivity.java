@@ -96,6 +96,8 @@ public class PriceMechanismActivity extends BaseEntity {
     @Excel(name = "活动：购物金得")
     private BigDecimal activityShoppingGoldEarned;
 
+    private BigDecimal retailTotalPrice;
+
     /** 是88vip（0: 是 1:否） */
     @Excel(name = "是88vip（0: 是 1:否）")
     private Integer has88vip;
@@ -126,6 +128,14 @@ public class PriceMechanismActivity extends BaseEntity {
     /** 预留字段5 */
     @Excel(name = "预留字段5")
     private String def5;
+
+    public BigDecimal getRetailTotalPrice() {
+        return retailTotalPrice;
+    }
+
+    public void setRetailTotalPrice(BigDecimal retailTotalPrice) {
+        this.retailTotalPrice = retailTotalPrice;
+    }
 
     // Getters and Setters
     public String getId() {

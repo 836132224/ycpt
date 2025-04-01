@@ -1,5 +1,7 @@
 package com.ruoyi.feishu.service;
 
+import com.ruoyi.pricemechanismfillingmain.domain.PriceMechanismFillingMain;
+
 public interface FeishuApprovalService {
 
     /**
@@ -8,4 +10,6 @@ public interface FeishuApprovalService {
      * @return
      */
     String getApprovalDetailUrl(String approvalId);
+
+    String submitApprovalToFeishu(PriceMechanismFillingMain priceMechanismFillingMain);
 }
