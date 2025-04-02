@@ -112,6 +112,12 @@
         from price_mechanism_activity_material
         where id = #{id}
     </select>
+    <select id="selectByForeignKey"  resultMap="PriceMechanismActivityMaterialResult">
+        select
+        <include refid="PriceMechanismActivityMaterialColumns"/>
+        from price_mechanism_activity_material
+        where activity_id = #{activityId}
+    </select>
 
     <insert id="insertPriceMechanismActivityMaterial" useGeneratedKeys="true" keyProperty="id">
         insert into price_mechanism_activity_material

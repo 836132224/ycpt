@@ -85,6 +85,13 @@
         ON ojpr.`货品编号` = ppbb.material_code
         where `货品编号`  like concat('%', #{inventoryCode}, '%')
     </select>
+    <select id="findTypeByBrand" resultMap="MaterialArchiveResult">
+        select distinct product from material_archive
+        <where>
+            <if test="brand != null  and brand != ''"> and brand = #{brand}</if>
+             and product != ''
+        </where>
+    </select>
 
     <insert id="insertMaterialArchive" parameterType="MaterialArchive" useGeneratedKeys="true" keyProperty="id">
         insert into material_archive

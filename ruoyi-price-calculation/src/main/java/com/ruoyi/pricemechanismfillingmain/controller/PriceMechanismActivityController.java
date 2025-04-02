@@ -34,10 +34,21 @@ public class PriceMechanismActivityController extends BaseController {
     /**
      * 获取机制活动详细信息
      */
-    @PreAuthorize("@ss.hasPermi('pricemechanismfillingmain:activity:query')")
+//    @PreAuthorize("@ss.hasPermi('pricemechanismfillingmain:activity:query')")
     @GetMapping(value = "/{id}")
     public AjaxResult getInfo(@PathVariable("id") String id) {
         return AjaxResult.success(priceMechanismActivityService.selectPriceMechanismActivityById(id));
+    }
+
+    /**
+     * 根据机制id查询相关计算数据
+     * @param mechanismId
+     * @return
+     */
+    @GetMapping(value = "/getInfoByMechanismId/{mechanismId}")
+    public AjaxResult getInfoByMechanismId(@PathVariable("mechanismId") String mechanismId) {
+        List<PriceMechanismActivity> list = priceMechanismActivityService.selectPriceMechanismActivityByMechanismId(mechanismId);
+        return AjaxResult.success(list);
     }
 
     /**

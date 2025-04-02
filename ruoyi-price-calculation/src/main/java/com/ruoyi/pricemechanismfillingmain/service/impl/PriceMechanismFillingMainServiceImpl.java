@@ -105,11 +105,12 @@ public class PriceMechanismFillingMainServiceImpl implements IPriceMechanismFill
 
     @Override
     public int insertPriceMechanism(PriceMechanismFillingRequestDto priceMechanismFillingRequestDto) {
-        Long userId = SecurityUtils.getUserId();
+//        Long userId = SecurityUtils.getUserId();
+        Long userId = 1L;
         //机制主表数据填充
         PriceMechanismFillingMain priceMechanismFillingMain = new PriceMechanismFillingMain();
         priceMechanismFillingMain.setId(UUID.randomUUID().toString().replace("-",""));
-        priceMechanismFillingMain.setUserName(SecurityUtils.getUsername());
+//        priceMechanismFillingMain.setUserName(SecurityUtils.getUsername());
         //填报人id
         priceMechanismFillingMain.setUserId(userId);
         BeanUtils.copyProperties(priceMechanismFillingRequestDto, priceMechanismFillingMain);
@@ -149,7 +150,7 @@ public class PriceMechanismFillingMainServiceImpl implements IPriceMechanismFill
         priceMechanismFillingMain.setMechanismStatus(0);
         priceMechanismFillingMain.setCreateTime(new Date());
         priceMechanismFillingMain.setApprovalCreationTime(new Date());
-        priceMechanismFillingMain.setCreateBy(SecurityUtils.getUsername());
+//        priceMechanismFillingMain.setCreateBy(SecurityUtils.getUsername());
         priceMechanismFillingMainMapper.insertPriceMechanismFillingMain(priceMechanismFillingMain);
         // 机制活动数据填充
         List<PriceMechanismActivityDto> activities = priceMechanismFillingRequestDto.getActivities();
@@ -160,7 +161,7 @@ public class PriceMechanismFillingMainServiceImpl implements IPriceMechanismFill
                 priceMechanismActivity.setMechanismId(priceMechanismFillingMain.getId());
                 priceMechanismActivity.setCreateTime(new Date());
                 priceMechanismActivity.setMechanismId(priceMechanismFillingMain.getId());
-                priceMechanismActivity.setCreateBy(SecurityUtils.getUsername());
+//                priceMechanismActivity.setCreateBy(SecurityUtils.getUsername());
                 priceMechanismActivity.setId(UUID.randomUUID().toString().replace("-",""));
                 priceMechanismActivity.setMechanismId(priceMechanismFillingMain.getId());
                 priceMechanismActivityMapper.insertPriceMechanismActivity(priceMechanismActivity);
@@ -178,7 +179,8 @@ public class PriceMechanismFillingMainServiceImpl implements IPriceMechanismFill
                         priceMechanismActivityMaterial.setCreateTime(new Date());
                         priceMechanismActivityMaterial.setId(UUID.randomUUID().toString().replace("-",""));
                         priceMechanismActivityMaterial.setActivityId(priceMechanismActivity.getId());
-                        priceMechanismActivityMaterial.setCreateBy(SecurityUtils.getUsername());
+//                        priceMechanismActivityMaterial.setCreateBy(SecurityUtils.getUsername());
+
 
                         //获取物料属性key
                         String materialPropertiesKey = materialDto.getMaterialPropertiesKey();

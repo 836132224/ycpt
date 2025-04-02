@@ -57,4 +57,11 @@ public interface PriceMechanismActivityMapper {
      * @return 结果
      */
     public int deletePriceMechanismActivityByIds(String[] ids);
+
+    /**
+     * 根据机制主表id查询机制活动列表数据
+     * @param mechanismId
+     * @return
+     */
+    List<PriceMechanismActivity> selectPriceMechanismActivityByMechanismId(String mechanismId);
 }

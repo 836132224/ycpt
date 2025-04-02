@@ -176,4 +176,9 @@ public class MaterialArchiveServiceImpl implements IMaterialArchiveService
     public List<MaterialArchive> selectFromWdt(String inventoryCode) {
         return materialArchiveMapper.selectFromWdt(inventoryCode);
     }
+
+    @Override
+    public List<MaterialArchive> findTypeByBrand(String brand) {
+        return materialArchiveMapper.findTypeByBrand(brand);
+    }
 }

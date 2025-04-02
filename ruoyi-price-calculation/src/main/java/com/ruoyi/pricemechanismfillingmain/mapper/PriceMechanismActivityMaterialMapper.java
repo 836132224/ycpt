@@ -57,4 +57,11 @@ public interface PriceMechanismActivityMaterialMapper  {
      * @return 结果
      */
     public int deletePriceMechanismActivityMaterialByIds(Long[] ids);
+
+    /**
+     * 根据机制id获取机制商品列表
+     * @param id
+     * @return
+     */
+    List<PriceMechanismActivityMaterial> selectByForeignKey(String activityId);
 }

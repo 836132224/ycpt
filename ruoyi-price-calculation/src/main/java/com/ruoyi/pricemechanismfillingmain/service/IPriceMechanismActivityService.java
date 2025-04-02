@@ -53,4 +53,11 @@ public interface IPriceMechanismActivityService {
      * @return 结果
      */
     int deletePriceMechanismActivityByIds(String[] ids);
+
+    /**
+     * 根据 mechanismId 查询 mechanismActivity
+     * @param mechanismId mechanismId
+     * @return mechanismActivity
+     */
+    List<PriceMechanismActivity> selectPriceMechanismActivityByMechanismId(String mechanismId);
 }

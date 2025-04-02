@@ -72,6 +72,18 @@ public class MaterialArchiveController extends BaseController
     }
 
     /**
+     * 根据品牌查询商品分类，前端选择物料下拉框时的数据
+     * @param brand
+     * @return
+     */
+    @GetMapping("/findTypeByBrand")
+    public AjaxResult findTypeByBrand(String brand)
+    {
+        List<MaterialArchive> list = materialArchiveService.findTypeByBrand(brand);
+        return AjaxResult.success(list);
+    }
+
+    /**
      * 新增物料档案
      */
     @PreAuthorize("@ss.hasPermi('system:archive:add')")

@@ -2,135 +2,147 @@ package com.ruoyi.feishu.service.impl;
 
 import com.alibaba.fastjson2.JSON;
 import com.alibaba.fastjson2.JSONObject;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import com.google.gson.JsonParser;
+import com.lark.oapi.Client;
+import com.lark.oapi.core.utils.Jsons;
+import com.lark.oapi.service.contact.v3.model.BatchGetIdUserReq;
+import com.lark.oapi.service.contact.v3.model.BatchGetIdUserReqBody;
+import com.lark.oapi.service.contact.v3.model.BatchGetIdUserResp;
+import com.lark.oapi.service.contact.v3.model.UserContactInfo;
 import com.ruoyi.common.utils.http.HttpUtils;
 import com.ruoyi.feishu.config.FeishuConfig;
 import com.ruoyi.feishu.service.FeishuApprovalService;
-import com.ruoyi.pricemechanismfillingmain.domain.PriceMechanismFillingMain;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.HttpEntity;
-import org.springframework.http.HttpHeaders;
-import org.springframework.http.MediaType;
+import org.springframework.http.*;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 
+import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.Map;
-import java.util.Objects;
+import java.util.concurrent.ConcurrentHashMap;
 
 @Service
+@Slf4j
 public class FeishuApprovalServiceImpl implements FeishuApprovalService {
 
     @Autowired
     private FeishuConfig feishuConfig;
 
+    private static final String FEISHU_API = "https://open.feishu.cn/open-apis";
+
     @Autowired
     private RestTemplate restTemplate;
 
-    @Override
-    public String getApprovalDetailUrl(String approvalId) {
-        String accessToken = getAccessToken();
-        if (accessToken == null) {
-            return null;
-        }
 
-        String url = "https://open.feishu.cn/open-apis/approval/v4/instances/" + approvalId;
-        Map<String, String> headers = new HashMap<>();
-        headers.put("Authorization", "Bearer " + accessToken);
+    // 缓存令牌及其过期时间
+    private final ConcurrentHashMap<String, TokenInfo> tokenCache = new ConcurrentHashMap<>();
 
-        String response = HttpUtils.sendGet(url, headers);
-        if (response != null) {
-            JSONObject jsonObject = JSON.parseObject(response);
-            if (jsonObject.getIntValue("code") == 0) {
-                JSONObject data = jsonObject.getJSONObject("data");
-                String approvalDetailUrl = data.getString("approval_detail_url");
-                return approvalDetailUrl;
-            } else {
-                return null;
-            }
-        } else {
-            return null;
+    private static class TokenInfo {
+        String token;
+        long expireTime;
+
+        TokenInfo(String token, long expireTime) {
+            this.token = token;
+            this.expireTime = expireTime;
         }
     }
 
-    private String getAccessToken() {
-        String url = "https://open.feishu.cn/open-apis/auth/v3/tenant_access_token/internal/";
-        Map<String, String> headers = new HashMap<>();
-        headers.put("Content-Type", "application/json");
-
-        Map<String, String> params = new HashMap<>();
-        params.put("app_id", feishuConfig.getAppId());
-        params.put("app_secret", feishuConfig.getAppSecret());
-
-        String response = HttpUtils.sendPost(url, headers, params);
-        if (response != null) {
-            // 解析响应，获取access_token
-            // 示例响应：
-            // {"code": 0, "msg": "success", "data": {"tenant_access_token": "your-access-token", "expire": 7200}}
-            JSONObject jsonObject = JSON.parseObject(response);
-            if (jsonObject.getIntValue("code") == 0) {
-                JSONObject data = jsonObject.getJSONObject("data");
-                String accessToken = data.getString("tenant_access_token");
-                return accessToken;
-            } else {
-                return null;
-            }
-        } else {
-            return null;
+    /**
+     * 获取飞书应用访问令牌
+     */
+    @Override
+    public String getAccessToken() {
+        String cacheKey = "tenant_access_token";
+        TokenInfo tokenInfo = tokenCache.get(cacheKey);
+        if (tokenInfo != null && tokenInfo.expireTime > System.currentTimeMillis()) {
+            return tokenInfo.token;
         }
+
+        // 重新获取令牌
+        String url = FEISHU_API + "/auth/v3/tenant_access_token/internal/";
+        HttpHeaders headers = new HttpHeaders();
+        headers.setContentType(MediaType.APPLICATION_JSON);
+        Map<String, Object> body = new HashMap<>();
+        body.put("app_id", feishuConfig.getAppId());
+        body.put("app_secret", feishuConfig.getAppSecret());
+        HttpEntity<Map<String, Object>> request = new HttpEntity<>(body, headers);
+        ResponseEntity<Map> response = restTemplate.postForEntity(url, request, Map.class);
+
+        if (response.getStatusCode() == HttpStatus.OK) {
+            Map<String, Object> responseBody = response.getBody();
+            if (responseBody.containsKey("tenant_access_token") && responseBody.containsKey("expire")) {
+                String tenantAccessToken = responseBody.get("tenant_access_token").toString();
+                long expire = Long.parseLong(responseBody.get("expire").toString());
+                long expireTime = System.currentTimeMillis() + (expire - 60) * 1000; // 提前1分钟过期
+                tokenCache.put(cacheKey, new TokenInfo(tenantAccessToken, expireTime));
+                return tenantAccessToken;
+            }
+        }
+        log.error("Failed to get access token from Feishu API");
+        return "error";
     }
 
 
     /**
-     * 提交审批数据到飞书
-     * @param priceMechanismFillingMain 审批数据
-     * @return 审批实例ID
+     * 提交审批实例
      */
-    public String submitApprovalToFeishu(PriceMechanismFillingMain priceMechanismFillingMain) {
-        String url = "https://open.feishu.cn/open-apis/approval/v4/instances";
-        String accessToken = getAccessToken();
+    @Override
+    public JSONObject submitApproval(String userId, Map<String, Object> formData) {
+        String url = FEISHU_API + "/approval/v4/instances";
+        String token = getAccessToken();
 
-        HttpHeaders headers = new HttpHeaders();
-        headers.setContentType(MediaType.APPLICATION_JSON);
-        headers.setBearerAuth(Objects.requireNonNull(accessToken));
+        Map<String, Object> params = new HashMap<>();
+        params.put("approval_code", feishuConfig.getApprovalCode());
+        params.put("user_id", userId);
+        params.put("form", JSON.toJSONString(formData));
 
-        String requestBody = "{\n" +
-                "  \"user_id_type\": \"user_id\",\n" +
-                "  \"approvers\": [\n" +
-                "    {\n" +
-                "      \"user_id\": \"user_id_1\"\n" +
-                "    }\n" +
-                "  ],\n" +
-                "  \"form\": {\n" +
-                "    \"fields\": " + priceMechanismFillingMain.getBrandDictionaryName() + "\n" +
-                "  },\n" +
-                "  \"process_code\": \"" + priceMechanismFillingMain.getDiscountMethodsName() + "\"\n" +
-                "}";
+        Map<String, String> headers = new HashMap<>();
+        headers.put("Authorization", "Bearer " + token);
+        headers.put("Content-Type", "application/json");
 
-        HttpEntity<String> request = new HttpEntity<>(requestBody, headers);
-
-        String response = restTemplate.postForObject(url, request, String.class);
-
-        // 解析响应获取审批实例ID
-        String approvalInstanceId = parseApprovalInstanceId(response);
-
-        return approvalInstanceId;
+        String response = HttpUtils.sendPostWithHeaders(url, JSON.toJSONString(params), headers);
+        return JSONObject.parseObject(response);
     }
 
-    private String parseApprovalInstanceId(String response) {
-        ObjectMapper objectMapper = new ObjectMapper();
-        try {
-            JsonNode rootNode = objectMapper.readTree(response);
-            JsonNode dataNode = rootNode.path("data");
-            JsonNode instanceCodeNode = dataNode.path("instance_code");
-            if (instanceCodeNode.isTextual()) {
-                return instanceCodeNode.asText();
-            } else {
-                throw new RuntimeException("Failed to parse approval instance ID from response: " + response);
-            }
-        } catch (Exception e) {
-            throw new RuntimeException("Failed to parse response: " + response, e);
+
+    /**
+     * 根据手机号获取飞书用户ID
+     */
+    @Override
+    public String getUserIdByMobile(String mobile) throws Exception {
+        // 构建client
+        Client client = Client.newBuilder(feishuConfig.getAppId(), feishuConfig.getAppSecret()).build();
+
+        // 创建请求对象
+        BatchGetIdUserReq req = BatchGetIdUserReq.newBuilder()
+                .userIdType("open_id")
+                .batchGetIdUserReqBody(BatchGetIdUserReqBody.newBuilder()
+                        .mobiles(new String[]{mobile})
+                        .includeResigned(true)
+                        .build())
+                .build();
+
+        // 发起请求
+        BatchGetIdUserResp resp = client.contact().v3().user().batchGetId(req);
+
+        // 处理服务端错误
+        if (!resp.success()) {
+            throw new Exception(String.format("code:%s,msg:%s,reqId:%s, resp:%s",
+                    resp.getCode(), resp.getMsg(), resp.getRequestId(),
+                    Jsons.createGSON(true, false).
+                            toJson(JsonParser.parseString(new String(resp.getRawResponse().getBody(), StandardCharsets.UTF_8)))));
         }
+
+        // 业务数据处理
+        UserContactInfo[] userList = resp.getData().getUserList();
+        for (UserContactInfo userContactInfo : userList) {
+            String userId = userContactInfo.getUserId();
+            log.info("飞书用户id", userId);
+            return userId;
+        }
+
+        return "获取用户id失败";
     }
 }

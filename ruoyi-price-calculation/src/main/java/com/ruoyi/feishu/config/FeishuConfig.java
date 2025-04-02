@@ -12,7 +12,6 @@ public class FeishuConfig {
 
     private String appId;
     private String appSecret;
-
     private String approvalCode;
 
     private String redirectUrl = "http://internalai1.xajuzi.com/oauth/callback";

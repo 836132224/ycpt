@@ -96,4 +96,5 @@ public class PriceMechanismFillingMainController extends BaseController {
     public AjaxResult remove(@PathVariable Long[] ids) {
         return toAjax(priceMechanismFillingMainService.deletePriceMechanismFillingMainByIds(ids));
     }
+
 }
