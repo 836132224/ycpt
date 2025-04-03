@@ -9,7 +9,7 @@
         <navbar @setLayout="setLayout" />
         <!-- <tags-view v-if="needTagsView" /> -->
       </div>
-      <app-main />
+      <app-main style="flex: 1;overflow-y: auto;" />
       <settings ref="settingRef" />
     </div>
   </div>

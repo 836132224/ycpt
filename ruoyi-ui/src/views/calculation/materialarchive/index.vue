@@ -1,196 +1,132 @@
 <template>
   <div class="app-container">
     <el-form :model="queryParams" ref="queryRef" :inline="true" v-show="showSearch" label-width="68px">
-      <el-form-item label="存货主体" prop="inventorySubject">
-        <el-input
-            v-model="queryParams.inventorySubject"
-            placeholder="请输入存货主体"
-            clearable
-            @keyup.enter="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="存货编码" prop="inventoryCode">
-        <el-input
-            v-model="queryParams.inventoryCode"
-            placeholder="请输入存货编码"
-            clearable
-            @keyup.enter="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="存货名称" prop="inventoryName">
-        <el-input
-            v-model="queryParams.inventoryName"
-            placeholder="请输入存货名称"
-            clearable
-            @keyup.enter="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="存货简称" prop="inventoryShortName">
-        <el-input
-            v-model="queryParams.inventoryShortName"
-            placeholder="请输入存货简称"
-            clearable
-            @keyup.enter="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="存货规格" prop="inventorySpec">
-        <el-input
-            v-model="queryParams.inventorySpec"
-            placeholder="请输入存货规格"
-            clearable
-            @keyup.enter="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="品牌" prop="brand">
-        <el-input
-            v-model="queryParams.brand"
-            placeholder="请输入品牌"
-            clearable
-            @keyup.enter="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="产品" prop="product">
-        <el-input
-            v-model="queryParams.product"
-            placeholder="请输入产品"
-            clearable
-            @keyup.enter="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="单价" prop="unitPrice">
-        <el-input
-            v-model="queryParams.unitPrice"
-            placeholder="请输入单价"
-            clearable
-            @keyup.enter="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="存货成本" prop="inventoryCost">
-        <el-input
-            v-model="queryParams.inventoryCost"
-            placeholder="请输入存货成本"
-            clearable
-            @keyup.enter="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="税率(%)" prop="taxRate">
-        <el-input
-            v-model="queryParams.taxRate"
-            placeholder="请输入税率(%)"
-            clearable
-            @keyup.enter="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item>
-        <el-button type="primary" icon="Search" @click="handleQuery">搜索</el-button>
-        <el-button icon="Refresh" @click="resetQuery">重置</el-button>
-      </el-form-item>
+      <el-row :gutter="20">
+        <el-col :span="6">
+          <el-form-item label="存货主体" prop="inventorySubject" style="width: 100%;">
+            <el-select v-model="queryParams.inventorySubject" placeholder="请选择存货主体">
+              <el-option v-for="item in company_entity" :key="item.value" :label="item.label" :value="item.value" />
+            </el-select>
+          </el-form-item>
+        </el-col>
+        <el-col :span="6">
+          <el-form-item label="存货编码" prop="inventoryCode" style="width: 100%;">
+            <el-input v-model.trim="queryParams.inventoryCode" placeholder="请输入存货编码" clearable
+              @keyup.enter="handleQuery" />
+          </el-form-item>
+        </el-col>
+        <el-col :span="6">
+          <el-form-item label="品牌" prop="brand" style="width: 100%;">
+            <el-select v-model="queryParams.brand" placeholder="请选择品牌">
+              <el-option v-for="item in brand_choice" :key="item.value" :label="item.label" :value="item.label" />
+            </el-select>
+          </el-form-item>
+        </el-col>
+        <el-col :span="6">
+          <el-form-item label="产品" prop="product" style="width: 100%;">
+            <el-input v-model.trim="queryParams.product" placeholder="请输入产品" clearable @keyup.enter="handleQuery" />
+          </el-form-item>
+        </el-col>
+        <el-col :span="6">
+          <el-form-item>
+            <el-button type="primary" icon="Search" @click="handleQuery">搜索</el-button>
+            <el-button icon="Refresh" @click="resetQuery">重置</el-button>
+          </el-form-item>
+        </el-col>
+      </el-row>
     </el-form>
 
     <el-row :gutter="10" class="mb8">
       <el-col :span="1.5">
-        <el-button
-            type="primary"
-            plain
-            icon="Plus"
-            @click="handleAdd"
-            v-hasPermi="['system:archive:add']"
-        >新增</el-button>
+        <el-button type="primary" plain icon="Plus" @click="handleAdd"
+          v-hasPermi="['system:archive:add']">新增</el-button>
       </el-col>
       <el-col :span="1.5">
-        <el-button
-            type="success"
-            plain
-            icon="Edit"
-            :disabled="single"
-            @click="handleUpdate"
-            v-hasPermi="['system:archive:edit']"
-        >修改</el-button>
+        <el-button type="danger" plain icon="Delete" :disabled="multiple" @click="handleDelete"
+          v-hasPermi="['system:archive:remove']">删除</el-button>
       </el-col>
       <el-col :span="1.5">
-        <el-button
-            type="danger"
-            plain
-            icon="Delete"
-            :disabled="multiple"
-            @click="handleDelete"
-            v-hasPermi="['system:archive:remove']"
-        >删除</el-button>
+        <el-button type="warning" plain icon="Download" @click="handleExport"
+          v-hasPermi="['system:archive:export']">导出</el-button>
       </el-col>
       <el-col :span="1.5">
-        <el-button
-            type="warning"
-            plain
-            icon="Download"
-            @click="handleExport"
-            v-hasPermi="['system:archive:export']"
-        >导出</el-button>
+        <el-button type="info" plain icon="Upload" @click="handleImport">导入</el-button>
       </el-col>
-      <right-toolbar v-model:showSearch="showSearch" @queryTable="getList"></right-toolbar>
+      <!-- <right-toolbar v-model:showSearch="showSearch" @queryTable="getList"></right-toolbar> -->
     </el-row>
 
     <el-table v-loading="loading" :data="archiveList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="主键ID" align="center" prop="id" />
-      <el-table-column label="存货主体" align="center" prop="inventorySubject" />
+      <el-table-column label="存货主体" align="center" prop="inventorySubject">
+        <template #default="scope">
+          <dict-tag :options="company_entity" :value="scope.row.inventorySubject" />
+        </template>
+      </el-table-column>
       <el-table-column label="存货编码" align="center" prop="inventoryCode" />
       <el-table-column label="存货名称" align="center" prop="inventoryName" />
       <el-table-column label="存货简称" align="center" prop="inventoryShortName" />
       <el-table-column label="存货规格" align="center" prop="inventorySpec" />
       <el-table-column label="品牌" align="center" prop="brand" />
       <el-table-column label="产品" align="center" prop="product" />
-      <el-table-column label="单价" align="center" prop="unitPrice" />
-      <el-table-column label="存货成本" align="center" prop="inventoryCost" />
+      <el-table-column label="单价(元)" align="center" prop="unitPrice" />
+      <el-table-column label="存货成本(元)" align="center" prop="inventoryCost" />
       <el-table-column label="税率(%)" align="center" prop="taxRate" />
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template #default="scope">
-          <el-button link type="primary" icon="Edit" @click="handleUpdate(scope.row)" v-hasPermi="['system:archive:edit']">修改</el-button>
-          <el-button link type="primary" icon="Delete" @click="handleDelete(scope.row)" v-hasPermi="['system:archive:remove']">删除</el-button>
+          <el-button link type="primary" icon="Edit" @click="handleUpdate(scope.row)"
+            v-hasPermi="['system:archive:edit']">修改</el-button>
+          <el-button link type="primary" icon="Delete" @click="handleDelete(scope.row)"
+            v-hasPermi="['system:archive:remove']">删除</el-button>
         </template>
       </el-table-column>
     </el-table>
 
-    <pagination
-        v-show="total>0"
-        :total="total"
-        v-model:page="queryParams.pageNum"
-        v-model:limit="queryParams.pageSize"
-        @pagination="getList"
-    />
+    <pagination v-show="total > 0" :total="total" v-model:page="queryParams.pageNum"
+      v-model:limit="queryParams.pageSize" @pagination="getList" />
 
     <!-- 添加或修改物料档案对话框 -->
-    <el-dialog :title="title" v-model="open" width="500px" append-to-body>
+    <el-dialog :title="title" v-model="open" width="45%" append-to-body draggable destroy-on-close>
       <el-form ref="archiveRef" :model="form" :rules="rules" label-width="80px">
         <el-form-item label="存货主体" prop="inventorySubject">
-          <el-input v-model="form.inventorySubject" placeholder="请输入存货主体" />
+          <el-select v-model="form.inventorySubject" placeholder="请选择存货主体">
+            <el-option v-for="item in company_entity" :key="item.value" :label="item.label" :value="item.value" />
+          </el-select>
         </el-form-item>
         <el-form-item label="存货编码" prop="inventoryCode">
-          <el-input v-model="form.inventoryCode" placeholder="请输入存货编码" />
+          <el-select v-model="form.inventoryCode" filterable remote reserve-keyword placeholder="请选择存货编码"
+            @change="handleInventoryCode" :remote-method="getfromWdt" :loading="loading">
+            <el-option v-for="item in fromWdtList" :key="item.inventoryCode" :label="item.inventoryCode"
+              :value="item.inventoryCode" />
+          </el-select>
         </el-form-item>
         <el-form-item label="存货名称" prop="inventoryName">
-          <el-input v-model="form.inventoryName" placeholder="请输入存货名称" />
+          <el-input v-model.trim="form.inventoryName" placeholder="请输入存货名称" disabled />
         </el-form-item>
         <el-form-item label="存货简称" prop="inventoryShortName">
-          <el-input v-model="form.inventoryShortName" placeholder="请输入存货简称" />
+          <el-input v-model.trim="form.inventoryShortName" placeholder="请输入存货简称" disabled />
         </el-form-item>
         <el-form-item label="存货规格" prop="inventorySpec">
-          <el-input v-model="form.inventorySpec" placeholder="请输入存货规格" />
+          <el-input v-model.trim="form.inventorySpec" placeholder="请输入存货规格" disabled />
         </el-form-item>
-        <el-form-item label="品牌" prop="brand">
-          <el-input v-model="form.brand" placeholder="请输入品牌" />
+        <el-form-item label="品牌" prop="brandKey">
+          <el-select v-model="form.brandKey" placeholder="请选择品牌" @change="handleBrand" disabled>
+            <el-option v-for="item in brand_choice" :key="item.value" :label="item.label" :value="item.value" />
+          </el-select>
         </el-form-item>
-        <el-form-item label="产品" prop="product">
-          <el-input v-model="form.product" placeholder="请输入产品" />
-        </el-form-item>
-        <el-form-item label="单价" prop="unitPrice">
-          <el-input v-model="form.unitPrice" placeholder="请输入单价" />
-        </el-form-item>
-        <el-form-item label="存货成本" prop="inventoryCost">
-          <el-input v-model="form.inventoryCost" placeholder="请输入存货成本" />
-        </el-form-item>
-        <el-form-item label="税率(%)" prop="taxRate">
-          <el-input v-model="form.taxRate" placeholder="请输入税率(%)" />
-        </el-form-item>
+        <div v-if="title == '修改物料档案'">
+          <el-form-item label="产品" prop="product">
+            <el-input v-model.trim="form.product" placeholder="请输入产品" />
+          </el-form-item>
+          <el-form-item label="单价" prop="unitPrice">
+            <el-input-number v-model.trim="form.unitPrice" :precision="2" :step="0.1" :min="0" />
+          </el-form-item>
+          <el-form-item label="存货成本" prop="inventoryCost">
+            <el-input-number v-model.trim="form.inventoryCost" :precision="2" :step="0.1" :min="0" />
+          </el-form-item>
+          <el-form-item label="税率(%)" prop="taxRate">
+            <el-input-number v-model.trim="form.taxRate" :precision="2" :step="0.1" :min="0" />
+          </el-form-item>
+        </div>
       </el-form>
       <template #footer>
         <div class="dialog-footer">
@@ -199,15 +135,38 @@
         </div>
       </template>
     </el-dialog>
+
+    <el-dialog :title="upload.title" v-model="upload.open" width="400px" append-to-body draggable destroy-on-close>
+      <el-upload ref="uploadRef" :limit="1" accept=".xlsx, .xls" :headers="upload.headers"
+        :action="upload.url + '?updateSupport=' + upload.updateSupport" :disabled="upload.isUploading"
+        :on-progress="handleFileUploadProgress" :on-success="handleFileSuccess" :auto-upload="false" drag>
+        <el-icon class="el-icon--upload"><upload-filled /></el-icon>
+        <div class="el-upload__text">将文件拖到此处，或<em>点击上传</em></div>
+        <template #tip>
+          <div class="el-upload__tip text-center">
+            <span>仅允许导入xls、xlsx格式文件。</span>
+            <el-link type="primary" :underline="false" style="font-size: 12px; vertical-align: baseline"
+              @click="importTemplate">下载模板</el-link>
+          </div>
+        </template>
+      </el-upload>
+      <template #footer>
+        <div class="dialog-footer">
+          <el-button type="primary" @click="submitFileForm">确 定</el-button>
+          <el-button @click="upload.open = false">取 消</el-button>
+        </div>
+      </template>
+    </el-dialog>
   </div>
 </template>
 
 <script setup name="Archive">
-import { listArchive, getArchive, delArchive, addArchive, updateArchive } from "@/api/calculation/materialarchive/materialarchive.js";
-
+import { listArchive, getArchive, delArchive, addArchive, updateArchive, getArchiveNameList, getArchivefromWdt } from "@/api/calculation/materialarchive/materialarchive.js";
+import { getToken } from "@/utils/auth";
 const { proxy } = getCurrentInstance();
-
+const { brand_choice, company_entity } = proxy.useDict("brand_choice", "company_entity");
 const archiveList = ref([]);
+const fromWdtList = ref([])
 const open = ref(false);
 const loading = ref(true);
 const showSearch = ref(true);
@@ -216,7 +175,21 @@ const single = ref(true);
 const multiple = ref(true);
 const total = ref(0);
 const title = ref("");
-
+const codeList = ref([])
+const upload = reactive({
+  // 是否显示弹出层（用户导入）
+  open: false,
+  // 弹出层标题（用户导入）
+  title: "",
+  // 是否禁用上传
+  isUploading: false,
+  // 是否更新已经存在的用户数据
+  updateSupport: 0,
+  // 设置上传的请求头部
+  headers: { Authorization: "Bearer " + getToken() },
+  // 上传的地址
+  url: import.meta.env.VITE_APP_BASE_API + "/system/archive/importData"
+});
 const data = reactive({
   form: {},
   queryParams: {
@@ -235,7 +208,7 @@ const data = reactive({
   },
   rules: {
     inventoryCode: [
-      { required: true, message: "存货编码不能为空", trigger: "blur" }
+      { required: true, message: "存货编码不能为空", trigger: "change" }
     ],
     inventoryName: [
       { required: true, message: "存货名称不能为空", trigger: "blur" }
@@ -246,7 +219,7 @@ const data = reactive({
 const { queryParams, form, rules } = toRefs(data);
 
 /** 查询物料档案列表 */
-function getList() {
+function getList () {
   loading.value = true;
   listArchive(queryParams.value).then(response => {
     archiveList.value = response.rows;
@@ -256,13 +229,13 @@ function getList() {
 }
 
 // 取消按钮
-function cancel() {
+function cancel () {
   open.value = false;
   reset();
 }
 
 // 表单重置
-function reset() {
+function reset () {
   form.value = {
     id: null,
     inventorySubject: null,
@@ -284,33 +257,56 @@ function reset() {
 }
 
 /** 搜索按钮操作 */
-function handleQuery() {
+function handleQuery () {
   queryParams.value.pageNum = 1;
   getList();
 }
 
 /** 重置按钮操作 */
-function resetQuery() {
+function resetQuery () {
   proxy.resetForm("queryRef");
   handleQuery();
 }
-
+async function getNameList (query) {
+  if (query) {
+    loading.value = true
+    setTimeout(async () => {
+      loading.value = false
+      const { data } = await getArchiveNameList({ inventoryCode: query })
+      codeList.value = data
+    }, 200)
+  } else {
+    codeList.value = []
+  }
+}
+function getfromWdt (query) {
+  if (query) {
+    loading.value = true
+    setTimeout(async () => {
+      const { data } = await getArchivefromWdt({ inventoryCode: query })
+      fromWdtList.value = data
+      loading.value = false
+    }, 500)
+  } else {
+    codeList.value = []
+  }
+}
 // 多选框选中数据
-function handleSelectionChange(selection) {
+function handleSelectionChange (selection) {
   ids.value = selection.map(item => item.id);
   single.value = selection.length != 1;
   multiple.value = !selection.length;
 }
 
 /** 新增按钮操作 */
-function handleAdd() {
+function handleAdd () {
   reset();
   open.value = true;
   title.value = "添加物料档案";
 }
 
 /** 修改按钮操作 */
-function handleUpdate(row) {
+function handleUpdate (row) {
   reset();
   const _id = row.id || ids.value
   getArchive(_id).then(response => {
@@ -319,9 +315,32 @@ function handleUpdate(row) {
     title.value = "修改物料档案";
   });
 }
-
+function handleInventoryCode () {
+  const obj = fromWdtList.value.find(item => item.inventoryCode == form.value.inventoryCode)
+  if (obj != -1) {
+    form.value.inventoryName = obj.inventoryName
+    form.value.brand = obj.brand
+    form.value.brandKey = brand_choice.value.find(item => item.label == obj.brand).value
+    form.value.inventoryShortName = obj.inventoryShortName
+    form.value.inventorySpec = obj.inventorySpec
+  } else {
+    form.value.inventoryName = null
+    form.value.brand = null
+    form.value.brandKey = null
+    form.value.inventoryShortName = null
+    form.value.inventorySpec = null
+  }
+}
+function handleBrand () {
+  const obj = brand_choice.value.find(item => item.value == form.value.brandKey)
+  if (obj != -1) {
+    form.value.brand = obj.label
+  } else {
+    form.value.brand = null
+  }
+}
 /** 提交按钮 */
-function submitForm() {
+function submitForm () {
   proxy.$refs["archiveRef"].validate(valid => {
     if (valid) {
       if (form.value.id != null) {
@@ -342,22 +361,47 @@ function submitForm() {
 }
 
 /** 删除按钮操作 */
-function handleDelete(row) {
+function handleDelete (row) {
   const _ids = row.id || ids.value;
-  proxy.$modal.confirm('是否确认删除物料档案编号为"' + _ids + '"的数据项？').then(function() {
+  proxy.$modal.confirm('是否确认删除所选物料的数据项？').then(function () {
     return delArchive(_ids);
   }).then(() => {
     getList();
     proxy.$modal.msgSuccess("删除成功");
-  }).catch(() => {});
+  }).catch(() => { });
 }
 
 /** 导出按钮操作 */
-function handleExport() {
+function handleExport () {
   proxy.download('system/archive/export', {
     ...queryParams.value
   }, `archive_${new Date().getTime()}.xlsx`)
 }
+/** 导入按钮操作 */
+function handleImport () {
+  upload.title = "物料信息导入";
+  upload.open = true;
+};
 
+function importTemplate () {
+  proxy.download("system/archive/importTemplate", {
+  }, `archive_template_${new Date().getTime()}.xlsx`);
+};
+/** 提交上传文件 */
+function submitFileForm () {
+  proxy.$refs["uploadRef"].submit();
+};
+/**文件上传中处理 */
+const handleFileUploadProgress = (event, file, fileList) => {
+  upload.isUploading = true;
+};
+/** 文件上传成功处理 */
+const handleFileSuccess = (response, file, fileList) => {
+  upload.open = false;
+  upload.isUploading = false;
+  proxy.$refs["uploadRef"].handleRemove(file);
+  proxy.$alert("<div style='overflow: auto;overflow-x: hidden;max-height: 70vh;padding: 10px 20px 0;'>" + response.msg + "</div>", "导入结果", { dangerouslyUseHTMLString: true });
+  getList();
+};
 getList();
 </script>

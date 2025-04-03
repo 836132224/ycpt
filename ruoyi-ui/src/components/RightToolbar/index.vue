@@ -8,14 +8,16 @@
         <el-button circle icon="Refresh" @click="refresh()" />
       </el-tooltip>
       <el-tooltip class="item" effect="dark" content="显隐列" placement="top" v-if="columns">
-        <el-button circle icon="Menu" @click="showColumn()" v-if="showColumnsType == 'transfer'"/>
-        <el-dropdown trigger="click" :hide-on-click="false" style="padding-left: 12px" v-if="showColumnsType == 'checkbox'">
+        <el-button circle icon="Menu" @click="showColumn()" v-if="showColumnsType == 'transfer'" />
+        <el-dropdown trigger="click" :hide-on-click="false" style="padding-left: 12px"
+          v-if="showColumnsType == 'checkbox'">
           <el-button circle icon="Menu" />
           <template #dropdown>
             <el-dropdown-menu>
               <template v-for="item in columns" :key="item.key">
                 <el-dropdown-item>
-                  <el-checkbox :checked="item.visible" @change="checkboxChange($event, item.label)" :label="item.label" />
+                  <el-checkbox :checked="item.visible" @change="checkboxChange($event, item.label)"
+                    :label="item.label" />
                 </el-dropdown-item>
               </template>
             </el-dropdown-menu>
@@ -23,13 +25,8 @@
         </el-dropdown>
       </el-tooltip>
     </el-row>
-    <el-dialog :title="title" v-model="open" append-to-body>
-      <el-transfer
-        :titles="['显示', '隐藏']"
-        v-model="value"
-        :data="columns"
-        @change="dataChange"
-      ></el-transfer>
+    <el-dialog :title="title" v-model="open" append-to-body draggable destroy-on-close>
+      <el-transfer :titles="['显示', '隐藏']" v-model="value" :data="columns" @change="dataChange"></el-transfer>
     </el-dialog>
   </div>
 </template>
@@ -80,17 +77,17 @@ const style = computed(() => {
 });
 
 // 搜索
-function toggleSearch() {
+function toggleSearch () {
   emits("update:showSearch", !props.showSearch);
 }
 
 // 刷新
-function refresh() {
+function refresh () {
   emits("queryTable");
 }
 
 // 右侧列表元素变化
-function dataChange(data) {
+function dataChange (data) {
   for (let item in props.columns) {
     const key = props.columns[item].key;
     props.columns[item].visible = !data.includes(key);
@@ -98,7 +95,7 @@ function dataChange(data) {
 }
 
 // 打开显隐列dialog
-function showColumn() {
+function showColumn () {
   open.value = true;
 }
 
@@ -112,7 +109,7 @@ if (props.showColumnsType == 'transfer') {
 }
 
 // 勾选
-function checkboxChange(event, label) {
+function checkboxChange (event, label) {
   props.columns.filter(item => item.label == label)[0].visible = event;
 }
 
@@ -124,9 +121,11 @@ function checkboxChange(event, label) {
   display: block;
   margin-left: 0px;
 }
+
 :deep(.el-transfer__button:first-child) {
   margin-bottom: 10px;
 }
+
 :deep(.el-dropdown-menu__item) {
   line-height: 30px;
   padding: 0 17px;

@@ -1,83 +1,265 @@
 <template>
   <div style="margin: 15px 0;margin-bottom: 30px;">
-    <el-table :data="tableData" style="width: 100%" height="45vh">
+    <el-table :data="activities.tableData" style="width: 100%" height="45vh">
       <el-table-column type="expand">
         <template #default="props">
-          <el-table :data="tableData" :border="childBorder">
-            <el-table-column :prop="item.props" :label="item.label" v-for="item in tableProps" center
-              :width="item.weith">
+          <el-table :data="props.row.materials" border @click.stop="handleTableClick">
+            <el-table-column :prop="item.props" :label="item.label" v-for="item in tableProps" :width="item.width"
+              show-overflow-tooltip>
               <template #default="scope" v-if="item.props === item.slots">
-                <div v-if="item.slots === 'address'" @click.stop>
-                  <el-input-number v-model="num" :min="1" />
+                <div @click.stop>
+                  <div v-if="item.slots === 'materialNum'">
+                    <el-input-number v-model="scope.row.materialNum" @click.native.stop :min="1" />
+                  </div>
+                  <el-select v-model="scope.row.materialPropertiesKey" class="m-2" placeholder="请选择产品性质"
+                    v-if="item.slots == 'materialPropertiesKey'" @click.native.stop
+                    @change="handleChange(material_properties, scope.row.materialPropertiesKey, scope.$index, props.$index)">
+                    <el-option v-for="item in material_properties" :key="item.value" :label="item.label"
+                      :value="item.value" />
+                  </el-select>
+                  <div v-if="item.slots == 'retailTotalPrice'">{{ (scope.row.materialPrice *
+                    scope.row.materialNum).toFixed(2) }}</div>
                 </div>
-                <el-select v-model="value" class="m-2" placeholder="Select" v-if="item.slots == 'name'">
-                  <el-option v-for="item in options" :key="item.value" :label="item.label" :value="item.value" />
-                </el-select>
-                <div v-if="item.slots == 'date'">{{ (1 * 235).toFixed(2) }}</div>
               </template>
             </el-table-column>
             <el-table-column label="操作" fixed="right">
               <template #default="scope">
-                <el-button type="text">删除</el-button>
+                <div @click.native.stop="handleDelS(props.$index, scope.$index)">
+                  <el-link :underline="false" type="primary">删除</el-link>
+                </div>
               </template>
             </el-table-column>
           </el-table>
         </template>
       </el-table-column>
-      <el-table-column prop="date" label="Date" />
+      <el-table-column prop="activityName" label="机制名称" show-overflow-tooltip />
       <el-table-column label="操作" fixed="right" width="220">
         <template #default="scope">
-          <el-button type="text">删除机制</el-button>
-          <el-button type="text">添加商品</el-button>
+          <el-link :underline="false" type="primary" @click="handleDelM(scope.$index)">删除机制</el-link>
+          <el-link :underline="false" type="primary" @click="handleAdd(scope.$index)">添加商品</el-link>
         </template>
       </el-table-column>
     </el-table>
 
-
+    <el-dialog v-model="dialogVisible" title="添加商品" width="80%" draggable destroy-on-close>
+      <el-form :model="queryParams" ref="queryRef" label-width="96px">
+        <el-row :gutter="20">
+          <el-col :span="6">
+            <el-form-item label="商品名称" style="width: 100%;">
+              <el-input v-model="queryParams.inventoryName" placeholder="请输入商品名称" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="商品简称">
+              <el-input v-model="queryParams.inventoryShortName" placeholder="请输入商品简称" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="商品编号">
+              <el-input v-model="queryParams.inventoryCode" placeholder="请输入商品编号" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="品牌">
+              <el-select v-model="queryParams.brandKey" placeholder="请选择品牌">
+                <el-option v-for="item in brand_choice" :key="item.value" :label="item.label" :value="item.value" />
+              </el-select>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="商品分类">
+              <el-select v-model="queryParams.product" placeholder="请选择商品分类">
+                <el-option v-for="item in productList" :key="item.value" :label="item.label" :value="item.label" />
+              </el-select>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-button icon="Refresh" @click="resetQuery">重置</el-button>
+          </el-col>
+        </el-row>
+      </el-form>
+      <el-table :data="tableShop" ref="tableShopRef" style="width: 100%" @select="handleSelectionChange" row-key="id">
+        <el-table-column type="selection" width="55" align="center" />
+        <el-table-column :prop="item.props" :label="item.label" v-for="item in shopProps" show-overflow-tooltip>
+          <template #default="scope" v-if="item.props == item.slots">{{ scope.row.name }} </template>
+        </el-table-column>
+      </el-table>
+      <pagination v-show="total > 0" :total="total" v-model:page="queryParams.pageNum"
+        v-model:limit="queryParams.pageSize" @pagination="getList" />
+      <template #footer>
+        <div style="padding-right: 20px;">
+          <el-badge :value="multipleSelection.length" class="item">
+            <el-button type="primary" icon="Check" @click="handleSave">
+              保存
+            </el-button>
+          </el-badge>
+        </div>
+      </template>
+    </el-dialog>
   </div>
 </template>
 
 <script setup>
-const tableData = defineModel('tableData', { default: [], type: Array })
+import { listArchive, findTypeByBrand } from "@/api/calculation/materialarchive/materialarchive.js";
+const activities = defineModel('activities', { default: {}, type: Object })
+const dialogVisible = ref(false)
+const { proxy } = getCurrentInstance();
+const { brand_choice, material_properties } = proxy.useDict("brand_choice", "material_properties");
+const data = reactive({
+  queryParams: {
+    pageNum: 1,
+    pageSize: 10,
+    inventorySubject: null,
+    inventoryCode: null,
+    inventoryName: null,
+    inventoryShortName: null,
+    inventorySpec: null,
+    brand: null,
+    product: null,
+    unitPrice: null,
+    inventoryCost: null,
+    taxRate: null,
+  },
+});
+const productList = ref([])
+const { queryParams } = toRefs(data);
+const total = ref(0)
+const queryRef = ref(null)
 const tableProps = [
-  { props: 'date', label: '货品编号' },
-  { props: 'name', label: '货品名称' },
-  { props: 'address', label: '品牌', },
-  { props: 'date', label: '规格' },
-  { props: 'name', label: '价格' },
-  { props: 'address', label: '数量', slots: 'address', weith: '200' },
-  { props: 'name', label: '产品性质', slots: 'name', weith: '200' },
-  { props: 'date', label: '零售总价', slots: 'date', },
+  { props: 'materialCode', label: '货品编号' },
+  { props: 'materialName', label: '货品名称' },
+  { props: 'materialBrand', label: '品牌', },
+  { props: 'materialSpecification', label: '规格' },
+  { props: 'materialPrice', label: '价格' },
+  { props: 'materialNum', label: '数量', slots: 'materialNum', width: '200' },
+  { props: 'materialPropertiesKey', label: '产品性质', slots: 'materialPropertiesKey', width: '200' },
+  { props: 'retailTotalPrice', label: '零售总价', slots: 'retailTotalPrice', },
 ]
+const tableShop = ref([])
+const tableShopRef = ref()
+const loading = ref(false)
 const num = ref(1)
 const value = ref('')
-
-const options = [
-  {
-    value: 'Option1',
-    label: 'Option1',
-  },
-  {
-    value: 'Option2',
-    label: 'Option2',
-  },
-  {
-    value: 'Option3',
-    label: 'Option3',
-  },
-  {
-    value: 'Option4',
-    label: 'Option4',
-  },
-  {
-    value: 'Option5',
-    label: 'Option5',
-  },
+const multipleSelection = ref([])
+const tableIndex = ref(null)
+const shopProps = [
+  { props: 'inventoryName', label: '货品名称' },
+  { props: 'inventoryShortName', label: '货品简称' },
+  { props: 'inventoryCode', label: '货品编号' },
+  { props: 'inventorySpec', label: '规格' },
+  { props: 'brand', label: '品牌', },
+  { props: 'product', label: '分类', },
+  { props: 'unitPrice', label: '价格', },
 ]
+function resetQuery () {
+  queryParams.value = {
+    pageNum: 1,
+    pageSize: 10,
+    brandKey: activities.value.formData.brandDictionaryKey,
+    inventoryName: null,
+    inventoryShortName: null,
+    inventoryCode: null,
+    inventorySpec: null,
+    product: null,
+  }
+  getList()
+}
+function getfindTypeByBrand () {
+  console.log(activities.value.formData.brandDictionaryName, 'sssssssss');
+
+  findTypeByBrand({ brand: activities.value.formData.brandDictionaryName || undefined }).then(res => {
+    const { data } = res;
+    productList.value = data.map(item => {
+      return { label: item.product, value: item.id }
+    })
+  })
+}
+
+function handleAdd (index) {
+  multipleSelection.value = []
+  dialogVisible.value = true
+  tableIndex.value = index
+  console.log(tableIndex.value, 'tableIndex.value');
+
+}
+watchEffect(async () => {
+  getList()
+  getfindTypeByBrand()
+});
+
+function getList () {
+  loading.value = true;
+  queryParams.value.brandKey = activities.value.formData.brandDictionaryKey
+  listArchive(queryParams.value).then(response => {
+    tableShop.value = response.rows;
+    total.value = response.total;
+    selectList()
+    loading.value = false;
+  });
+}
+
+function handleSelectionChange (selection, row) {
+  const isSelected = multipleSelection.value.findIndex(res => res.id === row.id)
+  if (isSelected !== -1) {
+    multipleSelection.value.splice(isSelected, 1)
+  } else {
+    multipleSelection.value.push(row)
+  }
+  const newData = Array.from(new Set(multipleSelection.value))
+  multipleSelection.value = newData
+}
+
+function selectList () {
+  tableShopRef.value?.clearSelection()
+  const selectedIds = new Set(multipleSelection.value.map(item => item.id));
+  const filterList = tableShop.value.filter(item => selectedIds.has(item.id));
+  nextTick(() => {
+    filterList.forEach(item => {
+      tableShopRef.value?.toggleRowSelection(item, true)
+    })
+  })
+}
+
+function handleSave () {
+  if (activities.value.tableData[tableIndex.value].materials.length == 0) {
+    activities.value.tableData[tableIndex.value].activityName = multipleSelection.value[0].inventoryName
+  }
+  const materials = multipleSelection.value.map(item => {
+    return {
+      materialCode: item.inventoryCode,
+      materialName: item.inventoryName,
+      materialBrand: item.brand,
+      materialSpecification: item.inventorySpec,
+      materialPrice: item.unitPrice || 0,
+      materialNum: 1,
+      materialPropertiesKey: undefined,
+      materialPropertiesName: undefined,
+      retailTotalPrice: undefined,
+    }
+  })
+  activities.value.tableData[tableIndex.value].materials = activities.value.tableData[tableIndex.value].materials.concat(materials)
+  dialogVisible.value = false
+}
+function handleDelS (index, ind) {
+  activities.value.tableData[index].materials.splice(ind, 1)
+}
+function handleDelM (index) {
+  activities.value.tableData[index].splice(index, 1)
+}
+function handleTableClick (e) {
+  e.stopPropagation()
+}
+function handleChange (list, val, index, ind) {
+  activities.value.tableData[ind].materials[index].materialPropertiesName = list.find(item => item.value == val).label;
+}
 </script>
 
 <style scoped lang="scss">
 ::v-deep .el-table__expanded-cell {
   padding: 0 20px;
+}
+
+.el-link {
+  margin-right: 8px;
 }
 </style>

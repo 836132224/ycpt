@@ -1,7 +1,7 @@
 <template>
   <div class="icon-dialog">
     <el-dialog v-model="value" width="980px" :close-on-click-modal="false" :modal-append-to-body="false" @open="onOpen"
-      @close="onClose">
+      @close="onClose" draggable destroy-on-close>
       <template #header="{ close, titleId, titleClass }">
         选择图标
         <el-input v-model="key" size="small" :style="{ width: '260px' }" placeholder="请输入图标名称" prefix-icon="Search"
@@ -35,9 +35,9 @@ for (const [key] of Object.entries(ElementPlusIconsVue)) {
   originList.push(key)
 }
 
-function onOpen() { }
-function onClose() { }
-function onSelect(icon) {
+function onOpen () { }
+function onClose () { }
+function onSelect (icon) {
   active.value = icon
   emit('select', icon)
   value.value = false

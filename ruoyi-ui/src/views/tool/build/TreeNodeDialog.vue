@@ -1,7 +1,7 @@
 <template>
   <div>
     <el-dialog title="添加选项" v-model="open" width="800px" :close-on-click-modal="false" :modal-append-to-body="false"
-      @open="onOpen" @close="onClose">
+      @open="onOpen" @close="onClose" draggable destroy-on-close>
       <el-form ref="treeNodeForm" :model="formData" :rules="rules" label-width="100px">
         <el-col :span="24">
           <el-form-item label="选项名" prop="label">
@@ -13,8 +13,8 @@
             <el-input v-model="formData.value" placeholder="请输入选项值" clearable>
               <template #append>
                 <el-select v-model="dataType" :style="{ width: '100px' }">
-                  <el-option v-for="(item, index) in dataTypeOptions" :key="index" :label="item.label" :value="item.value"
-                    :disabled="item.disabled" />
+                  <el-option v-for="(item, index) in dataTypeOptions" :key="index" :label="item.label"
+                    :value="item.value" :disabled="item.disabled" />
                 </el-select>
               </template>
 
@@ -68,18 +68,18 @@ const dataTypeOptions = ref([
 const id = ref(100)
 const treeNodeForm = ref()
 
-function onOpen() {
+function onOpen () {
   formData.value = {
     label: undefined,
     value: undefined
   }
 }
 
-function onClose() {
+function onClose () {
   open.value = false
 }
 
-function handelConfirm() {
+function handelConfirm () {
   treeNodeForm.value.validate(valid => {
     if (!valid) return
     if (dataType.value === 'number') {

@@ -1,5 +1,5 @@
 <template>
-  <el-dialog v-model="open" width="500px" title="选择生成类型" @open="onOpen" @close="onClose">
+  <el-dialog v-model="open" width="500px" title="选择生成类型" @open="onOpen" @close="onClose" draggable destroy-on-close>
     <el-form ref="codeTypeForm" :model="formData" :rules="rules" label-width="100px">
       <el-form-item label="生成类型" prop="type">
         <el-radio-group v-model="formData.type">
@@ -53,15 +53,15 @@ const typeOptions = ref([
     value: 'dialog'
   }
 ])
-function onOpen() {
+function onOpen () {
   if (props.showFileName) {
     formData.value.fileName = `${+new Date()}.vue`
   }
 }
-function onClose() {
+function onClose () {
   open.value = false
 }
-function handelConfirm() {
+function handelConfirm () {
   codeTypeForm.value.validate(valid => {
     if (!valid) return
     emit('confirm', { ...formData.value })
