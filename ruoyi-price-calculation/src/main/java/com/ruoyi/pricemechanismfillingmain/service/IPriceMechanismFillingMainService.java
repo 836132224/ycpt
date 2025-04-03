@@ -21,7 +21,7 @@ public interface IPriceMechanismFillingMainService {
      * @param id 价格机制填报主ID
      * @return 价格机制填报主
      */
-    public PriceMechanismFillingMain selectPriceMechanismFillingMainById(Long id);
+    public PriceMechanismFillingMain selectPriceMechanismFillingMainById(String id);
 
     /**
      * 新增价格机制填报主

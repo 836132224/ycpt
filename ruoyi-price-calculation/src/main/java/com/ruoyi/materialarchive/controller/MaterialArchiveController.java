@@ -1,8 +1,6 @@
 package com.ruoyi.materialarchive.controller;
 
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import javax.servlet.http.HttpServletResponse;
 
 import com.ruoyi.materialarchive.domain.MaterialArchive;
@@ -73,30 +71,27 @@ public class MaterialArchiveController extends BaseController
         return success(materialArchiveService.selectMaterialArchiveById(id));
     }
 
+
     /**
      * 根据品牌查询商品分类，前端选择物料下拉框时的数据
      * @param brandList
      * @return
      */
     @GetMapping("/findTypeByBrands")
-    public AjaxResult findTypeByBrands(@RequestParam String brandList) {
+    public AjaxResult findTypeByBrands(String brandList) {
+        if(Objects.isNull(brandList)){
+            MaterialArchive materialArchive = new MaterialArchive();
+            List<MaterialArchive> materialArchives = materialArchiveService.selectMaterialArchiveList(materialArchive);
+            return AjaxResult.success(materialArchives);
+        }
         // 将逗号拼接的品牌字符串拆分成单个品牌
         String[] brands = brandList.split(",");
-
-        Map<String, List<MaterialArchive>> map = new HashMap<>();
+        List<MaterialArchive> materialArchiveList = new ArrayList<>();
         for (String brand : brands) {
-            try {
-                List<MaterialArchive> list = materialArchiveService.findTypeByBrand(brand.trim());
-                if (list != null) {
-                    map.put(brand.trim(), list);
-                } else {
-                    logger.warn("No material archives found for brand: {}", brand.trim());
-                }
-            } catch (Exception e) {
-                logger.error("Error fetching material archives for brand: {}", brand.trim(), e);
-            }
+            List<MaterialArchive> list = materialArchiveService.findTypeByBrand(brand.trim());
+            materialArchiveList.addAll(list);
         }
-        return AjaxResult.success(map);
+        return AjaxResult.success(materialArchiveList);
     }
 
 

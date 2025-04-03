@@ -1,5 +1,6 @@
 package com.ruoyi.pricemechanismfillingmain.service;
 
+import com.ruoyi.common.core.domain.AjaxResult;
 import com.ruoyi.pricemechanismfillingmain.domain.PriceMechanismActivity;
 
 import java.util.List;
@@ -59,5 +60,5 @@ public interface IPriceMechanismActivityService {
      * @param mechanismId mechanismId
      * @return mechanismActivity
      */
-    List<PriceMechanismActivity> selectPriceMechanismActivityByMechanismId(String mechanismId);
+    AjaxResult selectPriceMechanismActivityByMechanismId(String mechanismId, String type);
 }
