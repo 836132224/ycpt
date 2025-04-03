@@ -45,10 +45,11 @@ public class PriceMechanismActivityController extends BaseController {
      * @param mechanismId
      * @return
      */
-    @GetMapping(value = "/getInfoByMechanismId/{mechanismId}")
-    public AjaxResult getInfoByMechanismId(@PathVariable("mechanismId") String mechanismId) {
-        List<PriceMechanismActivity> list = priceMechanismActivityService.selectPriceMechanismActivityByMechanismId(mechanismId);
-        return AjaxResult.success(list);
+    @GetMapping(value = "/getInfoByMechanismId/{mechanismId}/{type}")
+    public AjaxResult getInfoByMechanismId(@PathVariable("mechanismId") String mechanismId,
+                                           @PathVariable("type") String type) {
+        AjaxResult list = priceMechanismActivityService.selectPriceMechanismActivityByMechanismId(mechanismId,type);
+        return list;
     }
 
     /**

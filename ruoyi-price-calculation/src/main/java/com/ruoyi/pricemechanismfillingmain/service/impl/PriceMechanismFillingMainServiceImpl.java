@@ -54,7 +54,7 @@ public class PriceMechanismFillingMainServiceImpl implements IPriceMechanismFill
      * @return 价格机制填报主
      */
     @Override
-    public PriceMechanismFillingMain selectPriceMechanismFillingMainById(Long id) {
+    public PriceMechanismFillingMain selectPriceMechanismFillingMainById(String id) {
         return priceMechanismFillingMainMapper.selectPriceMechanismFillingMainById(id);
     }
 
@@ -118,12 +118,16 @@ public class PriceMechanismFillingMainServiceImpl implements IPriceMechanismFill
         BigDecimal pitProductionEstimation = priceMechanismFillingRequestDto.getPitProductionEstimation();
         //佣金比例
         BigDecimal commissionRate = priceMechanismFillingRequestDto.getCommissionRate();
+
+        // 将佣金比例从整数转换为百分数（小数形式）
+        BigDecimal commissionRateDecimal = commissionRate.divide(BigDecimal.valueOf(100), 4, RoundingMode.HALF_UP);
+        priceMechanismFillingMain.setCommissionRate(commissionRateDecimal);
         // 坑位费
         BigDecimal pitFee = priceMechanismFillingRequestDto.getPitFee();
         BigDecimal dtoRoi = priceMechanismFillingRequestDto.getRoi();
 
         // 计算 ROI
-        if (pitProductionEstimation != null && commissionRate != null && pitFee != null) {
+        if (pitProductionEstimation != null && commissionRateDecimal != null && pitFee != null) {
             BigDecimal commissionAmount = pitProductionEstimation.multiply(commissionRate.divide(BigDecimal.valueOf(100)));
             BigDecimal denominator = pitFee.add(commissionAmount);
             if (denominator.compareTo(BigDecimal.ZERO) != 0) {
