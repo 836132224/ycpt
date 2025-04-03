@@ -3,126 +3,123 @@
     <el-form :model="form" :rules="rules" ref="userRef" label-width="96px">
       <el-row :gutter="20">
         <el-col :span="6">
-          <el-form-item label="手机号" prop="nickName" style="width: 100%;">
-            <el-input v-model="form.nickName" placeholder="请输入用户昵称" maxlength="30" />
+          <el-form-item label="手机号" prop="userPhone" style="width: 100%;">
+            <el-input v-model.trim="form.userPhone" disabled />
           </el-form-item>
         </el-col>
         <el-col :span="6">
-          <el-form-item label="填报人" prop="deptId">
-            <el-tree-select v-model="form.deptId" :data="enabledDeptOptions"
-              :props="{ value: 'id', label: 'label', children: 'children' }" value-key="id" placeholder="请选择归属部门"
-              check-strictly />
+          <el-form-item label="填报人" prop="userName">
+            <el-input v-model.trim="form.userName" disabled />
           </el-form-item>
         </el-col>
 
         <el-col :span="6">
-          <el-form-item label="平台" prop="phonenumber">
-            <el-input v-model="form.phonenumber" placeholder="请输入手机号码" maxlength="11" />
+          <el-form-item label="平台" prop="platformKey">
+            <el-select v-model.trim="form.platformKey" placeholder="请选择平台"
+              @change="changeDict(platform_options, 'platformKey', 'platformName')">
+              <el-option v-for="dict in platform_options" :key="dict.value" :label="dict.label"
+                :value="dict.value"></el-option>
+            </el-select>
           </el-form-item>
         </el-col>
         <el-col :span="6">
-          <el-form-item label="大促等级" prop="email">
-            <el-input v-model="form.email" placeholder="请输入邮箱" maxlength="50" />
+          <el-form-item label="大促等级" prop="promotionLevelKey">
+            <el-select v-model.trim="form.promotionLevelKey" placeholder="请选择大促等级"
+              @change="changeDict(promotion_level, 'promotionLevelKey', 'promotionLevelName')">
+              <el-option v-for="dict in promotion_level" :key="dict.value" :label="dict.label"
+                :value="dict.value"></el-option>
+            </el-select>
           </el-form-item>
         </el-col>
 
 
         <el-col :span="6" v-if="route.meta.title == '达播'">
-          <el-form-item label="达人名称" prop="userName">
-            <el-input v-model="form.userName" placeholder="请输入用户名称" maxlength="30" />
+          <el-form-item label="达人名称" prop="expertName">
+            <el-input v-model.trim="form.expertName" placeholder="请输入达人名称" />
           </el-form-item>
         </el-col>
         <el-col :span="6" v-if="route.meta.title == '达播'">
-          <el-form-item label="达人等级" prop="password">
-            <el-input v-model="form.password" placeholder="请输入用户密码" type="password" maxlength="20" show-password />
+          <el-form-item label="达人等级" prop="expertLevelKey">
+            <el-select v-model.trim="form.expertLevelKey" placeholder="请选择达人等级"
+              @change="changeDict(expert_level, 'expertLevelKey', 'expertLevelName')">
+              <el-option v-for="dict in expert_level" :key="dict.value" :label="dict.label"
+                :value="dict.value"></el-option>
+            </el-select>
           </el-form-item>
         </el-col>
 
         <el-col :span="6" v-if="route.meta.title == '达播'">
-          <el-form-item label="合作频次">
-            <el-select v-model="form.sex" placeholder="请选择">
-              <el-option v-for="dict in sys_user_sex" :key="dict.value" :label="dict.label"
+          <el-form-item label="合作频次" prop="cooperationFrequencyKey">
+            <el-select v-model.trim="form.cooperationFrequencyKey" placeholder="请选择合作频次"
+              @change="changeDict(cooperation_frequency, 'cooperationFrequencyKey', 'cooperationFrequencyName')">
+              <el-option v-for="dict in cooperation_frequency" :key="dict.value" :label="dict.label"
                 :value="dict.value"></el-option>
             </el-select>
           </el-form-item>
         </el-col>
 
         <el-col :span="6">
-          <el-form-item label="优惠方式">
-            <el-radio-group v-model="form.status">
-              <el-radio v-for="dict in sys_normal_disable" :key="dict.value" :value="dict.value">{{ dict.label
-              }}</el-radio>
-            </el-radio-group>
+          <el-form-item label="优惠方式" prop="discountMethodsKey">
+            <el-select v-model.trim="form.discountMethodsKey" placeholder="请选择优惠方式"
+              @change="changeDict(discount_methods, 'discountMethodsKey', 'discountMethodsName')">
+              <el-option v-for="dict in discount_methods" :key="dict.value" :label="dict.label"
+                :value="dict.value"></el-option>
+            </el-select>
           </el-form-item>
         </el-col>
 
         <el-col :span="6" v-if="route.meta.title == '达播'">
-          <el-form-item label="坑位费">
-            <el-select v-model="form.postIds" multiple placeholder="请选择">
-              <el-option v-for="item in postOptions" :key="item.postId" :label="item.postName" :value="item.postId"
-                :disabled="item.status == 1"></el-option>
-            </el-select>
+          <el-form-item label="坑位费" prop="pitFee">
+            <el-input v-model.trim.trim="form.pitFee" placeholder="请输入坑位费" />
           </el-form-item>
         </el-col>
         <el-col :span="6" v-if="route.meta.title == '达播'">
-          <el-form-item label="直播时间">
-            <el-select v-model="form.roleIds" multiple placeholder="请选择">
-              <el-option v-for="item in roleOptions" :key="item.roleId" :label="item.roleName" :value="item.roleId"
-                :disabled="item.status == 1"></el-option>
-            </el-select>
+          <el-form-item label="直播时间" prop="liveTime">
+            <el-date-picker v-model.trim="form.liveTime" type="datetime" placeholder="请选择直播时间"
+              value-format="YYYY-MM-DD HH:mm:ss" style="width: 100%;" />
           </el-form-item>
         </el-col>
         <el-col :span="6" v-if="route.meta.title == '达播'">
-          <el-form-item label="佣金比例(%)">
-            <el-select v-model="form.postIds" multiple placeholder="请选择">
-              <el-option v-for="item in postOptions" :key="item.postId" :label="item.postName" :value="item.postId"
-                :disabled="item.status == 1"></el-option>
-            </el-select>
+          <el-form-item label="佣金比例(%)" prop="commissionRate" label-width="106px">
+            <el-input v-model.trim="form.commissionRate" />
           </el-form-item>
         </el-col>
         <el-col :span="6">
-          <el-form-item label="直播间名称">
-            <el-select v-model="form.roleIds" multiple placeholder="请选择">
-              <el-option v-for="item in roleOptions" :key="item.roleId" :label="item.roleName" :value="item.roleId"
-                :disabled="item.status == 1"></el-option>
-            </el-select>
+          <el-form-item label="直播间名称" prop="liveRoomName">
+            <el-input v-model.trim="form.liveRoomName" placeholder="请输入直播间名称" />
           </el-form-item>
         </el-col>
         <el-col :span="6" v-if="route.meta.title == '达播'">
-          <el-form-item label="坑产预估">
-            <el-select v-model="form.postIds" multiple placeholder="请选择">
-              <el-option v-for="item in postOptions" :key="item.postId" :label="item.postName" :value="item.postId"
-                :disabled="item.status == 1"></el-option>
-            </el-select>
+          <el-form-item label="坑产预估" prop="pitProductionEstimation">
+            <el-input v-model.trim="form.pitProductionEstimation" placeholder="请输入坑产预估" />
           </el-form-item>
         </el-col>
         <el-col :span="6" v-if="route.meta.title == '达播'">
-          <el-form-item label="Roi">
-            <el-select v-model="form.roleIds" multiple placeholder="请选择">
-              <el-option v-for="item in roleOptions" :key="item.roleId" :label="item.roleName" :value="item.roleId"
-                :disabled="item.status == 1"></el-option>
-            </el-select>
+          <el-form-item label="Roi" prop="roi">
+            <el-input v-model.trim="calculatedValue" disabled />
           </el-form-item>
         </el-col>
         <el-col :span="6">
-          <el-form-item label="品牌">
-            <el-select v-model="form.roleIds" multiple placeholder="请选择">
-              <el-option v-for="item in roleOptions" :key="item.roleId" :label="item.roleName" :value="item.roleId"
-                :disabled="item.status == 1"></el-option>
+          <el-form-item label="品牌" prop="brandDictionaryKey">
+            <el-select v-model.trim="form.brandDictionaryKey" placeholder="请选择品牌"
+              @change="changeDict(brand_choice, 'brandDictionaryKey', 'brandDictionaryName')">
+              <el-option v-for="item in brand_choice" :key="item.value" :label="item.label"
+                :value="item.value"></el-option>
             </el-select>
           </el-form-item>
         </el-col>
         <el-col :span="6">
           <el-form-item label="备注">
-            <el-input v-model="form.remark" type="textarea" placeholder="请输入内容"></el-input>
+            <el-input v-model.trim="form.remark" type="textarea" placeholder="请输入备注" maxlength="80"
+              show-word-limit></el-input>
           </el-form-item>
         </el-col>
       </el-row>
     </el-form>
-    <el-cow>
-      <el-button type="primary" plain icon="Plus" @click="onAddItem">添加机制</el-button>
-    </el-cow>
-    <tableItem v-model:tableData="tableData"></tableItem>
+
+    <el-button type="primary" plain icon="Plus" @click="onAddItem">添加机制</el-button>
+
+    <tableItem v-model:activities="activities"></tableItem>
     <div style="float: right;">
       <el-button type="primary" plain icon="Tickets" @click="toCalculation">测算
       </el-button>
@@ -135,64 +132,204 @@
 import dayjs from 'dayjs'
 import tableItem from "./tableItem.vue";
 import calculationDialog from "./calculation.vue";
-
+import useUserStore from "@/store/modules/user";
+const { userInfo } = useUserStore();
+const { proxy } = getCurrentInstance();
+const { brand_choice, discount_methods, cooperation_frequency, expert_level, promotion_level, platform_options } = proxy.useDict("brand_choice", "discount_methods", "cooperation_frequency", "expert_level", "promotion_level", "platform_options");
 const route = useRoute()
 const router = useRouter()
-const calculation = ref(false)
+
+const calculation = ref({
+  tableData: [],
+  dialogVisible: false
+})
+const activities = ref({
+  tableData: [],
+  formData: {}
+})
+const validateRoi = (rule, value, callback) => {
+  const regex = /^\d+(\.\d{1,2})?$/; // 正则表达式，匹配整数或两位小数
+  if (!regex.test(value)) {
+    callback(new Error('只能输入数字格式，小数保留两位'));
+  } else {
+    callback()
+  }
+}
+const validateRate = (rule, value, callback) => {
+  const regex = /^[+]{0,1}(\d+)$/;
+  if (!regex.test(value)) {
+    callback(new Error('只能输入正整数'));
+  } else {
+    callback()
+  }
+}
 const data = reactive({
   form: {
-    userId: undefined, // 用户ID
-    deptId: undefined, // 部门ID
-    nickName: undefined, // 用户昵称
-    userName: undefined, // 用户名称,
-    email: undefined, // 用户名称,
-    phonenumber: undefined, // 手机号码,
-    password: undefined, // 用户密码,
+    userPhone: userInfo.phonenumber,
+    userId: userInfo.userId,
+    userName: userInfo.userName,
+    mechanismType: null,
+    platformKey: null,
+    platformName: null,
+    promotionLevelKey: null,
+    promotionLevelName: null,
+    expertName: null,
+    expertLevelKey: null,
+    expertLevelName: null,
+    cooperationFrequencyKey: null,
+    cooperationFrequencyName: null,
+    discountMethodsKey: null,
+    discountMethodsName: null,
+    brandDictionaryKey: null,
+    brandDictionaryName: null,
+    pitFee: '',
+    liveTime: null,
+    commissionRate: '',
+    liveRoomName: null,
+    pitProductionEstimation: '',
+    roi: null,
+    remark: null,
+    activityName: null,
+    materialCode: null,
+    materialName: null,
+    materialBrand: null,
+    materialSpecification: null,
+    materialPrice: null,
+    materialNum: null,
+    materialPropertiesKey: null,
+    materialPropertiesName: null,
+    retailTotalPrice: null,
   },
   rules: {
-    userName: [{ required: true, message: "用户名称不能为空", trigger: "blur" }, { min: 2, max: 20, message: "用户名称长度必须介于 2 和 20 之间", trigger: "blur" }],
-    nickName: [{ required: true, message: "用户昵称不能为空", trigger: "blur" }],
-    password: [{ required: true, message: "用户密码不能为空", trigger: "blur" }, { min: 5, max: 20, message: "用户密码长度必须介于 5 和 20 之间", trigger: "blur" }, { pattern: /^[^<>"'|\\]+$/, message: "不能包含非法字符：< > \" ' \\\ |", trigger: "blur" }],
-    email: [{ type: "email", message: "请输入正确的邮箱地址", trigger: ["blur", "change"] }],
-    phonenumber: [{ pattern: /^1[3|4|5|6|7|8|9][0-9]\d{8}$/, message: "请输入正确的手机号码", trigger: "blur" }]
+    platformKey: [{ required: true, message: "平台不能为空", trigger: ["blur", "change"] }],
+    brandDictionaryKey: [{ required: true, message: "品牌不能为空", trigger: ["blur", "change"] }],
+    roi: [{ required: true, message: "Roi不能为空", trigger: "blur" }],
+    liveRoomName: [{ required: true, message: "直播间名称不能为空", trigger: "blur" }],
+    pitProductionEstimation: [{ required: true, message: "坑产预估不能为空", trigger: "blur" }, { validator: validateRoi, trigger: 'blur', message: '请输入数字且小数保留两位' }],
+    commissionRate: [{ required: true, message: "佣金比例不能为空", trigger: "blur" }, { validator: validateRate, trigger: 'blur', message: '请输入正整数' }],
+    liveTime: [{ required: true, message: "直播时间不能为空", trigger: ["blur", "change"] }],
+    pitFee: [{ required: true, message: "坑位费不能为空", trigger: "blur" }, { validator: validateRoi, trigger: 'blur', message: '请输入数字且小数保留两位' }],
+    discountMethodsKey: [{ required: true, message: "优惠方式不能为空", trigger: ["blur", "change"] }],
+    promotionLevelKey: [{ required: true, message: "大促等级不能为空", trigger: ["blur", "change"] }],
+    cooperationFrequencyKey: [{ required: true, message: "合作频次不能为空", trigger: ["blur", "change"] }],
+    expertLevelKey: [{ required: true, message: "达人等级不能为空", trigger: ["blur", "change"] }],
+    expertName: [{ required: true, message: "达人名称不能为空", trigger: "blur" }]
   }
 });
-const now = new Date()
-const tableData = ref([
-  {
-    date: '2016-05-03',
-    name: 'Tom',
-    address: 'No. 189, Grove St, Los Angeles',
-  },
-  {
-    date: '2016-05-02',
-    name: 'Tom',
-    address: 'No. 189, Grove St, Los Angeles',
-  },
-  {
-    date: '2016-05-04',
-    name: 'Tom',
-    address: 'No. 189, Grove St, Los Angeles',
-  },
-  {
-    date: '2016-05-01',
-    name: 'Tom',
-    address: 'No. 189, Grove St, Los Angeles',
-  },
-])
 const { form, rules } = toRefs(data);
+const now = new Date()
+
+
+const calculatedValue = computed(() => {
+  const regex = /^\d+(\.\d{1,2})?$/; // 正则表达式，匹配整数或两位小数
+  // form.value.pitProductionEstimation / (form.value.pitFee + (form.value.pitProductionEstimation * form.value.commissionRate))
+  const estimation = Number(form.value.pitProductionEstimation) || 0;
+  const fee = Number(form.value.pitFee) || 0;
+  const rate = Number(form.value.commissionRate) / 100 || 0; // 注意commission拼写
+  if (regex.test(estimation) && regex.test(fee) && regex.test(form.value.commissionRate)) {
+    const denominator = fee + (estimation * rate);
+    if (denominator <= 0) return '0.00'; // 避免除以0或负数
+    const result = estimation / denominator;
+    return isNaN(result) ? '0.00' : Math.round(result * 100) / 100;
+  } else {
+    return '0.00'; // 如果输入不合法，返回0.00
+  }
+})
+
 const onAddItem = () => {
-  now.setDate(now.getDate() + 1)
-  tableData.value.push({
-    date: dayjs(now).format('YYYY-MM-DD'),
-    name: 'Tom',
-    state: 'California',
-    city: 'Los Angeles',
-    address: 'No. 189, Grove St, Los Angeles',
-    zip: 'CA 90036',
-  })
+  form.value.roi = calculatedValue.value
+  proxy.$refs.userRef.validate(valid => {
+    if (valid) {
+      activities.value.tableData.push({
+        activityName: undefined,
+        pagePrice: undefined,
+        livePrice: undefined,
+        activityType: undefined,
+        activityStartTime: undefined,
+        activityEndTime: undefined,
+        activityCrossStoreFull: undefined,
+        activityCrossStoreReduction: undefined,
+        activityCoupon: undefined,
+        activityRedEnvelope: undefined,
+        has88vip: undefined,
+        activityShoppingGoldRecharge: undefined,
+        activityShoppingGoldEarned: undefined,
+        retailTotalPrice: undefined,
+        packageDiscountRate: undefined,
+        minPurchasePrice: undefined,
+        liveStreamingRevenueAfterTax: undefined,
+        lowestPostTaxIncome: undefined,
+        liveFinalEvaluationResult: undefined,
+        materials: [],
+      })
+      activities.value.formData = Object.assign({}, form.value)
+    } else {
+      proxy.$message.error('请将基础信息填写完整')
+    }
+  });
 }
-const toCalculation = () => { calculation.value = true }
+function changeDict (list, val, label) {
+  form.value[label] = list.find(item => item.value === form.value[val]).label
+}
+const toCalculation = () => {
+
+  if (activities.value.tableData.length == 0) {
+    proxy.$message.error('请添加机制')
+    return
+  }
+  let globalValid
+  activities.value.tableData.forEach(activity => {
+    if (!activity.activityName) return;
+
+    let hasValidKey = false; // 标记是否存在materialPropertiesKey为0/2的项
+
+    // 遍历物料并校验
+    const materialValidations = activity.materials.map(material => {
+      const errors = [];
+
+      // 1. 校验 materialNum
+      if (material.materialNum === undefined || material.materialNum < 1) {
+        errors.push('数量必须≥1');
+        material.materialNum = Math.max(1, material.materialNum || 1); // 自动修正为1
+      }
+      if (material.materialPropertiesKey === undefined || material.materialPropertiesKey === null || material.materialPropertiesKey === '') {
+        errors.push('产品性质未选择');
+      }
+      // 2. 校验 materialPropertiesKey存在性
+      if (!['0', '2'].includes(material.materialPropertiesKey)) {
+        errors.push('产品性质未选择');
+      } else {
+        // 3. 标记是否包含有效Key(0/2)
+        hasValidKey = true;
+      }
+
+      return {
+        valid: errors.length === 0,
+        errors
+      };
+    });
+
+    // 4. 全局校验：必须存在至少一个0/2的Key
+    globalValid = hasValidKey && materialValidations.some(m => m.valid);
+
+    // 输出详细错误信息（示例）
+    if (!globalValid) {
+      console.error(`活动"${activity.activityName}"校验失败：`);
+      materialValidations.forEach((v, index) => {
+        if (!v.valid) console.error(`物料${index + 1}: ${v.errors.join(', ')}`);
+      });
+      if (!hasValidKey) console.error('至少需要一个物料的产品性质为0或2');
+    }
+
+    return globalValid;
+  });
+  if (!globalValid) {
+    proxy.$message.error('请将商品信息填写完成并且至少选择一个商品的产品性质为主品或秒杀品')
+  } else {
+    calculation.value.tableData = activities.value.tableData
+    calculation.value.dialogVisible = true
+  }
+}
 </script>
 
 <style scoped lang="scss"></style>

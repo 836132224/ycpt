@@ -42,3 +42,30 @@ export function delArchive(id) {
         method: 'delete'
     })
 }
+
+// 获取存货名称列表
+export function getArchiveNameList(query) {
+    return request({
+        url: '/system/archive/nameList',
+        method: 'get',
+        params: query
+    })
+}
+
+// 查询旺店通物料档案信息
+export function getArchivefromWdt(query) {
+    return request({
+        url: '/system/archive/fromWdt',
+        method: 'get',
+        params: query
+    })
+}
+
+// 根据品牌查询商品类别
+export function findTypeByBrand(query) {
+    return request({
+        url: '/system/archive/findTypeByBrand',
+        method: 'get',
+        params: query
+    })
+}

@@ -45,7 +45,8 @@ function addIframe () {
 
 .app-main {
   /* 50= navbar  50  */
-  min-height: calc(100vh - 90px);
+  // min-height: calc(100vh - 90px);
+  height: 100%;
   width: 100%;
   padding: 20px 30px;
   position: relative;
@@ -61,10 +62,10 @@ function addIframe () {
 }
 
 .hasTagsView {
-  .app-main {
-    /* 84 = navbar + tags-view = 50 + 34 */
-    min-height: calc(100vh - 124px);
-  }
+  // .app-main {
+  //   /* 84 = navbar + tags-view = 50 + 34 */
+  //   // min-height: calc(100vh - 124px);
+  // }
 
   .fixed-header+.app-main {
     padding-top: 104px;
