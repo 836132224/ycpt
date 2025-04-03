@@ -357,4 +357,98 @@ public class HttpUtils
     }
 
 
+    /**
+     * 发送带请求头的GET请求
+     * @param url 请求地址
+     * @param headers 请求头
+     * @return 响应结果
+     */
+    public static String sendGetWithHeaders(String url, Map<String, String> headers) {
+        HttpURLConnection connection = null;
+        try {
+            URL realUrl = new URL(url);
+            connection = (HttpURLConnection) realUrl.openConnection();
+            connection.setRequestMethod("GET");
+
+            // 设置请求头
+            if (headers != null) {
+                for (Map.Entry<String, String> entry : headers.entrySet()) {
+                    connection.setRequestProperty(entry.getKey(), entry.getValue());
+                }
+            }
+
+            // 建立连接
+            connection.connect();
+
+            // 获取响应
+            try (BufferedReader in = new BufferedReader(
+                    new InputStreamReader(connection.getInputStream(), StandardCharsets.UTF_8))) {
+                StringBuilder response = new StringBuilder();
+                String line;
+                while ((line = in.readLine()) != null) {
+                    response.append(line);
+                }
+                return response.toString();
+            }
+        } catch (Exception e) {
+            throw new RuntimeException("GET请求失败: " + e.getMessage(), e);
+        } finally {
+            if (connection != null) {
+                connection.disconnect();
+            }
+        }
+    }
+
+    /**
+     * 发送带请求头的POST请求
+     * @param url 请求地址
+     * @param param 请求参数
+     * @param headers 请求头
+     * @return 响应结果
+     */
+    public static String sendPostWithHeaders(String url, String param, Map<String, String> headers) {
+        HttpURLConnection connection = null;
+        try {
+            URL realUrl = new URL(url);
+            connection = (HttpURLConnection) realUrl.openConnection();
+            connection.setRequestMethod("POST");
+            connection.setDoOutput(true);
+            connection.setDoInput(true);
+            connection.setUseCaches(false);
+
+            // 设置请求头
+            if (headers != null) {
+                for (Map.Entry<String, String> entry : headers.entrySet()) {
+                    connection.setRequestProperty(entry.getKey(), entry.getValue());
+                }
+            } else {
+                connection.setRequestProperty("Content-Type", "application/json");
+            }
+
+            // 发送请求参数
+            try (DataOutputStream out = new DataOutputStream(connection.getOutputStream())) {
+                out.write(param.getBytes(StandardCharsets.UTF_8));
+                out.flush();
+            }
+
+            // 获取响应
+            try (BufferedReader in = new BufferedReader(
+                    new InputStreamReader(connection.getInputStream(), StandardCharsets.UTF_8))) {
+                StringBuilder response = new StringBuilder();
+                String line;
+                while ((line = in.readLine()) != null) {
+                    response.append(line);
+                }
+                return response.toString();
+            }
+        } catch (Exception e) {
+            throw new RuntimeException("POST请求失败: " + e.getMessage(), e);
+        } finally {
+            if (connection != null) {
+                connection.disconnect();
+            }
+        }
+    }
+
+
 }

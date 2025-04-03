@@ -1,7 +1,8 @@
 package com.ruoyi.grossmarginrule.service;
 
-import java.util.List;
 import com.ruoyi.grossmarginrule.domain.PriceGrossMarginRule;
+
+import java.util.List;
 
 /**
  * 毛利率规则维护Service接口
@@ -17,7 +18,7 @@ public interface IPriceGrossMarginRuleService
      * @param mechanismType 毛利率规则维护主键
      * @return 毛利率规则维护
      */
-    public PriceGrossMarginRule selectPriceGrossMarginRuleByMechanismType(Long mechanismType);
+    public PriceGrossMarginRule selectPriceGrossMarginRuleById(Long mechanismType);
 
     /**
      * 查询毛利率规则维护列表
@@ -49,7 +50,7 @@ public interface IPriceGrossMarginRuleService
      * @param mechanismTypes 需要删除的毛利率规则维护主键集合
      * @return 结果
      */
-    public int deletePriceGrossMarginRuleByMechanismTypes(Long[] mechanismTypes);
+    public int deletePriceGrossMarginRuleByIds(Long[] mechanismTypes);
 
     /**
      * 删除毛利率规则维护信息
@@ -57,5 +58,5 @@ public interface IPriceGrossMarginRuleService
      * @param mechanismType 毛利率规则维护主键
      * @return 结果
      */
-    public int deletePriceGrossMarginRuleByMechanismType(Long mechanismType);
+    public int deletePriceGrossMarginRuleById(Long mechanismType);
 }

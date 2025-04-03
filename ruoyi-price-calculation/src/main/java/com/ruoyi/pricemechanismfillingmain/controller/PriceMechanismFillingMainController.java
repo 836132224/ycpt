@@ -65,10 +65,16 @@ public class PriceMechanismFillingMainController extends BaseController {
     @PostMapping
     public AjaxResult add(@RequestBody PriceMechanismFillingRequestDto priceMechanismFillingRequestDto) {
         Integer mechanismType = priceMechanismFillingRequestDto.getMechanismType();
-        if(Objects.isNull(mechanismType)){
+        if (Objects.isNull(mechanismType)) {
             return AjaxResult.error("填报类型不能为空");
         }
-        return toAjax(priceMechanismFillingMainService.insertPriceMechanism(priceMechanismFillingRequestDto));
+        int i = priceMechanismFillingMainService.insertPriceMechanism(priceMechanismFillingRequestDto);
+        if (i == -1) {
+            return AjaxResult.error("ROI数据有误,请核对后进行测算");
+        } else if (i == -2) {
+            return AjaxResult.error("主品和秒杀品必须的品牌必须和上面填写的品牌一致");
+        }
+        return toAjax(i);
     }
 
     /**
@@ -90,4 +96,5 @@ public class PriceMechanismFillingMainController extends BaseController {
     public AjaxResult remove(@PathVariable Long[] ids) {
         return toAjax(priceMechanismFillingMainService.deletePriceMechanismFillingMainByIds(ids));
     }
+
 }

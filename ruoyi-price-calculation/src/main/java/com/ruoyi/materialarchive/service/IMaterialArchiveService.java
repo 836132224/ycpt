@@ -83,4 +83,10 @@ public interface IMaterialArchiveService
      */
     List<MaterialArchive> selectFromWdt(String inventoryCode);
 
+    /**
+     * 根据品牌查询物料档案信息
+     * @param brand
+     * @return
+     */
+    List<MaterialArchive> findTypeByBrand(String brand);
 }

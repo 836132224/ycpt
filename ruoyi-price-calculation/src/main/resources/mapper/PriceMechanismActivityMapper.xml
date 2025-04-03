@@ -163,6 +163,12 @@
         from price_mechanism_activity
         where id = #{id}
     </select>
+    <select id="selectPriceMechanismActivityByMechanismId"  resultMap="PriceMechanismActivityResult">
+        select
+        <include refid="PriceMechanismActivityColumns"/>
+        from price_mechanism_activity
+        where mechanism_id = #{mechanismId}
+    </select>
 
     <insert id="insertPriceMechanismActivity" useGeneratedKeys="true" keyProperty="id">
         insert into price_mechanism_activity
