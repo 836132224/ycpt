@@ -1,6 +1,8 @@
 package com.ruoyi.materialarchive.controller;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import javax.servlet.http.HttpServletResponse;
 
 import com.ruoyi.materialarchive.domain.MaterialArchive;
@@ -73,15 +75,31 @@ public class MaterialArchiveController extends BaseController
 
     /**
      * 根据品牌查询商品分类，前端选择物料下拉框时的数据
-     * @param brand
+     * @param brandList
      * @return
      */
-    @GetMapping("/findTypeByBrand")
-    public AjaxResult findTypeByBrand(String brand)
-    {
-        List<MaterialArchive> list = materialArchiveService.findTypeByBrand(brand);
-        return AjaxResult.success(list);
+    @GetMapping("/findTypeByBrands")
+    public AjaxResult findTypeByBrands(@RequestParam String brandList) {
+        // 将逗号拼接的品牌字符串拆分成单个品牌
+        String[] brands = brandList.split(",");
+
+        Map<String, List<MaterialArchive>> map = new HashMap<>();
+        for (String brand : brands) {
+            try {
+                List<MaterialArchive> list = materialArchiveService.findTypeByBrand(brand.trim());
+                if (list != null) {
+                    map.put(brand.trim(), list);
+                } else {
+                    logger.warn("No material archives found for brand: {}", brand.trim());
+                }
+            } catch (Exception e) {
+                logger.error("Error fetching material archives for brand: {}", brand.trim(), e);
+            }
+        }
+        return AjaxResult.success(map);
     }
+
+
 
     /**
      * 新增物料档案
