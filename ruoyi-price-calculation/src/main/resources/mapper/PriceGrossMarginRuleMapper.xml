@@ -5,6 +5,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
 <mapper namespace="com.ruoyi.grossmarginrule.mapper.PriceGrossMarginRuleMapper">
     
     <resultMap type="PriceGrossMarginRule" id="PriceGrossMarginRuleResult">
+        <result property="id"    column="id"    />
         <result property="mechanismType"    column="mechanism_type"    />
         <result property="brandDictionaryKey"    column="brand_dictionary_key"    />
         <result property="product"    column="product"    />
@@ -29,7 +30,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     </resultMap>
 
     <sql id="selectPriceGrossMarginRuleVo">
-        select mechanism_type, brand_dictionary_key, product, promotion_level_key, brand_dictionary_type, brand_dictionary_name, promotion_level_value, promotion_level_name, gross_margin_adjust_min, gross_margin_adjust_max, gross_profit_margin_bottom_line, create_by, create_time, update_by, update_time, del_flag, def1, def2, def3, def4, def5 from price_gross_margin_rule
+        select id,mechanism_type, brand_dictionary_key, product, promotion_level_key, brand_dictionary_type, brand_dictionary_name, promotion_level_value, promotion_level_name, gross_margin_adjust_min, gross_margin_adjust_max, gross_profit_margin_bottom_line, create_by, create_time, update_by, update_time, del_flag, def1, def2, def3, def4, def5 from price_gross_margin_rule
     </sql>
 
     <select id="selectPriceGrossMarginRuleList" parameterType="PriceGrossMarginRule" resultMap="PriceGrossMarginRuleResult">
@@ -49,14 +50,15 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         </where>
     </select>
     
-    <select id="selectPriceGrossMarginRuleByMechanismType" parameterType="Long" resultMap="PriceGrossMarginRuleResult">
+    <select id="selectPriceGrossMarginRuleById" parameterType="Long" resultMap="PriceGrossMarginRuleResult">
         <include refid="selectPriceGrossMarginRuleVo"/>
-        where mechanism_type = #{mechanismType}
+        where  id = #{id}
     </select>
 
     <insert id="insertPriceGrossMarginRule" parameterType="PriceGrossMarginRule">
         insert into price_gross_margin_rule
         <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="id != null">id,</if>
             <if test="mechanismType != null">mechanism_type,</if>
             <if test="brandDictionaryKey != null and brandDictionaryKey != ''">brand_dictionary_key,</if>
             <if test="product != null and product != ''">product,</if>
@@ -80,6 +82,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="def5 != null and def5 != ''">def5,</if>
          </trim>
         <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="id != null">#{id},</if>
             <if test="mechanismType != null">#{mechanismType},</if>
             <if test="brandDictionaryKey != null and brandDictionaryKey != ''">#{brandDictionaryKey},</if>
             <if test="product != null and product != ''">#{product},</if>
@@ -103,6 +106,63 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="def5 != null and def5 != ''">#{def5},</if>
          </trim>
     </insert>
+
+
+
+    <!--批量插入-->
+    <insert id="insertPriceGrossMarginRuleBatch" parameterType="java.util.List">
+        insert into price_gross_margin_rule
+            <trim prefix="(" suffix=")" suffixOverrides=",">
+                <if test="list[0].mechanismType != null">mechanism_type,</if>
+                <if test="list[0].brandDictionaryKey != null and brandDictionaryKey != ''">brand_dictionary_key,</if>
+                <if test="list[0].product != null and product != ''">product,</if>
+                <if test="list[0].promotionLevelKey != null and promotionLevelKey != ''">promotion_level_key,</if>
+                <if test="brandDictionaryType != null">brand_dictionary_type,</if>
+                <if test="brandDictionaryName != null and brandDictionaryName != ''">brand_dictionary_name,</if>
+                <if test="promotionLevelValue != null">promotion_level_value,</if>
+                <if test="promotionLevelName != null and promotionLevelName != ''">promotion_level_name,</if>
+                <if test="grossMarginAdjustMin != null">gross_margin_adjust_min,</if>
+                <if test="grossMarginAdjustMax != null">gross_margin_adjust_max,</if>
+                <if test="grossProfitMarginBottomLine != null">gross_profit_margin_bottom_line,</if>
+                <if test="createBy != null and createBy != ''">create_by,</if>
+                <if test="createTime != null">create_time,</if>
+                <if test="updateBy != null and updateBy != ''">update_by,</if>
+                <if test="updateTime != null">update_time,</if>
+                <if test="delFlag != null">del_flag,</if>
+                <if test="def1 != null and def1 != ''">def1,</if>
+                <if test="def2 != null and def2 != ''">def2,</if>
+                <if test="def3 != null and def3 != ''">def3,</if>
+                <if test="def4 != null and def4 != ''">def4,</if>
+                <if test="def5 != null and def5 != ''">def5,</if>
+            </trim>
+            values
+            <foreach item="item" index="index" collection="list" separator=",">
+                <trim prefix=" (" suffix=")" suffixOverrides=",">
+                    <if test="mechanismType != null">#{item.mechanismType},</if>
+                    <if test="brandDictionaryKey != null and brandDictionaryKey != ''">#{item.brandDictionaryKey},</if>
+                    <if test="product != null and product != ''">#{item.product},</if>
+                    <if test="promotionLevelKey != null and promotionLevelKey != ''">#{item.promotionLevelKey},</if>
+                    <if test="brandDictionaryType != null">#{item.brandDictionaryType},</if>
+                    <if test="brandDictionaryName != null and brandDictionaryName != ''">#{item.brandDictionaryName},</if>
+                    <if test="promotionLevelValue != null">#{item.promotionLevelValue},</if>
+                    <if test="promotionLevelName != null and promotionLevelName != ''">#{item.promotionLevelName},</if>
+                    <if test="grossMarginAdjustMin != null">#{item.grossMarginAdjustMin},</if>
+                    <if test="grossMarginAdjustMax != null">#{item.grossMarginAdjustMax},</if>
+                    <if test="grossProfitMarginBottomLine != null">#{item.grossProfitMarginBottomLine},</if>
+                    <if test="createBy != null and createBy != ''">#{item.createBy},</if>
+                    <if test="createTime != null">#{item.createTime},</if>
+                    <if test="updateBy != null and updateBy != ''">#{item.updateBy},</if>
+                    <if test="updateTime != null">#{item.updateTime},</if>
+                    <if test="delFlag != null">#{item.delFlag},</if>
+                    <if test="def1 != null and def1 != ''">#{item.def1},</if>
+                    <if test="def2 != null and def2 != ''">#{item.def2},</if>
+                    <if test="def3 != null and def3 != ''">#{item.def3},</if>
+                    <if test="def4 != null and def4 != ''">#{item.def4},</if>
+                    <if test="def5 != null and def5 != ''">#{item.def5},</if>
+                </trim>
+            </foreach>
+    </insert>
+
 
     <update id="updatePriceGrossMarginRule" parameterType="PriceGrossMarginRule">
         update price_gross_margin_rule
@@ -131,14 +191,15 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         where mechanism_type = #{mechanismType}
     </update>
 
-    <delete id="deletePriceGrossMarginRuleByMechanismType" parameterType="Long">
-        delete from price_gross_margin_rule where mechanism_type = #{mechanismType}
+
+    <delete id="deletePriceGrossMarginRuleById" parameterType="Long">
+        delete from price_gross_margin_rule where id = #{id}
     </delete>
 
-    <delete id="deletePriceGrossMarginRuleByMechanismTypes" parameterType="String">
-        delete from price_gross_margin_rule where mechanism_type in 
+    <delete id="deletePriceGrossMarginRuleByIds" parameterType="String">
+        delete from price_gross_margin_rule where id in
         <foreach item="mechanismType" collection="array" open="(" separator="," close=")">
-            #{mechanismType}
+            #{id}
         </foreach>
     </delete>
 </mapper>

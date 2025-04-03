@@ -1,10 +1,11 @@
 package com.ruoyi.grossmarginrule.domain;
 
-import java.math.BigDecimal;
-import org.apache.commons.lang3.builder.ToStringBuilder;
-import org.apache.commons.lang3.builder.ToStringStyle;
 import com.ruoyi.common.annotation.Excel;
 import com.ruoyi.common.core.domain.BaseEntity;
+import org.apache.commons.lang3.builder.ToStringBuilder;
+import org.apache.commons.lang3.builder.ToStringStyle;
+
+import java.math.BigDecimal;
 
 /**
  * 毛利率规则维护对象 price_gross_margin_rule
@@ -16,9 +17,15 @@ public class PriceGrossMarginRule extends BaseEntity
 {
     private static final long serialVersionUID = 1L;
 
+
+    /**
+     * 唯一ID
+     */
+    private Long id;
+
     /** 机制类型 */
     @Excel(name = "机制类型")
-    private Long mechanismType;
+    private String mechanismType;
 
     /** 品牌 */
     @Excel(name = "品牌")
@@ -80,12 +87,23 @@ public class PriceGrossMarginRule extends BaseEntity
     @Excel(name = "预留字段5")
     private String def5;
 
-    public void setMechanismType(Long mechanismType) 
+
+
+    public void setId(Long id)
+    {
+        this.id = id;
+    }
+    public Long getId()
+    {
+        return id;
+    }
+
+    public void setMechanismType(String mechanismType)
     {
         this.mechanismType = mechanismType;
     }
 
-    public Long getMechanismType() 
+    public String getMechanismType()
     {
         return mechanismType;
     }
@@ -253,6 +271,7 @@ public class PriceGrossMarginRule extends BaseEntity
     @Override
     public String toString() {
         return new ToStringBuilder(this,ToStringStyle.MULTI_LINE_STYLE)
+            .append("id", getId())
             .append("mechanismType", getMechanismType())
             .append("brandDictionaryKey", getBrandDictionaryKey())
             .append("product", getProduct())
