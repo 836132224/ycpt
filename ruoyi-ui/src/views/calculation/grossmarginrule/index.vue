@@ -305,8 +305,8 @@ function submitForm () {
       form.value.product = form.value.product.join(',')
       form.value.promotionLevelKey = form.value.promotionLevelKey.join(',')
       form.value.grossProfitMarginBottomLine = (form.value.grossProfitMarginBottomLine / 100).toFixed(2)
-      form.value.grossMarginAdjustMax = (formform.value.grossMarginAdjustMax / 100).toFixed(2)
-      form.value.grossMarginAdjustMin = (formform.value.grossMarginAdjustMin / 100).toFixed(2)
+      form.value.grossMarginAdjustMax = (form.value.grossMarginAdjustMax / 100).toFixed(2)
+      form.value.grossMarginAdjustMin = (form.value.grossMarginAdjustMin / 100).toFixed(2)
       addGrossmarginrule(form.value).then(response => {
         proxy.$modal.msgSuccess("操作成功");
         open.value = false;
