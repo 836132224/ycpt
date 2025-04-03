@@ -1,42 +1,48 @@
 <template>
   <div style="margin: 15px 0;margin-bottom: 30px;">
-    <el-table :data="activities.tableData" style="width: 100%" height="45vh">
+    <!--  -->
+    <el-table :data="activities.tableData" style="width: 100%" height="45vh" row-key="id"
+      :expand-row-keys="expandedKeys" @row-click="handleRowClick">
       <el-table-column type="expand">
         <template #default="props">
-          <el-table :data="props.row.materials" border @click.stop="handleTableClick">
-            <el-table-column :prop="item.props" :label="item.label" v-for="item in tableProps" :width="item.width"
-              show-overflow-tooltip>
-              <template #default="scope" v-if="item.props === item.slots">
-                <div @click.stop>
-                  <div v-if="item.slots === 'materialNum'">
-                    <el-input-number v-model="scope.row.materialNum" @click.native.stop :min="1" />
+          <div @click.native.stop>
+            <!-- @click.stop="handleTableClick" -->
+            <el-table :data="props.row.materials" border @click.stop @mousedown.stop @touchstart.stop>
+              <el-table-column :prop="item.props" :label="item.label" v-for="item in tableProps" :width="item.width"
+                show-overflow-tooltip>
+                <template #default="scope" v-if="item.props === item.slots">
+                  <div @click.stop @mousedown.stop @touchstart.stop class="event-blocker">
+                    <div v-if="item.slots === 'materialNum'">
+                      <el-input-number v-model="scope.row.materialNum" @click.stop.native @mousedown.stop.native
+                        :min="1" />
+                    </div>
+                    <el-select v-model="scope.row.materialPropertiesKey" class="m-2" placeholder="请选择产品性质"
+                      v-if="item.slots == 'materialPropertiesKey'" @click.stop.native @mousedown.stop.native
+                      @change="handleChange(material_properties, scope.row.materialPropertiesKey, scope.$index, props.$index)">
+                      <el-option v-for="item in material_properties" :key="item.value" :label="item.label"
+                        :value="item.value" />
+                    </el-select>
+                    <div v-if="item.slots == 'retailTotalPrice'">{{ (scope.row.materialPrice *
+                      scope.row.materialNum).toFixed(2) }}</div>
                   </div>
-                  <el-select v-model="scope.row.materialPropertiesKey" class="m-2" placeholder="请选择产品性质"
-                    v-if="item.slots == 'materialPropertiesKey'" @click.native.stop
-                    @change="handleChange(material_properties, scope.row.materialPropertiesKey, scope.$index, props.$index)">
-                    <el-option v-for="item in material_properties" :key="item.value" :label="item.label"
-                      :value="item.value" />
-                  </el-select>
-                  <div v-if="item.slots == 'retailTotalPrice'">{{ (scope.row.materialPrice *
-                    scope.row.materialNum).toFixed(2) }}</div>
-                </div>
-              </template>
-            </el-table-column>
-            <el-table-column label="操作" fixed="right">
-              <template #default="scope">
-                <div @click.native.stop="handleDelS(props.$index, scope.$index)">
-                  <el-link :underline="false" type="primary">删除</el-link>
-                </div>
-              </template>
-            </el-table-column>
-          </el-table>
+                </template>
+              </el-table-column>
+              <el-table-column label="操作" fixed="right">
+                <template #default="scope">
+                  <div @click.stop.native="handleDelS(props.$index, scope.$index)">
+                    <el-link :underline="false" type="primary">删除</el-link>
+                  </div>
+                </template>
+              </el-table-column>
+            </el-table>
+          </div>
         </template>
       </el-table-column>
       <el-table-column prop="activityName" label="机制名称" show-overflow-tooltip />
       <el-table-column label="操作" fixed="right" width="220">
-        <template #default="scope">
-          <el-link :underline="false" type="primary" @click="handleDelM(scope.$index)">删除机制</el-link>
-          <el-link :underline="false" type="primary" @click="handleAdd(scope.$index)">添加商品</el-link>
+        <template #default="props">
+          <el-link :underline="false" type="primary" @click="handleDelM(props.$index)">删除机制</el-link>
+          <el-link :underline="false" type="primary" @click="handleAdd(props.$index)">添加商品</el-link>
         </template>
       </el-table-column>
     </el-table>
@@ -101,6 +107,9 @@
 
 <script setup>
 import { listArchive, findTypeByBrand } from "@/api/calculation/materialarchive/materialarchive.js";
+import useUserStore from "@/store/modules/user";
+const { userInfo } = useUserStore();
+const route = useRoute();
 const activities = defineModel('activities', { default: {}, type: Object })
 const dialogVisible = ref(false)
 const { proxy } = getCurrentInstance();
@@ -135,6 +144,7 @@ const tableProps = [
   { props: 'materialPropertiesKey', label: '产品性质', slots: 'materialPropertiesKey', width: '200' },
   { props: 'retailTotalPrice', label: '零售总价', slots: 'retailTotalPrice', },
 ]
+const expandedKeys = ref([]);
 const tableShop = ref([])
 const tableShopRef = ref()
 const loading = ref(false)
@@ -165,9 +175,7 @@ function resetQuery () {
   getList()
 }
 function getfindTypeByBrand () {
-  console.log(activities.value.formData.brandDictionaryName, 'sssssssss');
-
-  findTypeByBrand({ brand: activities.value.formData.brandDictionaryName || undefined }).then(res => {
+  findTypeByBrand({ brandList: activities.value.formData.brandDictionaryName || undefined }).then(res => {
     const { data } = res;
     productList.value = data.map(item => {
       return { label: item.product, value: item.id }
@@ -179,8 +187,6 @@ function handleAdd (index) {
   multipleSelection.value = []
   dialogVisible.value = true
   tableIndex.value = index
-  console.log(tableIndex.value, 'tableIndex.value');
-
 }
 watchEffect(async () => {
   getList()
@@ -222,7 +228,8 @@ function selectList () {
 
 function handleSave () {
   if (activities.value.tableData[tableIndex.value].materials.length == 0) {
-    activities.value.tableData[tableIndex.value].activityName = multipleSelection.value[0].inventoryName
+    const username = route.meta.title == '达播' ? activities.value.formData.expertName : userInfo.userName
+    activities.value.tableData[tableIndex.value].activityName = username + '-' + multipleSelection.value[0].inventoryName + ' -1'
   }
   const materials = multipleSelection.value.map(item => {
     return {
@@ -244,13 +251,29 @@ function handleDelS (index, ind) {
   activities.value.tableData[index].materials.splice(ind, 1)
 }
 function handleDelM (index) {
-  activities.value.tableData[index].splice(index, 1)
+  activities.value.tableData.splice(index, 1)
+  expandedRowKeys.value = expandedRowKeys.value
+    .filter(key => key !== index)
+    .map(key => key > index ? key - 1 : key) // 调整后续行的索引
+
 }
 function handleTableClick (e) {
   e.stopPropagation()
 }
 function handleChange (list, val, index, ind) {
   activities.value.tableData[ind].materials[index].materialPropertiesName = list.find(item => item.value == val).label;
+}
+
+function handleRowClick (row, column, event) {
+
+  const index = expandedKeys.value.indexOf(row.id)
+  if (index === -1) {
+    // 展开行
+    expandedKeys.value = [row.id]
+  } else {
+    // 折叠行
+    expandedKeys.value = []
+  }
 }
 </script>
 
@@ -261,5 +284,16 @@ function handleChange (list, val, index, ind) {
 
 .el-link {
   margin-right: 8px;
+}
+
+/* 增强事件阻断 */
+.event-blocker {
+  pointer-events: none;
+  /* 禁用容器内所有鼠标事件 */
+}
+
+.event-blocker>* {
+  pointer-events: auto;
+  /* 恢复子组件事件 */
 }
 </style>

@@ -42,3 +42,21 @@ export function delGrossmarginrule(mechanismType) {
     method: 'delete'
   })
 }
+
+// 获取毛利率规则维护字典
+export function getGrossprofitRules() {
+  return request({
+    url: '/system/dict/data/type/grossprofit_rules',
+    method: 'get'
+  })
+}
+
+// system/dict/data
+// 获取毛利率规则维护字典
+export function putDictData(data) {
+  return request({
+    url: '/system/dict/data',
+    method: 'PUT',
+    data: data
+  })
+}

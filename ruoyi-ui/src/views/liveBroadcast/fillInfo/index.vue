@@ -124,7 +124,7 @@
       <el-button type="primary" plain icon="Tickets" @click="toCalculation">测算
       </el-button>
     </div>
-    <calculationDialog v-model:calculation="calculation"></calculationDialog>
+    <calculationDialog v-model:activities="activities"></calculationDialog>
   </div>
 </template>
 
@@ -133,19 +133,17 @@ import dayjs from 'dayjs'
 import tableItem from "./tableItem.vue";
 import calculationDialog from "./calculation.vue";
 import useUserStore from "@/store/modules/user";
+import { getId } from "@/api/calculation/materialarchive/materialarchive.js";
 const { userInfo } = useUserStore();
 const { proxy } = getCurrentInstance();
 const { brand_choice, discount_methods, cooperation_frequency, expert_level, promotion_level, platform_options } = proxy.useDict("brand_choice", "discount_methods", "cooperation_frequency", "expert_level", "promotion_level", "platform_options");
 const route = useRoute()
 const router = useRouter()
 
-const calculation = ref({
-  tableData: [],
-  dialogVisible: false
-})
 const activities = ref({
   tableData: [],
-  formData: {}
+  formData: {},
+  dialogVisible: false
 })
 const validateRoi = (rule, value, callback) => {
   const regex = /^\d+(\.\d{1,2})?$/; // 正则表达式，匹配整数或两位小数
@@ -240,29 +238,33 @@ const onAddItem = () => {
   form.value.roi = calculatedValue.value
   proxy.$refs.userRef.validate(valid => {
     if (valid) {
-      activities.value.tableData.push({
-        activityName: undefined,
-        pagePrice: undefined,
-        livePrice: undefined,
-        activityType: undefined,
-        activityStartTime: undefined,
-        activityEndTime: undefined,
-        activityCrossStoreFull: undefined,
-        activityCrossStoreReduction: undefined,
-        activityCoupon: undefined,
-        activityRedEnvelope: undefined,
-        has88vip: undefined,
-        activityShoppingGoldRecharge: undefined,
-        activityShoppingGoldEarned: undefined,
-        retailTotalPrice: undefined,
-        packageDiscountRate: undefined,
-        minPurchasePrice: undefined,
-        liveStreamingRevenueAfterTax: undefined,
-        lowestPostTaxIncome: undefined,
-        liveFinalEvaluationResult: undefined,
-        materials: [],
+      getId().then(res => {
+        activities.value.tableData.push({
+          activityName: undefined,
+          pagePrice: undefined,
+          livePrice: undefined,
+          activityType: "0",
+          activityStartTime: undefined,
+          activityEndTime: undefined,
+          activityCrossStoreFull: undefined,
+          activityCrossStoreReduction: undefined,
+          activityCoupon: undefined,
+          activityRedEnvelope: undefined,
+          has88vip: undefined,
+          activityShoppingGoldRecharge: undefined,
+          activityShoppingGoldEarned: undefined,
+          retailTotalPrice: undefined,
+          packageDiscountRate: undefined,
+          minPurchasePrice: undefined,
+          liveStreamingRevenueAfterTax: undefined,
+          lowestPostTaxIncome: undefined,
+          liveFinalEvaluationResult: undefined,
+          isClick: false,
+          materials: [],
+          id: res.data.id
+        })
+        activities.value.formData = Object.assign({}, form.value)
       })
-      activities.value.formData = Object.assign({}, form.value)
     } else {
       proxy.$message.error('请将基础信息填写完整')
     }
@@ -272,22 +274,17 @@ function changeDict (list, val, label) {
   form.value[label] = list.find(item => item.value === form.value[val]).label
 }
 const toCalculation = () => {
-
   if (activities.value.tableData.length == 0) {
     proxy.$message.error('请添加机制')
     return
   }
-  let globalValid
-  activities.value.tableData.forEach(activity => {
-    if (!activity.activityName) return;
-
-    let hasValidKey = false; // 标记是否存在materialPropertiesKey为0/2的项
-
+  const validator = activities.value.tableData.map(activity => {
+    let hasValidKey = true;
+    let isActivityName = true;
+    if (!activity.activityName) isActivityName = false
     // 遍历物料并校验
     const materialValidations = activity.materials.map(material => {
       const errors = [];
-
-      // 1. 校验 materialNum
       if (material.materialNum === undefined || material.materialNum < 1) {
         errors.push('数量必须≥1');
         material.materialNum = Math.max(1, material.materialNum || 1); // 自动修正为1
@@ -295,39 +292,21 @@ const toCalculation = () => {
       if (material.materialPropertiesKey === undefined || material.materialPropertiesKey === null || material.materialPropertiesKey === '') {
         errors.push('产品性质未选择');
       }
-      // 2. 校验 materialPropertiesKey存在性
-      if (!['0', '2'].includes(material.materialPropertiesKey)) {
-        errors.push('产品性质未选择');
-      } else {
-        // 3. 标记是否包含有效Key(0/2)
-        hasValidKey = true;
-      }
-
       return {
         valid: errors.length === 0,
-        errors
       };
     });
-
-    // 4. 全局校验：必须存在至少一个0/2的Key
-    globalValid = hasValidKey && materialValidations.some(m => m.valid);
-
-    // 输出详细错误信息（示例）
-    if (!globalValid) {
-      console.error(`活动"${activity.activityName}"校验失败：`);
-      materialValidations.forEach((v, index) => {
-        if (!v.valid) console.error(`物料${index + 1}: ${v.errors.join(', ')}`);
-      });
-      if (!hasValidKey) console.error('至少需要一个物料的产品性质为0或2');
+    const propertiesKeyres = activity.materials.some(res => res.materialPropertiesKey == "0" || res.materialPropertiesKey == "2")
+    hasValidKey = materialValidations.every(m => m.valid);
+    return {
+      result: hasValidKey && isActivityName && propertiesKeyres
     }
-
-    return globalValid;
   });
-  if (!globalValid) {
-    proxy.$message.error('请将商品信息填写完成并且至少选择一个商品的产品性质为主品或秒杀品')
+  const flagRes = validator.every(res => res.result)
+  if (!flagRes) {
+    proxy.$message.error('请将商品信息填写完整且商品分类必须包含：“主品”或“秒杀品”')
   } else {
-    calculation.value.tableData = activities.value.tableData
-    calculation.value.dialogVisible = true
+    activities.value.dialogVisible = true
   }
 }
 </script>

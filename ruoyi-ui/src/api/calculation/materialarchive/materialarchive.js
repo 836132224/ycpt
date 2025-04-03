@@ -61,11 +61,35 @@ export function getArchivefromWdt(query) {
     })
 }
 
-// 根据品牌查询商品类别
+// 根据品牌查询商品类别 /system/archive/findTypeByBrands
 export function findTypeByBrand(query) {
     return request({
-        url: '/system/archive/findTypeByBrand',
+        url: '/system/archive/findTypeByBrands',
         method: 'get',
         params: query
+    })
+}
+
+// /activity/getInfoByMechanismId/{mechanismId}/{type}
+export function getInfoByMechanismId(query) {
+    return request({
+        url: '/activity/getInfoByMechanismId/' + query.mechanismId + '/' + query.type,
+        method: 'get'
+    })
+}
+// /system/pricemechanismfillingmain
+export function postPriceMechanismFillingMain(data) {
+    return request({
+        url: '/system/pricemechanismfillingmain',
+        method: 'POST',
+        data: data
+    })
+}
+
+// 
+export function getId() {
+    return request({
+        url: '/system/pricemechanismfillingmain/getId',
+        method: 'get'
     })
 }

@@ -38,6 +38,12 @@
         <el-button type="warning" plain icon="Download" @click="handleExport"
           v-hasPermi="['system:grossmarginrule:export']">导出</el-button>
       </el-col>
+      <el-col :span="1.5">
+        <el-button type="success" plain icon="View" @click="handleView">毛利率规则查看</el-button>
+      </el-col>
+      <el-col :span="1.5">
+        <el-button type="success" plain icon="Edit" @click="handleRoleUpdata">毛利率规则修改</el-button>
+      </el-col>
       <right-toolbar v-model:showSearch="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
@@ -59,10 +65,21 @@
           <dict-tag :options="promotion_level" :value="scope.row.promotionLevelKey" />
         </template>
       </el-table-column>
-      <!-- <el-table-column label="品牌名称" align="center" prop="brandDictionaryName" /> -->
-      <el-table-column label="毛利率调整最低(%)" align="center" prop="grossMarginAdjustMin" />
-      <el-table-column label="毛利率调整最高(%)" align="center" prop="grossMarginAdjustMax" />
-      <el-table-column label="底线毛利率(%)" align="center" prop="grossProfitMarginBottomLine" />
+      <el-table-column label="毛利率调整最低(%)" align="center" prop="grossMarginAdjustMin">
+        <template #default="scope">
+          {{ (scope.row.grossMarginAdjustMin * 100).toFixed(2) }}
+        </template>
+      </el-table-column>
+      <el-table-column label="毛利率调整最高(%)" align="center" prop="grossMarginAdjustMax">
+        <template #default="scope">
+          {{ (scope.row.grossMarginAdjustMax * 100).toFixed(2) }}
+        </template>
+      </el-table-column>
+      <el-table-column label="底线毛利率(%)" align="center" prop="grossProfitMarginBottomLine">
+        <template #default="scope">
+          {{ (scope.row.grossProfitMarginBottomLine * 100).toFixed(2) }}
+        </template>
+      </el-table-column>
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template #default="scope">
           <el-button link type="primary" icon="Edit" @click="handleUpdate(scope.row)"
@@ -123,11 +140,53 @@
         </div>
       </template>
     </el-dialog>
+    <el-dialog title="毛利率规则查看" v-model="rulesOpen" width="40%" append-to-body draggable destroy-on-close>
+      <div class="text">① 计算单品税后收入：单品税后收入=（顾客到手价or顾客最低到手价单品总零售价占比）/（1+税率）</div>
+      <div class="text" style="margin-left: 20px;">总税后收入=单品税后收入</div>
+      <div class="text">② 计算税金及附加：税金及附加=总税后收入 *
+        <span style="color: coral;">{{ grossprofit_rules[0]?.dictValue }}</span>
+      </div>
+      <div class="text">③ 计算运输成本：运输成本=总税后收入 *
+        <span style="color: coral;">{{ grossprofit_rules[1]?.dictValue }}</span>
+        元）（判断：最低
+        <span style="color: coral;">{{ grossprofit_rules[2]?.dictValue }}</span>
+        元，最高
+        <span style="color: coral;">{{ grossprofit_rules[3]?.dictValue }}</span>
+        元）
+      </div>
+      <div class="text">④ 产品成本：取sum（物料档案成本表 * 数量）</div>
+      <div class="text">⑤ 计算毛利： 毛利=（①-②-③-④）</div>
+      <div class="text">⑥ 计算毛利率：毛利率=⑤/② 毛利率=（总税后收入-税金及附加-运输成本-产品成本）/总税后收入</div>
+    </el-dialog>
+    <el-dialog title="毛利率规则修改" v-model="rulesUpdate" width="40%" append-to-body draggable destroy-on-close>
+      <el-table :data="grossprofit_rules">
+        <el-table-column label="参数名称" align="center" prop="dictLabel">
+          <template #default="scope">
+            <el-input v-model="scope.row.dictLabel"></el-input>
+          </template>
+        </el-table-column>
+        <el-table-column label="参数值" align="center" prop="dictValue">
+          <template #default="scope">
+            <el-input-number v-model="scope.row.dictValue" :precision="2" :step="0.1" />
+          </template>
+        </el-table-column>
+        <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
+          <template #default="scope">
+            <el-button link type="primary" icon="Edit" @click="handleSubmitUpdate(scope.row)">修改保存</el-button>
+          </template>
+        </el-table-column>
+      </el-table>
+      <template #footer>
+        <div class="dialog-footer">
+          <el-button type="primary" @click="rulesUpdate = false">关 闭</el-button>
+        </div>
+      </template>
+    </el-dialog>
   </div>
 </template>
 
 <script setup name="Grossmarginrule">
-import { listGrossmarginrule, getGrossmarginrule, delGrossmarginrule, addGrossmarginrule, updateGrossmarginrule } from "@/api/calculation/grossmarginrule/grossmarginrule";
+import { listGrossmarginrule, getGrossmarginrule, delGrossmarginrule, addGrossmarginrule, updateGrossmarginrule, getGrossprofitRules, putDictData } from "@/api/calculation/grossmarginrule/grossmarginrule";
 import { findTypeByBrand } from "@/api/calculation/materialarchive/materialarchive.js";
 const { proxy } = getCurrentInstance();
 const { promotion_level, brand_choice } = proxy.useDict('promotion_level', 'brand_choice');
@@ -144,6 +203,17 @@ const mechanism_list = ref([
   { value: "0", label: '达播', elTagType: "default" },
   { value: "1", label: '自播', elTagType: "default" }
 ])
+const validateRoi = (rule, value, callback) => {
+  const regex = /^\d+(\.\d{1,2})?$/; // 正则表达式，匹配整数或两位小数
+  if (!regex.test(value)) {
+    callback(new Error('只能输入数字格式，小数保留两位'));
+  } else {
+    callback()
+  }
+}
+const rulesOpen = ref(false)
+const grossprofit_rules = ref([])
+const rulesUpdate = ref(false)
 const data = reactive({
   form: {},
   queryParams: {
@@ -176,13 +246,13 @@ const data = reactive({
       { required: true, message: "大促等级名称不能为空", trigger: "blur" }
     ],
     grossMarginAdjustMin: [
-      { required: true, message: "毛利率调整最低不能为空", trigger: "blur" }
+      { required: true, message: "毛利率调整最低不能为空", trigger: "blur" }, { validator: validateRoi, trigger: 'blur', message: '请输入数字且小数保留两位' }
     ],
     grossMarginAdjustMax: [
-      { required: true, message: "毛利率调整最高不能为空", trigger: "blur" }
+      { required: true, message: "毛利率调整最高不能为空", trigger: "blur" }, { validator: validateRoi, trigger: 'blur', message: '请输入数字且小数保留两位' }
     ],
     grossProfitMarginBottomLine: [
-      { required: true, message: "运营端底线毛利率不能为空", trigger: "blur" }
+      { required: true, message: "运营端底线毛利率不能为空", trigger: "blur" }, { validator: validateRoi, trigger: 'blur', message: '请输入数字且小数保留两位' }
     ],
     createBy: [
       { required: true, message: "创建人不能为空", trigger: "blur" }
@@ -212,14 +282,23 @@ function getList () {
 }
 function findTypeList (list) {
   loading.value = true;
-  findTypeByBrand({ mechanismId: list }).then(response => {
+  findTypeByBrand({ brandList: list }).then(response => {
     typeByBrandList.value = response.data.map(item => {
       return { label: item.product, value: item.id }
     });
     loading.value = false;
   })
 }
-
+async function getDict () {
+  const { data } = await getGrossprofitRules()
+  grossprofit_rules.value = data.map(item => {
+    return {
+      ...item,
+      dictValue: Number(item.dictValue)
+    }
+  })
+}
+getDict()
 // 取消按钮
 function cancel () {
   open.value = false;
@@ -290,7 +369,9 @@ function handleUpdate (row) {
     form.value.brandDictionaryKey = form.value.brandDictionaryKey.split(',')
     form.value.product = form.value.product.split(',')
     form.value.promotionLevelKey = form.value.promotionLevelKey.split(',')
-
+    form.value.grossProfitMarginBottomLine = (form.value.grossProfitMarginBottomLine * 100).toFixed(2)
+    form.value.grossMarginAdjustMax = (form.value.grossMarginAdjustMax * 100).toFixed(2)
+    form.value.grossMarginAdjustMin = (form.value.grossMarginAdjustMin * 100).toFixed(2)
     open.value = true;
     title.value = "修改毛利率规则维护";
   });
@@ -340,5 +421,25 @@ function handleChange (list, val, label) {
     findTypeList(form.value[label])
   }
 }
+function handleView () {
+  rulesOpen.value = true
+}
+function handleRoleUpdata () {
+  rulesUpdate.value = true
+}
+function handleSubmitUpdate (row) {
+  console.log(row);
+
+  putDictData(row).then(response => {
+    proxy.$modal.msgSuccess("修改成功");
+    // rulesUpdate.value = false;
+  })
+}
 getList();
 </script>
+<style lang="scss" scoped>
+.text {
+  margin-bottom: 10px;
+  line-height: 1.5em;
+}
+</style>
