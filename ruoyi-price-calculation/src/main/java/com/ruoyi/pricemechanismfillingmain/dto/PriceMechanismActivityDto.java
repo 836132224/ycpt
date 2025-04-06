@@ -1,5 +1,6 @@
 package com.ruoyi.pricemechanismfillingmain.dto;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
 import com.ruoyi.common.annotation.Excel;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -30,13 +31,20 @@ public class PriceMechanismActivityDto {
     @Excel(name = "机制有效期状态（0:长期 1:定期）")
     private Integer activityType;
 
+    /** 机制类型(0：达播；1：自营) */
+    @Excel(name = "机制类型(0：达播；1：自营)")
+    private Integer mechanismType;
+
     /** 机制开始时间 */
     @Excel(name = "机制开始时间", width = 30, dateFormat = "yyyy-MM-dd HH:mm:ss")
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "GMT+8")
     private Date activityStartTime;
 
     /** 机制结束时间 */
     @Excel(name = "机制结束时间", width = 30, dateFormat = "yyyy-MM-dd HH:mm:ss")
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "GMT+8")
     private Date activityEndTime;
+
 
     /** 活动：跨店满 */
     @Excel(name = "活动：跨店满")
@@ -93,6 +101,11 @@ public class PriceMechanismActivityDto {
     /** 最低价最终评定结果 */
     @Excel(name = "最低价最终评定结果")
     private String lowestFinalEvaluationResult;
+
+    /**
+     * 是否有活动（0-有，1-无）
+     */
+    private String type;
 
     /** 机制货品列表 */
     private List<PriceMechanismActivityMaterialDto> materials;

@@ -14,6 +14,8 @@ import com.ruoyi.pricemechanismfillingmain.mapper.PriceMechanismActivityMapper;
 import com.ruoyi.pricemechanismfillingmain.mapper.PriceMechanismActivityMaterialMapper;
 import com.ruoyi.pricemechanismfillingmain.mapper.PriceMechanismFillingMainMapper;
 import com.ruoyi.pricemechanismfillingmain.service.IPriceMechanismFillingMainService;
+import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -25,6 +27,7 @@ import java.util.List;
 import java.util.UUID;
 
 @Service
+@Slf4j
 public class PriceMechanismFillingMainServiceImpl implements IPriceMechanismFillingMainService {
 
     @Autowired
@@ -66,7 +69,6 @@ public class PriceMechanismFillingMainServiceImpl implements IPriceMechanismFill
      */
     @Override
     public int insertPriceMechanismFillingMain(PriceMechanismFillingMain priceMechanismFillingMain) {
-
         return priceMechanismFillingMainMapper.insertPriceMechanismFillingMain(priceMechanismFillingMain);
     }
 
@@ -103,104 +105,171 @@ public class PriceMechanismFillingMainServiceImpl implements IPriceMechanismFill
         return priceMechanismFillingMainMapper.deletePriceMechanismFillingMainByIds(ids);
     }
 
+
+    /**
+     * 机制填写数据新增
+     *
+     * @param requestDto
+     * @return
+     */
     @Override
-    public int insertPriceMechanism(PriceMechanismFillingRequestDto priceMechanismFillingRequestDto) {
-//        Long userId = SecurityUtils.getUserId();
-        Long userId = 1L;
-        //机制主表数据填充
-        PriceMechanismFillingMain priceMechanismFillingMain = new PriceMechanismFillingMain();
-        priceMechanismFillingMain.setId(UUID.randomUUID().toString().replace("-",""));
-//        priceMechanismFillingMain.setUserName(SecurityUtils.getUsername());
-        //填报人id
-        priceMechanismFillingMain.setUserId(userId);
-        BeanUtils.copyProperties(priceMechanismFillingRequestDto, priceMechanismFillingMain);
-        //坑产预估
-        BigDecimal pitProductionEstimation = priceMechanismFillingRequestDto.getPitProductionEstimation();
-        //佣金比例
-        BigDecimal commissionRate = priceMechanismFillingRequestDto.getCommissionRate();
+    public int insertPriceMechanism(PriceMechanismFillingRequestDto requestDto) {
+        try {
+            Integer mechanismType = requestDto.getMechanismType();
+            Long userId = SecurityUtils.getUserId();
 
-        // 将佣金比例从整数转换为百分数（小数形式）
-        BigDecimal commissionRateDecimal = commissionRate.divide(BigDecimal.valueOf(100), 4, RoundingMode.HALF_UP);
-        priceMechanismFillingMain.setCommissionRate(commissionRateDecimal);
-        // 坑位费
-        BigDecimal pitFee = priceMechanismFillingRequestDto.getPitFee();
-        BigDecimal dtoRoi = priceMechanismFillingRequestDto.getRoi();
+            // 创建主表实体
+            PriceMechanismFillingMain mainEntity = createMainEntity(requestDto, userId);
 
-        // 计算 ROI
-        if (pitProductionEstimation != null && commissionRateDecimal != null && pitFee != null) {
-            BigDecimal commissionAmount = pitProductionEstimation.multiply(commissionRate.divide(BigDecimal.valueOf(100)));
-            BigDecimal denominator = pitFee.add(commissionAmount);
-            if (denominator.compareTo(BigDecimal.ZERO) != 0) {
-                BigDecimal roi = pitProductionEstimation.divide(denominator, 2, RoundingMode.HALF_UP);
-                // 比较计算的ROI和从前端获取的ROI
-                if (roi.compareTo(dtoRoi) == 0) {
-                    priceMechanismFillingMain.setRoi(roi);
-                } else {
-                    return -1;
-                }
+            // 处理不同类型的数据
+            if (mechanismType == 1) {
+                // 自播逻辑
+                return handleSelfBroadcast(requestDto, mainEntity);
             } else {
-                priceMechanismFillingMain.setRoi(BigDecimal.ZERO);
+                // 达播逻辑
+                return handleExpertBroadcast(requestDto, mainEntity);
             }
-        } else {
-            priceMechanismFillingMain.setRoi(BigDecimal.ZERO);
+        } catch (Exception e) {
+            log.error("保存价格机制失败", e);
+            throw new RuntimeException("保存价格机制失败", e);
         }
-        priceMechanismFillingMain.setPlatformType("platform_options");
-        priceMechanismFillingMain.setPromotionLevelValue("promotion_level");
-        priceMechanismFillingMain.setExpertLevelType("expert_level");
-        priceMechanismFillingMain.setCooperationFrequencyType("cooperation_frequency");
-        priceMechanismFillingMain.setDiscountMethodsType("discount_methods");
-        priceMechanismFillingMain.setBrandDictionaryType("brand_choice");
-        priceMechanismFillingMain.setApprovalProcessId("0");
-        priceMechanismFillingMain.setMechanismStatus(0);
-        priceMechanismFillingMain.setCreateTime(new Date());
-        priceMechanismFillingMain.setApprovalCreationTime(new Date());
-//        priceMechanismFillingMain.setCreateBy(SecurityUtils.getUsername());
-        priceMechanismFillingMainMapper.insertPriceMechanismFillingMain(priceMechanismFillingMain);
-        // 机制活动数据填充
-        List<PriceMechanismActivityDto> activities = priceMechanismFillingRequestDto.getActivities();
-        if (activities != null) {
-            for (PriceMechanismActivityDto activityDto : activities) {
-                PriceMechanismActivity priceMechanismActivity = new PriceMechanismActivity();
-                BeanUtils.copyProperties(activityDto, priceMechanismActivity);
-                priceMechanismActivity.setMechanismId(priceMechanismFillingMain.getId());
-                priceMechanismActivity.setCreateTime(new Date());
-                priceMechanismActivity.setMechanismId(priceMechanismFillingMain.getId());
-//                priceMechanismActivity.setCreateBy(SecurityUtils.getUsername());
-                priceMechanismActivity.setId(UUID.randomUUID().toString().replace("-",""));
-                priceMechanismActivity.setMechanismId(priceMechanismFillingMain.getId());
-                priceMechanismActivityMapper.insertPriceMechanismActivity(priceMechanismActivity);
+    }
 
+    private int handleSelfBroadcast(PriceMechanismFillingRequestDto requestDto,
+                                    PriceMechanismFillingMain mainEntity) {
+        priceMechanismFillingMainMapper.insertPriceMechanismFillingMain(mainEntity);
 
-                // 机制活动商品数据填充
-                List<PriceMechanismActivityMaterialDto> materials = activityDto.getMaterials();
-                if (materials != null) {
-                    for (PriceMechanismActivityMaterialDto materialDto : materials) {
-                        //获取活动主表品牌key
-                        String brandDictionaryName = priceMechanismFillingMain.getBrandDictionaryName();
-                        PriceMechanismActivityMaterial priceMechanismActivityMaterial = new PriceMechanismActivityMaterial();
-                        BeanUtils.copyProperties(materialDto, priceMechanismActivityMaterial);
-                        priceMechanismActivityMaterial.setActivityId(priceMechanismActivity.getId());
-                        priceMechanismActivityMaterial.setCreateTime(new Date());
-                        priceMechanismActivityMaterial.setId(UUID.randomUUID().toString().replace("-",""));
-                        priceMechanismActivityMaterial.setActivityId(priceMechanismActivity.getId());
-//                        priceMechanismActivityMaterial.setCreateBy(SecurityUtils.getUsername());
+        if (CollectionUtils.isEmpty(requestDto.getActivities())) {
+            return 1;
+        }
+        for (PriceMechanismActivityDto activityDto : requestDto.getActivities()) {
+            PriceMechanismActivity activity = createActivityEntity(activityDto, mainEntity.getId());
+            priceMechanismActivityMapper.insertPriceMechanismActivity(activity);
 
+            if (CollectionUtils.isEmpty(activityDto.getMaterials())) {
+                continue;
+            }
 
-                        //获取物料属性key
-                        String materialPropertiesKey = materialDto.getMaterialPropertiesKey();
-                        if(materialPropertiesKey.equals("0") || materialPropertiesKey.equals("2")){
-                            if(brandDictionaryName.equals(materialDto.getMaterialBrand())){
-                                priceMechanismActivityMaterialMapper.insertPriceMechanismActivityMaterial(priceMechanismActivityMaterial);
-                            }else {
-                                return -2;
-                            }
-                        } else{
-                            priceMechanismActivityMaterialMapper.insertPriceMechanismActivityMaterial(priceMechanismActivityMaterial);
-                        }
-                    }
+            for (PriceMechanismActivityMaterialDto materialDto : activityDto.getMaterials()) {
+                if (!validateMaterialBrand(mainEntity.getBrandDictionaryName(), materialDto)) {
+                    return -2;
                 }
+
+                PriceMechanismActivityMaterial material = createMaterialEntity(materialDto, activity.getId());
+                priceMechanismActivityMaterialMapper.insertPriceMechanismActivityMaterial(material);
             }
         }
         return 1;
+    }
+
+    private int handleExpertBroadcast(PriceMechanismFillingRequestDto requestDto,
+                                      PriceMechanismFillingMain mainEntity) {
+        // 计算ROI等业务逻辑
+        calculateRoi(requestDto, mainEntity);
+
+        priceMechanismFillingMainMapper.insertPriceMechanismFillingMain(mainEntity);
+
+        if (CollectionUtils.isEmpty(requestDto.getActivities())) {
+            return 1;
+        }
+
+        for (PriceMechanismActivityDto activityDto : requestDto.getActivities()) {
+            PriceMechanismActivity activity = createActivityEntity(activityDto, mainEntity.getId());
+            activity.setActivityShoppingGoldRecharge(null); // 特殊处理
+            priceMechanismActivityMapper.insertPriceMechanismActivity(activity);
+
+            if (CollectionUtils.isEmpty(activityDto.getMaterials())) {
+                continue;
+            }
+
+            for (PriceMechanismActivityMaterialDto materialDto : activityDto.getMaterials()) {
+                if (!validateMaterialBrand(mainEntity.getBrandDictionaryName(), materialDto)) {
+                    return -2;
+                }
+
+                PriceMechanismActivityMaterial material = createMaterialEntity(materialDto, activity.getId());
+                priceMechanismActivityMaterialMapper.insertPriceMechanismActivityMaterial(material);
+            }
+        }
+        return 1;
+    }
+
+    private boolean validateMaterialBrand(String brandName, PriceMechanismActivityMaterialDto materialDto) {
+        String materialPropertiesKey = materialDto.getMaterialPropertiesKey();
+        if ("0".equals(materialPropertiesKey) || "2".equals(materialPropertiesKey)) {
+            return brandName.equals(materialDto.getMaterialBrand());
+        }
+        return true;
+    }
+
+    private void calculateRoi(PriceMechanismFillingRequestDto requestDto,
+                              PriceMechanismFillingMain mainEntity) {
+        BigDecimal pitProductionEstimation = requestDto.getPitProductionEstimation();
+        BigDecimal commissionRate = requestDto.getCommissionRate();
+        BigDecimal pitFee = requestDto.getPitFee();
+        BigDecimal dtoRoi = requestDto.getRoi();
+
+        if (pitProductionEstimation == null || pitFee == null) {
+            mainEntity.setRoi(BigDecimal.ZERO);
+            return;
+        }
+
+        BigDecimal commissionRateDecimal = commissionRate.divide(BigDecimal.valueOf(100), 4, RoundingMode.HALF_UP);
+        mainEntity.setCommissionRate(commissionRateDecimal);
+
+        BigDecimal commissionAmount = pitProductionEstimation.multiply(commissionRateDecimal);
+        BigDecimal denominator = pitFee.add(commissionAmount);
+
+        if (denominator.compareTo(BigDecimal.ZERO) != 0) {
+            BigDecimal calculatedRoi = pitProductionEstimation.divide(denominator, 2, RoundingMode.HALF_UP);
+            if (calculatedRoi.compareTo(dtoRoi) != 0) {
+                throw new RuntimeException("计算的ROI与前端提供的ROI不一致");
+            }
+            mainEntity.setRoi(calculatedRoi);
+        } else {
+            mainEntity.setRoi(BigDecimal.ZERO);
+        }
+    }
+
+    private PriceMechanismFillingMain createMainEntity(PriceMechanismFillingRequestDto dto, Long userId) {
+        PriceMechanismFillingMain main = new PriceMechanismFillingMain();
+        BeanUtils.copyProperties(dto, main);
+        main.setId(UUID.randomUUID().toString().replace("-", ""));
+        main.setUserId(userId);
+        main.setCreateBy(SecurityUtils.getUsername());
+        main.setCreateTime(new Date());
+        main.setApprovalCreationTime(new Date());
+
+        // 设置默认值
+        main.setPlatformType("platform_options");
+        main.setPromotionLevelValue("promotion_level");
+        main.setExpertLevelType("expert_level");
+        main.setCooperationFrequencyType("cooperation_frequency");
+        main.setDiscountMethodsType("discount_methods");
+        main.setBrandDictionaryType("brand_choice");
+        main.setApprovalProcessId("0");
+        main.setMechanismStatus(0);
+
+        return main;
+    }
+
+    private PriceMechanismActivity createActivityEntity(PriceMechanismActivityDto dto, String mechanismId) {
+        PriceMechanismActivity activity = new PriceMechanismActivity();
+        BeanUtils.copyProperties(dto, activity);
+        activity.setId(UUID.randomUUID().toString().replace("-", ""));
+        activity.setMechanismId(mechanismId);
+        activity.setCreateBy(SecurityUtils.getUsername());
+        activity.setCreateTime(new Date());
+        return activity;
+    }
+
+    private PriceMechanismActivityMaterial createMaterialEntity(PriceMechanismActivityMaterialDto dto, String activityId) {
+        PriceMechanismActivityMaterial material = new PriceMechanismActivityMaterial();
+        BeanUtils.copyProperties(dto, material);
+        material.setId(UUID.randomUUID().toString().replace("-", ""));
+        material.setActivityId(activityId);
+        material.setCreateBy(SecurityUtils.getUsername());
+        material.setCreateTime(new Date());
+        return material;
     }
 }

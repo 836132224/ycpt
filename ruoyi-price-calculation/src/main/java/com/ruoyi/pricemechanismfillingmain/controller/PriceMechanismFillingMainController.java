@@ -7,7 +7,6 @@ import com.ruoyi.common.core.page.TableDataInfo;
 import com.ruoyi.common.enums.BusinessType;
 import com.ruoyi.common.utils.poi.ExcelUtil;
 import com.ruoyi.pricemechanismfillingmain.domain.PriceMechanismFillingMain;
-import com.ruoyi.pricemechanismfillingmain.dto.PriceMechanismFillingDto;
 import com.ruoyi.pricemechanismfillingmain.dto.PriceMechanismFillingRequestDto;
 import com.ruoyi.pricemechanismfillingmain.service.IPriceMechanismFillingMainService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -15,8 +14,10 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import javax.servlet.http.HttpServletResponse;
+import java.text.ParseException;
 import java.util.List;
 import java.util.Objects;
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/system/pricemechanismfillingmain")
@@ -57,13 +58,22 @@ public class PriceMechanismFillingMainController extends BaseController {
         return success(priceMechanismFillingMainService.selectPriceMechanismFillingMainById(id));
     }
 
+    @GetMapping("/getId")
+    public AjaxResult getId() {
+        PriceMechanismFillingRequestDto priceMechanismFillingDto = new PriceMechanismFillingRequestDto();
+        String id = UUID.randomUUID().toString().replace("-", "");
+        priceMechanismFillingDto.setId(id);
+        return AjaxResult.success(priceMechanismFillingDto);
+    }
+
+
     /**
      * 新增价格机制填报
      */
-//    @PreAuthorize("@ss.hasPermi('system:pricemechanismfillingmain:add')")
+    @PreAuthorize("@ss.hasPermi('system:pricemechanismfillingmain:add')")
     @Log(title = "价格机制填报主", businessType = BusinessType.INSERT)
     @PostMapping
-    public AjaxResult add(@RequestBody PriceMechanismFillingRequestDto priceMechanismFillingRequestDto) {
+    public AjaxResult add(@RequestBody PriceMechanismFillingRequestDto priceMechanismFillingRequestDto) throws ParseException {
         Integer mechanismType = priceMechanismFillingRequestDto.getMechanismType();
         if (Objects.isNull(mechanismType)) {
             return AjaxResult.error("填报类型不能为空");
@@ -96,5 +106,6 @@ public class PriceMechanismFillingMainController extends BaseController {
     public AjaxResult remove(@PathVariable Long[] ids) {
         return toAjax(priceMechanismFillingMainService.deletePriceMechanismFillingMainByIds(ids));
     }
+
 
 }

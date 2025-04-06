@@ -15,6 +15,7 @@ import java.util.List;
 @NoArgsConstructor
 public class PriceMechanismFillingRequestDto {
 
+    private String id;
 
     @Excel(name = "用户手机号")
     private String userPhone;

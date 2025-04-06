@@ -1,5 +1,6 @@
 package com.ruoyi.pricemechanismfillingmain.domain;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
 import com.ruoyi.common.annotation.Excel;
 import com.ruoyi.common.core.domain.BaseEntity;
 
@@ -106,6 +107,7 @@ public class PriceMechanismFillingMain extends BaseEntity {
 
     /** 直播时间 */
     @Excel(name = "直播时间", width = 30, dateFormat = "yyyy-MM-dd HH:mm:ss")
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private Date liveTime;
 
     /** 佣金比例(%) */
@@ -146,6 +148,7 @@ public class PriceMechanismFillingMain extends BaseEntity {
 
     /** 审批创建时间 */
     @Excel(name = "审批创建时间", width = 30, dateFormat = "yyyy-MM-dd HH:mm:ss")
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private Date approvalCreationTime;
 
     /** 创建人 */
@@ -158,6 +161,7 @@ public class PriceMechanismFillingMain extends BaseEntity {
 
     /** 更新时间 */
     @Excel(name = "更新时间", width = 30, dateFormat = "yyyy-MM-dd HH:mm:ss")
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private Date updateTime;
 
     /** 删除标识（0:正常 1：删除） */

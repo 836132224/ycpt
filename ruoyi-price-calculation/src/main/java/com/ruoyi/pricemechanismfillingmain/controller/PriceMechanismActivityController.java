@@ -6,12 +6,15 @@ import com.ruoyi.common.core.domain.AjaxResult;
 import com.ruoyi.common.core.page.TableDataInfo;
 import com.ruoyi.common.enums.BusinessType;
 import com.ruoyi.pricemechanismfillingmain.domain.PriceMechanismActivity;
+import com.ruoyi.pricemechanismfillingmain.domain.PriceMechanismActivityMaterial;
+import com.ruoyi.pricemechanismfillingmain.dto.PriceMechanismFillingRequestDto;
 import com.ruoyi.pricemechanismfillingmain.service.IPriceMechanismActivityService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Objects;
 
 @RestController
 @RequestMapping("/activity")
@@ -41,16 +44,31 @@ public class PriceMechanismActivityController extends BaseController {
     }
 
     /**
-     * 根据机制id查询相关计算数据
-     * @param mechanismId
+     * 根据机制ID查询活动详情
+     */
+    @GetMapping("/selectActDetailByMechanismId")
+    public AjaxResult selectActDetail(String mechanismId) {
+        if(Objects.isNull(mechanismId)){
+            return AjaxResult.error("机制ID不能为空");
+        }
+        List<PriceMechanismActivity> list = priceMechanismActivityService.selectActDetailByMechanismId(mechanismId);
+        return AjaxResult.success(list);
+    }
+
+    /**
+     * 根据活动id查询活动商品列表数据
+     * @param actId
      * @return
      */
-    @GetMapping(value = "/getInfoByMechanismId/{mechanismId}/{type}")
-    public AjaxResult getInfoByMechanismId(@PathVariable("mechanismId") String mechanismId,
-                                           @PathVariable("type") String type) {
-        AjaxResult list = priceMechanismActivityService.selectPriceMechanismActivityByMechanismId(mechanismId,type);
-        return list;
+    @GetMapping("/selectMaterialByActId")
+    public AjaxResult selectMaterialByActId(String actId) {
+        if(Objects.isNull(actId)){
+            return AjaxResult.error("活动ID不能为空");
+        }
+        List<PriceMechanismActivityMaterial> materials = priceMechanismActivityService.selectMaterialByActId(actId);
+        return AjaxResult.success(materials);
     }
+
 
     /**
      * 新增机制活动
@@ -80,5 +98,12 @@ public class PriceMechanismActivityController extends BaseController {
     @DeleteMapping("/{ids}")
     public AjaxResult remove(@PathVariable String[] ids) {
         return toAjax(priceMechanismActivityService.deletePriceMechanismActivityByIds(ids));
+    }
+
+
+    @PostMapping("/findCalData")
+    public AjaxResult findCalData(@RequestBody PriceMechanismFillingRequestDto priceMechanismFillingRequestDto) {
+        AjaxResult list = priceMechanismActivityService.selectPriceMechanismActivity(priceMechanismFillingRequestDto);
+        return list;
     }
 }

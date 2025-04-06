@@ -78,7 +78,7 @@ public class MaterialArchiveController extends BaseController
      * @return
      */
     @GetMapping("/findTypeByBrands")
-    public AjaxResult findTypeByBrands(String brandList) {
+    public AjaxResult findTypeByBrands( String brandList) {
         if(Objects.isNull(brandList)){
             MaterialArchive materialArchive = new MaterialArchive();
             List<MaterialArchive> materialArchives = materialArchiveService.selectMaterialArchiveList(materialArchive);

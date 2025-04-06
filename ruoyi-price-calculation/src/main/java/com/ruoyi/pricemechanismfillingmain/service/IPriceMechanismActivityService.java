@@ -2,6 +2,10 @@ package com.ruoyi.pricemechanismfillingmain.service;
 
 import com.ruoyi.common.core.domain.AjaxResult;
 import com.ruoyi.pricemechanismfillingmain.domain.PriceMechanismActivity;
+import com.ruoyi.pricemechanismfillingmain.domain.PriceMechanismActivityMaterial;
+import com.ruoyi.pricemechanismfillingmain.dto.PriceMechanismActivityDto;
+import com.ruoyi.pricemechanismfillingmain.dto.PriceMechanismFillingDto;
+import com.ruoyi.pricemechanismfillingmain.dto.PriceMechanismFillingRequestDto;
 
 import java.util.List;
 
@@ -55,10 +59,26 @@ public interface IPriceMechanismActivityService {
      */
     int deletePriceMechanismActivityByIds(String[] ids);
 
+
     /**
-     * 根据 mechanismId 查询 mechanismActivity
-     * @param mechanismId mechanismId
-     * @return mechanismActivity
+     * 获取计算结果数据
+     * @param priceMechanismFillingRequestDto
+     * @return
      */
-    AjaxResult selectPriceMechanismActivityByMechanismId(String mechanismId, String type);
+    AjaxResult selectPriceMechanismActivity(PriceMechanismFillingRequestDto priceMechanismFillingRequestDto);
+
+    /**
+     * 根据机制id获取活动详情
+     * @param mechanismId
+     * @return
+     */
+    List<PriceMechanismActivity> selectActDetailByMechanismId(String mechanismId);
+
+    /**
+     * 根据活动id获取活动商品
+     * @param actId
+     * @return
+     */
+    List<PriceMechanismActivityMaterial> selectMaterialByActId(String actId);
+
 }

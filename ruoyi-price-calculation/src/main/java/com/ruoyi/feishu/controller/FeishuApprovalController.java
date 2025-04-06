@@ -1,24 +1,15 @@
 package com.ruoyi.feishu.controller;
 
-import com.google.gson.JsonParser;
-import com.lark.oapi.Client;
-import com.lark.oapi.core.utils.Jsons;
-import com.lark.oapi.service.contact.v3.model.BatchGetIdUserReq;
-import com.lark.oapi.service.contact.v3.model.BatchGetIdUserReqBody;
-import com.lark.oapi.service.contact.v3.model.BatchGetIdUserResp;
+
 import com.ruoyi.common.core.domain.AjaxResult;
-import com.ruoyi.feishu.config.FeishuConfig;
+
 import com.ruoyi.feishu.service.FeishuApprovalService;
-import com.ruoyi.pricemechanismfillingmain.domain.PriceMechanismFillingMain;
-import com.ruoyi.pricemechanismfillingmain.service.IPriceMechanismFillingMainService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
-import java.nio.charset.StandardCharsets;
 import java.util.Map;
 
-import static com.ruoyi.common.utils.SecurityUtils.getLoginUser;
 
 @RestController
 @RequestMapping("/approval")
