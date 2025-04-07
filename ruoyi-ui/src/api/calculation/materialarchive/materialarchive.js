@@ -93,3 +93,35 @@ export function getId() {
         method: 'get'
     })
 }
+
+// 
+export function listPriceMechanism(query) {
+    return request({
+        url: '/system/pricemechanismfillingmain/list',
+        method: 'get',
+        params: query
+    })
+}
+
+
+//activity/selectActDetailByMechanismId
+export function selectActDetailByMechanismId(mechanismId) {
+    return request({
+        url: '/activity/selectActDetailByMechanismId',
+        method: 'get',
+        params: {
+            mechanismId
+        }
+    })
+}
+
+//activity/selectMaterialByActId
+export function selectMaterialByActId(actId) {
+    return request({
+        url: '/activity/selectMaterialByActId',
+        method: 'get',
+        params: {
+            actId
+        }
+    })
+}
