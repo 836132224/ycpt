@@ -15,6 +15,8 @@ import java.util.List;
 @NoArgsConstructor
 public class PriceMechanismActivityDto {
 
+    private String id;
+
     /** 机制活动名称 */
     @Excel(name = "机制活动名称")
     private String activityName;

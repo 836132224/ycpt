@@ -7,22 +7,32 @@ import java.util.Map;
 
 public interface FeishuApprovalService {
 
-
-
     /**
      * 获取飞书应用tenant_access_token
      * @return
      */
     String getAccessToken();
 
-
-    public String getUserIdByMobile(String mobile) throws Exception;
+    /**
+     * 根据手机号查询用户id
+     * @param mobile
+     * @return
+     * @throws Exception
+     */
+    String getUserIdByMobile(String mobile) throws Exception;
 
     /**
      * 提交审批
      * @param userId
-     * @param formData
+     * @param form
      * @return
      */
-    JSONObject submitApproval(String userId, Map<String, Object> formData);
+    JSONObject submitApproval(String userId,String form);
+
+    /**
+     * 获取审批定义
+     * @return
+     */
+    String getApprovalDefinition();
+
 }

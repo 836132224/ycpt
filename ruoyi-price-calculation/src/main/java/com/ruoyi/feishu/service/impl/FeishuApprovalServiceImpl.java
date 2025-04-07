@@ -1,6 +1,7 @@
 package com.ruoyi.feishu.service.impl;
 
 import com.alibaba.fastjson2.JSON;
+import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
 import com.google.gson.JsonParser;
 import com.lark.oapi.Client;
@@ -18,7 +19,9 @@ import org.springframework.http.*;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 
+import java.net.URI;
 import java.nio.charset.StandardCharsets;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -89,14 +92,13 @@ public class FeishuApprovalServiceImpl implements FeishuApprovalService {
      * 提交审批实例
      */
     @Override
-    public JSONObject submitApproval(String userId, Map<String, Object> formData) {
+    public JSONObject submitApproval(String userId, String formData) {
         String url = FEISHU_API + "/approval/v4/instances";
         String token = getAccessToken();
-
         Map<String, Object> params = new HashMap<>();
         params.put("approval_code", feishuConfig.getApprovalCode());
         params.put("user_id", userId);
-        params.put("form", JSON.toJSONString(formData));
+        params.put("form", formData);
 
         Map<String, String> headers = new HashMap<>();
         headers.put("Authorization", "Bearer " + token);
@@ -117,7 +119,7 @@ public class FeishuApprovalServiceImpl implements FeishuApprovalService {
 
         // 创建请求对象
         BatchGetIdUserReq req = BatchGetIdUserReq.newBuilder()
-                .userIdType("open_id")
+                .userIdType("user_id")
                 .batchGetIdUserReqBody(BatchGetIdUserReqBody.newBuilder()
                         .mobiles(new String[]{mobile})
                         .includeResigned(true)
@@ -144,5 +146,55 @@ public class FeishuApprovalServiceImpl implements FeishuApprovalService {
         }
 
         return "获取用户id失败";
+    }
+
+    @Override
+    public String getApprovalDefinition() {
+        String approvalCode = feishuConfig.getApprovalCode();
+        String url = FEISHU_API + "/approval/v4/approvals/" + approvalCode;
+        String token = getAccessToken();
+
+        HttpHeaders headers = new HttpHeaders();
+        headers.set("Authorization", "Bearer " + token);
+        headers.set("Content-Type", "application/json");
+
+        RequestEntity<Void> request = new RequestEntity<>(headers, HttpMethod.GET, URI.create(url));
+        ResponseEntity<String> response = restTemplate.exchange(request, String.class);
+
+        if (response.getStatusCode() == org.springframework.http.HttpStatus.OK) {
+            String responseBody = response.getBody();
+
+            JSONObject jsonObject = JSONObject.parseObject(responseBody);
+            JSONObject data = jsonObject.getJSONObject("data");
+            String form = data.get("form").toString();
+            return form;
+        } else {
+            log.error("Failed to get approval definition from Feishu API, status code: {}", response.getStatusCode());
+            return null;
+        }
+    }
+
+    public JSONObject buildForm(String formDefinition, Map<String, Object> formData) {
+        JSONArray formFields = JSONArray.parseArray(formDefinition);
+        JSONObject form = new JSONObject();
+
+        for (int i = 0; i < formFields.size(); i++) {
+            JSONObject field = formFields.getJSONObject(i);
+            String id = field.getString("id");
+            String type = field.getString("type");
+
+            if (formData.containsKey(id)) {
+                Object value = formData.get(id);
+                if ("radioV2".equals(type)) {
+                    form.put(id, new JSONArray(Collections.singletonList(value)));
+                } else {
+                    form.put(id, value);
+                }
+            } else {
+                log.warn("Form data missing for field id: {}", id);
+            }
+        }
+
+        return form;
     }
 }

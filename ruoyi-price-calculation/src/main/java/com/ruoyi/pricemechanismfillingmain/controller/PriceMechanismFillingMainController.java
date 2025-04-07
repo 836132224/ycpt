@@ -29,7 +29,7 @@ public class PriceMechanismFillingMainController extends BaseController {
     /**
      * 查询价格机制填报主列表
      */
-//    @PreAuthorize("@ss.hasPermi('system:pricemechanismfillingmain:list')")
+    @PreAuthorize("@ss.hasPermi('system:pricemechanismfillingmain:list')")
     @GetMapping("/list")
     public TableDataInfo list(PriceMechanismFillingMain priceMechanismFillingMain) {
         startPage();
