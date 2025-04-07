@@ -1,5 +1,6 @@
 package com.ruoyi.grossmarginrule.domain;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
 import com.ruoyi.common.annotation.Excel;
 import com.ruoyi.common.core.domain.BaseEntity;
 import org.apache.commons.lang3.builder.ToStringBuilder;
@@ -21,6 +22,7 @@ public class PriceGrossMarginRule extends BaseEntity
     /**
      * 唯一ID
      */
+    @JsonFormat(shape = JsonFormat.Shape.STRING)
     private Long id;
 
     /** 机制类型 */

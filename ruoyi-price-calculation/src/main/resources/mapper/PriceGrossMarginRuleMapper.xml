@@ -198,8 +198,8 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
 
     <delete id="deletePriceGrossMarginRuleByIds" parameterType="String">
         delete from price_gross_margin_rule where id in
-        <foreach item="mechanismType" collection="array" open="(" separator="," close=")">
-            #{id}
+        <foreach item="ids" collection="array" open="(" separator="," close=")">
+            #{ids}
         </foreach>
     </delete>
 </mapper>

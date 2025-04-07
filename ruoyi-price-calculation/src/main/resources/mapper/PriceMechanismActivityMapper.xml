@@ -168,6 +168,7 @@
         <include refid="PriceMechanismActivityColumns"/>
         from price_mechanism_activity
         where mechanism_id = #{mechanismId}
+        order by create_time desc
     </select>
 
     <insert id="insertPriceMechanismActivity" useGeneratedKeys="true" keyProperty="id">
