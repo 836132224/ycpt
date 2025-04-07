@@ -45,8 +45,9 @@
                       value-format="YYYY-MM-DD HH:mm:ss" />
                   </el-form-item>
                 </el-col>
-                <el-col :span="6">
-                  <el-form-item label="活动详情">
+                <el-col :span="6"
+                  v-if="activities.formData.platformName == '天猫' || activities.formData.platformName == '小红书'">
+                  <el-form-item label=" 活动详情">
                     <el-button @click="handleView(item, index)">查看</el-button>
                   </el-form-item>
                 </el-col>
@@ -136,8 +137,9 @@
             </div>
             <el-form-item>
               <div class="footerBtn">
-                <el-button type="primary" plain icon="Tickets" @click="handleSave(1)">保存</el-button>
-                <el-button type="primary" plain icon="Tickets" :disabled="isReport"
+                <el-button type="primary" plain icon="Tickets" @click="handleSave(1)"
+                  :disabled="isReport == 3">暂存</el-button>
+                <el-button type="primary" plain icon="Tickets" :disabled="isReport != 2"
                   @click="handleSave(3)">提交审批</el-button>
                 <el-button type="primary" plain icon="Tickets" @click="handleSave(2)">测算</el-button>
               </div>
@@ -150,7 +152,7 @@
 </template>
 
 <script setup>
-import { postPriceMechanismFillingMain } from "@/api/calculation/materialarchive/materialarchive.js";
+import { postPriceMechanismFillingMain, findCalData } from "@/api/calculation/materialarchive/materialarchive.js";
 const { proxy } = getCurrentInstance()
 const route = useRoute()
 const activities = defineModel('activities', { default: {}, type: Object })
@@ -166,7 +168,7 @@ const validateNumber = (rule, value, callback) => {
   }
 };
 
-const isReport = ref(false)
+const isReport = ref(3)
 const data = reactive({
   form: {
     activityName: undefined,
@@ -204,35 +206,85 @@ const data = reactive({
     activityEndTime: [
       { required: true, message: "请选择活动结束时间", trigger: "blur" }
     ],
+    // activityCrossStoreFull: [
+    //   { required: true, message: "请输入跨店满减", trigger: "blur" },
+    //   { validator: validateNumber, trigger: 'blur', message: "请输入数字且小数保留两位", }
+    // ],
+    // activityCrossStoreReduction: [
+    //   { required: true, message: "请输入跨店满减", trigger: "blur" },
+    //   { validator: validateNumber, trigger: 'blur', message: "请输入数字且小数保留两位", }
+    // ],
+    // activityCoupon: [
+    //   { required: true, message: "请输入优惠券", trigger: "blur" },
+    //   { validator: validateNumber, trigger: 'blur', message: "请输入数字且小数保留两位", }
+    // ],
+    // activityRedEnvelope: [
+    //   { required: true, message: "请输入红包", trigger: "blur" },
+    //   { validator: validateNumber, trigger: 'blur', message: "请输入数字且小数保留两位", }
+    // ],
+    // has88vip: [
+    //   { required: true, message: "请选择是否88vip", trigger: "blur" }
+    // ]
   }
 });
 const { form, rules } = toRefs(data);
-
 function handleView (item, index) {
   activities.value.tableData[index].isClick = !activities.value.tableData[index].isClick
 }
 function handleSave (type) {
-  console.log(activities.value.formData);
-  activities.value.formData.mechanismType = route.meta.title == '达播' ? 0 : 1
-  let params = Object.assign({}, activities.value.formData)
-  params.activities = activities.value.tableData
-  postPriceMechanismFillingMain(params).then(response => {
-    proxy.$modal.msgSuccess("保存成功");
-  })
-  // try {
-  //   proxy.$refs.userRef.validate(valid => {
-  //     if (valid) {
-  //       // updateUserProfile(form.value).then(response => {
-  //       //   proxy.$modal.msgSuccess("修改成功");
-  //       //   props.user.phonenumber = form.value.phonenumber;
-  //       //   props.user.email = form.value.email;
-  //       // });
-  //       isReport.value = false
-  //     }
-  //   });
-  // } catch (error) {
-  //   console.log(error);
-  // }
+  try {
+    proxy.$refs.userRef.validate(valid => {
+      activities.value.formData.mechanismType = route.meta.title == '达播' ? 0 : 1
+      activities.value.tableData.forEach(res => res.type = activities.value.formData.platformName == "天猫" || activities.value.formData.platformName == "小红书" ? 0 : 1)
+      if (valid) {
+        if (type === 2) {
+          let params = Object.assign({}, activities.value.formData)
+          params.activities = activities.value.tableData
+          findCalData(params).then(response => {
+            const responseDataMap = response.data.reduce((map, item) => {
+              map[item.id] = item;
+              return map;
+            }, {});
+            activities.value.tableData.forEach(tableItem => {
+              const responseItem = responseDataMap[tableItem.id];
+              if (responseItem) {
+                // 确保字段名称与实际数据一致，以下字段名需根据实际情况调整
+                tableItem.packageDiscountRate = responseItem.packageDiscountRate;
+                tableItem.minPurchasePrice = responseItem.minPurchasePrice;
+                tableItem.liveFinalEvaluationResult = responseItem.liveFinalEvaluationResult;
+                tableItem.liveStreamingRevenueAfterTax = responseItem.liveStreamingRevenueAfterTax;
+                tableItem.lowestPostTaxIncome = responseItem.lowestPostTaxIncome;
+                tableItem.lowestFinalEvaluationResult = responseItem.lowestFinalEvaluationResult;
+              }
+            });
+            console.log("处理后的数据:", activities.value.tableData);
+            proxy.$modal.msgSuccess("操作成功");
+            isReport.value = 1
+          })
+        }
+        if (type === 1) {
+          let params = Object.assign({}, activities.value.formData)
+          params.activities = activities.value.tableData
+          params.mechanismStatus = 0
+          postPriceMechanismFillingMain(params).then(response => {
+            proxy.$modal.msgSuccess("操作成功");
+            isReport.value = 2
+          })
+        }
+        if (type === 3) {
+          let params = Object.assign({}, activities.value.formData)
+          params.activities = activities.value.tableData
+          params.mechanismStatus = 2
+          postPriceMechanismFillingMain(params).then(response => {
+            proxy.$modal.msgSuccess("操作成功");
+          })
+        }
+      }
+    });
+  } catch (error) {
+    console.log(error);
+  }
+
 }
 function handeleTime (val, index) {
   activities.value.tableData[index].activityStartTime = val[0]

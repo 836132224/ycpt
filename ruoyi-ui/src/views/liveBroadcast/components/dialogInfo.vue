@@ -1,7 +1,8 @@
 <template>
   <div>
     <el-dialog v-model="dialogInfo.dialogVisible" title="详情" width="80%" draggable destroy-on-close>
-      <el-table :data="tableData" style="width: 100%" height="40vh" @expand-change="handleCurrentChange">
+      <el-table :data="tableData" style="width: 100%" height="40vh" @expand-change="handleCurrentChange" row-key="id"
+        :expand-row-keys="expandedKeys">
         <el-table-column type="expand">
           <template #default="props">
             <el-table :data="shopList" :border="true">
@@ -62,7 +63,7 @@ const tableItems = [
 watchEffect(async () => {
   getList()
 });
-
+const expandedKeys = ref([]);
 function getList () {
   if (!dialogInfo.value.dialogVisible) return
   selectActDetailByMechanismId(dialogInfo.value.form.id).then(res => {
@@ -73,6 +74,7 @@ function handleCurrentChange (val, expandedRows) {
   if (expandedRows.length !== 0) {
     selectMaterialByActId(val.id).then(res => {
       shopList.value = res.data
+      expandedKeys.value = [val.id]
     })
   }
 }

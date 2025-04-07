@@ -1,12 +1,10 @@
 <template>
   <div style="margin: 15px 0;margin-bottom: 30px;">
-    <!--  -->
     <el-table :data="activities.tableData" style="width: 100%" height="45vh" row-key="id"
       :expand-row-keys="expandedKeys" @row-click="handleRowClick">
       <el-table-column type="expand">
         <template #default="props">
           <div @click.native.stop>
-            <!-- @click.stop="handleTableClick" -->
             <el-table :data="props.row.materials" border @click.stop @mousedown.stop @touchstart.stop>
               <el-table-column :prop="item.props" :label="item.label" v-for="item in tableProps" :width="item.width"
                 show-overflow-tooltip>
@@ -22,8 +20,8 @@
                       <el-option v-for="item in material_properties" :key="item.value" :label="item.label"
                         :value="item.value" />
                     </el-select>
-                    <div v-if="item.slots == 'retailTotalPrice'">{{ (scope.row.materialPrice *
-                      scope.row.materialNum).toFixed(2) }}</div>
+                    <div v-if="item.slots == 'retailTotalPrice'">
+                      {{ (scope.row.materialPrice * scope.row.materialNum).toFixed(2) }}</div>
                   </div>
                 </template>
               </el-table-column>
@@ -68,7 +66,8 @@
           <el-col :span="6">
             <el-form-item label="品牌">
               <el-select v-model="queryParams.brandKey" placeholder="请选择品牌">
-                <el-option v-for="item in brand_choice" :key="item.value" :label="item.label" :value="item.value" />
+                <el-option v-for="item in brand_choice" :key="item.value" :label="item.label" :value="item.value"
+                  @change="getList" />
               </el-select>
             </el-form-item>
           </el-col>
@@ -114,24 +113,26 @@ const activities = defineModel('activities', { default: {}, type: Object })
 const dialogVisible = ref(false)
 const { proxy } = getCurrentInstance();
 const { brand_choice, material_properties } = proxy.useDict("brand_choice", "material_properties");
-const data = reactive({
-  queryParams: {
-    pageNum: 1,
-    pageSize: 10,
-    inventorySubject: null,
-    inventoryCode: null,
-    inventoryName: null,
-    inventoryShortName: null,
-    inventorySpec: null,
-    brand: null,
-    product: null,
-    unitPrice: null,
-    inventoryCost: null,
-    taxRate: null,
-  },
+const queryParams = ref({
+  pageNum: 1,
+  pageSize: 10,
+  brandKey: activities.value.formData.brandDictionaryKey,
+  inventorySubject: null,
+  inventoryCode: null,
+  inventoryName: null,
+  inventoryShortName: null,
+  inventorySpec: null,
+  brand: null,
+  product: null,
+  unitPrice: null,
+  inventoryCost: null,
+  taxRate: null,
 });
+watch(() => activities.value.formData, (newVal) => {
+  queryParams.value.brandKey = newVal.brandDictionaryKey;
+}, { deep: true, immediate: true });
+
 const productList = ref([])
-const { queryParams } = toRefs(data);
 const total = ref(0)
 const queryRef = ref(null)
 const tableProps = [
@@ -195,7 +196,6 @@ watchEffect(async () => {
 
 function getList () {
   loading.value = true;
-  queryParams.value.brandKey = activities.value.formData.brandDictionaryKey
   listArchive(queryParams.value).then(response => {
     tableShop.value = response.rows;
     total.value = response.total;
@@ -241,7 +241,7 @@ function handleSave () {
       materialNum: 1,
       materialPropertiesKey: undefined,
       materialPropertiesName: undefined,
-      retailTotalPrice: undefined,
+      retailTotalPrice: 0,
     }
   })
   activities.value.tableData[tableIndex.value].materials = activities.value.tableData[tableIndex.value].materials.concat(materials)
@@ -249,13 +249,15 @@ function handleSave () {
 }
 function handleDelS (index, ind) {
   activities.value.tableData[index].materials.splice(ind, 1)
+  if (activities.value.tableData[index].materials.length === 0) {
+    activities.value.tableData[index].activityName = undefined
+  }
 }
 function handleDelM (index) {
   activities.value.tableData.splice(index, 1)
   expandedRowKeys.value = expandedRowKeys.value
     .filter(key => key !== index)
     .map(key => key > index ? key - 1 : key) // 调整后续行的索引
-
 }
 function handleTableClick (e) {
   e.stopPropagation()
@@ -295,5 +297,9 @@ function handleRowClick (row, column, event) {
 .event-blocker>* {
   pointer-events: auto;
   /* 恢复子组件事件 */
+}
+
+::v-deep tr .el-table-column--selection.is-leaf.el-table__cell>.cell .el-checkbox {
+  display: none;
 }
 </style>

@@ -13,8 +13,8 @@
         </el-col>
         <el-col :span="6">
           <el-form-item label="审批创建日期" prop="approvalTime" style="width: 100%">
-            <el-date-picker v-model="queryParams.approvalTime" type="daterange" range-separator="-"
-              start-placeholder="开始日期" end-placeholder="结束日期" value-format="yyyy-MM-dd" />
+            <el-date-picker v-model="queryParams.approvalTime" type="datetimerange" range-separator="-"
+              start-placeholder="开始日期" end-placeholder="结束日期" value-format="YYYY-MM-DD HH:mm:ss" />
 
           </el-form-item>
         </el-col>
@@ -32,11 +32,12 @@
       <el-table-column :prop="item.props" :label="item.label" v-for="item in tableProps" show-overflow-tooltip
         :width="item.width" align="center">
         <template #default="scope" v-if="item.props == item.slots">
+          <div v-if="item.slots === 'mechanismStatus'">{{ formatVal(scope.row[item.props]) }}</div>
           <div v-if="item.slots === 'createTime'">{{ parseTime(scope.row[item.props], '{y}-{m}-{d}') }}</div>
           <div v-if="item.slots === 'liveTime'">{{ parseTime(scope.row[item.props], '{y}-{m}-{d}') }}</div>
         </template>
       </el-table-column>
-      <el-table-column label="操作" fixed="right" width="150">
+      <el-table-column label="操作" fixed="right" width="150" align="center">
         <template #default="scope">
           <el-link :underline="false" type="primary" @click="toWatch(scope.row)">查看</el-link>
           <el-link :underline="false" type="primary">复用</el-link>
@@ -62,7 +63,7 @@ const queryParams = ref({
   mechanismType: undefined, // 达播、自播
   expertName: undefined, // 达人名称
   approvalCreationTime: undefined, // 审批创建日期
-  approvalTime: undefined, // 审批创建日期
+  approvalTime: [], // 审批创建日期
   mechanismType: activeName.value, // 审批状态
 });
 const dialogInfo = ref({
@@ -83,15 +84,24 @@ const tableProps = [
   { props: 'discountMethodsName', label: '优惠方式', width: 120, slots: 'discountMethodsName' },
   { props: 'pitFee', label: '坑位费', width: 120, slots: 'pitFee' },
   { props: 'liveTime', label: '直播日期', width: 120, slots: 'liveTime' },
-  { props: 'liveRoomName', label: '直播间名称', width: 120, slots: 'liveRoomName', width: 120 },
+  { props: 'liveRoomName', label: '直播间名称', slots: 'liveRoomName', width: 120 },
   { props: 'commissionRate', label: '佣金比例', width: 120, slots: 'commissionRate' },
   { props: 'pitProductionEstimation', label: '坑产预估', width: 120, slots: 'pitProductionEstimation' },
   { props: 'roi', label: 'Roi', width: 120, slots: 'roi' },
   { props: 'userPhone', label: '手机号', width: 120, slots: 'userPhone' },
   { props: 'userName', label: '填报人', width: 120, slots: 'userName' },
-  { props: 'remark', label: '备注', width: 120, slots: 'remark' },
+  { props: 'remark', label: '备注', slots: 'remark' },
 ]
-
+const formatVal = (val) => {
+  const obj = {
+    0: '未发起',
+    1: '已取消',
+    2: '审批中',
+    3: '已通过',
+    4: '已拒绝'
+  }
+  return obj[val]
+}
 const handleClick = (tab, event) => {
   activeName.value = tab.props.name
   queryParams.value.pageNum = 1;
@@ -107,10 +117,10 @@ function handleQuery () {
 function getList () {
   loading.value = true;
   const params = Object.assign({}, queryParams.value);
-  if (queryParams.value.approvalTime) {
+  if (queryParams.value.approvalTime.length > 0) {
     params.approvalTime = undefined
-    params.approvalStartTime = queryParams.value.approvalTime[0]
-    params.approvalEndTime = queryParams.value.approvalTime[1]
+    params.startTime = queryParams.value.approvalTime[0]
+    params.endTime = queryParams.value.approvalTime[1]
   }
   listPriceMechanism(params).then(res => {
     if (res.code == 200) {
@@ -127,7 +137,7 @@ const resetQuery = () => {
     mechanismType: activeName.value,
     expertName: undefined, // 手机号码
     approvalCreationTime: undefined, // 审批创建日期
-    approvalTime: undefined, // 审批创建日期
+    approvalTime: [], // 审批创建日期
   }
   getList()
 };
