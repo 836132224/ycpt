@@ -233,7 +233,9 @@ const calculatedValue = computed(() => {
     return '0.00'; // 如果输入不合法，返回0.00
   }
 })
-
+watch(() => form.value, (newValue) => {
+  activities.value.formData = { ...newValue };
+}, { deep: true, immediate: true })
 const onAddItem = () => {
   form.value.roi = calculatedValue.value
   proxy.$refs.userRef.validate(valid => {
@@ -263,7 +265,7 @@ const onAddItem = () => {
           materials: [],
           id: res.data.id
         })
-        activities.value.formData = Object.assign({}, form.value)
+        // activities.value.formData = Object.assign({}, form.value)
       })
     } else {
       proxy.$message.error('请将基础信息填写完整')
@@ -278,10 +280,18 @@ const toCalculation = () => {
     proxy.$message.error('请添加机制')
     return
   }
+  const brandList = activities.value.tableData.map(activity => activity.materials.every(res => res.materialBrand === activities.value.formData.brandDictionaryName))
+  const isBrand = brandList.every(res => res)
+  if (!isBrand) {
+    proxy.$message.error('主品和秒杀品必须的品牌必须和上面填写的品牌一致')
+    return
+  }
+
   const validator = activities.value.tableData.map(activity => {
     let hasValidKey = true;
     let isActivityName = true;
     if (!activity.activityName) isActivityName = false
+
     // 遍历物料并校验
     const materialValidations = activity.materials.map(material => {
       const errors = [];
@@ -299,13 +309,20 @@ const toCalculation = () => {
     const propertiesKeyres = activity.materials.some(res => res.materialPropertiesKey == "0" || res.materialPropertiesKey == "2")
     hasValidKey = materialValidations.every(m => m.valid);
     return {
-      result: hasValidKey && isActivityName && propertiesKeyres
+      result: hasValidKey && isActivityName && propertiesKeyres && isBrand,
     }
   });
   const flagRes = validator.every(res => res.result)
   if (!flagRes) {
     proxy.$message.error('请将商品信息填写完整且商品分类必须包含：“主品”或“秒杀品”')
   } else {
+    activities.value.tableData.forEach(activity => {
+      activity.materials.forEach(material => {
+        material.retailTotalPrice = Number(material.materialNum) * Number(material.materialPrice)
+      })
+      activity.retailTotalPrice = activity.materials.reduce((total, material) => total + Number(material?.retailTotalPrice) || 0, 0)
+    })
+
     activities.value.dialogVisible = true
   }
 }
