@@ -64,14 +64,15 @@ public class PriceGrossMarginRuleServiceImpl implements IPriceGrossMarginRuleSer
         //品牌key
         String[] brandDictionaryKey = priceGrossMarginRule.getBrandDictionaryKey().toString().split(",");
         //品牌name
-        //String[] brandDictionaryName = priceGrossMarginRule.getBrandDictionaryName().toString().split(",");
+        String[] brandDictionaryName = priceGrossMarginRule.getBrandDictionaryName().toString().split(",");
 
         //产品_分类
         String[] product = priceGrossMarginRule.getProduct().toString().split(",");
         //大促等级key
         String[] promotionLevelKey = priceGrossMarginRule.getPromotionLevelKey().toString().split(",");
         //大促等级name
-        //String[] promotionLevelName = priceGrossMarginRule.getPromotionLevelName().toString().split(",");
+        String[] promotionLevelName = priceGrossMarginRule.getPromotionLevelName().toString().split(",");
+
         Date nowDate = DateUtils.getNowDate();
 
         // 创建批量插入的数据列表
@@ -86,25 +87,24 @@ public class PriceGrossMarginRuleServiceImpl implements IPriceGrossMarginRuleSer
                         //设置品牌key
                         rule.setBrandDictionaryKey(brandDictionaryKey[b].trim());
                         //设置品牌name
-//                        rule.setBrandDictionaryName(brandDictionaryName[b].trim());
-                        rule.setBrandDictionaryName(brandDictionaryKey[b].trim());
+                        rule.setBrandDictionaryName(brandDictionaryName[b].trim());
+//                        rule.setBrandDictionaryName(brandDictionaryKey[b].trim());
 
                         //设置产品_分类
                         rule.setProduct(product[c].trim());
                         //设置大促等级key
                         rule.setPromotionLevelKey(promotionLevelKey[d].trim());
                         //设置大促等级name
-//                         rule.setPromotionLevelName(promotionLevelName[d].trim());
-                         rule.setPromotionLevelName(promotionLevelKey[d].trim());
+                         rule.setPromotionLevelName(promotionLevelName[d].trim());
+//                         rule.setPromotionLevelName(promotionLevelKey[d].trim());
 
-
+                        //验证当前数据在库中是否存在
+                        List<PriceGrossMarginRule> priceGrossMarginRules = priceGrossMarginRuleMapper.selectPriceGrossMarginRuleList(rule);
 
                         rule.setGrossMarginAdjustMin(priceGrossMarginRule.getGrossMarginAdjustMin());
                         rule.setGrossMarginAdjustMax(priceGrossMarginRule.getGrossMarginAdjustMax());
                         rule.setGrossProfitMarginBottomLine(priceGrossMarginRule.getGrossProfitMarginBottomLine());
 
-                        //验证当前数据在库中是否存在
-                        List<PriceGrossMarginRule> priceGrossMarginRules = priceGrossMarginRuleMapper.selectPriceGrossMarginRuleList(rule);
                         if (priceGrossMarginRules.size() == 0) {
                             // 设置公共字段数据创建人
                             rule.setCreateTime(nowDate);

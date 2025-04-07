@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.pricecontrolrule.mapper.PriceControlRuleMapper">
+    
+    <resultMap type="PriceControlRule" id="PriceControlRuleResult">
+        <result property="id"    column="id"    />
+        <result property="materialCode"    column="material_code"    />
+        <result property="promotionLevelKey"    column="promotion_level_key"    />
+        <result property="materialName"    column="material_name"    />
+        <result property="materialInventorySpec"    column="material_inventory_spec"    />
+        <result property="aPriceControl"    column="a_price_control"    />
+        <result property="promotionLevelValue"    column="promotion_level_value"    />
+        <result property="promotionLevelName"    column="promotion_level_name"    />
+        <result property="promotionPriceControl"    column="promotion_price_control"    />
+        <result property="supeHeadPriceControl"    column="supe_head_price_control"    />
+        <result property="notSupeHeadPriceControl"    column="not_supe_head_price_control"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="delFlag"    column="del_flag"    />
+        <result property="def1"    column="def1"    />
+        <result property="def2"    column="def2"    />
+        <result property="def3"    column="def3"    />
+        <result property="def4"    column="def4"    />
+        <result property="def5"    column="def5"    />
+    </resultMap>
+
+    <sql id="selectPriceControlRuleVo">
+        select id, material_code, promotion_level_key, material_name, material_inventory_spec, a_price_control, promotion_level_value, promotion_level_name, promotion_price_control, supe_head_price_control, not_supe_head_price_control, create_by, create_time, update_by, update_time, del_flag, def1, def2, def3, def4, def5 from price_control_rule
+    </sql>
+
+    <select id="selectPriceControlRuleList" parameterType="PriceControlRule" resultMap="PriceControlRuleResult">
+        <include refid="selectPriceControlRuleVo"/>
+        <where>  
+            <if test="materialCode != null  and materialCode != ''"> and material_code = #{materialCode}</if>
+            <if test="promotionLevelKey != null  and promotionLevelKey != ''"> and promotion_level_key = #{promotionLevelKey}</if>
+            <if test="materialName != null  and materialName != ''"> and material_name like concat('%', #{materialName}, '%')</if>
+            <if test="materialInventorySpec != null  and materialInventorySpec != ''"> and material_inventory_spec = #{materialInventorySpec}</if>
+            <if test="aPriceControl != null "> and a_price_control = #{aPriceControl}</if>
+            <if test="promotionLevelValue != null  and promotionLevelValue != ''"> and promotion_level_value = #{promotionLevelValue}</if>
+            <if test="promotionLevelName != null  and promotionLevelName != ''"> and promotion_level_name like concat('%', #{promotionLevelName}, '%')</if>
+            <if test="promotionPriceControl != null "> and promotion_price_control = #{promotionPriceControl}</if>
+            <if test="supeHeadPriceControl != null "> and supe_head_price_control = #{supeHeadPriceControl}</if>
+            <if test="notSupeHeadPriceControl != null "> and not_supe_head_price_control = #{notSupeHeadPriceControl}</if>
+            <if test="def1 != null  and def1 != ''"> and def1 = #{def1}</if>
+            <if test="def2 != null  and def2 != ''"> and def2 = #{def2}</if>
+            <if test="def3 != null  and def3 != ''"> and def3 = #{def3}</if>
+            <if test="def4 != null  and def4 != ''"> and def4 = #{def4}</if>
+            <if test="def5 != null  and def5 != ''"> and def5 = #{def5}</if>
+        </where>
+    </select>
+    
+    <select id="selectPriceControlRuleById" parameterType="Long" resultMap="PriceControlRuleResult">
+        <include refid="selectPriceControlRuleVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertPriceControlRule" parameterType="PriceControlRule">
+        insert into price_control_rule
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="id != null">id,</if>
+            <if test="materialCode != null and materialCode != ''">material_code,</if>
+            <if test="promotionLevelKey != null and promotionLevelKey != ''">promotion_level_key,</if>
+            <if test="materialName != null and materialName != ''">material_name,</if>
+            <if test="materialInventorySpec != null and materialInventorySpec != ''">material_inventory_spec,</if>
+            <if test="aPriceControl != null">a_price_control,</if>
+            <if test="promotionLevelValue != null and promotionLevelValue != ''">promotion_level_value,</if>
+            <if test="promotionLevelName != null and promotionLevelName != ''">promotion_level_name,</if>
+            <if test="promotionPriceControl != null">promotion_price_control,</if>
+            <if test="supeHeadPriceControl != null">supe_head_price_control,</if>
+            <if test="notSupeHeadPriceControl != null">not_supe_head_price_control,</if>
+            <if test="createBy != null and createBy != ''">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null and updateBy != ''">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="delFlag != null">del_flag,</if>
+            <if test="def1 != null">def1,</if>
+            <if test="def2 != null">def2,</if>
+            <if test="def3 != null">def3,</if>
+            <if test="def4 != null">def4,</if>
+            <if test="def5 != null">def5,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="id != null">#{id},</if>
+            <if test="materialCode != null and materialCode != ''">#{materialCode},</if>
+            <if test="promotionLevelKey != null and promotionLevelKey != ''">#{promotionLevelKey},</if>
+            <if test="materialName != null and materialName != ''">#{materialName},</if>
+            <if test="materialInventorySpec != null and materialInventorySpec != ''">#{materialInventorySpec},</if>
+            <if test="aPriceControl != null">#{aPriceControl},</if>
+            <if test="promotionLevelValue != null and promotionLevelValue != ''">#{promotionLevelValue},</if>
+            <if test="promotionLevelName != null and promotionLevelName != ''">#{promotionLevelName},</if>
+            <if test="promotionPriceControl != null">#{promotionPriceControl},</if>
+            <if test="supeHeadPriceControl != null">#{supeHeadPriceControl},</if>
+            <if test="notSupeHeadPriceControl != null">#{notSupeHeadPriceControl},</if>
+            <if test="createBy != null and createBy != ''">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null and updateBy != ''">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="delFlag != null">#{delFlag},</if>
+            <if test="def1 != null">#{def1},</if>
+            <if test="def2 != null">#{def2},</if>
+            <if test="def3 != null">#{def3},</if>
+            <if test="def4 != null">#{def4},</if>
+            <if test="def5 != null">#{def5},</if>
+         </trim>
+    </insert>
+
+    <update id="updatePriceControlRule" parameterType="PriceControlRule">
+        update price_control_rule
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="materialCode != null and materialCode != ''">material_code = #{materialCode},</if>
+            <if test="promotionLevelKey != null and promotionLevelKey != ''">promotion_level_key = #{promotionLevelKey},</if>
+            <if test="materialName != null and materialName != ''">material_name = #{materialName},</if>
+            <if test="materialInventorySpec != null and materialInventorySpec != ''">material_inventory_spec = #{materialInventorySpec},</if>
+            <if test="aPriceControl != null">a_price_control = #{aPriceControl},</if>
+            <if test="promotionLevelValue != null and promotionLevelValue != ''">promotion_level_value = #{promotionLevelValue},</if>
+            <if test="promotionLevelName != null and promotionLevelName != ''">promotion_level_name = #{promotionLevelName},</if>
+            <if test="promotionPriceControl != null">promotion_price_control = #{promotionPriceControl},</if>
+            <if test="supeHeadPriceControl != null">supe_head_price_control = #{supeHeadPriceControl},</if>
+            <if test="notSupeHeadPriceControl != null">not_supe_head_price_control = #{notSupeHeadPriceControl},</if>
+            <if test="createBy != null and createBy != ''">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null and updateBy != ''">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="delFlag != null">del_flag = #{delFlag},</if>
+            <if test="def1 != null">def1 = #{def1},</if>
+            <if test="def2 != null">def2 = #{def2},</if>
+            <if test="def3 != null">def3 = #{def3},</if>
+            <if test="def4 != null">def4 = #{def4},</if>
+            <if test="def5 != null">def5 = #{def5},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deletePriceControlRuleById" parameterType="Long">
+        delete from price_control_rule where id = #{id}
+    </delete>
+
+    <delete id="deletePriceControlRuleByIds" parameterType="String">
+        delete from price_control_rule where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

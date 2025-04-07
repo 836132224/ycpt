@@ -1,20 +1,21 @@
 <template>
   <div>
     <el-tabs v-model="activeName" class="demo-tabs" @tab-click="handleClick">
-      <el-tab-pane label="达播" name="1"></el-tab-pane>
-      <el-tab-pane label="自播" name="2"></el-tab-pane>
+      <el-tab-pane label="达播" name="0"></el-tab-pane>
+      <el-tab-pane label="自播" name="1"></el-tab-pane>
     </el-tabs>
     <el-form :model="queryParams" ref="queryRef" :inline="true" label-width="100px" label-position="left">
       <el-row :gutter="20">
-        <el-col :span="6" v-if="activeName == '1'">
-          <el-form-item label="达人名称" prop="userName" style="width: 100%" label-width="80px">
-            <el-input v-model="queryParams.userName" placeholder="请输入达人名称" clearable @keyup.enter="handleQuery" />
+        <el-col :span="6" v-if="activeName == '0'">
+          <el-form-item label="达人名称" prop="expertName" style="width: 100%" label-width="80px">
+            <el-input v-model="queryParams.expertName" placeholder="请输入达人名称" clearable @keyup.enter="handleQuery" />
           </el-form-item>
         </el-col>
         <el-col :span="6">
-          <el-form-item label="审批创建日期" prop="phonenumber" style="width: 100%">
-            <el-date-picker v-model="queryParams.phonenumber" type="daterange" range-separator="-" start-placeholder=""
-              end-placeholder="" />
+          <el-form-item label="审批创建日期" prop="approvalTime" style="width: 100%">
+            <el-date-picker v-model="queryParams.approvalTime" type="daterange" range-separator="-"
+              start-placeholder="开始日期" end-placeholder="结束日期" value-format="yyyy-MM-dd" />
+
           </el-form-item>
         </el-col>
         <el-col :span="6">
@@ -29,104 +30,119 @@
 
     <el-table :data="tableData" style="width: 100%">
       <el-table-column :prop="item.props" :label="item.label" v-for="item in tableProps" show-overflow-tooltip
-        :width="item.width">
-        <template #default="scope" v-if="item.props == item.slots">测试 </template>
+        :width="item.width" align="center">
+        <template #default="scope" v-if="item.props == item.slots">
+          <div v-if="item.slots === 'createTime'">{{ parseTime(scope.row[item.props], '{y}-{m}-{d}') }}</div>
+          <div v-if="item.slots === 'liveTime'">{{ parseTime(scope.row[item.props], '{y}-{m}-{d}') }}</div>
+        </template>
       </el-table-column>
       <el-table-column label="操作" fixed="right" width="150">
         <template #default="scope">
-          <el-link :underline="false" type="primary" @click="toWatch">查看</el-link>
+          <el-link :underline="false" type="primary" @click="toWatch(scope.row)">查看</el-link>
           <el-link :underline="false" type="primary">复用</el-link>
         </template>
       </el-table-column>
     </el-table>
     <pagination v-show="total > 0" :total="total" v-model:page="queryParams.pageNum"
       v-model:limit="queryParams.pageSize" @pagination="getList" />
-    <dialogInfo v-model:dialogVisible="dialogVisible" />
+    <dialogInfoVis v-model:dialogInfo="dialogInfo" />
   </div>
 </template>
 
 <script setup>
-import dialogInfo from "./components/dialogInfo.vue";
+import { listPriceMechanism } from "@/api/calculation/materialarchive/materialarchive.js";
+import dialogInfoVis from "./components/dialogInfo.vue";
+import { parseTime } from "@/utils/ruoyi.js";
+const { proxy } = getCurrentInstance();
 const total = ref(10);
-/** 搜索条件 */
+const activeName = ref('0');
 const queryParams = ref({
   pageNum: 1, // 当前页码
   pageSize: 10, // 每页显示条数
-  userName: '', // 用户名称
-  phonenumber: '' // 手机号码 
+  mechanismType: undefined, // 达播、自播
+  expertName: undefined, // 达人名称
+  approvalCreationTime: undefined, // 审批创建日期
+  approvalTime: undefined, // 审批创建日期
+  mechanismType: activeName.value, // 审批状态
 });
-const activeName = ref('1');
+const dialogInfo = ref({
+  dialogVisible: false,
+  form: {}
+});
+const loading = ref(true);
+const tableData = ref([]);
+const tableProps = [
+  { props: 'createTime', label: '审批创建日期', width: 120, slots: 'createTime' },
+  { props: 'mechanismStatus', label: '审批状态', width: 120, slots: 'mechanismStatus' },
+  { props: 'approvalResult', label: '审批结果', width: 120, slots: 'approvalResult' },
+  { props: 'expertName', label: '达人名称', width: 120, slots: 'expertName' },
+  { props: 'platformName', label: '平台', width: 120, slots: 'platformName' },
+  { props: 'promotionLevelName', label: '大促等级', width: 120, slots: 'promotionLevelName' },
+  { props: 'expertLevelName', label: '达人等级', width: 120, slots: 'expertLevelName' },
+  { props: 'cooperationFrequencyName', label: '合作频次', width: 120, slots: 'cooperationFrequencyName' },
+  { props: 'discountMethodsName', label: '优惠方式', width: 120, slots: 'discountMethodsName' },
+  { props: 'pitFee', label: '坑位费', width: 120, slots: 'pitFee' },
+  { props: 'liveTime', label: '直播日期', width: 120, slots: 'liveTime' },
+  { props: 'liveRoomName', label: '直播间名称', width: 120, slots: 'liveRoomName', width: 120 },
+  { props: 'commissionRate', label: '佣金比例', width: 120, slots: 'commissionRate' },
+  { props: 'pitProductionEstimation', label: '坑产预估', width: 120, slots: 'pitProductionEstimation' },
+  { props: 'roi', label: 'Roi', width: 120, slots: 'roi' },
+  { props: 'userPhone', label: '手机号', width: 120, slots: 'userPhone' },
+  { props: 'userName', label: '填报人', width: 120, slots: 'userName' },
+  { props: 'remark', label: '备注', width: 120, slots: 'remark' },
+]
+
 const handleClick = (tab, event) => {
   activeName.value = tab.props.name
   queryParams.value.pageNum = 1;
-  if (activeName.value == 1) {
-
-  } else {
-
-  }
+  queryParams.value.mechanismType = activeName.value
+  getList()
 };
-const value = ref('')
-const tableData = ref([
-  { date: '2023-01-01', name: '张三', address: '北京市海淀区' },
-  { date: '2023-01-01', name: '李四', address: '北京市海淀区' },
-  { date: '2023-01-01', name: '王五', address: '北京市海淀区' }
-]);
-const tableProps = [
-  { props: 'date', label: '审批创建日期', width: 120 },
-  { props: 'name', label: '审批状态' },
-  { props: 'address', label: '审批结果', slots: 'address' },
-  { props: 'address', label: '达人名称', slots: 'address' },
-  { props: 'address', label: '平台', slots: 'address' },
-  { props: 'address', label: '大促等级', slots: 'address' },
-  { props: 'address', label: '达人等级', slots: 'address' },
-  { props: 'address', label: '合作频次', slots: 'address' },
-  { props: 'address', label: '优惠方式', slots: 'address' },
-  { props: 'address', label: '坑位费', slots: 'address' },
-  { props: 'address', label: '直播日期', slots: 'address' },
-  { props: 'address', label: '直播间名称', slots: 'address', width: 120 },
-  { props: 'address', label: '佣金比例', slots: 'address' },
-  { props: 'address', label: '坑产预估', slots: 'address' },
-  { props: 'address', label: 'Roi', slots: 'address' },
-  { props: 'address', label: '手机号', slots: 'address' },
-  { props: 'address', label: '填报人', slots: 'address' },
-  { props: 'address', label: '备注', slots: 'address' },
-]
-const options = [
-  {
-    value: 'Option1',
-    label: 'Option1',
-  },
-  {
-    value: 'Option2',
-    label: 'Option2',
-  },
-  {
-    value: 'Option3',
-    label: 'Option3',
-  },
-  {
-    value: 'Option4',
-    label: 'Option4',
-  },
-  {
-    value: 'Option5',
-    label: 'Option5',
-  },
-]
 /** 搜索按钮操作 */
 function handleQuery () {
   queryParams.value.pageNum = 1;
+  queryParams.value.mechanismType = activeName.value
   getList();
 }
 function getList () {
+  loading.value = true;
+  const params = Object.assign({}, queryParams.value);
+  if (queryParams.value.approvalTime) {
+    params.approvalTime = undefined
+    params.approvalStartTime = queryParams.value.approvalTime[0]
+    params.approvalEndTime = queryParams.value.approvalTime[1]
+  }
+  listPriceMechanism(params).then(res => {
+    if (res.code == 200) {
+      tableData.value = res.rows;
+      total.value = res.total;
+      loading.value = true;
+    }
+  })
+}
+const resetQuery = () => {
+  queryParams.value = {
+    pageNum: 1, // 当前页码
+    pageSize: 10, // 每页显示条数
+    mechanismType: activeName.value,
+    expertName: undefined, // 手机号码
+    approvalCreationTime: undefined, // 审批创建日期
+    approvalTime: undefined, // 审批创建日期
+  }
+  getList()
+};
 
+
+function toWatch (row) {
+  dialogInfo.value.dialogVisible = true;
+  dialogInfo.value.form = row;
 }
-const resetQuery = () => { };
-const handleExport = () => { };
-const dialogVisible = ref(false);
-function toWatch () {
-  dialogVisible.value = true;
+function handleExport () {
+  proxy.download('system/pricemechanismfillingmain/export', {
+    ...queryParams.value
+  }, `${activeName.value == 0 ? "达播" : "自播"}价格测算机制_${new Date().getTime()}.xlsx`)
 }
+getList()
 </script>
 
 <style scoped lang="scss">

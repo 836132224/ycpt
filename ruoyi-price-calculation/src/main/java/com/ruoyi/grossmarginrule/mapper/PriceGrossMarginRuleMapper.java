@@ -68,8 +68,8 @@ public interface PriceGrossMarginRuleMapper
     /**
      * 批量删除毛利率规则维护
      * 
-     * @param mechanismTypes 需要删除的数据主键集合
+     * @param ids 需要删除的数据主键集合
      * @return 结果
      */
-    public int deletePriceGrossMarginRuleByIds(Long[] mechanismTypes);
+    public int deletePriceGrossMarginRuleByIds(Long[] ids);
 }
