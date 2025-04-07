@@ -169,8 +169,12 @@
             <if test="remark != null and remark != ''">
                 and remark = #{remark}
             </if>
-            <if test="approvalCreationTime != null">
-                and approval_creation_time = #{approvalCreationTime}
+            <!-- 新增条件判断 -->
+            <if test="startTime != null">
+                and approval_creation_time &gt;= #{startTime, jdbcType=DATE}
+            </if>
+            <if test="endTime != null">
+                and approval_creation_time &lt;= #{endTime, jdbcType=DATE}
             </if>
             <if test="createBy != null and createBy != ''">
                 and create_by = #{createBy}

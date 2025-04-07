@@ -117,6 +117,7 @@
         <include refid="PriceMechanismActivityMaterialColumns"/>
         from price_mechanism_activity_material
         where activity_id = #{activityId}
+        order by create_time desc
     </select>
 
     <insert id="insertPriceMechanismActivityMaterial" useGeneratedKeys="true" keyProperty="id">
