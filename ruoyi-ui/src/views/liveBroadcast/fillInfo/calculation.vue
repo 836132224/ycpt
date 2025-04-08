@@ -148,7 +148,8 @@
         </div>
       </div>
     </el-drawer>
-    <activteDia v-model:activteVisable="activteVisable" :activityId="activityId" @changeData="changeData"></activteDia>
+    <activteDia v-model:activteVisable="activteVisable" :activityId="activityId" @changeData="changeData"
+      :listInfo="listInfo"></activteDia>
   </div>
 </template>
 
@@ -232,12 +233,14 @@ const data = reactive({
 });
 const { form, rules } = toRefs(data);
 const activityId = ref()
+const listInfo = ref()
 function handleView (item, index) {
   activityId.value = item.id
   activteVisable.value = true
   activities.value.tableData[index].isClick = true
   getInfo(activityId.value).then(res => {
-    console.log(res);
+    listInfo.value = res.data
+    console.log(res.data);
 
   })
 }
@@ -298,7 +301,7 @@ function handleSave (type) {
 }
 function changeData (val) {
   activities.value.tableData.forEach(res => {
-    if (res.id === activityId.value) {
+    if (res.id === val.activityId) {
       res.activityCrossStoreFull = val.activityCrossStoreFull
       res.activityCrossStoreReduction = val.activityCrossStoreReduction
       res.activityCoupon = val.activityCoupon

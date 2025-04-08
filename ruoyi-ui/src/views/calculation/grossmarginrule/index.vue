@@ -221,7 +221,7 @@ const data = reactive({
     pageNum: 1,
     pageSize: 10,
     orderByColumn: 'update_time',
-    isAsc:'desc',
+    isAsc: 'desc',
     mechanismType: null,
     brandDictionaryKey: null,
     product: null,
@@ -273,14 +273,13 @@ function getList () {
   });
 }
 function findTypeList (list) {
-  loading.value = true;
-  findTypeByBrand({ brandList: list }).then(response => {
+  setTimeout(async () => {
+    const response = await findTypeByBrand({ brandList: list || '' })
     typeByBrandList.value = response.data.map(item => {
       return { label: item.product, value: item.id }
     });
     typeByBrandListFilter.value = typeByBrandList.value
-    loading.value = false;
-  })
+  }, 200)
 }
 async function getDict () {
   const { data } = await getGrossprofitRules()
@@ -312,16 +311,6 @@ function reset () {
     grossMarginAdjustMin: null,
     grossMarginAdjustMax: null,
     grossProfitMarginBottomLine: null,
-    createBy: null,
-    createTime: null,
-    updateBy: null,
-    updateTime: null,
-    delFlag: null,
-    def1: null,
-    def2: null,
-    def3: null,
-    def4: null,
-    def5: null
   };
   proxy.resetForm("grossmarginruleRef");
 }
@@ -410,8 +399,11 @@ function handleExport () {
 function handleChange (list, val, label) {
   const filterList = list.filter(item => form.value[val].some(res => res === item.value));
   form.value[label] = filterList.map(item => item.label).join(',')
-  if (val == 'brandDictionaryKey') {
-    findTypeList(form.value[label])
+  console.log();
+  if (form.value.brandDictionaryKey && form.value.brandDictionaryKey.length > 0) {
+    if (val == 'brandDictionaryKey') {
+      findTypeList(form.value[label])
+    }
   }
 }
 function handleView () {
@@ -430,6 +422,7 @@ function handleSubmitUpdate (row) {
 }
 
 function getfromWdt (query) {
+
   if (query) {
     typeByBrandListFilter.value = typeByBrandList.value.filter(res => res.label.includes(query))
   } else {
