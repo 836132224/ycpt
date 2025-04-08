@@ -5,11 +5,11 @@
         <el-col :span="5">
           <div class="box">
             <div class="box-title"
-              @click="handleAddItem(crossStoreFull, 'activityCrossStoreFull', 'activityCrossStoreReduction')">
+              @click="handleAddItem(crossStoreList, 'activityCrossStoreFull', 'activityCrossStoreReduction')">
               跨店满减
               <CirclePlus class="icon" />
             </div>
-            <div v-for="item in crossStoreFull" class="box-item">
+            <div v-for="item in crossStoreList" class="box-item">
               <el-row :gutter="10">
                 <el-col :span="12" style="display: flex;align-items: center;">满：
                   <el-input-number v-model="item.activityCrossStoreFull" :min="0" /></el-col>
@@ -21,11 +21,11 @@
         </el-col>
         <el-col :span="5">
           <div class="box">
-            <div class="box-title" @click="handleAddItem(coupon, 'activityCoupon')">
+            <div class="box-title" @click="handleAddItem(couponList, 'activityCoupon')">
               优惠券
               <CirclePlus class="icon" />
             </div>
-            <div v-for="item in coupon" class="box-item">
+            <div v-for="item in couponList" class="box-item">
               <span style="width: 65px;">优惠券：</span>
               <el-input-number v-model="item.activityCoupon" :min="0"></el-input-number>
             </div>
@@ -33,11 +33,11 @@
         </el-col>
         <el-col :span="5">
           <div class="box">
-            <div class="box-title" @click="handleAddItem(redEnvelope, 'activityRedEnvelope')">
+            <div class="box-title" @click="handleAddItem(redEnvelopeList, 'activityRedEnvelope')">
               红包
               <CirclePlus class="icon" />
             </div>
-            <div v-for="item in redEnvelope" class="box-item">
+            <div v-for="item in redEnvelopeList" class="box-item">
               <span style="width: 45px;"> 红包： </span>
               <el-input-number v-model="item.activityRedEnvelope" :min="0"></el-input-number>
             </div>
@@ -60,11 +60,11 @@
         <el-col :span="5">
           <div class="box">
             <div class="box-title"
-              @click="handleAddItem(shoppingGoldRecharge, 'activityShoppingGoldRecharge', 'activityShoppingGoldEarned')">
+              @click="handleAddItem(shoppingGoldList, 'activityShoppingGoldRecharge', 'activityShoppingGoldEarned')">
               购物金
               <CirclePlus class="icon" />
             </div>
-            <div v-for="item in shoppingGoldRecharge" class="box-item">
+            <div v-for="item in shoppingGoldList" class="box-item">
               <el-row :gutter="10">
                 <el-col :span="12" style="display: flex;align-items: center;"> 充：
                   <el-input-number v-model="item.activityShoppingGoldRecharge" maxlength="50" :min="0" />
@@ -93,18 +93,18 @@
 import { getDetails } from "@/api/calculation/materialarchive/materialarchive.js";
 import { defineEmits } from 'vue';
 const activteVisable = defineModel('activteVisable', { default: false, type: Boolean })
-const crossStoreFull = ref([{
+const crossStoreList = ref([{
   activityCrossStoreFull: 0,
   activityCrossStoreReduction: 0
 }]);
-const coupon = ref([{
+const couponList = ref([{
   activityCoupon: 0
 }]);
-const redEnvelope = ref([{
+const redEnvelopeList = ref([{
   activityRedEnvelope: 0
 }]);
 const has88vip = ref("1");
-const shoppingGoldRecharge = ref([{
+const shoppingGoldList = ref([{
   activityShoppingGoldRecharge: 0,
   activityShoppingGoldEarned: 0
 }]);
@@ -129,13 +129,13 @@ watch(() => props.activityId, (newVal, oldVal) => {
   activityId.value = newVal
 }, { immediate: true })
 function submitBtn () {
-  const fullListres = crossStoreFull.value.map(res => {
+  const fullListres = crossStoreList.value.map(res => {
     return {
       ...res,
       minPurchasePrice: (res.activityCrossStoreReduction / res.activityCrossStoreFull).toFixed(2),
     }
   })
-  const shoppListres = shoppingGoldRecharge.value.map(res => {
+  const shoppListres = shoppingGoldList.value.map(res => {
     return {
       ...res,
       minPurchasePrice: (res.activityShoppingGoldEarned / res.activityShoppingGoldRecharge).toFixed(2),
@@ -147,10 +147,10 @@ function submitBtn () {
   const maxshoppListres = shoppListres.reduce((max, current) =>
     (max === null || current.minPurchasePrice > max.minPurchasePrice) ? current : max,
     null);
-  const maxcoupon = coupon.value.reduce((max, current) =>
+  const maxcoupon = couponList.value.reduce((max, current) =>
     (max === null || current.activityCoupon > max.activityCoupon) ? current : max,
     null)
-  const maxredEnvelope = redEnvelope.value.reduce((max, current) =>
+  const maxredEnvelope = redEnvelopeList.value.reduce((max, current) =>
     (max === null || current.activityRedEnvelope > max.activityRedEnvelope) ? current : max,
     null)
   const result = {
@@ -162,10 +162,17 @@ function submitBtn () {
     activityRedEnvelope: maxredEnvelope.activityRedEnvelope,
     has88vip: has88vip.value,
   }
-  emits('changeData', result)
-  // getDetails().then(res => {
-  //   emits('changeData', result)
-  // })
+  const params = {
+    has88Vip: has88vip.value,
+    activityId: activityId.value,
+    crossStoreList: crossStoreList.value,
+    couponList: couponList.value,
+    redEnvelopeList: redEnvelopeList.value,
+    shoppingGoldList: shoppingGoldList.value,
+  }
+  getDetails(params).then(res => {
+    emits('changeData', result)
+  })
 }
 </script>
 

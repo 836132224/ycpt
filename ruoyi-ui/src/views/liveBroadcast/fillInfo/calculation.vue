@@ -153,7 +153,7 @@
 </template>
 
 <script setup>
-import { postPriceMechanismFillingMain, findCalData } from "@/api/calculation/materialarchive/materialarchive.js";
+import { postPriceMechanismFillingMain, findCalData, getInfo } from "@/api/calculation/materialarchive/materialarchive.js";
 import activteDia from "../components/activteDia.vue";
 
 const { proxy } = getCurrentInstance()
@@ -236,6 +236,10 @@ function handleView (item, index) {
   activityId.value = item.id
   activteVisable.value = true
   activities.value.tableData[index].isClick = true
+  getInfo(activityId.value).then(res => {
+    console.log(res);
+
+  })
 }
 function handleSave (type) {
   try {
