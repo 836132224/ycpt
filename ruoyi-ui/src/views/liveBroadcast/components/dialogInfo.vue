@@ -20,7 +20,7 @@
       </el-table>
       <template #footer>
         <span class="dialog-footer">
-          <el-button plain icon="Close" @click="dialogVisible = false">取消</el-button>
+          <el-button plain icon="Close" @click="dialogInfo.dialogVisible = false">取消</el-button>
           <el-button type="primary" icon="Check" @click="reLoad">
             复用
           </el-button>

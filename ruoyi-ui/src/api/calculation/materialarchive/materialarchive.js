@@ -133,3 +133,12 @@ export function findCalData(query) {
         data: query
     })
 }
+
+// /system/details
+export function getDetails(query) {
+    return request({
+        url: '/system/details',
+        method: 'post',
+        data: query
+    })
+}
