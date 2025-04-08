@@ -111,13 +111,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     <update id="updatePriceControlRule" parameterType="PriceControlRule">
         update price_control_rule
         <trim prefix="SET" suffixOverrides=",">
-            <if test="materialCode != null and materialCode != ''">material_code = #{materialCode},</if>
-            <if test="promotionLevelKey != null and promotionLevelKey != ''">promotion_level_key = #{promotionLevelKey},</if>
-            <if test="materialName != null and materialName != ''">material_name = #{materialName},</if>
-            <if test="materialInventorySpec != null and materialInventorySpec != ''">material_inventory_spec = #{materialInventorySpec},</if>
             <if test="aPriceControl != null">a_price_control = #{aPriceControl},</if>
-            <if test="promotionLevelValue != null and promotionLevelValue != ''">promotion_level_value = #{promotionLevelValue},</if>
-            <if test="promotionLevelName != null and promotionLevelName != ''">promotion_level_name = #{promotionLevelName},</if>
             <if test="promotionPriceControl != null">promotion_price_control = #{promotionPriceControl},</if>
             <if test="supeHeadPriceControl != null">supe_head_price_control = #{supeHeadPriceControl},</if>
             <if test="notSupeHeadPriceControl != null">not_supe_head_price_control = #{notSupeHeadPriceControl},</if>

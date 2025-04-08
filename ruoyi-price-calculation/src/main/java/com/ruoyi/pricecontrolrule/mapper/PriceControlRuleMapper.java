@@ -1,5 +1,7 @@
 package com.ruoyi.pricecontrolrule.mapper;
 
+import com.ruoyi.common.annotation.DataSource;
+import com.ruoyi.common.enums.DataSourceType;
 import com.ruoyi.pricecontrolrule.domain.PriceControlRule;
 
 import java.util.List;
@@ -10,6 +12,7 @@ import java.util.List;
  * @author 殷瑜泰
  * @date 2025-04-07
  */
+@DataSource(DataSourceType.SLAVE)
 public interface PriceControlRuleMapper 
 {
     /**

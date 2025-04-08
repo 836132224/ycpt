@@ -58,9 +58,6 @@ public class PriceControlRuleServiceImpl implements IPriceControlRuleService
     @Override
     public int insertPriceControlRule(PriceControlRule priceControlRule)
     {
-//        priceControlRule.setCreateTime(DateUtils.getNowDate());
-//        return priceControlRuleMapper.insertPriceControlRule(priceControlRule);
-
         Date nowDate = DateUtils.getNowDate();
 
         //根据传递的参数对对象进行拆分
@@ -87,27 +84,30 @@ public class PriceControlRuleServiceImpl implements IPriceControlRuleService
             //设置A价控价
             rule.setaPriceControl(priceControlRule.getaPriceControl());
             //大促控价
-            rule.setaPriceControl(priceControlRule.getaPriceControl());
+            rule.setPromotionPriceControl(priceControlRule.getPromotionPriceControl());
             //超头单只控价
             rule.setSupeHeadPriceControl(priceControlRule.getSupeHeadPriceControl());
             //非超头单只控价
             rule.setNotSupeHeadPriceControl(priceControlRule.getNotSupeHeadPriceControl());
 
-
             if (priceControlRules.size() == 0) {
                 // 设置公共字段数据创建人
                 rule.setCreateTime(nowDate);
                 rule.setCreateBy(SecurityUtils.getUsername());
+                // 设置公共字段数据更新人
+                rule.setUpdateTime(nowDate);
+                rule.setUpdateBy(SecurityUtils.getUsername());
                 //设置唯一ID
                 rule.setId(IdUtil.getSnowflakeNextId());
+                priceControlRuleMapper.insertPriceControlRule(rule);
             } else {
                 // 设置公共字段数据更新人
                 rule.setUpdateTime(nowDate);
                 rule.setUpdateBy(SecurityUtils.getUsername());
                 //设置唯一ID
                 rule.setId(priceControlRules.get(0).getId());
+                priceControlRuleMapper.updatePriceControlRule(rule);
             }
-            priceControlRuleMapper.insertPriceControlRule(rule);
         }
         return 1;
     }
