@@ -220,6 +220,8 @@ const data = reactive({
   queryParams: {
     pageNum: 1,
     pageSize: 10,
+    orderByColumn: 'update_time',
+    isAsc:'desc',
     mechanismType: null,
     brandDictionaryKey: null,
     product: null,
