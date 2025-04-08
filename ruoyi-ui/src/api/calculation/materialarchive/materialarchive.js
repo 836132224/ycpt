@@ -142,3 +142,11 @@ export function getDetails(query) {
         data: query
     })
 }
+
+// /system/details/getInfo/{activityId}
+export function getInfo(activityId) {
+    return request({
+        url: '/system/details/getInfo/' + activityId,
+        method: 'get'
+    })
+}

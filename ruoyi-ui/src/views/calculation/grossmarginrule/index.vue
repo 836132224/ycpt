@@ -77,7 +77,7 @@
       </el-table-column> -->
       <el-table-column label="底线毛利率(%)" align="center" prop="grossProfitMarginBottomLine">
         <template #default="scope">
-          {{ (scope.row.grossProfitMarginBottomLine * 100).toFixed(2) }}
+          {{ scope.row.grossProfitMarginBottomLine * 100 }}
         </template>
       </el-table-column>
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
@@ -95,7 +95,7 @@
 
     <!-- 添加或修改毛利率规则维护对话框 -->
     <el-dialog :title="title" v-model="open" width="40%" append-to-body draggable destroy-on-close>
-      <el-form ref="grossmarginruleRef" :model="form" :rules="rules" label-width="100px">
+      <el-form ref="grossmarginruleRef" :model="form" :rules="rules" label-width="120px">
         <el-form-item label="达播/自营" prop="mechanismType">
           <el-select v-model="form.mechanismType" placeholder="请选择渠道" multiple :disabled="title == '修改毛利率规则维护'">
             <el-option v-for="dict in mechanism_list" :key="dict.value" :label="dict.label" :value="dict.value" />
@@ -110,8 +110,9 @@
           </el-select>
         </el-form-item>
         <el-form-item label="产品分类" prop="product">
-          <el-select v-model="form.product" placeholder="请选择大促等级" multiple :disabled="title == '修改毛利率规则维护'">
-            <el-option v-for="dict in typeByBrandList" :key="dict.value" :label="dict.label"
+          <el-select v-model="form.product" placeholder="请选择产品分类" filterable remote :remote-method="getfromWdt"
+            reserve-keyword multiple :disabled="title == '修改毛利率规则维护'">
+            <el-option v-for="dict in typeByBrandListFilter" :key="dict.value" :label="dict.label"
               :value="dict.label"></el-option>
           </el-select>
         </el-form-item>
@@ -129,7 +130,7 @@
         <el-form-item label="最高调整毛利率" prop="grossMarginAdjustMax">
           <el-input v-model="form.grossMarginAdjustMax" placeholder="请输入毛利率调整最高" />
         </el-form-item> -->
-        <el-form-item label="底线毛利率" prop="grossProfitMarginBottomLine">
+        <el-form-item label="底线毛利率(%)" prop="grossProfitMarginBottomLine">
           <el-input v-model="form.grossProfitMarginBottomLine" placeholder="请输入底线毛利率" />
         </el-form-item>
       </el-form>
@@ -259,6 +260,7 @@ const data = reactive({
 
 const { queryParams, form, rules } = toRefs(data);
 const typeByBrandList = ref([])
+const typeByBrandListFilter = ref([])
 /** 查询毛利率规则维护列表 */
 function getList () {
   loading.value = true;
@@ -274,6 +276,7 @@ function findTypeList (list) {
     typeByBrandList.value = response.data.map(item => {
       return { label: item.product, value: item.id }
     });
+    typeByBrandListFilter.value = typeByBrandList.value
     loading.value = false;
   })
 }
@@ -357,9 +360,9 @@ function handleUpdate (row) {
     form.value.brandDictionaryKey = form.value.brandDictionaryKey.split(',')
     form.value.product = form.value.product.split(',')
     form.value.promotionLevelKey = form.value.promotionLevelKey.split(',')
-    form.value.grossProfitMarginBottomLine = (form.value.grossProfitMarginBottomLine * 100).toFixed(2)
-    form.value.grossMarginAdjustMax = (form.value.grossMarginAdjustMax * 100).toFixed(2)
-    form.value.grossMarginAdjustMin = (form.value.grossMarginAdjustMin * 100).toFixed(2)
+    form.value.grossProfitMarginBottomLine = (form.value.grossProfitMarginBottomLine * 100)
+    form.value.grossMarginAdjustMax = (form.value.grossMarginAdjustMax * 100)
+    form.value.grossMarginAdjustMin = (form.value.grossMarginAdjustMin * 100)
     open.value = true;
     title.value = "修改毛利率规则维护";
   });
@@ -373,9 +376,9 @@ function submitForm () {
       form.value.brandDictionaryKey = form.value.brandDictionaryKey.join(',')
       form.value.product = form.value.product.join(',')
       form.value.promotionLevelKey = form.value.promotionLevelKey.join(',')
-      form.value.grossProfitMarginBottomLine = (form.value.grossProfitMarginBottomLine / 100).toFixed(2)
-      form.value.grossMarginAdjustMax = (form.value.grossMarginAdjustMax / 100).toFixed(2)
-      form.value.grossMarginAdjustMin = (form.value.grossMarginAdjustMin / 100).toFixed(2)
+      form.value.grossProfitMarginBottomLine = (form.value.grossProfitMarginBottomLine / 100).toFixed(6)
+      form.value.grossMarginAdjustMax = (form.value.grossMarginAdjustMax / 100).toFixed(6)
+      form.value.grossMarginAdjustMin = (form.value.grossMarginAdjustMin / 100).toFixed(6)
       addGrossmarginrule(form.value).then(response => {
         proxy.$modal.msgSuccess("操作成功");
         open.value = false;
@@ -422,6 +425,14 @@ function handleSubmitUpdate (row) {
     proxy.$modal.msgSuccess("修改成功");
     // rulesUpdate.value = false;
   })
+}
+
+function getfromWdt (query) {
+  if (query) {
+    typeByBrandListFilter.value = typeByBrandList.value.filter(res => res.label.includes(query))
+  } else {
+    typeByBrandListFilter.value = typeByBrandList.value
+  }
 }
 getList();
 </script>

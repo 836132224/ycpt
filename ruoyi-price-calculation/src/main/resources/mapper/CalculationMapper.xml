@@ -10,13 +10,25 @@
         material_archive.brand,
         material_archive.product,
         material_archive.inventory_cost,
+        ROUND( (material_archive.unit_price) / SUM(material_archive.unit_price) OVER(), 5 ) AS price_percentage,
+        price_gross_margin_rule.promotion_level_key,
+        price_gross_margin_rule.promotion_level_name,
+        price_gross_margin_rule.gross_margin_adjust_min,
+        price_gross_margin_rule.gross_margin_adjust_max,
+        price_gross_margin_rule.gross_profit_margin_bottom_line,
         price_bip_bd_material.*
         from
-        price.material_archive  material_archive
-        left join  price.price_bip_bd_material price_bip_bd_material
+        price.material_archive  as material_archive
+        left join  price.price_bip_bd_material as price_bip_bd_material
         on material_archive.inventory_code = price_bip_bd_material.material_code
+        left join  price_gross_margin_rule as price_gross_margin_rule
+        on price_gross_margin_rule.brand_dictionary_key  = material_archive.brand_key
+        and price_gross_margin_rule.product  = material_archive.product
+        and price_gross_margin_rule.del_flag = '0'
+        and promotion_level_key = #{promotionLevel}
+        and mechanism_type = #{mechanismType}
         where 1=1
-        and inventory_code = #{code}
+        and  find_in_set(inventory_code,#{codes})
     </select>
 
 </mapper>
