@@ -3,6 +3,7 @@ package com.ruoyi.materialarchive.controller;
 import java.util.*;
 import javax.servlet.http.HttpServletResponse;
 
+import com.ruoyi.feishu.domain.messageEntity.TextMessage;
 import com.ruoyi.materialarchive.domain.MaterialArchive;
 import com.ruoyi.materialarchive.service.IMaterialArchiveService;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -97,14 +98,24 @@ public class MaterialArchiveController extends BaseController
 
 
     /**
-     * 新增物料档案
+     * 新增物料档案并进行飞书消息推送
      */
     @PreAuthorize("@ss.hasPermi('system:archive:add')")
     @Log(title = "物料档案", businessType = BusinessType.INSERT)
     @PostMapping
     public AjaxResult add(@RequestBody MaterialArchive materialArchive)
     {
-        return toAjax(materialArchiveService.insertMaterialArchive(materialArchive));
+        int result = materialArchiveService.insertMaterialArchive(materialArchive);
+        if(result > 0){
+            String inventoryName = materialArchive.getInventoryName();
+            String msg = "您收到了一条来自飞书物料管理档案维护的推送消息,存货名称为"+inventoryName+",请及时前往测算平台进行档案维护";
+            TextMessage message = new TextMessage("37gadf6e",msg);
+            materialArchiveService.sendMessage(message);
+            return toAjax(result);
+        }else {
+            return AjaxResult.error("新增失败，请联系技术人员进行排查");
+        }
+
     }
 
     /**
@@ -161,6 +172,11 @@ public class MaterialArchiveController extends BaseController
         return AjaxResult.success(list);
     }
 
+    @PostMapping("/sendText")
+    public AjaxResult sendText(@RequestParam String userId, @RequestParam String content) {
+        TextMessage message = new TextMessage(userId, content);
+        return materialArchiveService.sendMessage(message);
+    }
 
 
 }

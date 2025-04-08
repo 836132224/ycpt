@@ -1,5 +1,7 @@
 package com.ruoyi.materialarchive.service;
 
+import com.ruoyi.common.core.domain.AjaxResult;
+import com.ruoyi.feishu.domain.messageEntity.BaseFeishuMessage;
 import com.ruoyi.materialarchive.domain.MaterialArchive;
 
 import java.util.List;
@@ -89,4 +91,11 @@ public interface IMaterialArchiveService
      * @return
      */
     List<MaterialArchive> findTypeByBrand(String brand);
+
+    /**
+     * 发送飞书消息
+     * @param message
+     * @return
+     */
+    AjaxResult sendMessage(BaseFeishuMessage message);
 }
