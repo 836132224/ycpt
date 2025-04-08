@@ -1,6 +1,7 @@
 package com.ruoyi.pricemechanismfillingmain.dto;
 
 import com.ruoyi.common.annotation.Excel;
+import com.ruoyi.pricemechanismfillingmain.domain.PriceMechanismActivityMaterial;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -10,7 +11,7 @@ import java.math.BigDecimal;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-public class PriceMechanismActivityMaterialDto {
+public class PriceMechanismActivityMaterialDto extends PriceMechanismActivityMaterial {
 
     /** 货品编号 */
     @Excel(name = "货品编号")

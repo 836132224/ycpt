@@ -1,5 +1,6 @@
 package com.ruoyi.pricemechanismfillingmain.controller;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.ruoyi.common.annotation.Log;
 import com.ruoyi.common.core.controller.BaseController;
 import com.ruoyi.common.core.domain.AjaxResult;
@@ -37,7 +38,7 @@ public class PriceMechanismActivityController extends BaseController {
     /**
      * 获取机制活动详细信息
      */
-//    @PreAuthorize("@ss.hasPermi('pricemechanismfillingmain:activity:query')")
+    @PreAuthorize("@ss.hasPermi('pricemechanismfillingmain:activity:query')")
     @GetMapping(value = "/{id}")
     public AjaxResult getInfo(@PathVariable("id") String id) {
         return AjaxResult.success(priceMechanismActivityService.selectPriceMechanismActivityById(id));
@@ -102,7 +103,7 @@ public class PriceMechanismActivityController extends BaseController {
 
 
     @PostMapping("/findCalData")
-    public AjaxResult findCalData(@RequestBody PriceMechanismFillingRequestDto priceMechanismFillingRequestDto) {
+    public AjaxResult findCalData(@RequestBody PriceMechanismFillingRequestDto priceMechanismFillingRequestDto) throws JsonProcessingException {
         AjaxResult list = priceMechanismActivityService.selectPriceMechanismActivity(priceMechanismFillingRequestDto);
         return list;
     }

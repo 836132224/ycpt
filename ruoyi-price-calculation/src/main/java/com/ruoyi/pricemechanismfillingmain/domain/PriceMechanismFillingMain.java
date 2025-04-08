@@ -6,6 +6,7 @@ import com.ruoyi.common.core.domain.BaseEntity;
 
 import java.math.BigDecimal;
 import java.util.Date;
+import java.util.List;
 
 public class PriceMechanismFillingMain extends BaseEntity {
     private static final long serialVersionUID = 1L;
@@ -194,6 +195,15 @@ public class PriceMechanismFillingMain extends BaseEntity {
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private Date endTime;
 
+    private List<PriceMechanismActivity> priceMechanismActivityList;
+
+    public List<PriceMechanismActivity> getPriceMechanismActivityList() {
+        return priceMechanismActivityList;
+    }
+
+    public void setPriceMechanismActivityList(List<PriceMechanismActivity> priceMechanismActivityList) {
+        this.priceMechanismActivityList = priceMechanismActivityList;
+    }
 
     public Date getStartTime() {
         return startTime;

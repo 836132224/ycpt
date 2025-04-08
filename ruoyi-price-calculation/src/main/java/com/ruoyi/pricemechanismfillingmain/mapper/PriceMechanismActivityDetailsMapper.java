@@ -72,4 +72,6 @@ public interface PriceMechanismActivityDetailsMapper
      * @return
      */
     List<PriceMechanismActivityDetails> selectInfoById(String activityId);
+
+    int deleteByActId(String activityId);
 }

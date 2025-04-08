@@ -61,4 +61,6 @@ public interface IPriceMechanismFillingMainService {
      * @return
      */
     int insertPriceMechanism(PriceMechanismFillingRequestDto priceMechanismFillingRequestDto);
+
+    PriceMechanismFillingMain getDetailData(String mechanismId);
 }

@@ -5,6 +5,7 @@ import com.ruoyi.common.core.domain.BaseEntity;
 
 import java.math.BigDecimal;
 import java.util.Date;
+import java.util.List;
 
 public class PriceMechanismActivity extends BaseEntity {
     private static final long serialVersionUID = 1L;
@@ -128,6 +129,16 @@ public class PriceMechanismActivity extends BaseEntity {
     /** 预留字段5 */
     @Excel(name = "预留字段5")
     private String def5;
+
+    private List<PriceMechanismActivityMaterial> priceMechanismActivityMaterials;
+
+    public List<PriceMechanismActivityMaterial> getPriceMechanismActivityMaterials() {
+        return priceMechanismActivityMaterials;
+    }
+
+    public void setPriceMechanismActivityMaterials(List<PriceMechanismActivityMaterial> priceMechanismActivityMaterials) {
+        this.priceMechanismActivityMaterials = priceMechanismActivityMaterials;
+    }
 
     public BigDecimal getRetailTotalPrice() {
         return retailTotalPrice;
