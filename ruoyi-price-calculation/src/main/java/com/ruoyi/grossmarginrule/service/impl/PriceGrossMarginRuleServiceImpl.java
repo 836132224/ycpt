@@ -109,16 +109,21 @@ public class PriceGrossMarginRuleServiceImpl implements IPriceGrossMarginRuleSer
                             // 设置公共字段数据创建人
                             rule.setCreateTime(nowDate);
                             rule.setCreateBy(SecurityUtils.getUsername());
+                            // 设置公共字段数据更新人
+                            rule.setUpdateTime(nowDate);
+                            rule.setUpdateBy(SecurityUtils.getUsername());
                             //设置唯一ID
                             rule.setId(IdUtil.getSnowflakeNextId());
+                            priceGrossMarginRuleMapper.insertPriceGrossMarginRule(rule);
                         } else {
                             // 设置公共字段数据更新人
                             rule.setUpdateTime(nowDate);
                             rule.setUpdateBy(SecurityUtils.getUsername());
                             //设置唯一ID
                             rule.setId(priceGrossMarginRules.get(0).getId());
+                            priceGrossMarginRuleMapper.updatePriceGrossMarginRule(rule);
                         }
-                        priceGrossMarginRuleMapper.insertPriceGrossMarginRule(rule);
+
                         // 添加到列表
                         //ruleList.add(rule);
                     }

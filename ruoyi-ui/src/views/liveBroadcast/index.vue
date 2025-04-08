@@ -41,6 +41,8 @@
         <template #default="scope">
           <el-link :underline="false" type="primary" @click="toWatch(scope.row)">查看</el-link>
           <el-link :underline="false" type="primary">复用</el-link>
+          <el-link :underline="false" type="primary" v-if="scope.row.mechanismStatus == 0"
+            @click="toPage(scope.row)">去编辑</el-link>
         </template>
       </el-table-column>
     </el-table>
@@ -55,6 +57,8 @@ import { listPriceMechanism } from "@/api/calculation/materialarchive/materialar
 import dialogInfoVis from "./components/dialogInfo.vue";
 import { parseTime } from "@/utils/ruoyi.js";
 const { proxy } = getCurrentInstance();
+const route = useRoute();
+const router = useRouter();
 const total = ref(10);
 const activeName = ref('0');
 const queryParams = ref({
@@ -151,6 +155,15 @@ function handleExport () {
   proxy.download('system/pricemechanismfillingmain/export', {
     ...queryParams.value
   }, `${activeName.value == 0 ? "达播" : "自播"}价格测算机制_${new Date().getTime()}.xlsx`)
+}
+
+function toPage (row) {
+  if (activeName.value == 0) {
+    router.push('/priceCalculation/fillInfo/exSupport')
+  } else {
+    router.push('/priceCalculation/fillInfo/selfSupport')
+  }
+
 }
 getList()
 </script>

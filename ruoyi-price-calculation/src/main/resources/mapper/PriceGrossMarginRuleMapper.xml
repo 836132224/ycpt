@@ -167,13 +167,6 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     <update id="updatePriceGrossMarginRule" parameterType="PriceGrossMarginRule">
         update price_gross_margin_rule
         <trim prefix="SET" suffixOverrides=",">
-            <if test="brandDictionaryKey != null and brandDictionaryKey != ''">brand_dictionary_key = #{brandDictionaryKey},</if>
-            <if test="product != null and product != ''">product = #{product},</if>
-            <if test="promotionLevelKey != null and promotionLevelKey != ''">promotion_level_key = #{promotionLevelKey},</if>
-            <if test="brandDictionaryType != null">brand_dictionary_type = #{brandDictionaryType},</if>
-            <if test="brandDictionaryName != null and brandDictionaryName != ''">brand_dictionary_name = #{brandDictionaryName},</if>
-            <if test="promotionLevelValue != null">promotion_level_value = #{promotionLevelValue},</if>
-            <if test="promotionLevelName != null and promotionLevelName != ''">promotion_level_name = #{promotionLevelName},</if>
             <if test="grossMarginAdjustMin != null">gross_margin_adjust_min = #{grossMarginAdjustMin},</if>
             <if test="grossMarginAdjustMax != null">gross_margin_adjust_max = #{grossMarginAdjustMax},</if>
             <if test="grossProfitMarginBottomLine != null">gross_profit_margin_bottom_line = #{grossProfitMarginBottomLine},</if>
@@ -188,7 +181,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="def4 != null and def4 != ''">def4 = #{def4},</if>
             <if test="def5 != null and def5 != ''">def5 = #{def5},</if>
         </trim>
-        where mechanism_type = #{mechanismType}
+        where id = #{id}
     </update>
 
 
