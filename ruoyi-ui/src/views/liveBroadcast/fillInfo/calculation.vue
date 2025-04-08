@@ -57,27 +57,27 @@
                       <el-form-item label="跨店满减">
                         <el-row :gutter="10">
                           <el-col :span="12" style="display: flex;align-content: center;">满：<el-input
-                              v-model.number="item.activityCrossStoreFull" /></el-col>
+                              v-model="item.activityCrossStoreFull" disabled /></el-col>
                           <el-col :span="12" style="display: flex;align-content: center;">减：<el-input
-                              v-model.number="item.activityCrossStoreReduction" /></el-col>
+                              v-model="item.activityCrossStoreReduction" disabled /></el-col>
                         </el-row>
                       </el-form-item>
                     </el-col>
                     <el-col :span="6">
                       <el-form-item label="优惠券">
-                        <el-input v-model.number="item.activityCoupon">
+                        <el-input v-model.number="item.activityCoupon" disabled>
                         </el-input>
                       </el-form-item>
                     </el-col>
                     <el-col :span="6">
                       <el-form-item label="红包">
-                        <el-input v-model.number="item.activityRedEnvelope">
+                        <el-input v-model.number="item.activityRedEnvelope" disabled>
                         </el-input>
                       </el-form-item>
                     </el-col>
                     <el-col :span="6">
                       <el-form-item label="88vip">
-                        <el-radio-group v-model="item.has88vip" class="ml-4">
+                        <el-radio-group v-model="item.has88vip" class="ml-4" disabled>
                           <el-radio value="0">是</el-radio>
                           <el-radio value="1">否</el-radio>
                         </el-radio-group>
@@ -87,9 +87,9 @@
                       <el-form-item label="购物金">
                         <el-row :gutter="10">
                           <el-col :span="12" style="display: flex;align-content: center;">充： <el-input
-                              v-model.number="item.activityShoppingGoldRecharge" maxlength="50" /></el-col>
+                              v-model.number="item.activityShoppingGoldRecharge" maxlength="50" disabled /></el-col>
                           <el-col :span="12" style="display: flex;align-content: center;">得： <el-input
-                              v-model.number="item.activityShoppingGoldEarned" maxlength="50" /></el-col>
+                              v-model.number="item.activityShoppingGoldEarned" maxlength="50" disabled /></el-col>
                         </el-row>
                       </el-form-item>
                     </el-col>
@@ -148,11 +148,14 @@
         </div>
       </div>
     </el-drawer>
+    <activteDia v-model:activteVisable="activteVisable" :activityId="activityId" @changeData="changeData"></activteDia>
   </div>
 </template>
 
 <script setup>
 import { postPriceMechanismFillingMain, findCalData } from "@/api/calculation/materialarchive/materialarchive.js";
+import activteDia from "../components/activteDia.vue";
+
 const { proxy } = getCurrentInstance()
 const route = useRoute()
 const activities = defineModel('activities', { default: {}, type: Object })
@@ -167,7 +170,7 @@ const validateNumber = (rule, value, callback) => {
     callback();
   }
 };
-
+const activteVisable = ref(false)
 const isReport = ref(3)
 const data = reactive({
   form: {
@@ -228,8 +231,11 @@ const data = reactive({
   }
 });
 const { form, rules } = toRefs(data);
+const activityId = ref()
 function handleView (item, index) {
-  activities.value.tableData[index].isClick = !activities.value.tableData[index].isClick
+  activityId.value = item.id
+  activteVisable.value = true
+  activities.value.tableData[index].isClick = true
 }
 function handleSave (type) {
   try {
@@ -285,6 +291,20 @@ function handleSave (type) {
     console.log(error);
   }
 
+}
+function changeData (val) {
+  activities.value.tableData.forEach(res => {
+    if (res.id === activityId.value) {
+      res.activityCrossStoreFull = val.activityCrossStoreFull
+      res.activityCrossStoreReduction = val.activityCrossStoreReduction
+      res.activityCoupon = val.activityCoupon
+      res.activityRedEnvelope = val.activityRedEnvelope
+      res.has88vip = val.has88vip
+      res.activityShoppingGoldRecharge = val.activityShoppingGoldRecharge
+      res.activityShoppingGoldEarned = val.activityShoppingGoldEarned
+    }
+  })
+  activteVisable.value = false;
 }
 function handeleTime (val, index) {
   activities.value.tableData[index].activityStartTime = val[0]

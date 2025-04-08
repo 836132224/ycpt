@@ -65,7 +65,7 @@
           <dict-tag :options="promotion_level" :value="scope.row.promotionLevelKey" />
         </template>
       </el-table-column>
-      <el-table-column label="毛利率调整最低(%)" align="center" prop="grossMarginAdjustMin">
+      <!-- <el-table-column label="毛利率调整最低(%)" align="center" prop="grossMarginAdjustMin">
         <template #default="scope">
           {{ (scope.row.grossMarginAdjustMin * 100).toFixed(2) }}
         </template>
@@ -74,7 +74,7 @@
         <template #default="scope">
           {{ (scope.row.grossMarginAdjustMax * 100).toFixed(2) }}
         </template>
-      </el-table-column>
+      </el-table-column> -->
       <el-table-column label="底线毛利率(%)" align="center" prop="grossProfitMarginBottomLine">
         <template #default="scope">
           {{ (scope.row.grossProfitMarginBottomLine * 100).toFixed(2) }}
@@ -95,7 +95,7 @@
 
     <!-- 添加或修改毛利率规则维护对话框 -->
     <el-dialog :title="title" v-model="open" width="40%" append-to-body draggable destroy-on-close>
-      <el-form ref="grossmarginruleRef" :model="form" :rules="rules" label-width="150px">
+      <el-form ref="grossmarginruleRef" :model="form" :rules="rules" label-width="100px">
         <el-form-item label="达播/自营" prop="mechanismType">
           <el-select v-model="form.mechanismType" placeholder="请选择渠道" multiple :disabled="title == '修改毛利率规则维护'">
             <el-option v-for="dict in mechanism_list" :key="dict.value" :label="dict.label" :value="dict.value" />
@@ -123,12 +123,12 @@
           </el-select>
         </el-form-item>
 
-        <el-form-item label="最低调整毛利率" prop="grossMarginAdjustMin">
+        <!-- <el-form-item label="最低调整毛利率" prop="grossMarginAdjustMin">
           <el-input v-model="form.grossMarginAdjustMin" placeholder="请输入毛利率调整最低" />
         </el-form-item>
         <el-form-item label="最高调整毛利率" prop="grossMarginAdjustMax">
           <el-input v-model="form.grossMarginAdjustMax" placeholder="请输入毛利率调整最高" />
-        </el-form-item>
+        </el-form-item> -->
         <el-form-item label="底线毛利率" prop="grossProfitMarginBottomLine">
           <el-input v-model="form.grossProfitMarginBottomLine" placeholder="请输入底线毛利率" />
         </el-form-item>
@@ -167,7 +167,7 @@
         </el-table-column>
         <el-table-column label="参数值" align="center" prop="dictValue">
           <template #default="scope">
-            <el-input-number v-model="scope.row.dictValue" :precision="2" :step="0.1" />
+            <el-input-number v-model="scope.row.dictValue" :precision="3" :step="0.01" />
           </template>
         </el-table-column>
         <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
@@ -245,27 +245,15 @@ const data = reactive({
     promotionLevelName: [
       { required: true, message: "大促等级名称不能为空", trigger: "blur" }
     ],
-    grossMarginAdjustMin: [
-      { required: true, message: "毛利率调整最低不能为空", trigger: "blur" }, { validator: validateRoi, trigger: 'blur', message: '请输入数字且小数保留两位' }
-    ],
-    grossMarginAdjustMax: [
-      { required: true, message: "毛利率调整最高不能为空", trigger: "blur" }, { validator: validateRoi, trigger: 'blur', message: '请输入数字且小数保留两位' }
-    ],
+    // grossMarginAdjustMin: [
+    //   { required: true, message: "毛利率调整最低不能为空", trigger: "blur" }, { validator: validateRoi, trigger: 'blur', message: '请输入数字且小数保留两位' }
+    // ],
+    // grossMarginAdjustMax: [
+    //   { required: true, message: "毛利率调整最高不能为空", trigger: "blur" }, { validator: validateRoi, trigger: 'blur', message: '请输入数字且小数保留两位' }
+    // ],
     grossProfitMarginBottomLine: [
       { required: true, message: "运营端底线毛利率不能为空", trigger: "blur" }, { validator: validateRoi, trigger: 'blur', message: '请输入数字且小数保留两位' }
     ],
-    createBy: [
-      { required: true, message: "创建人不能为空", trigger: "blur" }
-    ],
-    createTime: [
-      { required: true, message: "创建时间不能为空", trigger: "blur" }
-    ],
-    updateBy: [
-      { required: true, message: "更新人不能为空", trigger: "blur" }
-    ],
-    updateTime: [
-      { required: true, message: "更新时间不能为空", trigger: "blur" }
-    ]
   }
 });
 

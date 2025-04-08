@@ -269,9 +269,7 @@ function resetQuery () {
 }
 async function getNameList (query) {
   if (query) {
-    loading.value = true
     setTimeout(async () => {
-      loading.value = false
       const { data } = await getArchiveNameList({ inventoryCode: query })
       codeList.value = data
     }, 200)
@@ -281,14 +279,12 @@ async function getNameList (query) {
 }
 function getfromWdt (query) {
   if (query) {
-    loading.value = true
     setTimeout(async () => {
       const { data } = await getArchivefromWdt({ inventoryCode: query })
       fromWdtList.value = data
-      loading.value = false
     }, 500)
   } else {
-    codeList.value = []
+    fromWdtList.value = []
   }
 }
 // 多选框选中数据
