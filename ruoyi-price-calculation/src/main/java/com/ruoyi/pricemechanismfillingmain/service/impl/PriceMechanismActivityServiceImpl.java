@@ -1,6 +1,8 @@
 package com.ruoyi.pricemechanismfillingmain.service.impl;
 
 
+import cn.hutool.json.JSONObject;
+import com.alibaba.fastjson2.JSONArray;
 import com.ruoyi.common.core.domain.AjaxResult;
 import com.ruoyi.pricemechanismfillingmain.domain.PriceMechanismActivity;
 import com.ruoyi.pricemechanismfillingmain.domain.PriceMechanismActivityMaterial;
@@ -18,9 +20,7 @@ import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
+import java.util.*;
 
 @Service
 public class PriceMechanismActivityServiceImpl implements IPriceMechanismActivityService {
@@ -232,11 +232,22 @@ public class PriceMechanismActivityServiceImpl implements IPriceMechanismActivit
 
     @Override
     public AjaxResult selectPriceMechanismActivity(PriceMechanismFillingRequestDto requestDto) {
+
         List<PriceMechanismActivity> resultList = new ArrayList<>();
 
         for (PriceMechanismActivityDto activityDto : requestDto.getActivities()) {
-            if (!"0".equals(activityDto.getType())) {
-                continue;
+            // 检查参数是否为null
+            if (activityDto.getPagePrice() == null) {
+                return AjaxResult.error("页面标价不能为null");
+            }
+            if (activityDto.getLivePrice() == null) {
+                return AjaxResult.error("机制直播价不能为null");
+            }
+            if (activityDto.getRetailTotalPrice() == null) {
+                return AjaxResult.error("页面标价不能为null");
+            }
+            if (activityDto.getType() == null) {
+                return AjaxResult.error("活动类型不能为null");
             }
 
             PriceMechanismActivity activity = new PriceMechanismActivity();
@@ -386,5 +397,6 @@ public class PriceMechanismActivityServiceImpl implements IPriceMechanismActivit
         List<PriceMechanismActivityMaterial> materials = priceMechanismActivityMaterialMapper.selectByForeignKey(actId);
         return materials;
     }
+
 
 }
