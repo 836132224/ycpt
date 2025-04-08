@@ -68,4 +68,5 @@ public interface IPriceMechanismActivityDetailsService
      */
     String insertActivityDetails(PriceMechanismActivityDetailsDto priceMechanismActivityDetails);
 
+    PriceMechanismActivityDetailsDto selectByActivityId(String activityId);
 }

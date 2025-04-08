@@ -73,6 +73,16 @@ public class PriceMechanismActivityDetailsController extends BaseController
     }
 
     /**
+     * 获取机制活动详情表详细信息
+     */
+    @GetMapping(value = "/getInfo/{activityId}")
+    public AjaxResult getInfoByActivityId(@PathVariable("activityId") String activityId)
+    {
+        PriceMechanismActivityDetailsDto priceMechanismActivityDetailsDto = priceMechanismActivityDetailsService.selectByActivityId(activityId);
+        return AjaxResult.success(priceMechanismActivityDetailsDto);
+    }
+
+    /**
      * 新增机制活动详情表
      */
     @PreAuthorize("@ss.hasPermi('system:details:add')")

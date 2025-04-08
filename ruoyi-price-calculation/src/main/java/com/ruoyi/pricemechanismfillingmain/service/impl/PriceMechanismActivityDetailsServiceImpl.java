@@ -1,6 +1,8 @@
 package com.ruoyi.pricemechanismfillingmain.service.impl;
 
 import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.UUID;
 
@@ -11,6 +13,7 @@ import com.ruoyi.pricemechanismfillingmain.dto.PriceMechanismActivityDetailsDto;
 import com.ruoyi.pricemechanismfillingmain.mapper.PriceMechanismActivityDetailsMapper;
 import com.ruoyi.pricemechanismfillingmain.service.IPriceMechanismActivityDetailsService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.access.method.P;
 import org.springframework.stereotype.Service;
 
 
@@ -148,5 +151,66 @@ public class PriceMechanismActivityDetailsServiceImpl implements IPriceMechanism
             insertPriceMechanismActivityDetails(shoppingGold);
         }
         return "数据插入成功";
+    }
+
+    /**
+     * 活动优惠维护数据回显
+     * @param activityId
+     * @return
+     */
+    @Override
+    public PriceMechanismActivityDetailsDto selectByActivityId(String activityId) {
+        // 查询原始数据
+        List<PriceMechanismActivityDetails> priceMechanismActivityDetails =
+                priceMechanismActivityDetailsMapper.selectInfoById(activityId);
+
+        // 初始化 DTO
+        PriceMechanismActivityDetailsDto dto = new PriceMechanismActivityDetailsDto();
+        dto.setActivityId(activityId);
+
+        // 初始化分类列表
+        List<PriceMechanismActivityDetails> crossStoreList = new ArrayList<>();
+        List<PriceMechanismActivityDetails> couponList = new ArrayList<>();
+        List<PriceMechanismActivityDetails> redEnvelopeList = new ArrayList<>();
+        List<PriceMechanismActivityDetails> shoppingGoldList = new ArrayList<>();
+
+        // 遍历并分类数据
+        for (PriceMechanismActivityDetails detail : priceMechanismActivityDetails) {
+            // 使用工具方法判断非零值
+            if (isNonZero(detail.getActivityCrossStoreFull()) &&
+                    isNonZero(detail.getActivityCrossStoreReduction())) {
+                crossStoreList.add(detail);
+            }
+            if (isNonZero(detail.getActivityCoupon())) {
+                couponList.add(detail);
+            }
+            if (isNonZero(detail.getActivityRedEnvelope())) {
+                redEnvelopeList.add(detail);
+            }
+            if (isNonZero(detail.getActivityShoppingGoldRecharge()) &&
+                    isNonZero(detail.getActivityShoppingGoldEarned())) {
+                shoppingGoldList.add(detail);
+            }
+        }
+
+        // 设置分类结果到 DTO
+        dto.setCrossStoreList(crossStoreList);
+        dto.setCouponList(couponList);
+        dto.setRedEnvelopeList(redEnvelopeList);
+        dto.setShoppingGoldList(shoppingGoldList);
+
+        // 设置 has88Vip 标志（假设所有记录的 has88vip 相同）
+        if (!priceMechanismActivityDetails.isEmpty()) {
+            dto.setHas88Vip(priceMechanismActivityDetails.get(0).getHas88vip());
+        }
+
+        return dto;
+    }
+
+    /**
+     * 判断 BigDecimal 是否非空且不等于零
+     */
+    public static boolean isNonZero(BigDecimal value) {
+        return value != null && value.compareTo(BigDecimal.ZERO) != 0;
     }
 }

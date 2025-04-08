@@ -53,6 +53,10 @@
         <include refid="selectPriceMechanismActivityDetailsVo"/>
         where id = #{id}
     </select>
+    <select id="selectInfoById"  resultMap="PriceMechanismActivityDetailsResult">
+        <include refid="selectPriceMechanismActivityDetailsVo"/>
+        where activity_id = #{activityId}
+    </select>
 
     <insert id="insertPriceMechanismActivityDetails" parameterType="PriceMechanismActivityDetails">
         insert into price_mechanism_activity_details
