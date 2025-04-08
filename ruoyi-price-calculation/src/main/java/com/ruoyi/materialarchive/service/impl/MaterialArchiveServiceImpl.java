@@ -1,9 +1,19 @@
 package com.ruoyi.materialarchive.service.impl;
 
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+
+import com.alibaba.fastjson2.JSON;
+import com.alibaba.fastjson2.JSONObject;
+import com.ruoyi.common.core.domain.AjaxResult;
 import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.common.utils.StringUtils;
+import com.ruoyi.common.utils.http.HttpUtils;
+import com.ruoyi.feishu.config.FeishuConfig;
+import com.ruoyi.feishu.domain.messageEntity.BaseFeishuMessage;
+import com.ruoyi.feishu.service.FeishuApprovalService;
 import com.ruoyi.materialarchive.domain.MaterialArchive;
 import com.ruoyi.materialarchive.mapper.MaterialArchiveMapper;
 import com.ruoyi.materialarchive.service.IMaterialArchiveService;
@@ -24,6 +34,12 @@ public class MaterialArchiveServiceImpl implements IMaterialArchiveService
 {
     @Autowired
     private MaterialArchiveMapper materialArchiveMapper;
+
+    @Autowired
+    private FeishuApprovalService feishuApprovalService;
+
+    private static final String FEISHU_API_BASE = "https://open.feishu.cn/open-apis";
+
 
     /**
      * 查询物料档案
@@ -180,5 +196,38 @@ public class MaterialArchiveServiceImpl implements IMaterialArchiveService
     @Override
     public List<MaterialArchive> findTypeByBrand(String brand) {
         return materialArchiveMapper.findTypeByBrand(brand);
+    }
+
+
+    @Override
+    public AjaxResult sendMessage(BaseFeishuMessage message) {
+
+        try {
+            String accessToken = feishuApprovalService.getAccessToken();
+            if (StringUtils.isEmpty(accessToken)) {
+                return AjaxResult.error("获取飞书access_token失败");
+            }
+
+            String url = FEISHU_API_BASE + "/message/v4/send/";
+            Map<String, String> headers = new HashMap<>();
+            headers.put("Authorization", "Bearer " + accessToken);
+            headers.put("Content-Type", "application/json; charset=utf-8");
+
+            JSONObject requestBody = new JSONObject();
+            requestBody.put("user_id", message.getReceive_id());
+            requestBody.put("msg_type", message.getMsg_type().getType());
+            requestBody.put("content", message.getContent());
+
+            String response = HttpUtils.sendPost(url, requestBody.toJSONString(), headers);
+            JSONObject responseJson = JSON.parseObject(response);
+
+            if (responseJson.getIntValue("code") == 0) {
+                return AjaxResult.success("消息发送成功", responseJson.getString("data"));
+            } else {
+                return AjaxResult.error("消息发送失败: " + responseJson.getString("msg"));
+            }
+        } catch (Exception e) {
+            return AjaxResult.error("消息发送异常: " + e.getMessage());
+        }
     }
 }

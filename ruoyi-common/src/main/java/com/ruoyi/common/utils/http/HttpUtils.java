@@ -13,6 +13,13 @@ import javax.net.ssl.TrustManager;
 import javax.net.ssl.X509TrustManager;
 
 import com.alibaba.fastjson2.JSON;
+import org.apache.http.HttpResponse;
+import org.apache.http.client.config.RequestConfig;
+import org.apache.http.client.methods.HttpPost;
+import org.apache.http.entity.StringEntity;
+import org.apache.http.impl.client.CloseableHttpClient;
+import org.apache.http.impl.client.HttpClients;
+import org.apache.http.util.EntityUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import com.ruoyi.common.constant.Constants;
@@ -27,6 +34,11 @@ import org.springframework.http.MediaType;
 public class HttpUtils
 {
     private static final Logger log = LoggerFactory.getLogger(HttpUtils.class);
+
+
+    // 默认超时设置(5秒连接超时，10秒读取超时)
+    private static final int DEFAULT_CONNECT_TIMEOUT = 5000;
+    private static final int DEFAULT_SOCKET_TIMEOUT = 10000;
 
     /**
      * 向指定 URL 发送GET方法的请求
@@ -447,6 +459,101 @@ public class HttpUtils
             if (connection != null) {
                 connection.disconnect();
             }
+        }
+    }
+
+
+
+
+    /**
+     * 发送POST请求
+     * @param url 请求地址
+     * @param params 请求参数(JSON字符串)
+     * @param headers 请求头
+     * @return 响应内容
+     */
+    public static String sendPost(String url, String params, Map<String, String> headers) {
+        // 创建HttpClient实例
+        try (CloseableHttpClient httpClient = HttpClients.createDefault()) {
+            // 创建POST请求
+            HttpPost httpPost = new HttpPost(url);
+
+            // 设置超时配置
+            RequestConfig requestConfig = RequestConfig.custom()
+                    .setConnectTimeout(DEFAULT_CONNECT_TIMEOUT)
+                    .setSocketTimeout(DEFAULT_SOCKET_TIMEOUT)
+                    .build();
+            httpPost.setConfig(requestConfig);
+
+            // 设置请求头
+            if (headers != null && !headers.isEmpty()) {
+                for (Map.Entry<String, String> entry : headers.entrySet()) {
+                    httpPost.addHeader(entry.getKey(), entry.getValue());
+                }
+            }
+
+            // 设置请求体
+            if (params != null) {
+                StringEntity entity = new StringEntity(params, StandardCharsets.UTF_8);
+                httpPost.setEntity(entity);
+            }
+
+            // 执行请求并获取响应
+            HttpResponse response = httpClient.execute(httpPost);
+
+            // 检查响应状态
+            int statusCode = response.getStatusLine().getStatusCode();
+            if (statusCode >= 200 && statusCode < 300) {
+                // 成功响应
+                return EntityUtils.toString(response.getEntity(), StandardCharsets.UTF_8);
+            } else {
+                // 错误响应
+                String errorResponse = EntityUtils.toString(response.getEntity(), StandardCharsets.UTF_8);
+                log.error("HTTP POST请求失败，状态码: {}，响应: {}", statusCode, errorResponse);
+                return errorResponse;
+            }
+        } catch (Exception e) {
+            log.error("HTTP POST请求异常: {}", e.getMessage(), e);
+            return null;
+        }
+    }
+
+    /**
+     * 发送POST请求(带超时设置)
+     * @param url 请求地址
+     * @param params 请求参数(JSON字符串)
+     * @param headers 请求头
+     * @param connectTimeout 连接超时(毫秒)
+     * @param socketTimeout 读取超时(毫秒)
+     * @return 响应内容
+     */
+    public static String sendPost(String url, String params, Map<String, String> headers,
+                                  int connectTimeout, int socketTimeout) {
+        try (CloseableHttpClient httpClient = HttpClients.createDefault()) {
+            HttpPost httpPost = new HttpPost(url);
+
+            RequestConfig requestConfig = RequestConfig.custom()
+                    .setConnectTimeout(connectTimeout)
+                    .setSocketTimeout(socketTimeout)
+                    .build();
+            httpPost.setConfig(requestConfig);
+
+            if (headers != null) {
+                for (Map.Entry<String, String> entry : headers.entrySet()) {
+                    httpPost.addHeader(entry.getKey(), entry.getValue());
+                }
+            }
+
+            if (params != null) {
+                StringEntity entity = new StringEntity(params, StandardCharsets.UTF_8);
+                httpPost.setEntity(entity);
+            }
+
+            HttpResponse response = httpClient.execute(httpPost);
+            return EntityUtils.toString(response.getEntity(), StandardCharsets.UTF_8);
+        } catch (Exception e) {
+            log.error("HTTP POST请求异常: {}", e.getMessage(), e);
+            return null;
         }
     }
 
