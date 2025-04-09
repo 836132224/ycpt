@@ -150,3 +150,33 @@ export function getInfo(activityId) {
         method: 'get'
     })
 }
+
+// /system/pricemechanismfillingmain/getDetailData
+export function getDetailData(mechanismId) {
+    return request({
+        url: '/system/pricemechanismfillingmain/getDetailData',
+        method: 'get',
+        params: {
+            mechanismId
+        }
+    })
+}
+
+
+// /approval/submit
+export function approvalSubmit(data) {
+    return request({
+        url: '/approval/submit',
+        method: 'post',
+        data: data
+    })
+}
+
+// /system/pricemechanismfillingmain/copyMechanism
+export function copyMechanism(data) {
+    return request({
+        url: '/system/pricemechanismfillingmain/copyMechanism',
+        method: 'post',
+        data: data
+    })
+}

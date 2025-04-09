@@ -133,13 +133,15 @@ import dayjs from 'dayjs'
 import tableItem from "./tableItem.vue";
 import calculationDialog from "./calculation.vue";
 import useUserStore from "@/store/modules/user";
-import { getId } from "@/api/calculation/materialarchive/materialarchive.js";
+import { getId, getDetailData } from "@/api/calculation/materialarchive/materialarchive.js";
 const { userInfo } = useUserStore();
 const { proxy } = getCurrentInstance();
 const { brand_choice, discount_methods, cooperation_frequency, expert_level, promotion_level, platform_options } = proxy.useDict("brand_choice", "discount_methods", "cooperation_frequency", "expert_level", "promotion_level", "platform_options");
 const route = useRoute()
 const router = useRouter()
 
+
+const mechanismId = ref(null)
 const activities = ref({
   tableData: [],
   formData: {},
@@ -161,6 +163,17 @@ const validateRate = (rule, value, callback) => {
     callback()
   }
 }
+watch(() => route, (newVal) => {
+  if (newVal.query?.mechanismId) {
+    mechanismId.value = newVal.query.mechanismId;
+    getInfoList()
+  } else {
+    mechanismId.value = null;
+  }
+}, {
+  immediate: true,
+  deep: true
+})
 const data = reactive({
   form: {
     userPhone: userInfo.phonenumber,
@@ -271,6 +284,16 @@ const onAddItem = () => {
       proxy.$message.error('请将基础信息填写完整')
     }
   });
+}
+function getInfoList () {
+  getDetailData(mechanismId.value).then(res => {
+    form.value = { ...res.data }
+    res.data.activities.forEach(item => {
+      item.activityType = String(item.activityType)
+    })
+    activities.value.tableData = res.data.activities
+    activities.value.formData = { ...res.data }
+  })
 }
 function changeDict (list, val, label) {
   form.value[label] = list.find(item => item.value === form.value[val]).label
