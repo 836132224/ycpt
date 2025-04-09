@@ -107,5 +107,11 @@ public class PriceMechanismFillingMainController extends BaseController {
         return toAjax(priceMechanismFillingMainService.deletePriceMechanismFillingMainByIds(ids));
     }
 
+    @GetMapping("/getDetailData")
+    public AjaxResult getDetailData(String mechanismId) {
+        PriceMechanismFillingMain priceMechanismFillingMain = priceMechanismFillingMainService.getDetailData(mechanismId);
+        return AjaxResult.success(priceMechanismFillingMain);
+    }
+
 
 }

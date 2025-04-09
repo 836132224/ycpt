@@ -22,9 +22,7 @@ import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
-import java.util.Date;
-import java.util.List;
-import java.util.UUID;
+import java.util.*;
 
 @Service
 @Slf4j
@@ -134,6 +132,8 @@ public class PriceMechanismFillingMainServiceImpl implements IPriceMechanismFill
             throw new RuntimeException("保存价格机制失败", e);
         }
     }
+
+
 
     private int handleSelfBroadcast(PriceMechanismFillingRequestDto requestDto,
                                     PriceMechanismFillingMain mainEntity) {
@@ -271,5 +271,21 @@ public class PriceMechanismFillingMainServiceImpl implements IPriceMechanismFill
         material.setCreateBy(SecurityUtils.getUsername());
         material.setCreateTime(new Date());
         return material;
+    }
+
+
+    @Override
+    public PriceMechanismFillingMain getDetailData(String mechanismId) {
+        PriceMechanismFillingMain priceMechanismFillingMain = priceMechanismFillingMainMapper.selectPriceMechanismFillingMainById(mechanismId);
+        List<PriceMechanismActivity> priceMechanismActivityList = priceMechanismActivityMapper.selectPriceMechanismActivityByMechanismId(mechanismId);
+        List<PriceMechanismActivity> list = new ArrayList<>();
+        for (PriceMechanismActivity priceMechanismActivity : priceMechanismActivityList) {
+            String id = priceMechanismActivity.getId();
+            List<PriceMechanismActivityMaterial> materials = priceMechanismActivityMaterialMapper.selectByForeignKey(id);
+            priceMechanismActivity.setPriceMechanismActivityMaterials(materials);
+            list.add(priceMechanismActivity);
+        }
+        priceMechanismFillingMain.setPriceMechanismActivityList(list);
+        return priceMechanismFillingMain;
     }
 }

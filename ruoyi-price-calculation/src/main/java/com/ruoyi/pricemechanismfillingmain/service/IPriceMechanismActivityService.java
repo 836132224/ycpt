@@ -1,5 +1,6 @@
 package com.ruoyi.pricemechanismfillingmain.service;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.ruoyi.common.core.domain.AjaxResult;
 import com.ruoyi.pricemechanismfillingmain.domain.PriceMechanismActivity;
 import com.ruoyi.pricemechanismfillingmain.domain.PriceMechanismActivityMaterial;
@@ -65,7 +66,7 @@ public interface IPriceMechanismActivityService {
      * @param priceMechanismFillingRequestDto
      * @return
      */
-    AjaxResult selectPriceMechanismActivity(PriceMechanismFillingRequestDto priceMechanismFillingRequestDto);
+    AjaxResult selectPriceMechanismActivity(PriceMechanismFillingRequestDto priceMechanismFillingRequestDto) throws JsonProcessingException;
 
     /**
      * 根据机制id获取活动详情

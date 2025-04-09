@@ -1,19 +1,22 @@
 package com.ruoyi.pricemechanismfillingmain.service.impl;
 
 
-import cn.hutool.json.JSONObject;
+import com.alibaba.fastjson2.JSON;
 import com.alibaba.fastjson2.JSONArray;
+import com.alibaba.fastjson2.JSONObject;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ruoyi.common.core.domain.AjaxResult;
 import com.ruoyi.pricemechanismfillingmain.domain.PriceMechanismActivity;
 import com.ruoyi.pricemechanismfillingmain.domain.PriceMechanismActivityMaterial;
 import com.ruoyi.pricemechanismfillingmain.domain.PriceMechanismFillingMain;
-import com.ruoyi.pricemechanismfillingmain.dto.PriceMechanismActivityDto;
-import com.ruoyi.pricemechanismfillingmain.dto.PriceMechanismFillingDto;
-import com.ruoyi.pricemechanismfillingmain.dto.PriceMechanismFillingRequestDto;
+import com.ruoyi.pricemechanismfillingmain.dto.*;
 import com.ruoyi.pricemechanismfillingmain.mapper.PriceMechanismActivityMapper;
 import com.ruoyi.pricemechanismfillingmain.mapper.PriceMechanismActivityMaterialMapper;
 import com.ruoyi.pricemechanismfillingmain.mapper.PriceMechanismFillingMainMapper;
 import com.ruoyi.pricemechanismfillingmain.service.IPriceMechanismActivityService;
+import com.ruoyi.untils.service.impl.CalculationServiceUtils;
+import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -32,6 +35,9 @@ public class PriceMechanismActivityServiceImpl implements IPriceMechanismActivit
     private PriceMechanismActivityMaterialMapper priceMechanismActivityMaterialMapper;
     @Autowired
     private PriceMechanismFillingMainMapper priceMechanismFillingMainMapper;
+
+    @Autowired
+    private CalculationServiceUtils calculationServiceUtils;
 
     /**
      * 查询机制活动列表
@@ -231,7 +237,9 @@ public class PriceMechanismActivityServiceImpl implements IPriceMechanismActivit
 
 
     @Override
-    public AjaxResult selectPriceMechanismActivity(PriceMechanismFillingRequestDto requestDto) {
+    public AjaxResult selectPriceMechanismActivity(PriceMechanismFillingRequestDto requestDto) throws JsonProcessingException {
+        String promotionLevelKey = requestDto.getPromotionLevelKey();
+        Integer mechanismType = requestDto.getMechanismType();
 
         List<PriceMechanismActivity> resultList = new ArrayList<>();
 
@@ -255,9 +263,9 @@ public class PriceMechanismActivityServiceImpl implements IPriceMechanismActivit
 
             // 处理不同类型的数据
             if (requestDto.getMechanismType() == 0) {
-                processExpertBroadcastActivity(activityDto, activity);
+                processExpertBroadcastActivity(activityDto, activity, promotionLevelKey, mechanismType);
             } else {
-                processSelfBroadcastActivity(activityDto, activity);
+                processSelfBroadcastActivity(activityDto, activity,promotionLevelKey, mechanismType);
             }
 
             resultList.add(activity);
@@ -267,10 +275,36 @@ public class PriceMechanismActivityServiceImpl implements IPriceMechanismActivit
     }
 
     // 处理达播活动
-    private void processExpertBroadcastActivity(PriceMechanismActivityDto dto, PriceMechanismActivity activity) {
+    private void processExpertBroadcastActivity(PriceMechanismActivityDto dto,
+                                                PriceMechanismActivity activity,
+                                                String promotionLevelKey,
+                                                Integer mechanismType) throws JsonProcessingException {
+        MLLDto mlldto = new MLLDto();
+        List<PriceMechanismActivityMaterialDto> materials = dto.getMaterials();
+        List<MaterialDto> materialDtos = new ArrayList<>();
+        for (PriceMechanismActivityMaterialDto material : materials) {
+            MaterialDto materialDto = new MaterialDto();
+            materialDto.setMaterialCode(material.getMaterialCode());
+            materialDto.setMaterialNum(material.getMaterialNum());
+            materialDto.setMaterialPropertiesKey(material.getMaterialPropertiesKey());
+            materialDtos.add(materialDto);
+        }
+
+        //机制直播价
         BigDecimal livePrice = dto.getLivePrice();
         BigDecimal retailTotalPrice = dto.getRetailTotalPrice();
-
+        mlldto.setPrice(livePrice);
+        mlldto.setMaterials(materialDtos);
+        mlldto.setMechanismType(mechanismType);
+        mlldto.setPromotionLevel(promotionLevelKey);
+        System.out.println(mlldto);
+        // 2. 使用 ObjectMapper 转换为 JSON 字符串
+        ObjectMapper objectMapper = new ObjectMapper();
+        String jsonString = objectMapper.writeValueAsString(mlldto);
+        System.out.println("=========================");
+        System.out.println(jsonString);
+        Map<String, Object> result = calculationServiceUtils.grossMargin(jsonString);
+        String status = result.get("status").toString();
         // 计算各种折扣和价格
         BigDecimal priceAfterDiscounts = calculateFinalPrice(dto);
 
@@ -278,33 +312,69 @@ public class PriceMechanismActivityServiceImpl implements IPriceMechanismActivit
         BigDecimal taxRate = new BigDecimal("0.13");
         BigDecimal liveStreamingRevenueAfterTax = calculateAfterTaxIncome(livePrice, taxRate);
         BigDecimal lowestPostTaxIncome = calculateAfterTaxIncome(priceAfterDiscounts, taxRate);
-
+        mlldto.setPrice(lowestPostTaxIncome);
+        String mllString = objectMapper.writeValueAsString(mlldto);
+        Map<String, Object> lowStatus = calculationServiceUtils.grossMargin(mllString);
+        String lowResult = lowStatus.get("status").toString();
         // 设置计算结果
         activity.setPackageDiscountRate(calculatePackageDiscountRate(livePrice, retailTotalPrice));
         activity.setMinPurchasePrice(priceAfterDiscounts);
         activity.setLiveStreamingRevenueAfterTax(liveStreamingRevenueAfterTax);
         activity.setLowestPostTaxIncome(lowestPostTaxIncome);
-        activity.setLiveFinalEvaluationResult(evaluateResult(liveStreamingRevenueAfterTax, lowestPostTaxIncome));
-        activity.setLowestFinalEvaluationResult(evaluateResult(lowestPostTaxIncome, lowestPostTaxIncome));
+        activity.setLiveFinalEvaluationResult(status);
+        activity.setLowestFinalEvaluationResult(lowResult);
     }
 
     // 处理自播活动
-    private void processSelfBroadcastActivity(PriceMechanismActivityDto dto, PriceMechanismActivity activity) {
+    private void processSelfBroadcastActivity(PriceMechanismActivityDto dto,
+                                              PriceMechanismActivity activity,
+                                              String promotionLevelKey,
+                                              Integer mechanismType) throws JsonProcessingException {
+
+        MLLDto mlldto = new MLLDto();
+        List<PriceMechanismActivityMaterialDto> materials = dto.getMaterials();
+        List<MaterialDto> materialDtos = new ArrayList<>();
+        for (PriceMechanismActivityMaterialDto material : materials) {
+            MaterialDto materialDto = new MaterialDto();
+            materialDto.setMaterialCode(material.getMaterialCode());
+            materialDto.setMaterialNum(material.getMaterialNum());
+            materialDto.setMaterialPropertiesKey(material.getMaterialPropertiesKey());
+            materialDtos.add(materialDto);
+        }
+
         BigDecimal livePrice = dto.getLivePrice();
         BigDecimal pagePrice = dto.getPagePrice();
         BigDecimal retailTotalPrice = dto.getRetailTotalPrice();
+
+        mlldto.setPrice(livePrice);
+        mlldto.setMaterials(materialDtos);
+        mlldto.setMechanismType(mechanismType);
+        mlldto.setPromotionLevel(promotionLevelKey);
+        System.out.println(mlldto);
+        // 2. 使用 ObjectMapper 转换为 JSON 字符串
+        ObjectMapper objectMapper = new ObjectMapper();
+        String jsonString = objectMapper.writeValueAsString(mlldto);
+        System.out.println("=========================");
+        System.out.println(jsonString);
+        Map<String, Object> result = calculationServiceUtils.grossMargin(jsonString);
+        String status = result.get("status").toString();
 
         if (livePrice.compareTo(pagePrice) == 0) {
             BigDecimal taxRate = new BigDecimal("0.13");
             BigDecimal liveStreamingRevenueAfterTax = calculateAfterTaxIncome(livePrice, taxRate);
             BigDecimal lowestPostTaxIncome = calculateAfterTaxIncome(pagePrice, taxRate);
 
+            mlldto.setPrice(lowestPostTaxIncome);
+            String mllString = objectMapper.writeValueAsString(mlldto);
+            Map<String, Object> lowStatus = calculationServiceUtils.grossMargin(mllString);
+            String lowResult = lowStatus.get("status").toString();
+
             activity.setPackageDiscountRate(calculatePackageDiscountRate(livePrice, retailTotalPrice));
             activity.setMinPurchasePrice(pagePrice);
             activity.setLiveStreamingRevenueAfterTax(liveStreamingRevenueAfterTax);
             activity.setLowestPostTaxIncome(lowestPostTaxIncome);
-            activity.setLiveFinalEvaluationResult(evaluateResult(liveStreamingRevenueAfterTax, lowestPostTaxIncome));
-            activity.setLowestFinalEvaluationResult(evaluateResult(lowestPostTaxIncome, lowestPostTaxIncome));
+            activity.setLiveFinalEvaluationResult(status);
+            activity.setLowestFinalEvaluationResult(lowResult);
         }
     }
 
@@ -396,6 +466,12 @@ public class PriceMechanismActivityServiceImpl implements IPriceMechanismActivit
     public List<PriceMechanismActivityMaterial> selectMaterialByActId(String actId) {
         List<PriceMechanismActivityMaterial> materials = priceMechanismActivityMaterialMapper.selectByForeignKey(actId);
         return materials;
+    }
+
+    public Map<String, Object> grossMargin(MLLDto dto){
+        String jsonString = JSON.toJSONString(dto);
+        Map<String, Object> result = calculationServiceUtils.grossMargin(jsonString);
+        return result;
     }
 
 

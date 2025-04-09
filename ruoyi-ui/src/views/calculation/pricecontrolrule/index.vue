@@ -59,10 +59,12 @@
         <el-button type="danger" plain icon="Delete" :disabled="multiple" @click="handleDelete"
           v-hasPermi="['system:pricecontrolrule:remove']">删除</el-button>
       </el-col>
+      <!--
       <el-col :span="1.5">
         <el-button type="warning" plain icon="Download" @click="handleExport"
           v-hasPermi="['system:pricecontrolrule:export']">导出</el-button>
       </el-col>
+      -->
       <right-toolbar v-model:showSearch="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
@@ -165,6 +167,8 @@ const data = reactive({
   queryParams: {
     pageNum: 1,
     pageSize: 10,
+    orderByColumn: 'update_time',
+    isAsc:'desc',
     materialCode: null,
     promotionLevelKey: null,
     materialName: null,
@@ -293,20 +297,13 @@ function handleUpdate (row) {
 function submitForm () {
   proxy.$refs["pricecontrolruleRef"].validate(valid => {
     if (valid) {
-      if (form.value.id != null) {
-        updatePricecontrolrule(form.value).then(response => {
-          proxy.$modal.msgSuccess("修改成功");
-          open.value = false;
-          getList();
+     form.value.promotionLevelKey = form.value.promotionLevelKey.join(',')
+            addPricecontrolrule(form.value).then(response => {
+              proxy.$modal.msgSuccess("操作成功");
+              open.value = false;
+              getList();
         });
-      } else {
-        form.value.promotionLevelKey = form.value.promotionLevelKey.join(',')
-        addPricecontrolrule(form.value).then(response => {
-          proxy.$modal.msgSuccess("新增成功");
-          open.value = false;
-          getList();
-        });
-      }
+
     }
   });
 }
@@ -314,7 +311,7 @@ function submitForm () {
 /** 删除按钮操作 */
 function handleDelete (row) {
   const _ids = row.id || ids.value;
-  proxy.$modal.confirm('是否确认删除二手价规格维护编号为"' + _ids + '"的数据项？').then(function () {
+  proxy.$modal.confirm('是否确认删除当前数据项？').then(function () {
     return delPricecontrolrule(_ids);
   }).then(() => {
     getList();

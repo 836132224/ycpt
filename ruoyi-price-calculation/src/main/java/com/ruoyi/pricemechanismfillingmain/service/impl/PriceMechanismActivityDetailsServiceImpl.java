@@ -1,10 +1,7 @@
 package com.ruoyi.pricemechanismfillingmain.service.impl;
 
 import java.math.BigDecimal;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
-import java.util.UUID;
+import java.util.*;
 
 import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.common.utils.SecurityUtils;
@@ -116,6 +113,10 @@ public class PriceMechanismActivityDetailsServiceImpl implements IPriceMechanism
     public String insertActivityDetails(PriceMechanismActivityDetailsDto priceMechanismActivityDetailsDto) {
         // 机制活动id
         String activityId = priceMechanismActivityDetailsDto.getActivityId();
+        PriceMechanismActivityDetailsDto activity = selectByActivityId(activityId);
+        if(Objects.nonNull(activity)){
+            int i = priceMechanismActivityDetailsMapper.deleteByActId(activityId);
+        }
         // 88VIP活动详情
         Long has88Vip = priceMechanismActivityDetailsDto.getHas88Vip();
 

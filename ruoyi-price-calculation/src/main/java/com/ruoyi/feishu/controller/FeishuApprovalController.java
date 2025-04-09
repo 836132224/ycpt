@@ -14,6 +14,8 @@ import org.springframework.web.bind.annotation.*;
 import java.util.HashMap;
 import java.util.Map;
 
+import static com.ruoyi.common.utils.SecurityUtils.getLoginUser;
+
 
 @RestController
 @RequestMapping("/approval")
@@ -28,8 +30,8 @@ public class FeishuApprovalController {
     public AjaxResult submitApproval(@RequestBody PriceMechanismFillingRequestDto priceMechanismFillingRequestDto) {
         try {
             // 获取当前用户手机号
-//            String mobile = getLoginUser().getUser().getPhonenumber();
-            String mobile = "+8615129805438";
+            String mobile = getLoginUser().getUser().getPhonenumber();
+//            String mobile = "+8615129805438";
             //用户的openId
             String userId = feishuApprovalService.getUserIdByMobile(mobile);
             if (userId == null) {
