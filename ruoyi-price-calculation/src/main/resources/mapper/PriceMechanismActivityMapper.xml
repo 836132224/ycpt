@@ -28,6 +28,7 @@
         <result property="activityRedEnvelope" column="activity_red_envelope"/>
         <result property="activityShoppingGoldRecharge" column="activity_shopping_gold_recharge"/>
         <result property="activityShoppingGoldEarned" column="activity_shopping_gold_earned"/>
+        <result property="retailTotalPrice" column="retail_total_price"/>
         <result property="has88vip" column="has_88vip"/>
         <result property="activityDetails" column="activity_details"/>
         <result property="createBy" column="create_by"/>
@@ -42,7 +43,7 @@
     </resultMap>
 
     <sql id="PriceMechanismActivityColumns">
-        id, create_time, mechanism_id, activity_name, activity_type, activity_start_time, activity_end_time,
+        id, create_time, mechanism_id, retail_total_price, activity_name, activity_type, activity_start_time, activity_end_time,
         page_price, live_price, package_discount_rate, min_purchase_price, live_streaming_revenue_after_tax,
         live_final_evaluation_result, lowest_post_tax_income, lowest_final_evaluation_result, market_average_price,
         average_average_price, activity_cross_store_full, activity_cross_store_reduction, activity_coupon,

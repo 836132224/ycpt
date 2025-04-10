@@ -17,6 +17,8 @@ public class PriceMechanismFillingRequestDto {
 
     private String id;
 
+    private Long deptId;
+
     @Excel(name = "用户手机号")
     private String userPhone;
 
@@ -82,6 +84,9 @@ public class PriceMechanismFillingRequestDto {
     @Excel(name = "品牌name")
     private String brandDictionaryName;
 
+    /** 机制状态 */
+    private int mechanismStatus;
+
     /** 坑位费 */
     @Excel(name = "坑位费")
     private BigDecimal pitFee;
@@ -110,6 +115,10 @@ public class PriceMechanismFillingRequestDto {
     /** 备注 */
     @Excel(name = "备注")
     private String remark;
+
+    /** 审批结果 */
+    @Excel(name = "审批结果")
+    private String approvalResult;
 
     /** 机制活动列表 */
     private List<PriceMechanismActivityDto> activities;

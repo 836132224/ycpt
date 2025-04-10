@@ -252,7 +252,7 @@ public class PriceMechanismActivityServiceImpl implements IPriceMechanismActivit
                 return AjaxResult.error("机制直播价不能为null");
             }
             if (activityDto.getRetailTotalPrice() == null) {
-                return AjaxResult.error("页面标价不能为null");
+                return AjaxResult.error("零售总价不能为null");
             }
             if (activityDto.getType() == null) {
                 return AjaxResult.error("活动类型不能为null");
@@ -305,6 +305,9 @@ public class PriceMechanismActivityServiceImpl implements IPriceMechanismActivit
         System.out.println(jsonString);
         Map<String, Object> result = calculationServiceUtils.grossMargin(jsonString);
         String status = result.get("status").toString();
+        if(status.equals("error")){
+            throw new RuntimeException("该物品毛利率相关数据未维护，请联系赵永霞进行数据维护后再进行测算");
+        }
         // 计算各种折扣和价格
         BigDecimal priceAfterDiscounts = calculateFinalPrice(dto);
 
@@ -316,6 +319,9 @@ public class PriceMechanismActivityServiceImpl implements IPriceMechanismActivit
         String mllString = objectMapper.writeValueAsString(mlldto);
         Map<String, Object> lowStatus = calculationServiceUtils.grossMargin(mllString);
         String lowResult = lowStatus.get("status").toString();
+        if(lowResult.equals("error")){
+            throw new RuntimeException("该物品毛利率相关数据未维护，请联系赵永霞进行数据维护后再进行测算");
+        }
         // 设置计算结果
         activity.setPackageDiscountRate(calculatePackageDiscountRate(livePrice, retailTotalPrice));
         activity.setMinPurchasePrice(priceAfterDiscounts);
@@ -358,7 +364,9 @@ public class PriceMechanismActivityServiceImpl implements IPriceMechanismActivit
         System.out.println(jsonString);
         Map<String, Object> result = calculationServiceUtils.grossMargin(jsonString);
         String status = result.get("status").toString();
-
+        if(status.equals("error")){
+            throw new RuntimeException("该物品毛利率相关数据未维护，请联系赵永霞进行数据维护后再进行测算");
+        }
         if (livePrice.compareTo(pagePrice) == 0) {
             BigDecimal taxRate = new BigDecimal("0.13");
             BigDecimal liveStreamingRevenueAfterTax = calculateAfterTaxIncome(livePrice, taxRate);
@@ -368,7 +376,9 @@ public class PriceMechanismActivityServiceImpl implements IPriceMechanismActivit
             String mllString = objectMapper.writeValueAsString(mlldto);
             Map<String, Object> lowStatus = calculationServiceUtils.grossMargin(mllString);
             String lowResult = lowStatus.get("status").toString();
-
+            if(lowResult.equals("error")){
+                throw new RuntimeException("该物品毛利率相关数据未维护，请联系赵永霞进行数据维护后再进行测算");
+            }
             activity.setPackageDiscountRate(calculatePackageDiscountRate(livePrice, retailTotalPrice));
             activity.setMinPurchasePrice(pagePrice);
             activity.setLiveStreamingRevenueAfterTax(liveStreamingRevenueAfterTax);

@@ -1,5 +1,6 @@
 package com.ruoyi.pricemechanismfillingmain.domain;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
 import com.ruoyi.common.annotation.Excel;
 import com.ruoyi.common.core.domain.BaseEntity;
 
@@ -27,10 +28,12 @@ public class PriceMechanismActivity extends BaseEntity {
 
     /** 机制开始时间 */
     @Excel(name = "机制开始时间", width = 30, dateFormat = "yyyy-MM-dd HH:mm:ss")
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private Date activityStartTime;
 
     /** 机制结束时间 */
     @Excel(name = "机制结束时间", width = 30, dateFormat = "yyyy-MM-dd HH:mm:ss")
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private Date activityEndTime;
 
     /** 页面标价 */
@@ -130,14 +133,14 @@ public class PriceMechanismActivity extends BaseEntity {
     @Excel(name = "预留字段5")
     private String def5;
 
-    private List<PriceMechanismActivityMaterial> priceMechanismActivityMaterials;
+    private List<PriceMechanismActivityMaterial> materials;
 
-    public List<PriceMechanismActivityMaterial> getPriceMechanismActivityMaterials() {
-        return priceMechanismActivityMaterials;
+    public List<PriceMechanismActivityMaterial> getMaterials() {
+        return materials;
     }
 
-    public void setPriceMechanismActivityMaterials(List<PriceMechanismActivityMaterial> priceMechanismActivityMaterials) {
-        this.priceMechanismActivityMaterials = priceMechanismActivityMaterials;
+    public void setMaterials(List<PriceMechanismActivityMaterial> materials) {
+        this.materials = materials;
     }
 
     public BigDecimal getRetailTotalPrice() {
