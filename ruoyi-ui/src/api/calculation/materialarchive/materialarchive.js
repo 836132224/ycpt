@@ -180,3 +180,14 @@ export function copyMechanism(data) {
         data: data
     })
 }
+
+// /system/pricemechanismfillingmain/getDataNoId
+export function getDataNoId(mechanismId) {
+    return request({
+        url: '/system/pricemechanismfillingmain/getDataNoId',
+        method: 'get',
+        params: {
+            mechanismId
+        }
+    })
+}

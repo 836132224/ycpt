@@ -158,6 +158,7 @@ import activteDia from "../components/activteDia.vue";
 
 const { proxy } = getCurrentInstance()
 const route = useRoute()
+const router = useRouter()
 const activities = defineModel('activities', { default: {}, type: Object })
 const title = route.meta.title + '测算'
 const validateNumber = (rule, value, callback) => {
@@ -278,11 +279,12 @@ function handleSave (type) {
       if (type === 1) {
         let params = { ...activities.value.formData }
         params.activities = activities.value.tableData
-        params.mechanismStatus = 0
+        params.mechanismStatus = params.id ? params.mechanismStatus : 0
         console.log(params, '暂存');
         postPriceMechanismFillingMain(params).then(response => {
           proxy.$modal.msgSuccess("操作成功");
-          if (response.data.id && response.data) {
+          router.push('/priceCalculation/liveBroadcast')
+          if (response.data?.id && response.data) {
             activities.value.formData = response.data
             response.data.activities.forEach(res => res.activityType = String(res.activityType))
             activities.value.tableData = response.data.activities
@@ -296,6 +298,7 @@ function handleSave (type) {
         console.log(params, '审批');
         approvalSubmit(params).then(response => {
           proxy.$modal.msgSuccess("操作成功");
+          router.push('/priceCalculation/liveBroadcast')
           if (response.data.id && response.data) {
             activities.value.formData = response.data
             response.data.activities.forEach(res => res.activityType = String(res.activityType))

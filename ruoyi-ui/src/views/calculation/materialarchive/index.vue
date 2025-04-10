@@ -2,32 +2,32 @@
   <div class="app-container">
     <el-form :model="queryParams" ref="queryRef" :inline="true" v-show="showSearch" label-width="68px">
       <el-row :gutter="20">
-        <el-col :span="6">
+        <el-col :span="5">
           <el-form-item label="存货主体" prop="inventorySubject" style="width: 100%;">
             <el-select v-model="queryParams.inventorySubject" placeholder="请选择存货主体">
               <el-option v-for="item in company_entity" :key="item.value" :label="item.label" :value="item.value" />
             </el-select>
           </el-form-item>
         </el-col>
-        <el-col :span="6">
+        <el-col :span="5">
           <el-form-item label="存货编码" prop="inventoryCode" style="width: 100%;">
             <el-input v-model.trim="queryParams.inventoryCode" placeholder="请输入存货编码" clearable
               @keyup.enter="handleQuery" />
           </el-form-item>
         </el-col>
-        <el-col :span="6">
+        <el-col :span="5">
           <el-form-item label="品牌" prop="brand" style="width: 100%;">
             <el-select v-model="queryParams.brand" placeholder="请选择品牌">
               <el-option v-for="item in brand_choice" :key="item.value" :label="item.label" :value="item.label" />
             </el-select>
           </el-form-item>
         </el-col>
-        <el-col :span="6">
+        <el-col :span="5">
           <el-form-item label="产品" prop="product" style="width: 100%;">
             <el-input v-model.trim="queryParams.product" placeholder="请输入产品" clearable @keyup.enter="handleQuery" />
           </el-form-item>
         </el-col>
-        <el-col :span="6">
+        <el-col :span="4">
           <el-form-item>
             <el-button type="primary" icon="Search" @click="handleQuery">搜索</el-button>
             <el-button icon="Refresh" @click="resetQuery">重置</el-button>

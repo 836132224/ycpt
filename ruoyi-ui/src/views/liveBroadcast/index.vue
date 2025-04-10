@@ -53,9 +53,9 @@
       <el-table-column label="操作" fixed="right" width="150" align="center">
         <template #default="scope">
           <el-link :underline="false" type="primary" @click="toWatch(scope.row)">查看</el-link>
-          <el-link :underline="false" type="primary" @click="toPage(scope.row, false)">复用</el-link>
+          <el-link :underline="false" type="primary" @click="toPage(scope.row, 'reuse')">复用</el-link>
           <el-link :underline="false" type="primary" v-if="scope.row.mechanismStatus == 0"
-            @click="toPage(scope.row, true)">去编辑</el-link>
+            @click="toPage(scope.row, 'edit')">去编辑</el-link>
         </template>
       </el-table-column>
     </el-table>
@@ -133,7 +133,7 @@ const formatVal = (val) => {
   return obj[val]
 }
 watch(() => route.query, (val) => {
-  if (val.query) {
+  if (val.query && val.query.mechanismId) {
     dialogInfo.value = {
       dialogVisible: true,
       mechanismId: val.query.mechanismId
@@ -192,22 +192,27 @@ function handleExport () {
 }
 
 async function toPage (row, isUpdata) {
-  let id = null
-  if (!isUpdata) {
-    const { data } = await copyMechanism({ id: row.id })
-    id = data.id
-    if (activeName.value == 0) {
-      router.push('/priceCalculation/fillInfo/exSupport?mechanismId=' + id + '&isUpdata=' + isUpdata)
-    } else {
-      router.push('/priceCalculation/fillInfo/selfSupport?mechanismId=' + id + '&isUpdata=' + isUpdata)
-    }
+  let id = row.id;
+  // if (!isUpdata) {
+  //   const { data } = await copyMechanism({ id: row.id })
+  //   id = data.id
+  //   if (activeName.value == 0) {
+  //     router.push('/priceCalculation/fillInfo/exSupport?mechanismId=' + id + '&isUpdata=' + isUpdata)
+  //   } else {
+  //     router.push('/priceCalculation/fillInfo/selfSupport?mechanismId=' + id + '&isUpdata=' + isUpdata)
+  //   }
+  // } else {
+  //   id = row.id;
+  //   if (activeName.value == 0) {
+  //     router.push('/priceCalculation/fillInfo/exSupport?mechanismId=' + id + '&isUpdata=' + isUpdata)
+  //   } else {
+  //     router.push('/priceCalculation/fillInfo/selfSupport?mechanismId=' + id + '&isUpdata=' + isUpdata)
+  //   }
+  // }
+  if (activeName.value == 0) {
+    router.push('/priceCalculation/fillInfo/exSupport?mechanismId=' + id + '&isUpdata=' + isUpdata)
   } else {
-    id = row.id;
-    if (activeName.value == 0) {
-      router.push('/priceCalculation/fillInfo/exSupport?mechanismId=' + id + '&isUpdata=' + isUpdata)
-    } else {
-      router.push('/priceCalculation/fillInfo/selfSupport?mechanismId=' + id + '&isUpdata=' + isUpdata)
-    }
+    router.push('/priceCalculation/fillInfo/selfSupport?mechanismId=' + id + '&isUpdata=' + isUpdata)
   }
 }
 getList()

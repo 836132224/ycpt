@@ -133,7 +133,7 @@ import dayjs from 'dayjs'
 import tableItem from "./tableItem.vue";
 import calculationDialog from "./calculation.vue";
 import useUserStore from "@/store/modules/user";
-import { getId, getDetailData } from "@/api/calculation/materialarchive/materialarchive.js";
+import { getId, getDetailData, getDataNoId } from "@/api/calculation/materialarchive/materialarchive.js";
 const { userInfo } = useUserStore();
 const { proxy } = getCurrentInstance();
 const { brand_choice, discount_methods, cooperation_frequency, expert_level, promotion_level, platform_options } = proxy.useDict("brand_choice", "discount_methods", "cooperation_frequency", "expert_level", "promotion_level", "platform_options");
@@ -164,9 +164,14 @@ const validateRate = (rule, value, callback) => {
   }
 }
 watch(() => route, (newVal) => {
-  if (newVal.query?.mechanismId) {
+  if (newVal.query?.isUpdata === 'edit' && newVal.query) {
+    // 编辑
     mechanismId.value = newVal.query.mechanismId;
     getInfoList()
+  } else if (newVal.query?.isUpdata === 'reuse' && newVal.query) {
+    // 复用
+    mechanismId.value = newVal.query.mechanismId;
+    getDataNoIdList()
   } else {
     mechanismId.value = null;
   }
@@ -288,11 +293,22 @@ const onAddItem = () => {
 function getInfoList () {
   getDetailData(mechanismId.value).then(res => {
     form.value = { ...res.data }
+    activities.value.formData = { ...res.data }
     res.data.activities.forEach(item => {
       item.activityType = String(item.activityType)
     })
     activities.value.tableData = res.data.activities
+  })
+}
+function getDataNoIdList () {
+  getDataNoId(mechanismId.value).then(res => {
+    res.data.id = null
+    form.value = { ...res.data }
     activities.value.formData = { ...res.data }
+    res.data.activities.forEach(item => {
+      item.activityType = String(item.activityType)
+    })
+    activities.value.tableData = res.data.activities
   })
 }
 function changeDict (list, val, label) {
