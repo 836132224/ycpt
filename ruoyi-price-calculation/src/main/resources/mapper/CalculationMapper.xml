@@ -31,4 +31,23 @@
         and  find_in_set(inventory_code,#{codes})
     </select>
 
+
+
+<!--    根据物料及促销等级获取二手控价信息-->
+    <select id="selectSecondHandMaterialConfig" parameterType="java.lang.String" resultType="java.util.Map">
+        select
+        price_control_rule.*,
+        price_bip_bd_material.material_name_ty,
+        price_bip_bd_material.min_specs
+        from  price.price_control_rule as price_control_rule
+        left join price.price_bip_bd_material as price_bip_bd_material
+        on price_control_rule.material_code  = price_bip_bd_material.material_code
+        and price_control_rule.del_flag  = '0'
+        where 1=1
+        and price_control_rule.del_flag  = '0'
+        and price_control_rule.promotion_level_key = #{promotionLevel}
+        and find_in_set(price_control_rule.material_code,#{codes})
+    </select>
+
+
 </mapper>

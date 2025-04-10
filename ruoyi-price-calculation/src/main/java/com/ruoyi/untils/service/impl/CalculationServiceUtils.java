@@ -11,9 +11,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 /**
  * 计算工具类
@@ -236,6 +234,252 @@ public class CalculationServiceUtils
     }
 
 
+
+
+
+
+    /**
+     * 二手控价
+     * @param jsonString
+     * @return
+     */
+    public Map<String, Object> secondHandPriceControl(String jsonString) {
+        // 构建返回结果 Map
+        Map<String, Object> resultMap = new HashMap<>();
+
+        try {
+            //String jsonString
+            //String jsonString = "{\"promotionLevel\":1,\"isSuperHead\":1,\"price\":80,\"materials\":[{\"materialCode\":6944296203674,\"materialNum\":2,\"materialPropertiesKey\":0},{\"materialCode\":6936860101943,\"materialNum\":2,\"materialPropertiesKey\":0}]}";
+
+            // 校验输入参数
+            if (jsonString == null || jsonString.trim().isEmpty()) {
+                throw new IllegalArgumentException("输入 JSON 字符串为空或无效");
+            }
+
+            //解析 JSON 字符串
+            JSONObject jsonObject = JSONObject.parseObject(jsonString);
+            if (jsonObject == null) {
+                throw new IllegalArgumentException("JSON 解析失败，请检查输入格式");
+            }
+
+            // 提取并校验必要字段
+            String isSuperHead = validateAndGet(jsonObject, "isSuperHead", "标记是否超头为空");
+            String promotionLevel = validateAndGet(jsonObject, "promotionLevel", "大促等级为空");
+            BigDecimal price = validateAndGet(jsonObject, "price", "直播价格为空", BigDecimal.class);
+            JSONArray materials = validateAndGet(jsonObject, "materials", "物料列表为空，请检查!", JSONArray.class);
+
+            // 主品物料编码归集
+            StringBuilder mainMaterialCodes = new StringBuilder();
+            // 全量物料编码归集
+            StringBuilder giftMaterialCodes = new StringBuilder();
+            for (int i = 0; i < materials.size(); i++) {
+                JSONObject material = materials.getJSONObject(i);
+                String code = material.getString("materialCode");
+                String materialPropertiesKey = material.getString("materialPropertiesKey");
+                // 全量物料编码归集
+                giftMaterialCodes.append(code).append(",");
+                if ("0".equals(materialPropertiesKey) || "1".equals(materialPropertiesKey)) {
+                    // 主品物料编码归集
+                    mainMaterialCodes.append(code).append(",");
+                }
+            }
+
+            // 查询二手控价配置信息
+            List<Map<String, Object>> materialInfoList = calculationMapper.selectSecondHandMaterialConfig(giftMaterialCodes.toString(), promotionLevel);
+
+            if (materialInfoList == null || materialInfoList.isEmpty()) {
+                log.info("未匹配到对应的二手控价配置信息");
+                resultMap.put("status", "未配置二手控价,请联系李姝璇配置");
+                return resultMap;
+            }
+            // 处理物料信息
+            resultMap = processMaterials(materials, materialInfoList, price, isSuperHead);
+
+
+        } catch (Exception e) {
+            log.error("二手控价: {}", e.getMessage(), e);
+            Map<String, Object> errorResult = new HashMap<>();
+            errorResult.put("status", "error");
+            errorResult.put("message", e.getMessage());
+            return errorResult;
+        }
+        return resultMap;
+    }
+
+
+
+    private <T> T validateAndGet(JSONObject jsonObject, String key, String errorMessage, Class<T> clazz) {
+    T value = jsonObject.getObject(key, clazz);
+    if (value == null) {
+        throw new IllegalArgumentException(errorMessage);
+    }
+    return value;
+}
+
+    private <T> T validateAndGet(JSONObject jsonObject, String key, String errorMessage) {
+        return (T) validateAndGet(jsonObject, key, errorMessage, String.class);
+    }
+
+    /**
+     * 创建物料 Map
+     * @return
+     */
+
+    private Map<String, Object> processMaterials(JSONArray materials, List<Map<String, Object>> materialInfoList, BigDecimal price, String isSuperHead) {
+        Map<String, Object> resultMap = new HashMap<>();
+
+        // 全量物料列表
+        ArrayList<Object> allMaterialList = new ArrayList<>();
+        // 赠品物料列表
+        ArrayList<Object> slaveMaterialList = new ArrayList<>();
+        // 主品物料列表
+        ArrayList<Object> mainMaterialList = new ArrayList<>();
+
+        if(materialInfoList.size() != materials.size()){
+            log.info("未匹配到对应的二手控价配置信息");
+            resultMap.put("status", "二手控价配置缺失,请联系李姝璇配置");
+            return resultMap;
+        }
+
+        for (Map<String, Object> materialInfo : materialInfoList) {
+            for (int j = 0; j < materials.size(); j++) {
+                JSONObject material = materials.getJSONObject(j);
+                if (material.getString("materialCode").equals(materialInfo.get("material_code"))) {
+                    //组装物料信息对象
+                    Map<String, Object> materialMap = createMaterialMap(material, materialInfo);
+                    //存放入集合 全量物料
+                    allMaterialList.add(materialMap);
+                    String materialPropertiesKey = material.getString("materialPropertiesKey");
+
+                    if ("0".equals(materialPropertiesKey) || "1".equals(materialPropertiesKey)) {
+                        //存放入集合 主品物料
+                        mainMaterialList.add(materialMap);
+                    } else if ("2".equals(materialPropertiesKey)) {
+                        //存放入集合 赠品物料
+                        slaveMaterialList.add(materialMap);
+                    }
+                }
+            }
+        }
+
+        resultMap.putAll(calculatePrices(price, mainMaterialList, slaveMaterialList, isSuperHead));
+
+        resultMap.put("mergedMaterials", mergeMaterials(allMaterialList));
+        return resultMap;
+    }
+
+    private Map<String, Object> createMaterialMap(JSONObject material, Map<String, Object> materialInfo) {
+        Map<String, Object> materialMap = new HashMap<>();
+        materialMap.put("materialCode", materialInfo.get("material_code"));
+        materialMap.put("materialNameTy", materialInfo.get("material_name_ty"));
+        materialMap.put("minSpecs", convertToBigDecimal(materialInfo.get("min_specs")));
+        materialMap.put("secondHandPrice", convertToBigDecimal(materialInfo.get("promotion_price_control")));
+        materialMap.put("aPriceControl", convertToBigDecimal(materialInfo.get("a_price_control")));
+        materialMap.put("materialNum", material.getBigDecimal("materialNum"));
+        materialMap.put("supeHeadPriceControl", convertToBigDecimal(materialInfo.get("supe_head_price_control")));
+        materialMap.put("notSupeHeadPriceControl", convertToBigDecimal(materialInfo.get("not_supe_head_price_control")));
+        materialMap.put("materialPropertiesKey", material.getString("materialPropertiesKey"));
+        BigDecimal sumAMaterialPrice = ((BigDecimal) materialMap.get("aPriceControl")).multiply((BigDecimal) materialMap.get("materialNum"));
+        BigDecimal sumSecondHandPriceMaterialPrice = ((BigDecimal) materialMap.get("secondHandPrice")).multiply((BigDecimal) materialMap.get("materialNum"));
+        materialMap.put("sumAMaterialPrice", sumAMaterialPrice);
+        materialMap.put("sumSecondHandPriceMaterialPrice", sumSecondHandPriceMaterialPrice);
+        return materialMap;
+    }
+
+    /**
+     *
+     * @param price   机制价格
+     * @param mainMaterialList  主品物料列表
+     * @param slaveMaterialList 赠品物料列表
+     * @param isSuperHead 是否超头 0 是 1 不是
+     * @return
+     */
+    private Map<String, Object> calculatePrices(BigDecimal price, List<Object> mainMaterialList, List<Object> slaveMaterialList, String isSuperHead) {
+
+        Map<String, Object> resultMap = new HashMap<>();
+        // 计算赠品物料二手价求和
+        BigDecimal sumSlaveMaterialPrice = slaveMaterialList.stream()
+                .map(o -> ((Map<String, BigDecimal>) o).get("sumSecondHandPriceMaterialPrice"))
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+        // 机制价格 - 赠品物料二手价求和
+        BigDecimal calculateSecondHandPrice = price.subtract(sumSlaveMaterialPrice);
+
+        BigDecimal sumMainMaterialPrice = mainMaterialList.stream()
+                .map(o -> ((Map<String, BigDecimal>) o).get("sumSecondHandPriceMaterialPrice"))
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+        BigDecimal sumMainMaterialPriceA = mainMaterialList.stream()
+                .map(o -> ((Map<String, BigDecimal>) o).get("sumAMaterialPrice"))
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+        // 判断二手价判定是否通过
+        resultMap.put("secondHandStatus", calculateSecondHandPrice.compareTo(sumMainMaterialPrice) > 0 ? "通过" : "不通过");
+
+        // 判断A价控制是否通过
+        resultMap.put("aPriceStatus", calculateSecondHandPrice.compareTo(sumMainMaterialPriceA) > 0 ? "通过" : "不通过");
+
+        resultMap.putAll(calculateSinglePrice(mainMaterialList, price, isSuperHead));
+        return resultMap;
+    }
+
+    /**
+     * 单支核算
+     * @param mainMaterialList
+     * @param price
+     * @param isSuperHead
+     * @return
+     */
+    private Map<String, Object> calculateSinglePrice(List<Object> mainMaterialList, BigDecimal price, String isSuperHead) {
+        Map<String, Object> resultMap = new HashMap<>();
+        Optional<Object> maxMaterial = mainMaterialList.stream()
+                .max(Comparator.comparing(o -> ((BigDecimal) ((Map<String, Object>) o).get("sumSecondHandPriceMaterialPrice"))));
+
+        if (maxMaterial.isPresent()) {
+            Map<String, Object> maxMaterialMap = (Map<String, Object>) maxMaterial.get();
+            BigDecimal nonCoreResidualValue = mainMaterialList.stream()
+                    .filter(o -> !o.equals(maxMaterialMap))
+                    .map(o -> ((Map<String, BigDecimal>) o).get("sumSecondHandPriceMaterialPrice"))
+                    .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+            BigDecimal minSpecs = (BigDecimal) maxMaterialMap.get("minSpecs");
+            BigDecimal calculateThePricePerUnit = price.subtract(nonCoreResidualValue).divide(minSpecs, 2, BigDecimal.ROUND_HALF_UP);
+
+            BigDecimal supeHeadPriceControl = (BigDecimal) maxMaterialMap.get("supeHeadPriceControl");
+            BigDecimal notSupeHeadPriceControl = (BigDecimal) maxMaterialMap.get("notSupeHeadPriceControl");
+
+            if ("0".equals(isSuperHead)) {
+                resultMap.put("singlePriceStatus", calculateThePricePerUnit.compareTo(supeHeadPriceControl) > 0 ? "通过" : "不通过");
+            } else {
+                resultMap.put("singlePriceStatus", calculateThePricePerUnit.compareTo(notSupeHeadPriceControl) > 0 ? "通过" : "不通过");
+            }
+        } else {
+            log.error("未找到单价最高数据");
+        }
+        return resultMap;
+    }
+
+    private List<Map<String, Object>> mergeMaterials(List<Object> allMaterialList) {
+        Map<String, Map<String, Object>> mergedMaterials = new HashMap<>();
+        for (Object obj : allMaterialList) {
+            Map<String, Object> materialMap = (Map<String, Object>) obj;
+            String materialNameTy = (String) materialMap.get("materialNameTy");
+
+            if (!mergedMaterials.containsKey(materialNameTy)) {
+                mergedMaterials.put(materialNameTy, new HashMap<>(materialMap));
+            } else {
+                Map<String, Object> existingMaterialMap = mergedMaterials.get(materialNameTy);
+                existingMaterialMap.put("minSpecs", addBigDecimals(existingMaterialMap, materialMap, "minSpecs"));
+                existingMaterialMap.put("sumAMaterialPrice", addBigDecimals(existingMaterialMap, materialMap, "sumAMaterialPrice"));
+                existingMaterialMap.put("sumSecondHandPriceMaterialPrice", addBigDecimals(existingMaterialMap, materialMap, "sumSecondHandPriceMaterialPrice"));
+            }
+        }
+
+        return new ArrayList<>(mergedMaterials.values());
+    }
+
+    private BigDecimal addBigDecimals(Map<String, Object> map1, Map<String, Object> map2, String key) {
+        return ((BigDecimal) map1.get(key)).add((BigDecimal) map2.get(key));
+    }
     /**
      * 将 Object 转换为 BigDecimal
      *
