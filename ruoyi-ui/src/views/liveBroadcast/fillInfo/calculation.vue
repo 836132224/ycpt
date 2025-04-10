@@ -3,27 +3,27 @@
     <el-drawer v-model="activities.dialogVisible" :title="title" direction="rtl" size="60%" destroy-on-close>
       <div class="drawerBox">
         <div style="min-height: 60vh;margin-bottom: 20px;width: 100%;">
-          <el-form ref="userRef" :model="activities" :rules="rules" label-width="96px">
+          <el-form ref="userRef" :model="activities" :rules="rules" label-width="110px">
             <div class="shopbox" v-for="(item, index) in activities.tableData" :key="index">
               <el-row :gutter="20">
-                <el-col :span="6">
+                <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="6">
                   <el-form-item label="机制名称" style="width: 100%;">
                     {{ item.activityName }}
                   </el-form-item>
                 </el-col>
-                <el-col :span="6">
+                <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="6">
                   <el-form-item label="页面标价" :prop="`tableData.${index}.pagePrice`" :rules="rules.pagePrice">
                     <el-input v-model="item.pagePrice" maxlength="30" />
                   </el-form-item>
                 </el-col>
-                <el-col :span="6">
+                <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="6">
 
                   <el-form-item label="机制直播价" :prop="`tableData.${index}.livePrice`" :rules="rules.livePrice">
                     <el-input v-model="item.livePrice" />
                   </el-form-item>
                 </el-col>
 
-                <el-col :span="6">
+                <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="6">
                   <el-form-item label="机制有效期">
                     <el-radio-group v-model="item.activityType" class="ml-4">
                       <el-radio value="0">永久</el-radio>
@@ -31,7 +31,7 @@
                     </el-radio-group>
                   </el-form-item>
                 </el-col>
-                <el-col :span="6">
+                <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="6">
 
                   <el-form-item label="机制开始时期" v-if="item.activityType != 1"
                     :prop="`tableData.${index}.activityStartTime`" :rules="rules.activityStartTime">
@@ -45,7 +45,7 @@
                       value-format="YYYY-MM-DD HH:mm:ss" />
                   </el-form-item>
                 </el-col>
-                <el-col :span="6"
+                <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="6"
                   v-if="activities.formData.platformName == '天猫' || activities.formData.platformName == '小红书'">
                   <el-form-item label=" 活动详情">
                     <el-button @click="handleView(item, index)">查看</el-button>
@@ -53,7 +53,7 @@
                 </el-col>
                 <div v-if="item.isClick">
                   <el-row :gutter="20">
-                    <el-col :span="6">
+                    <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="6">
                       <el-form-item label="跨店满减">
                         <el-row :gutter="10">
                           <el-col :span="12" style="display: flex;align-content: center;">满：<el-input
@@ -63,19 +63,19 @@
                         </el-row>
                       </el-form-item>
                     </el-col>
-                    <el-col :span="6">
+                    <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="6">
                       <el-form-item label="优惠券">
                         <el-input v-model.number="item.activityCoupon" disabled>
                         </el-input>
                       </el-form-item>
                     </el-col>
-                    <el-col :span="6">
+                    <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="6">
                       <el-form-item label="红包">
                         <el-input v-model.number="item.activityRedEnvelope" disabled>
                         </el-input>
                       </el-form-item>
                     </el-col>
-                    <el-col :span="6">
+                    <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="6">
                       <el-form-item label="88vip">
                         <el-radio-group v-model="item.has88vip" class="ml-4" disabled>
                           <el-radio value="0">是</el-radio>
@@ -83,7 +83,7 @@
                         </el-radio-group>
                       </el-form-item>
                     </el-col>
-                    <el-col :span="6">
+                    <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="6">
                       <el-form-item label="购物金">
                         <el-row :gutter="10">
                           <el-col :span="12" style="display: flex;align-content: center;">充： <el-input
@@ -95,39 +95,39 @@
                     </el-col>
                   </el-row>
                 </div>
-                <el-col :span="6">
+                <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="6">
                   <el-form-item label="零售总价">
                     {{ item.retailTotalPrice }}
                   </el-form-item>
                 </el-col>
-                <el-col :span="6">
+                <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="6">
                   <el-form-item label="套装折扣率">
                     {{ item.packageDiscountRate }}
                   </el-form-item>
                 </el-col>
 
-                <el-col :span="6">
+                <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="6">
                   <el-form-item label="顾客最低到手价">
                     {{ item.minPurchasePrice }}
                   </el-form-item>
                 </el-col>
 
-                <el-col :span="6">
+                <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="6">
                   <el-form-item label="直播价税后收入">
                     {{ item.liveStreamingRevenueAfterTax }}
                   </el-form-item>
                 </el-col>
-                <el-col :span="6">
+                <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="6">
                   <el-form-item label="最低价税后收入">
                     {{ item.lowestPostTaxIncome }}
                   </el-form-item>
                 </el-col>
-                <el-col :span="6">
+                <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="6">
                   <el-form-item label="直播价最终评定结果">
                     {{ item.liveFinalEvaluationResult }}
                   </el-form-item>
                 </el-col>
-                <el-col :span="6">
+                <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="6">
                   <el-form-item label="最低价最终评定结果">
                     {{ item.lowestFinalEvaluationResult }}
                   </el-form-item>
@@ -137,8 +137,7 @@
             </div>
             <el-form-item>
               <div class="footerBtn">
-                <el-button type="primary" plain icon="Tickets" @click="handleSave(1)"
-                  :disabled="isReport == 3">暂存</el-button>
+                <el-button type="primary" plain icon="Tickets" @click="handleSave(1)">暂存</el-button>
                 <el-button type="primary" plain icon="Tickets" :disabled="isReport != 2"
                   @click="handleSave(3)">提交审批</el-button>
                 <el-button type="primary" plain icon="Tickets" @click="handleSave(2)">测算</el-button>
@@ -154,7 +153,7 @@
 </template>
 
 <script setup>
-import { postPriceMechanismFillingMain, findCalData, getInfo } from "@/api/calculation/materialarchive/materialarchive.js";
+import { postPriceMechanismFillingMain, findCalData, getInfo, approvalSubmit } from "@/api/calculation/materialarchive/materialarchive.js";
 import activteDia from "../components/activteDia.vue";
 
 const { proxy } = getCurrentInstance()
@@ -245,58 +244,68 @@ function handleView (item, index) {
   })
 }
 function handleSave (type) {
-  try {
-    proxy.$refs.userRef.validate(valid => {
-      activities.value.formData.mechanismType = route.meta.title == '达播' ? 0 : 1
-      activities.value.tableData.forEach(res => res.type = activities.value.formData.platformName == "天猫" || activities.value.formData.platformName == "小红书" ? 0 : 1)
-      if (valid) {
-        if (type === 2) {
-          let params = Object.assign({}, activities.value.formData)
-          params.activities = activities.value.tableData
-          findCalData(params).then(response => {
-            const responseDataMap = response.data.reduce((map, item) => {
-              map[item.id] = item;
-              return map;
-            }, {});
-            activities.value.tableData.forEach(tableItem => {
-              const responseItem = responseDataMap[tableItem.id];
-              if (responseItem) {
-                // 确保字段名称与实际数据一致，以下字段名需根据实际情况调整
-                tableItem.packageDiscountRate = responseItem.packageDiscountRate;
-                tableItem.minPurchasePrice = responseItem.minPurchasePrice;
-                tableItem.liveFinalEvaluationResult = responseItem.liveFinalEvaluationResult;
-                tableItem.liveStreamingRevenueAfterTax = responseItem.liveStreamingRevenueAfterTax;
-                tableItem.lowestPostTaxIncome = responseItem.lowestPostTaxIncome;
-                tableItem.lowestFinalEvaluationResult = responseItem.lowestFinalEvaluationResult;
-              }
-            });
-            console.log("处理后的数据:", activities.value.tableData);
-            proxy.$modal.msgSuccess("操作成功");
-            isReport.value = 1
-          })
-        }
-        if (type === 1) {
-          let params = Object.assign({}, activities.value.formData)
-          params.activities = activities.value.tableData
-          params.mechanismStatus = 0
-          postPriceMechanismFillingMain(params).then(response => {
-            proxy.$modal.msgSuccess("操作成功");
-            isReport.value = 2
-          })
-        }
-        if (type === 3) {
-          let params = Object.assign({}, activities.value.formData)
-          params.activities = activities.value.tableData
-          params.mechanismStatus = 2
-          postPriceMechanismFillingMain(params).then(response => {
-            proxy.$modal.msgSuccess("操作成功");
-          })
+  proxy.$refs.userRef.validate(async valid => {
+    activities.value.formData.mechanismType = route.meta.title == '达播' ? 0 : 1
+    activities.value.tableData.forEach(res => res.type = activities.value.formData.platformName == "天猫" || activities.value.formData.platformName == "小红书" ? 0 : 1)
+    if (valid) {
+      if (type === 2) {
+        let params = { ...activities.value.formData }
+        params.activities = activities.value.tableData
+        console.log(params, '测算');
+
+        const response = await findCalData(params)
+        if (response.code === 200) {
+          const responseDataMap = response.data.reduce((map, item) => {
+            map[item.id] = item;
+            return map;
+          }, {});
+          activities.value.tableData.forEach(tableItem => {
+            const responseItem = responseDataMap[tableItem.id];
+            if (responseItem) {
+              // 确保字段名称与实际数据一致，以下字段名需根据实际情况调整
+              tableItem.packageDiscountRate = responseItem.packageDiscountRate;
+              tableItem.minPurchasePrice = responseItem.minPurchasePrice;
+              tableItem.liveFinalEvaluationResult = responseItem.liveFinalEvaluationResult;
+              tableItem.liveStreamingRevenueAfterTax = responseItem.liveStreamingRevenueAfterTax;
+              tableItem.lowestPostTaxIncome = responseItem.lowestPostTaxIncome;
+              tableItem.lowestFinalEvaluationResult = responseItem.lowestFinalEvaluationResult;
+            }
+          });
+          proxy.$modal.msgSuccess("操作成功");
+          isReport.value = 2
         }
       }
-    });
-  } catch (error) {
-    console.log(error);
-  }
+      if (type === 1) {
+        let params = { ...activities.value.formData }
+        params.activities = activities.value.tableData
+        params.mechanismStatus = 0
+        console.log(params, '暂存');
+        postPriceMechanismFillingMain(params).then(response => {
+          proxy.$modal.msgSuccess("操作成功");
+          if (response.data.id && response.data) {
+            activities.value.formData = response.data
+            response.data.activities.forEach(res => res.activityType = String(res.activityType))
+            activities.value.tableData = response.data.activities
+          }
+        })
+      }
+      if (type === 3) {
+        let params = { ...activities.value.formData }
+        params.activities = activities.value.tableData
+        params.mechanismStatus = 2
+        console.log(params, '审批');
+        approvalSubmit(params).then(response => {
+          proxy.$modal.msgSuccess("操作成功");
+          if (response.data.id && response.data) {
+            activities.value.formData = response.data
+            response.data.activities.forEach(res => res.activityType = String(res.activityType))
+            activities.value.tableData = response.data.activities
+          }
+        })
+      }
+    }
+  });
+
 
 }
 function changeData (val) {

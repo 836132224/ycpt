@@ -30,9 +30,22 @@
 
     <el-table :data="tableData" style="width: 100%">
       <el-table-column :prop="item.props" :label="item.label" v-for="item in tableProps" show-overflow-tooltip
-        :width="item.width" align="center">
+        :width="item.width" align="center" v-if="activeName == 0">
         <template #default="scope" v-if="item.props == item.slots">
-          <div v-if="item.slots === 'mechanismStatus'">{{ formatVal(scope.row[item.props]) }}</div>
+          <div v-if="item.slots === 'mechanismStatus'">
+            <dict-tag :options="approve_status" :value="scope.row[item.props]" />
+          </div>
+          <!-- <div v-if="item.slots === 'mechanismStatus'">{{ formatVal(scope.row[item.props]) }}</div> -->
+          <div v-if="item.slots === 'createTime'">{{ parseTime(scope.row[item.props], '{y}-{m}-{d}') }}</div>
+          <div v-if="item.slots === 'liveTime'">{{ parseTime(scope.row[item.props], '{y}-{m}-{d}') }}</div>
+        </template>
+      </el-table-column>
+      <el-table-column :prop="item.props" :label="item.label" v-for="item in tableProps1" show-overflow-tooltip
+        :width="item.width" align="center" v-if="activeName == 1">
+        <template #default="scope" v-if="item.props == item.slots">
+          <div v-if="item.slots === 'mechanismStatus'">
+            <dict-tag :options="approve_status" :value="scope.row[item.props]" />
+          </div>
           <div v-if="item.slots === 'createTime'">{{ parseTime(scope.row[item.props], '{y}-{m}-{d}') }}</div>
           <div v-if="item.slots === 'liveTime'">{{ parseTime(scope.row[item.props], '{y}-{m}-{d}') }}</div>
         </template>
@@ -40,9 +53,9 @@
       <el-table-column label="操作" fixed="right" width="150" align="center">
         <template #default="scope">
           <el-link :underline="false" type="primary" @click="toWatch(scope.row)">查看</el-link>
-          <el-link :underline="false" type="primary">复用</el-link>
+          <el-link :underline="false" type="primary" @click="toPage(scope.row, false)">复用</el-link>
           <el-link :underline="false" type="primary" v-if="scope.row.mechanismStatus == 0"
-            @click="toPage(scope.row)">去编辑</el-link>
+            @click="toPage(scope.row, true)">去编辑</el-link>
         </template>
       </el-table-column>
     </el-table>
@@ -53,10 +66,11 @@
 </template>
 
 <script setup>
-import { listPriceMechanism } from "@/api/calculation/materialarchive/materialarchive.js";
+import { listPriceMechanism, copyMechanism } from "@/api/calculation/materialarchive/materialarchive.js";
 import dialogInfoVis from "./components/dialogInfo.vue";
 import { parseTime } from "@/utils/ruoyi.js";
 const { proxy } = getCurrentInstance();
+const { approve_status } = proxy.useDict("approve_status");
 const route = useRoute();
 const router = useRouter();
 const total = ref(10);
@@ -72,7 +86,7 @@ const queryParams = ref({
 });
 const dialogInfo = ref({
   dialogVisible: false,
-  form: {}
+  mechanismId: null
 });
 const loading = ref(true);
 const tableData = ref([]);
@@ -80,18 +94,30 @@ const tableProps = [
   { props: 'createTime', label: '审批创建日期', width: 120, slots: 'createTime' },
   { props: 'mechanismStatus', label: '审批状态', width: 120, slots: 'mechanismStatus' },
   { props: 'approvalResult', label: '审批结果', width: 120, slots: 'approvalResult' },
-  { props: 'expertName', label: '达人名称', width: 120, slots: 'expertName' },
+  { props: 'expertName', label: '达人名称', width: 120, slots: 'expertName', },
   { props: 'platformName', label: '平台', width: 120, slots: 'platformName' },
   { props: 'promotionLevelName', label: '大促等级', width: 120, slots: 'promotionLevelName' },
-  { props: 'expertLevelName', label: '达人等级', width: 120, slots: 'expertLevelName' },
-  { props: 'cooperationFrequencyName', label: '合作频次', width: 120, slots: 'cooperationFrequencyName' },
+  { props: 'expertLevelName', label: '达人等级', width: 120, slots: 'expertLevelName', },
+  { props: 'cooperationFrequencyName', label: '合作频次', width: 120, slots: 'cooperationFrequencyName', },
   { props: 'discountMethodsName', label: '优惠方式', width: 120, slots: 'discountMethodsName' },
-  { props: 'pitFee', label: '坑位费', width: 120, slots: 'pitFee' },
-  { props: 'liveTime', label: '直播日期', width: 120, slots: 'liveTime' },
+  { props: 'pitFee', label: '坑位费', width: 120, slots: 'pitFee', },
+  { props: 'liveTime', label: '直播日期', width: 120, slots: 'liveTime', },
   { props: 'liveRoomName', label: '直播间名称', slots: 'liveRoomName', width: 120 },
-  { props: 'commissionRate', label: '佣金比例', width: 120, slots: 'commissionRate' },
-  { props: 'pitProductionEstimation', label: '坑产预估', width: 120, slots: 'pitProductionEstimation' },
+  { props: 'commissionRate', label: '佣金比例', width: 120, slots: 'commissionRate', },
+  { props: 'pitProductionEstimation', label: '坑产预估', width: 120, slots: 'pitProductionEstimation', },
   { props: 'roi', label: 'Roi', width: 120, slots: 'roi' },
+  { props: 'userPhone', label: '手机号', width: 120, slots: 'userPhone' },
+  { props: 'userName', label: '填报人', width: 120, slots: 'userName' },
+  { props: 'remark', label: '备注', slots: 'remark' },
+]
+const tableProps1 = [
+  { props: 'createTime', label: '审批创建日期', width: 120, slots: 'createTime' },
+  { props: 'mechanismStatus', label: '审批状态', width: 120, slots: 'mechanismStatus' },
+  { props: 'approvalResult', label: '审批结果', width: 120, slots: 'approvalResult' },
+  { props: 'platformName', label: '平台', width: 120, slots: 'platformName' },
+  { props: 'promotionLevelName', label: '大促等级', width: 120, slots: 'promotionLevelName' },
+  { props: 'discountMethodsName', label: '优惠方式', width: 120, slots: 'discountMethodsName' },
+  { props: 'liveRoomName', label: '直播间名称', slots: 'liveRoomName', width: 120 },
   { props: 'userPhone', label: '手机号', width: 120, slots: 'userPhone' },
   { props: 'userName', label: '填报人', width: 120, slots: 'userName' },
   { props: 'remark', label: '备注', slots: 'remark' },
@@ -106,6 +132,14 @@ const formatVal = (val) => {
   }
   return obj[val]
 }
+watch(() => route.query, (val) => {
+  if (val.query) {
+    dialogInfo.value = {
+      dialogVisible: true,
+      mechanismId: val.query.mechanismId
+    }
+  }
+}, { immediate: true, deep: true })
 const handleClick = (tab, event) => {
   activeName.value = tab.props.name
   queryParams.value.pageNum = 1;
@@ -149,7 +183,7 @@ const resetQuery = () => {
 
 function toWatch (row) {
   dialogInfo.value.dialogVisible = true;
-  dialogInfo.value.form = row;
+  dialogInfo.value.mechanismId = row.id;
 }
 function handleExport () {
   proxy.download('system/pricemechanismfillingmain/export', {
@@ -157,13 +191,24 @@ function handleExport () {
   }, `${activeName.value == 0 ? "达播" : "自播"}价格测算机制_${new Date().getTime()}.xlsx`)
 }
 
-function toPage (row) {
-  if (activeName.value == 0) {
-    router.push('/priceCalculation/fillInfo/exSupport')
+async function toPage (row, isUpdata) {
+  let id = null
+  if (!isUpdata) {
+    const { data } = await copyMechanism({ id: row.id })
+    id = data.id
+    if (activeName.value == 0) {
+      router.push('/priceCalculation/fillInfo/exSupport?mechanismId=' + id + '&isUpdata=' + isUpdata)
+    } else {
+      router.push('/priceCalculation/fillInfo/selfSupport?mechanismId=' + id + '&isUpdata=' + isUpdata)
+    }
   } else {
-    router.push('/priceCalculation/fillInfo/selfSupport')
+    id = row.id;
+    if (activeName.value == 0) {
+      router.push('/priceCalculation/fillInfo/exSupport?mechanismId=' + id + '&isUpdata=' + isUpdata)
+    } else {
+      router.push('/priceCalculation/fillInfo/selfSupport?mechanismId=' + id + '&isUpdata=' + isUpdata)
+    }
   }
-
 }
 getList()
 </script>

@@ -96,7 +96,7 @@
       <el-form ref="pricecontrolruleRef" :model="form" :rules="rules" label-width="120px">
         <el-form-item label="商品编码" prop="materialCode">
           <el-select v-model="form.materialCode" placeholder="请输入商品编码选择" filterable remote reserve-keyword
-            :remote-method="getNameList" @change="handleMaterialCode(codeList)">
+            :remote-method="getNameList" @change="handleMaterialCode(codeList)" :disabled="title == '修改二手价规格维护'">
             <el-option v-for="dict in codeList" :key="dict.id" :label="dict.inventoryCode"
               :value="dict.inventoryCode"></el-option>
           </el-select>
@@ -110,10 +110,11 @@
           </el-select>
         </el-form-item>
         <el-form-item label="商品名称" prop="materialName">
-          <el-input v-model="form.materialName" type="textarea" placeholder="请输入内容" />
+          <el-input v-model="form.materialName" type="textarea" placeholder="请输入内容" :disabled="title == '修改二手价规格维护'" />
         </el-form-item>
         <el-form-item label="包装规格" prop="materialInventorySpec">
-          <el-input v-model="form.materialInventorySpec" type="textarea" placeholder="请输入内容" />
+          <el-input v-model="form.materialInventorySpec" type="textarea" placeholder="请输入内容"
+            :disabled="title == '修改二手价规格维护'" />
         </el-form-item>
         <el-form-item label="A价控价" prop="aPriceControl">
           <el-input v-model="form.aPriceControl" placeholder="请输入A价控价" />
@@ -168,7 +169,7 @@ const data = reactive({
     pageNum: 1,
     pageSize: 10,
     orderByColumn: 'update_time',
-    isAsc:'desc',
+    isAsc: 'desc',
     materialCode: null,
     promotionLevelKey: null,
     materialName: null,
@@ -297,13 +298,12 @@ function handleUpdate (row) {
 function submitForm () {
   proxy.$refs["pricecontrolruleRef"].validate(valid => {
     if (valid) {
-     form.value.promotionLevelKey = form.value.promotionLevelKey.join(',')
-            addPricecontrolrule(form.value).then(response => {
-              proxy.$modal.msgSuccess("操作成功");
-              open.value = false;
-              getList();
-        });
-
+      form.value.promotionLevelKey = form.value.promotionLevelKey.join(',')
+      addPricecontrolrule(form.value).then(response => {
+        proxy.$modal.msgSuccess("操作成功");
+        open.value = false;
+        getList();
+      });
     }
   });
 }

@@ -8,7 +8,12 @@
             <el-table :data="shopList" :border="true">
               <el-table-column :prop="item.props" :label="item.label" v-for="item in tableItems" show-overflow-tooltip
                 align="center">
-                <template #default="scope" v-if="item.props == item.slots"> </template>
+                <template #default="scope" v-if="item.props == item.slots">
+                  <div v-if="item.slots === 'activityStartTime'">
+                    {{ scope.row.activityType == 0 ? scope.row.activityStartTime :
+                      scope.row.activityStartTime + ' ~ ' + scope.row.activityEndTime }}
+                  </div>
+                </template>
               </el-table-column>
             </el-table>
           </template>
@@ -40,10 +45,10 @@ const tableProps = [
   { props: 'pagePrice', label: '零售总价' },
   { props: 'pagePrice', label: '页面标价', slots: 'pagePrice' },
   { props: 'livePrice', label: '机制直播价', slots: 'livePrice' },
-  { props: 'address', label: '活动详情', slots: 'address' },
+  { props: 'activityDetails', label: '活动详情', slots: 'activityDetails' },
   { props: 'minPurchasePrice', label: '顾客最低到手价', slots: 'minPurchasePrice' },
   { props: 'packageDiscountRate', label: '套装折扣率', slots: 'packageDiscountRate' },
-  { props: 'address', label: '机制有效期', slots: 'address' },
+  { props: 'activityStartTime', label: '机制有效期', slots: 'activityStartTime' },
   { props: 'liveStreamingRevenueAfterTax', label: '直播价税后收入', slots: 'liveStreamingRevenueAfterTax' },
   { props: 'lowestPostTaxIncome', label: '最低价税后收入', slots: 'lowestPostTaxIncome' },
   { props: 'liveFinalEvaluationResult', label: '直播价最终评定结果', slots: 'liveFinalEvaluationResult' },
@@ -66,7 +71,7 @@ watchEffect(async () => {
 const expandedKeys = ref([]);
 function getList () {
   if (!dialogInfo.value.dialogVisible) return
-  selectActDetailByMechanismId(dialogInfo.value.form.id).then(res => {
+  selectActDetailByMechanismId(dialogInfo.value.mechanismId).then(res => {
     tableData.value = res.data
   })
 }
