@@ -169,6 +169,19 @@ public class PriceMechanismFillingMainController extends BaseController {
         return AjaxResult.success(priceMechanismFillingMain);
     }
 
+    /**
+     * 获取详情数据（返回数据不带id）
+     * @param mechanismId
+     * @return
+     */
+    @GetMapping("/getDataNoId")
+    public AjaxResult getDataNoId(String mechanismId) {
+        PriceMechanismFillingMain priceMechanismFillingMain = priceMechanismFillingMainService.getDataNoId(mechanismId);
+        return AjaxResult.success(priceMechanismFillingMain);
+    }
+
+
+
     @PostMapping("/copyMechanism")
     public AjaxResult copyMechanism(@RequestBody PriceMechanismFillingRequestDto priceMechanismFillingRequestDto) {
         //获取 MechanismId
