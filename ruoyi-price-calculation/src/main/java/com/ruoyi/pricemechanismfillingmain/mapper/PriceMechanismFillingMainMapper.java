@@ -1,9 +1,11 @@
 package com.ruoyi.pricemechanismfillingmain.mapper;
 
+import com.ruoyi.common.annotation.DataScope;
 import com.ruoyi.common.annotation.DataSource;
 import com.ruoyi.common.enums.DataSourceType;
 import com.ruoyi.pricemechanismfillingmain.domain.PriceMechanismFillingMain;
 import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
 
 import java.util.List;
 
@@ -16,6 +18,7 @@ public interface PriceMechanismFillingMainMapper  {
      * @param priceMechanismFillingMain 价格机制填报主
      * @return 价格机制填报主集合
      */
+
     public List<PriceMechanismFillingMain> selectPriceMechanismFillingMainList(PriceMechanismFillingMain priceMechanismFillingMain);
 
     /**
@@ -57,4 +60,13 @@ public interface PriceMechanismFillingMainMapper  {
      * @return 结果
      */
     public int deletePriceMechanismFillingMainByIds(Long[] ids);
+
+    /**
+     * 根据机制id更新审批状态
+     * @param id
+     * @return
+     */
+    int updateApprovalStatus(@Param("id") String id,
+                             @Param("mechanismStatus") int mechanismStatus,
+                             @Param("approvalResult") String approvalResult);
 }

@@ -111,7 +111,7 @@ public class PriceMechanismFillingMainServiceImpl implements IPriceMechanismFill
      * @return
      */
     @Override
-    public int insertPriceMechanism(PriceMechanismFillingRequestDto requestDto) {
+    public PriceMechanismFillingMain insertPriceMechanism(PriceMechanismFillingRequestDto requestDto) {
         try {
             Integer mechanismType = requestDto.getMechanismType();
             Long userId = SecurityUtils.getUserId();
@@ -135,34 +135,45 @@ public class PriceMechanismFillingMainServiceImpl implements IPriceMechanismFill
 
 
 
-    private int handleSelfBroadcast(PriceMechanismFillingRequestDto requestDto,
+    private PriceMechanismFillingMain handleSelfBroadcast(PriceMechanismFillingRequestDto requestDto,
                                     PriceMechanismFillingMain mainEntity) {
+
+
         priceMechanismFillingMainMapper.insertPriceMechanismFillingMain(mainEntity);
 
         if (CollectionUtils.isEmpty(requestDto.getActivities())) {
-            return 1;
+            return new PriceMechanismFillingMain();
         }
         for (PriceMechanismActivityDto activityDto : requestDto.getActivities()) {
             PriceMechanismActivity activity = createActivityEntity(activityDto, mainEntity.getId());
             priceMechanismActivityMapper.insertPriceMechanismActivity(activity);
 
             if (CollectionUtils.isEmpty(activityDto.getMaterials())) {
-                continue;
+                throw new RuntimeException("机制商品不能为空");
             }
 
             for (PriceMechanismActivityMaterialDto materialDto : activityDto.getMaterials()) {
                 if (!validateMaterialBrand(mainEntity.getBrandDictionaryName(), materialDto)) {
-                    return -2;
+                   throw new RuntimeException("机制商品品牌不匹配");
                 }
 
                 PriceMechanismActivityMaterial material = createMaterialEntity(materialDto, activity.getId());
                 priceMechanismActivityMaterialMapper.insertPriceMechanismActivityMaterial(material);
             }
         }
-        return 1;
+        String id = mainEntity.getId();
+        PriceMechanismFillingMain priceMechanismFillingMain = priceMechanismFillingMainMapper.selectPriceMechanismFillingMainById(id);
+        List<PriceMechanismActivity> priceMechanismActivityList = priceMechanismActivityMapper.selectPriceMechanismActivityByMechanismId(id);
+        for (PriceMechanismActivity priceMechanismActivity : priceMechanismActivityList) {
+            String activityId = priceMechanismActivity.getId();
+            List<PriceMechanismActivityMaterial> materials = priceMechanismActivityMaterialMapper.selectByForeignKey(activityId);
+            priceMechanismActivity.setMaterials(materials);
+        }
+        priceMechanismFillingMain.setActivities(priceMechanismActivityList);
+        return priceMechanismFillingMain;
     }
 
-    private int handleExpertBroadcast(PriceMechanismFillingRequestDto requestDto,
+    private PriceMechanismFillingMain handleExpertBroadcast(PriceMechanismFillingRequestDto requestDto,
                                       PriceMechanismFillingMain mainEntity) {
         // 计算ROI等业务逻辑
         calculateRoi(requestDto, mainEntity);
@@ -170,7 +181,7 @@ public class PriceMechanismFillingMainServiceImpl implements IPriceMechanismFill
         priceMechanismFillingMainMapper.insertPriceMechanismFillingMain(mainEntity);
 
         if (CollectionUtils.isEmpty(requestDto.getActivities())) {
-            return 1;
+            throw new RuntimeException("机制商品不能为空");
         }
 
         for (PriceMechanismActivityDto activityDto : requestDto.getActivities()) {
@@ -179,19 +190,27 @@ public class PriceMechanismFillingMainServiceImpl implements IPriceMechanismFill
             priceMechanismActivityMapper.insertPriceMechanismActivity(activity);
 
             if (CollectionUtils.isEmpty(activityDto.getMaterials())) {
-                continue;
+                throw new RuntimeException("机制商品不能为空");
             }
 
             for (PriceMechanismActivityMaterialDto materialDto : activityDto.getMaterials()) {
                 if (!validateMaterialBrand(mainEntity.getBrandDictionaryName(), materialDto)) {
-                    return -2;
+                    throw new RuntimeException("机制商品品牌不匹配");
                 }
 
                 PriceMechanismActivityMaterial material = createMaterialEntity(materialDto, activity.getId());
                 priceMechanismActivityMaterialMapper.insertPriceMechanismActivityMaterial(material);
             }
         }
-        return 1;
+        String id = mainEntity.getId();
+        List<PriceMechanismActivity> priceMechanismActivityList = priceMechanismActivityMapper.selectPriceMechanismActivityByMechanismId(id);
+        for (PriceMechanismActivity priceMechanismActivity : priceMechanismActivityList) {
+            String activityId = priceMechanismActivity.getId();
+            List<PriceMechanismActivityMaterial> materials = priceMechanismActivityMaterialMapper.selectByForeignKey(activityId);
+            priceMechanismActivity.setMaterials(materials);
+        }
+        mainEntity.setActivities(priceMechanismActivityList);
+        return mainEntity;
     }
 
     private boolean validateMaterialBrand(String brandName, PriceMechanismActivityMaterialDto materialDto) {
@@ -248,9 +267,16 @@ public class PriceMechanismFillingMainServiceImpl implements IPriceMechanismFill
         main.setDiscountMethodsType("discount_methods");
         main.setBrandDictionaryType("brand_choice");
         main.setApprovalProcessId("0");
-        main.setMechanismStatus(0);
+        if(Objects.nonNull(main.getMechanismStatus()) && Objects.nonNull(main.getApprovalResult())){
+            return main;
+        } else {
+            main.setMechanismStatus(0);
+            main.setApprovalResult("未发起");
+            return main;
+        }
 
-        return main;
+
+
     }
 
     private PriceMechanismActivity createActivityEntity(PriceMechanismActivityDto dto, String mechanismId) {
@@ -282,10 +308,44 @@ public class PriceMechanismFillingMainServiceImpl implements IPriceMechanismFill
         for (PriceMechanismActivity priceMechanismActivity : priceMechanismActivityList) {
             String id = priceMechanismActivity.getId();
             List<PriceMechanismActivityMaterial> materials = priceMechanismActivityMaterialMapper.selectByForeignKey(id);
-            priceMechanismActivity.setPriceMechanismActivityMaterials(materials);
+            priceMechanismActivity.setMaterials(materials);
             list.add(priceMechanismActivity);
         }
-        priceMechanismFillingMain.setPriceMechanismActivityList(list);
+        priceMechanismFillingMain.setActivities(list);
         return priceMechanismFillingMain;
+    }
+
+    /**
+     * 更新机制数据
+     * @param priceMechanismFillingRequestDto
+     * @return
+     */
+    @Override
+    public int updateMechanismData(PriceMechanismFillingRequestDto priceMechanismFillingRequestDto) {
+        PriceMechanismFillingMain priceMechanismFillingMain = new PriceMechanismFillingMain();
+        BeanUtils.copyProperties(priceMechanismFillingRequestDto, priceMechanismFillingMain);
+        int i = priceMechanismFillingMainMapper.updatePriceMechanismFillingMain(priceMechanismFillingMain);
+        List<PriceMechanismActivityDto> activities = priceMechanismFillingRequestDto.getActivities();
+        for (PriceMechanismActivityDto activityDto : activities) {
+            PriceMechanismActivity priceMechanismActivity = new PriceMechanismActivity();
+            BeanUtils.copyProperties(activityDto, priceMechanismActivity);
+            priceMechanismActivityMapper.updatePriceMechanismActivity(priceMechanismActivity);
+            List<PriceMechanismActivityMaterialDto> materials = activityDto.getMaterials();
+            for (PriceMechanismActivityMaterialDto materialDto : materials) {
+                PriceMechanismActivityMaterial priceMechanismActivityMaterial = new PriceMechanismActivityMaterial();
+                BeanUtils.copyProperties(materialDto, priceMechanismActivityMaterial);
+            }
+        }
+        return i;
+    }
+
+    @Override
+    public int updateApprovalStatus(String id) {
+        log.info("更新审批状态, mechanismId: {}", id);
+        //更新审批状态为审批中
+        int mechanismStatus = 2;
+        String approvalResult = "进行中";
+        int i = priceMechanismFillingMainMapper.updateApprovalStatus(id, mechanismStatus,approvalResult);
+        return i;
     }
 }

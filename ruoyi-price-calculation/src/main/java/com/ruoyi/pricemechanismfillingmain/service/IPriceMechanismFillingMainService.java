@@ -60,7 +60,16 @@ public interface IPriceMechanismFillingMainService {
      * @param priceMechanismFillingRequestDto
      * @return
      */
-    int insertPriceMechanism(PriceMechanismFillingRequestDto priceMechanismFillingRequestDto);
+    PriceMechanismFillingMain insertPriceMechanism(PriceMechanismFillingRequestDto priceMechanismFillingRequestDto);
 
     PriceMechanismFillingMain getDetailData(String mechanismId);
+
+    /**
+     * 更新价格填报机制
+     * @param priceMechanismFillingRequestDto
+     * @return
+     */
+    int updateMechanismData(PriceMechanismFillingRequestDto priceMechanismFillingRequestDto);
+
+    int updateApprovalStatus(String id);
 }

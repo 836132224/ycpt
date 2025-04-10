@@ -5,9 +5,14 @@ import com.ruoyi.common.core.controller.BaseController;
 import com.ruoyi.common.core.domain.AjaxResult;
 import com.ruoyi.common.core.page.TableDataInfo;
 import com.ruoyi.common.enums.BusinessType;
+import com.ruoyi.common.utils.SecurityUtils;
 import com.ruoyi.common.utils.poi.ExcelUtil;
+import com.ruoyi.pricemechanismfillingmain.domain.PriceMechanismActivity;
+import com.ruoyi.pricemechanismfillingmain.domain.PriceMechanismActivityMaterial;
 import com.ruoyi.pricemechanismfillingmain.domain.PriceMechanismFillingMain;
 import com.ruoyi.pricemechanismfillingmain.dto.PriceMechanismFillingRequestDto;
+import com.ruoyi.pricemechanismfillingmain.service.IPriceMechanismActivityMaterialService;
+import com.ruoyi.pricemechanismfillingmain.service.IPriceMechanismActivityService;
 import com.ruoyi.pricemechanismfillingmain.service.IPriceMechanismFillingMainService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -26,12 +31,20 @@ public class PriceMechanismFillingMainController extends BaseController {
     @Autowired
     private IPriceMechanismFillingMainService priceMechanismFillingMainService;
 
+    @Autowired
+    private IPriceMechanismActivityService priceMechanismActivityService;
+
+    @Autowired
+    private IPriceMechanismActivityMaterialService priceMechanismActivityMaterialService;
+
+
     /**
      * 查询价格机制填报主列表
      */
     @PreAuthorize("@ss.hasPermi('system:pricemechanismfillingmain:list')")
     @GetMapping("/list")
     public TableDataInfo list(PriceMechanismFillingMain priceMechanismFillingMain) {
+        //获取当前用户的userId
         startPage();
         List<PriceMechanismFillingMain> list = priceMechanismFillingMainService.selectPriceMechanismFillingMainList(priceMechanismFillingMain);
         return getDataTable(list);
@@ -74,17 +87,39 @@ public class PriceMechanismFillingMainController extends BaseController {
     @Log(title = "价格机制填报主", businessType = BusinessType.INSERT)
     @PostMapping
     public AjaxResult add(@RequestBody PriceMechanismFillingRequestDto priceMechanismFillingRequestDto) throws ParseException {
-        Integer mechanismType = priceMechanismFillingRequestDto.getMechanismType();
-        if (Objects.isNull(mechanismType)) {
-            return AjaxResult.error("填报类型不能为空");
+        String id = priceMechanismFillingRequestDto.getId();
+        if(Objects.nonNull(id)){
+            int result = priceMechanismFillingMainService.updateMechanismData(priceMechanismFillingRequestDto);
+            if(result > 0){
+                return AjaxResult.success("填报数据更新成功");
+            }else {
+                return AjaxResult.error("填报数据更新失败,请联系技术人员处理");
+            }
+        }else {
+            Integer mechanismType = priceMechanismFillingRequestDto.getMechanismType();
+            PriceMechanismFillingMain priceMechanismFillingMain = new PriceMechanismFillingMain();
+            Long userId = SecurityUtils.getUserId();
+            Long deptId = SecurityUtils.getDeptId();
+            priceMechanismFillingMain.setUserId(userId);
+            priceMechanismFillingMain.setDeptId(deptId);
+
+            List<PriceMechanismFillingMain> priceMechanismFillingMains = priceMechanismFillingMainService.selectPriceMechanismFillingMainList(priceMechanismFillingMain);
+//        if(priceMechanismFillingMains.size() >= 3){
+//            return AjaxResult.error("您的填报暂存数量已经达到三次,请提交审批通过后重新填报");
+//        }
+            if (Objects.isNull(mechanismType)) {
+                return AjaxResult.error("填报类型不能为空");
+            }
+            PriceMechanismFillingMain priceMechanism = priceMechanismFillingMainService.insertPriceMechanism(priceMechanismFillingRequestDto);
+//            if (i == -1) {
+//                return AjaxResult.error("ROI数据有误,请核对后进行测算");
+//            } else if (i == -2) {
+//                return AjaxResult.error("主品和秒杀品必须的品牌必须和上面填写的品牌一致");
+//            }else {
+//                return AjaxResult.success("填报数据暂存成功",priceMechanismFillingRequestDto);
+//            }
+            return AjaxResult.success("填报数据暂存成功",priceMechanism);
         }
-        int i = priceMechanismFillingMainService.insertPriceMechanism(priceMechanismFillingRequestDto);
-        if (i == -1) {
-            return AjaxResult.error("ROI数据有误,请核对后进行测算");
-        } else if (i == -2) {
-            return AjaxResult.error("主品和秒杀品必须的品牌必须和上面填写的品牌一致");
-        }
-        return toAjax(i);
     }
 
     /**
@@ -98,6 +133,22 @@ public class PriceMechanismFillingMainController extends BaseController {
     }
 
     /**
+     * 根据机制id更新机制填报数据
+     */
+    @PutMapping("/updateMechanismData")
+    public AjaxResult updateMechanismData(@RequestBody PriceMechanismFillingRequestDto priceMechanismFillingRequestDto) {
+        String id = priceMechanismFillingRequestDto.getId();
+
+        int result = priceMechanismFillingMainService.updateMechanismData(priceMechanismFillingRequestDto);
+        if(result > 0){
+            return AjaxResult.success("填报数据更新成功");
+        }else {
+            return AjaxResult.error("填报数据更新失败,请联系技术人员处理");
+        }
+
+    }
+
+    /**
      * 删除价格机制填报主
      */
     @PreAuthorize("@ss.hasPermi('system:pricemechanismfillingmain:remove')")
@@ -107,9 +158,37 @@ public class PriceMechanismFillingMainController extends BaseController {
         return toAjax(priceMechanismFillingMainService.deletePriceMechanismFillingMainByIds(ids));
     }
 
+    /**
+     * 获取详情数据
+     * @param mechanismId
+     * @return
+     */
     @GetMapping("/getDetailData")
     public AjaxResult getDetailData(String mechanismId) {
         PriceMechanismFillingMain priceMechanismFillingMain = priceMechanismFillingMainService.getDetailData(mechanismId);
+        return AjaxResult.success(priceMechanismFillingMain);
+    }
+
+    @PostMapping("/copyMechanism")
+    public AjaxResult copyMechanism(@RequestBody PriceMechanismFillingRequestDto priceMechanismFillingRequestDto) {
+        //获取 MechanismId
+        String mechanismId = priceMechanismFillingRequestDto.getId();
+        PriceMechanismFillingMain priceMechanismFillingMain = priceMechanismFillingMainService.getDetailData(mechanismId);
+        String id = UUID.randomUUID().toString().replace("-", "");
+        priceMechanismFillingMain.setId(id);
+        int i = priceMechanismFillingMainService.insertPriceMechanismFillingMain(priceMechanismFillingMain);
+        List<PriceMechanismActivity> activities = priceMechanismFillingMain.getActivities();
+        for (PriceMechanismActivity activity : activities) {
+            activity.setId(UUID.randomUUID().toString().replace("-", ""));
+            activity.setMechanismId(id);
+            priceMechanismActivityService.insertPriceMechanismActivity(activity);
+            List<PriceMechanismActivityMaterial> materials = activity.getMaterials();
+            for (PriceMechanismActivityMaterial material : materials) {
+                material.setId(UUID.randomUUID().toString().replace("-", ""));
+                material.setActivityId(activity.getId());
+                priceMechanismActivityMaterialService.add(material);
+            }
+        }
         return AjaxResult.success(priceMechanismFillingMain);
     }
 

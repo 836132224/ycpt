@@ -18,6 +18,11 @@ public class PriceMechanismFillingMain extends BaseEntity {
     @Excel(name = "填报人ID")
     private Long userId;
 
+    /**
+     * 部门ID
+     */
+    private Long deptId;
+
     /** 电话号码 */
     @Excel(name = "电话号码")
     private String userPhone;
@@ -195,14 +200,22 @@ public class PriceMechanismFillingMain extends BaseEntity {
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private Date endTime;
 
-    private List<PriceMechanismActivity> priceMechanismActivityList;
+    private List<PriceMechanismActivity> activities;
 
-    public List<PriceMechanismActivity> getPriceMechanismActivityList() {
-        return priceMechanismActivityList;
+    public List<PriceMechanismActivity> getActivities() {
+        return activities;
     }
 
-    public void setPriceMechanismActivityList(List<PriceMechanismActivity> priceMechanismActivityList) {
-        this.priceMechanismActivityList = priceMechanismActivityList;
+    public void setActivities(List<PriceMechanismActivity> activities) {
+        this.activities = activities;
+    }
+
+    public Long getDeptId() {
+        return deptId;
+    }
+
+    public void setDeptId(Long deptId) {
+        this.deptId = deptId;
     }
 
     public Date getStartTime() {
