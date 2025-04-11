@@ -7,17 +7,25 @@
 import useSettingsStore from '@/store/modules/settings'
 import { handleThemeStyle } from '@/utils/theme'
 import useUserStore from '@/store/modules/user'
-
+import { ElLoading } from 'element-plus'
 const userStore = useUserStore();
 const route = useRoute();
 const router = useRouter();
+const { proxy } = getCurrentInstance();
+const loading = ref()
 onMounted(() => {
   nextTick(() => {
     // 初始化主题样式
     handleThemeStyle(useSettingsStore().theme)
 
+
     const res = window.navigator.userAgent.match(/Lark/i)?.[0] === "Lark"
     if (res) {
+      loading.value = ElLoading.service({
+        lock: true,
+        text: 'Loading',
+        background: 'rgba(0, 0, 0, 0.7)',
+      })
       window.h5sdk.error(err => {
         throw ('h5sdk error:', JSON.stringify(err));
       });
@@ -36,13 +44,18 @@ onMounted(() => {
                 }
                 return acc;
               }, {});
+              loading.value.close()
               router.push({ path: redirect.value || "/", query: otherQueryParams });
-            }).catch(() => {
-              loading.value = false;
+              proxy.$message.success('登录成功')
+            }).catch((err) => {
+              console.log(err);
+              loading.value.close()
             });
           },
           fail (res) {
             console.log(`requestAccess fail: ${JSON.stringify(res)}`);
+            proxy.$message.error(res.errMsg)
+            loading.value.close()
           },
         });
       });
