@@ -70,8 +70,8 @@ public class FeishuApprovalController {
     public AjaxResult submitApproval(@RequestBody PriceMechanismFillingRequestDto priceMechanismFillingRequestDto) {
         try {
             // 获取当前用户手机号
-//            Long userId = SecurityUtils.getUserId();
-            Long userId = 18949L;
+            Long userId = SecurityUtils.getUserId();
+//            Long userId = 18949L;
 //            String mobile = getLoginUser().getUser().getPhonenumber();
 //            String mobile = "+8615129805438";
             //用户的userId（飞书系统用户唯一标识）
