@@ -104,9 +104,9 @@ public class PriceMechanismFillingMainController extends BaseController {
             priceMechanismFillingMain.setDeptId(deptId);
 
             List<PriceMechanismFillingMain> priceMechanismFillingMains = priceMechanismFillingMainService.selectPriceMechanismFillingMainList(priceMechanismFillingMain);
-//        if(priceMechanismFillingMains.size() >= 3){
-//            return AjaxResult.error("您的填报暂存数量已经达到三次,请提交审批通过后重新填报");
-//        }
+            if (priceMechanismFillingMains.size() >= 3) {
+                return AjaxResult.error("您的填报暂存数量已经达到三次,请提交审批通过后重新填报");
+            }
             if (Objects.isNull(mechanismType)) {
                 return AjaxResult.error("填报类型不能为空");
             }
