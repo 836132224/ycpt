@@ -1,6 +1,7 @@
 package com.ruoyi.pricemechanismfillingmain.controller;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
+import com.ruoyi.common.annotation.Anonymous;
 import com.ruoyi.common.annotation.Log;
 import com.ruoyi.common.core.controller.BaseController;
 import com.ruoyi.common.core.domain.AjaxResult;
@@ -10,6 +11,7 @@ import com.ruoyi.pricemechanismfillingmain.domain.PriceMechanismActivity;
 import com.ruoyi.pricemechanismfillingmain.domain.PriceMechanismActivityMaterial;
 import com.ruoyi.pricemechanismfillingmain.dto.PriceMechanismFillingRequestDto;
 import com.ruoyi.pricemechanismfillingmain.service.IPriceMechanismActivityService;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
@@ -19,6 +21,7 @@ import java.util.Objects;
 
 @RestController
 @RequestMapping("/activity")
+@Slf4j
 public class PriceMechanismActivityController extends BaseController {
 
     @Autowired
@@ -104,6 +107,7 @@ public class PriceMechanismActivityController extends BaseController {
 
     @PostMapping("/findCalData")
     public AjaxResult findCalData(@RequestBody PriceMechanismFillingRequestDto priceMechanismFillingRequestDto) throws JsonProcessingException {
+
         AjaxResult list = priceMechanismActivityService.selectPriceMechanismActivity(priceMechanismFillingRequestDto);
         return list;
     }
