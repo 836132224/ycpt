@@ -4,6 +4,7 @@ import com.ruoyi.common.annotation.DataScope;
 import com.ruoyi.common.annotation.DataSource;
 import com.ruoyi.common.enums.DataSourceType;
 import com.ruoyi.pricemechanismfillingmain.domain.PriceMechanismFillingMain;
+import com.ruoyi.pricemechanismfillingmain.dto.PriceMechanismFillingRequestDto;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
@@ -63,10 +64,19 @@ public interface PriceMechanismFillingMainMapper  {
 
     /**
      * 根据机制id更新审批状态
-     * @param id
+     * @param priceMechanismFillingRequestDto
      * @return
      */
-    int updateApprovalStatus(@Param("id") String id,
-                             @Param("mechanismStatus") int mechanismStatus,
-                             @Param("approvalResult") String approvalResult);
+    int updateApprovalStatus(PriceMechanismFillingRequestDto priceMechanismFillingRequestDto);
+
+    List<PriceMechanismFillingMain> getExpertNameAndLiveName(@Param("expertName") String expertName,
+                                                             @Param("liveName") String liveName);
+
+    /**
+     * 根据用户id统计机制总数
+     * @param priceMechanismFillingMain
+     * @return
+     */
+    int totalByUserId(PriceMechanismFillingMain priceMechanismFillingMain);
+
 }

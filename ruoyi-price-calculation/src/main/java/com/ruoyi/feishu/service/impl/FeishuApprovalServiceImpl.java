@@ -35,6 +35,9 @@ public class FeishuApprovalServiceImpl implements FeishuApprovalService {
 
     private static final String FEISHU_API = "https://open.feishu.cn/open-apis";
 
+    // 飞书API配置
+    private static final String FEISHU_API_URL = "https://open.feishu.cn/open-apis/approval/v4/instances/";
+
     @Autowired
     private RestTemplate restTemplate;
 
@@ -85,6 +88,18 @@ public class FeishuApprovalServiceImpl implements FeishuApprovalService {
         }
         log.error("Failed to get access token from Feishu API");
         return "error";
+    }
+
+    /**
+     * 根据审批实例ID查询状态
+     */
+    public JSONObject getApprovalStatus(String instanceId) {
+        String newUrl = FEISHU_API_URL+instanceId;
+        String ACCESS_TOKEN = getAccessToken();
+        Map<String, String> headers = new HashMap<>();
+        headers.put("Authorization", "Bearer " + ACCESS_TOKEN); // 注意 Bearer 后有一个空格
+        String response = HttpUtils.sendGet(newUrl, headers); // 确保 sendGet 方法支持 headers
+        return JSONObject.parseObject(response);
     }
 
 
@@ -196,5 +211,37 @@ public class FeishuApprovalServiceImpl implements FeishuApprovalService {
         }
 
         return form;
+    }
+
+
+    /**
+     * 同步审批状态到业务表
+     */
+    public int syncApprovalStatus(String instanceId) {
+        JSONObject result = getApprovalStatus(instanceId);
+        if (result.getInteger("code") == 0) {
+            String status = result.getJSONObject("data").getString("status");
+            if (status.equals("PENDING")){
+                int approvalStatus = 2;
+                return approvalStatus;
+            }else if (status.equals("APPROVED")){
+                int approvalStatus = 3;
+                return approvalStatus;
+            }else if (status.equals("REJECTED")){
+                int approvalStatus = 4;
+                return approvalStatus;
+            }else if (status.equals("CANCELED")){
+                int approvalStatus = 1;
+                return approvalStatus;
+            }else if (status.equals("DELETED")){
+                int approvalStatus = 5;
+                return approvalStatus;
+            }else {
+                int approvalStatus = 0;
+                return approvalStatus;
+            }
+        }else {
+            return -1;
+        }
     }
 }

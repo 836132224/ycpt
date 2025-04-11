@@ -40,7 +40,7 @@ public class PriceMechanismActivityDetailsController extends BaseController
     /**
      * 查询机制活动详情表列表
      */
-    @PreAuthorize("@ss.hasPermi('system:details:list')")
+//    @PreAuthorize("@ss.hasPermi('system:details:list')")
     @GetMapping("/list")
     public TableDataInfo list(PriceMechanismActivityDetails priceMechanismActivityDetails)
     {
@@ -52,7 +52,7 @@ public class PriceMechanismActivityDetailsController extends BaseController
     /**
      * 导出机制活动详情表列表
      */
-    @PreAuthorize("@ss.hasPermi('system:details:export')")
+//    @PreAuthorize("@ss.hasPermi('system:details:export')")
     @Log(title = "机制活动详情表", businessType = BusinessType.EXPORT)
     @PostMapping("/export")
     public void export(HttpServletResponse response, PriceMechanismActivityDetails priceMechanismActivityDetails)

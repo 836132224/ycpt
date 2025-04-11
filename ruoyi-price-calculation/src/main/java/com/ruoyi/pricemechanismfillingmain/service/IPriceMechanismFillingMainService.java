@@ -5,6 +5,7 @@ import com.ruoyi.pricemechanismfillingmain.dto.PriceMechanismFillingDto;
 import com.ruoyi.pricemechanismfillingmain.dto.PriceMechanismFillingRequestDto;
 
 import java.util.List;
+import java.util.Map;
 
 public interface IPriceMechanismFillingMainService {
     /**
@@ -71,8 +72,22 @@ public interface IPriceMechanismFillingMainService {
      */
     int updateMechanismData(PriceMechanismFillingRequestDto priceMechanismFillingRequestDto);
 
-    int updateApprovalStatus(String id);
+    int updateApprovalStatus(PriceMechanismFillingRequestDto priceMechanismFillingRequestDto);
 
     PriceMechanismFillingMain getDataNoId(String mechanismId);
+
+    /**
+     * 根据达人名称和直播间名称进行模糊匹配
+     * @param expertName
+     * @param liveName
+     * @return
+     */
+    List<PriceMechanismFillingMain> getExpertNameAndLiveName(String expertName, String liveName);
+
+    /**
+     * 获取当前用户详细数据
+     * @return
+     */
+    Map<String, Object> getUserDetail();
 
 }

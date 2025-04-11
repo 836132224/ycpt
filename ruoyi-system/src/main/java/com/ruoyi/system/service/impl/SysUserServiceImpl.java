@@ -553,4 +553,6 @@ public class SysUserServiceImpl implements ISysUserService
     public SysUser selectUserByFeishuUserId(String unionId) {
         return userMapper.selectUserByFeishuUserId(unionId);
     }
+
+
 }

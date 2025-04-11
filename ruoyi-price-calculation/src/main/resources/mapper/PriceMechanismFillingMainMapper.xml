@@ -214,6 +214,33 @@
         from price_mechanism_filling_main
         where id = #{id}
     </select>
+    <select id="getExpertNameAndLiveName" resultMap="PriceMechanismFillingMainResult">
+        select
+        <include refid="PriceMechanismFillingMainColumns"/>
+        from price_mechanism_filling_main
+        <where>
+            <if test="expertName != null and expertName != ''">
+                and expert_name like CONCAT('%', #{expertName}, '%')
+            </if>
+            <if test="liveName != null and liveName != ''">
+                and live_name like CONCAT('%', #{liveName}, '%')
+            </if>
+        </where>
+    </select>
+    <select id="totalByUserId" resultType="java.lang.Integer">
+        select count(1) from price_mechanism_filling_main
+        <where>
+            <if test="userId != null">
+                and user_id = #{userId}
+            </if>
+            <if test="mechanismType != null">
+                and mechanism_type = #{mechanismType}
+            </if>
+            <if test="mechanismStatus != null">
+                and mechanism_status = #{mechanismStatus}
+            </if>
+        </where>
+    </select>
 
     <insert id="insertPriceMechanismFillingMain" useGeneratedKeys="true" keyProperty="id">
         insert into price_mechanism_filling_main
@@ -461,7 +488,8 @@
         update price_mechanism_filling_main
         set
             mechanism_status = #{mechanismStatus},
-            approval_result = #{approvalResult}
+            approval_result = #{approvalResult},
+            approval_process_id = #{approvalProcessId}
         where id = #{id}
     </update>
 

@@ -14,6 +14,13 @@ public interface FeishuApprovalService {
     String getAccessToken();
 
     /**
+     * 根据审批示例id获取审批状态
+     * @param instanceId
+     * @return
+     */
+    public JSONObject getApprovalStatus(String instanceId);
+
+    /**
      * 根据手机号查询用户id
      * @param mobile
      * @return
@@ -34,5 +41,12 @@ public interface FeishuApprovalService {
      * @return
      */
     String getApprovalDefinition();
+
+    /**
+     * 同步审批状态
+     * @param instanceId
+     * @return
+     */
+    int syncApprovalStatus(String instanceId);
 
 }

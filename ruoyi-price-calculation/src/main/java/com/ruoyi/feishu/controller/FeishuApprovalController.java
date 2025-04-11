@@ -5,11 +5,13 @@ import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
 import com.ruoyi.common.core.domain.AjaxResult;
 
+import com.ruoyi.common.core.domain.entity.SysUser;
 import com.ruoyi.common.utils.SecurityUtils;
 import com.ruoyi.feishu.service.FeishuApprovalService;
 import com.ruoyi.pricemechanismfillingmain.domain.PriceMechanismFillingMain;
 import com.ruoyi.pricemechanismfillingmain.dto.PriceMechanismFillingRequestDto;
 import com.ruoyi.pricemechanismfillingmain.service.IPriceMechanismFillingMainService;
+import com.ruoyi.system.service.ISysUserService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -34,6 +36,21 @@ public class FeishuApprovalController {
     @Autowired
     private IPriceMechanismFillingMainService priceMechanismFillingMainService;
 
+    @Autowired
+    private ISysUserService sysUserService;
+
+    @GetMapping("/getApprovalStatus")
+    public AjaxResult getApprovalStatus(@RequestParam String instanceId) {
+        JSONObject jsonObject = feishuApprovalService.getApprovalStatus(instanceId);
+        AjaxResult ajaxResult = AjaxResult.success();
+        ajaxResult.put("code",jsonObject.getIntValue("code"));
+        ajaxResult.put("msg",jsonObject.getString("msg"));
+        ajaxResult.put("data",jsonObject.getJSONObject("data"));
+
+        return ajaxResult;
+    }
+
+
     @PostMapping("/callback")
     public String callback(@RequestBody String body) {
         JSONObject json = JSONObject.parseObject(body);
@@ -54,10 +71,13 @@ public class FeishuApprovalController {
     public AjaxResult submitApproval(@RequestBody PriceMechanismFillingRequestDto priceMechanismFillingRequestDto) {
         try {
             // 获取当前用户手机号
-            String mobile = getLoginUser().getUser().getPhonenumber();
+//            Long userId = SecurityUtils.getUserId();
+            Long userId = 18949L;
+//            String mobile = getLoginUser().getUser().getPhonenumber();
 //            String mobile = "+8615129805438";
             //用户的userId（飞书系统用户唯一标识）
-            String feishuUserId = feishuApprovalService.getUserIdByMobile(mobile);
+            SysUser sysUser = sysUserService.selectUserById(userId);
+            String feishuUserId = sysUser.getFeishuGlobalUserid();
             if (feishuUserId == null) {
                 return AjaxResult.error("未找到对应的飞书用户");
             }
@@ -125,20 +145,25 @@ public class FeishuApprovalController {
             String form = JSONArray.toJSONString(formData);
 
             // 提交审批
-            // JSONObject jsonObject = feishuApprovalService.submitApproval(feishuUserId, form);
+            JSONObject jsonObject = feishuApprovalService.submitApproval(feishuUserId, form);
+            log.info("飞书审批提交结果：" + jsonObject);
+            JSONObject data = jsonObject.getJSONObject("data");
+            String approvalCode = data.getString("instance_code");
             String id = priceMechanismFillingRequestDto.getId();
+            int i = feishuApprovalService.syncApprovalStatus(approvalCode);
+
+            priceMechanismFillingRequestDto.setApprovalProcessId(approvalCode);
             if (Objects.isNull(id)) {
                 PriceMechanismFillingMain priceMechanismFillingMain = new PriceMechanismFillingMain();
-                Long userId = SecurityUtils.getUserId();
                 Long deptId = SecurityUtils.getDeptId();
                 priceMechanismFillingMain.setUserId(userId);
                 priceMechanismFillingMain.setDeptId(deptId);
                 priceMechanismFillingMain.setMechanismStatus(0);
 
                 List<PriceMechanismFillingMain> priceMechanismFillingMains = priceMechanismFillingMainService.selectPriceMechanismFillingMainList(priceMechanismFillingMain);
-                // if(priceMechanismFillingMains.size() >= 3){
-                //     return AjaxResult.error("您的填报暂存数量已经达到三次,请提交审批通过后重新填报");
-                // }
+                 if(priceMechanismFillingMains.size() >= 3){
+                     return AjaxResult.error("您的填报暂存数量已经达到三次,请提交审批通过后重新填报");
+                 }
                 priceMechanismFillingRequestDto.setApprovalResult("进行中");
                 priceMechanismFillingRequestDto.setMechanismStatus(2);
                 PriceMechanismFillingMain result = priceMechanismFillingMainService.insertPriceMechanism(priceMechanismFillingRequestDto);
@@ -151,7 +176,8 @@ public class FeishuApprovalController {
 //                }
                 return AjaxResult.success("提交成功，请前往飞书审批流程查看详情", result);
             } else {
-                int result = priceMechanismFillingMainService.updateApprovalStatus(id);
+                priceMechanismFillingRequestDto.setMechanismStatus(i);
+                int result = priceMechanismFillingMainService.updateApprovalStatus(priceMechanismFillingRequestDto);
                 return AjaxResult.success("审批提交成功,请前往飞书审批后台查看详情");
             }
         } catch (Exception e) {

@@ -1,5 +1,6 @@
 package com.ruoyi.pricemechanismfillingmain.controller;
 
+import com.ruoyi.common.annotation.Anonymous;
 import com.ruoyi.common.annotation.Log;
 import com.ruoyi.common.core.controller.BaseController;
 import com.ruoyi.common.core.domain.AjaxResult;
@@ -21,6 +22,7 @@ import org.springframework.web.bind.annotation.*;
 import javax.servlet.http.HttpServletResponse;
 import java.text.ParseException;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
 
@@ -38,7 +40,22 @@ public class PriceMechanismFillingMainController extends BaseController {
     private IPriceMechanismActivityMaterialService priceMechanismActivityMaterialService;
 
 
+    @GetMapping("/getUserDetail")
+    public AjaxResult getUserDetail() {
+        Map<String,Object> userDetail =  priceMechanismFillingMainService.getUserDetail();
+        return AjaxResult.success(userDetail);
+    }
 
+    /**
+     * @param expertName
+     * @param liveName
+     * @return
+     */
+    @GetMapping("/getExpertNameAndLiveName")
+    public AjaxResult getExpertNameAndLiveName(String expertName, String liveName) {
+        List<PriceMechanismFillingMain> list = priceMechanismFillingMainService.getExpertNameAndLiveName(expertName, liveName);
+        return AjaxResult.success(list);
+    }
 
 
     /**
@@ -102,7 +119,6 @@ public class PriceMechanismFillingMainController extends BaseController {
             Integer mechanismType = priceMechanismFillingRequestDto.getMechanismType();
             PriceMechanismFillingMain priceMechanismFillingMain = new PriceMechanismFillingMain();
             Long userId = SecurityUtils.getUserId();
-            Long deptId = SecurityUtils.getDeptId();
             priceMechanismFillingMain.setUserId(userId);
 
             List<PriceMechanismFillingMain> priceMechanismFillingMains = priceMechanismFillingMainService.selectPriceMechanismFillingMainList(priceMechanismFillingMain);

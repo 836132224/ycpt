@@ -120,6 +120,8 @@ public class PriceMechanismFillingRequestDto {
     @Excel(name = "审批结果")
     private String approvalResult;
 
+    private String approvalProcessId;
+
     /** 机制活动列表 */
     private List<PriceMechanismActivityDto> activities;
 }

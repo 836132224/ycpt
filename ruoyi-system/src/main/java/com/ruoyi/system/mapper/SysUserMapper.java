@@ -132,4 +132,5 @@ public interface SysUserMapper
      * @return 结果
      */
     SysUser selectUserByFeishuUserId(String unionId);
+
 }

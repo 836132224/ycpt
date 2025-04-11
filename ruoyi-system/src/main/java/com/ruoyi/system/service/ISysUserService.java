@@ -208,4 +208,5 @@ public interface ISysUserService
      * 通过飞书union_id查询用户
      */
     SysUser selectUserByFeishuUserId(String unionId);
+
 }

@@ -98,6 +98,8 @@ public class SysUser extends BaseEntity
     /** 角色ID */
     private Long roleId;
 
+    private String feishuGlobalUserid;
+
     public SysUser()
     {
 
@@ -106,6 +108,14 @@ public class SysUser extends BaseEntity
     public SysUser(Long userId)
     {
         this.userId = userId;
+    }
+
+    public String getFeishuGlobalUserid() {
+        return feishuGlobalUserid;
+    }
+
+    public void setFeishuGlobalUserid(String feishuGlobalUserid) {
+        this.feishuGlobalUserid = feishuGlobalUserid;
     }
 
     public Long getUserId()

@@ -344,6 +344,53 @@ public class PriceMechanismFillingMainServiceImpl implements IPriceMechanismFill
     }
 
     /**
+     * 根据专家名称和直播名称查询机制数据
+     * @param expertName
+     * @param liveName
+     * @return
+     */
+    @Override
+    public List<PriceMechanismFillingMain> getExpertNameAndLiveName(String expertName, String liveName) {
+       return priceMechanismFillingMainMapper.getExpertNameAndLiveName(expertName, liveName);
+    }
+
+    @Override
+    public Map<String, Object> getUserDetail() {
+        PriceMechanismFillingMain priceMechanismFillingMain = new PriceMechanismFillingMain();
+        Map<String, Object> map = new HashMap<>();
+        Long userId = SecurityUtils.getUserId();
+        priceMechanismFillingMain.setUserId(userId);
+        //获取用户机制总数
+        int total = priceMechanismFillingMainMapper.totalByUserId(priceMechanismFillingMain);
+        priceMechanismFillingMain.setMechanismType(0);
+        //获取达播个数
+        int DbCount = priceMechanismFillingMainMapper.totalByUserId(priceMechanismFillingMain);
+        //获取自播个数
+        priceMechanismFillingMain.setMechanismType(1);
+        int ZbCount = priceMechanismFillingMainMapper.totalByUserId(priceMechanismFillingMain);
+        //获取已通过个数
+        priceMechanismFillingMain.setMechanismStatus(3);
+        int passCount = priceMechanismFillingMainMapper.totalByUserId(priceMechanismFillingMain);
+        //获取未通过个数
+        priceMechanismFillingMain.setMechanismStatus(4);
+        int noPassCount = priceMechanismFillingMainMapper.totalByUserId(priceMechanismFillingMain);
+        //获取未提交审批个数
+        priceMechanismFillingMain.setMechanismStatus(4);
+        int noSubmitCount = priceMechanismFillingMainMapper.totalByUserId(priceMechanismFillingMain);
+        //获取审批中个数
+        priceMechanismFillingMain.setMechanismStatus(2);
+        int submitCount = priceMechanismFillingMainMapper.totalByUserId(priceMechanismFillingMain);
+        map.put("机制总数", total);
+        map.put("达播个数", DbCount);
+        map.put("自播个数", ZbCount);
+        map.put("已通过个数", passCount);
+        map.put("未通过个数", noPassCount);
+        map.put("未提交审批个数", noSubmitCount);
+        map.put("审批中个数", submitCount);
+        return map;
+    }
+
+    /**
      * 更新机制数据
      * @param priceMechanismFillingRequestDto
      * @return
@@ -368,12 +415,11 @@ public class PriceMechanismFillingMainServiceImpl implements IPriceMechanismFill
     }
 
     @Override
-    public int updateApprovalStatus(String id) {
-        log.info("更新审批状态, mechanismId: {}", id);
+    public int updateApprovalStatus(PriceMechanismFillingRequestDto priceMechanismFillingRequestDto) {
         //更新审批状态为审批中
-        int mechanismStatus = 2;
-        String approvalResult = "进行中";
-        int i = priceMechanismFillingMainMapper.updateApprovalStatus(id, mechanismStatus,approvalResult);
+        priceMechanismFillingRequestDto.setMechanismStatus(2);
+        priceMechanismFillingRequestDto.setApprovalResult("进行中");
+        int i = priceMechanismFillingMainMapper.updateApprovalStatus(priceMechanismFillingRequestDto);
         return i;
     }
 }
