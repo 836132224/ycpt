@@ -34,6 +34,22 @@ public class FeishuApprovalController {
     @Autowired
     private IPriceMechanismFillingMainService priceMechanismFillingMainService;
 
+    @PostMapping("/callback")
+    public String callback(@RequestBody String body) {
+        JSONObject json = JSONObject.parseObject(body);
+
+        // 1. 处理飞书的URL验证请求
+        if ("url_verification".equals(json.getString("type"))) {
+            String challenge = json.getString("challenge");
+            return "{\"challenge\": \"" + challenge + "\"}";  // 必须返回JSON
+        }
+
+        // 2. 处理审批事件（后续逻辑）
+        System.out.println("收到审批事件: " + body);
+        return "{\"code\": 0, \"msg\": \"Success\"}";
+    }
+
+
     @PostMapping("/submit")
     public AjaxResult submitApproval(@RequestBody PriceMechanismFillingRequestDto priceMechanismFillingRequestDto) {
         try {
