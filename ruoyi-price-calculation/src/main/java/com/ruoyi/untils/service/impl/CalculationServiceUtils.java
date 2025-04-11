@@ -220,6 +220,7 @@ public class CalculationServiceUtils
             // 构建返回结果 Map
             Map<String, Object> resultMap = new HashMap<>();
             resultMap.put("status", status);
+            resultMap.put("value", grossMargin);
             log.info("测算状态: {}", status);
 
             return resultMap;

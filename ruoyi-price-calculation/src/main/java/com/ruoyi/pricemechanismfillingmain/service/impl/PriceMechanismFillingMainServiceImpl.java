@@ -315,6 +315,34 @@ public class PriceMechanismFillingMainServiceImpl implements IPriceMechanismFill
         return priceMechanismFillingMain;
     }
 
+    @Override
+    public PriceMechanismFillingMain getDataNoId(String mechanismId) {
+        PriceMechanismFillingMain priceMechanismFillingMain = priceMechanismFillingMainMapper.selectPriceMechanismFillingMainById(mechanismId);
+
+        priceMechanismFillingMain.setId("");
+        priceMechanismFillingMain.setMechanismStatus(2);
+        priceMechanismFillingMain.setApprovalResult("未发起");
+        List<PriceMechanismActivity> priceMechanismActivityList = priceMechanismActivityMapper.selectPriceMechanismActivityByMechanismId(mechanismId);
+        List<PriceMechanismActivity> list = new ArrayList<>();
+        for (PriceMechanismActivity priceMechanismActivity : priceMechanismActivityList) {
+            String id = priceMechanismActivity.getId();
+            String newId = UUID.randomUUID().toString().replace("-", "");
+            priceMechanismActivity.setId(newId);
+            priceMechanismActivity.setMechanismId("");
+            List<PriceMechanismActivityMaterial> materials = priceMechanismActivityMaterialMapper.selectByForeignKey(id);
+            List<PriceMechanismActivityMaterial> newMaterials = new ArrayList<>();
+            for (PriceMechanismActivityMaterial material : materials) {
+                material.setId(UUID.randomUUID().toString().replace("-", ""));
+                material.setActivityId(newId);
+                newMaterials.add(material);
+            }
+            priceMechanismActivity.setMaterials(newMaterials);
+            list.add(priceMechanismActivity);
+        }
+        priceMechanismFillingMain.setActivities(list);
+        return priceMechanismFillingMain;
+    }
+
     /**
      * 更新机制数据
      * @param priceMechanismFillingRequestDto

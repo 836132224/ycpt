@@ -104,9 +104,9 @@ public class PriceMechanismFillingMainController extends BaseController {
             priceMechanismFillingMain.setDeptId(deptId);
 
             List<PriceMechanismFillingMain> priceMechanismFillingMains = priceMechanismFillingMainService.selectPriceMechanismFillingMainList(priceMechanismFillingMain);
-//        if(priceMechanismFillingMains.size() >= 3){
-//            return AjaxResult.error("您的填报暂存数量已经达到三次,请提交审批通过后重新填报");
-//        }
+            if (priceMechanismFillingMains.size() >= 3) {
+                return AjaxResult.error("您的填报暂存数量已经达到三次,请提交审批通过后重新填报");
+            }
             if (Objects.isNull(mechanismType)) {
                 return AjaxResult.error("填报类型不能为空");
             }
@@ -168,6 +168,19 @@ public class PriceMechanismFillingMainController extends BaseController {
         PriceMechanismFillingMain priceMechanismFillingMain = priceMechanismFillingMainService.getDetailData(mechanismId);
         return AjaxResult.success(priceMechanismFillingMain);
     }
+
+    /**
+     * 获取详情数据（返回数据不带id）
+     * @param mechanismId
+     * @return
+     */
+    @GetMapping("/getDataNoId")
+    public AjaxResult getDataNoId(String mechanismId) {
+        PriceMechanismFillingMain priceMechanismFillingMain = priceMechanismFillingMainService.getDataNoId(mechanismId);
+        return AjaxResult.success(priceMechanismFillingMain);
+    }
+
+
 
     @PostMapping("/copyMechanism")
     public AjaxResult copyMechanism(@RequestBody PriceMechanismFillingRequestDto priceMechanismFillingRequestDto) {

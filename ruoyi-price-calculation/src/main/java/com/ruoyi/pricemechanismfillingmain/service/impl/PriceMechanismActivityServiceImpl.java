@@ -305,6 +305,8 @@ public class PriceMechanismActivityServiceImpl implements IPriceMechanismActivit
         System.out.println(jsonString);
         Map<String, Object> result = calculationServiceUtils.grossMargin(jsonString);
         String status = result.get("status").toString();
+        //直播价毛利率
+        String liveGrossMargin = result.get("value").toString();
         if(status.equals("error")){
             throw new RuntimeException("该物品毛利率相关数据未维护，请联系赵永霞进行数据维护后再进行测算");
         }
@@ -319,6 +321,7 @@ public class PriceMechanismActivityServiceImpl implements IPriceMechanismActivit
         String mllString = objectMapper.writeValueAsString(mlldto);
         Map<String, Object> lowStatus = calculationServiceUtils.grossMargin(mllString);
         String lowResult = lowStatus.get("status").toString();
+        String lowGrossMargin = lowStatus.get("value").toString();
         if(lowResult.equals("error")){
             throw new RuntimeException("该物品毛利率相关数据未维护，请联系赵永霞进行数据维护后再进行测算");
         }
@@ -329,6 +332,8 @@ public class PriceMechanismActivityServiceImpl implements IPriceMechanismActivit
         activity.setLowestPostTaxIncome(lowestPostTaxIncome);
         activity.setLiveFinalEvaluationResult(status);
         activity.setLowestFinalEvaluationResult(lowResult);
+        activity.setDef1(liveGrossMargin);
+        activity.setDef2(lowGrossMargin);
     }
 
     // 处理自播活动
@@ -364,6 +369,8 @@ public class PriceMechanismActivityServiceImpl implements IPriceMechanismActivit
         System.out.println(jsonString);
         Map<String, Object> result = calculationServiceUtils.grossMargin(jsonString);
         String status = result.get("status").toString();
+        //直播价毛利率
+        String liveGrossMargin = result.get("value").toString();
         if(status.equals("error")){
             throw new RuntimeException("该物品毛利率相关数据未维护，请联系赵永霞进行数据维护后再进行测算");
         }
@@ -376,6 +383,7 @@ public class PriceMechanismActivityServiceImpl implements IPriceMechanismActivit
             String mllString = objectMapper.writeValueAsString(mlldto);
             Map<String, Object> lowStatus = calculationServiceUtils.grossMargin(mllString);
             String lowResult = lowStatus.get("status").toString();
+            String lowGrossMargin = lowStatus.get("value").toString();
             if(lowResult.equals("error")){
                 throw new RuntimeException("该物品毛利率相关数据未维护，请联系赵永霞进行数据维护后再进行测算");
             }
@@ -385,6 +393,8 @@ public class PriceMechanismActivityServiceImpl implements IPriceMechanismActivit
             activity.setLowestPostTaxIncome(lowestPostTaxIncome);
             activity.setLiveFinalEvaluationResult(status);
             activity.setLowestFinalEvaluationResult(lowResult);
+            activity.setDef1(liveGrossMargin);
+            activity.setDef2(lowGrossMargin);
         }
     }
 

@@ -109,6 +109,14 @@ public class PriceMechanismActivityDto {
      */
     private String type;
 
+    /** 预留字段1 */
+    @Excel(name = "预留字段1")
+    private String def1;
+
+    /** 预留字段2 */
+    @Excel(name = "预留字段2")
+    private String def2;
+
     /** 机制货品列表 */
     private List<PriceMechanismActivityMaterialDto> materials;
 }
