@@ -6,6 +6,7 @@ import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.ruoyi.common.annotation.DataScope;
 import com.ruoyi.common.core.domain.AjaxResult;
 import com.ruoyi.pricemechanismfillingmain.domain.PriceMechanismActivity;
 import com.ruoyi.pricemechanismfillingmain.domain.PriceMechanismActivityMaterial;
@@ -46,6 +47,7 @@ public class PriceMechanismActivityServiceImpl implements IPriceMechanismActivit
      * @return 机制活动集合
      */
     @Override
+    @DataScope(deptAlias = "d", userAlias = "u")
     public List<PriceMechanismActivity> selectPriceMechanismActivityList(PriceMechanismActivity priceMechanismActivity) {
         return priceMechanismActivityMapper.selectPriceMechanismActivityList(priceMechanismActivity);
     }

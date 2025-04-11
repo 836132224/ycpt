@@ -258,7 +258,7 @@ public class PriceMechanismFillingMainServiceImpl implements IPriceMechanismFill
         main.setCreateBy(SecurityUtils.getUsername());
         main.setCreateTime(new Date());
         main.setApprovalCreationTime(new Date());
-
+        main.setDeptId(SecurityUtils.getDeptId());
         // 设置默认值
         main.setPlatformType("platform_options");
         main.setPromotionLevelValue("promotion_level");

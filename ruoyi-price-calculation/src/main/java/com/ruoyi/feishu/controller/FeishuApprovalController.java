@@ -54,8 +54,8 @@ public class FeishuApprovalController {
     public AjaxResult submitApproval(@RequestBody PriceMechanismFillingRequestDto priceMechanismFillingRequestDto) {
         try {
             // 获取当前用户手机号
-            // String mobile = getLoginUser().getUser().getPhonenumber();
-            String mobile = "+8615129805438";
+            String mobile = getLoginUser().getUser().getPhonenumber();
+//            String mobile = "+8615129805438";
             //用户的userId（飞书系统用户唯一标识）
             String feishuUserId = feishuApprovalService.getUserIdByMobile(mobile);
             if (feishuUserId == null) {

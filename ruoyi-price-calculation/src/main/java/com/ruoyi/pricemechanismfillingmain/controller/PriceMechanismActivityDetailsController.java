@@ -85,7 +85,7 @@ public class PriceMechanismActivityDetailsController extends BaseController
     /**
      * 新增机制活动详情表
      */
-    @PreAuthorize("@ss.hasPermi('system:details:add')")
+//    @PreAuthorize("@ss.hasPermi('system:details:add')")
     @Log(title = "机制活动详情表", businessType = BusinessType.INSERT)
     @PostMapping
     public AjaxResult add(@RequestBody PriceMechanismActivityDetailsDto priceMechanismActivityDetails)
