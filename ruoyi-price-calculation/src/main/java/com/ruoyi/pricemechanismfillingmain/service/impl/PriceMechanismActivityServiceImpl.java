@@ -6,6 +6,7 @@ import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.ruoyi.common.annotation.DataScope;
 import com.ruoyi.common.core.domain.AjaxResult;
 import com.ruoyi.pricemechanismfillingmain.domain.PriceMechanismActivity;
 import com.ruoyi.pricemechanismfillingmain.domain.PriceMechanismActivityMaterial;
@@ -46,6 +47,7 @@ public class PriceMechanismActivityServiceImpl implements IPriceMechanismActivit
      * @return 机制活动集合
      */
     @Override
+    @DataScope(deptAlias = "d", userAlias = "u")
     public List<PriceMechanismActivity> selectPriceMechanismActivityList(PriceMechanismActivity priceMechanismActivity) {
         return priceMechanismActivityMapper.selectPriceMechanismActivityList(priceMechanismActivity);
     }
@@ -374,28 +376,30 @@ public class PriceMechanismActivityServiceImpl implements IPriceMechanismActivit
         if(status.equals("error")){
             throw new RuntimeException("该物品毛利率相关数据未维护，请联系赵永霞进行数据维护后再进行测算");
         }
-        if (livePrice.compareTo(pagePrice) == 0) {
-            BigDecimal taxRate = new BigDecimal("0.13");
-            BigDecimal liveStreamingRevenueAfterTax = calculateAfterTaxIncome(livePrice, taxRate);
-            BigDecimal lowestPostTaxIncome = calculateAfterTaxIncome(pagePrice, taxRate);
 
-            mlldto.setPrice(lowestPostTaxIncome);
-            String mllString = objectMapper.writeValueAsString(mlldto);
-            Map<String, Object> lowStatus = calculationServiceUtils.grossMargin(mllString);
-            String lowResult = lowStatus.get("status").toString();
-            String lowGrossMargin = lowStatus.get("value").toString();
-            if(lowResult.equals("error")){
-                throw new RuntimeException("该物品毛利率相关数据未维护，请联系赵永霞进行数据维护后再进行测算");
-            }
-            activity.setPackageDiscountRate(calculatePackageDiscountRate(livePrice, retailTotalPrice));
-            activity.setMinPurchasePrice(pagePrice);
-            activity.setLiveStreamingRevenueAfterTax(liveStreamingRevenueAfterTax);
-            activity.setLowestPostTaxIncome(lowestPostTaxIncome);
-            activity.setLiveFinalEvaluationResult(status);
-            activity.setLowestFinalEvaluationResult(lowResult);
-            activity.setDef1(liveGrossMargin);
-            activity.setDef2(lowGrossMargin);
+        BigDecimal taxRate = new BigDecimal("0.13");
+        BigDecimal liveStreamingRevenueAfterTax = calculateAfterTaxIncome(livePrice, taxRate);
+        BigDecimal lowestPostTaxIncome = calculateAfterTaxIncome(pagePrice, taxRate);
+
+        mlldto.setPrice(lowestPostTaxIncome);
+        String mllString = objectMapper.writeValueAsString(mlldto);
+        Map<String, Object> lowStatus = calculationServiceUtils.grossMargin(mllString);
+        String lowResult = lowStatus.get("status").toString();
+        String lowGrossMargin = lowStatus.get("value").toString();
+        if(lowResult.equals("error")){
+            throw new RuntimeException("该物品毛利率相关数据未维护，请联系赵永霞进行数据维护后再进行测算");
         }
+        activity.setPackageDiscountRate(calculatePackageDiscountRate(livePrice, retailTotalPrice));
+        activity.setMinPurchasePrice(pagePrice);
+        activity.setLiveStreamingRevenueAfterTax(liveStreamingRevenueAfterTax);
+        activity.setLowestPostTaxIncome(lowestPostTaxIncome);
+        activity.setLiveFinalEvaluationResult(status);
+        activity.setLowestFinalEvaluationResult(lowResult);
+        activity.setDef1(liveGrossMargin);
+        activity.setDef2(lowGrossMargin);
+//        if (livePrice.compareTo(pagePrice) == 0) {
+//
+//        }
     }
 
     // 计算最终价格（考虑所有折扣）

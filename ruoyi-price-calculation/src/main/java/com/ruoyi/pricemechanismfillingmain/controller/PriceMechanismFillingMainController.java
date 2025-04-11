@@ -38,6 +38,9 @@ public class PriceMechanismFillingMainController extends BaseController {
     private IPriceMechanismActivityMaterialService priceMechanismActivityMaterialService;
 
 
+
+
+
     /**
      * 查询价格机制填报主列表
      */
@@ -101,7 +104,6 @@ public class PriceMechanismFillingMainController extends BaseController {
             Long userId = SecurityUtils.getUserId();
             Long deptId = SecurityUtils.getDeptId();
             priceMechanismFillingMain.setUserId(userId);
-            priceMechanismFillingMain.setDeptId(deptId);
 
             List<PriceMechanismFillingMain> priceMechanismFillingMains = priceMechanismFillingMainService.selectPriceMechanismFillingMainList(priceMechanismFillingMain);
             if (priceMechanismFillingMains.size() >= 3) {
