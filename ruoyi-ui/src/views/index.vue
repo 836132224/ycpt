@@ -5,9 +5,9 @@
         <div class="user-info">
           <el-avatar :src="userStore.avatar" class="user-avatar" />
           <div class="user-details">
-            <p class="detail-item">用户名称: {{ user.name }}</p>
-            <p class="detail-item">用户手机号: {{ user.phone }}</p>
-            <p class="detail-item">用户所在部门: {{ user.department }}</p>
+            <p class="detail-item">姓名: {{ userStore.name }}</p>
+            <p class="detail-item">手机: {{ userStore.userInfo.phonenumber }}</p>
+            <p class="detail-item">部门: {{ userStore.userInfo.dept.deptName }}</p>
           </div>
         </div>
       </el-col>
@@ -46,7 +46,9 @@ import { ref, computed } from 'vue';
 import { getUserDetail } from "@/api/index.js";
 import useUserStore from '@/store/modules/user'
 
+
 const userStore = useUserStore()
+console.log(userStore);
 // 模拟用户数据
 const user = ref({
   avatar: 'https://picsum.photos/50/50',
