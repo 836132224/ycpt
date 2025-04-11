@@ -67,9 +67,9 @@
       <el-table-column label="存货简称" align="center" prop="inventoryShortName" />
       <el-table-column label="存货规格" align="center" prop="inventorySpec" />
       <el-table-column label="品牌" align="center" prop="brand" />
-      <el-table-column label="产品" align="center" prop="product" />
+      <el-table-column label="产品" align="center" prop="product" v-hasPermi="['system:archive:isTrue']" />
       <el-table-column label="单价(元)" align="center" prop="unitPrice" />
-      <el-table-column label="存货成本(元)" align="center" prop="inventoryCost" />
+      <el-table-column label="存货成本(元)" align="center" prop="inventoryCost" v-hasPermi="['system:archive:isTrue']" />
       <el-table-column label="税率(%)" align="center" prop="taxRate" />
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template #default="scope">

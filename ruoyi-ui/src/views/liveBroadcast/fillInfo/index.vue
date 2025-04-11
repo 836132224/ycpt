@@ -1,6 +1,6 @@
 <template>
   <div>
-    <el-form :model="form" :rules="rules" ref="userRef" label-width="96px">
+    <el-form :model="form" :rules="rules" ref="userRef" label-width="106px">
       <el-row :gutter="20">
         <el-col :span="6">
           <el-form-item label="手机号" prop="userPhone" style="width: 100%;">
@@ -80,8 +80,8 @@
           </el-form-item>
         </el-col>
         <el-col :span="6" v-if="route.meta.title == '达播'">
-          <el-form-item label="佣金比例(%)" prop="commissionRate" label-width="106px">
-            <el-input v-model.trim="form.commissionRate" />
+          <el-form-item label="佣金比例(%)" prop="commissionRate" style="width: 100%;">
+            <el-input v-model.trim="form.commissionRate" placeholder="请输入佣金比例" />
           </el-form-item>
         </el-col>
         <el-col :span="6">
@@ -237,18 +237,17 @@ const now = new Date()
 
 
 const calculatedValue = computed(() => {
-  const regex = /^\d+(\.\d{1,2})?$/; // 正则表达式，匹配整数或两位小数
-  // form.value.pitProductionEstimation / (form.value.pitFee + (form.value.pitProductionEstimation * form.value.commissionRate))
+  // ROI=坑产预估/（坑位费+（坑产预估*佣金比例））
   const estimation = Number(form.value.pitProductionEstimation) || 0;
   const fee = Number(form.value.pitFee) || 0;
-  const rate = Number(form.value.commissionRate) / 100 || 0; // 注意commission拼写
-  if (regex.test(estimation) && regex.test(fee) && regex.test(form.value.commissionRate)) {
-    const denominator = fee + (estimation * rate);
-    if (denominator <= 0) return '0.00'; // 避免除以0或负数
-    const result = estimation / denominator;
-    return isNaN(result) ? '0.00' : Math.round(result * 100) / 100;
+  const rate = Number(form.value.commissionRate) / 100 || 0;
+  if (estimation == 0 || fee == 0 || rate == 0) {
+    return '0.00'; // 如果任何一个值为0，返回0.00 
   } else {
-    return '0.00'; // 如果输入不合法，返回0.00
+    const denominator = fee + (estimation * rate);
+    if (denominator <= 0) return '0.00'; // 避免除以 0 或负数
+    const result = estimation / denominator;
+    return isNaN(result) ? '0.00' : result.toFixed(2);
   }
 })
 watch(() => form.value, (newValue) => {
@@ -270,7 +269,7 @@ const onAddItem = () => {
           activityCrossStoreReduction: undefined,
           activityCoupon: undefined,
           activityRedEnvelope: undefined,
-          has88vip: undefined,
+          has88Vip: undefined,
           activityShoppingGoldRecharge: undefined,
           activityShoppingGoldEarned: undefined,
           retailTotalPrice: undefined,
@@ -281,7 +280,9 @@ const onAddItem = () => {
           liveFinalEvaluationResult: undefined,
           isClick: false,
           materials: [],
-          id: res.data.id
+          id: res.data.id,
+          def1: undefined,
+          def2: undefined,
         })
         // activities.value.formData = Object.assign({}, form.value)
       })
@@ -367,4 +368,8 @@ const toCalculation = () => {
 }
 </script>
 
-<style scoped lang="scss"></style>
+<style scoped lang="scss">
+::v-deep .el-input-number {
+  width: 100%;
+}
+</style>

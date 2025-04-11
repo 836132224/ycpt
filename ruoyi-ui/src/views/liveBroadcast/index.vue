@@ -22,7 +22,8 @@
           <el-form-item>
             <el-button type="primary" plain icon="Search" @click="handleQuery">搜索</el-button>
             <el-button type="primary" plain icon="Refresh" @click="resetQuery">重置</el-button>
-            <el-button type="primary" plain icon="Download" @click="handleExport">导出</el-button>
+            <el-button type="primary" plain icon="Download" @click="handleExport"
+              v-hasPermi="['system:pricemechanismfillingmain:export']">导出</el-button>
           </el-form-item>
         </el-col>
       </el-row>

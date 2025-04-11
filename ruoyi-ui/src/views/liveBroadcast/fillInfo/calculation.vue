@@ -77,7 +77,7 @@
                     </el-col>
                     <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="6">
                       <el-form-item label="88vip">
-                        <el-radio-group v-model="item.has88vip" class="ml-4" disabled>
+                        <el-radio-group v-model="item.has88Vip" class="ml-4" disabled>
                           <el-radio value="0">是</el-radio>
                           <el-radio value="1">否</el-radio>
                         </el-radio-group>
@@ -137,7 +137,8 @@
             </div>
             <el-form-item>
               <div class="footerBtn">
-                <el-button type="primary" plain icon="Tickets" @click="handleSave(1)">暂存</el-button>
+                <el-button type="primary" plain icon="Tickets" @click="handleSave(1)"
+                  v-hasPermi="['system:pricemechanismfillingmain:add']">暂存</el-button>
                 <el-button type="primary" plain icon="Tickets" :disabled="isReport != 2"
                   @click="handleSave(3)">提交审批</el-button>
                 <el-button type="primary" plain icon="Tickets" @click="handleSave(2)">测算</el-button>
@@ -185,7 +186,7 @@ const data = reactive({
     activityCrossStoreReduction: undefined,
     activityCoupon: undefined,
     activityRedEnvelope: undefined,
-    has88vip: undefined,
+    has88Vip: undefined,
     activityShoppingGoldRecharge: undefined,
     activityShoppingGoldEarned: undefined,
     retailTotalPrice: undefined,
@@ -234,14 +235,15 @@ const data = reactive({
 const { form, rules } = toRefs(data);
 const activityId = ref()
 const listInfo = ref()
+const activityIndex = ref()
 function handleView (item, index) {
   activityId.value = item.id
   activteVisable.value = true
+  activityIndex.value = index
   activities.value.tableData[index].isClick = true
   getInfo(activityId.value).then(res => {
     listInfo.value = res.data
     console.log(res.data);
-
   })
 }
 function handleSave (type) {
@@ -270,6 +272,8 @@ function handleSave (type) {
               tableItem.liveStreamingRevenueAfterTax = responseItem.liveStreamingRevenueAfterTax;
               tableItem.lowestPostTaxIncome = responseItem.lowestPostTaxIncome;
               tableItem.lowestFinalEvaluationResult = responseItem.lowestFinalEvaluationResult;
+              tableItem.def1 = responseItem.def1;
+              tableItem.def2 = responseItem.def2
             }
           });
           proxy.$modal.msgSuccess("操作成功");
@@ -318,9 +322,10 @@ function changeData (val) {
       res.activityCrossStoreReduction = val.activityCrossStoreReduction
       res.activityCoupon = val.activityCoupon
       res.activityRedEnvelope = val.activityRedEnvelope
-      res.has88vip = val.has88vip
+      res.has88Vip = val.has88Vip
       res.activityShoppingGoldRecharge = val.activityShoppingGoldRecharge
       res.activityShoppingGoldEarned = val.activityShoppingGoldEarned
+      res.isClick = true
     }
   })
   activteVisable.value = false;

@@ -4,8 +4,8 @@
       <el-form :model="formData" ref="formRef" :inline="true" label-width="68px">
         <el-row>
           <el-col :span="4">
-            <el-form-item label="88vip" prop="has88vip" style="display: flex;flex-direction: row;">
-              <el-radio-group v-model="formData.has88vip" class="ml-4">
+            <el-form-item label="88vip" prop="has88Vip" style="display: flex;flex-direction: row;">
+              <el-radio-group v-model="formData.has88Vip" class="ml-4">
                 <el-radio value="0">是</el-radio>
                 <el-radio value="1">否</el-radio>
               </el-radio-group>
@@ -22,9 +22,9 @@
               <div v-for="item in formData.crossStoreList" class="box-item">
                 <el-row :gutter="10">
                   <el-col :span="10" style="display: flex;align-items: center;">满：
-                    <el-input-number v-model="item.activityCrossStoreFull" :min="0" /></el-col>
+                    <el-input-number v-model="item.activityCrossStoreFull" :min="0" :controls="false" /></el-col>
                   <el-col :span="10" style="display: flex;align-items: center;">减：
-                    <el-input-number v-model="item.activityCrossStoreReduction" :min="0" /></el-col>
+                    <el-input-number v-model="item.activityCrossStoreReduction" :min="0" :controls="false" /></el-col>
                   <el-col :span="4" style="display: flex;align-items: center;">
                     <div class="icon" @click="formData.crossStoreList.splice(formData.crossStoreList.indexOf(item), 1)">
                       <img src="@/assets/icons/minus.png" style="width: 100%;height: 100%;" />
@@ -45,7 +45,7 @@
                     优惠券：
                   </el-col>
                   <el-col :span="15">
-                    <el-input-number v-model="item.activityCoupon" :min="0" style="width: 100%;" />
+                    <el-input-number v-model="item.activityCoupon" :min="0" style="width: 100%;" :controls="false" />
                   </el-col>
                   <el-col :span="4" style="display: flex;align-items: center;">
                     <div class="icon" @click="formData.couponList.splice(formData.couponList.indexOf(item), 1)">
@@ -65,7 +65,8 @@
                 <el-row :gutter="10" :align="'middle'">
                   <el-col :span="20" style="display: flex;align-items: center;">
                     <span style="width: 45px;"> 红包： </span>
-                    <el-input-number v-model="item.activityRedEnvelope" :min="0" style="width: 90%;"></el-input-number>
+                    <el-input-number v-model="item.activityRedEnvelope" :min="0" style="width: 90%;"
+                      :controls="false"></el-input-number>
                   </el-col>
                   <el-col :span="4" style="display: flex;align-items: center;">
                     <div class="icon"
@@ -89,10 +90,10 @@
               <div v-for="item in formData.shoppingGoldList" class="box-item">
                 <el-row :gutter="10">
                   <el-col :span="10" style="display: flex;align-items: center;"> 充：
-                    <el-input-number v-model="item.activityShoppingGoldRecharge" maxlength="50" :min="0" />
+                    <el-input-number v-model="item.activityShoppingGoldRecharge" :min="0" :controls="false" />
                   </el-col>
                   <el-col :span="10" style="display: flex;align-items: center;">得：
-                    <el-input-number v-model="item.activityShoppingGoldEarned" maxlength="50" :min="0" />
+                    <el-input-number v-model="item.activityShoppingGoldEarned" :min="0" :controls="false" />
                   </el-col>
                   <el-col :span="4" style="display: flex;align-items: center;">
                     <div class="icon"
@@ -128,24 +129,10 @@ const formData = ref({
   crossStoreList: [{ activityCrossStoreFull: 0, activityCrossStoreReduction: 0 }],
   couponList: [{ activityCoupon: 0 }],
   redEnvelopeList: [{ activityRedEnvelope: 0 }],
-  has88vip: "1",
-  shoppingGoldList: [{ activityShoppingGoldRecharge: 0, activityShoppingGoldEarned: 0 }]
+  shoppingGoldList: [{ activityShoppingGoldRecharge: 0, activityShoppingGoldEarned: 0 }],
+  has88Vip: "1",
 });
-// const crossStoreList = ref([{
-//   activityCrossStoreFull: 0,
-//   activityCrossStoreReduction: 0
-// }]);
-// const couponList = ref([{
-//   activityCoupon: 0
-// }]);
-// const redEnvelopeList = ref([{
-//   activityRedEnvelope: 0
-// }]);
-// const has88vip = ref("1");
-// const shoppingGoldList = ref([{
-//   activityShoppingGoldRecharge: 0,
-//   activityShoppingGoldEarned: 0
-// }]);
+
 const emits = defineEmits(['changeData']);
 function handleAddItem (list, key1, key2) {
   const newItem = {
@@ -169,19 +156,21 @@ const props = defineProps({
 const activityId = ref(null)
 watch(() => [props.activityId, props.listInfo], ([newVal, newList]) => {
   activityId.value = newVal
-  if (newList.crossStoreList && newList.crossStoreList?.length > 0 && newList.couponList && newList.couponList?.length > 0 && newList.redEnvelopeList && newList.redEnvelopeList?.length > 0 && newList.shoppingGoldList?.length > 0 && newList.shoppingGoldList) {
+  if (newList && newList.activityId) {
     formData.value = { ...newList }
-    formData.value.has88vip = newList.has88vip || "1"
-    formData.value.activityId = activityId.value
-  } else {
-    formData.value = {
-      activityId: activityId.value,
-      crossStoreList: [{ activityCrossStoreFull: 0, activityCrossStoreReduction: 0 }],
-      couponList: [{ activityCoupon: 0 }],
-      redEnvelopeList: [{ activityRedEnvelope: 0 }],
-      has88vip: "1",
-      shoppingGoldList: [{ activityShoppingGoldRecharge: 0, activityShoppingGoldEarned: 0 }]
-    }
+    formData.value.has88Vip = newList.has88Vip + '' || "1"
+  }
+  if (newList.crossStoreList && newList.crossStoreList?.length == 0) {
+    formData.value.crossStoreList = [{ activityCrossStoreFull: 0, activityCrossStoreReduction: 0 }]
+  }
+  if (newList.couponList && newList.couponList?.length == 0) {
+    formData.value.couponList = [{ activityCoupon: 0 }]
+  }
+  if (newList.redEnvelopeList && newList.redEnvelopeList?.length == 0) {
+    formData.value.redEnvelopeList = [{ activityRedEnvelope: 0 }]
+  }
+  if (newList.shoppingGoldList && newList.shoppingGoldList?.length == 0) {
+    formData.value.shoppingGoldList = [{ activityShoppingGoldRecharge: 0, activityShoppingGoldEarned: 0 }]
   }
 }, { immediate: true })
 function submitBtn () {
@@ -231,7 +220,7 @@ function submitBtn () {
     activityShoppingGoldEarned: maxshoppListres.activityShoppingGoldEarned,
     activityCoupon: maxcoupon.activityCoupon,
     activityRedEnvelope: maxredEnvelope.activityRedEnvelope,
-    has88vip: formData.value.has88vip,
+    has88Vip: formData.value.has88Vip,
     activityId: activityId.value,
   }
   getDetails(formData.value).then(res => {

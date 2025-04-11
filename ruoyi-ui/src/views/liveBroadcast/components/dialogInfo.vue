@@ -22,6 +22,10 @@
           align="center">
           <template #default="scope" v-if="item.props == item.slots"> </template>
         </el-table-column>
+        <el-table-column prop="def1" label="直播价毛利率" show-overflow-tooltip align="center"
+          v-hasPermi="['system:pricemechanismfillingmain:isTrue']" />
+        <el-table-column prop="def2" label="最低价毛利率" show-overflow-tooltip align="center"
+          v-hasPermi="['system:pricemechanismfillingmain:isTrue']" />
       </el-table>
       <template #footer>
         <span class="dialog-footer">
