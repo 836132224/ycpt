@@ -50,22 +50,26 @@
         <el-row :gutter="20">
           <el-col :span="6">
             <el-form-item label="商品名称" style="width: 100%;">
-              <el-input v-model="queryParams.inventoryName" placeholder="请输入商品名称" />
+              <el-input v-model="queryParams.inventoryName" placeholder="请输入商品名称" clearable />
             </el-form-item>
           </el-col>
           <el-col :span="6">
             <el-form-item label="商品简称">
-              <el-input v-model="queryParams.inventoryShortName" placeholder="请输入商品简称" />
+              <el-input v-model="queryParams.inventoryShortName" placeholder="请输入商品简称" clearable />
             </el-form-item>
           </el-col>
           <el-col :span="6">
             <el-form-item label="商品编号">
-              <el-input v-model="queryParams.inventoryCode" placeholder="请输入商品编号" />
+              <el-select v-model="queryParams.inventoryCode" filterable remote reserve-keyword placeholder="请选择存货编码"
+                :remote-method="getNameList" :loading="loading" clearable>
+                <el-option v-for="item in fromWdtList" :key="item.inventoryCode" :label="item.inventoryCode"
+                  :value="item.inventoryCode" />
+              </el-select>
             </el-form-item>
           </el-col>
           <el-col :span="6">
             <el-form-item label="品牌">
-              <el-select v-model="queryParams.brandKey" placeholder="请选择品牌">
+              <el-select v-model="queryParams.brandKey" placeholder="请选择品牌" clearable>
                 <el-option v-for="item in brand_choice" :key="item.value" :label="item.label" :value="item.value"
                   @change="getList" />
               </el-select>
@@ -105,7 +109,7 @@
 </template>
 
 <script setup>
-import { listArchive, findTypeByBrand } from "@/api/calculation/materialarchive/materialarchive.js";
+import { listArchive, findTypeByBrand, getArchiveNameList } from "@/api/calculation/materialarchive/materialarchive.js";
 import useUserStore from "@/store/modules/user";
 const { userInfo } = useUserStore();
 const route = useRoute();
@@ -162,6 +166,7 @@ const shopProps = [
   { props: 'product', label: '分类', },
   { props: 'unitPrice', label: '价格', },
 ]
+const fromWdtList = ref([])
 function resetQuery () {
   queryParams.value = {
     pageNum: 1,
@@ -275,6 +280,16 @@ function handleRowClick (row, column, event) {
   } else {
     // 折叠行
     expandedKeys.value = []
+  }
+}
+async function getNameList (query) {
+  if (query) {
+    setTimeout(async () => {
+      const { data } = await getArchiveNameList({ inventoryCode: query })
+      fromWdtList.value = data
+    }, 200)
+  } else {
+    fromWdtList.value = []
   }
 }
 </script>
