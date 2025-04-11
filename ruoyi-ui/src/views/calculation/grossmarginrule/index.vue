@@ -51,17 +51,17 @@
 
     <el-table v-loading="loading" :data="grossmarginruleList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="机制类型" align="center" prop="mechanismType">
-        <template #default="scope">
-          <dict-tag :options="mechanism_list" :value="scope.row.mechanismType" />
-        </template>
-      </el-table-column>
       <el-table-column label="品牌" align="center" prop="brandDictionaryKey">
         <template #default="scope">
           <dict-tag :options="brand_choice" :value="scope.row.brandDictionaryKey" />
         </template>
       </el-table-column>
       <el-table-column label="产品分类" align="center" prop="product" />
+      <el-table-column label="机制类型" align="center" prop="mechanismType">
+        <template #default="scope">
+          <dict-tag :options="mechanism_list" :value="scope.row.mechanismType" />
+        </template>
+      </el-table-column>
       <el-table-column label="大促等级" align="center" prop="promotionLevelKey">
         <template #default="scope">
           <dict-tag :options="promotion_level" :value="scope.row.promotionLevelKey" />
@@ -79,7 +79,7 @@
       </el-table-column> -->
       <el-table-column label="底线毛利率(%)" align="center" prop="grossProfitMarginBottomLine">
         <template #default="scope">
-          {{ scope.row.grossProfitMarginBottomLine * 100 }}
+          {{ (scope.row.grossProfitMarginBottomLine * 100).toFixed(3) + '%' }}
         </template>
       </el-table-column>
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
@@ -144,8 +144,8 @@
       </template>
     </el-dialog>
     <el-dialog title="毛利率规则查看" v-model="rulesOpen" width="40%" append-to-body draggable destroy-on-close>
-      <div class="text">① 计算单品税后收入：单品税后收入=（顾客到手价or顾客最低到手价单品总零售价占比）/（1+税率）</div>
-      <div class="text" style="margin-left: 20px;">总税后收入=单品税后收入</div>
+      <div class="text">① 计算单品税后收入：单品税后收入=((顾客到手价or顾客最低到手价)*单品总零售价占比)/(1+税率)</div>
+      <div class="text" style="margin-left: 20px;">总税后收入=单品税后收入合计</div>
       <div class="text">② 计算税金及附加：税金及附加=总税后收入 *
         <span style="color: coral;">{{ grossprofit_rules[0]?.dictValue }}</span>
       </div>

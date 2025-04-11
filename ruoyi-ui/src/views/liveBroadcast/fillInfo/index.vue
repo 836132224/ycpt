@@ -16,7 +16,7 @@
         <el-col :span="6">
           <el-form-item label="平台" prop="platformKey">
             <el-select v-model.trim="form.platformKey" placeholder="请选择平台"
-              @change="changeDict(platform_options, 'platformKey', 'platformName')">
+              @change="changeDict(platform_options, 'platformKey', 'platformName')" clearable>
               <el-option v-for="dict in platform_options" :key="dict.value" :label="dict.label"
                 :value="dict.value"></el-option>
             </el-select>
@@ -25,7 +25,7 @@
         <el-col :span="6">
           <el-form-item label="大促等级" prop="promotionLevelKey">
             <el-select v-model.trim="form.promotionLevelKey" placeholder="请选择大促等级"
-              @change="changeDict(promotion_level, 'promotionLevelKey', 'promotionLevelName')">
+              @change="changeDict(promotion_level, 'promotionLevelKey', 'promotionLevelName')" clearable>
               <el-option v-for="dict in promotion_level" :key="dict.value" :label="dict.label"
                 :value="dict.value"></el-option>
             </el-select>
@@ -35,13 +35,17 @@
 
         <el-col :span="6" v-if="route.meta.title == '达播'">
           <el-form-item label="达人名称" prop="expertName">
-            <el-input v-model.trim="form.expertName" placeholder="请输入达人名称" />
+            <!-- <el-input v-model.trim="form.expertName" placeholder="请输入达人名称" /> -->
+            <el-select v-model="form.expertName" filterable remote allow-create default-first-option
+              :reserve-keyword="false" placeholder="请输入达人名称" :remote-method="getNameHistory" clearable>
+              <el-option v-for="item in nameList" :key="item.id" :label="item.expertName" :value="item.expertName" />
+            </el-select>
           </el-form-item>
         </el-col>
         <el-col :span="6" v-if="route.meta.title == '达播'">
           <el-form-item label="达人等级" prop="expertLevelKey">
             <el-select v-model.trim="form.expertLevelKey" placeholder="请选择达人等级"
-              @change="changeDict(expert_level, 'expertLevelKey', 'expertLevelName')">
+              @change="changeDict(expert_level, 'expertLevelKey', 'expertLevelName')" clearable>
               <el-option v-for="dict in expert_level" :key="dict.value" :label="dict.label"
                 :value="dict.value"></el-option>
             </el-select>
@@ -51,7 +55,8 @@
         <el-col :span="6" v-if="route.meta.title == '达播'">
           <el-form-item label="合作频次" prop="cooperationFrequencyKey">
             <el-select v-model.trim="form.cooperationFrequencyKey" placeholder="请选择合作频次"
-              @change="changeDict(cooperation_frequency, 'cooperationFrequencyKey', 'cooperationFrequencyName')">
+              @change="changeDict(cooperation_frequency, 'cooperationFrequencyKey', 'cooperationFrequencyName')"
+              clearable>
               <el-option v-for="dict in cooperation_frequency" :key="dict.value" :label="dict.label"
                 :value="dict.value"></el-option>
             </el-select>
@@ -61,7 +66,7 @@
         <el-col :span="6">
           <el-form-item label="优惠方式" prop="discountMethodsKey">
             <el-select v-model.trim="form.discountMethodsKey" placeholder="请选择优惠方式"
-              @change="changeDict(discount_methods, 'discountMethodsKey', 'discountMethodsName')">
+              @change="changeDict(discount_methods, 'discountMethodsKey', 'discountMethodsName')" clearable>
               <el-option v-for="dict in discount_methods" :key="dict.value" :label="dict.label"
                 :value="dict.value"></el-option>
             </el-select>
@@ -70,28 +75,32 @@
 
         <el-col :span="6" v-if="route.meta.title == '达播'">
           <el-form-item label="坑位费" prop="pitFee">
-            <el-input v-model.trim.trim="form.pitFee" placeholder="请输入坑位费" />
+            <el-input v-model.trim.trim="form.pitFee" placeholder="请输入坑位费" clearable />
           </el-form-item>
         </el-col>
         <el-col :span="6" v-if="route.meta.title == '达播'">
           <el-form-item label="直播时间" prop="liveTime">
             <el-date-picker v-model.trim="form.liveTime" type="datetime" placeholder="请选择直播时间"
-              value-format="YYYY-MM-DD HH:mm:ss" style="width: 100%;" />
+              value-format="YYYY-MM-DD HH:mm:ss" style="width: 100%;" clearable />
           </el-form-item>
         </el-col>
         <el-col :span="6" v-if="route.meta.title == '达播'">
           <el-form-item label="佣金比例(%)" prop="commissionRate" style="width: 100%;">
-            <el-input v-model.trim="form.commissionRate" placeholder="请输入佣金比例" />
+            <el-input v-model.trim="form.commissionRate" placeholder="请输入佣金比例" clearable />
           </el-form-item>
         </el-col>
         <el-col :span="6">
           <el-form-item label="直播间名称" prop="liveRoomName">
-            <el-input v-model.trim="form.liveRoomName" placeholder="请输入直播间名称" />
+            <el-select v-model="form.liveRoomName" filterable remote allow-create default-first-option
+              :reserve-keyword="false" placeholder="请输入直播间名称" :remote-method="getliveNameHistory" clearable>
+              <el-option v-for="item in liveNameList" :key="item.id" :label="item.liveRoomName"
+                :value="item.liveRoomName" />
+            </el-select>
           </el-form-item>
         </el-col>
         <el-col :span="6" v-if="route.meta.title == '达播'">
           <el-form-item label="坑产预估" prop="pitProductionEstimation">
-            <el-input v-model.trim="form.pitProductionEstimation" placeholder="请输入坑产预估" />
+            <el-input v-model.trim="form.pitProductionEstimation" placeholder="请输入坑产预估" clearable />
           </el-form-item>
         </el-col>
         <el-col :span="6" v-if="route.meta.title == '达播'">
@@ -102,7 +111,7 @@
         <el-col :span="6">
           <el-form-item label="品牌" prop="brandDictionaryKey">
             <el-select v-model.trim="form.brandDictionaryKey" placeholder="请选择品牌"
-              @change="changeDict(brand_choice, 'brandDictionaryKey', 'brandDictionaryName')">
+              @change="changeDict(brand_choice, 'brandDictionaryKey', 'brandDictionaryName')" clearable>
               <el-option v-for="item in brand_choice" :key="item.value" :label="item.label"
                 :value="item.value"></el-option>
             </el-select>
@@ -133,14 +142,15 @@ import dayjs from 'dayjs'
 import tableItem from "./tableItem.vue";
 import calculationDialog from "./calculation.vue";
 import useUserStore from "@/store/modules/user";
-import { getId, getDetailData, getDataNoId } from "@/api/calculation/materialarchive/materialarchive.js";
+import { getId, getDetailData, getDataNoId, getExpertNameAndLiveName } from "@/api/calculation/materialarchive/materialarchive.js";
 const { userInfo } = useUserStore();
 const { proxy } = getCurrentInstance();
 const { brand_choice, discount_methods, cooperation_frequency, expert_level, promotion_level, platform_options } = proxy.useDict("brand_choice", "discount_methods", "cooperation_frequency", "expert_level", "promotion_level", "platform_options");
 const route = useRoute()
 const router = useRouter()
 
-
+const liveNameList = ref(null)
+const nameList = ref([])
 const mechanismId = ref(null)
 const activities = ref({
   tableData: [],
@@ -364,6 +374,28 @@ const toCalculation = () => {
     })
 
     activities.value.dialogVisible = true
+  }
+}
+
+function getNameHistory (query) {
+  if (query) {
+    getExpertNameAndLiveName({ expertName: form.value.expertName, liveName: null }).then(res => {
+      console.log(res.data);
+      nameList.value = res.data
+      // form.value.liveRoomName = res.data.liveRoomName
+    })
+  } else {
+    nameList.value = []
+  }
+}
+
+function getliveNameHistory (query) {
+  if (query) {
+    getExpertNameAndLiveName({ liveName: form.value.liveRoomName, expertName: null }).then(res => {
+      liveNameList.value = res.data
+    })
+  } else {
+    liveNameList.value = []
   }
 }
 </script>

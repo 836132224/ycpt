@@ -191,3 +191,12 @@ export function getDataNoId(mechanismId) {
         }
     })
 }
+
+// /system/pricemechanismfillingmain/getExpertNameAndLiveName
+export function getExpertNameAndLiveName(query) {
+    return request({
+        url: '/system/pricemechanismfillingmain/getExpertNameAndLiveName',
+        method: 'get',
+        params: query
+    })
+}

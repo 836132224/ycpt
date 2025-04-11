@@ -22,13 +22,16 @@
           <el-form-item>
             <el-button type="primary" plain icon="Search" @click="handleQuery">搜索</el-button>
             <el-button type="primary" plain icon="Refresh" @click="resetQuery">重置</el-button>
-            <el-button type="primary" plain icon="Download" @click="handleExport"
-              v-hasPermi="['system:pricemechanismfillingmain:export']">导出</el-button>
+
           </el-form-item>
         </el-col>
       </el-row>
     </el-form>
-
+    <el-row style="margin-bottom: 10px;">
+      <el-button type="warning" plain icon="Download" @click="handleExport"
+        v-hasPermi="['system:pricemechanismfillingmain:export']">导出</el-button>
+      <el-button type="primary" plain icon="Plus" @click="handleAdd">新增</el-button>
+    </el-row>
     <el-table :data="tableData" style="width: 100%">
       <el-table-column :prop="item.props" :label="item.label" v-for="item in tableProps" show-overflow-tooltip
         :width="item.width" align="center" v-if="activeName == 0">
@@ -194,26 +197,17 @@ function handleExport () {
 
 async function toPage (row, isUpdata) {
   let id = row.id;
-  // if (!isUpdata) {
-  //   const { data } = await copyMechanism({ id: row.id })
-  //   id = data.id
-  //   if (activeName.value == 0) {
-  //     router.push('/priceCalculation/fillInfo/exSupport?mechanismId=' + id + '&isUpdata=' + isUpdata)
-  //   } else {
-  //     router.push('/priceCalculation/fillInfo/selfSupport?mechanismId=' + id + '&isUpdata=' + isUpdata)
-  //   }
-  // } else {
-  //   id = row.id;
-  //   if (activeName.value == 0) {
-  //     router.push('/priceCalculation/fillInfo/exSupport?mechanismId=' + id + '&isUpdata=' + isUpdata)
-  //   } else {
-  //     router.push('/priceCalculation/fillInfo/selfSupport?mechanismId=' + id + '&isUpdata=' + isUpdata)
-  //   }
-  // }
   if (activeName.value == 0) {
     router.push('/priceCalculation/fillInfo/exSupport?mechanismId=' + id + '&isUpdata=' + isUpdata)
   } else {
     router.push('/priceCalculation/fillInfo/selfSupport?mechanismId=' + id + '&isUpdata=' + isUpdata)
+  }
+}
+function handleAdd () {
+  if (activeName.value == 0) {
+    router.push('/priceCalculation/fillInfo/exSupport')
+  } else {
+    router.push('/priceCalculation/fillInfo/selfSupport')
   }
 }
 getList()
