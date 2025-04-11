@@ -346,9 +346,6 @@
     <update id="updatePriceMechanismFillingMain">
         update price_mechanism_filling_main
         <set>
-            <if test="createTime != null">
-                create_time = #{createTime},
-            </if>
             <if test="userId != null">
                 user_id = #{userId},
             </if>
@@ -421,9 +418,6 @@
             <if test="pitFee != null">
                 pit_fee = #{pitFee},
             </if>
-            <if test="liveTime != null">
-                live_time = #{liveTime},
-            </if>
             <if test="commissionRate != null">
                 commission_rate = #{commissionRate},
             </if>
@@ -451,17 +445,11 @@
             <if test="remark != null">
                 remark = #{remark},
             </if>
-            <if test="approvalCreationTime != null and approvalCreationTime != ''">
-                approval_creation_time = #{approvalCreationTime},
-            </if>
             <if test="createBy != null">
                 create_by = #{createBy},
             </if>
             <if test="updateBy != null">
                 update_by = #{updateBy},
-            </if>
-            <if test="updateTime != null">
-                update_time = #{updateTime},
             </if>
             <if test="delFlag != null">
                 del_flag = #{delFlag},

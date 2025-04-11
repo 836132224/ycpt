@@ -49,4 +49,10 @@ public interface FeishuApprovalService {
      */
     int syncApprovalStatus(String instanceId);
 
+
+    /**
+     * 同步所有审批状态
+     */
+    public void syncAllPendingApprovals();
+
 }

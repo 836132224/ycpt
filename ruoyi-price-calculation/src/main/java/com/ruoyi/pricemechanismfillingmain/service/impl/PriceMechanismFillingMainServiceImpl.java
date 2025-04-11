@@ -266,7 +266,7 @@ public class PriceMechanismFillingMainServiceImpl implements IPriceMechanismFill
         main.setCooperationFrequencyType("cooperation_frequency");
         main.setDiscountMethodsType("discount_methods");
         main.setBrandDictionaryType("brand_choice");
-        main.setApprovalProcessId("0");
+        main.setApprovalProcessId(dto.getApprovalProcessId());
         if(Objects.nonNull(main.getMechanismStatus()) && Objects.nonNull(main.getApprovalResult())){
             return main;
         } else {

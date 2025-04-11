@@ -46,7 +46,6 @@ public class FeishuApprovalController {
         ajaxResult.put("code",jsonObject.getIntValue("code"));
         ajaxResult.put("msg",jsonObject.getString("msg"));
         ajaxResult.put("data",jsonObject.getJSONObject("data"));
-
         return ajaxResult;
     }
 
@@ -166,6 +165,7 @@ public class FeishuApprovalController {
                  }
                 priceMechanismFillingRequestDto.setApprovalResult("进行中");
                 priceMechanismFillingRequestDto.setMechanismStatus(2);
+                priceMechanismFillingRequestDto.setApprovalProcessId(approvalCode);
                 PriceMechanismFillingMain result = priceMechanismFillingMainService.insertPriceMechanism(priceMechanismFillingRequestDto);
 //                if (i == -1) {
 //                    return AjaxResult.error("ROI数据有误,请核对后进行测算");

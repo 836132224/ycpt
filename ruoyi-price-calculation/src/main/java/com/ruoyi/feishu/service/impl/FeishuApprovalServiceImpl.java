@@ -13,6 +13,8 @@ import com.lark.oapi.service.contact.v3.model.UserContactInfo;
 import com.ruoyi.common.utils.http.HttpUtils;
 import com.ruoyi.feishu.config.FeishuConfig;
 import com.ruoyi.feishu.service.FeishuApprovalService;
+import com.ruoyi.pricemechanismfillingmain.domain.PriceMechanismFillingMain;
+import com.ruoyi.pricemechanismfillingmain.mapper.PriceMechanismFillingMainMapper;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.*;
@@ -23,6 +25,7 @@ import java.net.URI;
 import java.nio.charset.StandardCharsets;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -40,6 +43,9 @@ public class FeishuApprovalServiceImpl implements FeishuApprovalService {
 
     @Autowired
     private RestTemplate restTemplate;
+
+    @Autowired
+    private PriceMechanismFillingMainMapper priceMechanismFillingMainMapper;
 
 
     // 缓存令牌及其过期时间
@@ -242,6 +248,18 @@ public class FeishuApprovalServiceImpl implements FeishuApprovalService {
             }
         }else {
             return -1;
+        }
+    }
+
+    @Override
+    public void syncAllPendingApprovals() {
+        PriceMechanismFillingMain priceMechanismFillingMain = new PriceMechanismFillingMain();
+        List<PriceMechanismFillingMain> priceMechanismFillingMains = priceMechanismFillingMainMapper.selectPriceMechanismFillingMainList(priceMechanismFillingMain);
+        for (PriceMechanismFillingMain mechanismFillingMain : priceMechanismFillingMains) {
+            String approvalProcessId = mechanismFillingMain.getApprovalProcessId();
+            int i = syncApprovalStatus(approvalProcessId);
+            mechanismFillingMain.setMechanismStatus(i);
+            int result = priceMechanismFillingMainMapper.updatePriceMechanismFillingMain(mechanismFillingMain);
         }
     }
 }
