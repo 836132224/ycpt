@@ -132,10 +132,6 @@ const queryParams = ref({
   inventoryCost: null,
   taxRate: null,
 });
-watch(() => activities.value.formData, (newVal) => {
-  queryParams.value.brandKey = newVal.brandDictionaryKey;
-}, { deep: true, immediate: true });
-
 const productList = ref([])
 const total = ref(0)
 const queryRef = ref(null)
@@ -155,8 +151,10 @@ const tableShopRef = ref()
 const loading = ref(false)
 const num = ref(1)
 const value = ref('')
+const activeName = ref(null)
 const multipleSelection = ref([])
 const tableIndex = ref(null)
+const fromWdtList = ref([])
 const shopProps = [
   { props: 'inventoryName', label: '货品名称' },
   { props: 'inventoryShortName', label: '货品简称' },
@@ -166,7 +164,21 @@ const shopProps = [
   { props: 'product', label: '分类', },
   { props: 'unitPrice', label: '价格', },
 ]
-const fromWdtList = ref([])
+
+watch(() => activities.value.formData, (newVal) => {
+  queryParams.value.brandKey = newVal.brandDictionaryKey;
+  activeName.value = route.meta.title === '达播' ? newVal?.expertName : userInfo.userName
+  if (newVal?.expertName) {
+    activities.value.tableData.forEach(res => {
+      if (res.activityName) {
+        res.activityName = activeName.value + '-' + res.activityName.split('-').slice(1, res.activityName.split('-').length).join('-')
+      }
+      else {
+        res.activityName = activeName.value + '-'
+      }
+    })
+  }
+}, { deep: true, immediate: true });
 function resetQuery () {
   queryParams.value = {
     pageNum: 1,
@@ -233,8 +245,7 @@ function selectList () {
 
 function handleSave () {
   if (activities.value.tableData[tableIndex.value].materials.length == 0) {
-    const username = route.meta.title == '达播' ? activities.value.formData.expertName : userInfo.userName
-    activities.value.tableData[tableIndex.value].activityName = username + '-' + multipleSelection.value[0].inventoryName + ' -1'
+    activities.value.tableData[tableIndex.value].activityName = activeName.value + '-' + multipleSelection.value[0].inventoryName + '-' + Number(tableIndex.value + 1)
   }
   const materials = multipleSelection.value.map(item => {
     return {
@@ -260,15 +271,24 @@ function handleDelS (index, ind) {
 }
 function handleDelM (index) {
   activities.value.tableData.splice(index, 1)
-  expandedRowKeys.value = expandedRowKeys.value
+  expandedKeys.value = expandedKeys.value
     .filter(key => key !== index)
     .map(key => key > index ? key - 1 : key) // 调整后续行的索引
+  activities.value.tableData.forEach((res, ind) => {
+    if (res.activityName) {
+      res.activityName = activeName.value + '-' + res.activityName.split('-').slice(1, -1) + '-' + Number(ind + 1)
+    }
+  })
 }
 function handleTableClick (e) {
   e.stopPropagation()
 }
 function handleChange (list, val, index, ind) {
   activities.value.tableData[ind].materials[index].materialPropertiesName = list.find(item => item.value == val).label;
+  const findind = activities.value.tableData[ind].materials.findIndex(res => res.materialPropertiesName == '主品' || res.materialPropertiesName == '秒杀品')
+  if (findind !== -1) {
+    activities.value.tableData[ind].activityName = activeName.value + '-' + activities.value.tableData[ind].materials[findind].materialName + '-' + Number(ind + 1)
+  }
 }
 
 function handleRowClick (row, column, event) {
