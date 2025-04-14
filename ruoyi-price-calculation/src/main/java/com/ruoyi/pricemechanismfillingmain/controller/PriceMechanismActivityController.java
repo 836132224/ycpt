@@ -107,7 +107,6 @@ public class PriceMechanismActivityController extends BaseController {
 
     @PostMapping("/findCalData")
     public AjaxResult findCalData(@RequestBody PriceMechanismFillingRequestDto priceMechanismFillingRequestDto) throws JsonProcessingException {
-
         AjaxResult list = priceMechanismActivityService.selectPriceMechanismActivity(priceMechanismFillingRequestDto);
         return list;
     }

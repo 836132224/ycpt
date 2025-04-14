@@ -133,6 +133,45 @@ public class PriceMechanismActivity extends BaseEntity {
     @Excel(name = "预留字段5")
     private String def5;
 
+    /**
+     * 二手价控制
+     */
+    private String secondHandStatus;
+
+    /**
+     * A价控制
+     */
+    private String aPriceStatus;
+
+    /**
+     * 单支核算
+     */
+    private String singlePriceStatus;
+
+    public String getSecondHandStatus() {
+        return secondHandStatus;
+    }
+
+    public void setSecondHandStatus(String secondHandStatus) {
+        this.secondHandStatus = secondHandStatus;
+    }
+
+    public String getaPriceStatus() {
+        return aPriceStatus;
+    }
+
+    public void setaPriceStatus(String aPriceStatus) {
+        this.aPriceStatus = aPriceStatus;
+    }
+
+    public String getSinglePriceStatus() {
+        return singlePriceStatus;
+    }
+
+    public void setSinglePriceStatus(String singlePriceStatus) {
+        this.singlePriceStatus = singlePriceStatus;
+    }
+
     private List<PriceMechanismActivityMaterial> materials;
 
     public List<PriceMechanismActivityMaterial> getMaterials() {
