@@ -34,6 +34,9 @@
         <result property="createBy" column="create_by"/>
         <result property="updateBy" column="update_by"/>
         <result property="updateTime" column="update_time"/>
+        <result property="secondHandStatus" column="second_hand_status"/>
+        <result property="aPriceStatus" column="a_price_status"/>
+        <result property="singlePriceStatus" column="single_price_status"/>
         <result property="delFlag" column="del_flag"/>
         <result property="def1" column="def1"/>
         <result property="def2" column="def2"/>
@@ -48,7 +51,9 @@
         live_final_evaluation_result, lowest_post_tax_income, lowest_final_evaluation_result, market_average_price,
         average_average_price, activity_cross_store_full, activity_cross_store_reduction, activity_coupon,
         activity_red_envelope, activity_shopping_gold_recharge, activity_shopping_gold_earned, has_88vip,
-        activity_details, create_by, update_by, update_time, del_flag, def1, def2, def3, def4, def5
+        activity_details, create_by, update_by, update_time, del_flag, def1, def2, def3, def4, def5, second_hand_status,
+        a_price_status, single_price_status
+        from price_mechanism_activity
     </sql>
 
     <select id="selectPriceMechanismActivityList" resultMap="PriceMechanismActivityResult">
@@ -203,6 +208,9 @@
             <if test="createBy != null">create_by,</if>
             <if test="updateBy != null">update_by,</if>
             <if test="updateTime != null">update_time,</if>
+            <if test="secondHandStatus != null">second_hand_status,</if>
+            <if test="aPriceStatus != null">a_price_status,</if>
+            <if test="singlePriceStatus != null">single_price_status,</if>
             <if test="delFlag != null">del_flag,</if>
             <if test="def1 != null">def1,</if>
             <if test="def2 != null">def2,</if>
@@ -239,6 +247,9 @@
             <if test="createBy != null">#{createBy},</if>
             <if test="updateBy != null">#{updateBy},</if>
             <if test="updateTime != null">#{updateTime},</if>
+            <if test="secondHandStatus != null">#{secondHandStatus},</if>
+            <if test="aPriceStatus != null">#{aPriceStatus},</if>
+            <if test="singlePriceStatus != null">#{singlePriceStatus},</if>
             <if test="delFlag != null">#{delFlag},</if>
             <if test="def1 != null">#{def1},</if>
             <if test="def2 != null">#{def2},</if>
@@ -350,6 +361,15 @@
             </if>
             <if test="def5 != null">
                 def5 = #{def5},
+            </if>
+            <if test="secondHandStatus != null">
+                second_hand_status = #{secondHandStatus},
+            </if>
+            <if test="aPriceStatus != null">
+                a_price_status = #{aPriceStatus},
+            </if>
+            <if test="singlePriceStatus != null">
+                single_price_status = #{singlePriceStatus},
             </if>
         </set>
         where id = #{id}
