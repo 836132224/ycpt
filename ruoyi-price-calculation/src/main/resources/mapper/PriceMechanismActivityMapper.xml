@@ -53,7 +53,6 @@
         activity_red_envelope, activity_shopping_gold_recharge, activity_shopping_gold_earned, has_88vip,
         activity_details, create_by, update_by, update_time, del_flag, def1, def2, def3, def4, def5, second_hand_status,
         a_price_status, single_price_status
-        from price_mechanism_activity
     </sql>
 
     <select id="selectPriceMechanismActivityList" resultMap="PriceMechanismActivityResult">
