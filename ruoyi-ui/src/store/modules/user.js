@@ -13,7 +13,7 @@ import {
   isHttp,
   isEmpty
 } from "@/utils/validate"
-import defAva from '@/assets/images/profile.jpg'
+import defAva from '@/assets/images/profile.png'
 
 const useUserStore = defineStore(
   'user', {

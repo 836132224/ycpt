@@ -30,7 +30,7 @@
           <size-select id="size-select" class="right-menu-item hover-effect" />
         </el-tooltip> -->
       </template>
-      <div class="avatar-container">
+      <div class="avatar-container" v-if="isLark">
         <el-dropdown @command="handleCommand" class="right-menu-item hover-effect" trigger="click">
           <div class="avatar-wrapper">
             <img :src="userStore.avatar" class="user-avatar" />
@@ -72,7 +72,7 @@ import useSettingsStore from '@/store/modules/settings'
 const appStore = useAppStore()
 const userStore = useUserStore()
 const settingsStore = useSettingsStore()
-
+const isLark = ref(window.navigator.userAgent.match(/Lark/i)?.[0] !== 'Lark')
 function toggleSideBar () {
   appStore.toggleSideBar()
 }

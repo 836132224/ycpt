@@ -135,9 +135,9 @@ async function handleLogin () {
 }
 onMounted(() => {
   nextTick(() => {
-    // 初始化主题样式
     const res = window.navigator.userAgent.match(/Lark/i)?.[0] === "Lark"
     if (res) {
+      console.log('测试飞书登陆跳转');
       eLoading.value = ElLoading.service({
         lock: true,
         text: 'Loading',
