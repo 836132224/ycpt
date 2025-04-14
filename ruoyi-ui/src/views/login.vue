@@ -111,19 +111,26 @@ async function handleLogin () {
       });
     });
   } else {
-    const form = { username: loginForm.value.username, password: loginForm.value.password }
-    userStore.login(form).then(() => {
-      const query = route.query;
-      const otherQueryParams = Object.keys(query).reduce((acc, cur) => {
-        if (cur !== "redirect") {
-          acc[cur] = query[cur];
-        }
-        return acc;
-      }, {});
-      router.push({ path: redirect.value || "/", query: otherQueryParams });
-    }).catch(() => {
-      loading.value = false;
+    proxy.$refs["loginRef"].validate(valid => {
+      if (valid) {
+        const form = { username: loginForm.value.username, password: loginForm.value.password }
+        userStore.login(form).then(() => {
+          const query = route.query;
+          const otherQueryParams = Object.keys(query).reduce((acc, cur) => {
+            if (cur !== "redirect") {
+              acc[cur] = query[cur];
+            }
+            return acc;
+          }, {});
+          router.push({ path: redirect.value || "/", query: otherQueryParams });
+        }).catch(() => {
+          loading.value = false;
+        });
+      } else {
+
+      }
     });
+
   }
 }
 onMounted(() => {
