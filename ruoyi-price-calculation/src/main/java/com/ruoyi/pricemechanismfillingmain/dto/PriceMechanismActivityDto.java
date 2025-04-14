@@ -117,6 +117,21 @@ public class PriceMechanismActivityDto {
     @Excel(name = "预留字段2")
     private String def2;
 
+    /**
+     * 二手价控制
+     */
+    private String secondHandStatus;
+
+    /**
+     * A价控制
+     */
+    private String aPriceStatus;
+
+    /**
+     * 单支核算
+     */
+    private String singlePriceStatus;
+
     /** 机制货品列表 */
     private List<PriceMechanismActivityMaterialDto> materials;
 }

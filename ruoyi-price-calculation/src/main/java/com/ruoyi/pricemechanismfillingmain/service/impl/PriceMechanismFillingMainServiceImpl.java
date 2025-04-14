@@ -1,5 +1,6 @@
 package com.ruoyi.pricemechanismfillingmain.service.impl;
 
+import com.ruoyi.common.annotation.DataScope;
 import com.ruoyi.common.annotation.DataSource;
 import com.ruoyi.common.enums.DataSourceType;
 import com.ruoyi.common.utils.SecurityUtils;

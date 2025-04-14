@@ -242,6 +242,7 @@ public class PriceMechanismActivityServiceImpl implements IPriceMechanismActivit
     public AjaxResult selectPriceMechanismActivity(PriceMechanismFillingRequestDto requestDto) throws JsonProcessingException {
         String promotionLevelKey = requestDto.getPromotionLevelKey();
         Integer mechanismType = requestDto.getMechanismType();
+        String expertLevelKey = requestDto.getExpertLevelKey();
 
         List<PriceMechanismActivity> resultList = new ArrayList<>();
 
@@ -265,7 +266,7 @@ public class PriceMechanismActivityServiceImpl implements IPriceMechanismActivit
 
             // 处理不同类型的数据
             if (requestDto.getMechanismType() == 0) {
-                processExpertBroadcastActivity(activityDto, activity, promotionLevelKey, mechanismType);
+                processExpertBroadcastActivity(activityDto, activity, promotionLevelKey, expertLevelKey,mechanismType);
             } else {
                 processSelfBroadcastActivity(activityDto, activity,promotionLevelKey, mechanismType);
             }
@@ -280,6 +281,7 @@ public class PriceMechanismActivityServiceImpl implements IPriceMechanismActivit
     private void processExpertBroadcastActivity(PriceMechanismActivityDto dto,
                                                 PriceMechanismActivity activity,
                                                 String promotionLevelKey,
+                                                String expertLevelKey,
                                                 Integer mechanismType) throws JsonProcessingException {
         MLLDto mlldto = new MLLDto();
         List<PriceMechanismActivityMaterialDto> materials = dto.getMaterials();
@@ -291,6 +293,14 @@ public class PriceMechanismActivityServiceImpl implements IPriceMechanismActivit
             materialDto.setMaterialPropertiesKey(material.getMaterialPropertiesKey());
             materialDtos.add(materialDto);
         }
+        PromotionDto promotionDto = new PromotionDto();
+        promotionDto.setPromotionLevel(Integer.parseInt(promotionLevelKey));
+        if(expertLevelKey.equals("1")){
+            expertLevelKey = "0";
+        }else {
+            expertLevelKey = "1";
+        }
+        promotionDto.setIsSuperHead(Integer.parseInt(expertLevelKey));
 
         //机制直播价
         BigDecimal livePrice = dto.getLivePrice();
@@ -300,12 +310,25 @@ public class PriceMechanismActivityServiceImpl implements IPriceMechanismActivit
         mlldto.setMechanismType(mechanismType);
         mlldto.setPromotionLevel(promotionLevelKey);
         System.out.println(mlldto);
+        promotionDto.setPrice(livePrice);
+        promotionDto.setMaterials(materialDtos);
         // 2. 使用 ObjectMapper 转换为 JSON 字符串
         ObjectMapper objectMapper = new ObjectMapper();
         String jsonString = objectMapper.writeValueAsString(mlldto);
+        String priceString = objectMapper.writeValueAsString(promotionDto);
         System.out.println("=========================");
         System.out.println(jsonString);
+        System.out.println(priceString);
         Map<String, Object> result = calculationServiceUtils.grossMargin(jsonString);
+        Map<String, Object> priceMap = calculationServiceUtils.secondHandPriceControl(priceString);
+        if(Objects.isNull(priceMap) || Objects.isNull(result)){
+            throw new RuntimeException("二手控价或毛利率计算异常，请联系殷瑜泰处理！");
+        }
+//        String priceStatus = priceMap.getOrDefault("status", "未配置二手控价,请联系李姝璇配置").toString();
+
+        String secondHandStatus = priceMap.get("secondHandStatus").toString();
+        String aPriceStatus = priceMap.get("aPriceStatus").toString();
+        String singlePriceStatus = priceMap.get("singlePriceStatus").toString();
         String status = result.get("status").toString();
         //直播价毛利率
         String liveGrossMargin = result.get("value").toString();
@@ -328,6 +351,9 @@ public class PriceMechanismActivityServiceImpl implements IPriceMechanismActivit
             throw new RuntimeException("该物品毛利率相关数据未维护，请联系赵永霞进行数据维护后再进行测算");
         }
         // 设置计算结果
+        activity.setSecondHandStatus(secondHandStatus);
+        activity.setaPriceStatus(aPriceStatus);
+        activity.setSinglePriceStatus(singlePriceStatus);
         activity.setPackageDiscountRate(calculatePackageDiscountRate(livePrice, retailTotalPrice));
         activity.setMinPurchasePrice(priceAfterDiscounts);
         activity.setLiveStreamingRevenueAfterTax(liveStreamingRevenueAfterTax);
@@ -354,7 +380,10 @@ public class PriceMechanismActivityServiceImpl implements IPriceMechanismActivit
             materialDto.setMaterialPropertiesKey(material.getMaterialPropertiesKey());
             materialDtos.add(materialDto);
         }
-
+        PromotionDto promotionDto = new PromotionDto();
+        promotionDto.setPromotionLevel(Integer.parseInt(promotionLevelKey));
+        //自播达人等级全部设置为非头部达人
+        promotionDto.setIsSuperHead(1);
         BigDecimal livePrice = dto.getLivePrice();
         BigDecimal pagePrice = dto.getPagePrice();
         BigDecimal retailTotalPrice = dto.getRetailTotalPrice();
@@ -364,12 +393,26 @@ public class PriceMechanismActivityServiceImpl implements IPriceMechanismActivit
         mlldto.setMechanismType(mechanismType);
         mlldto.setPromotionLevel(promotionLevelKey);
         System.out.println(mlldto);
+        promotionDto.setPrice(livePrice);
+        promotionDto.setMaterials(materialDtos);
         // 2. 使用 ObjectMapper 转换为 JSON 字符串
         ObjectMapper objectMapper = new ObjectMapper();
         String jsonString = objectMapper.writeValueAsString(mlldto);
+        String priceString = objectMapper.writeValueAsString(promotionDto);
         System.out.println("=========================");
         System.out.println(jsonString);
         Map<String, Object> result = calculationServiceUtils.grossMargin(jsonString);
+        Map<String, Object> priceMap = calculationServiceUtils.secondHandPriceControl(priceString);
+        if(Objects.isNull(priceMap) || Objects.isNull(result)){
+            throw new RuntimeException("二手控价或毛利率计算异常，请联系殷瑜泰处理！");
+        }
+//        String priceStatus = priceMap.getOrDefault("status", "未配置二手控价,请联系李姝璇配置").toString();
+//        if(priceStatus.equals("未配置二手控价,请联系李姝璇配置")){
+//            throw new RuntimeException("未配置二手控价,请联系李姝璇配置");
+//        }
+        String secondHandStatus = priceMap.get("secondHandStatus").toString();
+        String aPriceStatus = priceMap.get("aPriceStatus").toString();
+        String singlePriceStatus = priceMap.get("singlePriceStatus").toString();
         String status = result.get("status").toString();
         //直播价毛利率
         String liveGrossMargin = result.get("value").toString();
@@ -389,6 +432,9 @@ public class PriceMechanismActivityServiceImpl implements IPriceMechanismActivit
         if(lowResult.equals("error")){
             throw new RuntimeException("该物品毛利率相关数据未维护，请联系赵永霞进行数据维护后再进行测算");
         }
+        activity.setSecondHandStatus(secondHandStatus);
+        activity.setaPriceStatus(aPriceStatus);
+        activity.setSinglePriceStatus(singlePriceStatus);
         activity.setPackageDiscountRate(calculatePackageDiscountRate(livePrice, retailTotalPrice));
         activity.setMinPurchasePrice(pagePrice);
         activity.setLiveStreamingRevenueAfterTax(liveStreamingRevenueAfterTax);
@@ -397,9 +443,6 @@ public class PriceMechanismActivityServiceImpl implements IPriceMechanismActivit
         activity.setLowestFinalEvaluationResult(lowResult);
         activity.setDef1(liveGrossMargin);
         activity.setDef2(lowGrossMargin);
-//        if (livePrice.compareTo(pagePrice) == 0) {
-//
-//        }
     }
 
     // 计算最终价格（考虑所有折扣）

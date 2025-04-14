@@ -258,6 +258,15 @@ public class FeishuApprovalServiceImpl implements FeishuApprovalService {
         for (PriceMechanismFillingMain mechanismFillingMain : priceMechanismFillingMains) {
             String approvalProcessId = mechanismFillingMain.getApprovalProcessId();
             int i = syncApprovalStatus(approvalProcessId);
+            String approvalResult = "";
+            if(i == 1 || i == 3 || i == 4){
+                 approvalResult = "已结束";
+            }else if(i == 2){
+                 approvalResult = "进行中";
+            }else {
+                 approvalResult = "未发起";
+            }
+            mechanismFillingMain.setApprovalResult(approvalResult);
             mechanismFillingMain.setMechanismStatus(i);
             int result = priceMechanismFillingMainMapper.updatePriceMechanismFillingMain(mechanismFillingMain);
         }

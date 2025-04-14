@@ -290,8 +290,9 @@ public class CalculationServiceUtils
 
             if (materialInfoList == null || materialInfoList.isEmpty()) {
                 log.info("未匹配到对应的二手控价配置信息");
-                resultMap.put("status", "未配置二手控价,请联系李姝璇配置");
-                return resultMap;
+                throw new RuntimeException("未配置二手控价,请联系李姝璇配置");
+//                resultMap.put("status", "未配置二手控价,请联系李姝璇配置");
+//                return resultMap;
             }
             // 处理物料信息
             resultMap = processMaterials(materials, materialInfoList, price, isSuperHead);
@@ -299,10 +300,11 @@ public class CalculationServiceUtils
 
         } catch (Exception e) {
             log.error("二手控价: {}", e.getMessage(), e);
-            Map<String, Object> errorResult = new HashMap<>();
-            errorResult.put("status", "error");
-            errorResult.put("message", e.getMessage());
-            return errorResult;
+//            Map<String, Object> errorResult = new HashMap<>();
+//            errorResult.put("status", "error");
+//            errorResult.put("message", e.getMessage());
+//            return errorResult;
+            throw new RuntimeException("未配置二手控价,请联系李姝璇配置");
         }
         return resultMap;
     }
