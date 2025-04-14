@@ -3,6 +3,7 @@ package com.ruoyi.materialarchive.controller;
 import java.util.*;
 import javax.servlet.http.HttpServletResponse;
 
+import com.ruoyi.common.annotation.Anonymous;
 import com.ruoyi.common.constant.HttpStatus;
 import com.ruoyi.common.utils.SecurityUtils;
 import com.ruoyi.feishu.domain.messageEntity.TextMessage;
@@ -39,13 +40,13 @@ public class MaterialArchiveController extends BaseController
     @GetMapping("/list")
     public TableDataInfo list(MaterialArchive materialArchive)
     {
-        Long userId = SecurityUtils.getUserId();
-        if (userId != 18818 && userId != 19648 && userId != 1){
-            TableDataInfo tableDataInfo = new TableDataInfo();
-            tableDataInfo.setCode(HttpStatus.ERROR);
-            tableDataInfo.setMsg("您没有权限访问该接口");
-            return tableDataInfo;
-        }
+//        Long userId = SecurityUtils.getUserId();
+//        if (userId != 18818 && userId != 19648 && userId != 1){
+//            TableDataInfo tableDataInfo = new TableDataInfo();
+//            tableDataInfo.setCode(HttpStatus.ERROR);
+//            tableDataInfo.setMsg("您没有权限访问该接口");
+//            return tableDataInfo;
+//        }
         startPage();
         List<MaterialArchive> list = materialArchiveService.selectMaterialArchiveList(materialArchive);
         return getDataTable(list);
