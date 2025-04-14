@@ -52,9 +52,9 @@ const userStats = ref({
   '审批中': 0,
   '自播': 0,
   '达播': 0,
-  '已通过': 0,
-  '未提交审批': 0,
-  '未通过': 0,
+  '审批已通过': 0,
+  '审批未提交': 0,
+  '审批未通过': 0,
 });
 function getList () {
   getUserDetail().then(res => {
@@ -63,9 +63,9 @@ function getList () {
       '自播': res.data.自播个数,
       '达播': res.data.达播个数,
       '审批中': res.data.审批中个数,
-      '已通过': res.data.已通过个数,
-      '未提交审批': res.data.未提交审批个数,
-      '未通过': res.data.未通过个数
+      '审批已通过': res.data.已通过个数,
+      '审批未提交': res.data.未提交审批个数,
+      '审批未通过': res.data.未通过个数
     };
   })
 }
@@ -190,10 +190,6 @@ const otherStatsKeys = computed(() => {
     font-size: 20px;
   }
 }
-
-/* .stat-item-tall-col {
-  margin-bottom: 15px;
-} */
 
 @media (max-width: 992px) {
   .stat-item-tall {
