@@ -35,7 +35,7 @@
     </el-form>
     <!--  底部  -->
     <div class="el-login-footer">
-      <span>Copyright © 2018-2025 ruoyi.vip All Rights Reserved.</span>
+      <!-- <span>Copyright © 2018-2025 ruoyi.vip All Rights Reserved.</span> -->
     </div>
   </div>
 </template>
@@ -45,7 +45,7 @@ import { getCodeImg } from "@/api/login";
 import Cookies from "js-cookie";
 import { encrypt, decrypt } from "@/utils/jsencrypt";
 import useUserStore from '@/store/modules/user'
-
+import { ElLoading } from 'element-plus'
 const title = import.meta.env.VITE_APP_TITLE;
 const userStore = useUserStore();
 const route = useRoute();
@@ -73,18 +73,18 @@ const captchaEnabled = ref(true);
 // 注册开关
 const register = ref(false);
 const redirect = ref(undefined);
-
+const eLoading = ref(false)
 watch(route, (newRoute) => {
   redirect.value = newRoute.query && newRoute.query.redirect;
 }, { immediate: true });
 
 async function handleLogin () {
-  console.log(); // 飞书应用内的Chrome浏览器会返回Chrome，其他浏览器返回undefined，所以需要判断Chrome，其他浏览器走飞书授权登录流程。
   const res = window.navigator.userAgent.match(/Lark/i)?.[0] === "Lark"
   if (res) {
     window.h5sdk.error(err => {
       throw ('h5sdk error:', JSON.stringify(err));
     });
+    console.log('feishu');
     // 通过ready接口确认环境准备就绪后才能调用API
     window.h5sdk.ready(() => {
       console.log("window.h5sdk.ready");
@@ -126,7 +126,52 @@ async function handleLogin () {
     });
   }
 }
-
+onMounted(() => {
+  nextTick(() => {
+    // 初始化主题样式
+    const res = window.navigator.userAgent.match(/Lark/i)?.[0] === "Lark"
+    if (res) {
+      eLoading.value = ElLoading.service({
+        lock: true,
+        text: 'Loading',
+        background: 'rgba(0, 0, 0, 0.7)',
+      })
+      window.h5sdk.error(err => {
+        throw ('h5sdk error:', JSON.stringify(err));
+      });
+      // 通过ready接口确认环境准备就绪后才能调用API
+      window.h5sdk.ready(() => {
+        console.log("window.h5sdk.ready");
+        tt.requestAccess({
+          scopeList: ["contact:user.base:readonly"],
+          appID: "cli_a76b450c2fe3100c", // 网页应用必传
+          async success (res) {
+            userStore.feishuLogin(res).then(() => {
+              const query = route.query;
+              const otherQueryParams = Object.keys(query).reduce((acc, cur) => {
+                if (cur !== "redirect") {
+                  acc[cur] = query[cur];
+                }
+                return acc;
+              }, {});
+              eLoading.value.close()
+              router.push({ path: redirect.value || "/", query: otherQueryParams });
+              proxy.$message.success('登录成功')
+            }).catch((err) => {
+              console.log(err);
+              eLoading.value.close()
+            });
+          },
+          fail (res) {
+            console.log(`requestAccess fail: ${JSON.stringify(res)}`);
+            proxy.$message.error(res.errMsg)
+            eLoading.value.close()
+          },
+        });
+      });
+    }
+  })
+})
 function getCode () {
   getCodeImg().then(res => {
     captchaEnabled.value = res.captchaEnabled === undefined ? true : res.captchaEnabled;

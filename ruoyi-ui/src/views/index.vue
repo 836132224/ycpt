@@ -18,8 +18,7 @@
 
           <el-col :xs="24" :sm="24" :md="24" :lg="8" class="stat-item-tall-col">
             <div class="stat-item-tall">
-              <p class="stat-label">
-                机制总数</p>
+              <p class="stat-label">机制总数</p>
               <p class="stat-value">{{ userStats['机制总数'] }}</p>
             </div>
           </el-col>
@@ -169,6 +168,9 @@ const otherStatsKeys = computed(() => {
   }
 }
 
+.stat-item-tall-col {
+  margin-bottom: 15px;
+}
 
 @media (max-width: 992px) {
   .stat-item-tall {
