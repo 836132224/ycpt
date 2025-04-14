@@ -293,6 +293,9 @@ const onAddItem = () => {
           id: res.data.id,
           def1: undefined,
           def2: undefined,
+          secondHandStatus: undefined,
+          aPriceStatus: undefined,
+          singlePriceStatus: undefined,
         })
         // activities.value.formData = Object.assign({}, form.value)
       })

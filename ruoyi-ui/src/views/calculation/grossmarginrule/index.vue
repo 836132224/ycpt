@@ -99,28 +99,29 @@
     <el-dialog :title="title" v-model="open" width="40%" append-to-body draggable destroy-on-close>
       <el-form ref="grossmarginruleRef" :model="form" :rules="rules" label-width="120px">
         <el-form-item label="达播/自营" prop="mechanismType">
-          <el-select v-model="form.mechanismType" placeholder="请选择渠道" multiple :disabled="title == '修改毛利率规则维护'">
+          <el-select v-model="form.mechanismType" placeholder="请选择渠道" multiple :disabled="title == '修改毛利率规则维护'"
+            clearable>
             <el-option v-for="dict in mechanism_list" :key="dict.value" :label="dict.label" :value="dict.value" />
           </el-select>
         </el-form-item>
         <el-form-item label="品牌" prop="brandDictionaryKey">
           <el-select v-model="form.brandDictionaryKey" placeholder="请选择品牌" multiple
             @change="handleChange(brand_choice, 'brandDictionaryKey', 'brandDictionaryName')"
-            :disabled="title == '修改毛利率规则维护'">
+            :disabled="title == '修改毛利率规则维护'" clearable>
             <el-option v-for="dict in brand_choice" :key="dict.value" :label="dict.label"
               :value="dict.value"></el-option>
           </el-select>
         </el-form-item>
         <el-form-item label="产品分类" prop="product">
           <el-select v-model="form.product" placeholder="请选择产品分类" filterable remote :remote-method="getfromWdt"
-            reserve-keyword multiple :disabled="title == '修改毛利率规则维护'">
+            reserve-keyword multiple :disabled="title == '修改毛利率规则维护'" clearable>
             <el-option v-for="dict in typeByBrandListFilter" :key="dict.value" :label="dict.label"
               :value="dict.label"></el-option>
           </el-select>
         </el-form-item>
         <el-form-item label="大促等级" prop="promotionLevelKey">
           <el-select v-model="form.promotionLevelKey" placeholder="请选择大促等级" multiple :disabled="title == '修改毛利率规则维护'"
-            @change="handleChange(promotion_level, 'promotionLevelKey', 'promotionLevelName')">
+            @change="handleChange(promotion_level, 'promotionLevelKey', 'promotionLevelName')" clearable>
             <el-option v-for="dict in promotion_level" :key="dict.value" :label="dict.label"
               :value="dict.value"></el-option>
           </el-select>
@@ -133,7 +134,7 @@
           <el-input v-model="form.grossMarginAdjustMax" placeholder="请输入毛利率调整最高" />
         </el-form-item> -->
         <el-form-item label="底线毛利率(%)" prop="grossProfitMarginBottomLine">
-          <el-input v-model="form.grossProfitMarginBottomLine" placeholder="请输入底线毛利率" />
+          <el-input v-model="form.grossProfitMarginBottomLine" placeholder="请输入底线毛利率" clearable />
         </el-form-item>
       </el-form>
       <template #footer>
@@ -207,9 +208,9 @@ const mechanism_list = ref([
   { value: "1", label: '自播', elTagType: "default" }
 ])
 const validateRoi = (rule, value, callback) => {
-  const regex = /^\d+(\.\d{1,2})?$/; // 正则表达式，匹配整数或两位小数
+  const regex = /^\d+(\.\d{1,3})?$/; // 正则表达式，匹配整数或两位小数
   if (!regex.test(value)) {
-    callback(new Error('只能输入数字格式，小数保留两位'));
+    callback(new Error('只能输入数字格式，小数保留三位'));
   } else {
     callback()
   }
@@ -257,7 +258,7 @@ const data = reactive({
     //   { required: true, message: "毛利率调整最高不能为空", trigger: "blur" }, { validator: validateRoi, trigger: 'blur', message: '请输入数字且小数保留两位' }
     // ],
     grossProfitMarginBottomLine: [
-      { required: true, message: "运营端底线毛利率不能为空", trigger: "blur" }, { validator: validateRoi, trigger: 'blur', message: '请输入数字且小数保留两位' }
+      { required: true, message: "运营端底线毛利率不能为空", trigger: "blur" }, { validator: validateRoi, trigger: 'blur', message: '请输入数字且小数保留三位' }
     ],
   }
 });

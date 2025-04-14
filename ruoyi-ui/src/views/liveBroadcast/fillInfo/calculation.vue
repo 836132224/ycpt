@@ -105,13 +105,26 @@
                     {{ item.packageDiscountRate }}
                   </el-form-item>
                 </el-col>
-
+                <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="6">
+                  <el-form-item label="二手价控制">
+                    {{ item.secondHandStatus }}
+                  </el-form-item>
+                </el-col>
+                <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="6">
+                  <el-form-item label="A价控制">
+                    {{ item.aPriceStatus }}
+                  </el-form-item>
+                </el-col>
+                <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="6">
+                  <el-form-item label="单支核算">
+                    {{ item.singlePriceStatus }}
+                  </el-form-item>
+                </el-col>
                 <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="6">
                   <el-form-item label="顾客最低到手价">
                     {{ item.minPurchasePrice }}
                   </el-form-item>
                 </el-col>
-
                 <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="6">
                   <el-form-item label="直播价税后收入">
                     {{ item.liveStreamingRevenueAfterTax }}
@@ -132,7 +145,6 @@
                     {{ item.lowestFinalEvaluationResult }}
                   </el-form-item>
                 </el-col>
-
               </el-row>
             </div>
             <el-form-item>
@@ -273,7 +285,10 @@ function handleSave (type) {
               tableItem.lowestPostTaxIncome = responseItem.lowestPostTaxIncome;
               tableItem.lowestFinalEvaluationResult = responseItem.lowestFinalEvaluationResult;
               tableItem.def1 = responseItem.def1;
-              tableItem.def2 = responseItem.def2
+              tableItem.def2 = responseItem.def2;
+              tableItem.secondHandStatus = responseItem.secondHandStatus;
+              tableItem.aPriceStatus = responseItem.aPriceStatus;
+              tableItem.singlePriceStatus = responseItem.singlePriceStatus;
             }
           });
           proxy.$modal.msgSuccess("操作成功");

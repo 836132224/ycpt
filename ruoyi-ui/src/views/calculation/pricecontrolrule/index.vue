@@ -14,7 +14,7 @@
             </el-select>
           </el-form-item>
         </el-col>
-        <el-col :span="6">
+        <!-- <el-col :span="6">
           <el-form-item label="A价控价" prop="aPriceControl" style="width: 100%;">
             <el-input v-model="queryParams.aPriceControl" placeholder="请输入A价控价" clearable @keyup.enter="handleQuery" />
           </el-form-item>
@@ -36,7 +36,7 @@
             <el-input v-model="queryParams.notSupeHeadPriceControl" placeholder="请输入非超头单支控价" clearable
               @keyup.enter="handleQuery" />
           </el-form-item>
-        </el-col>
+        </el-col> -->
         <el-col :span="6">
           <el-form-item>
             <el-button type="primary" icon="Search" @click="handleQuery">搜索</el-button>
@@ -96,7 +96,8 @@
       <el-form ref="pricecontrolruleRef" :model="form" :rules="rules" label-width="120px">
         <el-form-item label="商品编码" prop="materialCode">
           <el-select v-model="form.materialCode" placeholder="请输入商品编码选择" filterable remote reserve-keyword
-            :remote-method="getNameList" @change="handleMaterialCode(codeList)" :disabled="title == '修改二手价规格维护'">
+            :remote-method="getNameList" @change="handleMaterialCode(codeList)" :disabled="title == '修改二手价规格维护'"
+            clearable>
             <el-option v-for="dict in codeList" :key="dict.id" :label="dict.inventoryCode"
               :value="dict.inventoryCode"></el-option>
           </el-select>
@@ -104,29 +105,30 @@
         <el-form-item label="大促等级" prop="promotionLevelKey">
           <el-select v-model="form.promotionLevelKey" placeholder="请选择大促等级" multiple
             @change="handleChange(promotion_level, 'promotionLevelKey', 'promotionLevelName')"
-            :disabled="title == '修改二手价规格维护'">
+            :disabled="title == '修改二手价规格维护'" clearable>
             <el-option v-for="dict in promotion_level" :key="dict.value" :label="dict.label"
               :value="dict.value"></el-option>
           </el-select>
         </el-form-item>
         <el-form-item label="商品名称" prop="materialName">
-          <el-input v-model="form.materialName" type="textarea" placeholder="请输入内容" :disabled="title == '修改二手价规格维护'" />
+          <el-input v-model="form.materialName" type="textarea" placeholder="请输入内容" :disabled="title == '修改二手价规格维护'"
+            clearable />
         </el-form-item>
         <el-form-item label="包装规格" prop="materialInventorySpec">
           <el-input v-model="form.materialInventorySpec" type="textarea" placeholder="请输入内容"
-            :disabled="title == '修改二手价规格维护'" />
+            :disabled="title == '修改二手价规格维护'" clearable />
         </el-form-item>
         <el-form-item label="A价控价" prop="aPriceControl">
-          <el-input v-model="form.aPriceControl" placeholder="请输入A价控价" />
+          <el-input v-model="form.aPriceControl" placeholder="请输入A价控价" clearable />
         </el-form-item>
         <el-form-item label="大促等级控价" prop="promotionPriceControl">
-          <el-input v-model="form.promotionPriceControl" placeholder="请输入大促等级控价" />
+          <el-input v-model="form.promotionPriceControl" placeholder="请输入大促等级控价" clearable />
         </el-form-item>
         <el-form-item label="超头单支控价" prop="supeHeadPriceControl">
-          <el-input v-model="form.supeHeadPriceControl" placeholder="请输入超头单支控价" />
+          <el-input v-model="form.supeHeadPriceControl" placeholder="请输入超头单支控价" clearable />
         </el-form-item>
         <el-form-item label="非超头单支控价" prop="notSupeHeadPriceControl">
-          <el-input v-model="form.notSupeHeadPriceControl" placeholder="请输入非超头单支控价" />
+          <el-input v-model="form.notSupeHeadPriceControl" placeholder="请输入非超头单支控价" clearable />
         </el-form-item>
       </el-form>
       <template #footer>
