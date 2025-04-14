@@ -86,7 +86,8 @@ const queryParams = ref({
   expertName: undefined, // 达人名称
   approvalCreationTime: undefined, // 审批创建日期
   approvalTime: [], // 审批创建日期
-  mechanismType: activeName.value, // 审批状态
+  mechanismType: activeName.value,
+  mechanismStatus: undefined, // 审批状态
 });
 const dialogInfo = ref({
   dialogVisible: false,
@@ -136,12 +137,19 @@ const formatVal = (val) => {
   }
   return obj[val]
 }
-watch(() => route.query, (val) => {
-  if (val.query && val.query.mechanismId) {
+watch(() => route.query, async (val) => {
+  if (val.query && val.mechanismId) {
     dialogInfo.value = {
       dialogVisible: true,
       mechanismId: val.query.mechanismId
     }
+  }
+  console.log(val);
+  if (val && val.activeName) {
+    activeName.value = val.activeName
+    queryParams.value.mechanismStatus = val.typeValue
+    queryParams.value.mechanismType = activeName.value
+    await getList()
   }
 }, { immediate: true, deep: true })
 const handleClick = (tab, event) => {
@@ -158,7 +166,7 @@ function handleQuery () {
 }
 function getList () {
   loading.value = true;
-  const params = Object.assign({}, queryParams.value);
+  const params = { ...queryParams.value }
   if (queryParams.value.approvalTime.length > 0) {
     params.approvalTime = undefined
     params.startTime = queryParams.value.approvalTime[0]
@@ -210,7 +218,7 @@ function handleAdd () {
     router.push('/priceCalculation/fillInfo/selfSupport')
   }
 }
-getList()
+// getList()
 </script>
 
 <style scoped lang="scss">

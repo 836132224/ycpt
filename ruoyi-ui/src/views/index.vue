@@ -16,9 +16,9 @@
       <el-col :xs="24" :sm="24" :md="12" :lg="16" class="stats-col">
         <el-row :gutter="15">
           <el-col :xs="24" :sm="24" :md="24" :lg="8">
-            <div class="stat-item-tall">
+            <div class="stat-item-tall" @click="toPage(totalStatsKeys[0])">
               <div class="stat-label">机制总数</div>
-              <div class="stat-value">{{ userStats['机制总数'] }}</div>
+              <div class="stat-value">{{ totalStatsKeys[0]?.value }}</div>
             </div>
           </el-col>
 
@@ -26,9 +26,9 @@
           <el-col :xs="24" :sm="24" :md="24" :lg="16" class="stats-group-col">
             <el-row :gutter="15">
               <el-col :xs="12" :sm="8" :md="8" :lg="8" v-for="(key, index) in otherStatsKeys" :key="index">
-                <div class="stat-item">
-                  <div class="stat-label">{{ key }}</div>
-                  <div class="stat-value">{{ userStats[key] }}</div>
+                <div class="stat-item" @click="toPage(key)">
+                  <div class="stat-label">{{ key.label }}</div>
+                  <div class="stat-value">{{ key.value }}</div>
                 </div>
               </el-col>
             </el-row>
@@ -44,36 +44,86 @@ import { ref, computed } from 'vue';
 import { getUserDetail } from "@/api/index.js";
 import useUserStore from '@/store/modules/user'
 
+const router = useRouter();
+const route = useRoute();
 
 const userStore = useUserStore()
 // 模拟统计数据
-const userStats = ref({
-  '机制总数': 0,
-  '审批中': 0,
-  '自播': 0,
-  '达播': 0,
-  '审批已通过': 0,
+const userStats = ref([]);
+const labelMap = {
+  '机制总数': '机制总数',
+  '自播个数': '自播',
+  '达播个数': '达播',
+  '审批中个数': '审批中',
+  '已通过个数': '审批已通过',
+  '未提交审批个数': '审批未提交',
+  '未通过个数': '审批已拒绝'
+}
+// （0:未发起 1:已取消 2:审批中 3:已通过 4:已拒绝）
+const typeValueMap = {
+  '机制总数': 'total',
+  '自播': 'self',
+  '达播': 'collab',
+  '审批中': 2,
+  '审批已通过': 3,
   '审批未提交': 0,
-  '审批未通过': 0,
-});
+  '审批已拒绝': 4
+};
 function getList () {
   getUserDetail().then(res => {
-    userStats.value = {
-      '机制总数': res.data.机制总数,
-      '自播': res.data.自播个数,
-      '达播': res.data.达播个数,
-      '审批中': res.data.审批中个数,
-      '审批已通过': res.data.已通过个数,
-      '审批未提交': res.data.未提交审批个数,
-      '审批未通过': res.data.未通过个数
-    };
+    for (const key in res.data) {
+      if (res.data.hasOwnProperty(key)) {
+        const label = labelMap[key];
+        const value = res.data[key];
+        const typeValue = typeValueMap[label]; // 假设根据label获取typeValue
+        userStats.value.push({ label, value, typeValue });
+      }
+    }
   })
 }
 getList()
 // 计算除机制总数外的其他统计项的键
 const otherStatsKeys = computed(() => {
-  return Object.keys(userStats.value).filter(key => key !== '机制总数');
+  return userStats.value.filter(item => item.label !== '机制总数')
 });
+const totalStatsKeys = computed(() => {
+  return userStats.value.filter(item => item.label === '机制总数')
+});
+
+function toPage (row) {
+  if (row.typeValue === 'total') {
+    router.push({ path: '/priceCalculation/liveBroadcast' })
+    return
+  }
+  if (row.typeValue === 'collab') {
+    router.push({ path: '/priceCalculation/liveBroadcast', query: { activeName: '0' } })
+    return
+  }
+  if (row.typeValue === 'self') {
+    router.push({ path: '/priceCalculation/liveBroadcast', query: { activeName: '1' } })
+    return
+  }
+  if (row.typeValue !== 'collab' && row.typeValue !== 'self' && row.typeValue !== 'total') {
+    let hasSelf = false;
+    let hasCollab = false;
+    userStats.value.forEach(item => {
+      if (item.typeValue === 'collab' && item.value > 0) {
+        hasCollab = true;
+      } else if (item.typeValue === 'self' && item.value > 0) {
+        hasSelf = true;
+      }
+    });
+    if (hasCollab) {
+      router.push({ path: '/priceCalculation/liveBroadcast', query: { typeValue: row.typeValue, activeName: '0' } })
+    } else if (hasSelf) {
+      router.push({ path: '/priceCalculation/liveBroadcast', query: { typeValue: row.typeValue, activeName: '1' } })
+    } else if (hasCollab && hasSelf) {
+      router.push({ path: '/priceCalculation/liveBroadcast', query: { typeValue: row.typeValue, activeName: '0' } })
+    } else {
+      router.push({ path: '/priceCalculation/liveBroadcast' })
+    }
+  }
+}
 </script>
 
 <style scoped>
@@ -93,8 +143,7 @@ const otherStatsKeys = computed(() => {
   display: flex;
   flex-direction: column;
   align-items: center;
-  /* height: 100%; */
-  min-height: 220px;
+  height: 100%;
   box-shadow: 0 2px 8px #40a0ff1f;
   border: 1px solid #40a0ff49;
 
@@ -209,14 +258,6 @@ const otherStatsKeys = computed(() => {
 
   .stat-item {
     margin-bottom: 10px;
-  }
-}
-
-
-@media (min-width: 1600px) {
-  .admin-homepage {
-    max-width: 1500px;
-    margin: 0 auto;
   }
 }
 

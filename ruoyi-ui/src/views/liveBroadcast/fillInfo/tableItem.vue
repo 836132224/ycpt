@@ -77,7 +77,7 @@
           </el-col>
           <el-col :span="6">
             <el-form-item label="商品分类">
-              <el-select v-model="queryParams.product" placeholder="请选择商品分类">
+              <el-select v-model="queryParams.product" placeholder="请选择商品分类" clearable>
                 <el-option v-for="item in productList" :key="item.value" :label="item.label" :value="item.label" />
               </el-select>
             </el-form-item>

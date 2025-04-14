@@ -1,7 +1,7 @@
 <template>
   <div>
     <el-dialog v-model="activteVisable" title="活动详情" width="80%" draggable destroy-on-close>
-      <el-form :model="formData" ref="formRef" :inline="true" label-width="68px">
+      <el-form :model="formData" ref="formRef" :rules="rules" :inline="true" label-width="68px">
         <el-row>
           <el-col :span="4">
             <el-form-item label="88vip" prop="has88Vip" style="display: flex;flex-direction: row;">
@@ -19,12 +19,20 @@
                 <el-button
                   @click.stop="handleAddItem(formData.crossStoreList, 'activityCrossStoreFull', 'activityCrossStoreReduction')">添加</el-button>
               </div>
-              <div v-for="item in formData.crossStoreList" class="box-item">
+              <div v-for="(item, index) in formData.crossStoreList" class="box-item">
                 <el-row :gutter="10">
                   <el-col :span="10" style="display: flex;align-items: center;">满：
-                    <el-input-number v-model="item.activityCrossStoreFull" :min="0" :controls="false" /></el-col>
+                    <el-form-item :prop="`crossStoreList.${index}.activityCrossStoreFull`"
+                      :rules="rules.activityCrossStoreFull">
+                      <el-input-number v-model="item.activityCrossStoreFull" :min="0" :controls="false" />
+                    </el-form-item>
+                  </el-col>
                   <el-col :span="10" style="display: flex;align-items: center;">减：
-                    <el-input-number v-model="item.activityCrossStoreReduction" :min="0" :controls="false" /></el-col>
+                    <el-form-item :prop="`crossStoreList.${index}.activityCrossStoreReduction`"
+                      :rules="rules.activityCrossStoreReduction">
+                      <el-input-number v-model="item.activityCrossStoreReduction" :min="0" :controls="false" />
+                    </el-form-item>
+                  </el-col>
                   <el-col :span="4" style="display: flex;align-items: center;">
                     <div class="icon" @click="formData.crossStoreList.splice(formData.crossStoreList.indexOf(item), 1)">
                       <img src="@/assets/icons/minus.png" style="width: 100%;height: 100%;" />
@@ -87,13 +95,19 @@
                   添加
                 </el-button>
               </div>
-              <div v-for="item in formData.shoppingGoldList" class="box-item">
+              <div v-for="(item, index) in formData.shoppingGoldList" class="box-item">
                 <el-row :gutter="10">
                   <el-col :span="10" style="display: flex;align-items: center;"> 充：
-                    <el-input-number v-model="item.activityShoppingGoldRecharge" :min="0" :controls="false" />
+                    <el-form-item :prop="`shoppingGoldList.${index}.activityShoppingGoldRecharge`"
+                      :rules="rules.activityShoppingGoldRecharge">
+                      <el-input-number v-model="item.activityShoppingGoldRecharge" :min="0" :controls="false" />
+                    </el-form-item>
                   </el-col>
                   <el-col :span="10" style="display: flex;align-items: center;">得：
-                    <el-input-number v-model="item.activityShoppingGoldEarned" :min="0" :controls="false" />
+                    <el-form-item :prop="`shoppingGoldList.${index}.activityShoppingGoldEarned`"
+                      :rules="rules.activityShoppingGoldEarned">
+                      <el-input-number v-model="item.activityShoppingGoldEarned" :min="0" :controls="false" />
+                    </el-form-item>
                   </el-col>
                   <el-col :span="4" style="display: flex;align-items: center;">
                     <div class="icon"
@@ -124,6 +138,7 @@
 <script setup>
 import { getDetails } from "@/api/calculation/materialarchive/materialarchive.js";
 import { defineEmits } from 'vue';
+const { proxy } = getCurrentInstance()
 const activteVisable = defineModel('activteVisable', { default: false, type: Boolean })
 const formData = ref({
   crossStoreList: [{ activityCrossStoreFull: 0, activityCrossStoreReduction: 0 }],
@@ -132,7 +147,52 @@ const formData = ref({
   shoppingGoldList: [{ activityShoppingGoldRecharge: 0, activityShoppingGoldEarned: 0 }],
   has88Vip: "1",
 });
+// 自定义校验规则
+const validateCrossStore = (rule, value, callback) => {
+  const str = rule.field.split('.')[1]
+  const index = Number(str) // 获取数组索引
+  const item = formData.value.crossStoreList[index];
+  if (item.activityCrossStoreFull && item.activityCrossStoreReduction) {
+    if (Number(item.activityCrossStoreReduction) >= Number(item.activityCrossStoreFull)) {
+      return callback(new Error('减的金额必须小于满的金额'));
+    }
+  }
+  callback();
+};
+const validateShoppingGold = (rule, value, callback) => {
+  const str = rule.field.split('.')[1]
+  const index = Number(str)
+  const item = formData.value.shoppingGoldList[index];
+  if (item.activityShoppingGoldRecharge && item.activityShoppingGoldEarned) {
+    if (Number(item.activityShoppingGoldEarned) <= Number(item.activityShoppingGoldRecharge)) {
+      return callback(new Error('得的金额必须大于充的金额'));
+    }
+  }
+  callback();
+};
 
+// 表单校验规则
+const rules = reactive({
+  // crossStoreList: {
+  //   type: 'array',
+  //   required: false,
+  //   defaultField: {
+
+  //   }
+  // },
+  // shoppingGoldList: {
+  //   type: 'array',
+  //   required: false,
+  //   defaultField: {
+  //     activityShoppingGoldRecharge: { validator: validateShoppingGold },
+  //     activityShoppingGoldEarned: { validator: validateShoppingGold }
+  //   }
+  // }
+  activityCrossStoreFull: { validator: validateCrossStore, },
+  activityCrossStoreReduction: { validator: validateCrossStore, },
+  activityShoppingGoldRecharge: { validator: validateShoppingGold },
+  activityShoppingGoldEarned: { validator: validateShoppingGold }
+});
 const emits = defineEmits(['changeData']);
 function handleAddItem (list, key1, key2) {
   const newItem = {
@@ -174,58 +234,62 @@ watch(() => [props.activityId, props.listInfo], ([newVal, newList]) => {
   }
 }, { immediate: true })
 function submitBtn () {
-  const fullListres = formData.value.crossStoreList.map(res => {
-    if (res.activityCrossStoreFull > 0 && res.activityCrossStoreReduction > 0) {
-      return {
-        ...res,
-        minPurchasePrice: (res.activityCrossStoreReduction / res.activityCrossStoreFull).toFixed(6),
+  proxy.$refs.formRef.validate(async valid => {
+    if (valid) {
+      const fullListres = formData.value.crossStoreList.map(res => {
+        if (res.activityCrossStoreFull > 0 && res.activityCrossStoreReduction > 0) {
+          return {
+            ...res,
+            minPurchasePrice: (res.activityCrossStoreReduction / res.activityCrossStoreFull).toFixed(6),
+          }
+        } else {
+          return {
+            ...res,
+            minPurchasePrice: 0,
+          }
+        }
+      })
+      const shoppListres = formData.value.shoppingGoldList.map(res => {
+        if (res.activityShoppingGoldEarned > 0 && res.activityShoppingGoldRecharge > 0) {
+          return {
+            ...res,
+            minPurchasePrice: (res.activityShoppingGoldEarned / res.activityShoppingGoldRecharge).toFixed(6),
+          }
+        } else {
+          return {
+            ...res,
+            minPurchasePrice: 0,
+          }
+        }
+      })
+      const maxfullListres = fullListres.reduce((max, current) =>
+        (max === null || current.minPurchasePrice > max.minPurchasePrice) ? current : max,
+        null);
+      const maxshoppListres = shoppListres.reduce((max, current) =>
+        (max === null || current.minPurchasePrice > max.minPurchasePrice) ? current : max,
+        null);
+      const maxcoupon = formData.value.couponList.reduce((max, current) =>
+        (max === null || current.activityCoupon > max.activityCoupon) ? current : max,
+        null)
+      const maxredEnvelope = formData.value.redEnvelopeList.reduce((max, current) =>
+        (max === null || current.activityRedEnvelope > max.activityRedEnvelope) ? current : max,
+        null)
+      const result = {
+        activityCrossStoreFull: maxfullListres.activityCrossStoreFull,
+        activityCrossStoreReduction: maxfullListres.activityCrossStoreReduction,
+        activityShoppingGoldRecharge: maxshoppListres.activityShoppingGoldRecharge,
+        activityShoppingGoldEarned: maxshoppListres.activityShoppingGoldEarned,
+        activityCoupon: maxcoupon.activityCoupon,
+        activityRedEnvelope: maxredEnvelope.activityRedEnvelope,
+        has88Vip: formData.value.has88Vip,
+        activityId: activityId.value,
       }
-    } else {
-      return {
-        ...res,
-        minPurchasePrice: 0,
-      }
-    }
-  })
-  const shoppListres = formData.value.shoppingGoldList.map(res => {
-    if (res.activityShoppingGoldEarned > 0 && res.activityShoppingGoldRecharge > 0) {
-      return {
-        ...res,
-        minPurchasePrice: (res.activityShoppingGoldEarned / res.activityShoppingGoldRecharge).toFixed(6),
-      }
-    } else {
-      return {
-        ...res,
-        minPurchasePrice: 0,
-      }
+      getDetails(formData.value).then(res => {
+        emits('changeData', result)
+      })
     }
   })
 
-  const maxfullListres = fullListres.reduce((max, current) =>
-    (max === null || current.minPurchasePrice > max.minPurchasePrice) ? current : max,
-    null);
-  const maxshoppListres = shoppListres.reduce((max, current) =>
-    (max === null || current.minPurchasePrice > max.minPurchasePrice) ? current : max,
-    null);
-  const maxcoupon = formData.value.couponList.reduce((max, current) =>
-    (max === null || current.activityCoupon > max.activityCoupon) ? current : max,
-    null)
-  const maxredEnvelope = formData.value.redEnvelopeList.reduce((max, current) =>
-    (max === null || current.activityRedEnvelope > max.activityRedEnvelope) ? current : max,
-    null)
-  const result = {
-    activityCrossStoreFull: maxfullListres.activityCrossStoreFull,
-    activityCrossStoreReduction: maxfullListres.activityCrossStoreReduction,
-    activityShoppingGoldRecharge: maxshoppListres.activityShoppingGoldRecharge,
-    activityShoppingGoldEarned: maxshoppListres.activityShoppingGoldEarned,
-    activityCoupon: maxcoupon.activityCoupon,
-    activityRedEnvelope: maxredEnvelope.activityRedEnvelope,
-    has88Vip: formData.value.has88Vip,
-    activityId: activityId.value,
-  }
-  getDetails(formData.value).then(res => {
-    emits('changeData', result)
-  })
 }
 </script>
 

@@ -2,13 +2,13 @@
   <div class="app-container">
     <el-form :model="queryParams" ref="queryRef" :inline="true" v-show="showSearch" label-width="68px">
       <el-row :gutter="20">
-        <el-col :span="5">
+        <!-- <el-col :span="5">
           <el-form-item label="存货主体" prop="inventorySubject" style="width: 100%;">
             <el-select v-model="queryParams.inventorySubject" placeholder="请选择存货主体">
               <el-option v-for="item in company_entity" :key="item.value" :label="item.label" :value="item.value" />
             </el-select>
           </el-form-item>
-        </el-col>
+        </el-col> -->
         <el-col :span="5">
           <el-form-item label="存货编码" prop="inventoryCode" style="width: 100%;">
             <el-input v-model.trim="queryParams.inventoryCode" placeholder="请输入存货编码" clearable
@@ -57,11 +57,11 @@
 
     <el-table v-loading="loading" :data="archiveList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="存货主体" align="center" prop="inventorySubject">
+      <!-- <el-table-column label="存货主体" align="center" prop="inventorySubject">
         <template #default="scope">
           <dict-tag :options="company_entity" :value="scope.row.inventorySubject" />
         </template>
-      </el-table-column>
+</el-table-column> -->
       <el-table-column label="存货编码" align="center" prop="inventoryCode" />
       <el-table-column label="存货名称" align="center" prop="inventoryName" />
       <el-table-column label="存货简称" align="center" prop="inventoryShortName" />
@@ -87,14 +87,14 @@
     <!-- 添加或修改物料档案对话框 -->
     <el-dialog :title="title" v-model="open" width="45%" append-to-body draggable destroy-on-close>
       <el-form ref="archiveRef" :model="form" :rules="rules" label-width="80px">
-        <el-form-item label="存货主体" prop="inventorySubject">
+        <!-- <el-form-item label="存货主体" prop="inventorySubject">
           <el-select v-model="form.inventorySubject" placeholder="请选择存货主体">
             <el-option v-for="item in company_entity" :key="item.value" :label="item.label" :value="item.value" />
           </el-select>
-        </el-form-item>
+        </el-form-item> -->
         <el-form-item label="存货编码" prop="inventoryCode">
           <el-select v-model="form.inventoryCode" filterable remote reserve-keyword placeholder="请选择存货编码"
-            @change="handleInventoryCode" :remote-method="getfromWdt" :loading="loading">
+            @change="handleInventoryCode" :remote-method="getfromWdt" :loading="loading" clearable>
             <el-option v-for="item in fromWdtList" :key="item.inventoryCode" :label="item.inventoryCode"
               :value="item.inventoryCode" />
           </el-select>
@@ -311,20 +311,28 @@ function handleUpdate (row) {
     title.value = "修改物料档案";
   });
 }
-function handleInventoryCode () {
-  const obj = fromWdtList.value.find(item => item.inventoryCode == form.value.inventoryCode)
-  if (obj != -1) {
-    form.value.inventoryName = obj.inventoryName
-    form.value.brand = obj.brand
-    form.value.brandKey = brand_choice.value.find(item => item.label == obj.brand).value
-    form.value.inventoryShortName = obj.inventoryShortName
-    form.value.inventorySpec = obj.inventorySpec
-  } else {
-    form.value.inventoryName = null
-    form.value.brand = null
-    form.value.brandKey = null
-    form.value.inventoryShortName = null
-    form.value.inventorySpec = null
+function handleInventoryCode (val) {
+  if (val) {
+    const list = fromWdtList.value.filter(item => item.inventoryCode == val)
+    if (list.length > 0) {
+      console.log(list[0]);
+
+      form.value.inventoryName = list[0].inventoryName
+      form.value.brand = list[0]?.brand
+      if (list[0]?.brand) {
+        form.value.brandKey = brand_choice.value.find(item => item.label == list[0].brand).value
+      } else {
+        form.value.brandKey = null
+      }
+      form.value.inventoryShortName = list[0]?.inventoryShortName
+      form.value.inventorySpec = list[0]?.inventorySpec
+    } else {
+      form.value.inventoryName = null
+      form.value.brand = null
+      form.value.brandKey = null
+      form.value.inventoryShortName = null
+      form.value.inventorySpec = null
+    }
   }
 }
 function handleBrand () {
