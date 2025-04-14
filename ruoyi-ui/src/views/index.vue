@@ -5,7 +5,7 @@
         <div class="user-info">
           <el-avatar :src="userStore.avatar" class="user-avatar" />
           <div class="user-details">
-            <p class="detail-item">姓名: {{ userStore.name }}</p>
+            <p class="detail-item">姓名: {{ userStore.userInfo.nickName }}</p>
             <p class="detail-item">手机: {{ userStore.userInfo.phonenumber }}</p>
             <p class="detail-item">部门: {{ userStore.userInfo.dept.deptName }}</p>
           </div>
@@ -15,11 +15,10 @@
 
       <el-col :xs="24" :sm="24" :md="12" :lg="16" class="stats-col">
         <el-row :gutter="15">
-
-          <el-col :xs="24" :sm="24" :md="24" :lg="8" class="stat-item-tall-col">
+          <el-col :xs="24" :sm="24" :md="24" :lg="8">
             <div class="stat-item-tall">
-              <p class="stat-label">机制总数</p>
-              <p class="stat-value">{{ userStats['机制总数'] }}</p>
+              <div class="stat-label">机制总数</div>
+              <div class="stat-value">{{ userStats['机制总数'] }}</div>
             </div>
           </el-col>
 
@@ -28,8 +27,8 @@
             <el-row :gutter="15">
               <el-col :xs="12" :sm="8" :md="8" :lg="8" v-for="(key, index) in otherStatsKeys" :key="index">
                 <div class="stat-item">
-                  <p class="stat-label">{{ key }}</p>
-                  <p class="stat-value">{{ userStats[key] }}</p>
+                  <div class="stat-label">{{ key }}</div>
+                  <div class="stat-value">{{ userStats[key] }}</div>
                 </div>
               </el-col>
             </el-row>
@@ -47,20 +46,27 @@ import useUserStore from '@/store/modules/user'
 
 
 const userStore = useUserStore()
-console.log(userStore);
-// 模拟用户数据
-const user = ref({
-  avatar: 'https://picsum.photos/50/50',
-  name: '张三',
-  phone: '13800138000',
-  department: '技术部'
-});
-
 // 模拟统计数据
-const userStats = ref({});
+const userStats = ref({
+  '机制总数': 0,
+  '审批中': 0,
+  '自播': 0,
+  '达播': 0,
+  '审批已通过': 0,
+  '审批未提交': 0,
+  '审批未通过': 0,
+});
 function getList () {
   getUserDetail().then(res => {
-    userStats.value = res.data;
+    userStats.value = {
+      '机制总数': res.data.机制总数,
+      '自播': res.data.自播个数,
+      '达播': res.data.达播个数,
+      '审批中': res.data.审批中个数,
+      '审批已通过': res.data.已通过个数,
+      '审批未提交': res.data.未提交审批个数,
+      '审批未通过': res.data.未通过个数
+    };
   })
 }
 getList()
@@ -75,7 +81,6 @@ const otherStatsKeys = computed(() => {
   padding: 20px;
   box-sizing: border-box;
 
-
   @media (max-width: 768px) {
     padding: 10px;
   }
@@ -88,9 +93,10 @@ const otherStatsKeys = computed(() => {
   display: flex;
   flex-direction: column;
   align-items: center;
-  height: 100%;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-
+  /* height: 100%; */
+  min-height: 220px;
+  box-shadow: 0 2px 8px #40a0ff1f;
+  border: 1px solid #40a0ff49;
 
   @media (min-width: 992px) {
     flex-direction: row;
@@ -128,24 +134,41 @@ const otherStatsKeys = computed(() => {
 
 .stat-item-tall,
 .stat-item {
+  height: 100px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-evenly;
+  align-items: center;
   background: #fff;
   border-radius: 8px;
-  padding: 20px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-  margin-bottom: 15px;
-  height: 100%;
+  padding: 15px;
+  box-shadow: 0 2px 8px #40a0ff1f;
+  border: 1px solid #40a0ff49;
 
   &:hover {
     transform: translateY(-2px);
     transition: transform 0.3s;
+    border: 1px solid #40a0ff;
+    box-shadow: 0 2px 8px #40a0ff91;
+    background-color: #40a0ff38;
+
+    .stat-label {
+      color: #40a0ff;
+    }
   }
 }
 
+.stat-item-tall,
+.user-info,
+.stat-item {
+  margin-bottom: 20px;
+}
+
 .stat-item-tall {
-  min-height: 200px;
+  height: 220px;
   display: flex;
   flex-direction: column;
-  justify-content: center;
+  justify-content: space-evenly;
 }
 
 .stat-label {
@@ -166,10 +189,6 @@ const otherStatsKeys = computed(() => {
   @media (max-width: 768px) {
     font-size: 20px;
   }
-}
-
-.stat-item-tall-col {
-  margin-bottom: 15px;
 }
 
 @media (max-width: 992px) {
@@ -199,5 +218,9 @@ const otherStatsKeys = computed(() => {
     max-width: 1500px;
     margin: 0 auto;
   }
+}
+
+::v-deep .el-avatar {
+  background-color: #fff;
 }
 </style>
