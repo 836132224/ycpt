@@ -367,7 +367,7 @@ public class CalculationServiceUtils
 
         resultMap.putAll(calculatePrices(price, mainMaterialList, slaveMaterialList, isSuperHead));
 
-        resultMap.put("mergedMaterials", mergeMaterials(allMaterialList));
+        //resultMap.put("mergedMaterials", mergeMaterials(allMaterialList));
         return resultMap;
     }
 

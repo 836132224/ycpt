@@ -23,66 +23,68 @@ public class PriceControlRule extends BaseEntity
     private Long id;
 
     /** 商品编码 */
-    @Excel(name = "商品编码")
+    @Excel(name = "商品编码",sort=10 )
     private String materialCode;
 
     /** 大促等级key */
-    @Excel(name = "大促等级key")
+    //@Excel(name = "大促等级key")
     private String promotionLevelKey;
 
     /** 商品名称 */
-    @Excel(name = "商品名称")
+    @Excel(name = "商品名称",sort=20)
     private String materialName;
 
     /** 包装规格 */
-    @Excel(name = "包装规格")
+    @Excel(name = "包装规格",sort=40)
     private String materialInventorySpec;
 
     /** A价控价 */
-    @Excel(name = "A价控价")
+    @Excel(name = "A价控价",sort=50)
     private BigDecimal aPriceControl;
 
     /** 大促等级字典type */
-    @Excel(name = "大促等级字典type")
+    //@Excel(name = "大促等级字典type")
     private String promotionLevelValue;
 
     /** 大促等级name */
-    @Excel(name = "大促等级name")
+    @Excel(name = "大促等级",sort=30)
     private String promotionLevelName;
 
+
     /** 大促等级控价 */
-    @Excel(name = "大促等级控价")
+    @Excel(name = "大促等级控价",sort=60)
     private BigDecimal promotionPriceControl;
 
+
     /** 超头单支控价 */
-    @Excel(name = "超头单支控价")
+    @Excel(name = "超头单支控价",sort = 70)
     private BigDecimal supeHeadPriceControl;
 
     /** 非超头单支控价 */
-    @Excel(name = "非超头单支控价")
+    @Excel(name = "非超头单支控价",sort = 80)
     private BigDecimal notSupeHeadPriceControl;
 
     /** 删除标识（0:正常 1：删除） */
     private Long delFlag;
 
     /** 预留字段1 */
-    @Excel(name = "预留字段1")
+    //@Excel(name = "预留字段1")
     private String def1;
 
     /** 预留字段2 */
-    @Excel(name = "预留字段2")
+    //@Excel(name = "预留字段2")
     private String def2;
 
     /** 预留字段3 */
-    @Excel(name = "预留字段3")
+    //@Excel(name = "预留字段3")
     private String def3;
 
     /** 预留字段4 */
-    @Excel(name = "预留字段4")
+    //@Excel(name = "预留字段4")
     private String def4;
 
     /** 预留字段5 */
-    @Excel(name = "预留字段5")
+    //@Excel(name = "预留字段5")
     private String def5;
 
     public void setId(Long id) 

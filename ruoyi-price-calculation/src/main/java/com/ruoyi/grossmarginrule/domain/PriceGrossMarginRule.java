@@ -26,67 +26,68 @@ public class PriceGrossMarginRule extends BaseEntity
     private Long id;
 
     /** 机制类型 */
-    @Excel(name = "机制类型")
+    @Excel(name = "机制类型",readConverterExp="0=达播,1=自播",sort=30)
     private String mechanismType;
 
     /** 品牌 */
-    @Excel(name = "品牌")
+    //@Excel(name = "品牌",readConverterExp = "1=可复美,2=可丽金,3=可预,4=欣苷,5=参苷,6=可痕,7=无")
     private String brandDictionaryKey;
 
     /** 产品_分类 */
-    @Excel(name = "产品_分类")
+    @Excel(name = "产品分类",sort=20)
     private String product;
 
     /** 大促等级 */
-    @Excel(name = "大促等级")
+    // @Excel(name = "大促等级",readConverterExp = "1=日常,2=A级,3=S级,4=618,5=双11")
     private String promotionLevelKey;
 
     /** 品牌字典type */
     private String brandDictionaryType;
 
     /** 品牌名称 */
-    @Excel(name = "品牌名称")
+    @Excel(name = "品牌",sort=10 )
     private String brandDictionaryName;
 
     /** 大促等级字典type */
     private String promotionLevelValue;
 
     /** 大促等级名称 */
+    @Excel(name = "大促等级",sort=40)
     private String promotionLevelName;
 
     /** 毛利率调整最低 */
-    @Excel(name = "毛利率调整最低")
+    //@Excel(name = "毛利率调整最低")
     private BigDecimal grossMarginAdjustMin;
 
     /** 毛利率调整最高 */
-    @Excel(name = "毛利率调整最高")
+    //@Excel(name = "毛利率调整最高")
     private BigDecimal grossMarginAdjustMax;
 
     /** 运营端底线毛利率 */
-    @Excel(name = "运营端底线毛利率")
+    @Excel(name = "底线毛利率",sort=50)
     private BigDecimal grossProfitMarginBottomLine;
 
     /** 删除标识（0:正常 1:删除） */
     private Long delFlag;
 
     /** 预留字段1 */
-    @Excel(name = "预留字段1")
+    //@Excel(name = "预留字段1")
     private String def1;
 
     /** 预留字段2 */
-    @Excel(name = "预留字段2")
+    //@Excel(name = "预留字段2")
     private String def2;
 
     /** 预留字段3 */
-    @Excel(name = "预留字段3")
+    //@Excel(name = "预留字段3")
     private String def3;
 
     /** 预留字段4 */
-    @Excel(name = "预留字段4")
+    //@Excel(name = "预留字段4")
     private String def4;
 
     /** 预留字段5 */
-    @Excel(name = "预留字段5")
+    //@Excel(name = "预留字段5")
     private String def5;
 
 
