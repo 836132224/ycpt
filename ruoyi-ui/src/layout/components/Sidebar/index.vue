@@ -1,7 +1,7 @@
 <template>
   <div :class="{ 'has-logo': showLogo }" class="sidebar-container">
     <el-scrollbar wrap-class="scrollbar-wrapper">
-      <el-menu :default-active="activeMenu" :collapse="isCollapse" :background-color="getMenuBackground"
+      <el-menu :default-active="activeMenu" :collapse="false" :background-color="getMenuBackground"
         :text-color="getMenuTextColor" :unique-opened="true" :active-text-color="theme" :collapse-transition="false"
         mode="horizontal" :class="sideTheme">
         <sidebar-item v-for="(route, index) in propsRouters" :key="route.path + index" :item="route"

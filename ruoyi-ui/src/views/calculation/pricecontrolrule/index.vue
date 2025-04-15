@@ -1,6 +1,6 @@
 <template>
   <div class="app-container">
-    <el-form :model="queryParams" ref="queryRef" :inline="true" v-show="showSearch" label-width="120px">
+    <el-form :model="queryParams" ref="queryRef" :inline="true" v-show="showSearch" label-width="86px">
       <el-row :gutter="20">
         <el-col :span="6">
           <el-form-item label="商品编码" prop="materialCode" style="width: 100%;">
