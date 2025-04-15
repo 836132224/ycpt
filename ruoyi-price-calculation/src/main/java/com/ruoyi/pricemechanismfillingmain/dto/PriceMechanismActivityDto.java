@@ -10,9 +10,9 @@ import java.math.BigDecimal;
 import java.util.Date;
 import java.util.List;
 
-@Data
-@AllArgsConstructor
-@NoArgsConstructor
+//@Data
+//@AllArgsConstructor
+//@NoArgsConstructor
 public class PriceMechanismActivityDto {
 
     private String id;
@@ -134,4 +134,237 @@ public class PriceMechanismActivityDto {
 
     /** 机制货品列表 */
     private List<PriceMechanismActivityMaterialDto> materials;
+
+
+    public String getId() {
+        return id;
+    }
+
+    public void setId(String id) {
+        this.id = id;
+    }
+
+    public String getActivityName() {
+        return activityName;
+    }
+
+    public void setActivityName(String activityName) {
+        this.activityName = activityName;
+    }
+
+    public BigDecimal getPagePrice() {
+        return pagePrice;
+    }
+
+    public void setPagePrice(BigDecimal pagePrice) {
+        this.pagePrice = pagePrice;
+    }
+
+    public BigDecimal getLivePrice() {
+        return livePrice;
+    }
+
+    public void setLivePrice(BigDecimal livePrice) {
+        this.livePrice = livePrice;
+    }
+
+    public Integer getActivityType() {
+        return activityType;
+    }
+
+    public void setActivityType(Integer activityType) {
+        this.activityType = activityType;
+    }
+
+    public Integer getMechanismType() {
+        return mechanismType;
+    }
+
+    public void setMechanismType(Integer mechanismType) {
+        this.mechanismType = mechanismType;
+    }
+
+    public Date getActivityStartTime() {
+        return activityStartTime;
+    }
+
+    public void setActivityStartTime(Date activityStartTime) {
+        this.activityStartTime = activityStartTime;
+    }
+
+    public Date getActivityEndTime() {
+        return activityEndTime;
+    }
+
+    public void setActivityEndTime(Date activityEndTime) {
+        this.activityEndTime = activityEndTime;
+    }
+
+    public BigDecimal getActivityCrossStoreFull() {
+        return activityCrossStoreFull;
+    }
+
+    public void setActivityCrossStoreFull(BigDecimal activityCrossStoreFull) {
+        this.activityCrossStoreFull = activityCrossStoreFull;
+    }
+
+    public BigDecimal getActivityCrossStoreReduction() {
+        return activityCrossStoreReduction;
+    }
+
+    public void setActivityCrossStoreReduction(BigDecimal activityCrossStoreReduction) {
+        this.activityCrossStoreReduction = activityCrossStoreReduction;
+    }
+
+    public BigDecimal getActivityCoupon() {
+        return activityCoupon;
+    }
+
+    public void setActivityCoupon(BigDecimal activityCoupon) {
+        this.activityCoupon = activityCoupon;
+    }
+
+    public BigDecimal getActivityRedEnvelope() {
+        return activityRedEnvelope;
+    }
+
+    public void setActivityRedEnvelope(BigDecimal activityRedEnvelope) {
+        this.activityRedEnvelope = activityRedEnvelope;
+    }
+
+    public Integer getHas88vip() {
+        return has88vip;
+    }
+
+    public void setHas88vip(Integer has88vip) {
+        this.has88vip = has88vip;
+    }
+
+    public BigDecimal getActivityShoppingGoldRecharge() {
+        return activityShoppingGoldRecharge;
+    }
+
+    public void setActivityShoppingGoldRecharge(BigDecimal activityShoppingGoldRecharge) {
+        this.activityShoppingGoldRecharge = activityShoppingGoldRecharge;
+    }
+
+    public BigDecimal getActivityShoppingGoldEarned() {
+        return activityShoppingGoldEarned;
+    }
+
+    public void setActivityShoppingGoldEarned(BigDecimal activityShoppingGoldEarned) {
+        this.activityShoppingGoldEarned = activityShoppingGoldEarned;
+    }
+
+    public BigDecimal getRetailTotalPrice() {
+        return retailTotalPrice;
+    }
+
+    public void setRetailTotalPrice(BigDecimal retailTotalPrice) {
+        this.retailTotalPrice = retailTotalPrice;
+    }
+
+    public BigDecimal getPackageDiscountRate() {
+        return packageDiscountRate;
+    }
+
+    public void setPackageDiscountRate(BigDecimal packageDiscountRate) {
+        this.packageDiscountRate = packageDiscountRate;
+    }
+
+    public BigDecimal getMinPurchasePrice() {
+        return minPurchasePrice;
+    }
+
+    public void setMinPurchasePrice(BigDecimal minPurchasePrice) {
+        this.minPurchasePrice = minPurchasePrice;
+    }
+
+    public BigDecimal getLiveStreamingRevenueAfterTax() {
+        return liveStreamingRevenueAfterTax;
+    }
+
+    public void setLiveStreamingRevenueAfterTax(BigDecimal liveStreamingRevenueAfterTax) {
+        this.liveStreamingRevenueAfterTax = liveStreamingRevenueAfterTax;
+    }
+
+    public String getLiveFinalEvaluationResult() {
+        return liveFinalEvaluationResult;
+    }
+
+    public void setLiveFinalEvaluationResult(String liveFinalEvaluationResult) {
+        this.liveFinalEvaluationResult = liveFinalEvaluationResult;
+    }
+
+    public BigDecimal getLowestPostTaxIncome() {
+        return lowestPostTaxIncome;
+    }
+
+    public void setLowestPostTaxIncome(BigDecimal lowestPostTaxIncome) {
+        this.lowestPostTaxIncome = lowestPostTaxIncome;
+    }
+
+    public String getLowestFinalEvaluationResult() {
+        return lowestFinalEvaluationResult;
+    }
+
+    public void setLowestFinalEvaluationResult(String lowestFinalEvaluationResult) {
+        this.lowestFinalEvaluationResult = lowestFinalEvaluationResult;
+    }
+
+    public String getType() {
+        return type;
+    }
+
+    public void setType(String type) {
+        this.type = type;
+    }
+
+    public String getDef1() {
+        return def1;
+    }
+
+    public void setDef1(String def1) {
+        this.def1 = def1;
+    }
+
+    public String getDef2() {
+        return def2;
+    }
+
+    public void setDef2(String def2) {
+        this.def2 = def2;
+    }
+
+    public String getSecondHandStatus() {
+        return secondHandStatus;
+    }
+
+    public void setSecondHandStatus(String secondHandStatus) {
+        this.secondHandStatus = secondHandStatus;
+    }
+
+    public String getaPriceStatus() {
+        return aPriceStatus;
+    }
+
+    public void setaPriceStatus(String aPriceStatus) {
+        this.aPriceStatus = aPriceStatus;
+    }
+
+    public String getSinglePriceStatus() {
+        return singlePriceStatus;
+    }
+
+    public void setSinglePriceStatus(String singlePriceStatus) {
+        this.singlePriceStatus = singlePriceStatus;
+    }
+
+    public List<PriceMechanismActivityMaterialDto> getMaterials() {
+        return materials;
+    }
+
+    public void setMaterials(List<PriceMechanismActivityMaterialDto> materials) {
+        this.materials = materials;
+    }
 }
