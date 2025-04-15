@@ -118,8 +118,9 @@ public class MaterialArchiveController extends BaseController
         int result = materialArchiveService.insertMaterialArchive(materialArchive);
         if(result > 0){
             String inventoryName = materialArchive.getInventoryName();
-            String msg = "您收到了一条来自飞书物料管理档案维护的推送消息,存货名称为"+inventoryName+",请及时前往测算平台进行档案维护";
-            TextMessage message = new TextMessage("37gadf6e",msg);
+            String inventoryCode = materialArchive.getInventoryCode();
+            String msg = "您收到了一条来自飞书物料管理档案维护的推送消息,存货编码为"+inventoryCode+",请及时前往测算平台进行档案维护";
+            TextMessage message = new TextMessage("27agc1f9",msg);
             materialArchiveService.sendMessage(message);
             return toAjax(result);
         }else {
