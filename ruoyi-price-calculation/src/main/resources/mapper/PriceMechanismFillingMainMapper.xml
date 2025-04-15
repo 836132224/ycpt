@@ -205,7 +205,7 @@
                 and def5 = #{def5}
             </if>
         </where>
-        order by create_time desc
+        order by p.create_time desc
     </select>
 
     <select id="selectPriceMechanismFillingMainById" resultMap="PriceMechanismFillingMainResult">

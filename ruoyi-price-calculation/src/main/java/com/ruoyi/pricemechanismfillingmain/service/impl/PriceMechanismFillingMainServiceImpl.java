@@ -1,7 +1,9 @@
 package com.ruoyi.pricemechanismfillingmain.service.impl;
 
+import com.ruoyi.common.annotation.DataPermission;
 import com.ruoyi.common.annotation.DataScope;
 import com.ruoyi.common.annotation.DataSource;
+import com.ruoyi.common.core.domain.model.LoginUser;
 import com.ruoyi.common.enums.DataSourceType;
 import com.ruoyi.common.utils.SecurityUtils;
 import com.ruoyi.pricemechanismfillingmain.domain.PriceMechanismActivity;
@@ -46,6 +48,10 @@ public class PriceMechanismFillingMainServiceImpl implements IPriceMechanismFill
      */
     @Override
     public List<PriceMechanismFillingMain> selectPriceMechanismFillingMainList(PriceMechanismFillingMain priceMechanismFillingMain) {
+        LoginUser loginUser = SecurityUtils.getLoginUser();
+        System.out.println("当前用户ID: " + loginUser.getUserId());
+        System.out.println("当前部门ID: " + loginUser.getDeptId());
+//        System.out.println("角色信息: " + loginUser.getRoles());
         return priceMechanismFillingMainMapper.selectPriceMechanismFillingMainList(priceMechanismFillingMain);
     }
 
