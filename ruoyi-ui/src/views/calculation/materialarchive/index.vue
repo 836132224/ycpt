@@ -50,7 +50,8 @@
           v-hasPermi="['system:archive:export']">导出</el-button>
       </el-col>
       <el-col :span="1.5">
-        <el-button type="info" plain icon="Upload" @click="handleImport">导入</el-button>
+        <el-button type="info" plain icon="Upload" @click="handleImport"
+          v-hasPermi="['materialarchive:materialarchive:import']">导入</el-button>
       </el-col>
       <!-- <right-toolbar v-model:showSearch="showSearch" @queryTable="getList"></right-toolbar> -->
     </el-row>
@@ -70,7 +71,7 @@
       <el-table-column label="产品" align="center" prop="product" v-hasPermi="['system:archive:isTrue']" />
       <el-table-column label="单价(元)" align="center" prop="unitPrice" />
       <el-table-column label="存货成本(元)" align="center" prop="inventoryCost" v-hasPermi="['system:archive:isTrue']" />
-      <el-table-column label="税率(%)" align="center" prop="taxRate" />
+      <el-table-column label="税率(%)" align="center" prop="taxRate" v-hasPermi="['system:archive:isTrue']" />
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template #default="scope">
           <el-button link type="primary" icon="Edit" @click="handleUpdate(scope.row)"
@@ -113,7 +114,7 @@
             <el-option v-for="item in brand_choice" :key="item.value" :label="item.label" :value="item.value" />
           </el-select>
         </el-form-item>
-        <div v-if="title == '修改物料档案'">
+        <div v-if="title == '修改物料档案'" v-hasPermi="['system:archive:isTrue']">
           <el-form-item label="产品" prop="product">
             <el-input v-model.trim="form.product" placeholder="请输入产品" />
           </el-form-item>
@@ -379,7 +380,7 @@ function handleDelete (row) {
 function handleExport () {
   proxy.download('system/archive/export', {
     ...queryParams.value
-  }, `archive_${new Date().getTime()}.xlsx`)
+  }, `物料档案信息_${new Date().getTime()}.xlsx`)
 }
 /** 导入按钮操作 */
 function handleImport () {
@@ -389,7 +390,7 @@ function handleImport () {
 
 function importTemplate () {
   proxy.download("system/archive/importTemplate", {
-  }, `archive_template_${new Date().getTime()}.xlsx`);
+  }, `物料档案信息模版_${new Date().getTime()}.xlsx`);
 };
 /** 提交上传文件 */
 function submitFileForm () {

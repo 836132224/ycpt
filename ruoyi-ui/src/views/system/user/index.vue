@@ -20,8 +20,8 @@
         <pane size="84">
           <el-col>
             <el-form :model="queryParams" ref="queryRef" :inline="true" v-show="showSearch" label-width="68px">
-              <el-form-item label="用户名称" prop="userName">
-                <el-input v-model="queryParams.userName" placeholder="请输入用户名称" clearable style="width: 240px"
+              <el-form-item label="用户昵称" prop="userName">
+                <el-input v-model="queryParams.userName" placeholder="请输入用户昵称" clearable style="width: 240px"
                   @keyup.enter="handleQuery" />
               </el-form-item>
               <el-form-item label="手机号码" prop="phonenumber">
