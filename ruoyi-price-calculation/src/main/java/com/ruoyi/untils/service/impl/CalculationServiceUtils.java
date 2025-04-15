@@ -317,7 +317,7 @@ public class CalculationServiceUtils
         } catch (Exception e) {
             log.error("二手控价: {}", e.getMessage(), e);
             resultMap.put("status", "error");
-            resultMap.put("message", "未配置二手控价,请联系李姝璇配置");
+            resultMap.put("message", e.getMessage());
             resultMap.put("result", tempMap);
             return resultMap;
             // throw new RuntimeException("未配置二手控价,请联系李姝璇配置");
