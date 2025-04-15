@@ -55,7 +55,7 @@ public class MaterialArchive extends BaseEntity
     @Excel(name = "存货成本")
     private BigDecimal inventoryCost;
 
-    @Excel(name = "品牌键")
+//    @Excel(name = "品牌键")
     private String brandKey;
 
     /** 税率(%) */

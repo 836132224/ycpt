@@ -30,7 +30,11 @@
     </sql>
 
     <select id="selectMaterialArchiveList" parameterType="MaterialArchive" resultMap="MaterialArchiveResult">
-        <include refid="selectMaterialArchiveVo"/>
+        select ma.id, ma.inventory_subject, ma.brand_key, ma.inventory_code, ma.inventory_name, ma.inventory_short_name,
+        ma.inventory_spec, ma.brand, ma.product, ma.unit_price, ma.inventory_cost, ppbb.tax_rate, ma.create_by, ma.create_time,
+        ma.update_by, ma.update_time from material_archive ma
+        left join price.price_bip_bd_material ppbb
+        on ma.inventory_code = ppbb.material_code
         <where>
             <if test="inventorySubject != null  and inventorySubject != ''"> and inventory_subject = #{inventorySubject}</if>
             <if test="inventoryCode != null  and inventoryCode != ''"> and inventory_code = #{inventoryCode}</if>
@@ -44,7 +48,7 @@
             <if test="inventoryCost != null "> and inventory_cost = #{inventoryCost}</if>
             <if test="taxRate != null "> and tax_rate = #{taxRate}</if>
         </where>
-        ORDER BY create_time DESC,id DESC
+        ORDER BY ma.create_time DESC,ma.id DESC
     </select>
 
     <!-- 在MaterialArchiveMapper.xml中添加 -->

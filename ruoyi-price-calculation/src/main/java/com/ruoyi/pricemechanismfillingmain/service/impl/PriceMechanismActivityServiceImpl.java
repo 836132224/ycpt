@@ -321,14 +321,19 @@ public class PriceMechanismActivityServiceImpl implements IPriceMechanismActivit
         System.out.println(priceString);
         Map<String, Object> result = calculationServiceUtils.grossMargin(jsonString);
         Map<String, Object> priceMap = calculationServiceUtils.secondHandPriceControl(priceString);
-        if(Objects.isNull(priceMap) || Objects.isNull(result)){
-            throw new RuntimeException("二手控价或毛利率计算异常，请联系殷瑜泰处理！");
+        String pricestatus = priceMap.get("status").toString();
+        String message = priceMap.get("message").toString();
+        if(Objects.isNull(priceMap) || Objects.isNull(result) || pricestatus.equals("error")){
+            throw new RuntimeException(message);
         }
 //        String priceStatus = priceMap.getOrDefault("status", "未配置二手控价,请联系李姝璇配置").toString();
-
-        String secondHandStatus = priceMap.get("secondHandStatus").toString();
-        String aPriceStatus = priceMap.get("aPriceStatus").toString();
-        String singlePriceStatus = priceMap.get("singlePriceStatus").toString();
+        Map<String,Object> map = (Map<String, Object>) priceMap.get("result");
+        String secondHandStatus = map.get("secondHandStatus").toString();
+        String aPriceStatus = map.get("aPriceStatus").toString();
+        String singlePriceStatus = map.get("singlePriceStatus").toString();
+//        String secondHandStatus = priceMap.get("secondHandStatus").toString();
+//        String aPriceStatus = priceMap.get("aPriceStatus").toString();
+//        String singlePriceStatus = priceMap.get("singlePriceStatus").toString();
         String status = result.get("status").toString();
         //直播价毛利率
         String liveGrossMargin = result.get("value").toString();
@@ -403,16 +408,19 @@ public class PriceMechanismActivityServiceImpl implements IPriceMechanismActivit
         System.out.println(jsonString);
         Map<String, Object> result = calculationServiceUtils.grossMargin(jsonString);
         Map<String, Object> priceMap = calculationServiceUtils.secondHandPriceControl(priceString);
-        if(Objects.isNull(priceMap) || Objects.isNull(result)){
-            throw new RuntimeException("二手控价或毛利率计算异常，请联系殷瑜泰处理！");
+        String pricestatus = priceMap.get("status").toString();
+        String message = priceMap.get("message").toString();
+        if(Objects.isNull(priceMap) || Objects.isNull(result) || pricestatus.equals("error")){
+            throw new RuntimeException(message);
         }
 //        String priceStatus = priceMap.getOrDefault("status", "未配置二手控价,请联系李姝璇配置").toString();
 //        if(priceStatus.equals("未配置二手控价,请联系李姝璇配置")){
 //            throw new RuntimeException("未配置二手控价,请联系李姝璇配置");
 //        }
-        String secondHandStatus = priceMap.get("secondHandStatus").toString();
-        String aPriceStatus = priceMap.get("aPriceStatus").toString();
-        String singlePriceStatus = priceMap.get("singlePriceStatus").toString();
+        Map<String,Object> map = (Map<String, Object>) priceMap.get("result");
+        String secondHandStatus = map.get("secondHandStatus").toString();
+        String aPriceStatus = map.get("aPriceStatus").toString();
+        String singlePriceStatus = map.get("singlePriceStatus").toString();
         String status = result.get("status").toString();
         //直播价毛利率
         String liveGrossMargin = result.get("value").toString();
