@@ -13,7 +13,7 @@
       </el-col>
 
 
-      <el-col :xs="24" :sm="24" :md="12" :lg="16" class="stats-col">
+      <el-col :xs="24" :sm="24" :md="12" :lg="16" class="stats-col" v-loading="loading">
         <el-row :gutter="15">
           <el-col :xs="24" :sm="24" :md="24" :lg="8">
             <div class="stat-item-tall" @click="toPage(totalStatsKeys[0])">
@@ -46,7 +46,7 @@ import useUserStore from '@/store/modules/user'
 
 const router = useRouter();
 const route = useRoute();
-
+const loading = ref(false)
 const userStore = useUserStore()
 // 模拟统计数据
 const userStats = ref([]);
@@ -70,6 +70,7 @@ const typeValueMap = {
   '审批已拒绝': 4
 };
 function getList () {
+  loading.value = true;
   getUserDetail().then(res => {
     for (const key in res.data) {
       if (res.data.hasOwnProperty(key)) {
@@ -78,6 +79,7 @@ function getList () {
         const typeValue = typeValueMap[label]; // 假设根据label获取typeValue
         userStats.value.push({ label, value, typeValue });
       }
+      loading.value = false;
     }
   })
 }
