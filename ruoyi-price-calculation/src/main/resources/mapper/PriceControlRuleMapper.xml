@@ -26,10 +26,38 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <result property="def3"    column="def3"    />
         <result property="def4"    column="def4"    />
         <result property="def5"    column="def5"    />
+        <result property="brandName"    column="brand_name"    />
     </resultMap>
 
     <sql id="selectPriceControlRuleVo">
-        select id, material_code, promotion_level_key, material_name, material_inventory_spec, a_price_control, promotion_level_value, promotion_level_name, promotion_price_control, supe_head_price_control, not_supe_head_price_control, create_by, create_time, update_by, update_time, del_flag, def1, def2, def3, def4, def5 from price_control_rule
+        select
+        price_control_rule.id,
+        price_control_rule.material_code,
+        price_control_rule.promotion_level_key,
+        price_control_rule.material_name,
+        price_control_rule.material_inventory_spec,
+        price_control_rule.a_price_control,
+        price_control_rule.promotion_level_value,
+        price_control_rule.promotion_level_name,
+        price_control_rule.promotion_price_control,
+        price_control_rule.supe_head_price_control,
+        price_control_rule.not_supe_head_price_control,
+        price_control_rule.create_by,
+        price_control_rule.create_time,
+        price_control_rule.update_by,
+        price_control_rule.update_time,
+        price_control_rule.del_flag,
+        price_control_rule.def1,
+        price_control_rule.def2,
+        price_control_rule.def3,
+        price_control_rule.def4,
+        price_control_rule.def5,
+        price_bip_bd_material.brand_name
+        from
+        price.price_control_rule as price_control_rule
+        left join  price.price_bip_bd_material as price_bip_bd_material
+        on price_control_rule.material_code = price_bip_bd_material.material_code
+        where 1=1
     </sql>
 
     <select id="selectPriceControlRuleList" parameterType="PriceControlRule" resultMap="PriceControlRuleResult">

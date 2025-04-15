@@ -70,6 +70,7 @@
       <el-table-column type="selection" width="55" align="center" />
       <el-table-column label="商品编码" align="center" prop="materialCode" />
       <el-table-column label="商品名称" align="center" prop="materialName" />
+      <el-table-column label="品牌" align="center" prop="brandName" />
       <el-table-column label="大促等级" align="center" prop="promotionLevelName" />
       <el-table-column label="包装规格" align="center" prop="materialInventorySpec" />
       <el-table-column label="A价控价" align="center" prop="aPriceControl" />

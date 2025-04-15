@@ -8,6 +8,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.HashMap;
 import java.util.Map;
 
 @RestController
@@ -24,9 +25,18 @@ public class PriceController {
      * @return
      */
     @PostMapping("/grossProfitCalculation")
-    public AjaxResult grossProfitCalculation(@RequestBody String jsonString) {
-        System.out.println("jsonString:"+jsonString);
-        return AjaxResult.success(calculationServiceUtils.grossMargin(jsonString));
+    public Map grossProfitCalculation(@RequestBody String jsonString) {
+        HashMap<Object, Object> resultMap = new HashMap<>();
+        Map<String, Object> stringObjectMap = calculationServiceUtils.grossMargin(jsonString);
+        String status = stringObjectMap.get("status").toString();
+        if (status.equals("error")){
+            resultMap.put("status", "error");
+            resultMap.put("message", stringObjectMap.get("message").toString());
+        } else {
+            resultMap.put("status", "success");
+            resultMap.put("message", stringObjectMap.get("status").toString());
+        }
+        return resultMap;
     }
 
 
@@ -38,9 +48,7 @@ public class PriceController {
      */
     @PostMapping("/secondHandPriceCalculation")
     public AjaxResult secondHandPriceCalculation(@RequestBody String jsonString) {
-        System.out.println("jsonString:"+jsonString);
         Map<String, Object> stringObjectMap = calculationServiceUtils.secondHandPriceControl(jsonString);
-        stringObjectMap.remove("value");
         return AjaxResult.success(stringObjectMap);
     }
 

@@ -30,6 +30,11 @@ public class PriceControlRule extends BaseEntity
     //@Excel(name = "大促等级key")
     private String promotionLevelKey;
 
+    /** 品牌 */
+    @Excel(name = "品牌",sort=15)
+    private String brandName;
+
+
     /** 商品名称 */
     @Excel(name = "商品名称",sort=20)
     private String materialName;
@@ -68,7 +73,7 @@ public class PriceControlRule extends BaseEntity
     private Long delFlag;
 
     /** 预留字段1 */
-    //@Excel(name = "预留字段1")
+    //@Excel(name = "品牌")
     private String def1;
 
     /** 预留字段2 */
@@ -252,7 +257,16 @@ public class PriceControlRule extends BaseEntity
         this.def5 = def5;
     }
 
-    public String getDef5() 
+
+    public String getBrandName() {
+        return brandName;
+    }
+
+    public void setBrandName(String brandName) {
+        this.brandName = brandName;
+    }
+
+    public String getDef5()
     {
         return def5;
     }
@@ -262,6 +276,7 @@ public class PriceControlRule extends BaseEntity
         return new ToStringBuilder(this,ToStringStyle.MULTI_LINE_STYLE)
             .append("id", getId())
             .append("materialCode", getMaterialCode())
+            .append("brandName", getBrandName())
             .append("promotionLevelKey", getPromotionLevelKey())
             .append("materialName", getMaterialName())
             .append("materialInventorySpec", getMaterialInventorySpec())

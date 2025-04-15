@@ -85,6 +85,7 @@ public class CalculationServiceUtils
                 throw new IllegalArgumentException("物料列表为空，请检查!");
             }
 
+
             // 获取系统配置系数
             Map<Long, BigDecimal> configCoefficients = new HashMap<>();
             SysDictData sysDictData = new SysDictData();
@@ -128,6 +129,7 @@ public class CalculationServiceUtils
             // 根据物料置换税率及其他信息
             List<Map<String, Object>> materialInfoList = calculationMapper.selectMaterialByCode(mechanismType, giftMaterialCodes.toString(), promotionLevel);
 
+
             // 主品数量求和
             BigDecimal sumNum = BigDecimal.ZERO;
             // 主品毛利率+商品数量 求和
@@ -137,6 +139,11 @@ public class CalculationServiceUtils
             BigDecimal totalAfterTaxIncome = BigDecimal.ZERO;
             // 产品成本求和
             BigDecimal totalCost = BigDecimal.ZERO;
+
+
+            if(materialInfoList.size() != materials.size()){
+                throw new IllegalArgumentException("测算物料信息缺失,请维护完整后重新测算!");
+            }
 
             for (Map<String, Object> materialInfo : materialInfoList) {
                 for (int j = 0; j < materials.size(); j++) {
@@ -294,6 +301,7 @@ public class CalculationServiceUtils
 //                resultMap.put("status", "未配置二手控价,请联系李姝璇配置");
 //                return resultMap;
             }
+
             // 处理物料信息
             resultMap = processMaterials(materials, materialInfoList, price, isSuperHead);
 
