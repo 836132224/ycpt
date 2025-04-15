@@ -20,7 +20,7 @@ public class MaterialArchive extends BaseEntity
     private Long id;
 
     /** 存货主体 */
-    @Excel(name = "存货主体")
+//    @Excel(name = "存货主体")
     private String inventorySubject;
 
     /** 存货编码 */
