@@ -128,7 +128,7 @@ public class CalculationServiceUtils
                 // 全量物料编码归集
                 giftMaterialCodes.append(code).append(",");
 
-                if ("0".equals(materialPropertiesKey) || "1".equals(materialPropertiesKey)) {
+                if ("0".equals(materialPropertiesKey) || "2".equals(materialPropertiesKey)) {
                     // 主品物料编码归集
                     mainMaterialCodes.append(code).append(",");
                 }
@@ -293,7 +293,7 @@ public class CalculationServiceUtils
                 String materialPropertiesKey = material.getString("materialPropertiesKey");
                 // 全量物料编码归集
                 giftMaterialCodes.append(code).append(",");
-                if ("0".equals(materialPropertiesKey) || "1".equals(materialPropertiesKey)) {
+                if ("0".equals(materialPropertiesKey) || "2".equals(materialPropertiesKey)) {
                     // 主品物料编码归集
                     mainMaterialCodes.append(code).append(",");
                 }
@@ -372,10 +372,10 @@ public class CalculationServiceUtils
                     allMaterialList.add(materialMap);
                     String materialPropertiesKey = material.getString("materialPropertiesKey");
 
-                    if ("0".equals(materialPropertiesKey) || "1".equals(materialPropertiesKey)) {
+                    if ("0".equals(materialPropertiesKey) || "2".equals(materialPropertiesKey)) {
                         //存放入集合 主品物料
                         mainMaterialList.add(materialMap);
-                    } else if ("2".equals(materialPropertiesKey)) {
+                    } else if ("1".equals(materialPropertiesKey)) {
                         //存放入集合 赠品物料
                         slaveMaterialList.add(materialMap);
                     }
