@@ -386,4 +386,8 @@
             #{id}
         </foreach>
     </delete>
+    <delete id="deletePriceMechanismActivityByMechanismId">
+        delete from price_mechanism_activity
+        where mechanism_id = #{mechanismId}
+    </delete>
 </mapper>

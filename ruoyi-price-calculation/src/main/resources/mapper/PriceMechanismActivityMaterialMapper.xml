@@ -255,4 +255,8 @@
             #{id}
         </foreach>
     </delete>
+    <delete id="deletePriceMechanismActivityMaterialByForeignKey">
+        delete from price_mechanism_activity_material
+        where activity_id = #{activityId}
+    </delete>
 </mapper>

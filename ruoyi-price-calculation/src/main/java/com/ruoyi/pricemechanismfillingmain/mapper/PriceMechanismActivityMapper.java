@@ -64,4 +64,6 @@ public interface PriceMechanismActivityMapper {
      * @return
      */
     List<PriceMechanismActivity> selectPriceMechanismActivityByMechanismId(String mechanismId);
+
+    int deletePriceMechanismActivityByMechanismId(String mechanismId);
 }

@@ -483,24 +483,75 @@ public class PriceMechanismFillingMainServiceImpl implements IPriceMechanismFill
      * @param priceMechanismFillingRequestDto
      * @return
      */
+//    @Override
+//    public int updateMechanismData(PriceMechanismFillingRequestDto priceMechanismFillingRequestDto) {
+//        PriceMechanismFillingMain priceMechanismFillingMain = new PriceMechanismFillingMain();
+//        BeanUtils.copyProperties(priceMechanismFillingRequestDto, priceMechanismFillingMain);
+//        int i = priceMechanismFillingMainMapper.updatePriceMechanismFillingMain(priceMechanismFillingMain);
+//
+//        List<PriceMechanismActivityDto> activities = priceMechanismFillingRequestDto.getActivities();
+//        for (PriceMechanismActivityDto activityDto : activities) {
+//            PriceMechanismActivity priceMechanismActivity = new PriceMechanismActivity();
+//            BeanUtils.copyProperties(activityDto, priceMechanismActivity);
+//            String id = priceMechanismActivity.getId();
+//            priceMechanismActivityMaterialMapper.deletePriceMechanismActivityMaterialByForeignKey(id);
+//            priceMechanismActivityMapper.deletePriceMechanismActivityByMechanismId(priceMechanismFillingMain.getId());
+//            priceMechanismActivityMapper.insertPriceMechanismActivity(priceMechanismActivity);
+//            List<PriceMechanismActivityMaterialDto> materials = activityDto.getMaterials();
+//            for (PriceMechanismActivityMaterialDto materialDto : materials) {
+//                PriceMechanismActivityMaterial priceMechanismActivityMaterial = new PriceMechanismActivityMaterial();
+//                BeanUtils.copyProperties(materialDto, priceMechanismActivityMaterial);
+//                priceMechanismActivityMaterialMapper.insertPriceMechanismActivityMaterial(priceMechanismActivityMaterial);
+//            }
+//        }
+//        return i;
+//    }
+
     @Override
     public int updateMechanismData(PriceMechanismFillingRequestDto priceMechanismFillingRequestDto) {
+        // 1. 更新机制主数据
         PriceMechanismFillingMain priceMechanismFillingMain = new PriceMechanismFillingMain();
         BeanUtils.copyProperties(priceMechanismFillingRequestDto, priceMechanismFillingMain);
-        int i = priceMechanismFillingMainMapper.updatePriceMechanismFillingMain(priceMechanismFillingMain);
+        int mainUpdateResult = priceMechanismFillingMainMapper.updatePriceMechanismFillingMain(priceMechanismFillingMain);
+
+        // 2. 根据机制主 ID 删除活动数据
+        // 在删除活动数据之前，先删除关联的活动商品数据
+        List<PriceMechanismActivity> existingActivities = priceMechanismActivityMapper.selectPriceMechanismActivityByMechanismId(priceMechanismFillingMain.getId());
+        if (existingActivities != null && !existingActivities.isEmpty()) {
+            for (PriceMechanismActivity activity : existingActivities) {
+                // 3. 根据机制活动 ID 删除活动商品数据
+                priceMechanismActivityMaterialMapper.deletePriceMechanismActivityMaterialByForeignKey(activity.getId());
+            }
+            // 删除活动数据
+            priceMechanismActivityMapper.deletePriceMechanismActivityByMechanismId(priceMechanismFillingMain.getId());
+        }
+
+        // 4. 将新传入的活动数据插入到机制活动表
         List<PriceMechanismActivityDto> activities = priceMechanismFillingRequestDto.getActivities();
-        for (PriceMechanismActivityDto activityDto : activities) {
-            PriceMechanismActivity priceMechanismActivity = new PriceMechanismActivity();
-            BeanUtils.copyProperties(activityDto, priceMechanismActivity);
-            priceMechanismActivityMapper.updatePriceMechanismActivity(priceMechanismActivity);
-            List<PriceMechanismActivityMaterialDto> materials = activityDto.getMaterials();
-            for (PriceMechanismActivityMaterialDto materialDto : materials) {
-                PriceMechanismActivityMaterial priceMechanismActivityMaterial = new PriceMechanismActivityMaterial();
-                BeanUtils.copyProperties(materialDto, priceMechanismActivityMaterial);
+        if (activities != null && !activities.isEmpty()) {
+            for (PriceMechanismActivityDto activityDto : activities) {
+                PriceMechanismActivity priceMechanismActivity = new PriceMechanismActivity();
+                BeanUtils.copyProperties(activityDto, priceMechanismActivity);
+                priceMechanismActivity.setMechanismId(priceMechanismFillingMain.getId());
+                priceMechanismActivityMapper.insertPriceMechanismActivity(priceMechanismActivity);
+
+                // 5. 将新传入的活动商品数据插入到机制活动商品表
+                List<PriceMechanismActivityMaterialDto> materials = activityDto.getMaterials();
+                if (materials != null && !materials.isEmpty()) {
+                    for (PriceMechanismActivityMaterialDto materialDto : materials) {
+                        PriceMechanismActivityMaterial priceMechanismActivityMaterial = new PriceMechanismActivityMaterial();
+                        BeanUtils.copyProperties(materialDto, priceMechanismActivityMaterial);
+                        priceMechanismActivityMaterial.setActivityId(priceMechanismActivity.getId());
+                        priceMechanismActivityMaterial.setId(UUID.randomUUID().toString().replace("-", ""));
+                        priceMechanismActivityMaterialMapper.insertPriceMechanismActivityMaterial(priceMechanismActivityMaterial);
+                    }
+                }
             }
         }
-        return i;
+
+        return mainUpdateResult;
     }
+
 
     @Override
     public int updateApprovalStatus(PriceMechanismFillingRequestDto priceMechanismFillingRequestDto) {

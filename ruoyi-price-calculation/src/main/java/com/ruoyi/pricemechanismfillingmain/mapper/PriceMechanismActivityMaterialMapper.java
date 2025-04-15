@@ -48,7 +48,7 @@ public interface PriceMechanismActivityMaterialMapper  {
      * @param id 机制活动商品ID
      * @return 结果
      */
-    public int deletePriceMechanismActivityMaterialById(Long id);
+    public int deletePriceMechanismActivityMaterialById(String id);
 
     /**
      * 批量删除机制活动商品
@@ -64,4 +64,6 @@ public interface PriceMechanismActivityMaterialMapper  {
      * @return
      */
     List<PriceMechanismActivityMaterial> selectByForeignKey(String activityId);
+
+    int  deletePriceMechanismActivityMaterialByForeignKey(String id);
 }
