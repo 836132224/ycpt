@@ -16,6 +16,12 @@
           </el-form-item>
         </el-col>
         <el-col :span="5">
+          <el-form-item label="存货名称" prop="inventoryName" style="width: 100%;">
+            <el-input v-model.trim="queryParams.inventoryName" placeholder="请输入存货名称" clearable
+              @keyup.enter="handleQuery" />
+          </el-form-item>
+        </el-col>
+        <el-col :span="5">
           <el-form-item label="品牌" prop="brand" style="width: 100%;">
             <el-select v-model="queryParams.brand" placeholder="请选择品牌">
               <el-option v-for="item in brand_choice" :key="item.value" :label="item.label" :value="item.label" />
@@ -68,7 +74,7 @@
       <el-table-column label="存货简称" align="center" prop="inventoryShortName" />
       <el-table-column label="存货规格" align="center" prop="inventorySpec" />
       <el-table-column label="品牌" align="center" prop="brand" />
-      <el-table-column label="产品" align="center" prop="product" v-hasPermi="['system:archive:isTrue']" />
+      <el-table-column label="产品" align="center" prop="product" />
       <el-table-column label="单价(元)" align="center" prop="unitPrice" />
       <el-table-column label="存货成本(元)" align="center" prop="inventoryCost" v-hasPermi="['system:archive:isTrue']" />
       <el-table-column label="税率(%)" align="center" prop="taxRate" v-hasPermi="['system:archive:isTrue']" />
@@ -95,7 +101,8 @@
         </el-form-item> -->
         <el-form-item label="存货编码" prop="inventoryCode">
           <el-select v-model="form.inventoryCode" filterable remote reserve-keyword placeholder="请选择存货编码"
-            @change="handleInventoryCode" :remote-method="getfromWdt" :loading="loading" clearable>
+            @change="handleInventoryCode" :remote-method="getfromWdt" :loading="loading" clearable
+            :disabled="title == '修改物料档案'">
             <el-option v-for="item in fromWdtList" :key="item.inventoryCode" :label="item.inventoryCode"
               :value="item.inventoryCode" />
           </el-select>
@@ -119,13 +126,13 @@
             <el-input v-model.trim="form.product" placeholder="请输入产品" />
           </el-form-item>
           <el-form-item label="单价" prop="unitPrice">
-            <el-input-number v-model.trim="form.unitPrice" :precision="2" :step="0.1" :min="0" />
+            <el-input v-model.trim="form.unitPrice" disabled />
           </el-form-item>
           <el-form-item label="存货成本" prop="inventoryCost">
             <el-input-number v-model.trim="form.inventoryCost" :precision="2" :step="0.1" :min="0" />
           </el-form-item>
           <el-form-item label="税率(%)" prop="taxRate">
-            <el-input-number v-model.trim="form.taxRate" :precision="2" :step="0.1" :min="0" />
+            <el-input v-model.trim="form.taxRate" disabled />
           </el-form-item>
         </div>
       </el-form>

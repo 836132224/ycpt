@@ -59,12 +59,10 @@
         <el-button type="danger" plain icon="Delete" :disabled="multiple" @click="handleDelete"
           v-hasPermi="['system:pricecontrolrule:remove']">删除</el-button>
       </el-col>
-      <!--
       <el-col :span="1.5">
         <el-button type="warning" plain icon="Download" @click="handleExport"
           v-hasPermi="['system:pricecontrolrule:export']">导出</el-button>
       </el-col>
-      -->
       <right-toolbar v-model:showSearch="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
@@ -111,12 +109,10 @@
           </el-select>
         </el-form-item>
         <el-form-item label="商品名称" prop="materialName">
-          <el-input v-model="form.materialName" type="textarea" placeholder="请输入内容" :disabled="title == '修改二手价规格维护'"
-            clearable />
+          <el-input v-model="form.materialName" type="textarea" placeholder="请输入内容" disabled clearable />
         </el-form-item>
         <el-form-item label="包装规格" prop="materialInventorySpec">
-          <el-input v-model="form.materialInventorySpec" type="textarea" placeholder="请输入内容"
-            :disabled="title == '修改二手价规格维护'" clearable />
+          <el-input v-model="form.materialInventorySpec" type="textarea" placeholder="请输入内容" disabled clearable />
         </el-form-item>
         <el-form-item label="A价控价" prop="aPriceControl">
           <el-input v-model="form.aPriceControl" placeholder="请输入A价控价" clearable />
@@ -323,9 +319,9 @@ function handleDelete (row) {
 
 /** 导出按钮操作 */
 function handleExport () {
-  proxy.download('system/pricecontrolrule/export', {
+  proxy.download('calculation/pricecontrolrule/export', {
     ...queryParams.value
-  }, `pricecontrolrule_${new Date().getTime()}.xlsx`)
+  }, `二手价规则信息_${new Date().getTime()}.xlsx`)
 }
 function handleChange (list, val, label) {
   const filterList = list.filter(item => form.value[val].some(res => res === item.value));

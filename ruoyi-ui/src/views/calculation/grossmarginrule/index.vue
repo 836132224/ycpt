@@ -34,17 +34,16 @@
         <el-button type="danger" plain icon="Delete" :disabled="multiple" @click="handleDelete"
           v-hasPermi="['system:grossmarginrule:remove']">删除</el-button>
       </el-col>
-      <!--
       <el-col :span="1.5">
         <el-button type="warning" plain icon="Download" @click="handleExport"
           v-hasPermi="['system:grossmarginrule:export']">导出</el-button>
       </el-col>
-      -->
       <el-col :span="1.5">
         <el-button type="success" plain icon="View" @click="handleView">毛利率规则查看</el-button>
       </el-col>
       <el-col :span="1.5">
-        <el-button type="success" plain icon="Edit" @click="handleRoleUpdata">毛利率规则修改</el-button>
+        <el-button type="success" plain icon="Edit" @click="handleRoleUpdata"
+          v-hasPermi="['system:grossmarginrule:update']">毛利率规则修改</el-button>
       </el-col>
       <right-toolbar v-model:showSearch="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
@@ -171,7 +170,7 @@
         </el-table-column>
         <el-table-column label="参数值" align="center" prop="dictValue">
           <template #default="scope">
-            <el-input-number v-model="scope.row.dictValue" :precision="3" :step="0.01" />
+            <el-input-number v-model="scope.row.dictValue" :precision="3" :step="0.01" :controls="false" />
           </template>
         </el-table-column>
         <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
@@ -397,7 +396,7 @@ function handleDelete (row) {
 function handleExport () {
   proxy.download('system/grossmarginrule/export', {
     ...queryParams.value
-  }, `grossmarginrule_${new Date().getTime()}.xlsx`)
+  }, `毛利率规则信息_${new Date().getTime()}.xlsx`)
 }
 function handleChange (list, val, label) {
   const filterList = list.filter(item => form.value[val].some(res => res === item.value));
