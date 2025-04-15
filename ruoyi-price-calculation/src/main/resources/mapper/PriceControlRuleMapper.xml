@@ -57,33 +57,32 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         price.price_control_rule as price_control_rule
         left join  price.price_bip_bd_material as price_bip_bd_material
         on price_control_rule.material_code = price_bip_bd_material.material_code
-        where 1=1
     </sql>
 
     <select id="selectPriceControlRuleList" parameterType="PriceControlRule" resultMap="PriceControlRuleResult">
         <include refid="selectPriceControlRuleVo"/>
         <where>  
-            <if test="materialCode != null  and materialCode != ''"> and material_code = #{materialCode}</if>
-            <if test="promotionLevelKey != null  and promotionLevelKey != ''"> and promotion_level_key = #{promotionLevelKey}</if>
-            <if test="materialName != null  and materialName != ''"> and material_name like concat('%', #{materialName}, '%')</if>
-            <if test="materialInventorySpec != null  and materialInventorySpec != ''"> and material_inventory_spec = #{materialInventorySpec}</if>
-            <if test="aPriceControl != null "> and a_price_control = #{aPriceControl}</if>
-            <if test="promotionLevelValue != null  and promotionLevelValue != ''"> and promotion_level_value = #{promotionLevelValue}</if>
-            <if test="promotionLevelName != null  and promotionLevelName != ''"> and promotion_level_name like concat('%', #{promotionLevelName}, '%')</if>
-            <if test="promotionPriceControl != null "> and promotion_price_control = #{promotionPriceControl}</if>
-            <if test="supeHeadPriceControl != null "> and supe_head_price_control = #{supeHeadPriceControl}</if>
-            <if test="notSupeHeadPriceControl != null "> and not_supe_head_price_control = #{notSupeHeadPriceControl}</if>
-            <if test="def1 != null  and def1 != ''"> and def1 = #{def1}</if>
-            <if test="def2 != null  and def2 != ''"> and def2 = #{def2}</if>
-            <if test="def3 != null  and def3 != ''"> and def3 = #{def3}</if>
-            <if test="def4 != null  and def4 != ''"> and def4 = #{def4}</if>
-            <if test="def5 != null  and def5 != ''"> and def5 = #{def5}</if>
+            <if test="materialCode != null  and materialCode != ''"> and price_control_rule.material_code = #{materialCode}</if>
+            <if test="promotionLevelKey != null  and promotionLevelKey != ''"> and price_control_rule.promotion_level_key = #{promotionLevelKey}</if>
+            <if test="materialName != null  and materialName != ''"> and price_control_rule.material_name like concat('%', #{materialName}, '%')</if>
+            <if test="materialInventorySpec != null  and materialInventorySpec != ''"> and price_control_rule.material_inventory_spec = #{materialInventorySpec}</if>
+            <if test="aPriceControl != null "> and price_control_rule.a_price_control = #{aPriceControl}</if>
+            <if test="promotionLevelValue != null  and promotionLevelValue != ''"> and price_control_rule.promotion_level_value = #{promotionLevelValue}</if>
+            <if test="promotionLevelName != null  and promotionLevelName != ''"> and price_control_rule.promotion_level_name like concat('%', #{promotionLevelName}, '%')</if>
+            <if test="promotionPriceControl != null "> and price_control_rule.promotion_price_control = #{promotionPriceControl}</if>
+            <if test="supeHeadPriceControl != null "> and price_control_rule.supe_head_price_control = #{supeHeadPriceControl}</if>
+            <if test="notSupeHeadPriceControl != null "> and price_control_rule.not_supe_head_price_control = #{notSupeHeadPriceControl}</if>
+            <if test="def1 != null  and def1 != ''"> and price_control_rule.def1 = #{def1}</if>
+            <if test="def2 != null  and def2 != ''"> and price_control_rule.def2 = #{def2}</if>
+            <if test="def3 != null  and def3 != ''"> and price_control_rule.def3 = #{def3}</if>
+            <if test="def4 != null  and def4 != ''"> and price_control_rule.def4 = #{def4}</if>
+            <if test="def5 != null  and def5 != ''"> and price_control_rule.def5 = #{def5}</if>
         </where>
     </select>
     
     <select id="selectPriceControlRuleById" parameterType="Long" resultMap="PriceControlRuleResult">
         <include refid="selectPriceControlRuleVo"/>
-        where id = #{id}
+        where price_control_rule.id = #{id}
     </select>
 
     <insert id="insertPriceControlRule" parameterType="PriceControlRule">
