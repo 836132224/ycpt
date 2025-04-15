@@ -33,6 +33,14 @@ public class CalculationServiceUtils
     private static final BigDecimal ONE_PERCENT = new BigDecimal("0.01");
     private static final BigDecimal HUNDRED = new BigDecimal("100");
 
+    private static final Map<Object, Object> tempMap = Collections.unmodifiableMap(new HashMap<Object, Object>(4) {{
+        put("aPriceStatus", "");
+        put("secondHandStatus", "");
+        put("singlePriceStatus", "");
+    }});
+
+
+
     /**
      *
      * 毛利率计算
@@ -254,7 +262,6 @@ public class CalculationServiceUtils
     public Map<String, Object> secondHandPriceControl(String jsonString) {
         // 构建返回结果 Map
         Map<String, Object> resultMap = new HashMap<>();
-
         try {
             //String jsonString
             //String jsonString = "{\"promotionLevel\":1,\"isSuperHead\":1,\"price\":80,\"materials\":[{\"materialCode\":6944296203674,\"materialNum\":2,\"materialPropertiesKey\":0},{\"materialCode\":6936860101943,\"materialNum\":2,\"materialPropertiesKey\":0}]}";
@@ -297,22 +304,23 @@ public class CalculationServiceUtils
 
             if (materialInfoList == null || materialInfoList.isEmpty()) {
                 log.info("未匹配到对应的二手控价配置信息");
-                throw new RuntimeException("未配置二手控价,请联系李姝璇配置");
-//                resultMap.put("status", "未配置二手控价,请联系李姝璇配置");
-//                return resultMap;
+               // throw new RuntimeException("未配置二手控价,请联系李姝璇配置");
+                resultMap.put("status", "error");
+                resultMap.put("message", "未配置二手控价,请联系李姝璇配置");
+                resultMap.put("result", tempMap);
+                return resultMap;
             }
 
             // 处理物料信息
             resultMap = processMaterials(materials, materialInfoList, price, isSuperHead);
 
-
         } catch (Exception e) {
             log.error("二手控价: {}", e.getMessage(), e);
-//            Map<String, Object> errorResult = new HashMap<>();
-//            errorResult.put("status", "error");
-//            errorResult.put("message", e.getMessage());
-//            return errorResult;
-            throw new RuntimeException("未配置二手控价,请联系李姝璇配置");
+            resultMap.put("status", "error");
+            resultMap.put("message", "未配置二手控价,请联系李姝璇配置");
+            resultMap.put("result", tempMap);
+            return resultMap;
+            // throw new RuntimeException("未配置二手控价,请联系李姝璇配置");
         }
         return resultMap;
     }
@@ -348,7 +356,9 @@ public class CalculationServiceUtils
 
         if(materialInfoList.size() != materials.size()){
             log.info("未匹配到对应的二手控价配置信息");
-            resultMap.put("status", "二手控价配置缺失,请联系李姝璇配置");
+            resultMap.put("status", "error");
+            resultMap.put("message", "未配置二手控价,请联系李姝璇配置");
+            resultMap.put("result", tempMap);
             return resultMap;
         }
 
@@ -406,8 +416,9 @@ public class CalculationServiceUtils
      * @return
      */
     private Map<String, Object> calculatePrices(BigDecimal price, List<Object> mainMaterialList, List<Object> slaveMaterialList, String isSuperHead) {
-
         Map<String, Object> resultMap = new HashMap<>();
+
+        Map<String, Object> resultInMap = new HashMap<>();
         // 计算赠品物料二手价求和
         BigDecimal sumSlaveMaterialPrice = slaveMaterialList.stream()
                 .map(o -> ((Map<String, BigDecimal>) o).get("sumSecondHandPriceMaterialPrice"))
@@ -424,12 +435,14 @@ public class CalculationServiceUtils
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
 
         // 判断二手价判定是否通过
-        resultMap.put("secondHandStatus", calculateSecondHandPrice.compareTo(sumMainMaterialPrice) > 0 ? "通过" : "不通过");
-
+        resultInMap.put("secondHandStatus", calculateSecondHandPrice.compareTo(sumMainMaterialPrice) > 0 ? "通过" : "不通过");
         // 判断A价控制是否通过
-        resultMap.put("aPriceStatus", calculateSecondHandPrice.compareTo(sumMainMaterialPriceA) > 0 ? "通过" : "不通过");
+        resultInMap.put("aPriceStatus", calculateSecondHandPrice.compareTo(sumMainMaterialPriceA) > 0 ? "通过" : "不通过");
+        resultInMap.putAll(calculateSinglePrice(mainMaterialList, price, isSuperHead));
 
-        resultMap.putAll(calculateSinglePrice(mainMaterialList, price, isSuperHead));
+        resultMap.put("status", "success");
+        resultMap.put("message", "测算成功");
+        resultMap.put("result", resultInMap);
         return resultMap;
     }
 
