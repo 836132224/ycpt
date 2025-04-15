@@ -136,7 +136,15 @@ public class PriceMechanismFillingMainServiceImpl implements IPriceMechanismFill
      */
     @Override
     public PriceMechanismFillingMain selectPriceMechanismFillingMainById(String id) {
-        return priceMechanismFillingMainMapper.selectPriceMechanismFillingMainById(id);
+        PriceMechanismFillingMain priceMechanismFillingMain = priceMechanismFillingMainMapper.selectPriceMechanismFillingMainById(id);
+        String mainId = priceMechanismFillingMain.getId();
+        List<PriceMechanismActivity> activities = priceMechanismActivityMapper.selectPriceMechanismActivityByMechanismId(mainId);
+        for (PriceMechanismActivity activity : activities) {
+            List<PriceMechanismActivityMaterial> materials = priceMechanismActivityMaterialMapper.selectByForeignKey(activity.getId());
+            activity.setMaterials(materials);
+        }
+        priceMechanismFillingMain.setActivities(activities);
+        return priceMechanismFillingMain;
     }
 
     /**
