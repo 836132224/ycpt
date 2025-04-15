@@ -3,9 +3,11 @@ package com.ruoyi.pricemechanismfillingmain.service.impl;
 import com.ruoyi.common.annotation.DataPermission;
 import com.ruoyi.common.annotation.DataScope;
 import com.ruoyi.common.annotation.DataSource;
+import com.ruoyi.common.core.domain.entity.SysDept;
 import com.ruoyi.common.core.domain.model.LoginUser;
 import com.ruoyi.common.enums.DataSourceType;
 import com.ruoyi.common.utils.SecurityUtils;
+import com.ruoyi.common.utils.spring.SpringUtils;
 import com.ruoyi.pricemechanismfillingmain.domain.PriceMechanismActivity;
 import com.ruoyi.pricemechanismfillingmain.domain.PriceMechanismActivityMaterial;
 import com.ruoyi.pricemechanismfillingmain.domain.PriceMechanismFillingMain;
@@ -17,6 +19,8 @@ import com.ruoyi.pricemechanismfillingmain.mapper.PriceMechanismActivityMapper;
 import com.ruoyi.pricemechanismfillingmain.mapper.PriceMechanismActivityMaterialMapper;
 import com.ruoyi.pricemechanismfillingmain.mapper.PriceMechanismFillingMainMapper;
 import com.ruoyi.pricemechanismfillingmain.service.IPriceMechanismFillingMainService;
+import com.ruoyi.system.service.ISysDeptService;
+import com.ruoyi.system.service.ISysRoleService;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.beans.BeanUtils;
@@ -40,19 +44,94 @@ public class PriceMechanismFillingMainServiceImpl implements IPriceMechanismFill
     @Autowired
     private PriceMechanismActivityMaterialMapper priceMechanismActivityMaterialMapper;
 
+    @Autowired
+    private ISysDeptService deptService;
+
+    @Autowired
+    private ISysRoleService sysRoleService;
+
     /**
      * 查询价格机制填报主列表
      *
      * @param priceMechanismFillingMain 价格机制填报主
      * @return 价格机制填报主集合
      */
+//    @Override
+//    public List<PriceMechanismFillingMain> selectPriceMechanismFillingMainList(PriceMechanismFillingMain priceMechanismFillingMain) {
+//        LoginUser loginUser = SecurityUtils.getLoginUser();
+//        System.out.println("当前用户ID: " + loginUser.getUserId());
+//        System.out.println("当前部门ID: " + loginUser.getDeptId());
+////        System.out.println("角色信息: " + loginUser.getRoles());
+//        return priceMechanismFillingMainMapper.selectPriceMechanismFillingMainList(priceMechanismFillingMain);
+//    }
+
     @Override
     public List<PriceMechanismFillingMain> selectPriceMechanismFillingMainList(PriceMechanismFillingMain priceMechanismFillingMain) {
+        // 获取当前登录用户信息
         LoginUser loginUser = SecurityUtils.getLoginUser();
-        System.out.println("当前用户ID: " + loginUser.getUserId());
-        System.out.println("当前部门ID: " + loginUser.getDeptId());
-//        System.out.println("角色信息: " + loginUser.getRoles());
-        return priceMechanismFillingMainMapper.selectPriceMechanismFillingMainList(priceMechanismFillingMain);
+        Long userId = loginUser.getUserId();
+        Long deptId = loginUser.getDeptId();
+
+        System.out.println("当前用户ID: " + userId);
+        System.out.println("当前部门ID: " + deptId);
+
+        // 获取用户角色列表（使用Spring工具类获取代理对象，避免自调用问题）
+        List<String> roles = SpringUtils.getAopProxy(this).getUserRoles(userId);
+        System.out.println("角色信息: " + roles);
+
+        if(roles.contains("allDataManage")){
+            return priceMechanismFillingMainMapper.selectPriceMechanismFillingMainList(priceMechanismFillingMain);
+        }
+        // 判断是否为部门管理员（根据你的实际角色标识调整）
+        boolean isDeptAdmin = roles.contains("datamanager") || roles.contains("admin");
+
+        // 创建新的查询对象，避免修改原始参数
+        PriceMechanismFillingMain queryParams = new PriceMechanismFillingMain();
+        BeanUtils.copyProperties(priceMechanismFillingMain, queryParams);
+
+        // 添加数据权限过滤条件
+        if (!isDeptAdmin) {
+            // 普通用户只能查看自己的数据
+            queryParams.setUserId(userId); // 假设使用create_by字段记录创建人
+        } else {
+            // 部门管理员可以查看本部门及下级部门数据
+            List<Long> subDeptIds = getSubDepartmentIds(deptId);
+            queryParams.setDeptIds(subDeptIds);
+        }
+
+        return priceMechanismFillingMainMapper.selectPriceMechanismFillingMainList(queryParams);
+    }
+
+    // 获取用户角色列表方法
+    public List<String> getUserRoles(Long userId) {
+        return sysRoleService.selectRoleKeysByUserId(userId);
+    }
+
+    // 获取部门及其所有子部门ID
+    private List<Long> getSubDepartmentIds(Long deptId) {
+        // 使用若依的部门服务查询子部门
+        SysDept dept = new SysDept();
+        dept.setDeptId(deptId);
+        List<SysDept> depts = deptService.selectDeptList(dept);
+
+        // 构建部门ID列表（包含自身）
+        List<Long> deptIds = new ArrayList<>();
+        deptIds.add(deptId);
+
+        // 递归查找所有子部门
+        findChildDepts(deptId, depts, deptIds);
+
+        return deptIds;
+    }
+
+    // 递归查找子部门
+    private void findChildDepts(Long parentId, List<SysDept> allDepts, List<Long> result) {
+        for (SysDept dept : allDepts) {
+            if (parentId.equals(dept.getParentId())) {
+                result.add(dept.getDeptId());
+                findChildDepts(dept.getDeptId(), allDepts, result);
+            }
+        }
     }
 
     /**

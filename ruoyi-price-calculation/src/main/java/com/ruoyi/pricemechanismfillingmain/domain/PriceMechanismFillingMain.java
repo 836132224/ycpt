@@ -200,6 +200,17 @@ public class PriceMechanismFillingMain extends BaseEntity {
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private Date endTime;
 
+
+    private List<Long> deptIds;
+
+    public List<Long> getDeptIds() {
+        return deptIds;
+    }
+
+    public void setDeptIds(List<Long> deptIds) {
+        this.deptIds = deptIds;
+    }
+
     private List<PriceMechanismActivity> activities;
 
     public List<PriceMechanismActivity> getActivities() {

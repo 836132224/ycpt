@@ -204,8 +204,14 @@
             <if test="def5 != null and def5 != ''">
                 and def5 = #{def5}
             </if>
+            <if test="deptIds != null and deptIds.size() > 0">
+                AND dept_id IN
+                <foreach collection="deptIds" item="deptId" open="(" separator="," close=")">
+                    #{deptId}
+                </foreach>
+            </if>
         </where>
-        order by p.create_time desc
+        order by create_time desc
     </select>
 
     <select id="selectPriceMechanismFillingMainById" resultMap="PriceMechanismFillingMainResult">
@@ -222,8 +228,8 @@
             <if test="expertName != null and expertName != ''">
                 and expert_name like CONCAT('%', #{expertName}, '%')
             </if>
-            <if test="liveName != null and liveName != ''">
-                and live_name like CONCAT('%', #{liveName}, '%')
+            <if test="liveRoomName != null and liveRoomName != ''">
+                and live_room_name like CONCAT('%', #{liveRoomName}, '%')
             </if>
         </where>
     </select>

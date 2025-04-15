@@ -66,6 +66,11 @@
             <artifactId>ruoyi-price-calculation</artifactId>
             <version>3.8.9</version>
         </dependency>
+        <dependency>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
+            <scope>provided</scope>
+        </dependency>
 
     </dependencies>
 

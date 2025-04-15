@@ -1,6 +1,7 @@
 package com.ruoyi.feishu.controller;
 
 import com.ruoyi.common.core.domain.AjaxResult;
+import com.ruoyi.common.core.domain.entity.SysDept;
 import com.ruoyi.common.core.domain.entity.SysUser;
 import com.ruoyi.common.core.domain.model.LoginUser;
 import com.ruoyi.feishu.config.FeishuConfig;
@@ -8,6 +9,8 @@ import com.ruoyi.feishu.domain.UserBasicInfo;
 import com.ruoyi.framework.web.service.SysPermissionService;
 import com.ruoyi.framework.web.service.TokenService;
 import com.ruoyi.feishu.service.FeishuAuthService;
+import com.ruoyi.system.mapper.SysDeptMapper;
+import com.ruoyi.system.service.ISysDeptService;
 import com.ruoyi.system.service.ISysUserService;
 import org.springframework.beans.factory.annotation.Autowired;
 
@@ -19,6 +22,7 @@ import java.net.URLEncoder;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 
 
 @RestController
@@ -39,6 +43,10 @@ public class FeishuAuthController {
 
     @Autowired
     private SysPermissionService permissionService;
+
+    @Autowired
+    private ISysDeptService deptService;
+
 
     /**
      * 跳转到飞书登录页
@@ -72,13 +80,20 @@ public class FeishuAuthController {
         // 3. 查找或创建本地用户
         SysUser user = userService.selectUserByFeishuUserId(userBasicInfo.getOpen_id());
         if (Objects.nonNull(user)) {
-            System.out.println("Local User: " + user);
+//            Long deptId = user.getDeptId();
+//            SysDept sysDept = deptService.selectDeptById(deptId);
+//
+//            System.out.println("Local User: " + user);
+//            user.setDept(sysDept);
+            user = userService.selectUserById(user.getUserId());
             // 4. 将token返回给前端
             LoginUser loginUser = new LoginUser();
             loginUser.setUser(user);
             loginUser.setDeptId(user.getDeptId());
             loginUser.setUserId(user.getUserId());
             loginUser.setPermissions(permissionService.getMenuPermission(user));
+            SysUser u = loginUser.getUser();
+            System.out.println("登录用户信息：" + u);
             String token = tokenService.createToken(loginUser);
             System.out.println("Generated Token: " + token);
             Map<String, Object> claims = new HashMap<>();

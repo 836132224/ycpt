@@ -70,7 +70,7 @@ public interface PriceMechanismFillingMainMapper  {
     int updateApprovalStatus(PriceMechanismFillingRequestDto priceMechanismFillingRequestDto);
 
     List<PriceMechanismFillingMain> getExpertNameAndLiveName(@Param("expertName") String expertName,
-                                                             @Param("liveName") String liveName);
+                                                             @Param("liveRoomName") String liveRoomName);
 
     /**
      * 根据用户id统计机制总数

@@ -2,6 +2,8 @@ package com.ruoyi.web.controller.system;
 
 import java.util.List;
 import java.util.Set;
+
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -25,6 +27,7 @@ import com.ruoyi.system.service.ISysMenuService;
  * @author ruoyi
  */
 @RestController
+@Slf4j
 public class SysLoginController
 {
     @Autowired
@@ -65,11 +68,15 @@ public class SysLoginController
     public AjaxResult getInfo()
     {
         LoginUser loginUser = SecurityUtils.getLoginUser();
+        System.out.println("LoginUser: " + loginUser);
         SysUser user = loginUser.getUser();
+        System.out.println("user: " + user);
         // 角色集合
         Set<String> roles = permissionService.getRolePermission(user);
+        System.out.println("roles: " + roles);
         // 权限集合
         Set<String> permissions = permissionService.getMenuPermission(user);
+        System.out.println("permissions: " + permissions);
         if (!loginUser.getPermissions().equals(permissions))
         {
             loginUser.setPermissions(permissions);
@@ -79,7 +86,10 @@ public class SysLoginController
         ajax.put("user", user);
         ajax.put("roles", roles);
         ajax.put("permissions", permissions);
+        System.out.println("ajax: " + ajax);
         return ajax;
+
+
     }
 
     /**
