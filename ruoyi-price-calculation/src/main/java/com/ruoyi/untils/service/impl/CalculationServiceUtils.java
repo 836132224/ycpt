@@ -85,8 +85,8 @@ public class CalculationServiceUtils
 
             // 获取直播价格
             Double price = jsonObject.getDouble("price");
-            if (price == null) {
-                throw new IllegalArgumentException("直播价格为空");
+            if (price == null || price <= 0) {
+                throw new IllegalArgumentException("机制价格为空,或者机制价格小于等0");
             }
 
             // 获取材料列表
