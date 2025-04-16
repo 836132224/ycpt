@@ -150,10 +150,11 @@ const formatVal = (val) => {
   return obj[val]
 }
 watch(() => route.query, async (val) => {
-  console.log(val, val.mechanismId);
 
-  proxy.$modal.msgSuccess(val, val.mechanismId);
-
+  const urlParams = new URLSearchParams(window.location.search);
+  console.log(urlParams);
+  proxy.$modal.msgSuccess(urlParams.get("mechanismId"));
+  // const foo = urlParams.get("foo");
   if (val.query && val.mechanismId) {
     activeName.value = val.activeType
     await getDetail(val.id)
