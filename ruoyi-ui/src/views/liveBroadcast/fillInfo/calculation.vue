@@ -136,12 +136,12 @@
                   </el-form-item>
                 </el-col>
                 <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="6">
-                  <el-form-item label="直播价最终评定结果">
+                  <el-form-item label="直播价最终评定">
                     {{ item.liveFinalEvaluationResult }}
                   </el-form-item>
                 </el-col>
                 <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="6">
-                  <el-form-item label="最低价最终评定结果">
+                  <el-form-item label="最低价最终评定">
                     {{ item.lowestFinalEvaluationResult }}
                   </el-form-item>
                 </el-col>
@@ -149,7 +149,7 @@
             </div>
             <el-form-item>
               <div class="footerBtn">
-                <el-button type="primary" plain icon="Tickets" @click="handleSave(1)"
+                <el-button type="primary" plain icon="Tickets" @click="handleSaveTime(1)"
                   v-hasPermi="['system:pricemechanismfillingmain:add']">暂存</el-button>
                 <el-button type="primary" plain icon="Tickets" :disabled="isReport != 2"
                   @click="handleSave(3)">提交审批</el-button>
@@ -295,21 +295,7 @@ function handleSave (type) {
           isReport.value = 2
         }
       }
-      if (type === 1) {
-        let params = { ...activities.value.formData }
-        params.activities = activities.value.tableData
-        params.mechanismStatus = params.id ? params.mechanismStatus : 0
-        console.log(params, '暂存');
-        postPriceMechanismFillingMain(params).then(response => {
-          proxy.$modal.msgSuccess("操作成功");
-          router.push('/priceCalculation/liveBroadcast')
-          if (response.data?.id && response.data) {
-            activities.value.formData = response.data
-            response.data.activities.forEach(res => res.activityType = String(res.activityType))
-            activities.value.tableData = response.data.activities
-          }
-        })
-      }
+
       if (type === 3) {
         let params = { ...activities.value.formData }
         params.activities = activities.value.tableData
@@ -348,6 +334,23 @@ function changeData (val) {
 function handeleTime (val, index) {
   activities.value.tableData[index].activityStartTime = val[0]
   activities.value.tableData[index].activityEndTime = val[1]
+}
+function handleSaveTime (type) {
+  if (type === 1) {
+    let params = { ...activities.value.formData }
+    params.activities = activities.value.tableData
+    params.mechanismStatus = params.id ? params.mechanismStatus : 0
+    console.log(params, '暂存');
+    postPriceMechanismFillingMain(params).then(response => {
+      proxy.$modal.msgSuccess("操作成功");
+      router.push('/priceCalculation/liveBroadcast')
+      if (response.data?.id && response.data) {
+        activities.value.formData = response.data
+        response.data.activities.forEach(res => res.activityType = String(res.activityType))
+        activities.value.tableData = response.data.activities
+      }
+    })
+  }
 }
 </script>
 

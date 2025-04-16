@@ -33,6 +33,11 @@
       <el-button type="primary" plain icon="Plus" @click="handleAdd">新增</el-button>
     </el-row>
     <el-table :data="tableData" style="width: 100%">
+      <el-table-column label="ID" width="110" align="center" show-overflow-tooltip>
+        <template #default="{ row, $index }">
+          <div @click="handleCurrentChange(row)"> {{ row.id }} </div>
+        </template>
+      </el-table-column>
       <el-table-column :prop="item.props" :label="item.label" v-for="item in tableProps" show-overflow-tooltip
         :width="item.width" align="center" v-if="activeName == 0">
         <template #default="scope" v-if="item.props == item.slots">
@@ -66,12 +71,14 @@
     <pagination v-show="total > 0" :total="total" v-model:page="queryParams.pageNum"
       v-model:limit="queryParams.pageSize" @pagination="getList" />
     <dialogInfoVis v-model:dialogInfo="dialogInfo" />
+    <watchDetail v-model:itemdetail="itemdetail" />
   </div>
 </template>
 
 <script setup>
-import { listPriceMechanism, copyMechanism } from "@/api/calculation/materialarchive/materialarchive.js";
+import { listPriceMechanism, copyMechanism, getMechanismById } from "@/api/calculation/materialarchive/materialarchive.js";
 import dialogInfoVis from "./components/dialogInfo.vue";
+import watchDetail from "./components/watchDetail.vue";
 import { parseTime } from "@/utils/ruoyi.js";
 const { proxy } = getCurrentInstance();
 const { approve_status } = proxy.useDict("approve_status");
@@ -92,6 +99,11 @@ const queryParams = ref({
 const dialogInfo = ref({
   dialogVisible: false,
   mechanismId: null
+});
+const itemdetail = ref({
+  dialogVisible: false,
+  detail: {},
+  activeName: '0',
 });
 const loading = ref(true);
 const tableData = ref([]);
@@ -139,12 +151,9 @@ const formatVal = (val) => {
 }
 watch(() => route.query, async (val) => {
   if (val.query && val.mechanismId) {
-    dialogInfo.value = {
-      dialogVisible: true,
-      mechanismId: val.query.mechanismId
-    }
+    activeName.value = val.activeType
+    await getDetail(val.id)
   }
-  console.log(val);
   if (val && val.activeName) {
     activeName.value = val.activeName
     queryParams.value.mechanismStatus = val.typeValue
@@ -218,7 +227,17 @@ function handleAdd () {
     router.push('/priceCalculation/fillInfo/selfSupport')
   }
 }
-// getList()
+function handleCurrentChange (val) {
+  getDetail(val.id)
+}
+function getDetail (id) {
+  getMechanismById(id).then(res => {
+    itemdetail.value.detail = res.data
+    itemdetail.value.dialogVisible = true
+    itemdetail.value.activeName = activeName.value
+  })
+}
+getList()
 </script>
 
 <style scoped lang="scss">

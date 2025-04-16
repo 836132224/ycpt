@@ -200,3 +200,11 @@ export function getExpertNameAndLiveName(query) {
         params: query
     })
 }
+
+// /system/pricemechanismfillingmain/{id}
+export function getMechanismById(id) {
+    return request({
+        url: '/system/pricemechanismfillingmain/' + id,
+        method: 'get'
+    })
+}

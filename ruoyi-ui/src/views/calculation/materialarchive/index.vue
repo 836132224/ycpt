@@ -69,16 +69,23 @@
           <dict-tag :options="company_entity" :value="scope.row.inventorySubject" />
         </template>
 </el-table-column> -->
-      <el-table-column label="存货编码" align="center" prop="inventoryCode" />
-      <el-table-column label="存货名称" align="center" prop="inventoryName" />
-      <el-table-column label="存货简称" align="center" prop="inventoryShortName" />
-      <el-table-column label="存货规格" align="center" prop="inventorySpec" />
-      <el-table-column label="品牌" align="center" prop="brand" />
-      <el-table-column label="产品" align="center" prop="product" />
-      <el-table-column label="单价(元)" align="center" prop="unitPrice" />
-      <el-table-column label="存货成本(元)" align="center" prop="inventoryCost" v-hasPermi="['system:archive:isTrue']" />
-      <el-table-column label="税率(%)" align="center" prop="taxRate" v-hasPermi="['system:archive:isTrue']" />
-      <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
+      <el-table-column label="存货编码" align="center" prop="inventoryCode" width="180" show-overflow-tooltip />
+      <el-table-column label="存货名称" align="center" prop="inventoryName" width="180" show-overflow-tooltip />
+      <el-table-column label="存货简称" align="center" prop="inventoryShortName" width="180" show-overflow-tooltip />
+      <el-table-column label="存货规格" align="center" prop="inventorySpec" width="180" show-overflow-tooltip />
+      <el-table-column label="品牌" align="center" prop="brand" width="180" show-overflow-tooltip />
+      <el-table-column label="产品" align="center" prop="product" width="180" show-overflow-tooltip />
+      <el-table-column label="单价(元)" align="center" prop="unitPrice" width="180" show-overflow-tooltip />
+      <el-table-column label="存货成本(元)" align="center" prop="inventoryCost" v-hasPermi="['system:archive:isTrue']"
+        width="180" show-overflow-tooltip />
+      <el-table-column label="税率(%)" align="center" prop="taxRate" v-hasPermi="['system:archive:isTrue']" width="180"
+        show-overflow-tooltip>
+        <template #default="scope">
+          {{ (scope.row.taxRate * 100).toFixed(3) + '%' }}
+        </template>
+      </el-table-column>
+      <el-table-column label="操作" align="center" class-name="small-padding fixed-width" width="180"
+        show-overflow-tooltip fixed="right">
         <template #default="scope">
           <el-button link type="primary" icon="Edit" @click="handleUpdate(scope.row)"
             v-hasPermi="['system:archive:edit']">修改</el-button>

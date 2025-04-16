@@ -8,6 +8,13 @@
           </el-form-item>
         </el-col>
         <el-col :span="6">
+          <el-form-item label="品牌" prop="brandName" style="width: 100%;">
+            <el-select v-model="queryParams.brandName" placeholder="请选择品牌" clearable>
+              <el-option v-for="item in brand_choice" :key="item.value" :label="item.label" :value="item.label" />
+            </el-select>
+          </el-form-item>
+        </el-col>
+        <el-col :span="6">
           <el-form-item label="大促等级" prop="promotionLevelKey" style="width: 100%;">
             <el-select v-model="queryParams.promotionLevelKey" placeholder="请选择大促等级" clearable>
               <el-option v-for="dict in promotion_level" :key="dict.value" :label="dict.label" :value="dict.value" />
@@ -68,16 +75,18 @@
 
     <el-table v-loading="loading" :data="pricecontrolruleList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="商品编码" align="center" prop="materialCode" />
-      <el-table-column label="商品名称" align="center" prop="materialName" />
-      <el-table-column label="品牌" align="center" prop="brandName" />
-      <el-table-column label="大促等级" align="center" prop="promotionLevelName" />
-      <el-table-column label="包装规格" align="center" prop="materialInventorySpec" />
-      <el-table-column label="A价控价" align="center" prop="aPriceControl" />
-      <el-table-column label="大促等级控价" align="center" prop="promotionPriceControl" />
-      <el-table-column label="超头单支控价" align="center" prop="supeHeadPriceControl" />
-      <el-table-column label="非超头单支控价" align="center" prop="notSupeHeadPriceControl" />
-      <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
+      <el-table-column label="商品编码" align="center" prop="materialCode" sortable width="180" />
+      <el-table-column label="商品名称" align="center" prop="materialName" sortable width="180" show-overflow-tooltip />
+      <el-table-column label="品牌" align="center" prop="brandName" width="180" sortable show-overflow-tooltip />
+      <el-table-column label="大促等级" align="center" prop="promotionLevelName" width="180" sortable
+        show-overflow-tooltip />
+      <el-table-column label="包装规格" align="center" prop="materialInventorySpec" width="180" sortable
+        show-overflow-tooltip />
+      <el-table-column label="A价控价" align="center" prop="aPriceControl" sortable width="180" />
+      <el-table-column label="大促等级控价" align="center" prop="promotionPriceControl" sortable width="180" />
+      <el-table-column label="超头单支控价" align="center" prop="supeHeadPriceControl" sortable width="180" />
+      <el-table-column label="非超头单支控价" align="center" prop="notSupeHeadPriceControl" sortable width="180" />
+      <el-table-column label="操作" align="center" class-name="small-padding fixed-width" fixed="right" width="180">
         <template #default="scope">
           <el-button link type="primary" icon="Edit" @click="handleUpdate(scope.row)"
             v-hasPermi="['system:pricecontrolrule:edit']">修改</el-button>
@@ -142,7 +151,7 @@
 import { listPricecontrolrule, getPricecontrolrule, delPricecontrolrule, addPricecontrolrule, updatePricecontrolrule } from "@/api/calculation/pricecontrolrule/pricecontrolrule.js";
 import { getArchiveNameList } from "@/api/calculation/materialarchive/materialarchive.js";
 const { proxy } = getCurrentInstance();
-const { promotion_level } = proxy.useDict('promotion_level');
+const { promotion_level, brand_choice } = proxy.useDict('promotion_level', 'brand_choice');
 
 const pricecontrolruleList = ref([]);
 const open = ref(false);
@@ -154,6 +163,7 @@ const multiple = ref(true);
 const total = ref(0);
 const title = ref("");
 const codeList = ref([]);
+const filterList = ref([]);
 const validateRoi = (rule, value, callback) => {
   const regex = /^\d+(\.\d{1,2})?$/; // 正则表达式，匹配整数或两位小数
   if (!regex.test(value)) {
@@ -221,6 +231,12 @@ function getList () {
     pricecontrolruleList.value = response.rows;
     total.value = response.total;
     loading.value = false;
+    filterList.value = brand_choice.value.map(res => {
+      return {
+        text: res.label,
+        value: res.label
+      }
+    })
   });
 }
 
@@ -339,5 +355,10 @@ function handleMaterialCode (list) {
     form.value.materialInventorySpec = obj.inventorySpec;
   }
 }
+// const filterHandler = (value, row, column) => {
+//   queryParams.value.pageNum = 1;
+//   queryParams.value.brandName = value;
+//   getList()
+// }
 getList();
 </script>
