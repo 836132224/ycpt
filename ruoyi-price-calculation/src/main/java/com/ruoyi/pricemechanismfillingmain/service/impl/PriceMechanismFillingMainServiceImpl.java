@@ -74,7 +74,7 @@ public class PriceMechanismFillingMainServiceImpl implements IPriceMechanismFill
 //        List<String> roles = SpringUtils.getAopProxy(this).getUserRoles(userId);
         System.out.println("角色信息: " + roles);
 
-        if(roles.contains("allDataManage")){
+        if(roles.contains("allDataManage") || userId == 1L){
             return priceMechanismFillingMainMapper.selectPriceMechanismFillingMainList(priceMechanismFillingMain);
         }
         // 判断是否为部门管理员（根据你的实际角色标识调整）
