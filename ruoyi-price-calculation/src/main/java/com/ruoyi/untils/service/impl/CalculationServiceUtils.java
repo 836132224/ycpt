@@ -77,9 +77,11 @@ public class CalculationServiceUtils
 
             // 获取营销机制
             String mechanismType = jsonObject.getString("mechanismType");
+
             if (mechanismType == null) {
                 throw new IllegalArgumentException("营销机制为空");
             }
+
 
             // 获取直播价格
             Double price = jsonObject.getDouble("price");
@@ -148,30 +150,39 @@ public class CalculationServiceUtils
             // 产品成本求和
             BigDecimal totalCost = BigDecimal.ZERO;
 
+            // 获取所有物料加数量的价格求和
+            BigDecimal sumMaterialPrice = BigDecimal.ZERO;
 
-            if(materialInfoList.size() != materials.size()){
-                throw new IllegalArgumentException("测算物料信息缺失,请维护完整后重新测算!");
-            }
 
-            for (Map<String, Object> materialInfo : materialInfoList) {
-                for (int j = 0; j < materials.size(); j++) {
+//            if(materialInfoList.size() != materials.size()){
+//                throw new IllegalArgumentException("测算物料信息缺失,请维护完整后重新测算!");
+//            }
+
+            for (int j = 0; j < materials.size(); j++) {
+                for (Map<String, Object> materialInfo : materialInfoList) {
                     JSONObject material = materials.getJSONObject(j);
                     String materialCode = material.getString("materialCode");
 
                     if (materialCode.equals(materialInfo.get("material_code"))) {
                         // 获取物料税率
                         BigDecimal taxRateDecimal = convertToBigDecimal(materialInfo.get("tax_rate"));
+
                         // 价格零售价占比
-                        BigDecimal pricePercentage = convertToBigDecimal(materialInfo.get("price_percentage"));
+                        // BigDecimal pricePercentage = convertToBigDecimal(materialInfo.get("price_percentage"));
+
+                        // 获取物料零售价
+                        BigDecimal unitPrice = convertToBigDecimal(materialInfo.get("unit_price"));
+
                         // 获取物料成本
                         BigDecimal inventoryCostDecimal = convertToBigDecimal(materialInfo.get("inventory_cost"));
+
                         // 获取配置底线毛利率
                         BigDecimal grossProfitMarginBottomLine = convertToBigDecimal(materialInfo.get("gross_profit_margin_bottom_line"));
                         // 物品数量
                         BigDecimal materialNum = material.getBigDecimal("materialNum");
 
                         // 主品数量求和
-                        if ("0".equals(material.getString("materialPropertiesKey")) || "1".equals(material.getString("materialPropertiesKey"))) {
+                        if ("0".equals(material.getString("materialPropertiesKey")) || "2".equals(material.getString("materialPropertiesKey"))) {
                             sumNum = sumNum.add(materialNum);
                             sumMultiply = sumMultiply.add(materialNum.multiply(grossProfitMarginBottomLine));
                         }
@@ -187,10 +198,14 @@ public class CalculationServiceUtils
                         }
 
                         // 单品税后收入计算
-                        BigDecimal singleIncome = priceDecimal.multiply(pricePercentage).divide(denominator, 3, BigDecimal.ROUND_HALF_UP);
+                        //BigDecimal singleIncome = priceDecimal.multiply(pricePercentage).divide(denominator, 3, BigDecimal.ROUND_HALF_UP);
                         // 总税后收入计算
-                        totalAfterTaxIncome = totalAfterTaxIncome.add(singleIncome);
+                        //totalAfterTaxIncome = totalAfterTaxIncome.add(singleIncome);
 
+                        //单个物品价格
+                        BigDecimal singleMaterialPrice = unitPrice.multiply(materialNum);
+                        //所有物品零售价格求和
+                        sumMaterialPrice = sumMaterialPrice.add(singleMaterialPrice);
                         // 产品成本计算
                         BigDecimal singleProductCost = inventoryCostDecimal.multiply(materialNum);
                         // 产品成本求和
@@ -198,6 +213,8 @@ public class CalculationServiceUtils
                     }
                 }
             }
+
+
 
             // 2. 税金及附加(税金及附加=总税后收入*value1)
             BigDecimal taxAdditional = totalAfterTaxIncome.multiply(taxRateCoefficient);
@@ -211,7 +228,9 @@ public class CalculationServiceUtils
             // 5. 毛利
             BigDecimal grossProfit = totalAfterTaxIncome.subtract(taxAdditional).subtract(transportCost).subtract(totalCost);
             // 6. 计算毛利率
-            BigDecimal grossMargin = grossProfit.divide(taxAdditional, 3, BigDecimal.ROUND_HALF_UP).multiply(ONE_PERCENT);
+             //BigDecimal grossMargin = grossProfit.divide(totalAfterTaxIncome, 3, BigDecimal.ROUND_HALF_UP).multiply(ONE_PERCENT);
+            BigDecimal grossMargin = grossProfit.divide(totalAfterTaxIncome, 3, BigDecimal.ROUND_HALF_UP);
+            //BigDecimal grossMargin = grossProfit.divide(taxAdditional, 3, BigDecimal.ROUND_HALF_UP);
 
             // 主品加权底线毛利率
             BigDecimal weightedGrossMarginMain = sumMultiply.divide(sumNum, 3, BigDecimal.ROUND_HALF_UP);
@@ -244,6 +263,7 @@ public class CalculationServiceUtils
             log.error("毛利率计算异常: {}", e.getMessage(), e);
             Map<String, Object> errorResult = new HashMap<>();
             errorResult.put("status", "error");
+            errorResult.put("value", "0");
             errorResult.put("message", e.getMessage());
             return errorResult;
         }
@@ -354,13 +374,13 @@ public class CalculationServiceUtils
         // 主品物料列表
         ArrayList<Object> mainMaterialList = new ArrayList<>();
 
-        if(materialInfoList.size() != materials.size()){
-            log.info("未匹配到对应的二手控价配置信息");
-            resultMap.put("status", "error");
-            resultMap.put("message", "未配置二手控价,请联系李姝璇配置");
-            resultMap.put("result", tempMap);
-            return resultMap;
-        }
+//        if(materialInfoList.size() != materials.size()){
+//            log.info("未匹配到对应的二手控价配置信息");
+//            resultMap.put("status", "error");
+//            resultMap.put("message", "未配置二手控价,请联系李姝璇配置");
+//            resultMap.put("result", tempMap);
+//            return resultMap;
+//        }
 
         for (Map<String, Object> materialInfo : materialInfoList) {
             for (int j = 0; j < materials.size(); j++) {
