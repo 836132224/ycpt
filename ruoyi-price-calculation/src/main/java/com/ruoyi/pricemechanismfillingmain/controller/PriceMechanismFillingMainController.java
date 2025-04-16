@@ -85,7 +85,7 @@ public class PriceMechanismFillingMainController extends BaseController {
     /**
      * 获取价格机制填报主详细信息
      */
-    @PreAuthorize("@ss.hasPermi('system:pricemechanismfillingmain:query')")
+//    @PreAuthorize("@ss.hasPermi('system:pricemechanismfillingmain:query')")
     @GetMapping(value = "/{id}")
     public AjaxResult getInfo(@PathVariable("id") String id) {
         return success(priceMechanismFillingMainService.selectPriceMechanismFillingMainById(id));
