@@ -4,25 +4,33 @@
       <el-tab-pane label="达播" name="0"></el-tab-pane>
       <el-tab-pane label="自播" name="1"></el-tab-pane>
     </el-tabs>
-    <el-form :model="queryParams" ref="queryRef" :inline="true" label-width="100px" label-position="left">
+    <el-form :model="queryParams" ref="queryRef" class="responsive-form">
       <el-row :gutter="20">
-        <el-col :span="6" v-if="activeName == '0'">
-          <el-form-item label="达人名称" prop="expertName" style="width: 100%" label-width="80px">
+        <!-- 达人名称 -->
+        <el-col v-if="activeName == '0'" :xs="24" :sm="24" :md="12" :lg="8" :xl="6">
+          <el-form-item label="达人名称" prop="expertName" class="form-item-responsive">
             <el-input v-model="queryParams.expertName" placeholder="请输入达人名称" clearable @keyup.enter="handleQuery" />
           </el-form-item>
         </el-col>
-        <el-col :span="6">
-          <el-form-item label="审批创建日期" prop="approvalTime" style="width: 100%">
-            <el-date-picker v-model="queryParams.approvalTime" type="datetimerange" range-separator="-"
-              start-placeholder="开始日期" end-placeholder="结束日期" value-format="YYYY-MM-DD HH:mm:ss" />
 
+        <!-- 审批日期 -->
+        <el-col :xs="24" :sm="24" :md="12" :lg="8" :xl="6">
+          <el-form-item label="审批创建日期" prop="approvalTime" class="form-item-responsive">
+            <el-date-picker v-model="queryParams.approvalTime" type="datetimerange" range-separator="-"
+              start-placeholder="开始日期" end-placeholder="结束日期" value-format="YYYY-MM-DD HH:mm:ss" style="width: 100%" />
           </el-form-item>
         </el-col>
-        <el-col :span="6">
-          <el-form-item>
-            <el-button type="primary" plain icon="Search" @click="handleQuery">搜索</el-button>
-            <el-button type="primary" plain icon="Refresh" @click="resetQuery">重置</el-button>
 
+        <!-- 操作按钮 -->
+        <el-col :xs="24" :sm="24" :md="24" :lg="8" :xl="6">
+          <el-form-item class="button-group">
+            <el-button type="primary" plain icon="Search" @click="handleQuery"
+              style="margin-right: 10px;margin-bottom: 10px;">
+              搜索
+            </el-button>
+            <el-button type="primary" plain icon="Refresh" @click="resetQuery" style="margin-bottom: 10px;">
+              重置
+            </el-button>
           </el-form-item>
         </el-col>
       </el-row>
@@ -150,12 +158,6 @@ const formatVal = (val) => {
   return obj[val]
 }
 watch(() => route.query, async (val) => {
-  const urlParams = new URLSearchParams(window.location.search);
-  const mechanismId = urlParams.get("mechanismId");
-  if (mechanismId) {
-    activeName.value = urlParams.get("activeType");
-    await getDetail(mechanismId)
-  }
   if (val && val.activeName) {
     activeName.value = val.activeName
     queryParams.value.mechanismStatus = val.typeValue
@@ -230,7 +232,12 @@ function handleAdd () {
   }
 }
 function handleCurrentChange (val) {
-  getDetail(val.id)
+  const width = window.innerWidth
+  if (width < 992) { // 平板
+    router.push('/priceCalculation/watchView?mechanismId=' + val.id + '&activeName=' + activeName.value)
+  } else { // 桌面
+    getDetail(val.id)
+  }
 }
 function getDetail (id) {
   getMechanismById(id).then(res => {
@@ -245,5 +252,36 @@ getList()
 <style scoped lang="scss">
 .el-link {
   margin-right: 8px;
+}
+
+.responsive-form {
+  padding: 20px;
+  background: #fff;
+  border-radius: 4px;
+}
+
+/* 小屏幕下按钮组换行 */
+@media (max-width: 768px) {
+  .button-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .button-group .el-button {
+    flex: 1 0 45%;
+    margin-left: 0 !important;
+  }
+}
+
+/* 超小屏幕优化 */
+@media (max-width: 480px) {
+  .form-item-responsive :deep(.el-form-item__content) {
+    flex-wrap: nowrap;
+  }
+
+  .button-group .el-button {
+    flex: 1 0 100%;
+  }
 }
 </style>
