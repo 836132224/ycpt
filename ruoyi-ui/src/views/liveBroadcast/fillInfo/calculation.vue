@@ -337,6 +337,8 @@ function handeleTime (val, index) {
 }
 function handleSaveTime (type) {
   if (type === 1) {
+    activities.value.formData.mechanismType = route.meta.title == '达播' ? 0 : 1
+    activities.value.tableData.forEach(res => res.type = activities.value.formData.platformName == "天猫" || activities.value.formData.platformName == "小红书" ? 0 : 1)
     let params = { ...activities.value.formData }
     params.activities = activities.value.tableData
     params.mechanismStatus = params.id ? params.mechanismStatus : 0
