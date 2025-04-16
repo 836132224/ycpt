@@ -193,7 +193,7 @@ const data = reactive({
   form: {
     userPhone: userInfo.phonenumber,
     userId: userInfo.userId,
-    userName: userInfo.userName,
+    userName: userInfo.nickName,
     mechanismType: null,
     platformKey: null,
     platformName: null,
