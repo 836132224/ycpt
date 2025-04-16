@@ -62,6 +62,9 @@ public class FeishuAuthController {
         response.sendRedirect(url);
     }
 
+
+
+
     /**
      * 飞书回调接口
      */

@@ -70,7 +70,8 @@ public class PriceMechanismFillingMainServiceImpl implements IPriceMechanismFill
         System.out.println("当前部门ID: " + deptId);
 
         // 获取用户角色列表（使用Spring工具类获取代理对象，避免自调用问题）
-        List<String> roles = SpringUtils.getAopProxy(this).getUserRoles(userId);
+        List<String> roles = sysRoleService.selectRoleKeysByUserId(userId);
+//        List<String> roles = SpringUtils.getAopProxy(this).getUserRoles(userId);
         System.out.println("角色信息: " + roles);
 
         if(roles.contains("allDataManage")){
@@ -329,9 +330,9 @@ public class PriceMechanismFillingMainServiceImpl implements IPriceMechanismFill
 
         if (denominator.compareTo(BigDecimal.ZERO) != 0) {
             BigDecimal calculatedRoi = pitProductionEstimation.divide(denominator, 2, RoundingMode.HALF_UP);
-            if (calculatedRoi.compareTo(dtoRoi) != 0) {
-                throw new RuntimeException("计算的ROI与前端提供的ROI不一致");
-            }
+//            if (calculatedRoi.compareTo(dtoRoi) != 0) {
+//                throw new RuntimeException("计算的ROI与前端提供的ROI不一致");
+//            }
             mainEntity.setRoi(calculatedRoi);
         } else {
             mainEntity.setRoi(BigDecimal.ZERO);

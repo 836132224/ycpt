@@ -18,6 +18,17 @@ public class FeishuConfig {
     private String authUrl = "https://open.feishu.cn/open-apis/authen/v1/access_token";
     private String userInfoUrl = "https://open.feishu.cn/open-apis/contact/v1/user/batch_get_id";
 
+    private String approvalDetail = "http://internalai1.xajuzi.com/priceCalculation/liveBroadcast";
+
+
+    public String getApprovalDetail() {
+        return approvalDetail;
+    }
+
+    public void setApprovalDetail(String approvalDetail) {
+        this.approvalDetail = approvalDetail;
+    }
+
     // Getter 和 Setter 方法
     public String getAppId() {
         return appId;
