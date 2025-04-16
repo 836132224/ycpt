@@ -77,6 +77,8 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="def3 != null  and def3 != ''"> and price_control_rule.def3 = #{def3}</if>
             <if test="def4 != null  and def4 != ''"> and price_control_rule.def4 = #{def4}</if>
             <if test="def5 != null  and def5 != ''"> and price_control_rule.def5 = #{def5}</if>
+            <if test="brandName != null  and brandName != ''"> and price_bip_bd_material.brand_name = #{brandName}</if>
+
         </where>
     </select>
     
