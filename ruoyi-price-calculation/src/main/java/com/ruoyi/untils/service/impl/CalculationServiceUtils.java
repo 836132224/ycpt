@@ -85,8 +85,8 @@ public class CalculationServiceUtils
 
             // 获取直播价格
             Double price = jsonObject.getDouble("price");
-            if (price == null) {
-                throw new IllegalArgumentException("直播价格为空");
+            if (price == null || price <= 0) {
+                throw new IllegalArgumentException("机制价格为空,或者机制价格小于等0");
             }
 
             // 获取材料列表
@@ -191,17 +191,14 @@ public class CalculationServiceUtils
                         BigDecimal priceDecimal = BigDecimal.valueOf(price);
                         // 1+税率计算
                         BigDecimal denominator = ONE.add(taxRateDecimal);
-
                         // 检查 denominator 是否为零
                         if (denominator.compareTo(BigDecimal.ZERO) == 0) {
                             throw new ArithmeticException("税率异常,请联系系统运维人员维护!");
                         }
-
                         // 单品税后收入计算
                         //BigDecimal singleIncome = priceDecimal.multiply(pricePercentage).divide(denominator, 3, BigDecimal.ROUND_HALF_UP);
                         // 总税后收入计算
                         //totalAfterTaxIncome = totalAfterTaxIncome.add(singleIncome);
-
                         //单个物品价格
                         BigDecimal singleMaterialPrice = unitPrice.multiply(materialNum);
                         //所有物品零售价格求和
@@ -213,6 +210,47 @@ public class CalculationServiceUtils
                     }
                 }
             }
+
+
+
+
+            for (int j = 0; j < materials.size(); j++) {
+                for (Map<String, Object> materialInfo : materialInfoList) {
+                    JSONObject material = materials.getJSONObject(j);
+                    String materialCode = material.getString("materialCode");
+                    if (materialCode.equals(materialInfo.get("material_code"))) {
+                        // 获取物料税率
+                        BigDecimal taxRateDecimal = convertToBigDecimal(materialInfo.get("tax_rate"));
+                        // 获取物料零售价
+                        BigDecimal unitPrice = convertToBigDecimal(materialInfo.get("unit_price"));
+                        // 物品数量
+                        BigDecimal materialNum = material.getBigDecimal("materialNum");
+                        // 获取传入价格
+                        BigDecimal priceDecimal = BigDecimal.valueOf(price);
+                        // 1+税率计算
+                        BigDecimal denominator = ONE.add(taxRateDecimal);
+
+                        //单个零售价
+                        BigDecimal singleMaterialPrice = unitPrice.multiply(materialNum);
+                        //单品占比
+                        BigDecimal priceRate = singleMaterialPrice.divide(sumMaterialPrice, 3, BigDecimal.ROUND_HALF_UP);
+
+                        // 检查 denominator 是否为零
+                        if (denominator.compareTo(BigDecimal.ZERO) == 0) {
+                            throw new ArithmeticException("税率异常,请联系系统运维人员维护!");
+                        }
+
+                        // 单品税后收入计算
+                        BigDecimal singleIncome = priceDecimal.multiply(priceRate).divide(denominator, 3, BigDecimal.ROUND_HALF_UP);
+                        // 总税后收入计算
+                        totalAfterTaxIncome = totalAfterTaxIncome.add(singleIncome);
+                    }
+                }
+            }
+
+
+
+
 
 
 

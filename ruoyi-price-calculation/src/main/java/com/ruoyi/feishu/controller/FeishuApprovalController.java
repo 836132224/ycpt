@@ -191,7 +191,7 @@ public class FeishuApprovalController {
             detail.put("id", "widget17440112427880001");
             detail.put("name", "审批详情");
             detail.put("type", "input");
-            url = "http://internalai1.xajuzi.com/priceCalculation/liveBroadcast?mechanismId="+mechanismId+"&activeType="+activeType;
+            url = "http://internalai1.xajuzi.com/priceCalculation/watchView?mechanismId="+mechanismId+"&activeType="+activeType;
             log.info("飞书回调url{}", url);
             detail.put("value", url);
             formData.add(detail);
