@@ -414,6 +414,11 @@ public class PriceMechanismFillingMainServiceImpl implements IPriceMechanismFill
             list.add(priceMechanismActivity);
         }
         priceMechanismFillingMain.setActivities(list);
+        BigDecimal commissionRate = priceMechanismFillingMain.getCommissionRate();
+        if (commissionRate != null) {
+            BigDecimal commissionRatePercentage = commissionRate.multiply(new BigDecimal("100")).setScale(1, RoundingMode.HALF_UP);
+            priceMechanismFillingMain.setCommissionRate(commissionRatePercentage);
+        }
         return priceMechanismFillingMain;
     }
 

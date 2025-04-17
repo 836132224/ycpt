@@ -282,6 +282,7 @@ public class PriceMechanismActivityServiceImpl implements IPriceMechanismActivit
                                                 String expertLevelKey,
                                                 Integer mechanismType) throws JsonProcessingException {
         String type = dto.getType();
+        BigDecimal pagePrice = dto.getPagePrice();
 
         MLLDto mlldto = new MLLDto();
         List<PriceMechanismActivityMaterialDto> materials = dto.getMaterials();
@@ -353,7 +354,11 @@ public class PriceMechanismActivityServiceImpl implements IPriceMechanismActivit
             // 计算各种折扣和价格
             priceAfterDiscounts = calculateFinalPrice(dto);
         }else {
-            priceAfterDiscounts = dto.getPagePrice();
+            if(!pagePrice.equals(livePrice)){
+                throw new RuntimeException("机制"+dto.getActivityName()+"的页面标价和顾客到手价不符，请检查！");
+            }else {
+                priceAfterDiscounts = dto.getPagePrice();
+            }
         }
 
 
@@ -425,7 +430,11 @@ public class PriceMechanismActivityServiceImpl implements IPriceMechanismActivit
             // 计算各种折扣和价格
             priceAfterDiscounts = calculateFinalPrice(dto);
         }else {
-            priceAfterDiscounts = dto.getPagePrice();
+            if(!pagePrice.equals(livePrice)){
+                throw new RuntimeException("机制"+dto.getActivityName()+"的页面标价和顾客到手价不符，请检查！");
+            }else {
+                priceAfterDiscounts = dto.getPagePrice();
+            }
         }
         // 2. 使用 ObjectMapper 转换为 JSON 字符串
         ObjectMapper objectMapper = new ObjectMapper();
