@@ -66,7 +66,7 @@ public class PriceMechanismActivityDto {
 
     /** 是88vip（0: 是 1:否） */
     @Excel(name = "是88vip（0: 是 1:否）")
-    private Integer has88vip;
+    private Integer has88Vip;
 
     /** 活动：购物金冲 */
     @Excel(name = "活动：购物金冲")
@@ -232,12 +232,12 @@ public class PriceMechanismActivityDto {
         this.activityRedEnvelope = activityRedEnvelope;
     }
 
-    public Integer getHas88vip() {
-        return has88vip;
+    public Integer getHas88Vip() {
+        return has88Vip;
     }
 
-    public void setHas88vip(Integer has88vip) {
-        this.has88vip = has88vip;
+    public void setHas88Vip(Integer has88Vip) {
+        this.has88Vip = has88Vip;
     }
 
     public BigDecimal getActivityShoppingGoldRecharge() {
