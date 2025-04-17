@@ -76,7 +76,8 @@
           {{ (scope.row.grossMarginAdjustMax * 100).toFixed(2) }}
         </template>
       </el-table-column> -->
-      <el-table-column label="底线毛利率(%)" align="center" prop="grossProfitMarginBottomLine">
+      <el-table-column label="底线毛利率(%)" align="center" prop="grossProfitMarginBottomLine"
+        v-hasPermi="['system:grossmarginrule:isTrue']">
         <template #default="scope">
           {{ (scope.row.grossProfitMarginBottomLine * 100).toFixed(3) + '%' }}
         </template>
