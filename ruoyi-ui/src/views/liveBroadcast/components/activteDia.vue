@@ -152,7 +152,7 @@ const formData = ref({
   couponList: [{ activityCoupon: 0 }],
   redEnvelopeList: [{ activityRedEnvelope: 0 }],
   shoppingGoldList: [{ activityShoppingGoldRecharge: 0, activityShoppingGoldEarned: 0 }],
-  has88Vip: "1",
+  has88Vip: "0",
 });
 const loading = ref(false)
 // 自定义校验规则
@@ -226,7 +226,7 @@ watch(() => [props.activityId, props.listInfo], ([newVal, newList]) => {
   activityId.value = newVal
   if (newList && newList.activityId) {
     formData.value = { ...newList }
-    formData.value.has88Vip = newList.has88Vip + '' || "1"
+    formData.value.has88Vip = newList.has88Vip + '' || "0"
   }
   if (newList.crossStoreList && newList.crossStoreList?.length == 0) {
     formData.value.crossStoreList = [{ activityCrossStoreFull: 0, activityCrossStoreReduction: 0 }]
