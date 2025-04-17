@@ -281,6 +281,8 @@ public class PriceMechanismActivityServiceImpl implements IPriceMechanismActivit
                                                 String promotionLevelKey,
                                                 String expertLevelKey,
                                                 Integer mechanismType) throws JsonProcessingException {
+        String type = dto.getType();
+
         MLLDto mlldto = new MLLDto();
         List<PriceMechanismActivityMaterialDto> materials = dto.getMaterials();
         List<MaterialDto> materialDtos = new ArrayList<>();
@@ -346,8 +348,14 @@ public class PriceMechanismActivityServiceImpl implements IPriceMechanismActivit
         if(status.equals("error")){
             throw new RuntimeException("毛利率计算异常,请联系技术人员！");
         }
-        // 计算各种折扣和价格
-        BigDecimal priceAfterDiscounts = calculateFinalPrice(dto);
+        BigDecimal priceAfterDiscounts;
+        if(type.equals("0")){
+            // 计算各种折扣和价格
+            priceAfterDiscounts = calculateFinalPrice(dto);
+        }else {
+            priceAfterDiscounts = dto.getPagePrice();
+        }
+
 
         // 计算税率相关
         BigDecimal taxRate = new BigDecimal("0.13");
@@ -386,7 +394,7 @@ public class PriceMechanismActivityServiceImpl implements IPriceMechanismActivit
                                               PriceMechanismActivity activity,
                                               String promotionLevelKey,
                                               Integer mechanismType) throws JsonProcessingException {
-
+        String type = dto.getType();
         MLLDto mlldto = new MLLDto();
         List<PriceMechanismActivityMaterialDto> materials = dto.getMaterials();
         List<MaterialDto> materialDtos = new ArrayList<>();
@@ -412,6 +420,13 @@ public class PriceMechanismActivityServiceImpl implements IPriceMechanismActivit
         System.out.println(mlldto);
         promotionDto.setPrice(livePrice);
         promotionDto.setMaterials(materialDtos);
+        BigDecimal priceAfterDiscounts;
+        if(type.equals("0")){
+            // 计算各种折扣和价格
+            priceAfterDiscounts = calculateFinalPrice(dto);
+        }else {
+            priceAfterDiscounts = dto.getPagePrice();
+        }
         // 2. 使用 ObjectMapper 转换为 JSON 字符串
         ObjectMapper objectMapper = new ObjectMapper();
         String jsonString = objectMapper.writeValueAsString(mlldto);
@@ -463,7 +478,7 @@ public class PriceMechanismActivityServiceImpl implements IPriceMechanismActivit
         activity.setaPriceStatus(aPriceStatus);
         activity.setSinglePriceStatus(singlePriceStatus);
         activity.setPackageDiscountRate(calculatePackageDiscountRate(livePrice, retailTotalPrice));
-        activity.setMinPurchasePrice(pagePrice);
+        activity.setMinPurchasePrice(priceAfterDiscounts);
         activity.setLiveStreamingRevenueAfterTax(liveStreamingRevenueAfterTax);
         activity.setLowestPostTaxIncome(lowestPostTaxIncome);
         activity.setLiveFinalEvaluationResult(status);
@@ -505,32 +520,24 @@ public class PriceMechanismActivityServiceImpl implements IPriceMechanismActivit
         }
     }
 
-    // 计算满减
     private BigDecimal calculateFullReduction(BigDecimal originalPrice, BigDecimal fullAmount, BigDecimal reduction) {
-        try {
-            // 参数校验
-            if (originalPrice == null || fullAmount == null || reduction == null) {
-                throw new IllegalArgumentException("originalPrice, fullAmount, 和 reduction 必须不为 null");
-            }
-            if (fullAmount.compareTo(BigDecimal.ZERO) <= 0) {
-                throw new IllegalArgumentException("满的金额必须大于0");
-            }
-
-            // 计算满减次数
-            BigDecimal times = originalPrice.divide(fullAmount, 0, RoundingMode.DOWN);
-
-            // 计算满减后的价格
-            BigDecimal fullReductionAmount = times.multiply(reduction);
-            BigDecimal priceAfterFullReduction = originalPrice.subtract(fullReductionAmount);
-
-            // 确保结果不小于0
-            priceAfterFullReduction = priceAfterFullReduction.compareTo(BigDecimal.ZERO) < 0 ? BigDecimal.ZERO : priceAfterFullReduction;
-
-            // 保留一位小数
-            return priceAfterFullReduction.setScale(1, RoundingMode.HALF_UP);
-        } catch (IllegalArgumentException e) {
-            throw new IllegalArgumentException("计算满减时出现错误: " + e.getMessage());
+        if (originalPrice == null || fullAmount == null || reduction == null) {
+            throw new IllegalArgumentException("参数不能为null");
         }
+        if(fullAmount == BigDecimal.ZERO || reduction == BigDecimal.ZERO){
+            return originalPrice;
+        }
+        // 计算减/满的比例
+        BigDecimal discountRatio = reduction.divide(fullAmount, 10, RoundingMode.HALF_UP);
+
+        // 计算满减金额：页面标价 × (减/满)
+        BigDecimal reductionAmount = originalPrice.multiply(discountRatio);
+
+        // 计算最终价格：页面标价 - 满减金额
+        BigDecimal finalPrice = originalPrice.subtract(reductionAmount);
+
+        // 确保价格不会为负数
+        return finalPrice.compareTo(BigDecimal.ZERO) < 0 ? BigDecimal.ZERO : finalPrice;
     }
 
     // 应用88VIP折扣。如果用户是88VIP（has88vip为0），则在当前最低价基础上打95折；否则返回原价。
