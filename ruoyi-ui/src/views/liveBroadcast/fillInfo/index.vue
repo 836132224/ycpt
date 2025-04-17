@@ -279,7 +279,7 @@ const onAddItem = () => {
           activityCrossStoreReduction: undefined,
           activityCoupon: undefined,
           activityRedEnvelope: undefined,
-          has88Vip: undefined,
+          has88vip: undefined,
           activityShoppingGoldRecharge: undefined,
           activityShoppingGoldEarned: undefined,
           retailTotalPrice: undefined,

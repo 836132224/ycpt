@@ -140,7 +140,7 @@ const tableProps = [
   { props: 'materialName', label: '货品名称' },
   { props: 'materialBrand', label: '品牌', },
   { props: 'materialSpecification', label: '规格' },
-  { props: 'materialPrice', label: '价格' },
+  { props: 'materialPrice', label: '零售价' },
   { props: 'materialNum', label: '数量', slots: 'materialNum', width: '200' },
   { props: 'materialPropertiesKey', label: '产品性质', slots: 'materialPropertiesKey', width: '200' },
   { props: 'retailTotalPrice', label: '零售总价', slots: 'retailTotalPrice', },
@@ -162,7 +162,7 @@ const shopProps = [
   { props: 'inventorySpec', label: '规格' },
   { props: 'brand', label: '品牌', },
   { props: 'product', label: '分类', },
-  { props: 'unitPrice', label: '价格', },
+  { props: 'unitPrice', label: '零售价', },
 ]
 
 watch(() => activities.value.formData, (newVal) => {

@@ -6,24 +6,24 @@
           <el-form ref="userRef" :model="activities" :rules="rules" label-width="110px">
             <div class="shopbox" v-for="(item, index) in activities.tableData" :key="index">
               <el-row :gutter="20">
-                <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="6">
+                <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="8">
                   <el-form-item label="机制名称" style="width: 100%;">
                     {{ item.activityName }}
                   </el-form-item>
                 </el-col>
-                <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="6">
+                <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="8">
                   <el-form-item label="页面标价" :prop="`tableData.${index}.pagePrice`" :rules="rules.pagePrice">
                     <el-input v-model="item.pagePrice" maxlength="30" />
                   </el-form-item>
                 </el-col>
-                <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="6">
+                <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="8">
 
                   <el-form-item label="机制直播价" :prop="`tableData.${index}.livePrice`" :rules="rules.livePrice">
                     <el-input v-model="item.livePrice" />
                   </el-form-item>
                 </el-col>
 
-                <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="6">
+                <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="8">
                   <el-form-item label="机制有效期">
                     <el-radio-group v-model="item.activityType" class="ml-4">
                       <el-radio value="0">永久</el-radio>
@@ -31,7 +31,7 @@
                     </el-radio-group>
                   </el-form-item>
                 </el-col>
-                <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="6">
+                <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="8">
 
                   <el-form-item label="机制开始时期" v-if="item.activityType != 1"
                     :prop="`tableData.${index}.activityStartTime`" :rules="rules.activityStartTime">
@@ -45,7 +45,7 @@
                       value-format="YYYY-MM-DD HH:mm:ss" />
                   </el-form-item>
                 </el-col>
-                <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="6"
+                <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="8"
                   v-if="activities.formData.platformName == '天猫' || activities.formData.platformName == '小红书'">
                   <el-form-item label=" 活动详情">
                     <el-button @click="handleView(item, index)">查看</el-button>
@@ -53,37 +53,37 @@
                 </el-col>
                 <div v-if="item.isClick">
                   <el-row :gutter="20">
-                    <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="6">
+                    <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="8">
                       <el-form-item label="跨店满减">
                         <el-row :gutter="10">
-                          <el-col :span="12" style="display: flex;align-content: center;">满：<el-input
-                              v-model="item.activityCrossStoreFull" disabled /></el-col>
-                          <el-col :span="12" style="display: flex;align-content: center;">减：<el-input
-                              v-model="item.activityCrossStoreReduction" disabled /></el-col>
+                          <el-col :span="12" style="display: flex;align-content: center;">满：
+                            <el-input v-model="item.activityCrossStoreFull" disabled /></el-col>
+                          <el-col :span="12" style="display: flex;align-content: center;">减：
+                            <el-input v-model="item.activityCrossStoreReduction" disabled /></el-col>
                         </el-row>
                       </el-form-item>
                     </el-col>
-                    <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="6">
+                    <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="8">
                       <el-form-item label="优惠券">
                         <el-input v-model.number="item.activityCoupon" disabled>
                         </el-input>
                       </el-form-item>
                     </el-col>
-                    <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="6">
+                    <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="8">
                       <el-form-item label="红包">
                         <el-input v-model.number="item.activityRedEnvelope" disabled>
                         </el-input>
                       </el-form-item>
                     </el-col>
-                    <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="6">
+                    <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="8">
                       <el-form-item label="88vip">
-                        <el-radio-group v-model="item.has88Vip" class="ml-4" disabled>
+                        <el-radio-group v-model="item.has88vip" class="ml-4" disabled>
                           <el-radio value="0">是</el-radio>
                           <el-radio value="1">否</el-radio>
                         </el-radio-group>
                       </el-form-item>
                     </el-col>
-                    <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="6">
+                    <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="8">
                       <el-form-item label="购物金">
                         <el-row :gutter="10">
                           <el-col :span="12" style="display: flex;align-content: center;">充： <el-input
@@ -95,52 +95,52 @@
                     </el-col>
                   </el-row>
                 </div>
-                <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="6">
+                <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="8">
                   <el-form-item label="零售总价">
                     {{ item.retailTotalPrice }}
                   </el-form-item>
                 </el-col>
-                <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="6">
+                <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="8">
                   <el-form-item label="套装折扣率">
                     {{ item.packageDiscountRate }}
                   </el-form-item>
                 </el-col>
-                <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="6">
+                <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="8">
                   <el-form-item label="二手价控制">
                     {{ item.secondHandStatus }}
                   </el-form-item>
                 </el-col>
-                <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="6">
+                <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="8">
                   <el-form-item label="A价控制">
                     {{ item.aPriceStatus }}
                   </el-form-item>
                 </el-col>
-                <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="6">
+                <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="8">
                   <el-form-item label="单支核算">
                     {{ item.singlePriceStatus }}
                   </el-form-item>
                 </el-col>
-                <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="6">
+                <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="8">
                   <el-form-item label="顾客最低到手价">
                     {{ item.minPurchasePrice }}
                   </el-form-item>
                 </el-col>
-                <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="6">
+                <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="8">
                   <el-form-item label="直播价税后收入">
                     {{ item.liveStreamingRevenueAfterTax }}
                   </el-form-item>
                 </el-col>
-                <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="6">
+                <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="8">
                   <el-form-item label="最低价税后收入">
                     {{ item.lowestPostTaxIncome }}
                   </el-form-item>
                 </el-col>
-                <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="6">
+                <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="8">
                   <el-form-item label="直播价最终评定">
                     {{ item.liveFinalEvaluationResult }}
                   </el-form-item>
                 </el-col>
-                <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="6">
+                <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="8">
                   <el-form-item label="最低价最终评定">
                     {{ item.lowestFinalEvaluationResult }}
                   </el-form-item>
@@ -185,7 +185,7 @@ const validateNumber = (rule, value, callback) => {
   }
 };
 const validateIsTrue = (rule, value, callback) => {
-  if (activities.value.formData.platformName == '天猫') {
+  if (activities.value.formData.platformName == '天猫' || activities.value.formData.platformName == '小红书') {
     callback();
   } else {
     const index = Number(rule.field.split('.')[1])
@@ -210,7 +210,7 @@ const data = reactive({
     activityCrossStoreReduction: undefined,
     activityCoupon: undefined,
     activityRedEnvelope: undefined,
-    has88Vip: undefined,
+    has88vip: undefined,
     activityShoppingGoldRecharge: undefined,
     activityShoppingGoldEarned: undefined,
     retailTotalPrice: undefined,
@@ -316,7 +316,7 @@ function handleSave (type) {
         console.log(params, '审批');
         approvalSubmit(params).then(response => {
           proxy.$modal.msgSuccess("操作成功");
-          router.push('/priceCalculation/liveBroadcast')
+          router.push('/priceCalculation/liveBroadcast?activeName=' + activities.value.formData.mechanismType)
           if (response.data.id && response.data) {
             activities.value.formData = response.data
             response.data.activities.forEach(res => res.activityType = String(res.activityType))
@@ -336,7 +336,7 @@ function changeData (val) {
       res.activityCrossStoreReduction = val.activityCrossStoreReduction
       res.activityCoupon = val.activityCoupon
       res.activityRedEnvelope = val.activityRedEnvelope
-      res.has88Vip = val.has88Vip
+      res.has88vip = val.has88vip
       res.activityShoppingGoldRecharge = val.activityShoppingGoldRecharge
       res.activityShoppingGoldEarned = val.activityShoppingGoldEarned
       res.isClick = true
@@ -358,7 +358,7 @@ function handleSaveTime (type) {
     console.log(params, '暂存');
     postPriceMechanismFillingMain(params).then(response => {
       proxy.$modal.msgSuccess("操作成功");
-      router.push('/priceCalculation/liveBroadcast')
+      router.push('/priceCalculation/liveBroadcast?activeName=' + activities.value.formData.mechanismType)
       if (response.data?.id && response.data) {
         activities.value.formData = response.data
         response.data.activities.forEach(res => res.activityType = String(res.activityType))
