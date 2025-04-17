@@ -43,7 +43,7 @@
     <el-table :data="tableData" style="width: 100%">
       <el-table-column label="ID" width="110" align="center" show-overflow-tooltip>
         <template #default="{ row, $index }">
-          <div @click="handleCurrentChange(row)"> {{ row.id }} </div>
+          <div @click="handleCurrentChange(row)" class="point"> {{ row.id }} </div>
         </template>
       </el-table-column>
       <el-table-column :prop="item.props" :label="item.label" v-for="item in tableProps" show-overflow-tooltip
@@ -252,6 +252,11 @@ getList()
 <style scoped lang="scss">
 .el-link {
   margin-right: 8px;
+}
+
+.point {
+  color: var(--el-color-primary);
+  cursor: pointer;
 }
 
 .responsive-form {
