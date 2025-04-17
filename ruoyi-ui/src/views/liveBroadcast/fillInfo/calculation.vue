@@ -185,7 +185,7 @@ const validateNumber = (rule, value, callback) => {
   }
 };
 const validateIsTrue = (rule, value, callback) => {
-  if (activities.value.formData.platformName == '天猫') {
+  if (activities.value.formData.platformName == '天猫' || activities.value.formData.platformName == '小红书') {
     callback();
   } else {
     const index = Number(rule.field.split('.')[1])
@@ -316,7 +316,7 @@ function handleSave (type) {
         console.log(params, '审批');
         approvalSubmit(params).then(response => {
           proxy.$modal.msgSuccess("操作成功");
-          router.push('/priceCalculation/liveBroadcast')
+          router.push('/priceCalculation/liveBroadcast?activeName=' + activities.value.formData.mechanismType)
           if (response.data.id && response.data) {
             activities.value.formData = response.data
             response.data.activities.forEach(res => res.activityType = String(res.activityType))
@@ -358,7 +358,7 @@ function handleSaveTime (type) {
     console.log(params, '暂存');
     postPriceMechanismFillingMain(params).then(response => {
       proxy.$modal.msgSuccess("操作成功");
-      router.push('/priceCalculation/liveBroadcast')
+      router.push('/priceCalculation/liveBroadcast?activeName=' + activities.value.formData.mechanismType)
       if (response.data?.id && response.data) {
         activities.value.formData = response.data
         response.data.activities.forEach(res => res.activityType = String(res.activityType))

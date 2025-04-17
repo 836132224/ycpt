@@ -3,7 +3,7 @@
     <el-dialog v-model="activteVisable" title="活动详情" width="80%" draggable destroy-on-close>
       <el-form :model="formData" ref="formRef" :rules="rules" :inline="true" label-width="68px">
         <el-row>
-          <el-col :span="4">
+          <el-col :xs="24" :sm="12" :md="8" :lg="6">
             <el-form-item label="88vip" prop="has88Vip" style="display: flex;flex-direction: row;">
               <el-radio-group v-model="formData.has88Vip" class="ml-4">
                 <el-radio value="0">是</el-radio>
@@ -13,109 +13,116 @@
           </el-col>
         </el-row>
         <el-row :gutter="20" style="width: 100%;">
-          <el-col :span="6">
+          <el-col :xs="24" :sm="12" :md="12" :lg="6" class="form-col">
             <el-form-item label="跨店满减" prop="crossStoreList">
-              <div>
+              <div class="dynamic-list">
                 <el-button
                   @click.stop="handleAddItem(formData.crossStoreList, 'activityCrossStoreFull', 'activityCrossStoreReduction')">添加</el-button>
-              </div>
-              <div v-for="(item, index) in formData.crossStoreList" class="box-item">
-                <el-row :gutter="10">
-                  <el-col :span="10" style="display: flex;align-items: center;">满：
-                    <el-form-item :prop="`crossStoreList.${index}.activityCrossStoreFull`"
-                      :rules="rules.activityCrossStoreFull">
-                      <el-input-number v-model="item.activityCrossStoreFull" :min="0" :controls="false" />
-                    </el-form-item>
-                  </el-col>
-                  <el-col :span="10" style="display: flex;align-items: center;">减：
-                    <el-form-item :prop="`crossStoreList.${index}.activityCrossStoreReduction`"
-                      :rules="rules.activityCrossStoreReduction">
-                      <el-input-number v-model="item.activityCrossStoreReduction" :min="0" :controls="false" />
-                    </el-form-item>
-                  </el-col>
-                  <el-col :span="4" style="display: flex;align-items: center;">
-                    <div class="icon" @click="formData.crossStoreList.splice(formData.crossStoreList.indexOf(item), 1)">
-                      <img src="@/assets/icons/minus.png" style="width: 100%;height: 100%;" />
-                    </div>
-                  </el-col>
-                </el-row>
+                <div v-for="(item, index) in formData.crossStoreList" class="box-item">
+                  <el-row :gutter="8" align="middle">
+                    <el-col :span="10" style="display: flex;align-items: center;">
+                      <span style="margin-right: 5px;">满</span>
+                      <el-form-item :prop="`crossStoreList.${index}.activityCrossStoreFull`"
+                        :rules="rules.activityCrossStoreFull">
+                        <el-input-number v-model="item.activityCrossStoreFull" :min="0" :controls="false" />
+                      </el-form-item>
+                    </el-col>
+                    <el-col :span="10" style="display: flex;align-items: center;">
+                      <span style="margin-right: 5px;">减</span>
+                      <el-form-item :prop="`crossStoreList.${index}.activityCrossStoreReduction`"
+                        :rules="rules.activityCrossStoreReduction">
+                        <el-input-number v-model="item.activityCrossStoreReduction" :min="0" :controls="false" />
+                      </el-form-item>
+                    </el-col>
+                    <el-col :span="4" style="display: flex;align-items: center;">
+                      <div class="icon"
+                        @click="formData.crossStoreList.splice(formData.crossStoreList.indexOf(item), 1)">
+                        <img src="@/assets/icons/minus.png" style="width: 100%;height: 100%;" />
+                      </div>
+                    </el-col>
+                  </el-row>
+                </div>
               </div>
             </el-form-item>
           </el-col>
-          <el-col :span="6">
+          <el-col :xs="24" :sm="12" :md="12" :lg="6" class="form-col">
             <el-form-item label="优惠券" prop="couponList">
-              <div>
+              <div class="dynamic-list">
                 <el-button @click.stop="handleAddItem(formData.couponList, 'activityCoupon')">添加</el-button>
-              </div>
-              <div v-for="item in formData.couponList" class="box-item">
-                <el-row :gutter="10" :align="'middle'" style="width: 100%;">
-                  <el-col :span="5">
-                    优惠券：
-                  </el-col>
-                  <el-col :span="15">
-                    <el-input-number v-model="item.activityCoupon" :min="0" style="width: 100%;" :controls="false" />
-                  </el-col>
-                  <el-col :span="4" style="display: flex;align-items: center;">
-                    <div class="icon" @click="formData.couponList.splice(formData.couponList.indexOf(item), 1)">
-                      <img src="@/assets/icons/minus.png" style="width: 100%;height: 100%;" />
-                    </div>
-                  </el-col>
-                </el-row>
+                <div v-for="item in formData.couponList" class="box-item">
+                  <el-row :gutter="8" align="middle" style="width: 100%;">
+                    <el-col :span="5">
+                      优惠券
+                    </el-col>
+                    <el-col :span="15">
+                      <el-input-number v-model="item.activityCoupon" :min="0" style="width: 100%;" :controls="false" />
+                    </el-col>
+                    <el-col :span="4" style="display: flex;align-items: center;">
+                      <div class="icon" @click="formData.couponList.splice(formData.couponList.indexOf(item), 1)">
+                        <img src="@/assets/icons/minus.png" style="width: 100%;height: 100%;" />
+                      </div>
+                    </el-col>
+                  </el-row>
+                </div>
               </div>
             </el-form-item>
           </el-col>
-          <el-col :span="6">
+          <el-col :xs="24" :sm="12" :md="12" :lg="6" class="form-col">
             <el-form-item label="红包" prop="redEnvelopeList">
-              <div>
+              <div class="dynamic-list">
                 <el-button @click.stop="handleAddItem(formData.redEnvelopeList, 'activityRedEnvelope')">添加</el-button>
-              </div>
-              <div v-for="item in formData.redEnvelopeList" class="box-item">
-                <el-row :gutter="10" :align="'middle'">
-                  <el-col :span="20" style="display: flex;align-items: center;">
-                    <span style="width: 45px;"> 红包： </span>
-                    <el-input-number v-model="item.activityRedEnvelope" :min="0" style="width: 90%;"
-                      :controls="false"></el-input-number>
-                  </el-col>
-                  <el-col :span="4" style="display: flex;align-items: center;">
-                    <div class="icon"
-                      @click="formData.redEnvelopeList.splice(formData.redEnvelopeList.indexOf(item), 1)">
-                      <img src="@/assets/icons/minus.png" style="width: 100%;height: 100%;" />
-                    </div>
-                  </el-col>
-                </el-row>
+                <div v-for="item in formData.redEnvelopeList" class="box-item">
+                  <el-row :gutter="8" align="middle" style="width: 100%;">
+                    <el-col :span="5">
+                      红包
+                    </el-col>
+                    <el-col :span="15">
+                      <el-input-number v-model="item.activityRedEnvelope" :min="0" style="width: 90%;"
+                        :controls="false"></el-input-number>
+                    </el-col>
+                    <el-col :span="4" style="display: flex;align-items: center;">
+                      <div class="icon"
+                        @click="formData.redEnvelopeList.splice(formData.redEnvelopeList.indexOf(item), 1)">
+                        <img src="@/assets/icons/minus.png" style="width: 100%;height: 100%;" />
+                      </div>
+                    </el-col>
+                  </el-row>
+                </div>
               </div>
             </el-form-item>
           </el-col>
 
-          <el-col :span="6">
+          <el-col :xs="24" :sm="12" :md="12" :lg="6" class="form-col">
             <el-form-item label="购物金" prop="shoppingGoldList">
-              <div>
+              <div class="dynamic-list">
                 <el-button
                   @click.stop="handleAddItem(formData.shoppingGoldList, 'activityShoppingGoldRecharge', 'activityShoppingGoldEarned')">
                   添加
                 </el-button>
-              </div>
-              <div v-for="(item, index) in formData.shoppingGoldList" class="box-item">
-                <el-row :gutter="10">
-                  <el-col :span="10" style="display: flex;align-items: center;"> 充：
-                    <el-form-item :prop="`shoppingGoldList.${index}.activityShoppingGoldRecharge`"
-                      :rules="rules.activityShoppingGoldRecharge">
-                      <el-input-number v-model="item.activityShoppingGoldRecharge" :min="0" :controls="false" />
-                    </el-form-item>
-                  </el-col>
-                  <el-col :span="10" style="display: flex;align-items: center;">得：
-                    <el-form-item :prop="`shoppingGoldList.${index}.activityShoppingGoldEarned`"
-                      :rules="rules.activityShoppingGoldEarned">
-                      <el-input-number v-model="item.activityShoppingGoldEarned" :min="0" :controls="false" />
-                    </el-form-item>
-                  </el-col>
-                  <el-col :span="4" style="display: flex;align-items: center;">
-                    <div class="icon"
-                      @click="formData.shoppingGoldList.splice(formData.shoppingGoldList.indexOf(item), 1)">
-                      <img src="@/assets/icons/minus.png" style="width: 100%;height: 100%;" />
-                    </div>
-                  </el-col>
-                </el-row>
+                <div v-for="(item, index) in formData.shoppingGoldList" class="box-item">
+                  <el-row :gutter="8" align="middle">
+                    <el-col :span="10" style="display: flex;align-items: center;">
+                      <span style="margin-right: 5px;">充</span>
+                      <el-form-item :prop="`shoppingGoldList.${index}.activityShoppingGoldRecharge`"
+                        :rules="rules.activityShoppingGoldRecharge">
+                        <el-input-number v-model="item.activityShoppingGoldRecharge" :min="0" :controls="false" />
+                      </el-form-item>
+                    </el-col>
+                    <el-col :span="10" style="display: flex;align-items: center;">
+                      <span style="margin-right: 5px;">得</span>
+                      <el-form-item :prop="`shoppingGoldList.${index}.activityShoppingGoldEarned`"
+                        :rules="rules.activityShoppingGoldEarned">
+                        <el-input-number v-model="item.activityShoppingGoldEarned" :min="0" :controls="false" />
+                      </el-form-item>
+                    </el-col>
+                    <el-col :span="4" style="display: flex;align-items: center;">
+                      <div class="icon"
+                        @click="formData.shoppingGoldList.splice(formData.shoppingGoldList.indexOf(item), 1)">
+                        <img src="@/assets/icons/minus.png" style="width: 100%;height: 100%;" />
+                      </div>
+                    </el-col>
+                  </el-row>
+                </div>
               </div>
             </el-form-item>
           </el-col>
@@ -325,5 +332,59 @@ function submitBtn () {
 ::v-deep .el-form-item__content {
   display: flex;
   flex-direction: column;
+}
+
+/* 响应式样式 */
+.responsive-form {
+  padding: 10px;
+}
+
+.form-col {
+  margin-bottom: 12px;
+}
+
+.dynamic-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.box-item {
+  padding: 8px;
+  border-radius: 4px;
+}
+
+/* 小屏幕适配 */
+@media (max-width: 768px) {
+  .responsive-form {
+    label.el-form-item__label {
+      width: auto !important;
+      margin-right: 8px;
+    }
+
+    .el-form-item__content {
+      flex: 1;
+    }
+
+    .el-input-number {
+      width: 100% !important;
+    }
+
+    .el-col {
+      padding-right: 0 !important;
+    }
+  }
+}
+
+/* 超小屏幕适配 */
+@media (max-width: 480px) {
+  .box-item .el-col {
+    width: 100% !important;
+    margin-bottom: 8px;
+
+    &:last-child {
+      margin-bottom: 0;
+    }
+  }
 }
 </style>

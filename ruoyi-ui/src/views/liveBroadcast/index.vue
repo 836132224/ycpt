@@ -167,7 +167,7 @@ const formatVal = (val) => {
 watch(() => route.query, async (val) => {
   if (val && val.activeName) {
     activeName.value = val.activeName
-    queryParams.value.mechanismStatus = val.typeValue
+    queryParams.value.mechanismStatus = val?.typeValue
     queryParams.value.mechanismType = activeName.value
     await getList()
   }
