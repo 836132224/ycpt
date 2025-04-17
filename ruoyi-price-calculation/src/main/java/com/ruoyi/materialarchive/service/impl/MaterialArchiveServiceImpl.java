@@ -65,6 +65,11 @@ public class MaterialArchiveServiceImpl implements IMaterialArchiveService
         return materialArchiveMapper.selectMaterialArchiveList(materialArchive);
     }
 
+    @Override
+    public List<MaterialArchive> selectNewMaterialArchiveList(MaterialArchive materialArchive) {
+        return materialArchiveMapper.selectNewMaterialArchiveList(materialArchive);
+    }
+
     /**
      * 新增物料档案
      * 

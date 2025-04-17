@@ -514,11 +514,23 @@ public class PriceMechanismActivityServiceImpl implements IPriceMechanismActivit
             // 3. 88VIP折扣：叠加打折=当前最低价*折扣 （0.95）
             BigDecimal priceAfterDiscount = apply88VipDiscount(priceAfterCoupons, dto.getHas88vip());
 
-            // 4. 购物金
-            BigDecimal priceAfterShoppingGold = priceAfterDiscount.multiply(
-                    dto.getActivityShoppingGoldRecharge().divide(dto.getActivityShoppingGoldEarned(), 10, RoundingMode.HALF_UP)
-            ).setScale(1, RoundingMode.HALF_UP);
 
+
+            // 4. 购物金
+            // 4. 购物金
+            BigDecimal activityShoppingGoldRecharge = dto.getActivityShoppingGoldRecharge();
+            BigDecimal activityShoppingGoldEarned = dto.getActivityShoppingGoldEarned();
+            BigDecimal priceAfterShoppingGold;
+
+            if (activityShoppingGoldRecharge != null && activityShoppingGoldEarned != null &&
+                    activityShoppingGoldRecharge.compareTo(BigDecimal.ZERO) == 0 &&
+                    activityShoppingGoldEarned.compareTo(BigDecimal.ZERO) == 0) {
+                priceAfterShoppingGold = priceAfterDiscount;
+            } else {
+                priceAfterShoppingGold = priceAfterDiscount.multiply(
+                        activityShoppingGoldRecharge.divide(activityShoppingGoldEarned, 10, RoundingMode.HALF_UP)
+                ).setScale(1, RoundingMode.HALF_UP);
+            }
 
             // 5. 红包
             BigDecimal finalPrice = applyRedEnvelopeDiscount(priceAfterShoppingGold, dto.getActivityRedEnvelope());

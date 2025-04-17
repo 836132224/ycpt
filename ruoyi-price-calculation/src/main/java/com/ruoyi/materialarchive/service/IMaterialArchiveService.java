@@ -30,6 +30,8 @@ public interface IMaterialArchiveService
      */
     public List<MaterialArchive> selectMaterialArchiveList(MaterialArchive materialArchive);
 
+    public List<MaterialArchive> selectNewMaterialArchiveList(MaterialArchive materialArchive);
+
     /**
      * 新增物料档案
      * 
