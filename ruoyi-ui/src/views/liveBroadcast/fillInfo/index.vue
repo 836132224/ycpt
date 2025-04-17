@@ -374,8 +374,8 @@ const toCalculation = () => {
         material.retailTotalPrice = Number(material.materialNum) * Number(material.materialPrice)
       })
       activity.retailTotalPrice = activity.materials.reduce((total, material) =>
-        total + (material.materialPropertiesKey != 1 ? Number(material.retailTotalPrice || 0) : 0)
-        , 0);
+        total + Number(material.retailTotalPrice || 0), 0);
+      // total + (material.materialPropertiesKey != 1 ? Number(material.retailTotalPrice || 0) : 0)
     })
     activities.value.dialogVisible = true
   }

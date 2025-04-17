@@ -184,6 +184,18 @@ const validateNumber = (rule, value, callback) => {
     callback();
   }
 };
+const validateIsTrue = (rule, value, callback) => {
+  if (activities.value.formData.platformName == '天猫') {
+    callback();
+  } else {
+    const index = Number(rule.field.split('.')[1])
+    if (activities.value.tableData[index].pagePrice == value) {
+      callback();
+    } else {
+      callback(new Error('与页面标价保持一致'));
+    }
+  }
+}
 const activteVisable = ref(false)
 const isReport = ref(3)
 const data = reactive({
@@ -215,7 +227,8 @@ const data = reactive({
     ],
     livePrice: [
       { required: true, message: "请输入直播价", trigger: "blur" },
-      { validator: validateNumber, trigger: 'blur', message: "请输入数字且小数保留两位", }
+      { validator: validateNumber, trigger: 'blur', message: "请输入数字且小数保留两位", },
+      { validator: validateIsTrue, trigger: 'blur', message: "与页面标价保持一致", },
     ],
     activityStartTime: [
       { required: true, message: "请选择活动开始时间", trigger: "blur" }
