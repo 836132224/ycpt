@@ -77,7 +77,7 @@
                     </el-col>
                     <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="8">
                       <el-form-item label="88vip">
-                        <el-radio-group v-model="item.has88Vip" class="ml-4" disabled>
+                        <el-radio-group v-model="item.has88vip" class="ml-4" disabled>
                           <el-radio value="0">是</el-radio>
                           <el-radio value="1">否</el-radio>
                         </el-radio-group>
@@ -210,7 +210,7 @@ const data = reactive({
     activityCrossStoreReduction: undefined,
     activityCoupon: undefined,
     activityRedEnvelope: undefined,
-    has88Vip: undefined,
+    has88vip: undefined,
     activityShoppingGoldRecharge: undefined,
     activityShoppingGoldEarned: undefined,
     retailTotalPrice: undefined,
@@ -336,7 +336,7 @@ function changeData (val) {
       res.activityCrossStoreReduction = val.activityCrossStoreReduction
       res.activityCoupon = val.activityCoupon
       res.activityRedEnvelope = val.activityRedEnvelope
-      res.has88Vip = val.has88Vip
+      res.has88vip = val.has88vip
       res.activityShoppingGoldRecharge = val.activityShoppingGoldRecharge
       res.activityShoppingGoldEarned = val.activityShoppingGoldEarned
       res.isClick = true

@@ -4,8 +4,8 @@
       <el-form :model="formData" ref="formRef" :rules="rules" :inline="true" label-width="68px">
         <el-row>
           <el-col :xs="24" :sm="12" :md="8" :lg="6">
-            <el-form-item label="88vip" prop="has88Vip" style="display: flex;flex-direction: row;">
-              <el-radio-group v-model="formData.has88Vip" class="ml-4">
+            <el-form-item label="88vip" prop="has88vip" style="display: flex;flex-direction: row;">
+              <el-radio-group v-model="formData.has88vip" class="ml-4">
                 <el-radio value="0">是</el-radio>
                 <el-radio value="1">否</el-radio>
               </el-radio-group>
@@ -152,7 +152,7 @@ const formData = ref({
   couponList: [{ activityCoupon: 0 }],
   redEnvelopeList: [{ activityRedEnvelope: 0 }],
   shoppingGoldList: [{ activityShoppingGoldRecharge: 0, activityShoppingGoldEarned: 0 }],
-  has88Vip: "0",
+  has88vip: "0",
 });
 const loading = ref(false)
 // 自定义校验规则
@@ -226,7 +226,7 @@ watch(() => [props.activityId, props.listInfo], ([newVal, newList]) => {
   activityId.value = newVal
   if (newList && newList.activityId) {
     formData.value = { ...newList }
-    formData.value.has88Vip = newList.has88Vip + '' || "0"
+    formData.value.has88vip = newList.has88vip + '' || "0"
   }
   if (newList.crossStoreList && newList.crossStoreList?.length == 0) {
     formData.value.crossStoreList = [{ activityCrossStoreFull: 0, activityCrossStoreReduction: 0 }]
@@ -290,7 +290,7 @@ function submitBtn () {
         activityShoppingGoldEarned: maxshoppListres.activityShoppingGoldEarned,
         activityCoupon: maxcoupon.activityCoupon,
         activityRedEnvelope: maxredEnvelope.activityRedEnvelope,
-        has88Vip: formData.value.has88Vip,
+        has88vip: formData.value.has88vip,
         activityId: activityId.value,
       }
       getDetails(formData.value).then(res => {
