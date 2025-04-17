@@ -109,7 +109,7 @@
 </template>
 
 <script setup>
-import { listArchive, findTypeByBrand, getArchiveNameList } from "@/api/calculation/materialarchive/materialarchive.js";
+import { listArchive, findTypeByBrand, getArchiveNameList, findGoodsByType } from "@/api/calculation/materialarchive/materialarchive.js";
 import useUserStore from "@/store/modules/user";
 const { userInfo } = useUserStore();
 const route = useRoute();
@@ -193,7 +193,7 @@ function resetQuery () {
   getList()
 }
 function getfindTypeByBrand () {
-  findTypeByBrand({ brandList: activities.value.formData.brandDictionaryName || undefined }).then(res => {
+  findGoodsByType({ brandList: activities.value.formData.brandDictionaryName || undefined }).then(res => {
     const { data } = res;
     productList.value = data.map(item => {
       return { label: item.product, value: item.id }

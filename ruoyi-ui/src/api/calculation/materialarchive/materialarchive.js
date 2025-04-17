@@ -69,6 +69,14 @@ export function findTypeByBrand(query) {
         params: query
     })
 }
+// 根据品牌查询商品类别 /system/archive/findGoodsByType
+export function findGoodsByType(query) {
+    return request({
+        url: '/system/archive/findNewTypeByBrands',
+        method: 'get',
+        params: query
+    })
+}
 
 // /activity/getInfoByMechanismId/{mechanismId}/{type}
 export function getInfoByMechanismId(query) {
