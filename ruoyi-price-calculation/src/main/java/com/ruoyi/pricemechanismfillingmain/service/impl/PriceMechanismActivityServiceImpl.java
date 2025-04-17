@@ -514,9 +514,6 @@ public class PriceMechanismActivityServiceImpl implements IPriceMechanismActivit
             // 3. 88VIP折扣：叠加打折=当前最低价*折扣 （0.95）
             BigDecimal priceAfterDiscount = apply88VipDiscount(priceAfterCoupons, dto.getHas88vip());
 
-
-
-            // 4. 购物金
             // 4. 购物金
             BigDecimal activityShoppingGoldRecharge = dto.getActivityShoppingGoldRecharge();
             BigDecimal activityShoppingGoldEarned = dto.getActivityShoppingGoldEarned();
