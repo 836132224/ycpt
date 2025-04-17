@@ -17,47 +17,50 @@ onMounted(() => {
   nextTick(() => {
     // 初始化主题样式
     handleThemeStyle(useSettingsStore().theme)
-    const res = window.navigator.userAgent.match(/Lark/i)?.[0] === "Lark"
-    // if (res) {
-    //   loading.value = ElLoading.service({
-    //     lock: true,
-    //     text: 'Loading',
-    //     background: 'rgba(0, 0, 0, 0.7)',
-    //   })
-    //   window.h5sdk.error(err => {
-    //     throw ('h5sdk error:', JSON.stringify(err));
-    //   });
-    //   // 通过ready接口确认环境准备就绪后才能调用API
-    //   window.h5sdk.ready(() => {
-    //     console.log("window.h5sdk.ready");
-    //     tt.requestAccess({
-    //       scopeList: ["contact:user.base:readonly"],
-    //       appID: "cli_a76b450c2fe3100c", // 网页应用必传
-    //       async success (res) {
-    //         userStore.feishuLogin(res).then(() => {
-    //           const query = route.query;
-    //           const otherQueryParams = Object.keys(query).reduce((acc, cur) => {
-    //             if (cur !== "redirect") {
-    //               acc[cur] = query[cur];
-    //             }
-    //             return acc;
-    //           }, {});
-    //           loading.value.close()
-    //           router.push({ path: redirect.value || "/", query: otherQueryParams });
-    //           proxy.$message.success('登录成功')
-    //         }).catch((err) => {
-    //           console.log(err);
-    //           loading.value.close()
-    //         });
-    //       },
-    //       fail (res) {
-    //         console.log(`requestAccess fail: ${JSON.stringify(res)}`);
-    //         proxy.$message.error(res.errMsg)
-    //         loading.value.close()
-    //       },
-    //     });
-    //   });
-    // }
   })
 })
+
+if (import.meta.env.VITE_APP_ENV !== 'development') {
+  console.log('当前环境：开发环境');
+  // 禁止键盘F12
+  document.addEventListener("keydown", function (e) {
+    if (e.key == "F12") {
+      e.preventDefault();
+    }
+  });
+
+  // 禁止浏览器右键
+  document.oncontextmenu = function (event) {
+    if (window.event) {
+      event = window.event
+    }
+    try {
+      var the = event.srcElement
+      if (
+        !(
+          (the.tagName == 'INPUT' && the.type.toLowerCase() == 'text') ||
+          the.tagName == 'TEXTAREA'
+        )
+      ) {
+        return false
+      }
+      return true
+    } catch (e) {
+      return false
+    }
+  }
+
+  // 如果进入开发者模式设置debugger，跳空白页
+  setInterval(function () {
+    var startTime = performance.now();
+    // 设置断点
+    debugger;
+    var endTime = performance.now();
+    // 设置一个阈值，例如100毫秒
+    if (endTime - startTime > 100) {
+      window.location.href = 'about:blank';
+    }
+  }, 100);
+}
+
 </script>
