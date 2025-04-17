@@ -126,7 +126,7 @@
       <template #footer>
         <span class="dialog-footer">
           <el-button plain icon="Close" @click="dialogVisible = false">取消</el-button>
-          <el-button type="primary" icon="Check" @click="submitBtn">
+          <el-button type="primary" icon="Check" @click="submitBtn" :loading="loading">
             提交
           </el-button>
         </span>
@@ -147,6 +147,7 @@ const formData = ref({
   shoppingGoldList: [{ activityShoppingGoldRecharge: 0, activityShoppingGoldEarned: 0 }],
   has88Vip: "1",
 });
+const loading = ref(false)
 // 自定义校验规则
 const validateCrossStore = (rule, value, callback) => {
   const str = rule.field.split('.')[1]
@@ -234,6 +235,7 @@ watch(() => [props.activityId, props.listInfo], ([newVal, newList]) => {
   }
 }, { immediate: true })
 function submitBtn () {
+  loading.value = true
   proxy.$refs.formRef.validate(async valid => {
     if (valid) {
       const fullListres = formData.value.crossStoreList.map(res => {
@@ -286,6 +288,7 @@ function submitBtn () {
       }
       getDetails(formData.value).then(res => {
         emits('changeData', result)
+        loading.value = false
       })
     }
   })
