@@ -20,7 +20,14 @@
               start-placeholder="开始日期" end-placeholder="结束日期" value-format="YYYY-MM-DD HH:mm:ss" style="width: 100%" />
           </el-form-item>
         </el-col>
-
+        <el-col :xs="24" :sm="24" :md="12" :lg="8" :xl="6">
+          <el-form-item label="平台" prop="platformName" class="form-item-responsive">
+            <el-select v-model.trim="queryParams.platformName" placeholder="请选择平台" clearable>
+              <el-option v-for="dict in platform_options" :key="dict.value" :label="dict.label"
+                :value="dict.label"></el-option>
+            </el-select>
+          </el-form-item>
+        </el-col>
         <!-- 操作按钮 -->
         <el-col :xs="24" :sm="24" :md="24" :lg="8" :xl="6">
           <el-form-item class="button-group">
@@ -89,7 +96,7 @@ import dialogInfoVis from "./components/dialogInfo.vue";
 import watchDetail from "./components/watchDetail.vue";
 import { parseTime } from "@/utils/ruoyi.js";
 const { proxy } = getCurrentInstance();
-const { approve_status } = proxy.useDict("approve_status");
+const { approve_status, platform_options } = proxy.useDict("approve_status", "platform_options");
 const route = useRoute();
 const router = useRouter();
 const total = ref(10);

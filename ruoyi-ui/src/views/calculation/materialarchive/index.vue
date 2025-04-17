@@ -75,7 +75,7 @@
       <el-table-column label="存货规格" align="center" prop="inventorySpec" width="180" show-overflow-tooltip />
       <el-table-column label="品牌" align="center" prop="brand" width="180" show-overflow-tooltip />
       <el-table-column label="产品" align="center" prop="product" width="180" show-overflow-tooltip />
-      <el-table-column label="单价(元)" align="center" prop="unitPrice" width="180" show-overflow-tooltip />
+      <el-table-column label="零售价(元)" align="center" prop="unitPrice" width="180" show-overflow-tooltip />
       <el-table-column label="存货成本(元)" align="center" prop="inventoryCost" v-hasPermi="['system:archive:isTrue']"
         width="180" show-overflow-tooltip />
       <el-table-column label="税率(%)" align="center" prop="taxRate" v-hasPermi="['system:archive:isTrue']" width="180"

@@ -70,7 +70,7 @@
         <el-button type="warning" plain icon="Download" @click="handleExport"
           v-hasPermi="['system:pricecontrolrule:export']">导出</el-button>
       </el-col>
-      <right-toolbar v-model:showSearch="showSearch" @queryTable="getList"></right-toolbar>
+      <!-- <right-toolbar v-model:showSearch="showSearch" @queryTable="getList"></right-toolbar> -->
     </el-row>
 
     <el-table v-loading="loading" :data="pricecontrolruleList" @selection-change="handleSelectionChange">

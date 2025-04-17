@@ -45,7 +45,7 @@
         <el-button type="success" plain icon="Edit" @click="handleRoleUpdata"
           v-hasPermi="['system:grossmarginrule:update']">毛利率规则修改</el-button>
       </el-col>
-      <right-toolbar v-model:showSearch="showSearch" @queryTable="getList"></right-toolbar>
+      <!-- <right-toolbar v-model:showSearch="showSearch" @queryTable="getList"></right-toolbar> -->
     </el-row>
 
     <el-table v-loading="loading" :data="grossmarginruleList" @selection-change="handleSelectionChange">
