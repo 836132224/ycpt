@@ -75,7 +75,15 @@ public class PriceMechanismFillingMainServiceImpl implements IPriceMechanismFill
         System.out.println("角色信息: " + roles);
 
         if(roles.contains("allDataManage") || userId == 1L){
-            return priceMechanismFillingMainMapper.selectPriceMechanismFillingMainList(priceMechanismFillingMain);
+            List<PriceMechanismFillingMain> priceMechanismFillingMains = priceMechanismFillingMainMapper.selectPriceMechanismFillingMainList(priceMechanismFillingMain);
+            for (PriceMechanismFillingMain mechanismFillingMain : priceMechanismFillingMains) {
+                BigDecimal commissionRate = mechanismFillingMain.getCommissionRate();
+                if (commissionRate != null) {
+                    BigDecimal commissionRatePercentage = commissionRate.multiply(new BigDecimal("100")).setScale(1, RoundingMode.HALF_UP);
+                    mechanismFillingMain.setCommissionRate(commissionRatePercentage);
+                }
+            }
+            return priceMechanismFillingMains;
         }
         // 判断是否为部门管理员（根据你的实际角色标识调整）
         boolean isDeptAdmin = roles.contains("datamanager") || roles.contains("admin");
@@ -94,7 +102,15 @@ public class PriceMechanismFillingMainServiceImpl implements IPriceMechanismFill
             queryParams.setDeptIds(subDeptIds);
         }
 
-        return priceMechanismFillingMainMapper.selectPriceMechanismFillingMainList(queryParams);
+        List<PriceMechanismFillingMain> priceMechanismFillingMains = priceMechanismFillingMainMapper.selectPriceMechanismFillingMainList(queryParams);
+        for (PriceMechanismFillingMain mechanismFillingMain : priceMechanismFillingMains) {
+            BigDecimal commissionRate = mechanismFillingMain.getCommissionRate();
+            if (commissionRate != null) {
+                BigDecimal commissionRatePercentage = commissionRate.multiply(new BigDecimal("100")).setScale(1, RoundingMode.HALF_UP);
+                mechanismFillingMain.setCommissionRate(commissionRatePercentage);
+            }
+        }
+        return priceMechanismFillingMains;
     }
 
     // 获取用户角色列表方法
@@ -363,9 +379,6 @@ public class PriceMechanismFillingMainServiceImpl implements IPriceMechanismFill
             main.setApprovalResult("未发起");
             return main;
         }
-
-
-
     }
 
     private PriceMechanismActivity createActivityEntity(PriceMechanismActivityDto dto, String mechanismId) {
@@ -428,6 +441,9 @@ public class PriceMechanismFillingMainServiceImpl implements IPriceMechanismFill
             priceMechanismActivity.setMaterials(newMaterials);
             list.add(priceMechanismActivity);
         }
+        BigDecimal commissionRate = priceMechanismFillingMain.getCommissionRate();
+        BigDecimal commissionRatePercentage = commissionRate.multiply(new BigDecimal("100")).setScale(1, RoundingMode.HALF_UP);
+        priceMechanismFillingMain.setCommissionRate(commissionRatePercentage);
         priceMechanismFillingMain.setActivities(list);
         return priceMechanismFillingMain;
     }
