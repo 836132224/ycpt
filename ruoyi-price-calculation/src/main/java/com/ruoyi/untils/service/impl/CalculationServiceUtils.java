@@ -265,13 +265,27 @@ public class CalculationServiceUtils
             }
             // 5. 毛利
             BigDecimal grossProfit = totalAfterTaxIncome.subtract(taxAdditional).subtract(transportCost).subtract(totalCost);
-            // 6. 计算毛利率
-             //BigDecimal grossMargin = grossProfit.divide(totalAfterTaxIncome, 3, BigDecimal.ROUND_HALF_UP).multiply(ONE_PERCENT);
-            BigDecimal grossMargin = grossProfit.divide(totalAfterTaxIncome, 3, BigDecimal.ROUND_HALF_UP);
-            //BigDecimal grossMargin = grossProfit.divide(taxAdditional, 3, BigDecimal.ROUND_HALF_UP);
+//            // 6. 计算毛利率
+//             //BigDecimal grossMargin = grossProfit.divide(totalAfterTaxIncome, 3, BigDecimal.ROUND_HALF_UP).multiply(ONE_PERCENT);
+//            BigDecimal grossMargin = grossProfit.divide(totalAfterTaxIncome, 3, BigDecimal.ROUND_HALF_UP);
+//            //BigDecimal grossMargin = grossProfit.divide(taxAdditional, 3, BigDecimal.ROUND_HALF_UP);
+//
+//            // 主品加权底线毛利率
+//            BigDecimal weightedGrossMarginMain = sumMultiply.divide(sumNum, 3, BigDecimal.ROUND_HALF_UP);
 
-            // 主品加权底线毛利率
+            // 毛利率计算
+            if (totalAfterTaxIncome.compareTo(BigDecimal.ZERO) == 0) {
+                throw new ArithmeticException("总税后收入为零，无法计算毛利率");
+            }
+            BigDecimal grossMargin = grossProfit.divide(totalAfterTaxIncome, 3, BigDecimal.ROUND_HALF_UP);
+
+            // 主品加权底线毛利率计算
+            if (sumNum.compareTo(BigDecimal.ZERO) == 0) {
+                throw new ArithmeticException("主品数量总和为零，无法计算主品加权底线毛利率");
+            }
             BigDecimal weightedGrossMarginMain = sumMultiply.divide(sumNum, 3, BigDecimal.ROUND_HALF_UP);
+
+
             // 主品加权底线毛利率-1%
             BigDecimal weightedGrossMarginMainDown = weightedGrossMarginMain.subtract(ONE_PERCENT);
 
