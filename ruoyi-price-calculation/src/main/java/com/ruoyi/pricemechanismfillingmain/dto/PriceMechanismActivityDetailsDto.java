@@ -37,6 +37,6 @@ public class PriceMechanismActivityDetailsDto {
     /**
      * 是否有88VIP
      */
-    private Long has88Vip;
+    private Long has88vip;
 
 }
