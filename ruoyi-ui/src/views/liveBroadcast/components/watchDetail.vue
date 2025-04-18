@@ -145,8 +145,8 @@ const tableProps = [
   { props: 'lowestPostTaxIncome', label: '最低价税后收入', slots: 'lowestPostTaxIncome' },
   { props: 'liveFinalEvaluationResult', label: '直播价最终评定结果', slots: 'liveFinalEvaluationResult' },
   { props: 'lowestFinalEvaluationResult', label: '最低价最终评定结果', slots: 'lowestFinalEvaluationResult' },
-  { props: 'marketAveragePrice', label: '市场均价', slots: 'marketAveragePrice' },
-  { props: 'averageAveragePrice', label: '平均均价', slots: 'averageAveragePrice' },
+  // { props: 'marketAveragePrice', label: '市场均价', slots: 'marketAveragePrice' },
+  // { props: 'averageAveragePrice', label: '平均均价', slots: 'averageAveragePrice' },
 ]
 const tableItems = [
   { props: 'materialCode', label: '货品编号' },
