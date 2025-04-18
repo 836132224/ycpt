@@ -75,7 +75,8 @@
 
         <el-col :span="6" v-if="route.meta.title == '达播'">
           <el-form-item label="坑位费" prop="pitFee">
-            <el-input v-model.trim.trim="form.pitFee" placeholder="请输入坑位费" clearable />
+            <!-- @input="handleInput" ref="inputRef" -->
+            <el-input v-model.trim="form.pitFee" placeholder="请输入坑位费" clearable />
           </el-form-item>
         </el-col>
         <el-col :span="6" v-if="route.meta.title == '达播'">
@@ -152,13 +153,17 @@ const router = useRouter()
 const liveNameList = ref(null)
 const nameList = ref([])
 const mechanismId = ref(null)
+const inputRef = ref()
 const activities = ref({
   tableData: [],
   formData: {},
   dialogVisible: false
 })
 const validateRoi = (rule, value, callback) => {
+  const result = value.split(',').join('')
   const regex = /^\d+(\.\d{1,2})?$/; // 正则表达式，匹配整数或两位小数
+  console.log(result);
+  return
   if (!regex.test(value)) {
     callback(new Error('只能输入数字格式，小数保留两位'));
   } else {
@@ -401,6 +406,64 @@ function getliveNameHistory (query) {
   } else {
     liveNameList.value = []
   }
+}
+function handleInput (value) {
+  const inputEl = inputRef.value?.input; // 获取原生输入框元素
+  if (!inputEl) return;
+
+  // 保存当前光标位置
+  const cursorPosition = inputEl.selectionStart;
+  const originalValue = inputEl.value;
+
+  // 计算左边非格式字符的数量（忽略逗号和负号）
+  let leftCharCount = 0;
+  for (let i = 0; i < cursorPosition; i++) {
+    const char = originalValue[i];
+    if (char !== ',' && char !== '-') leftCharCount++;
+  }
+
+  // 清理非法字符（只允许数字、负号、小数点）
+  let cleaned = value.replace(/[^-\d.]/g, '');
+
+  // 处理多个负号：只保留第一个
+  const hasNegative = cleaned.startsWith('-');
+  cleaned = cleaned.replace(/-/g, '');
+  if (hasNegative) cleaned = '-' + cleaned;
+
+  // 拆分整数和小数部分
+  let [integerPart, decimalPart] = cleaned.split('.');
+
+  // 处理整数部分
+  integerPart = integerPart.replace(/-/g, '') || '0'; // 移除内部的负号
+  if (integerPart === '') integerPart = undefined; // 避免空字符串
+
+  // 添加千位分隔符（排除负号）
+  const formattedInteger = integerPart.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  let formattedValue = hasNegative ? `-${formattedInteger}` : formattedInteger;
+
+  // 处理小数部分（最多两位）
+  if (decimalPart !== undefined) {
+    formattedValue += `.${decimalPart.slice(0, 2)}`;
+  }
+
+  // 更新显示值
+  form.value.pitFee = formattedValue;
+
+  // 计算并设置新光标位置
+  nextTick(() => {
+    let newPos = 0;
+    let count = 0;
+    for (let i = 0; i < formattedValue.length; i++) {
+      const char = formattedValue[i];
+      if (char !== ',' && char !== '-') count++;
+      if (count === leftCharCount) {
+        newPos = i + 1; // 光标置于当前计数后
+        break;
+      }
+    }
+    newPos = Math.min(newPos, formattedValue.length); // 确保不越界
+    inputEl.setSelectionRange(newPos, newPos);
+  });
 }
 </script>
 

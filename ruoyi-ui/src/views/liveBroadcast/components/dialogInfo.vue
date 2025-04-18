@@ -46,7 +46,7 @@ const tableData = ref([]);
 const shopList = ref([]);
 const tableProps = [
   { props: 'activityName', label: '机制名称' },
-  { props: 'pagePrice', label: '零售总价' },
+  { props: 'retailTotalPrice', label: '零售总价' },
   { props: 'pagePrice', label: '页面标价', slots: 'pagePrice' },
   { props: 'livePrice', label: '机制直播价', slots: 'livePrice' },
   { props: 'activityDetails', label: '活动详情', slots: 'activityDetails' },
