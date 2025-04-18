@@ -226,7 +226,7 @@ watch(() => [props.activityId, props.listInfo], ([newVal, newList]) => {
   activityId.value = newVal
   if (newList && newList.activityId) {
     formData.value = { ...newList }
-    formData.value.has88vip = newList.has88vip + '' || "0"
+    formData.value.has88vip = newList.has88vip ? newList.has88vip + '' : "0"
   }
   if (newList.crossStoreList && newList.crossStoreList?.length == 0) {
     formData.value.crossStoreList = [{ activityCrossStoreFull: 0, activityCrossStoreReduction: 0 }]
