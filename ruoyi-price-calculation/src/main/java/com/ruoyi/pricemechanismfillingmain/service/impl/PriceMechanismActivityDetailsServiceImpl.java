@@ -118,7 +118,7 @@ public class PriceMechanismActivityDetailsServiceImpl implements IPriceMechanism
             int i = priceMechanismActivityDetailsMapper.deleteByActId(activityId);
         }
         // 88VIP活动详情
-        Long has88Vip = priceMechanismActivityDetailsDto.getHas88Vip();
+        Long has88Vip = priceMechanismActivityDetailsDto.getHas88vip();
 
         // 跨店满减活动详情
         List<PriceMechanismActivityDetails> crossStoreList = priceMechanismActivityDetailsDto.getCrossStoreList();
@@ -202,7 +202,7 @@ public class PriceMechanismActivityDetailsServiceImpl implements IPriceMechanism
 
         // 设置 has88Vip 标志（假设所有记录的 has88vip 相同）
         if (!priceMechanismActivityDetails.isEmpty()) {
-            dto.setHas88Vip(priceMechanismActivityDetails.get(0).getHas88vip());
+            dto.setHas88vip(priceMechanismActivityDetails.get(0).getHas88vip());
         }
 
         return dto;
