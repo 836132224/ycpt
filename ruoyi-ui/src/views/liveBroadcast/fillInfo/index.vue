@@ -163,7 +163,7 @@ const validateRoi = (rule, value, callback) => {
   const result = value.split(',').join('')
   const regex = /^\d+(\.\d{1,2})?$/; // 正则表达式，匹配整数或两位小数
   console.log(result);
-  return
+  // return
   if (!regex.test(value)) {
     callback(new Error('只能输入数字格式，小数保留两位'));
   } else {
