@@ -96,6 +96,27 @@
              and product != ''
         </where>
     </select>
+    <select id="selectNewMaterialArchiveList" parameterType="MaterialArchive" resultMap="MaterialArchiveResult">
+        select ma.id, ma.inventory_subject, ma.brand_key, ma.inventory_code, ma.inventory_name, ma.inventory_short_name,
+        ma.inventory_spec, ma.brand, ma.product, ma.unit_price, ma.create_by, ma.create_time,
+        ma.update_by, ma.update_time from material_archive ma
+        left join price.price_bip_bd_material ppbb
+        on ma.inventory_code = ppbb.material_code
+        <where>
+            <if test="inventorySubject != null  and inventorySubject != ''"> and inventory_subject = #{inventorySubject}</if>
+            <if test="inventoryCode != null  and inventoryCode != ''"> and inventory_code = #{inventoryCode}</if>
+            <if test="inventoryName != null  and inventoryName != ''"> and inventory_name like concat('%', #{inventoryName}, '%')</if>
+            <if test="inventoryShortName != null  and inventoryShortName != ''"> and inventory_short_name like concat('%', #{inventoryShortName}, '%')</if>
+            <if test="inventorySpec != null  and inventorySpec != ''"> and inventory_spec = #{inventorySpec}</if>
+            <if test="brand != null  and brand != ''"> and brand = #{brand}</if>
+            <if test="brandKey != null  and brandKey != ''"> and brand_key = #{brandKey}</if>
+            <if test="product != null  and product != ''"> and product = #{product}</if>
+            <if test="unitPrice != null "> and unit_price = #{unitPrice}</if>
+            <if test="inventoryCost != null "> and inventory_cost = #{inventoryCost}</if>
+            <if test="taxRate != null "> and tax_rate = #{taxRate}</if>
+        </where>
+        ORDER BY ma.create_time DESC,ma.id DESC
+    </select>
 
     <insert id="insertMaterialArchive" parameterType="MaterialArchive" useGeneratedKeys="true" keyProperty="id">
         insert into material_archive

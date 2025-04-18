@@ -88,4 +88,6 @@ public interface MaterialArchiveMapper
      * @return
      */
     List<MaterialArchive> findTypeByBrand(String brand);
+
+    List<MaterialArchive> selectNewMaterialArchiveList(MaterialArchive materialArchive);
 }
