@@ -65,7 +65,13 @@
 
     <select id="selectPriceMechanismFillingMainList" resultMap="PriceMechanismFillingMainResult">
         select
-        <include refid="PriceMechanismFillingMainColumns"/>
+        id, create_time, user_id, dept_id, user_phone, user_name, platform_key, platform_type, platform_name,
+        promotion_level_key, promotion_level_value, promotion_level_name, expert_name, expert_level_key,
+        expert_level_type, expert_level_name, cooperation_frequency_key, cooperation_frequency_type,
+        cooperation_frequency_name, discount_methods_key, discount_methods_type, discount_methods_name,
+        brand_dictionary_key, brand_dictionary_type, brand_dictionary_name, pit_fee, live_time, ROUND(commission_rate * 100, 1) as commission_rate,
+        live_room_name, pit_production_estimation, roi, mechanism_type, approval_process_id, mechanism_status,
+        approval_result, remark, approval_creation_time, create_by, update_by, update_time, del_flag, def1, def2, def3, def4, def5
         from price_mechanism_filling_main
         <where>
             <if test="id != null">

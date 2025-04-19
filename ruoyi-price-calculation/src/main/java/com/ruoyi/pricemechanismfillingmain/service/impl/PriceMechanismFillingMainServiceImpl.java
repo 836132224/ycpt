@@ -1,7 +1,10 @@
 package com.ruoyi.pricemechanismfillingmain.service.impl;
+import com.github.pagehelper.PageHelper;
 import com.ruoyi.common.core.domain.entity.SysDept;
 import com.ruoyi.common.core.domain.model.LoginUser;
+import com.ruoyi.common.utils.PageUtils;
 import com.ruoyi.common.utils.SecurityUtils;
+import com.ruoyi.common.utils.SequenceGenerator;
 import com.ruoyi.common.utils.spring.SpringUtils;
 import com.ruoyi.pricemechanismfillingmain.domain.PriceMechanismActivity;
 import com.ruoyi.pricemechanismfillingmain.domain.PriceMechanismActivityMaterial;
@@ -61,57 +64,26 @@ public class PriceMechanismFillingMainServiceImpl implements IPriceMechanismFill
 
     @Override
     public List<PriceMechanismFillingMain> selectPriceMechanismFillingMainList(PriceMechanismFillingMain priceMechanismFillingMain) {
-        // 获取当前登录用户信息
+        // 获取用户信息
         LoginUser loginUser = SecurityUtils.getLoginUser();
         Long userId = loginUser.getUserId();
         Long deptId = loginUser.getDeptId();
-
-        System.out.println("当前用户ID: " + userId);
-        System.out.println("当前部门ID: " + deptId);
-
-        // 获取用户角色列表（使用Spring工具类获取代理对象，避免自调用问题）
         List<String> roles = sysRoleService.selectRoleKeysByUserId(userId);
-//        List<String> roles = SpringUtils.getAopProxy(this).getUserRoles(userId);
-        System.out.println("角色信息: " + roles);
 
-        if(roles.contains("allDataManage") || userId == 1L){
-            List<PriceMechanismFillingMain> priceMechanismFillingMains = priceMechanismFillingMainMapper.selectPriceMechanismFillingMainList(priceMechanismFillingMain);
-            for (PriceMechanismFillingMain mechanismFillingMain : priceMechanismFillingMains) {
-                BigDecimal commissionRate = mechanismFillingMain.getCommissionRate();
-                if (commissionRate != null) {
-                    BigDecimal commissionRatePercentage = commissionRate.multiply(new BigDecimal("100")).setScale(1, RoundingMode.HALF_UP);
-                    mechanismFillingMain.setCommissionRate(commissionRatePercentage);
-                }
-            }
-            return priceMechanismFillingMains;
-        }
-        // 判断是否为部门管理员（根据你的实际角色标识调整）
-        boolean isDeptAdmin = roles.contains("datamanager") || roles.contains("admin");
-
-        // 创建新的查询对象，避免修改原始参数
-        PriceMechanismFillingMain queryParams = new PriceMechanismFillingMain();
-        BeanUtils.copyProperties(priceMechanismFillingMain, queryParams);
-
-        // 添加数据权限过滤条件
-        if (!isDeptAdmin) {
-            // 普通用户只能查看自己的数据
-            queryParams.setUserId(userId); // 假设使用create_by字段记录创建人
-        } else {
-            // 部门管理员可以查看本部门及下级部门数据
-            List<Long> subDeptIds = getSubDepartmentIds(deptId);
-            queryParams.setDeptIds(subDeptIds);
-        }
-
-        List<PriceMechanismFillingMain> priceMechanismFillingMains = priceMechanismFillingMainMapper.selectPriceMechanismFillingMainList(queryParams);
-        for (PriceMechanismFillingMain mechanismFillingMain : priceMechanismFillingMains) {
-            BigDecimal commissionRate = mechanismFillingMain.getCommissionRate();
-            if (commissionRate != null) {
-                BigDecimal commissionRatePercentage = commissionRate.multiply(new BigDecimal("100")).setScale(1, RoundingMode.HALF_UP);
-                mechanismFillingMain.setCommissionRate(commissionRatePercentage);
+        // 设置查询条件
+        if(!roles.contains("allDataManage") && userId != 1L) {
+            if(roles.contains("datamanager")) {
+                priceMechanismFillingMain.setDeptIds(getSubDepartmentIds(deptId));
+            } else {
+                priceMechanismFillingMain.setUserId(userId);
             }
         }
-        return priceMechanismFillingMains;
+
+        PageUtils.startPage();
+        // 执行查询
+        return priceMechanismFillingMainMapper.selectPriceMechanismFillingMainList(priceMechanismFillingMain);
     }
+
 
     // 获取用户角色列表方法
     public List<String> getUserRoles(Long userId) {
@@ -291,7 +263,6 @@ public class PriceMechanismFillingMainServiceImpl implements IPriceMechanismFill
 
         for (PriceMechanismActivityDto activityDto : requestDto.getActivities()) {
             PriceMechanismActivity activity = createActivityEntity(activityDto, mainEntity.getId());
-            activity.setActivityShoppingGoldRecharge(null); // 特殊处理
             priceMechanismActivityMapper.insertPriceMechanismActivity(activity);
 
             if (CollectionUtils.isEmpty(activityDto.getMaterials())) {
@@ -358,10 +329,15 @@ public class PriceMechanismFillingMainServiceImpl implements IPriceMechanismFill
     private PriceMechanismFillingMain createMainEntity(PriceMechanismFillingRequestDto dto, Long userId) {
         PriceMechanismFillingMain main = new PriceMechanismFillingMain();
         BeanUtils.copyProperties(dto, main);
-        main.setId(UUID.randomUUID().toString().replace("-", ""));
+        main.setId(SequenceGenerator.getNextSequenceId());
         main.setUserId(userId);
         main.setCreateBy(SecurityUtils.getUsername());
         main.setCreateTime(new Date());
+        BigDecimal commissionRate = dto.getCommissionRate();
+        if (commissionRate != null) {
+            BigDecimal commissionRateDecimal = commissionRate.divide(BigDecimal.valueOf(100), 4, RoundingMode.HALF_UP);
+            main.setCommissionRate(commissionRateDecimal);
+        }
         main.setApprovalCreationTime(new Date());
         main.setDeptId(SecurityUtils.getDeptId());
         // 设置默认值
@@ -384,12 +360,53 @@ public class PriceMechanismFillingMainServiceImpl implements IPriceMechanismFill
     private PriceMechanismActivity createActivityEntity(PriceMechanismActivityDto dto, String mechanismId) {
         PriceMechanismActivity activity = new PriceMechanismActivity();
         BeanUtils.copyProperties(dto, activity);
-        activity.setId(UUID.randomUUID().toString().replace("-", ""));
         activity.setMechanismId(mechanismId);
         activity.setCreateBy(SecurityUtils.getUsername());
         activity.setCreateTime(new Date());
+        StringBuilder sb = new StringBuilder();
+
+        // 跨店满
+        BigDecimal activityCrossStoreFull = activity.getActivityCrossStoreFull();
+        BigDecimal activityCrossStoreReduction = activity.getActivityCrossStoreReduction();
+        if (activityCrossStoreFull != null && activityCrossStoreReduction != null &&
+                activityCrossStoreFull.compareTo(BigDecimal.ZERO) != 0 &&
+                activityCrossStoreReduction.compareTo(BigDecimal.ZERO) != 0) {
+            sb.append("【跨店满减】:满").append(activityCrossStoreFull).append("减").append(activityCrossStoreReduction).append(" ");
+        }
+
+        // 优惠券
+        BigDecimal activityCoupon = activity.getActivityCoupon();
+        if (activityCoupon != null && activityCoupon.compareTo(BigDecimal.ZERO) != 0) {
+            sb.append("【优惠券】：").append(activityCoupon).append("元 ");
+        }
+
+        // 红包
+        BigDecimal activityRedEnvelope = activity.getActivityRedEnvelope();
+        if (activityRedEnvelope != null && activityRedEnvelope.compareTo(BigDecimal.ZERO) != 0) {
+            sb.append("【红包】：").append(activityRedEnvelope).append("元 ");
+        }
+
+        // 充值购物金
+        BigDecimal activityShoppingGoldRecharge = activity.getActivityShoppingGoldRecharge();
+        BigDecimal activityShoppingGoldEarned = activity.getActivityShoppingGoldEarned();
+        if (activityShoppingGoldRecharge != null && activityShoppingGoldEarned != null &&
+                activityShoppingGoldRecharge.compareTo(BigDecimal.ZERO) != 0 &&
+                activityShoppingGoldEarned.compareTo(BigDecimal.ZERO) != 0) {
+            sb.append("【购物金】充").append(activityShoppingGoldRecharge).append("得").append(activityShoppingGoldEarned).append(" ");
+        }
+
+        // 是否为88VIP（0是88vip,1不是88vip），88vip在之前价格基础上再打95折
+        Integer has88vip = activity.getHas88vip();
+        if (has88vip != null && has88vip == 0) {
+            sb.append("【88VIP】:95.00折 ");
+        }
+
+        // 设置拼接后的字符串到 activity 的某个字段（假设是 description）
+        activity.setActivityDetails(sb.toString().trim());
+
         return activity;
     }
+
 
     private PriceMechanismActivityMaterial createMaterialEntity(PriceMechanismActivityMaterialDto dto, String activityId) {
         PriceMechanismActivityMaterial material = new PriceMechanismActivityMaterial();
@@ -429,6 +446,7 @@ public class PriceMechanismFillingMainServiceImpl implements IPriceMechanismFill
         priceMechanismFillingMain.setId("");
         priceMechanismFillingMain.setMechanismStatus(2);
         priceMechanismFillingMain.setApprovalResult("未发起");
+        priceMechanismFillingMain.setApprovalProcessId("");
         List<PriceMechanismActivity> priceMechanismActivityList = priceMechanismActivityMapper.selectPriceMechanismActivityByMechanismId(mechanismId);
         List<PriceMechanismActivity> list = new ArrayList<>();
         for (PriceMechanismActivity priceMechanismActivity : priceMechanismActivityList) {
@@ -534,6 +552,9 @@ public class PriceMechanismFillingMainServiceImpl implements IPriceMechanismFill
         // 1. 更新机制主数据
         PriceMechanismFillingMain priceMechanismFillingMain = new PriceMechanismFillingMain();
         BeanUtils.copyProperties(priceMechanismFillingRequestDto, priceMechanismFillingMain);
+        BigDecimal commissionRate = priceMechanismFillingMain.getCommissionRate();
+        BigDecimal commissionRateDecimal = commissionRate.divide(new BigDecimal("100"), 4, RoundingMode.HALF_UP);
+        priceMechanismFillingMain.setCommissionRate(commissionRateDecimal);
         int mainUpdateResult = priceMechanismFillingMainMapper.updatePriceMechanismFillingMain(priceMechanismFillingMain);
 
         // 2. 根据机制主 ID 删除活动数据

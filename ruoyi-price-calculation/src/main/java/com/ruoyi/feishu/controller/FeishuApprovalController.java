@@ -8,6 +8,7 @@ import com.ruoyi.common.core.domain.AjaxResult;
 import com.ruoyi.common.core.domain.entity.SysUser;
 import com.ruoyi.common.core.domain.model.LoginUser;
 import com.ruoyi.common.utils.SecurityUtils;
+import com.ruoyi.common.utils.SequenceGenerator;
 import com.ruoyi.feishu.config.FeishuConfig;
 import com.ruoyi.feishu.domain.UserBasicInfo;
 import com.ruoyi.feishu.service.FeishuApprovalService;
@@ -25,6 +26,8 @@ import org.springframework.web.servlet.view.RedirectView;
 import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.io.UnsupportedEncodingException;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.net.URLEncoder;
 import java.util.*;
 
@@ -86,6 +89,9 @@ public class FeishuApprovalController {
                 value = "m96r3n6u-y91kssb98jg-0";
             }
             JSONArray formData = new JSONArray();
+
+
+
             JSONObject typeObject = new JSONObject();
             typeObject.put("id", "widget17440109678450001");
             typeObject.put("name", "线上类型");
@@ -140,7 +146,7 @@ public class FeishuApprovalController {
             PriceMechanismFillingMain priceMechanismFillingMain = new PriceMechanismFillingMain();
             if (Objects.isNull(id)) {
                 // 新增数据
-                priceMechanismFillingMain.setId(UUID.randomUUID().toString().replace("-", ""));
+                priceMechanismFillingMain.setId(SequenceGenerator.getNextSequenceId());
                 Long deptId = SecurityUtils.getDeptId();
                 priceMechanismFillingMain.setUserId(userId);
                 priceMechanismFillingMain.setDeptId(deptId);
@@ -150,9 +156,6 @@ public class FeishuApprovalController {
                 if (priceMechanismFillingMains.size() >= 3) {
                     return AjaxResult.error("您的填报暂存数量已经达到三次,请提交审批通过后重新填报");
                 }
-
-                priceMechanismFillingRequestDto.setApprovalResult("进行中");
-                priceMechanismFillingRequestDto.setMechanismStatus(2);
                 BeanUtils.copyProperties(priceMechanismFillingRequestDto, priceMechanismFillingMain);
                 PriceMechanismFillingMain result = priceMechanismFillingMainService.insertPriceMechanism(priceMechanismFillingRequestDto);
                 if (result == null) {
@@ -183,6 +186,12 @@ public class FeishuApprovalController {
             detail.put("value", url);
             formData.add(detail);
 
+            JSONObject number = new JSONObject();
+            number.put("id", "widget17450325535020001");
+            number.put("name", "测算机制流水号");
+            number.put("type", "input");
+            number.put("value", priceMechanismFillingRequestDto.getId());
+            formData.add(number);
             String form = JSONArray.toJSONString(formData);
 
             // 提交审批
@@ -193,7 +202,13 @@ public class FeishuApprovalController {
 
             priceMechanismFillingRequestDto.setApprovalProcessId(approvalCode);
             int i = feishuApprovalService.syncApprovalStatus(approvalCode);
-
+            BeanUtils.copyProperties(priceMechanismFillingRequestDto, priceMechanismFillingMain);
+            BigDecimal commissionRate = priceMechanismFillingMain.getCommissionRate();
+            if (commissionRate != null) {
+                BigDecimal commissionRateDecimal = commissionRate.divide(BigDecimal.valueOf(100), 4, RoundingMode.HALF_UP);
+                priceMechanismFillingMain.setCommissionRate(commissionRateDecimal);
+            }
+            priceMechanismFillingMainService.updatePriceMechanismFillingMain(priceMechanismFillingMain);
 //            if (i == -1) {
 //                return AjaxResult.error("ROI数据有误,请核对后进行测算");
 //            } else if (i == -2) {

@@ -23,10 +23,7 @@ import org.springframework.web.client.RestTemplate;
 
 import java.net.URI;
 import java.nio.charset.StandardCharsets;
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 
 @Service
@@ -225,8 +222,12 @@ public class FeishuApprovalServiceImpl implements FeishuApprovalService {
      */
     public int syncApprovalStatus(String instanceId) {
         JSONObject result = getApprovalStatus(instanceId);
+        if(Objects.isNull(result)){
+            return 0;
+        }
         if (result.getInteger("code") == 0) {
             String status = result.getJSONObject("data").getString("status");
+            System.out.println("审批状态：" + status);
             if (status.equals("PENDING")){
                 int approvalStatus = 2;
                 return approvalStatus;
@@ -247,7 +248,7 @@ public class FeishuApprovalServiceImpl implements FeishuApprovalService {
                 return approvalStatus;
             }
         }else {
-            return -1;
+            return 0;
         }
     }
 
@@ -259,7 +260,7 @@ public class FeishuApprovalServiceImpl implements FeishuApprovalService {
             String approvalProcessId = mechanismFillingMain.getApprovalProcessId();
             int i = syncApprovalStatus(approvalProcessId);
             String approvalResult = "";
-            if(i == 1 || i == 3 || i == 4){
+            if(i == 1 || i == 3 || i == 4 || i == 5){
                  approvalResult = "已结束";
             }else if(i == 2){
                  approvalResult = "进行中";
@@ -267,6 +268,7 @@ public class FeishuApprovalServiceImpl implements FeishuApprovalService {
                  approvalResult = "未发起";
             }
             mechanismFillingMain.setApprovalResult(approvalResult);
+            mechanismFillingMain.setMechanismStatus(i);
             mechanismFillingMain.setMechanismStatus(i);
             int result = priceMechanismFillingMainMapper.updatePriceMechanismFillingMain(mechanismFillingMain);
         }

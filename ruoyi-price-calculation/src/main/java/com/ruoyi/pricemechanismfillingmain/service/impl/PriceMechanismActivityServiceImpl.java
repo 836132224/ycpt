@@ -20,10 +20,7 @@ import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
+import java.util.*;
 
 @Service
 public class PriceMechanismActivityServiceImpl implements IPriceMechanismActivityService {
@@ -515,13 +512,11 @@ public class PriceMechanismActivityServiceImpl implements IPriceMechanismActivit
             BigDecimal priceAfterDiscount = apply88VipDiscount(priceAfterCoupons, dto.getHas88vip());
 
             // 4. 购物金
-            BigDecimal activityShoppingGoldRecharge = dto.getActivityShoppingGoldRecharge();
-            BigDecimal activityShoppingGoldEarned = dto.getActivityShoppingGoldEarned();
+            BigDecimal activityShoppingGoldRecharge = Optional.ofNullable(dto.getActivityShoppingGoldRecharge()).orElse(BigDecimal.ZERO);
+            BigDecimal activityShoppingGoldEarned = Optional.ofNullable(dto.getActivityShoppingGoldEarned()).orElse(BigDecimal.ZERO);
             BigDecimal priceAfterShoppingGold;
 
-            if (activityShoppingGoldRecharge != null && activityShoppingGoldEarned != null &&
-                    activityShoppingGoldRecharge.compareTo(BigDecimal.ZERO) == 0 &&
-                    activityShoppingGoldEarned.compareTo(BigDecimal.ZERO) == 0) {
+            if (activityShoppingGoldRecharge.compareTo(BigDecimal.ZERO) == 0 || activityShoppingGoldEarned.compareTo(BigDecimal.ZERO) == 0) {
                 priceAfterShoppingGold = priceAfterDiscount;
             } else {
                 priceAfterShoppingGold = priceAfterDiscount.multiply(
@@ -540,8 +535,8 @@ public class PriceMechanismActivityServiceImpl implements IPriceMechanismActivit
     }
 
     private BigDecimal calculateFullReduction(BigDecimal originalPrice, BigDecimal fullAmount, BigDecimal reduction) {
-        if (originalPrice == null || fullAmount == null || reduction == null) {
-            throw new IllegalArgumentException("参数不能为null");
+        if ( fullAmount == null || reduction == null) {
+            return originalPrice;
         }
         if(fullAmount == BigDecimal.ZERO || reduction == BigDecimal.ZERO){
             return originalPrice;

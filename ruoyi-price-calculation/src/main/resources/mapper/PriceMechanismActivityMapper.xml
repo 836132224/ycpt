@@ -210,6 +210,7 @@
             <if test="secondHandStatus != null">second_hand_status,</if>
             <if test="aPriceStatus != null">a_price_status,</if>
             <if test="singlePriceStatus != null">single_price_status,</if>
+            <if test="retailTotalPrice != null">retail_total_price,</if>
             <if test="delFlag != null">del_flag,</if>
             <if test="def1 != null">def1,</if>
             <if test="def2 != null">def2,</if>
@@ -249,6 +250,7 @@
             <if test="secondHandStatus != null">#{secondHandStatus},</if>
             <if test="aPriceStatus != null">#{aPriceStatus},</if>
             <if test="singlePriceStatus != null">#{singlePriceStatus},</if>
+            <if test="retailTotalPrice != null">#{retailTotalPrice},</if>
             <if test="delFlag != null">#{delFlag},</if>
             <if test="def1 != null">#{def1},</if>
             <if test="def2 != null">#{def2},</if>
@@ -270,6 +272,9 @@
             </if>
             <if test="activityName != null">
                 activity_name = #{activityName},
+            </if>
+            <if test="retailTotalPrice != null">
+                retail_total_price = #{retailTotalPrice},
             </if>
             <if test="activityType != null">
                 activity_type = #{activityType},

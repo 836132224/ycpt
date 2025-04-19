@@ -7,6 +7,7 @@ import com.ruoyi.common.core.domain.AjaxResult;
 import com.ruoyi.common.core.page.TableDataInfo;
 import com.ruoyi.common.enums.BusinessType;
 import com.ruoyi.common.utils.SecurityUtils;
+import com.ruoyi.common.utils.SequenceGenerator;
 import com.ruoyi.common.utils.poi.ExcelUtil;
 import com.ruoyi.pricemechanismfillingmain.domain.PriceMechanismActivity;
 import com.ruoyi.pricemechanismfillingmain.domain.PriceMechanismActivityMaterial;
@@ -94,7 +95,7 @@ public class PriceMechanismFillingMainController extends BaseController {
     @GetMapping("/getId")
     public AjaxResult getId() {
         PriceMechanismFillingRequestDto priceMechanismFillingDto = new PriceMechanismFillingRequestDto();
-        String id = UUID.randomUUID().toString().replace("-", "");
+        String id = UUID.randomUUID().toString().replaceAll("-", "");
         priceMechanismFillingDto.setId(id);
         return AjaxResult.success(priceMechanismFillingDto);
     }
@@ -129,13 +130,6 @@ public class PriceMechanismFillingMainController extends BaseController {
                 return AjaxResult.error("填报类型不能为空");
             }
             PriceMechanismFillingMain priceMechanism = priceMechanismFillingMainService.insertPriceMechanism(priceMechanismFillingRequestDto);
-//            if (i == -1) {
-//                return AjaxResult.error("ROI数据有误,请核对后进行测算");
-//            } else if (i == -2) {
-//                return AjaxResult.error("主品和秒杀品必须的品牌必须和上面填写的品牌一致");
-//            }else {
-//                return AjaxResult.success("填报数据暂存成功",priceMechanismFillingRequestDto);
-//            }
             return AjaxResult.success("填报数据暂存成功",priceMechanism);
         }
     }
