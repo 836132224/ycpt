@@ -79,6 +79,26 @@ public class PriceMechanismActivityMaterial extends BaseEntity {
     @Excel(name = "预留字段5")
     private String def5;
 
+    private BigDecimal promotionPriceControl;
+
+    public BigDecimal getPromotionPriceControl() {
+        return promotionPriceControl;
+    }
+
+    public void setPromotionPriceControl(BigDecimal promotionPriceControl) {
+        this.promotionPriceControl = promotionPriceControl;
+    }
+
+    private String promotionLevelName;
+
+    public String getPromotionLevelName() {
+        return promotionLevelName;
+    }
+
+    public void setPromotionLevelName(String promotionLevelName) {
+        this.promotionLevelName = promotionLevelName;
+    }
+
     // Getters and Setters
     public String getId() {
         return id;
