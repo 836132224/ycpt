@@ -37,7 +37,7 @@
         </template>
       </el-table-column>
       <el-table-column prop="activityName" label="机制名称" show-overflow-tooltip />
-      <el-table-column label="操作" fixed="right" width="220">
+      <el-table-column label="操作" fixed="right" width="150">
         <template #default="props">
           <el-link :underline="false" type="primary" @click="handleDelM(props.$index)">删除机制</el-link>
           <el-link :underline="false" type="primary" @click="handleAdd(props.$index)">添加商品</el-link>

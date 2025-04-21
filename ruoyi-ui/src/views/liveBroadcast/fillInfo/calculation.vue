@@ -295,35 +295,40 @@ function handleSave (type) {
         params.activities = activities.value.tableData
         console.log(params, '测算');
         loadingTime.value = true
-        const response = await findCalData(params)
-        if (response.code === 200) {
-          const responseDataMap = response.data.reduce((map, item) => {
-            map[item.id] = item;
-            return map;
-          }, {});
-          activities.value.tableData.forEach(tableItem => {
-            const responseItem = responseDataMap[tableItem.id];
-            if (responseItem) {
-              // 确保字段名称与实际数据一致，以下字段名需根据实际情况调整
-              tableItem.packageDiscountRate = responseItem.packageDiscountRate;
-              tableItem.minPurchasePrice = responseItem.minPurchasePrice;
-              tableItem.liveFinalEvaluationResult = responseItem.liveFinalEvaluationResult;
-              tableItem.liveStreamingRevenueAfterTax = responseItem.liveStreamingRevenueAfterTax;
-              tableItem.lowestPostTaxIncome = responseItem.lowestPostTaxIncome;
-              tableItem.lowestFinalEvaluationResult = responseItem.lowestFinalEvaluationResult;
-              tableItem.def1 = responseItem.def1;
-              tableItem.def2 = responseItem.def2;
-              tableItem.secondHandStatus = responseItem.secondHandStatus;
-              tableItem.aPriceStatus = responseItem.aPriceStatus;
-              tableItem.singlePriceStatus = responseItem.singlePriceStatus;
-            }
+        findCalData(params).then(response => {
+          if (response.code === 200) {
+            const responseDataMap = response.data.reduce((map, item) => {
+              map[item.id] = item;
+              return map;
+            }, {});
+            activities.value.tableData.forEach(tableItem => {
+              const responseItem = responseDataMap[tableItem.id];
+              if (responseItem) {
+                // 确保字段名称与实际数据一致，以下字段名需根据实际情况调整
+                tableItem.packageDiscountRate = responseItem.packageDiscountRate;
+                tableItem.minPurchasePrice = responseItem.minPurchasePrice;
+                tableItem.liveFinalEvaluationResult = responseItem.liveFinalEvaluationResult;
+                tableItem.liveStreamingRevenueAfterTax = responseItem.liveStreamingRevenueAfterTax;
+                tableItem.lowestPostTaxIncome = responseItem.lowestPostTaxIncome;
+                tableItem.lowestFinalEvaluationResult = responseItem.lowestFinalEvaluationResult;
+                tableItem.def1 = responseItem.def1;
+                tableItem.def2 = responseItem.def2;
+                tableItem.secondHandStatus = responseItem.secondHandStatus;
+                tableItem.aPriceStatus = responseItem.aPriceStatus;
+                tableItem.singlePriceStatus = responseItem.singlePriceStatus;
+              }
+            });
+            proxy.$modal.msgSuccess("操作成功");
+            loadingTime.value = false
+            isReport.value = 2
+          } else {
+            loadingTime.value = false
+          }
+        })
+          .catch(error => {
+            loadingSave.value = false;
+            proxy.$modal.msgError("操作失败");
           });
-          proxy.$modal.msgSuccess("操作成功");
-          loadingTime.value = false
-          isReport.value = 2
-        } else {
-          loadingTime.value = false
-        }
       }
 
       if (type === 3) {
@@ -342,6 +347,10 @@ function handleSave (type) {
             activities.value.tableData = response.data.activities
           }
         })
+          .catch(error => {
+            loadingSave.value = false;
+            proxy.$modal.msgError("操作失败");
+          });
       }
     }
   });
@@ -386,6 +395,10 @@ function handleSaveTime (type) {
         activities.value.tableData = response.data.activities
       }
     })
+      .catch(error => {
+        loadingSave.value = false;
+        proxy.$modal.msgError("操作失败");
+      });
   }
 }
 </script>

@@ -30,7 +30,7 @@
         </el-col>
         <!-- 操作按钮 -->
         <el-col :xs="24" :sm="24" :md="24" :lg="8" :xl="6">
-          <el-form-item>
+          <el-form-item class="form-item-responsive">
             <el-button type="primary" plain icon="Search" @click="handleQuery"
               style="margin-right: 10px;margin-bottom: 10px;">
               搜索
