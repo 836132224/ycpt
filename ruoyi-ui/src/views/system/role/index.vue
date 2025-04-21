@@ -9,11 +9,11 @@
         <el-input v-model="queryParams.roleKey" placeholder="请输入权限字符" clearable style="width: 240px"
           @keyup.enter="handleQuery" />
       </el-form-item>
-      <!-- <el-form-item label="状态" prop="status">
+      <el-form-item label="状态" prop="status">
         <el-select v-model="queryParams.status" placeholder="角色状态" clearable style="width: 240px">
           <el-option v-for="dict in sys_normal_disable" :key="dict.value" :label="dict.label" :value="dict.value" />
         </el-select>
-      </el-form-item> -->
+      </el-form-item>
       <!-- <el-form-item label="创建时间" style="width: 308px">
         <el-date-picker v-model="dateRange" value-format="YYYY-MM-DD" type="daterange" range-separator="-"
           start-placeholder="开始日期" end-placeholder="结束日期"></el-date-picker>
@@ -49,12 +49,14 @@
       <el-table-column label="角色名称" prop="roleName" :show-overflow-tooltip="true" align="center" />
       <el-table-column label="权限字符" prop="roleKey" :show-overflow-tooltip="true" align="center" />
       <el-table-column label="权限描述" prop="remark" align="center" />
-      <!-- <el-table-column label="状态" align="center" width="100">
+      <el-table-column label="状态" align="center">
         <template #default="scope">
           <el-switch v-model="scope.row.status" active-value="0" inactive-value="1"
-            @change="handleStatusChange(scope.row)"></el-switch>
+            @change="handleStatusChange(scope.row)" inline-prompt
+            style="--el-switch-on-color: #13ce66; --el-switch-off-color: #ff4949" active-text="正常"
+            inactive-text="停用"></el-switch>
         </template>
-</el-table-column> -->
+      </el-table-column>
       <!-- <el-table-column label="创建时间" align="center" prop="createTime">
         <template #default="scope">
           <span>{{ parseTime(scope.row.createTime) }}</span>

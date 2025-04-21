@@ -1,20 +1,20 @@
 <template>
   <div class="app-container">
     <el-form :model="queryParams" ref="queryRef" :inline="true" v-show="showSearch" label-width="86px">
-      <el-row :gutter="20">
-        <el-col :span="6">
+      <el-row :gutter="20" class="mb8">
+        <el-col :xs="24" :sm="24" :md="12" :lg="8" :xl="6">
           <el-form-item label="商品编码" prop="materialCode" style="width: 100%;">
             <el-input v-model="queryParams.materialCode" placeholder="请输入商品编码" clearable @keyup.enter="handleQuery" />
           </el-form-item>
         </el-col>
-        <el-col :span="6">
+        <el-col :xs="24" :sm="24" :md="12" :lg="8" :xl="6">
           <el-form-item label="品牌" prop="brandName" style="width: 100%;">
             <el-select v-model="queryParams.brandName" placeholder="请选择品牌" clearable>
               <el-option v-for="item in brand_choice" :key="item.value" :label="item.label" :value="item.label" />
             </el-select>
           </el-form-item>
         </el-col>
-        <el-col :span="6">
+        <el-col :xs="24" :sm="24" :md="12" :lg="8" :xl="6">
           <el-form-item label="大促等级" prop="promotionLevelKey" style="width: 100%;">
             <el-select v-model="queryParams.promotionLevelKey" placeholder="请选择大促等级" clearable>
               <el-option v-for="dict in promotion_level" :key="dict.value" :label="dict.label" :value="dict.value" />
@@ -44,7 +44,7 @@
               @keyup.enter="handleQuery" />
           </el-form-item>
         </el-col> -->
-        <el-col :span="6">
+        <el-col :xs="24" :sm="24" :md="12" :lg="8" :xl="6">
           <el-form-item>
             <el-button type="primary" icon="Search" @click="handleQuery">搜索</el-button>
             <el-button icon="Refresh" @click="resetQuery">重置</el-button>
@@ -83,7 +83,7 @@
       <el-table-column label="包装规格" align="center" prop="materialInventorySpec" width="180" sortable
         show-overflow-tooltip />
       <el-table-column label="A价控价" align="center" prop="aPriceControl" sortable width="180" />
-      <el-table-column label="大促等级控价" align="center" prop="promotionPriceControl" sortable width="180" />
+      <el-table-column label="二手控价" align="center" prop="promotionPriceControl" sortable width="180" />
       <el-table-column label="超头单支控价" align="center" prop="supeHeadPriceControl" sortable width="180" />
       <el-table-column label="非超头单支控价" align="center" prop="notSupeHeadPriceControl" sortable width="180" />
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width" fixed="right" width="180">
@@ -127,8 +127,8 @@
         <el-form-item label="A价控价" prop="aPriceControl">
           <el-input v-model="form.aPriceControl" placeholder="请输入A价控价" clearable />
         </el-form-item>
-        <el-form-item label="大促等级控价" prop="promotionPriceControl">
-          <el-input v-model="form.promotionPriceControl" placeholder="请输入大促等级控价" clearable />
+        <el-form-item label="二手控价" prop="promotionPriceControl">
+          <el-input v-model="form.promotionPriceControl" placeholder="请输入二手控价" clearable />
         </el-form-item>
         <el-form-item label="超头单支控价" prop="supeHeadPriceControl">
           <el-input v-model="form.supeHeadPriceControl" placeholder="请输入超头单支控价" clearable />
