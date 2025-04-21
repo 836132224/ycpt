@@ -14,10 +14,20 @@
         </el-col>
 
         <!-- 审批日期 -->
-        <el-col :xs="24" :sm="24" :md="12" :lg="8" :xl="6">
+        <el-col :xs="24" :sm="24" :md="12" :lg="8" :xl="6" v-if="innerwidth > 992">
           <el-form-item label="审批创建日期" prop="approvalTime" class="form-item-responsive">
             <el-date-picker v-model="queryParams.approvalTime" type="datetimerange" range-separator="-"
               start-placeholder="开始日期" end-placeholder="结束日期" value-format="YYYY-MM-DD HH:mm:ss" style="width: 100%" />
+          </el-form-item>
+        </el-col>
+        <el-col :xs="24" :sm="24" :md="12" :lg="8" :xl="6" v-if="innerwidth <= 992">
+          <el-form-item label="审批创建日期" prop="approvalTime" class="form-item-responsive">
+            <div class="datetimes" v-if="queryParams.approvalTime.length > 0" @click="showPicker = true">
+              {{ queryParams.approvalTime[0] + ' - ' + queryParams.approvalTime[0] }}
+            </div>
+            <div class="datetime" v-if="queryParams.approvalTime.length === 0" @click="showPicker = true">点击选择日期 </div>
+            <!-- @blur="showPicker = true"  -->
+            <!-- <van-field readonly clickable :value="" @click="showPicker = true" placeholder="点击选择日期" /> -->
           </el-form-item>
         </el-col>
         <el-col :xs="24" :sm="24" :md="12" :lg="8" :xl="6">
@@ -87,6 +97,8 @@
       v-model:limit="queryParams.pageSize" @pagination="getList" />
     <dialogInfoVis v-model:dialogInfo="dialogInfo" />
     <watchDetail v-model:itemdetail="itemdetail" />
+    <van-calendar v-model:show="showPicker" type="range" @confirm="onConfirm" color="#1989fa" safe-area-inset-bottom
+      :min-date="mindate" />
   </div>
 </template>
 
@@ -101,6 +113,10 @@ const route = useRoute();
 const router = useRouter();
 const total = ref(10);
 const activeName = ref('0');
+const innerwidth = ref(window.innerWidth)
+const showPicker = ref(false)
+const mindate = ref(new Date(2022, 0, 1))
+
 const queryParams = ref({
   pageNum: 1, // 当前页码
   pageSize: 10, // 每页显示条数
@@ -177,6 +193,9 @@ const handleClick = (tab, event) => {
   activeName.value = tab.props.name
   queryParams.value.pageNum = 1;
   queryParams.value.mechanismType = activeName.value
+  queryParams.value.approvalTime = []
+  queryParams.value.expertName = undefined // 达人名称
+  queryParams.value.platformName = undefined
   getList()
 };
 /** 搜索按钮操作 */
@@ -255,6 +274,24 @@ function getDetail (id) {
     itemdetail.value.activeName = activeName.value
   })
 }
+// 确认选择
+const onConfirm = (value) => {
+  const res = value.map(item => item = formatDateTime(item))
+  queryParams.value.approvalTime = res
+  showPicker.value = false;
+};
+const formatDateTime = (date) => {
+  const datatime = new Date(date)
+  const pad = n => n.toString().padStart(2, '0');
+  const formatted =
+    `${datatime.getFullYear()}-` +
+    `${pad(datatime.getMonth() + 1)}-` +  // 注意月份要 +1
+    `${pad(datatime.getDate())} ` +
+    `${pad(datatime.getHours())}:` +
+    `${pad(datatime.getMinutes())}:` +
+    `${pad(datatime.getSeconds())}`;
+  return formatted
+};
 getList()
 </script>
 
@@ -297,5 +334,27 @@ getList()
   .button-group .el-button {
     flex: 1 0 100%;
   }
+}
+
+.datetime {
+  width: 100%;
+  border: 1px solid var(--el-border-color);
+  height: 30px;
+  line-height: 30px;
+  padding-left: 10px;
+  color: var(--el-text-color-placeholder);
+  border-radius: var(--el-input-border-radius, var(--el-border-radius-base));
+  cursor: pointer;
+}
+
+.datetimes {
+  width: 100%;
+  border: 1px solid var(--el-border-color);
+  height: 30px;
+  line-height: 30px;
+  padding-left: 10px;
+  color: var(--el-text-color-regular);
+  border-radius: var(--el-input-border-radius, var(--el-border-radius-base));
+  cursor: pointer;
 }
 </style>
