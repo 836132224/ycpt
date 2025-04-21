@@ -113,7 +113,8 @@ const queryParams = ref({
 });
 const dialogInfo = ref({
   dialogVisible: false,
-  mechanismId: null
+  mechanismId: null,
+  promotionLevelName: null,
 });
 const itemdetail = ref({
   dialogVisible: false,
@@ -216,6 +217,7 @@ const resetQuery = () => {
 function toWatch (row) {
   dialogInfo.value.dialogVisible = true;
   dialogInfo.value.mechanismId = row.id;
+  dialogInfo.value.promotionLevelName = row.promotionLevelName
 }
 function handleExport () {
   proxy.download('system/pricemechanismfillingmain/export', {

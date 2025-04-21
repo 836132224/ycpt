@@ -65,6 +65,7 @@ const tableItems = [
   { props: 'materialName', label: '货品名称', slots: 'materialName' },
   { props: 'materialSpecification', label: '规格', slots: 'materialSpecification' },
   { props: 'materialPrice', label: '价格', slots: 'materialPrice' },
+  { props: 'promotionPriceControl', label: '二手价控价', slots: 'promotionPriceControl' },
   { props: 'materialNum', label: '数量', slots: 'materialNum' },
   { props: 'materialPropertiesName', label: '产品性质', slots: 'materialPropertiesName' },
   { props: 'retailTotalPrice', label: '零售总价', slots: 'retailTotalPrice' },
@@ -81,7 +82,7 @@ function getList () {
 }
 function handleCurrentChange (val, expandedRows) {
   if (expandedRows.length !== 0) {
-    selectMaterialByActId(val.id).then(res => {
+    selectMaterialByActId({ actId: val.id, promotionLevelName: dialogInfo.value.promotionLevelName }).then(res => {
       shopList.value = res.data
       expandedKeys.value = [val.id]
     })

@@ -124,13 +124,11 @@ export function selectActDetailByMechanismId(mechanismId) {
 }
 
 //activity/selectMaterialByActId
-export function selectMaterialByActId(actId) {
+export function selectMaterialByActId(query) {
     return request({
         url: '/activity/selectMaterialByActId',
         method: 'get',
-        params: {
-            actId
-        }
+        params: query
     })
 }
 // /activity/findCalData
