@@ -494,6 +494,13 @@
             approval_process_id = #{approvalProcessId}
         where id = #{id}
     </update>
+    <update id="updatePriceMechanismStatus">
+        update price_mechanism_filling_main
+        set
+            mechanism_status = #{mechanismStatus},
+            approval_result = #{approvalResult}
+        where approval_process_id = #{approvalProcessId}
+    </update>
 
     <delete id="deletePriceMechanismFillingMainById">
         delete from price_mechanism_filling_main

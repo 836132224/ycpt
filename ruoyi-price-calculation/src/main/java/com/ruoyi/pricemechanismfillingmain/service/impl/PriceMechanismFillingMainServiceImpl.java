@@ -598,11 +598,8 @@ public class PriceMechanismFillingMainServiceImpl implements IPriceMechanismFill
 
 
     @Override
-    public int updateApprovalStatus(PriceMechanismFillingRequestDto priceMechanismFillingRequestDto) {
-        //更新审批状态为审批中
-        priceMechanismFillingRequestDto.setMechanismStatus(2);
-        priceMechanismFillingRequestDto.setApprovalResult("进行中");
-        int i = priceMechanismFillingMainMapper.updateApprovalStatus(priceMechanismFillingRequestDto);
+    public int updateApprovalStatus(PriceMechanismFillingMain priceMechanismFillingMain) {
+        int i = priceMechanismFillingMainMapper.updatePriceMechanismStatus(priceMechanismFillingMain);
         return i;
     }
 }

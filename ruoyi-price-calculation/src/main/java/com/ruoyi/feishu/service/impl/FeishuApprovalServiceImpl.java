@@ -257,6 +257,8 @@ public class FeishuApprovalServiceImpl implements FeishuApprovalService {
         PriceMechanismFillingMain priceMechanismFillingMain = new PriceMechanismFillingMain();
         List<PriceMechanismFillingMain> priceMechanismFillingMains = priceMechanismFillingMainMapper.selectPriceMechanismFillingMainList(priceMechanismFillingMain);
         for (PriceMechanismFillingMain mechanismFillingMain : priceMechanismFillingMains) {
+            PriceMechanismFillingMain main = new PriceMechanismFillingMain();
+            main.setId(mechanismFillingMain.getId());
             String approvalProcessId = mechanismFillingMain.getApprovalProcessId();
             int i = syncApprovalStatus(approvalProcessId);
             String approvalResult = "";
@@ -267,10 +269,9 @@ public class FeishuApprovalServiceImpl implements FeishuApprovalService {
             }else {
                  approvalResult = "未发起";
             }
-            mechanismFillingMain.setApprovalResult(approvalResult);
-            mechanismFillingMain.setMechanismStatus(i);
-            mechanismFillingMain.setMechanismStatus(i);
-            int result = priceMechanismFillingMainMapper.updatePriceMechanismFillingMain(mechanismFillingMain);
+            main.setApprovalResult(approvalResult);
+            main.setMechanismStatus(i);
+            int result = priceMechanismFillingMainMapper.updatePriceMechanismFillingMain(main);
         }
     }
 }
