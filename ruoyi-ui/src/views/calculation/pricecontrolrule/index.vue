@@ -83,7 +83,7 @@
       <el-table-column label="包装规格" align="center" prop="materialInventorySpec" width="180" sortable
         show-overflow-tooltip />
       <el-table-column label="A价控价" align="center" prop="aPriceControl" sortable width="180" />
-      <el-table-column label="大促等级控价" align="center" prop="promotionPriceControl" sortable width="180" />
+      <el-table-column label="二手控价" align="center" prop="promotionPriceControl" sortable width="180" />
       <el-table-column label="超头单支控价" align="center" prop="supeHeadPriceControl" sortable width="180" />
       <el-table-column label="非超头单支控价" align="center" prop="notSupeHeadPriceControl" sortable width="180" />
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width" fixed="right" width="180">
@@ -127,8 +127,8 @@
         <el-form-item label="A价控价" prop="aPriceControl">
           <el-input v-model="form.aPriceControl" placeholder="请输入A价控价" clearable />
         </el-form-item>
-        <el-form-item label="大促等级控价" prop="promotionPriceControl">
-          <el-input v-model="form.promotionPriceControl" placeholder="请输入大促等级控价" clearable />
+        <el-form-item label="二手控价" prop="promotionPriceControl">
+          <el-input v-model="form.promotionPriceControl" placeholder="请输入二手控价" clearable />
         </el-form-item>
         <el-form-item label="超头单支控价" prop="supeHeadPriceControl">
           <el-input v-model="form.supeHeadPriceControl" placeholder="请输入超头单支控价" clearable />
