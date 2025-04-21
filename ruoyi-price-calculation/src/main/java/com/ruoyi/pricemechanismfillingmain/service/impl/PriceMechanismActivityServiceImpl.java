@@ -344,7 +344,7 @@ public class PriceMechanismActivityServiceImpl implements IPriceMechanismActivit
         }
         String liveGrossMargin = result.get("value").toString();
         if(status.equals("error")){
-            throw new RuntimeException("毛利率计算异常,请联系技术人员！");
+            throw new RuntimeException( result.get("message").toString());
         }
         BigDecimal priceAfterDiscounts;
         if(type.equals("0")){

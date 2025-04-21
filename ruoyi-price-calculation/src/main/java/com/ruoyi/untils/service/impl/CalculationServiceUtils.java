@@ -7,6 +7,7 @@ import com.alibaba.fastjson2.JSONObject;
 import com.ruoyi.common.core.domain.entity.SysDictData;
 import com.ruoyi.system.mapper.SysDictDataMapper;
 import com.ruoyi.untils.mapper.CalculationMapper;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -177,6 +178,10 @@ public class CalculationServiceUtils
                         BigDecimal inventoryCostDecimal = convertToBigDecimal(materialInfo.get("inventory_cost"));
 
                         // 获取配置底线毛利率
+                        if(materialInfo.containsKey("gross_profit_margin_bottom_line") || materialInfo.get("gross_profit_margin_bottom_line") == null || StringUtils.isBlank(materialInfo.get("gross_profit_margin_bottom_line").toString())){
+                            throw new ArithmeticException("商品:"+materialInfo.get("material_code")+"未检索到底线毛利率");
+                        }
+
                         BigDecimal grossProfitMarginBottomLine = convertToBigDecimal(materialInfo.get("gross_profit_margin_bottom_line"));
                         // 物品数量
                         BigDecimal materialNum = material.getBigDecimal("materialNum");
@@ -522,7 +527,7 @@ public class CalculationServiceUtils
      * 单支核算
      * @param mainMaterialList
      * @param price
-     * @param isSuperHead
+     * @param isSuperHead/
      * @return
      */
     private Map<String, Object> calculateSinglePrice(List<Object> mainMaterialList, BigDecimal price, String isSuperHead) {
