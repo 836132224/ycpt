@@ -150,10 +150,11 @@
             <el-form-item>
               <div class="footerBtn">
                 <el-button type="primary" plain icon="Tickets" @click="handleSaveTime(1)"
-                  v-hasPermi="['system:pricemechanismfillingmain:add']">暂存</el-button>
-                <el-button type="primary" plain icon="Tickets" :disabled="isReport != 2"
-                  @click="handleSave(3)">提交审批</el-button>
-                <el-button type="primary" plain icon="Tickets" @click="handleSave(2)">测算</el-button>
+                  v-hasPermi="['system:pricemechanismfillingmain:add']" :loading="loadingSave">暂存</el-button>
+                <el-button type="primary" plain icon="Tickets" :disabled="isReport != 2" @click="handleSave(3)"
+                  :loading="loading">提交审批</el-button>
+                <el-button type="primary" plain icon="Tickets" @click="handleSave(2)"
+                  :loading="loadingTime">测算</el-button>
               </div>
             </el-form-item>
           </el-form>
@@ -174,6 +175,9 @@ const route = useRoute()
 const router = useRouter()
 const activities = defineModel('activities', { default: {}, type: Object })
 const title = route.meta.title + '测算'
+const loadingSave = ref(false)
+const loading = ref(false)
+const loadingTime = ref(false)
 const validateNumber = (rule, value, callback) => {
   const reg = /^(?!0\d)\d+(\.\d{1,2})?$/;
   if (value === '' || value === null || value === undefined) {
@@ -280,7 +284,7 @@ function handleSave (type) {
         let params = { ...activities.value.formData }
         params.activities = activities.value.tableData
         console.log(params, '测算');
-
+        loadingTime.value = true
         const response = await findCalData(params)
         if (response.code === 200) {
           const responseDataMap = response.data.reduce((map, item) => {
@@ -305,17 +309,22 @@ function handleSave (type) {
             }
           });
           proxy.$modal.msgSuccess("操作成功");
+          loadingTime.value = false
           isReport.value = 2
+        } else {
+          loadingTime.value = false
         }
       }
 
       if (type === 3) {
+        loading.value = true
         let params = { ...activities.value.formData }
         params.activities = activities.value.tableData
         params.mechanismStatus = 2
         console.log(params, '审批');
         approvalSubmit(params).then(response => {
           proxy.$modal.msgSuccess("操作成功");
+          loading.value = false
           router.push('/priceCalculation/liveBroadcast?activeName=' + activities.value.formData.mechanismType)
           if (response.data.id && response.data) {
             activities.value.formData = response.data
@@ -349,6 +358,7 @@ function handeleTime (val, index) {
   activities.value.tableData[index].activityEndTime = val[1]
 }
 function handleSaveTime (type) {
+  loadingSave.value = true
   if (type === 1) {
     activities.value.formData.mechanismType = route.meta.title == '达播' ? 0 : 1
     activities.value.tableData.forEach(res => res.type = activities.value.formData.platformName == "天猫" || activities.value.formData.platformName == "小红书" ? 0 : 1)
@@ -358,6 +368,7 @@ function handleSaveTime (type) {
     console.log(params, '暂存');
     postPriceMechanismFillingMain(params).then(response => {
       proxy.$modal.msgSuccess("操作成功");
+      loadingSave.value = false
       router.push('/priceCalculation/liveBroadcast?activeName=' + activities.value.formData.mechanismType)
       if (response.data?.id && response.data) {
         activities.value.formData = response.data
