@@ -76,12 +76,10 @@
     <el-table v-loading="loading" :data="pricecontrolruleList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
       <el-table-column label="商品编码" align="center" prop="materialCode" sortable width="180" />
-      <el-table-column label="商品名称" align="center" prop="materialName" sortable width="180" show-overflow-tooltip />
-      <el-table-column label="品牌" align="center" prop="brandName" width="180" sortable show-overflow-tooltip />
-      <el-table-column label="大促等级" align="center" prop="promotionLevelName" width="180" sortable
-        show-overflow-tooltip />
-      <el-table-column label="包装规格" align="center" prop="materialInventorySpec" width="180" sortable
-        show-overflow-tooltip />
+      <el-table-column label="商品名称" align="center" prop="materialName" sortable show-overflow-tooltip />
+      <el-table-column label="品牌" align="center" prop="brandName" sortable show-overflow-tooltip />
+      <el-table-column label="大促等级" align="center" prop="promotionLevelName" sortable show-overflow-tooltip />
+      <el-table-column label="包装规格" align="center" prop="materialInventorySpec" sortable show-overflow-tooltip />
       <el-table-column label="A价控价" align="center" prop="aPriceControl" sortable width="180" />
       <el-table-column label="二手控价" align="center" prop="promotionPriceControl" sortable width="180" />
       <el-table-column label="超头单支控价" align="center" prop="supeHeadPriceControl" sortable width="180" />
