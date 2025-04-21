@@ -1,20 +1,20 @@
 <template>
   <div class="app-container">
     <el-form :model="queryParams" ref="queryRef" :inline="true" v-show="showSearch" label-width="86px">
-      <el-row :gutter="20">
-        <el-col :span="6">
+      <el-row :gutter="20" class="mb8">
+        <el-col :xs="24" :sm="24" :md="12" :lg="8" :xl="6">
           <el-form-item label="商品编码" prop="materialCode" style="width: 100%;">
             <el-input v-model="queryParams.materialCode" placeholder="请输入商品编码" clearable @keyup.enter="handleQuery" />
           </el-form-item>
         </el-col>
-        <el-col :span="6">
+        <el-col :xs="24" :sm="24" :md="12" :lg="8" :xl="6">
           <el-form-item label="品牌" prop="brandName" style="width: 100%;">
             <el-select v-model="queryParams.brandName" placeholder="请选择品牌" clearable>
               <el-option v-for="item in brand_choice" :key="item.value" :label="item.label" :value="item.label" />
             </el-select>
           </el-form-item>
         </el-col>
-        <el-col :span="6">
+        <el-col :xs="24" :sm="24" :md="12" :lg="8" :xl="6">
           <el-form-item label="大促等级" prop="promotionLevelKey" style="width: 100%;">
             <el-select v-model="queryParams.promotionLevelKey" placeholder="请选择大促等级" clearable>
               <el-option v-for="dict in promotion_level" :key="dict.value" :label="dict.label" :value="dict.value" />
@@ -44,7 +44,7 @@
               @keyup.enter="handleQuery" />
           </el-form-item>
         </el-col> -->
-        <el-col :span="6">
+        <el-col :xs="24" :sm="24" :md="12" :lg="8" :xl="6">
           <el-form-item>
             <el-button type="primary" icon="Search" @click="handleQuery">搜索</el-button>
             <el-button icon="Refresh" @click="resetQuery">重置</el-button>

@@ -1,19 +1,19 @@
 <template>
   <div>
     <el-form :model="form" :rules="rules" ref="userRef" label-width="106px">
-      <el-row :gutter="20">
-        <el-col :span="6">
+      <el-row :gutter="20" class="mb8">
+        <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="6">
           <el-form-item label="手机号" prop="userPhone" style="width: 100%;">
             <el-input v-model.trim="form.userPhone" disabled />
           </el-form-item>
         </el-col>
-        <el-col :span="6">
+        <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="6">
           <el-form-item label="填报人" prop="userName">
             <el-input v-model.trim="form.userName" disabled />
           </el-form-item>
         </el-col>
 
-        <el-col :span="6">
+        <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="6">
           <el-form-item label="平台" prop="platformKey">
             <el-select v-model.trim="form.platformKey" placeholder="请选择平台"
               @change="changeDict(platform_options, 'platformKey', 'platformName')" clearable>
@@ -22,7 +22,7 @@
             </el-select>
           </el-form-item>
         </el-col>
-        <el-col :span="6">
+        <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="6">
           <el-form-item label="大促等级" prop="promotionLevelKey">
             <el-select v-model.trim="form.promotionLevelKey" placeholder="请选择大促等级"
               @change="changeDict(promotion_level, 'promotionLevelKey', 'promotionLevelName')" clearable>
@@ -33,7 +33,7 @@
         </el-col>
 
 
-        <el-col :span="6" v-if="route.meta.title == '达播'">
+        <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="6" v-if="route.meta.title == '达播'">
           <el-form-item label="达人名称" prop="expertName">
             <!-- <el-input v-model.trim="form.expertName" placeholder="请输入达人名称" /> -->
             <el-select v-model="form.expertName" filterable remote allow-create default-first-option
@@ -42,7 +42,7 @@
             </el-select>
           </el-form-item>
         </el-col>
-        <el-col :span="6" v-if="route.meta.title == '达播'">
+        <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="6" v-if="route.meta.title == '达播'">
           <el-form-item label="达人等级" prop="expertLevelKey">
             <el-select v-model.trim="form.expertLevelKey" placeholder="请选择达人等级"
               @change="changeDict(expert_level, 'expertLevelKey', 'expertLevelName')" clearable>
@@ -52,7 +52,7 @@
           </el-form-item>
         </el-col>
 
-        <el-col :span="6" v-if="route.meta.title == '达播'">
+        <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="6" v-if="route.meta.title == '达播'">
           <el-form-item label="合作频次" prop="cooperationFrequencyKey">
             <el-select v-model.trim="form.cooperationFrequencyKey" placeholder="请选择合作频次"
               @change="changeDict(cooperation_frequency, 'cooperationFrequencyKey', 'cooperationFrequencyName')"
@@ -63,7 +63,7 @@
           </el-form-item>
         </el-col>
 
-        <el-col :span="6">
+        <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="6">
           <el-form-item label="优惠方式" prop="discountMethodsKey">
             <el-select v-model.trim="form.discountMethodsKey" placeholder="请选择优惠方式"
               @change="changeDict(discount_methods, 'discountMethodsKey', 'discountMethodsName')" clearable>
@@ -73,24 +73,24 @@
           </el-form-item>
         </el-col>
 
-        <el-col :span="6" v-if="route.meta.title == '达播'">
+        <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="6" v-if="route.meta.title == '达播'">
           <el-form-item label="坑位费" prop="pitFee">
             <!-- @input="handleInput" ref="inputRef" -->
             <el-input v-model.trim="form.pitFee" placeholder="请输入坑位费" clearable />
           </el-form-item>
         </el-col>
-        <el-col :span="6" v-if="route.meta.title == '达播'">
+        <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="6" v-if="route.meta.title == '达播'">
           <el-form-item label="直播时间" prop="liveTime">
             <el-date-picker v-model.trim="form.liveTime" type="datetime" placeholder="请选择直播时间"
               value-format="YYYY-MM-DD HH:mm:ss" style="width: 100%;" clearable />
           </el-form-item>
         </el-col>
-        <el-col :span="6" v-if="route.meta.title == '达播'">
+        <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="6" v-if="route.meta.title == '达播'">
           <el-form-item label="佣金比例(%)" prop="commissionRate" style="width: 100%;">
             <el-input v-model.trim="form.commissionRate" placeholder="请输入佣金比例" clearable />
           </el-form-item>
         </el-col>
-        <el-col :span="6">
+        <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="6">
           <el-form-item label="直播间名称" prop="liveRoomName">
             <el-select v-model="form.liveRoomName" filterable remote allow-create default-first-option
               :reserve-keyword="false" placeholder="请输入直播间名称" :remote-method="getliveNameHistory" clearable>
@@ -99,17 +99,17 @@
             </el-select>
           </el-form-item>
         </el-col>
-        <el-col :span="6" v-if="route.meta.title == '达播'">
+        <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="6" v-if="route.meta.title == '达播'">
           <el-form-item label="坑产预估" prop="pitProductionEstimation">
             <el-input v-model.trim="form.pitProductionEstimation" placeholder="请输入坑产预估" clearable />
           </el-form-item>
         </el-col>
-        <el-col :span="6" v-if="route.meta.title == '达播'">
+        <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="6" v-if="route.meta.title == '达播'">
           <el-form-item label="Roi" prop="roi">
             <el-input v-model.trim="calculatedValue" disabled />
           </el-form-item>
         </el-col>
-        <el-col :span="6">
+        <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="6">
           <el-form-item label="品牌" prop="brandDictionaryKey">
             <el-select v-model.trim="form.brandDictionaryKey" placeholder="请选择品牌"
               @change="changeDict(brand_choice, 'brandDictionaryKey', 'brandDictionaryName')" clearable>
@@ -118,7 +118,7 @@
             </el-select>
           </el-form-item>
         </el-col>
-        <el-col :span="6">
+        <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="6">
           <el-form-item label="备注">
             <el-input v-model.trim="form.remark" type="textarea" placeholder="请输入备注" maxlength="80"
               show-word-limit></el-input>

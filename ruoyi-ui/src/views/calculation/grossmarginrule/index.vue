@@ -1,22 +1,22 @@
 <template>
   <div class="app-container">
     <el-form :model="queryParams" ref="queryRef" :inline="true" v-show="showSearch" label-width="68px">
-      <el-row :gutter="20">
-        <el-col :span="6">
+      <el-row :gutter="20" class="mb8">
+        <el-col :xs="24" :sm="24" :md="12" :lg="8" :xl="6">
           <el-form-item label="品牌" prop="brandDictionaryKey" style="width: 100%;">
             <el-select v-model="queryParams.brandDictionaryKey" placeholder="请选择品牌" clearable>
               <el-option v-for="dict in brand_choice" :key="dict.value" :label="dict.label" :value="dict.value" />
             </el-select>
           </el-form-item>
         </el-col>
-        <el-col :span="6">
+        <el-col :xs="24" :sm="24" :md="12" :lg="8" :xl="6">
           <el-form-item label="大促等级" prop="promotionLevelKey" style="width: 100%;">
             <el-select v-model="queryParams.promotionLevelKey" placeholder="请选择大促等级" clearable>
               <el-option v-for="dict in promotion_level" :key="dict.value" :label="dict.label" :value="dict.value" />
             </el-select>
           </el-form-item>
         </el-col>
-        <el-col :span="6">
+        <el-col :xs="24" :sm="24" :md="12" :lg="8" :xl="6">
           <el-form-item>
             <el-button type="primary" icon="Search" @click="handleQuery">搜索</el-button>
             <el-button icon="Refresh" @click="resetQuery">重置</el-button>
@@ -82,7 +82,7 @@
           {{ (scope.row.grossProfitMarginBottomLine * 100).toFixed(3) + '%' }}
         </template>
       </el-table-column>
-      <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
+      <el-table-column label="操作" align="center" fixed="right" width="180" class-name="small-padding fixed-width">
         <template #default="scope">
           <el-button link type="primary" icon="Edit" @click="handleUpdate(scope.row)"
             v-hasPermi="['system:grossmarginrule:edit']">修改</el-button>

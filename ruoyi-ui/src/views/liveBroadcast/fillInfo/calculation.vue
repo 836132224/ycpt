@@ -372,15 +372,15 @@ function handleSaveTime (type) {
 <style scoped lang="scss">
 .drawerBox {
   position: relative;
-  height: 90vh;
+  height: 100%;
   overflow-y: auto;
   padding-bottom: 50px;
+}
 
-  .footerBtn {
-    position: fixed;
-    bottom: 20px;
-    right: 40px;
-  }
+.footerBtn {
+  position: fixed;
+  bottom: 20px;
+  right: 40px;
 }
 
 .shopbox {
