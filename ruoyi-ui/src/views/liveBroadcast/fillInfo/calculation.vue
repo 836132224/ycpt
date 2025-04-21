@@ -327,7 +327,6 @@ function handleSave (type) {
         })
           .catch(error => {
             loadingTime.value = false;
-            proxy.$modal.msgError("操作失败");
           });
       }
 
@@ -349,7 +348,6 @@ function handleSave (type) {
         })
           .catch(error => {
             loading.value = false;
-            proxy.$modal.msgError("操作失败");
           });
       }
     }
@@ -397,7 +395,6 @@ function handleSaveTime (type) {
     })
       .catch(error => {
         loadingSave.value = false;
-        proxy.$modal.msgError("操作失败");
       });
   }
 }
