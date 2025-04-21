@@ -65,11 +65,11 @@ public class PriceMechanismActivityController extends BaseController {
      * @return
      */
     @GetMapping("/selectMaterialByActId")
-    public AjaxResult selectMaterialByActId(String actId) {
+    public AjaxResult selectMaterialByActId(String actId, String promotionLevelName) {
         if(Objects.isNull(actId)){
             return AjaxResult.error("活动ID不能为空");
         }
-        List<PriceMechanismActivityMaterial> materials = priceMechanismActivityService.selectMaterialByActId(actId);
+        List<PriceMechanismActivityMaterial> materials = priceMechanismActivityService.selectMaterialByActId(actId,promotionLevelName);
         return AjaxResult.success(materials);
     }
 

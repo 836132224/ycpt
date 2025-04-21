@@ -127,9 +127,10 @@ public class PriceMechanismFillingMainServiceImpl implements IPriceMechanismFill
     public PriceMechanismFillingMain selectPriceMechanismFillingMainById(String id) {
         PriceMechanismFillingMain priceMechanismFillingMain = priceMechanismFillingMainMapper.selectPriceMechanismFillingMainById(id);
         String mainId = priceMechanismFillingMain.getId();
+        String promotionLevelName = priceMechanismFillingMain.getPromotionLevelName();
         List<PriceMechanismActivity> activities = priceMechanismActivityMapper.selectPriceMechanismActivityByMechanismId(mainId);
         for (PriceMechanismActivity activity : activities) {
-            List<PriceMechanismActivityMaterial> materials = priceMechanismActivityMaterialMapper.selectByForeignKey(activity.getId());
+            List<PriceMechanismActivityMaterial> materials = priceMechanismActivityMaterialMapper.selectDetail(activity.getId(), promotionLevelName);
             activity.setMaterials(materials);
         }
         priceMechanismFillingMain.setActivities(activities);

@@ -175,13 +175,13 @@ public class FeishuApprovalController {
             // 生成授权链接
             String mechanismId = priceMechanismFillingRequestDto.getId();
             String activeType = priceMechanismFillingRequestDto.getMechanismType().toString();
-            String url = generateAuthorizationUrl(mechanismId, activeType);
+
 
             JSONObject detail = new JSONObject();
             detail.put("id", "widget17440112427880001");
             detail.put("name", "审批详情");
             detail.put("type", "input");
-            url = "http://internalai1.xajuzi.com/priceCalculation/watchView?mechanismId="+mechanismId+"&activeType="+activeType;
+            String url = "http://internalai1.xajuzi.com/priceCalculation/watchView?mechanismId="+mechanismId+"&activeType="+activeType;
             log.info("飞书回调url{}", url);
             detail.put("value", url);
             formData.add(detail);
@@ -209,14 +209,6 @@ public class FeishuApprovalController {
                 priceMechanismFillingMain.setCommissionRate(commissionRateDecimal);
             }
             priceMechanismFillingMainService.updatePriceMechanismFillingMain(priceMechanismFillingMain);
-//            if (i == -1) {
-//                return AjaxResult.error("ROI数据有误,请核对后进行测算");
-//            } else if (i == -2) {
-//                return AjaxResult.error("主品和秒杀品必须的品牌必须和上面填写的品牌一致");
-//            } else {
-//                log.info("新增或更新提交审批参数:{}", url);
-//                return AjaxResult.success("提交成功，请前往飞书审批流程查看详情", url);
-//            }
             return AjaxResult.success("提交成功，请前往飞书审批流程查看详情", url);
         } catch (Exception e) {
             log.error("提交审批失败", e);
@@ -242,6 +234,13 @@ public class FeishuApprovalController {
     }
 
 
+    /**
+     * 生成飞书授权链接
+     *
+     * @param mechanismId 机制ID
+     * @param activeType  活动类型
+     * @return 生成的授权链接
+     */
     /**
      * 生成飞书授权链接
      *
@@ -276,6 +275,7 @@ public class FeishuApprovalController {
             return null;
         }
     }
+
 
     /**
      * 飞书回调接口

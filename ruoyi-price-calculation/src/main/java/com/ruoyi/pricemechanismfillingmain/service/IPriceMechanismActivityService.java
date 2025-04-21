@@ -80,6 +80,6 @@ public interface IPriceMechanismActivityService {
      * @param actId
      * @return
      */
-    List<PriceMechanismActivityMaterial> selectMaterialByActId(String actId);
+    List<PriceMechanismActivityMaterial> selectMaterialByActId(String actId,String promotionLevelName);
 
 }

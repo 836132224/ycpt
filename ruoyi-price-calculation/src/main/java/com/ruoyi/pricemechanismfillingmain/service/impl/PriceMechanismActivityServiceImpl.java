@@ -667,8 +667,8 @@ public class PriceMechanismActivityServiceImpl implements IPriceMechanismActivit
      * @return
      */
     @Override
-    public List<PriceMechanismActivityMaterial> selectMaterialByActId(String actId) {
-        List<PriceMechanismActivityMaterial> materials = priceMechanismActivityMaterialMapper.selectByForeignKey(actId);
+    public List<PriceMechanismActivityMaterial> selectMaterialByActId(String actId,String promotionLevelName) {
+        List<PriceMechanismActivityMaterial> materials = priceMechanismActivityMaterialMapper.selectDetail(actId, promotionLevelName);
         return materials;
     }
 
