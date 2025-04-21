@@ -4,7 +4,7 @@
       <el-tab-pane label="达播" name="0"></el-tab-pane>
       <el-tab-pane label="自播" name="1"></el-tab-pane>
     </el-tabs>
-    <el-form :model="queryParams" ref="queryRef" class="responsive-form">
+    <el-form :model="queryParams" ref="queryRef" class="responsive-form" label-width="96px">
       <el-row :gutter="20">
         <!-- 达人名称 -->
         <el-col v-if="activeName == '0'" :xs="24" :sm="24" :md="12" :lg="8" :xl="6">
@@ -30,7 +30,7 @@
         </el-col>
         <!-- 操作按钮 -->
         <el-col :xs="24" :sm="24" :md="24" :lg="8" :xl="6">
-          <el-form-item class="button-group">
+          <el-form-item>
             <el-button type="primary" plain icon="Search" @click="handleQuery"
               style="margin-right: 10px;margin-bottom: 10px;">
               搜索

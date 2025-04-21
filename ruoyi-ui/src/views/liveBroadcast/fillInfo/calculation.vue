@@ -1,6 +1,6 @@
 <template>
   <div>
-    <el-drawer v-model="activities.dialogVisible" :title="title" direction="rtl" size="60%" destroy-on-close>
+    <el-drawer v-model="activities.dialogVisible" :title="title" direction="rtl" :size="size" destroy-on-close>
       <div class="drawerBox">
         <div style="min-height: 60vh;margin-bottom: 20px;width: 100%;">
           <el-form ref="userRef" :model="activities" :rules="rules" label-width="110px">
@@ -265,6 +265,16 @@ const { form, rules } = toRefs(data);
 const activityId = ref()
 const listInfo = ref()
 const activityIndex = ref()
+
+const size = computed(() => {
+  const width = window.innerWidth
+  if (width < 992) { // 平板
+    return '100%'
+  } else {
+    return '60%' // 桌面
+  }
+});
+
 function handleView (item, index) {
   activityId.value = item.id
   activteVisable.value = true

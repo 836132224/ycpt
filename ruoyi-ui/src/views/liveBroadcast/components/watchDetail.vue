@@ -3,88 +3,88 @@
     <el-dialog v-model="itemdetail.dialogVisible" title="预览详情" width="80%" draggable destroy-on-close>
       <el-form :model="itemdetail.detail" ref="userRef" label-width="106px">
         <el-row :gutter="20">
-          <el-col :span="6">
+          <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="8">
             <el-form-item label="手机号" prop="userPhone" style="width: 100%;">
               {{ itemdetail.detail.userPhone }}
             </el-form-item>
           </el-col>
-          <el-col :span="6">
+          <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="8">
             <el-form-item label="填报人" prop="userName">
               {{ itemdetail.detail.userName }}
             </el-form-item>
           </el-col>
 
-          <el-col :span="6">
+          <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="8">
             <el-form-item label="平台" prop="platformKey">
               {{ itemdetail.detail.platformName }}
             </el-form-item>
           </el-col>
-          <el-col :span="6">
+          <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="8">
             <el-form-item label="大促等级" prop="promotionLevelKey">
               {{ itemdetail.detail.promotionLevelName }}
             </el-form-item>
           </el-col>
 
 
-          <el-col :span="6" v-if="itemdetail.activeName == '0'">
+          <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="8" v-if="itemdetail.activeName == '0'">
             <el-form-item label="达人名称" prop="expertName">
               {{ itemdetail.detail.expertName }}
             </el-form-item>
           </el-col>
-          <el-col :span="6" v-if="itemdetail.activeName == '0'">
+          <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="8" v-if="itemdetail.activeName == '0'">
             <el-form-item label="达人等级" prop="expertLevelKey">
               {{ itemdetail.detail.expertLevelName }}
             </el-form-item>
           </el-col>
 
-          <el-col :span="6" v-if="itemdetail.activeName == '0'">
+          <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="8" v-if="itemdetail.activeName == '0'">
             <el-form-item label="合作频次" prop="cooperationFrequencyKey">
               {{ itemdetail.detail.cooperationFrequencyName }}
             </el-form-item>
           </el-col>
 
-          <el-col :span="6">
+          <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="8">
             <el-form-item label="优惠方式" prop="discountMethodsKey">
               {{ itemdetail.detail.discountMethodsName }}
             </el-form-item>
           </el-col>
 
-          <el-col :span="6" v-if="itemdetail.activeName == '0'">
+          <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="8" v-if="itemdetail.activeName == '0'">
             <el-form-item label="坑位费" prop="pitFee">
               {{ itemdetail.detail.pitFee }}
             </el-form-item>
           </el-col>
-          <el-col :span="6" v-if="itemdetail.activeName == '0'">
+          <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="8" v-if="itemdetail.activeName == '0'">
             <el-form-item label="直播时间" prop="liveTime">
               {{ itemdetail.detail.liveTime }}
             </el-form-item>
           </el-col>
-          <el-col :span="6" v-if="itemdetail.activeName == '0'">
+          <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="8" v-if="itemdetail.activeName == '0'">
             <el-form-item label="佣金比例" prop="commissionRate" style="width: 100%;">
               {{ (itemdetail.detail.commissionRate * 100).toFixed(3) + '%' }}
             </el-form-item>
           </el-col>
-          <el-col :span="6">
+          <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="8">
             <el-form-item label="直播间名称" prop="liveRoomName">
               {{ itemdetail.detail.liveRoomName }}
             </el-form-item>
           </el-col>
-          <el-col :span="6" v-if="itemdetail.activeName == '0'">
+          <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="8" v-if="itemdetail.activeName == '0'">
             <el-form-item label="坑产预估" prop="pitProductionEstimation">
               {{ itemdetail.detail.pitProductionEstimation }}
             </el-form-item>
           </el-col>
-          <el-col :span="6" v-if="itemdetail.activeName == '0'">
+          <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="8" v-if="itemdetail.activeName == '0'">
             <el-form-item label="Roi" prop="roi">
               {{ itemdetail.detail.roi }}
             </el-form-item>
           </el-col>
-          <el-col :span="6">
+          <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="8">
             <el-form-item label="品牌" prop="brandDictionaryKey">
               {{ itemdetail.detail.brandDictionaryName }}
             </el-form-item>
           </el-col>
-          <el-col :span="6">
+          <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="8">
             <el-form-item label="备注">
               {{ itemdetail.detail.remark }}
             </el-form-item>

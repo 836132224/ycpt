@@ -48,17 +48,17 @@
     <el-dialog v-model="dialogVisible" title="添加商品" width="80%" draggable destroy-on-close>
       <el-form :model="queryParams" ref="queryRef" label-width="96px">
         <el-row :gutter="20">
-          <el-col :span="6">
+          <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="8">
             <el-form-item label="商品名称" style="width: 100%;">
               <el-input v-model="queryParams.inventoryName" placeholder="请输入商品名称" clearable />
             </el-form-item>
           </el-col>
-          <el-col :span="6">
+          <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="8">
             <el-form-item label="商品简称">
               <el-input v-model="queryParams.inventoryShortName" placeholder="请输入商品简称" clearable />
             </el-form-item>
           </el-col>
-          <el-col :span="6">
+          <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="8">
             <el-form-item label="商品编号">
               <el-select v-model="queryParams.inventoryCode" filterable remote reserve-keyword placeholder="请选择存货编码"
                 :remote-method="getNameList" :loading="loading" clearable>
@@ -67,7 +67,7 @@
               </el-select>
             </el-form-item>
           </el-col>
-          <el-col :span="6">
+          <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="8">
             <el-form-item label="品牌">
               <el-select v-model="queryParams.brandKey" placeholder="请选择品牌" clearable>
                 <el-option v-for="item in brand_choice" :key="item.value" :label="item.label" :value="item.value"
@@ -75,20 +75,20 @@
               </el-select>
             </el-form-item>
           </el-col>
-          <el-col :span="6">
+          <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="8">
             <el-form-item label="商品分类">
               <el-select v-model="queryParams.product" placeholder="请选择商品分类" clearable>
                 <el-option v-for="item in productList" :key="item.value" :label="item.label" :value="item.label" />
               </el-select>
             </el-form-item>
           </el-col>
-          <el-col :span="6">
+          <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="8">
             <el-button icon="Refresh" @click="resetQuery">重置</el-button>
           </el-col>
         </el-row>
       </el-form>
       <el-table :data="tableShop" ref="tableShopRef" style="width: 100%" @select="handleSelectionChange" row-key="id">
-        <el-table-column type="selection" width="55" align="center" />
+        <el-table-column type="selection" width="55" align="center" fixed="left" />
         <el-table-column :prop="item.props" :label="item.label" v-for="item in shopProps" show-overflow-tooltip>
           <template #default="scope" v-if="item.props == item.slots">{{ scope.row.name }} </template>
         </el-table-column>
