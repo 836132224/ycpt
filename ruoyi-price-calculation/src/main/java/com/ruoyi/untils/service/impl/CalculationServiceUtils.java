@@ -178,7 +178,7 @@ public class CalculationServiceUtils
                         BigDecimal inventoryCostDecimal = convertToBigDecimal(materialInfo.get("inventory_cost"));
 
                         // 获取配置底线毛利率
-                        if(materialInfo.containsKey("gross_profit_margin_bottom_line") || materialInfo.get("gross_profit_margin_bottom_line") == null || StringUtils.isBlank(materialInfo.get("gross_profit_margin_bottom_line").toString())){
+                        if(!materialInfo.containsKey("gross_profit_margin_bottom_line") || materialInfo.get("gross_profit_margin_bottom_line") == null || StringUtils.isBlank(materialInfo.get("gross_profit_margin_bottom_line").toString())){
                             throw new ArithmeticException("商品:"+materialInfo.get("material_code")+"未检索到底线毛利率");
                         }
 
