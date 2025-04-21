@@ -1,7 +1,7 @@
 <template>
   <div style="margin: 15px 0;margin-bottom: 30px;">
     <el-table :data="activities.tableData" style="width: 100%" height="45vh" row-key="id"
-      :expand-row-keys="expandedKeys" @row-click="handleRowClick">
+      :expand-row-keys="expandedKeys" @row-click="handleRowClick" v-if="innerwidth > 992">
       <el-table-column type="expand">
         <template #default="props">
           <div @click.native.stop>
@@ -44,7 +44,53 @@
         </template>
       </el-table-column>
     </el-table>
-
+    <div class="activity-container" v-if="innerwidth <= 992">
+      <div v-for="(item, index) in activities.tableData" class="activity-item">
+        <div class="activity-title">机制名称：{{ item.activityName }}</div>
+        <div class="action-buttons">
+          <div class="action-btn" @click="handleDelM(index)"> 删除</div>
+          <div class="action-btn" @click="handleAdd(index)"> 添加商品 </div>
+          <div class="action-btn" @click="item.isClick = !item.isClick"> {{ item.isClick ? '查看' : '收起' }} </div>
+        </div>
+        <div style="margin-top: 10px;">
+          <el-table :data="item.materials" border @click.stop @mousedown.stop @touchstart.stop v-if="!item.isClick">
+            <el-table-column :prop="items.props" :label="items.label" v-for="items in tableProps" :width="items.width"
+              show-overflow-tooltip>
+              <template #default="scope" v-if="items.props === items.slots">
+                <div @click.stop @mousedown.stop @touchstart.stop class="event-blocker">
+                  <div v-if="items.slots === 'materialNum'">
+                    <el-input-number v-model="scope.row.materialNum" @click.stop.native @mousedown.stop.native
+                      :min="1" />
+                  </div>
+                  <el-select v-model="scope.row.materialPropertiesKey" class="m-2" placeholder="请选择产品性质"
+                    v-if="items.slots == 'materialPropertiesKey'" @click.stop.native @mousedown.stop.native
+                    @change="handleChange(material_properties, scope.row.materialPropertiesKey, scope.$index, index)">
+                    <el-option v-for="dict in material_properties" :key="dict.value" :label="dict.label"
+                      :value="dict.value" />
+                  </el-select>
+                  <div v-if="items.slots == 'retailTotalPrice'">
+                    {{ (scope.row.materialPrice * scope.row.materialNum).toFixed(2) }}</div>
+                </div>
+              </template>
+            </el-table-column>
+            <el-table-column label="操作" fixed="right">
+              <template #default="scope">
+                <div @click.stop.native="handleDelS(index, scope.$index)">
+                  <el-link :underline="false" type="primary">删除</el-link>
+                </div>
+              </template>
+            </el-table-column>
+          </el-table>
+        </div>
+      </div>
+    </div>
+    <!-- <div>
+      <div v-for="item in activities.tableData">
+        <div>机制名称：{{ item.activityName }}</div>
+        <el-link :underline="false" type="primary" @click="handleDelM(props.$index)">删除机制</el-link>
+        <el-link :underline="false" type="primary" @click="handleAdd(props.$index)">添加商品</el-link>
+      </div>
+    </div> -->
     <el-dialog v-model="dialogVisible" title="添加商品" width="80%" draggable destroy-on-close>
       <el-form :model="queryParams" ref="queryRef" label-width="96px">
         <el-row :gutter="20">
@@ -164,10 +210,10 @@ const shopProps = [
   { props: 'product', label: '分类', },
   { props: 'unitPrice', label: '零售价', },
 ]
-
+const innerwidth = ref(window.innerWidth)
 watch(() => activities.value.formData, (newVal) => {
   queryParams.value.brandKey = newVal.brandDictionaryKey;
-  activeName.value = route.meta.title === '达播' ? newVal?.expertName : userInfo.userName
+  activeName.value = route.meta.title === '达播' ? newVal?.expertName : userInfo.nickName
   if (newVal?.expertName) {
     activities.value.tableData.forEach(res => {
       if (res.activityName) {
@@ -336,5 +382,75 @@ async function getNameList (query) {
 
 ::v-deep tr .el-table-column--selection.is-leaf.el-table__cell>.cell .el-checkbox {
   display: none;
+}
+
+/* 基础移动端优化 */
+.activity-container {
+  padding: 12px;
+}
+
+.activity-item {
+  padding: 16px;
+  margin-bottom: 12px;
+  background: #fff;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+.activity-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.activity-title {
+  flex: 1;
+  min-width: 60%;
+  font-size: 15px;
+  color: #333;
+  line-height: 1.4;
+  margin-bottom: 10px;
+}
+
+.action-buttons {
+  display: flex;
+  gap: 12px;
+}
+
+/* 移动端优化按钮样式 */
+.action-btn {
+  padding: 8px 15px;
+  line-height: 1;
+  font-size: 14px !important;
+  border-radius: 6px !important;
+  background: var(--el-color-primary-light-9);
+  border: 1px solid var(--el-color-primary-light-5);
+  color: var(--el-color-primary);
+  cursor: pointer;
+
+  &:nth-child(1) {
+    background: var(--el-color-danger-light-9);
+    border: 1px solid var(--el-color-danger-light-5);
+    color: var(--el-color-danger);
+  }
+}
+
+/* 移动端小屏幕适配 */
+@media (max-width: 375px) {
+  .activity-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .action-buttons {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .action-btn {
+    flex: 1;
+    text-align: center;
+  }
 }
 </style>
