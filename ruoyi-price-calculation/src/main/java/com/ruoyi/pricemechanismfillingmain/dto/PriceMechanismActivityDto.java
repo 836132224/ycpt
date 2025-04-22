@@ -117,6 +117,18 @@ public class PriceMechanismActivityDto {
     @Excel(name = "预留字段2")
     private String def2;
 
+    /** 活动详情(来源实际活动拼接) */
+    @Excel(name = "活动详情(来源实际活动拼接)")
+    private String activityDetails;
+
+    public String getActivityDetails() {
+        return activityDetails;
+    }
+
+    public void setActivityDetails(String activityDetails) {
+        this.activityDetails = activityDetails;
+    }
+
     /**
      * 二手价控制
      */
