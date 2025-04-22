@@ -576,6 +576,44 @@ public class PriceMechanismFillingMainServiceImpl implements IPriceMechanismFill
             for (PriceMechanismActivityDto activityDto : activities) {
                 PriceMechanismActivity priceMechanismActivity = new PriceMechanismActivity();
                 BeanUtils.copyProperties(activityDto, priceMechanismActivity);
+
+                StringBuilder sb = new StringBuilder();
+                // 跨店满
+                BigDecimal activityCrossStoreFull = priceMechanismActivity.getActivityCrossStoreFull();
+                BigDecimal activityCrossStoreReduction = priceMechanismActivity.getActivityCrossStoreReduction();
+                if (activityCrossStoreFull != null && activityCrossStoreReduction != null &&
+                        activityCrossStoreFull.compareTo(BigDecimal.ZERO) != 0 &&
+                        activityCrossStoreReduction.compareTo(BigDecimal.ZERO) != 0) {
+                    sb.append("【跨店满减】:满").append(activityCrossStoreFull).append("减").append(activityCrossStoreReduction).append(" ");
+                }
+
+                // 优惠券
+                BigDecimal activityCoupon = priceMechanismActivity.getActivityCoupon();
+                if (activityCoupon != null && activityCoupon.compareTo(BigDecimal.ZERO) != 0) {
+                    sb.append("【优惠券】：").append(activityCoupon).append("元 ");
+                }
+
+                // 红包
+                BigDecimal activityRedEnvelope = priceMechanismActivity.getActivityRedEnvelope();
+                if (activityRedEnvelope != null && activityRedEnvelope.compareTo(BigDecimal.ZERO) != 0) {
+                    sb.append("【红包】：").append(activityRedEnvelope).append("元 ");
+                }
+
+                // 充值购物金
+                BigDecimal activityShoppingGoldRecharge = priceMechanismActivity.getActivityShoppingGoldRecharge();
+                BigDecimal activityShoppingGoldEarned = priceMechanismActivity.getActivityShoppingGoldEarned();
+                if (activityShoppingGoldRecharge != null && activityShoppingGoldEarned != null &&
+                        activityShoppingGoldRecharge.compareTo(BigDecimal.ZERO) != 0 &&
+                        activityShoppingGoldEarned.compareTo(BigDecimal.ZERO) != 0) {
+                    sb.append("【购物金】充").append(activityShoppingGoldRecharge).append("得").append(activityShoppingGoldEarned).append(" ");
+                }
+
+                // 是否为88VIP（0是88vip,1不是88vip），88vip在之前价格基础上再打95折
+                Integer has88vip = priceMechanismActivity.getHas88vip();
+                if (has88vip != null && has88vip == 0) {
+                    sb.append("【88VIP】:95.00折 ");
+                }
+                priceMechanismActivity.setActivityDetails(sb.toString());
                 priceMechanismActivity.setMechanismId(priceMechanismFillingMain.getId());
                 priceMechanismActivityMapper.insertPriceMechanismActivity(priceMechanismActivity);
 

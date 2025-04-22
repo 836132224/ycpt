@@ -500,11 +500,16 @@ public class PriceMechanismActivityServiceImpl implements IPriceMechanismActivit
             BigDecimal livePrice = dto.getLivePrice();
             // 页面标价
             BigDecimal pagePrice = dto.getPagePrice();
-
-            // 1. 满减 = 页面标价-（减/满）*页面标价
-            BigDecimal priceAfterFullReduction = calculateFullReduction(pagePrice,
-                    dto.getActivityCrossStoreFull(), dto.getActivityCrossStoreReduction());
-
+            BigDecimal priceAfterFullReduction;
+            //页面标价大于满减金额时，才进行满减计算
+            if(pagePrice.compareTo(dto.getActivityCrossStoreFull()) >= 0){
+                // 1. 满减 = 页面标价-（减/满）*页面标价
+                priceAfterFullReduction = calculateFullReduction(pagePrice,
+                        dto.getActivityCrossStoreFull(), dto.getActivityCrossStoreReduction());
+            }else{
+                // 页面标价小于满减金额时，直接使用页面标价
+                priceAfterFullReduction = pagePrice;
+            }
             // 2. 优惠券：叠加使用
             BigDecimal priceAfterCoupons = subtractWithMinZero(priceAfterFullReduction, dto.getActivityCoupon());
 
@@ -520,7 +525,7 @@ public class PriceMechanismActivityServiceImpl implements IPriceMechanismActivit
                 priceAfterShoppingGold = priceAfterDiscount;
             } else {
                 priceAfterShoppingGold = priceAfterDiscount.multiply(
-                        activityShoppingGoldRecharge.divide(activityShoppingGoldEarned, 10, RoundingMode.HALF_UP)
+                        activityShoppingGoldRecharge.divide(activityShoppingGoldEarned, 2, RoundingMode.HALF_UP)
                 ).setScale(1, RoundingMode.HALF_UP);
             }
 
