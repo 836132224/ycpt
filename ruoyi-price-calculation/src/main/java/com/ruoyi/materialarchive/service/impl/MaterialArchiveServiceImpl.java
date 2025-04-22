@@ -235,4 +235,9 @@ public class MaterialArchiveServiceImpl implements IMaterialArchiveService
             return AjaxResult.error("消息发送异常: " + e.getMessage());
         }
     }
+
+    @Override
+    public int updateDelFlag(Long[] ids) {
+       return materialArchiveMapper.updateDelflag(ids);
+    }
 }

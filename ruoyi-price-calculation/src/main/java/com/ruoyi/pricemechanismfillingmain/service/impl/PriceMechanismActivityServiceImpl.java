@@ -496,46 +496,58 @@ public class PriceMechanismActivityServiceImpl implements IPriceMechanismActivit
     // 计算最终价格（考虑所有折扣）
     private BigDecimal calculateFinalPrice(PriceMechanismActivityDto dto) {
         try {
-            // 机制直播价
-            BigDecimal livePrice = dto.getLivePrice();
             // 页面标价
             BigDecimal pagePrice = dto.getPagePrice();
             BigDecimal priceAfterFullReduction;
-            //页面标价大于满减金额时，才进行满减计算
-            if(pagePrice.compareTo(dto.getActivityCrossStoreFull()) >= 0){
+            if (Objects.isNull(dto.getActivityCrossStoreFull()) || Objects.isNull(dto.getActivityCrossStoreReduction())
+                    || dto.getActivityCrossStoreFull().compareTo(BigDecimal.ZERO) == 0
+                    || dto.getActivityCrossStoreReduction().compareTo(BigDecimal.ZERO) == 0
+                    || pagePrice.compareTo(dto.getActivityCrossStoreFull()) < 0) {
+                priceAfterFullReduction = pagePrice;
+            } else {
                 // 1. 满减 = 页面标价-（减/满）*页面标价
                 priceAfterFullReduction = calculateFullReduction(pagePrice,
                         dto.getActivityCrossStoreFull(), dto.getActivityCrossStoreReduction());
-            }else{
-                // 页面标价小于满减金额时，直接使用页面标价
-                priceAfterFullReduction = pagePrice;
             }
-            // 2. 优惠券：叠加使用
-            BigDecimal priceAfterCoupons = subtractWithMinZero(priceAfterFullReduction, dto.getActivityCoupon());
-
-            // 3. 88VIP折扣：叠加打折=当前最低价*折扣 （0.95）
-            BigDecimal priceAfterDiscount = apply88VipDiscount(priceAfterCoupons, dto.getHas88vip());
-
+            BigDecimal priceAfterCoupons;
+            if(Objects.isNull(dto.getActivityCoupon()) || dto.getActivityCoupon().compareTo(BigDecimal.ZERO) == 0){
+                // 2. 优惠券：叠加使用
+                 priceAfterCoupons = subtractWithMinZero(priceAfterFullReduction, dto.getActivityCoupon());
+            }else{
+                 priceAfterCoupons = priceAfterFullReduction;
+            }
+            BigDecimal priceAfterDiscount;
+            if(Objects.isNull(dto.getHas88vip())){
+                throw new RuntimeException("请选择是否88VIP");
+            }else {
+                // 3. 88VIP折扣：叠加打折=当前最低价*折扣 （0.95）
+                priceAfterDiscount = apply88VipDiscount(priceAfterCoupons, dto.getHas88vip());
+            }
             // 4. 购物金
             BigDecimal activityShoppingGoldRecharge = Optional.ofNullable(dto.getActivityShoppingGoldRecharge()).orElse(BigDecimal.ZERO);
             BigDecimal activityShoppingGoldEarned = Optional.ofNullable(dto.getActivityShoppingGoldEarned()).orElse(BigDecimal.ZERO);
             BigDecimal priceAfterShoppingGold;
 
-            if (activityShoppingGoldRecharge.compareTo(BigDecimal.ZERO) == 0 || activityShoppingGoldEarned.compareTo(BigDecimal.ZERO) == 0) {
+            if (Objects.isNull(activityShoppingGoldRecharge) || Objects.isNull(activityShoppingGoldEarned) ||
+                    activityShoppingGoldRecharge.compareTo(BigDecimal.ZERO) == 0 ||
+                    activityShoppingGoldEarned.compareTo(BigDecimal.ZERO) == 0) {
                 priceAfterShoppingGold = priceAfterDiscount;
             } else {
                 priceAfterShoppingGold = priceAfterDiscount.multiply(
                         activityShoppingGoldRecharge.divide(activityShoppingGoldEarned, 2, RoundingMode.HALF_UP)
-                ).setScale(1, RoundingMode.HALF_UP);
+                ).setScale(2, RoundingMode.HALF_UP);
             }
-
-            // 5. 红包
-            BigDecimal finalPrice = applyRedEnvelopeDiscount(priceAfterShoppingGold, dto.getActivityRedEnvelope());
-
+            BigDecimal finalPrice;
+            if (Objects.isNull(dto.getActivityRedEnvelope())){
+                // 5. 红包
+                finalPrice = applyRedEnvelopeDiscount(priceAfterShoppingGold, dto.getActivityRedEnvelope());
+            }else{
+                finalPrice = priceAfterShoppingGold;
+            }
             // 保留一位小数
-            return finalPrice.setScale(1, RoundingMode.HALF_UP);
+            return finalPrice.setScale(2, RoundingMode.HALF_UP);
         } catch (IllegalArgumentException e) {
-            throw new IllegalArgumentException("计算最终价格时出现错误: " + e.getMessage());
+            throw new IllegalArgumentException("计算顾客最低到手价时出现错误: " + e.getMessage());
         }
     }
 
@@ -547,7 +559,7 @@ public class PriceMechanismActivityServiceImpl implements IPriceMechanismActivit
             return originalPrice;
         }
         // 计算减/满的比例
-        BigDecimal discountRatio = reduction.divide(fullAmount, 10, RoundingMode.HALF_UP);
+        BigDecimal discountRatio = reduction.divide(fullAmount, 2, RoundingMode.HALF_UP);
 
         // 计算满减金额：页面标价 × (减/满)
         BigDecimal reductionAmount = originalPrice.multiply(discountRatio);
@@ -573,10 +585,10 @@ public class PriceMechanismActivityServiceImpl implements IPriceMechanismActivit
                 throw new IllegalArgumentException("price 必须不为 null");
             }
             if (has88vip == null) {
-                return price.setScale(1, RoundingMode.HALF_UP);
+                return price.setScale(2, RoundingMode.HALF_UP);
             }
             BigDecimal discountedPrice = (has88vip == 0) ? price.multiply(new BigDecimal("0.95")) : price;
-            return discountedPrice.setScale(1, RoundingMode.HALF_UP);
+            return discountedPrice.setScale(2, RoundingMode.HALF_UP);
         } catch (IllegalArgumentException e) {
             throw new IllegalArgumentException("应用88VIP折扣时出现错误: " + e.getMessage());
         }
@@ -588,7 +600,7 @@ public class PriceMechanismActivityServiceImpl implements IPriceMechanismActivit
             BigDecimal max = BigDecimal.ZERO;
             if (recharge != null) max = recharge;
             if (earned != null && earned.compareTo(max) > 0) max = earned;
-            return max.setScale(1, RoundingMode.HALF_UP);
+            return max.setScale(2, RoundingMode.HALF_UP);
         } catch (Exception e) {
             throw new RuntimeException("获取最大购物金时出现错误: " + e.getMessage());
         }
@@ -608,11 +620,11 @@ public class PriceMechanismActivityServiceImpl implements IPriceMechanismActivit
                 throw new IllegalArgumentException("original 必须不为 null");
             }
             if (subtract == null || subtract.compareTo(BigDecimal.ZERO) <= 0) {
-                return original.setScale(1, RoundingMode.HALF_UP);
+                return original.setScale(2, RoundingMode.HALF_UP);
             }
             BigDecimal result = original.subtract(subtract);
             result = result.compareTo(BigDecimal.ZERO) < 0 ? BigDecimal.ZERO : result;
-            return result.setScale(1, RoundingMode.HALF_UP);
+            return result.setScale(2, RoundingMode.HALF_UP);
         } catch (IllegalArgumentException e) {
             throw new IllegalArgumentException("减去优惠券金额时出现错误: " + e.getMessage());
         }
@@ -632,11 +644,11 @@ public class PriceMechanismActivityServiceImpl implements IPriceMechanismActivit
                 throw new IllegalArgumentException("original 必须不为 null");
             }
             if (subtract == null || subtract.compareTo(BigDecimal.ZERO) <= 0) {
-                return original.setScale(1, RoundingMode.HALF_UP);
+                return original.setScale(2, RoundingMode.HALF_UP);
             }
             BigDecimal result = original.subtract(subtract);
             result = result.compareTo(BigDecimal.ZERO) < 0 ? BigDecimal.ZERO : result;
-            return result.setScale(1, RoundingMode.HALF_UP);
+            return result.setScale(2, RoundingMode.HALF_UP);
         } catch (IllegalArgumentException e) {
             throw new IllegalArgumentException("减去红包金额时出现错误: " + e.getMessage());
         }

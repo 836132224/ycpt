@@ -154,8 +154,11 @@ public class MaterialArchiveController extends BaseController
         if(result > 0){
             String inventoryName = materialArchive.getInventoryName();
             String inventoryCode = materialArchive.getInventoryCode();
-            String msg = "您收到了一条来自飞书物料管理档案维护的推送消息,存货编码为"+inventoryCode+",请及时前往测算平台进行档案维护";
+            String msg = "您收到了一条来自飞书物料管理档案维护的推送消息,存货编码为"+inventoryCode+",请及时前往测算平台进行档案维护，系统链接:http://internalai1.xajuzi.com/dataManagement/materialarchive";
+            //赵永霞
             TextMessage message = new TextMessage("27agc1f9",msg);
+            //李旗
+//            TextMessage message = new TextMessage("37gadf6e",msg);
             materialArchiveService.sendMessage(message);
             return toAjax(result);
         }else {
@@ -183,8 +186,11 @@ public class MaterialArchiveController extends BaseController
 	@DeleteMapping("/{ids}")
     public AjaxResult remove(@PathVariable Long[] ids)
     {
-        return toAjax(materialArchiveService.deleteMaterialArchiveByIds(ids));
+        int result = materialArchiveService.updateDelFlag(ids);
+        return AjaxResult.success(result);
+//        return toAjax(materialArchiveService.deleteMaterialArchiveByIds(ids));
     }
+
 
     /**
      * 导入物料档案数据

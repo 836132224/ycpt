@@ -100,4 +100,12 @@ public interface IMaterialArchiveService
      * @return
      */
     AjaxResult sendMessage(BaseFeishuMessage message);
+
+    /**
+     * 更新物料档案删除状态
+     * @param ids
+     * @return
+     */
+    int updateDelFlag(Long[] ids);
+
 }

@@ -1,6 +1,7 @@
 package com.ruoyi.pricemechanismfillingmain.domain;
 
 import com.ruoyi.common.annotation.Excel;
+import com.ruoyi.common.annotation.FieldPermission;
 import com.ruoyi.common.core.domain.BaseEntity;
 
 import java.math.BigDecimal;
@@ -21,6 +22,7 @@ public class PriceMechanismActivityMaterial extends BaseEntity {
 
     /** 货品名称 */
     @Excel(name = "货品名称")
+    @FieldPermission({"system:common:api","system:common1:api2"})
     private String materialName;
 
     /** 品牌 */
@@ -124,13 +126,16 @@ public class PriceMechanismActivityMaterial extends BaseEntity {
         this.materialCode = materialCode;
     }
 
+    @FieldPermission({"system:common:api","system:common1:api2"})
     public String getMaterialName() {
         return materialName;
     }
 
+    @FieldPermission({"system:common:api","system:common1:api2"})
     public void setMaterialName(String materialName) {
         this.materialName = materialName;
     }
+
 
     public String getMaterialBrand() {
         return materialBrand;

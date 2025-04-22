@@ -21,12 +21,13 @@
         <result property="createTime"    column="create_time"    />
         <result property="updateBy"    column="update_by"    />
         <result property="updateTime"    column="update_time"    />
+        <result property="delFlag"    column="del_flag"    />
     </resultMap>
 
     <sql id="selectMaterialArchiveVo">
         select id, inventory_subject, brand_key, inventory_code, inventory_name, inventory_short_name,
                inventory_spec, brand, product, unit_price, inventory_cost, tax_rate, create_by, create_time,
-               update_by, update_time from material_archive
+               update_by, update_time,del_flag from material_archive
     </sql>
 
     <select id="selectMaterialArchiveList" parameterType="MaterialArchive" resultMap="MaterialArchiveResult">
@@ -36,6 +37,8 @@
         left join price.price_bip_bd_material ppbb
         on ma.inventory_code = ppbb.material_code
         <where>
+            1 = 1
+            and ma.del_flag = 0
             <if test="inventorySubject != null  and inventorySubject != ''"> and inventory_subject = #{inventorySubject}</if>
             <if test="inventoryCode != null  and inventoryCode != ''"> and inventory_code = #{inventoryCode}</if>
             <if test="inventoryName != null  and inventoryName != ''"> and inventory_name like concat('%', #{inventoryName}, '%')</if>
@@ -54,16 +57,16 @@
     <!-- 在MaterialArchiveMapper.xml中添加 -->
     <select id="selectMaterialArchiveByInventoryCode" parameterType="String" resultMap="MaterialArchiveResult">
         <include refid="selectMaterialArchiveVo"/>
-        where inventory_code = #{inventoryCode}
+        where inventory_code = #{inventoryCode} and del_flag = 0
     </select>
 
     <select id="selectMaterialArchiveById" parameterType="Long" resultMap="MaterialArchiveResult">
         <include refid="selectMaterialArchiveVo"/>
-        where id = #{id}
+        where id = #{id} and del_flag = 0
     </select>
     <select id="selectAll" resultMap="MaterialArchiveResult">
         <include refid="selectMaterialArchiveVo"/>
-        where inventory_code like concat('%', #{inventoryCode}, '%')
+        where inventory_code like concat('%', #{inventoryCode}, '%') and del_flag = 0
     </select>
 <!--    <select id="selectFromWdt" resultType="com.ruoyi.materialarchive.domain.MaterialArchive">-->
 <!--        SELECT-->
@@ -93,7 +96,7 @@
         select distinct product from material_archive
         <where>
             <if test="brand != null  and brand != ''"> and brand = #{brand}</if>
-             and product != ''
+             and product != '' and del_flag = 0
         </where>
     </select>
     <select id="selectNewMaterialArchiveList" parameterType="MaterialArchive" resultMap="MaterialArchiveResult">
@@ -103,6 +106,8 @@
         left join price.price_bip_bd_material ppbb
         on ma.inventory_code = ppbb.material_code
         <where>
+            1 = 1
+            and ma.del_flag = 0
             <if test="inventorySubject != null  and inventorySubject != ''"> and inventory_subject = #{inventorySubject}</if>
             <if test="inventoryCode != null  and inventoryCode != ''"> and inventory_code = #{inventoryCode}</if>
             <if test="inventoryName != null  and inventoryName != ''"> and inventory_name like concat('%', #{inventoryName}, '%')</if>
@@ -176,6 +181,12 @@
             <if test="updateTime != null">update_time = #{updateTime},</if>
         </trim>
         where id = #{id}
+    </update>
+    <update id="updateDelflag" parameterType="String">
+        update material_archive set del_flag = '1' where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
     </update>
 
     <delete id="deleteMaterialArchiveById" parameterType="Long">
