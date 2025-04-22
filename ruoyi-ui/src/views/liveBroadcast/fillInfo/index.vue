@@ -315,6 +315,7 @@ function getInfoList () {
     activities.value.formData = { ...res.data }
     res.data.activities.forEach(item => {
       item.activityType = String(item.activityType)
+      item.has88vip = String(item.has88vip)
     })
     activities.value.tableData = res.data.activities
   })
@@ -326,6 +327,7 @@ function getDataNoIdList () {
     activities.value.formData = { ...res.data }
     res.data.activities.forEach(item => {
       item.activityType = String(item.activityType)
+      item.has88vip = String(item.has88vip)
     })
     activities.value.tableData = res.data.activities
   })
