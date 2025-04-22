@@ -79,4 +79,10 @@ public interface PriceMechanismFillingMainMapper  {
      */
     int totalByUserId(PriceMechanismFillingMain priceMechanismFillingMain);
 
+    /**
+     * 更新机制审批状态
+     * @param priceMechanismFillingMain
+     * @return
+     */
+    int updatePriceMechanismStatus(PriceMechanismFillingMain priceMechanismFillingMain);
 }

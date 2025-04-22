@@ -72,7 +72,7 @@ public interface IPriceMechanismFillingMainService {
      */
     int updateMechanismData(PriceMechanismFillingRequestDto priceMechanismFillingRequestDto);
 
-    int updateApprovalStatus(PriceMechanismFillingRequestDto priceMechanismFillingRequestDto);
+    int updateApprovalStatus(PriceMechanismFillingMain priceMechanismFillingMain);
 
     PriceMechanismFillingMain getDataNoId(String mechanismId);
 
