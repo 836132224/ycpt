@@ -344,7 +344,7 @@ const toCalculation = () => {
     proxy.$message.error('主品和秒杀品必须的品牌必须和上面填写的品牌一致')
     return
   }
-
+  form.value.roi = calculatedValue.value
   const validator = activities.value.tableData.map(activity => {
     let hasValidKey = true;
     let isActivityName = true;
