@@ -186,6 +186,7 @@ const open = ref(false);
 const loading = ref(true);
 const showSearch = ref(true);
 const ids = ref([]);
+const idsList = ref([])
 const single = ref(true);
 const multiple = ref(true);
 const total = ref(0);
@@ -304,6 +305,9 @@ function getfromWdt (query) {
 }
 // 多选框选中数据
 function handleSelectionChange (selection) {
+  idsList.value = selection
+  console.log(idsList.value);
+
   ids.value = selection.map(item => item.id);
   single.value = selection.length != 1;
   multiple.value = !selection.length;
@@ -382,6 +386,15 @@ function submitForm () {
 /** 删除按钮操作 */
 function handleDelete (row) {
   const _ids = row.id || ids.value;
+  if (row.inventoryCost) {
+    return proxy.$modal.msgError("存货成本已维护，无法删除");
+  }
+  if (ids.value.length > 0) {
+    const inventoryCost = idsList.value.every(res => res.inventoryCost)
+    if (inventoryCost) {
+      return proxy.$modal.msgError("所选物料数据项中存在存货成本，无法删除");
+    }
+  }
   proxy.$modal.confirm('是否确认删除所选物料的数据项？').then(function () {
     return delArchive(_ids);
   }).then(() => {

@@ -87,9 +87,10 @@
       <el-table-column label="操作" fixed="right" width="150" align="center">
         <template #default="scope">
           <el-link :underline="false" type="primary" @click="handleCurrentChange(scope.row)">查看</el-link>
-          <el-link :underline="false" type="primary" @click="toPage(scope.row, 'reuse')">复用</el-link>
+          <el-link :underline="false" type="primary" @click="toPage(scope.row, 'reuse')"
+            v-hasPermi="['system:scope:toPage']">复用</el-link>
           <el-link :underline="false" type="primary" v-if="scope.row.mechanismStatus == 0"
-            @click="toPage(scope.row, 'edit')">去编辑</el-link>
+            @click="toPage(scope.row, 'edit')" v-hasPermi="['system:scope:toPage']">去编辑</el-link>
         </template>
       </el-table-column>
     </el-table>
