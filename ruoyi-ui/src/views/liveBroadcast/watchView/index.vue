@@ -94,6 +94,7 @@ const tableProps = [
   { props: 'activityStartTime', label: '机制有效期', slots: 'activityStartTime' },
   { props: 'liveStreamingRevenueAfterTax', label: '直播价税后收入', slots: 'liveStreamingRevenueAfterTax' },
   { props: 'lowestPostTaxIncome', label: '最低价税后收入', slots: 'lowestPostTaxIncome' },
+  { props: 'secondHandStatus', label: '二手控价最终结果', slots: 'secondHandStatus' },
   { props: 'liveFinalEvaluationResult', label: '直播价最终评定结果', slots: 'liveFinalEvaluationResult' },
   { props: 'lowestFinalEvaluationResult', label: '最低价最终评定结果', slots: 'lowestFinalEvaluationResult' },
   // { props: 'marketAveragePrice', label: '市场均价', slots: 'marketAveragePrice' },
