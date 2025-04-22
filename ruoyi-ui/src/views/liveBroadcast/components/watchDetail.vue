@@ -51,7 +51,7 @@
 
           <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="8" v-if="itemdetail.activeName == '0'">
             <el-form-item label="坑位费" prop="pitFee">
-              {{ itemdetail.detail.pitFee }}
+              {{ $formatNumber(itemdetail.detail.pitFee) }}
             </el-form-item>
           </el-col>
           <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="8" v-if="itemdetail.activeName == '0'">
@@ -71,12 +71,12 @@
           </el-col>
           <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="8" v-if="itemdetail.activeName == '0'">
             <el-form-item label="坑产预估" prop="pitProductionEstimation">
-              {{ itemdetail.detail.pitProductionEstimation }}
+              {{ $formatNumber(itemdetail.detail.pitProductionEstimation) }}
             </el-form-item>
           </el-col>
           <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="8" v-if="itemdetail.activeName == '0'">
             <el-form-item label="Roi" prop="roi">
-              {{ itemdetail.detail.roi }}
+              {{ $formatNumber(itemdetail.detail.roi) }}
             </el-form-item>
           </el-col>
           <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="8">
@@ -103,6 +103,15 @@
                     {{ scope.row.activityType == 0 ? scope.row.activityStartTime :
                       scope.row.activityStartTime + ' ~ ' + scope.row.activityEndTime }}
                   </div>
+                  <div v-if="item.slots === 'retailTotalPrice'">
+                    {{ $formatNumber(scope.row.retailTotalPrice) }}
+                  </div>
+                  <div v-if="item.slots === 'materialPrice'">
+                    {{ $formatNumber(scope.row.materialPrice) }}
+                  </div>
+                  <div v-if="item.slots === 'promotionPriceControl'">
+                    {{ $formatNumber(scope.row.promotionPriceControl) }}
+                  </div>
                 </template>
               </el-table-column>
             </el-table>
@@ -114,6 +123,14 @@
             <div v-if="item.slots === 'packageDiscountRate'">
               {{ (scope.row.packageDiscountRate * 100).toFixed(2) + '%' }}
             </div>
+            <div v-if="item.slots === 'retailTotalPrice'"> {{ $formatNumber(scope.row.retailTotalPrice) }}</div>
+            <div v-if="item.slots === 'pagePrice'"> {{ $formatNumber(scope.row.pagePrice) }}</div>
+            <div v-if="item.slots === 'livePrice'"> {{ $formatNumber(scope.row.livePrice) }}</div>
+            <div v-if="item.slots === 'minPurchasePrice'"> {{ $formatNumber(scope.row.minPurchasePrice) }}</div>
+            <div v-if="item.slots === 'liveStreamingRevenueAfterTax'">
+              {{ $formatNumber(scope.row.liveStreamingRevenueAfterTax) }}
+            </div>
+            <div v-if="item.slots === 'lowestPostTaxIncome'"> {{ $formatNumber(scope.row.lowestPostTaxIncome) }}</div>
           </template>
         </el-table-column>
         <el-table-column prop="def1" label="直播价毛利率" show-overflow-tooltip align="center"
@@ -140,6 +157,9 @@
 
 <script setup>
 import { selectActDetailByMechanismId, selectMaterialByActId } from "@/api/calculation/materialarchive/materialarchive.js";
+import { getCurrentInstance } from 'vue';
+
+const { proxy } = getCurrentInstance();
 const itemdetail = defineModel('itemdetail', { default: {}, type: Object })
 const tableData = ref([]);
 const shopList = ref([]);

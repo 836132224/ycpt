@@ -61,6 +61,15 @@ import DictTag from '@/components/DictTag'
 
 const app = createApp(App)
 
+app.config.globalProperties.$formatNumber = (value) => {
+  if (isNaN(value) || value === null || value === undefined) return '0.00';
+  return Number(value).toLocaleString('en-US', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2
+  });
+};
+
+
 // 全局方法挂载
 app.config.globalProperties.useDict = useDict
 app.config.globalProperties.download = download

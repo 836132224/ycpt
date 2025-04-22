@@ -3,7 +3,6 @@
     <el-form :model="itemdetail" ref="userRef" :label-width="labelWidth" :label-position="labelPosition"
       class="responsive-detail-form">
       <el-row :gutter="20">
-        <!-- 每列添加响应式断点 -->
         <template v-for="(col, index) in visibleColumns" :key="index">
           <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" v-if="col.visible">
             <el-form-item :label="col.label" :prop="col.prop" class="detail-form-item">
@@ -27,6 +26,15 @@
                   {{ scope.row.activityType == 0 ? scope.row.activityStartTime :
                     scope.row.activityStartTime + ' ~ ' + scope.row.activityEndTime }}
                 </div>
+                <div v-if="item.slots === 'retailTotalPrice'">
+                  {{ $formatNumber(scope.row.retailTotalPrice) }}
+                </div>
+                <div v-if="item.slots === 'materialPrice'">
+                  {{ $formatNumber(scope.row.materialPrice) }}
+                </div>
+                <div v-if="item.slots === 'promotionPriceControl'">
+                  {{ $formatNumber(scope.row.promotionPriceControl) }}
+                </div>
               </template>
             </el-table-column>
           </el-table>
@@ -38,6 +46,14 @@
           <div v-if="item.slots === 'packageDiscountRate'">
             {{ (scope.row.packageDiscountRate * 100).toFixed(2) + '%' }}
           </div>
+          <div v-if="item.slots === 'retailTotalPrice'"> {{ $formatNumber(scope.row.retailTotalPrice) }}</div>
+          <div v-if="item.slots === 'pagePrice'"> {{ $formatNumber(scope.row.pagePrice) }}</div>
+          <div v-if="item.slots === 'livePrice'"> {{ $formatNumber(scope.row.livePrice) }}</div>
+          <div v-if="item.slots === 'minPurchasePrice'"> {{ $formatNumber(scope.row.minPurchasePrice) }}</div>
+          <div v-if="item.slots === 'liveStreamingRevenueAfterTax'">
+            {{ $formatNumber(scope.row.liveStreamingRevenueAfterTax) }}
+          </div>
+          <div v-if="item.slots === 'lowestPostTaxIncome'"> {{ $formatNumber(scope.row.lowestPostTaxIncome) }}</div>
         </template>
       </el-table-column>
       <el-table-column prop="def1" label="直播价毛利率" show-overflow-tooltip align="center"
@@ -59,6 +75,9 @@
 <script setup>
 import { onMounted, computed, onBeforeUnmount } from 'vue';
 import { getMechanismById } from "@/api/calculation/materialarchive/materialarchive.js";
+import { getCurrentInstance } from 'vue';
+
+const { proxy } = getCurrentInstance();
 const itemdetail = ref({})
 const tableData = ref([]);
 const shopList = ref([]);
@@ -66,7 +85,7 @@ const activeName = ref('')
 const expandedKeys = ref([]);
 const tableProps = [
   { props: 'activityName', label: '机制名称' },
-  { props: 'retailTotalPrice', label: '零售总价' },
+  { props: 'retailTotalPrice', label: '零售总价', slots: 'retailTotalPrice' },
   { props: 'pagePrice', label: '页面标价', slots: 'pagePrice' },
   { props: 'livePrice', label: '机制直播价', slots: 'livePrice' },
   { props: 'activityDetails', label: '活动详情', slots: 'activityDetails' },
@@ -116,21 +135,21 @@ const columns = computed(() => [
   { label: '填报人', prop: 'userName', visible: true },
   { label: '平台', prop: 'platformName', visible: true },
   { label: '大促等级', prop: 'promotionLevelName', visible: true },
-  { label: '达人名称', prop: 'expertName', visible: activeName.value === '0' },
-  { label: '达人等级', prop: 'expertLevelName', visible: activeName.value === '0' },
-  { label: '合作频次', prop: 'cooperationFrequencyName', visible: activeName.value === '0' },
+  { label: '达人名称', prop: 'expertName', visible: activeName.value == '0' },
+  { label: '达人等级', prop: 'expertLevelName', visible: activeName.value == '0' },
+  { label: '合作频次', prop: 'cooperationFrequencyName', visible: activeName.value == '0' },
   { label: '优惠方式', prop: 'discountMethodsName', visible: true },
-  { label: '坑位费', prop: 'pitFee', visible: activeName.value === '0' },
-  { label: '直播时间', prop: 'liveTime', visible: activeName.value === '0' },
+  { label: '坑位费', prop: 'pitFee', visible: activeName.value == '0', formatter: v => proxy.$formatNumber(v) },
+  { label: '直播时间', prop: 'liveTime', visible: activeName.value == '0' },
   {
     label: '佣金比例',
     prop: 'commissionRate',
-    visible: activeName.value === '0',
-    formatter: v => `${(v * 100).toFixed(3)}%`
+    visible: activeName.value == '0',
+    formatter: v => `${(v * 100).toFixed(2)}%`
   },
   { label: '直播间名称', prop: 'liveRoomName', visible: true },
-  { label: '坑产预估', prop: 'pitProductionEstimation', visible: activeName.value === '0' },
-  { label: 'Roi', prop: 'roi', visible: activeName.value === '0' },
+  { label: '坑产预估', prop: 'pitProductionEstimation', visible: activeName.value == '0', formatter: v => proxy.$formatNumber(v) },
+  { label: 'Roi', prop: 'roi', visible: activeName.value == '0', formatter: v => proxy.$formatNumber(v) },
   { label: '品牌', prop: 'brandDictionaryName', visible: true },
   { label: '备注', prop: 'remark', visible: true, fullWidth: true }
 ])

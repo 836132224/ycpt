@@ -86,7 +86,7 @@
       </el-table-column>
       <el-table-column label="操作" fixed="right" width="150" align="center">
         <template #default="scope">
-          <el-link :underline="false" type="primary" @click="toWatch(scope.row)">查看</el-link>
+          <el-link :underline="false" type="primary" @click="handleCurrentChange(scope.row)">查看</el-link>
           <el-link :underline="false" type="primary" @click="toPage(scope.row, 'reuse')">复用</el-link>
           <el-link :underline="false" type="primary" v-if="scope.row.mechanismStatus == 0"
             @click="toPage(scope.row, 'edit')">去编辑</el-link>
@@ -261,11 +261,11 @@ function handleAdd () {
 }
 function handleCurrentChange (val) {
   const width = window.innerWidth
-  if (width < 992) { // 平板
-    router.push('/priceCalculation/watchView?mechanismId=' + val.id + '&activeName=' + activeName.value)
-  } else { // 桌面
-    getDetail(val.id)
-  }
+  // if (width < 992) { // 平板
+  router.push('/priceCalculation/watchView?mechanismId=' + val.id + '&activeType=' + activeName.value)
+  // } else { // 桌面
+  //   getDetail(val.id)
+  // }
 }
 function getDetail (id) {
   getMechanismById(id).then(res => {
