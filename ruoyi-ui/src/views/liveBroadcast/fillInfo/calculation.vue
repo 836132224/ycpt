@@ -32,7 +32,6 @@
                   </el-form-item>
                 </el-col>
                 <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="8">
-
                   <el-form-item label="机制开始时期" v-if="item.activityType != 1"
                     :prop="`tableData.${index}.activityStartTime`" :rules="rules.activityStartTime">
                     <el-date-picker v-model="item.activityStartTime" type="datetime" placeholder="机制有效期"
@@ -47,8 +46,17 @@
                 </el-col>
                 <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="8"
                   v-if="activities.formData.platformName == '天猫' || activities.formData.platformName == '小红书'">
-                  <el-form-item label=" 活动详情">
+                  <el-form-item label="活动详情">
                     <el-button @click="handleView(item, index)">查看</el-button>
+                  </el-form-item>
+                </el-col>
+                <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="8"
+                  v-if="activities.formData.platformName == '天猫' || activities.formData.platformName == '小红书'">
+                  <el-form-item label="是否88vip" :prop="`tableData.${index}.has88vip`" :rules="rules.has88vip">
+                    <el-radio-group v-model="item.has88vip" class="ml-4">
+                      <el-radio value="0">是</el-radio>
+                      <el-radio value="1">否</el-radio>
+                    </el-radio-group>
                   </el-form-item>
                 </el-col>
                 <div v-if="item.isClick">
@@ -73,14 +81,6 @@
                       <el-form-item label="红包">
                         <el-input v-model.number="item.activityRedEnvelope" disabled>
                         </el-input>
-                      </el-form-item>
-                    </el-col>
-                    <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="8">
-                      <el-form-item label="88vip">
-                        <el-radio-group v-model="item.has88vip" class="ml-4" disabled>
-                          <el-radio value="0">是</el-radio>
-                          <el-radio value="1">否</el-radio>
-                        </el-radio-group>
                       </el-form-item>
                     </el-col>
                     <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="8">
@@ -256,9 +256,9 @@ const data = reactive({
     //   { required: true, message: "请输入红包", trigger: "blur" },
     //   { validator: validateNumber, trigger: 'blur', message: "请输入数字且小数保留两位", }
     // ],
-    // has88vip: [
-    //   { required: true, message: "请选择是否88vip", trigger: "blur" }
-    // ]
+    has88vip: [
+      { required: true, message: "请选择是否88vip", trigger: "change" }
+    ]
   }
 });
 const { form, rules } = toRefs(data);

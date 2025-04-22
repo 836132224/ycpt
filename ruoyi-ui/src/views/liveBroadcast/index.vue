@@ -63,25 +63,10 @@
           <div @click="handleCurrentChange(row)" class="point"> {{ row.id }} </div>
         </template>
       </el-table-column>
-      <el-table-column :prop="item.props" :label="item.label" v-for="item in tableProps" show-overflow-tooltip
-        :width="item.width" align="center" v-if="activeName == 0">
+      <el-table-column v-for="(item, index) in visibleTableProps" :key="index" :prop="item.props" :label="item.label"
+        :width="item.width" show-overflow-tooltip align="center">
         <template #default="scope" v-if="item.props == item.slots">
-          <div v-if="item.slots === 'mechanismStatus'">
-            <dict-tag :options="approve_status" :value="scope.row[item.props]" />
-          </div>
-          <!-- <div v-if="item.slots === 'mechanismStatus'">{{ formatVal(scope.row[item.props]) }}</div> -->
-          <div v-if="item.slots === 'createTime'">{{ parseTime(scope.row[item.props], '{y}-{m}-{d}') }}</div>
-          <div v-if="item.slots === 'liveTime'">{{ parseTime(scope.row[item.props], '{y}-{m}-{d}') }}</div>
-        </template>
-      </el-table-column>
-      <el-table-column :prop="item.props" :label="item.label" v-for="item in tableProps1" show-overflow-tooltip
-        :width="item.width" align="center" v-if="activeName == 1">
-        <template #default="scope" v-if="item.props == item.slots">
-          <div v-if="item.slots === 'mechanismStatus'">
-            <dict-tag :options="approve_status" :value="scope.row[item.props]" />
-          </div>
-          <div v-if="item.slots === 'createTime'">{{ parseTime(scope.row[item.props], '{y}-{m}-{d}') }}</div>
-          <div v-if="item.slots === 'liveTime'">{{ parseTime(scope.row[item.props], '{y}-{m}-{d}') }}</div>
+          {{ renderCell(item, scope.row) }}
         </template>
       </el-table-column>
       <el-table-column label="操作" fixed="right" width="150" align="center">
@@ -140,38 +125,48 @@ const itemdetail = ref({
 });
 const loading = ref(true);
 const tableData = ref([]);
-const tableProps = [
-  { props: 'createTime', label: '审批创建日期', width: 120, slots: 'createTime' },
-  { props: 'mechanismStatus', label: '审批状态', width: 120, slots: 'mechanismStatus' },
-  { props: 'approvalResult', label: '审批结果', width: 120, slots: 'approvalResult' },
-  { props: 'expertName', label: '达人名称', width: 120, slots: 'expertName', },
-  { props: 'platformName', label: '平台', width: 120, slots: 'platformName' },
-  { props: 'promotionLevelName', label: '大促等级', width: 120, slots: 'promotionLevelName' },
-  { props: 'expertLevelName', label: '达人等级', width: 120, slots: 'expertLevelName', },
-  { props: 'cooperationFrequencyName', label: '合作频次', width: 120, slots: 'cooperationFrequencyName', },
-  { props: 'discountMethodsName', label: '优惠方式', width: 120, slots: 'discountMethodsName' },
-  { props: 'pitFee', label: '坑位费', width: 120, slots: 'pitFee', },
-  { props: 'liveTime', label: '直播日期', width: 120, slots: 'liveTime', },
-  { props: 'liveRoomName', label: '直播间名称', slots: 'liveRoomName', width: 120 },
-  { props: 'commissionRate', label: '佣金比例', width: 120, slots: 'commissionRate', },
-  { props: 'pitProductionEstimation', label: '坑产预估', width: 120, slots: 'pitProductionEstimation', },
-  { props: 'roi', label: 'Roi', width: 120, slots: 'roi' },
-  { props: 'userPhone', label: '手机号', width: 120, slots: 'userPhone' },
-  { props: 'userName', label: '填报人', width: 120, slots: 'userName' },
-  { props: 'remark', label: '备注', slots: 'remark' },
-]
-const tableProps1 = [
-  { props: 'createTime', label: '审批创建日期', width: 120, slots: 'createTime' },
-  { props: 'mechanismStatus', label: '审批状态', width: 120, slots: 'mechanismStatus' },
-  { props: 'approvalResult', label: '审批结果', width: 120, slots: 'approvalResult' },
-  { props: 'platformName', label: '平台', width: 120, slots: 'platformName' },
-  { props: 'promotionLevelName', label: '大促等级', width: 120, slots: 'promotionLevelName' },
-  { props: 'discountMethodsName', label: '优惠方式', width: 120, slots: 'discountMethodsName' },
-  { props: 'liveRoomName', label: '直播间名称', slots: 'liveRoomName', width: 120 },
-  { props: 'userPhone', label: '手机号', width: 120, slots: 'userPhone' },
-  { props: 'userName', label: '填报人', width: 120, slots: 'userName' },
-  { props: 'remark', label: '备注', slots: 'remark' },
-]
+const tableProps = computed(() => [
+  { props: 'createTime', label: '审批创建日期', width: 120, slots: 'createTime', visible: true },
+  { props: 'mechanismStatus', label: '审批状态', width: 120, slots: 'mechanismStatus', visible: true },
+  { props: 'approvalResult', label: '审批结果', width: 120, slots: 'approvalResult', visible: true },
+  { props: 'expertName', label: '达人名称', width: 120, slots: 'expertName', visible: activeName.value == 0 },
+  { props: 'platformName', label: '平台', width: 120, slots: 'platformName', visible: true },
+  { props: 'promotionLevelName', label: '大促等级', width: 120, slots: 'promotionLevelName', visible: true },
+  { props: 'expertLevelName', label: '达人等级', width: 120, slots: 'expertLevelName', visible: activeName.value == 0 },
+  { props: 'cooperationFrequencyName', label: '合作频次', width: 120, slots: 'cooperationFrequencyName', visible: activeName.value == 0 },
+  { props: 'discountMethodsName', label: '优惠方式', width: 120, slots: 'discountMethodsName', visible: true },
+  { props: 'pitFee', label: '坑位费', width: 120, slots: 'pitFee', visible: activeName.value == 0 },
+  { props: 'liveTime', label: '直播日期', width: 120, slots: 'liveTime', visible: activeName.value == 0 },
+  { props: 'liveRoomName', label: '直播间名称', slots: 'liveRoomName', width: 180, visible: true },
+  { props: 'commissionRate', label: '佣金比例', width: 120, slots: 'commissionRate', visible: activeName.value == 0 },
+  { props: 'pitProductionEstimation', label: '坑产预估', width: 120, slots: 'pitProductionEstimation', visible: activeName.value == 0 },
+  { props: 'roi', label: 'Roi', width: 120, slots: 'roi', visible: activeName.value == 0 },
+  { props: 'userPhone', label: '手机号', width: 120, slots: 'userPhone', visible: true },
+  { props: 'userName', label: '填报人', width: 120, slots: 'userName', visible: true },
+  { props: 'remark', label: '备注', slots: 'remark', visible: true }
+]);
+const visibleTableProps = computed(() => {
+  return tableProps.value.filter(prop => prop.visible);
+});
+// 渲染单元格内容的方法
+const renderCell = (item, row) => {
+  if (item.props === item.slots) {
+    switch (item.slots) {
+      case 'mechanismStatus':
+        return `<dict-tag :options="${approve_status}" :value="${row[item.props]}" />`;
+      case 'createTime':
+      case 'liveTime':
+        return parseTime(row[item.props], '{y}-{m}-{d}');
+      case 'pitFee':
+      case 'roi':
+      case 'pitProductionEstimation':
+        return proxy.$formatNumber(row[item.props]);
+      default:
+        return row[item.props];
+    }
+  }
+  return row[item.props];
+};
 const formatVal = (val) => {
   const obj = {
     0: '未发起',
