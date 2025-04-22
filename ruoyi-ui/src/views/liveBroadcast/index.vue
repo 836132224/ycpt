@@ -66,7 +66,10 @@
       <el-table-column v-for="(item, index) in visibleTableProps" :key="index" :prop="item.props" :label="item.label"
         :width="item.width" show-overflow-tooltip align="center">
         <template #default="scope" v-if="item.props == item.slots">
-          {{ renderCell(item, scope.row) }}
+          <div v-if="item.props == 'mechanismStatus'">
+            <dict-tag :options="approve_status" :value="scope.row[item.props]" />
+          </div>
+          <div v-else> {{ renderCell(item, scope.row) }}</div>
         </template>
       </el-table-column>
       <el-table-column label="操作" fixed="right" width="150" align="center">
@@ -152,8 +155,6 @@ const visibleTableProps = computed(() => {
 const renderCell = (item, row) => {
   if (item.props === item.slots) {
     switch (item.slots) {
-      case 'mechanismStatus':
-        return `<dict-tag :options="${approve_status}" :value="${row[item.props]}" />`;
       case 'createTime':
       case 'liveTime':
         return parseTime(row[item.props], '{y}-{m}-{d}');
