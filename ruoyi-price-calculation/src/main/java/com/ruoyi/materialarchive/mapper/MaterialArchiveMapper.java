@@ -90,4 +90,11 @@ public interface MaterialArchiveMapper
     List<MaterialArchive> findTypeByBrand(String brand);
 
     List<MaterialArchive> selectNewMaterialArchiveList(MaterialArchive materialArchive);
+
+    /**
+     * 更新删除状态
+     * @param ids
+     * @return
+     */
+    int updateDelflag(Long[] ids);
 }

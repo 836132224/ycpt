@@ -455,6 +455,23 @@ public class PriceMechanismFillingMainServiceImpl implements IPriceMechanismFill
             String newId = UUID.randomUUID().toString().replace("-", "");
             priceMechanismActivity.setId(newId);
             priceMechanismActivity.setMechanismId("");
+            priceMechanismActivity.setActivityCrossStoreFull(null);
+            priceMechanismActivity.setActivityCrossStoreReduction(null);
+            priceMechanismActivity.setActivityCoupon(null);
+            priceMechanismActivity.setActivityRedEnvelope(null);
+            priceMechanismActivity.setActivityShoppingGoldRecharge(null);
+            priceMechanismActivity.setActivityShoppingGoldEarned(null);
+            priceMechanismActivity.setHas88vip(0);
+            priceMechanismActivity.setActivityDetails("");
+            priceMechanismActivity.setPackageDiscountRate(null);
+            priceMechanismActivity.setSecondHandStatus(null);
+            priceMechanismActivity.setaPriceStatus(null);
+            priceMechanismActivity.setSinglePriceStatus(null);
+            priceMechanismActivity.setMinPurchasePrice(null);
+            priceMechanismActivity.setLiveStreamingRevenueAfterTax(null);
+            priceMechanismActivity.setLiveFinalEvaluationResult("");
+            priceMechanismActivity.setLowestPostTaxIncome(null);
+            priceMechanismActivity.setLowestFinalEvaluationResult("");
             List<PriceMechanismActivityMaterial> materials = priceMechanismActivityMaterialMapper.selectByForeignKey(id);
             List<PriceMechanismActivityMaterial> newMaterials = new ArrayList<>();
             for (PriceMechanismActivityMaterial material : materials) {
