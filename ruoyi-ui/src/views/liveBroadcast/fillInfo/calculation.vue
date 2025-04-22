@@ -102,7 +102,7 @@
                 </el-col>
                 <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="8">
                   <el-form-item label="套装折扣率">
-                    {{ item.packageDiscountRate }}
+                    {{ item.packageDiscountRate ? (item.packageDiscountRate * 100).toFixed(2) + '%' : '' }}
                   </el-form-item>
                 </el-col>
                 <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="8">

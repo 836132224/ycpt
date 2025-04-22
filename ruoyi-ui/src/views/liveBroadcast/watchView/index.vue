@@ -33,13 +33,25 @@
         </template>
       </el-table-column>
       <el-table-column :prop="item.props" :label="item.label" v-for="item in tableProps" show-overflow-tooltip
-        align="center" width="150">
-        <template #default="scope" v-if="item.props == item.slots"> </template>
+        align="center">
+        <template #default="scope" v-if="item.props == item.slots">
+          <div v-if="item.slots === 'packageDiscountRate'">
+            {{ (scope.row.packageDiscountRate * 100).toFixed(2) + '%' }}
+          </div>
+        </template>
       </el-table-column>
       <el-table-column prop="def1" label="直播价毛利率" show-overflow-tooltip align="center"
-        v-hasPermi="['system:pricemechanismfillingmain:isTrue']" width="150" />
+        v-hasPermi="['system:pricemechanismfillingmain:isTrue']">
+        <template #default="scope">
+          {{ (scope.row.def1 * 100).toFixed(2) + '%' }}
+        </template>
+      </el-table-column>
       <el-table-column prop="def2" label="最低价毛利率" show-overflow-tooltip align="center"
-        v-hasPermi="['system:pricemechanismfillingmain:isTrue']" width="150" />
+        v-hasPermi="['system:pricemechanismfillingmain:isTrue']">
+        <template #default="scope">
+          {{ (scope.row.def2 * 100).toFixed(2) + '%' }}
+        </template>
+      </el-table-column>
     </el-table>
   </div>
 </template>
@@ -54,7 +66,7 @@ const activeName = ref('')
 const expandedKeys = ref([]);
 const tableProps = [
   { props: 'activityName', label: '机制名称' },
-  { props: 'pagePrice', label: '零售总价' },
+  { props: 'retailTotalPrice', label: '零售总价' },
   { props: 'pagePrice', label: '页面标价', slots: 'pagePrice' },
   { props: 'livePrice', label: '机制直播价', slots: 'livePrice' },
   { props: 'activityDetails', label: '活动详情', slots: 'activityDetails' },

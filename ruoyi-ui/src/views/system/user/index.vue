@@ -9,7 +9,7 @@
               <el-input v-model="deptName" placeholder="请输入部门名称" clearable prefix-icon="Search"
                 style="margin-bottom: 20px" />
             </div>
-            <div class="head-container">
+            <div class="head-container" style="max-height: 70vh;overflow-y: auto;">
               <el-tree :data="deptOptions" :props="{ label: 'label', children: 'children' }"
                 :expand-on-click-node="false" :filter-node-method="filterNode" ref="deptTreeRef" node-key="id"
                 highlight-current default-expand-all @node-click="handleNodeClick" />

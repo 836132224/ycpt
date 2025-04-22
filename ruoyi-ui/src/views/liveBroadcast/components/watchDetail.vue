@@ -61,7 +61,7 @@
           </el-col>
           <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="8" v-if="itemdetail.activeName == '0'">
             <el-form-item label="佣金比例" prop="commissionRate" style="width: 100%;">
-              {{ (itemdetail.detail.commissionRate * 100).toFixed(3) + '%' }}
+              {{ (itemdetail.detail.commissionRate * 100).toFixed(2) + '%' }}
             </el-form-item>
           </el-col>
           <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="8">
@@ -110,12 +110,24 @@
         </el-table-column>
         <el-table-column :prop="item.props" :label="item.label" v-for="item in tableProps" show-overflow-tooltip
           align="center">
-          <template #default="scope" v-if="item.props == item.slots"> </template>
+          <template #default="scope" v-if="item.props == item.slots">
+            <div v-if="item.slots === 'packageDiscountRate'">
+              {{ (scope.row.packageDiscountRate * 100).toFixed(2) + '%' }}
+            </div>
+          </template>
         </el-table-column>
         <el-table-column prop="def1" label="直播价毛利率" show-overflow-tooltip align="center"
-          v-hasPermi="['system:pricemechanismfillingmain:isTrue']" />
+          v-hasPermi="['system:pricemechanismfillingmain:isTrue']">
+          <template #default="scope">
+            {{ (scope.row.def1 * 100).toFixed(2) + '%' }}
+          </template>
+        </el-table-column>
         <el-table-column prop="def2" label="最低价毛利率" show-overflow-tooltip align="center"
-          v-hasPermi="['system:pricemechanismfillingmain:isTrue']" />
+          v-hasPermi="['system:pricemechanismfillingmain:isTrue']">
+          <template #default="scope">
+            {{ (scope.row.def2 * 100).toFixed(2) + '%' }}
+          </template>
+        </el-table-column>
       </el-table>
       <template #footer>
         <span class="dialog-footer">
