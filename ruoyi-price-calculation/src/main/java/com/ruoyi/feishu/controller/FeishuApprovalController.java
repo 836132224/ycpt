@@ -56,71 +56,71 @@ public class FeishuApprovalController {
     private FeishuConfig feishuConfig;
 
 
-//    @PostMapping("/synApprovalStatus")
-//    public AjaxResult synApprovalStatus(@RequestBody String requestBody) {
-//        System.out.println("回调数据：" + requestBody);
-//        // 处理解析飞书回调数据
-//        try {
-//            FeishuCallbackData callbackData = parseCallbackData(requestBody);
-//            String status = callbackData.getStatus();
-//            int approvalStatus;
-//            String approvalResult = "未发起";
-//            if (status.equals("PENDING")) {
-//                approvalStatus = 2;
-//                approvalResult = "进行中";
-//            } else if (status.equals("APPROVED")) {
-//                approvalStatus = 3;
-//                approvalResult = "已结束";
-//            } else if (status.equals("REJECTED")) {
-//                approvalStatus = 4;
-//                approvalResult = "已结束";
-//            } else if (status.equals("CANCELED")) {
-//                approvalStatus = 1;
-//                approvalResult = "已结束";
-//            } else if (status.equals("DELETED")) {
-//                approvalStatus = 5;
-//                approvalResult = "已结束";
-//            } else {
-//                approvalStatus = 0;
-//                approvalResult = "未发起";
-//            }
-//            PriceMechanismFillingMain priceMechanismFillingMain = new PriceMechanismFillingMain();
-//            priceMechanismFillingMain.setMechanismStatus(approvalStatus);
-//            priceMechanismFillingMain.setApprovalResult(approvalResult);
-//            priceMechanismFillingMain.setApprovalProcessId(callbackData.getApprovalId());
-//            // 更新审批状态
-//            updateApprovalStatus(priceMechanismFillingMain);
-//            return AjaxResult.success("审批状态更新成功");
-//        } catch (Exception e) {
-//            e.printStackTrace();
-//            return AjaxResult.error("审批状态更新异常");
-//        }
-//    }
-//
-//    private FeishuCallbackData parseCallbackData(String requestBody) {
-//        // 使用Jackson或其他JSON库解析回调数据
-//        ObjectMapper objectMapper = new ObjectMapper();
-//        try {
-//            return objectMapper.readValue(requestBody, FeishuCallbackData.class);
-//        } catch (JsonProcessingException e) {
-//            throw new RuntimeException("Failed to parse callback data", e);
-//        }
-//    }
-//
-//    private void updateApprovalStatus(PriceMechanismFillingMain priceMechanismFillingMain) {
-//        priceMechanismFillingMainService.updateApprovalStatus(priceMechanismFillingMain);
-//    }
-//
-//
-//    @GetMapping("/getApprovalStatus")
-//    public AjaxResult getApprovalStatus(@RequestParam String instanceId) {
-//        JSONObject jsonObject = feishuApprovalService.getApprovalStatus(instanceId);
-//        AjaxResult ajaxResult = AjaxResult.success();
-//        ajaxResult.put("code", jsonObject.getIntValue("code"));
-//        ajaxResult.put("msg", jsonObject.getString("msg"));
-//        ajaxResult.put("data", jsonObject.getJSONObject("data"));
-//        return ajaxResult;
-//    }
+    @PostMapping("/synApprovalStatus")
+    public AjaxResult synApprovalStatus(@RequestBody String requestBody) {
+        System.out.println("回调数据：" + requestBody);
+        // 处理解析飞书回调数据
+        try {
+            FeishuCallbackData callbackData = parseCallbackData(requestBody);
+            String status = callbackData.getStatus();
+            int approvalStatus;
+            String approvalResult = "未发起";
+            if (status.equals("PENDING")) {
+                approvalStatus = 2;
+                approvalResult = "进行中";
+            } else if (status.equals("APPROVED")) {
+                approvalStatus = 3;
+                approvalResult = "已结束";
+            } else if (status.equals("REJECTED")) {
+                approvalStatus = 4;
+                approvalResult = "已结束";
+            } else if (status.equals("CANCELED")) {
+                approvalStatus = 1;
+                approvalResult = "已结束";
+            } else if (status.equals("DELETED")) {
+                approvalStatus = 5;
+                approvalResult = "已结束";
+            } else {
+                approvalStatus = 0;
+                approvalResult = "未发起";
+            }
+            PriceMechanismFillingMain priceMechanismFillingMain = new PriceMechanismFillingMain();
+            priceMechanismFillingMain.setMechanismStatus(approvalStatus);
+            priceMechanismFillingMain.setApprovalResult(approvalResult);
+            priceMechanismFillingMain.setApprovalProcessId(callbackData.getApprovalId());
+            // 更新审批状态
+            updateApprovalStatus(priceMechanismFillingMain);
+            return AjaxResult.success("审批状态更新成功");
+        } catch (Exception e) {
+            e.printStackTrace();
+            return AjaxResult.error("审批状态更新异常");
+        }
+    }
+
+    private FeishuCallbackData parseCallbackData(String requestBody) {
+        // 使用Jackson或其他JSON库解析回调数据
+        ObjectMapper objectMapper = new ObjectMapper();
+        try {
+            return objectMapper.readValue(requestBody, FeishuCallbackData.class);
+        } catch (JsonProcessingException e) {
+            throw new RuntimeException("Failed to parse callback data", e);
+        }
+    }
+
+    private void updateApprovalStatus(PriceMechanismFillingMain priceMechanismFillingMain) {
+        priceMechanismFillingMainService.updateApprovalStatus(priceMechanismFillingMain);
+    }
+
+
+    @GetMapping("/getApprovalStatus")
+    public AjaxResult getApprovalStatus(@RequestParam String instanceId) {
+        JSONObject jsonObject = feishuApprovalService.getApprovalStatus(instanceId);
+        AjaxResult ajaxResult = AjaxResult.success();
+        ajaxResult.put("code", jsonObject.getIntValue("code"));
+        ajaxResult.put("msg", jsonObject.getString("msg"));
+        ajaxResult.put("data", jsonObject.getJSONObject("data"));
+        return ajaxResult;
+    }
 
 
     @PostMapping("/submit")
