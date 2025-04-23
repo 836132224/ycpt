@@ -53,7 +53,7 @@
     <el-row style="margin-bottom: 10px;">
       <el-button type="warning" plain icon="Download" @click="handleExport"
         v-hasPermi="['system:pricemechanismfillingmain:export']">导出</el-button>
-      <el-button type="primary" plain icon="Plus" @click="handleAdd">新增</el-button>
+      <el-button type="primary" plain icon="Plus" @click="handleAdd" v-hasPermi="['system:scope:toPage']">新增</el-button>
     </el-row>
     <el-table :data="tableData" style="width: 100%">
       <el-table-column label="ID" width="110" align="center" show-overflow-tooltip>
