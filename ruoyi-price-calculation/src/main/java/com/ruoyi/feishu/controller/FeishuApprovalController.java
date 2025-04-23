@@ -122,7 +122,9 @@ public class FeishuApprovalController {
         return ajaxResult;
     }
 
-
+    /**
+     * 原始业务系统链接
+     */
     @PostMapping("/submit")
     public AjaxResult submitApproval(@RequestBody PriceMechanismFillingRequestDto priceMechanismFillingRequestDto) {
         try {
@@ -144,8 +146,6 @@ public class FeishuApprovalController {
                 value = "m96r3n6u-y91kssb98jg-0";
             }
             JSONArray formData = new JSONArray();
-
-
 
             JSONObject typeObject = new JSONObject();
             typeObject.put("id", "widget17440109678450001");
@@ -231,7 +231,6 @@ public class FeishuApprovalController {
             String mechanismId = priceMechanismFillingRequestDto.getId();
             String activeType = priceMechanismFillingRequestDto.getMechanismType().toString();
 
-
             JSONObject detail = new JSONObject();
             detail.put("id", "widget17440112427880001");
             detail.put("name", "审批详情");
@@ -263,6 +262,21 @@ public class FeishuApprovalController {
                 BigDecimal commissionRateDecimal = commissionRate.divide(BigDecimal.valueOf(100), 4, RoundingMode.HALF_UP);
                 priceMechanismFillingMain.setCommissionRate(commissionRateDecimal);
             }
+            String approvalResult = "进行中";
+            if (i == 2) {
+                approvalResult = "进行中";
+            } else if (i == 3) {
+                approvalResult = "已结束";
+            } else if (i == 4) {
+                approvalResult = "已结束";
+            } else if (i == 1) {
+                approvalResult = "已结束";
+            } else if (i == 5) {
+                approvalResult = "已结束";
+            } else {
+                approvalResult = "未发起";
+            }
+            priceMechanismFillingMain.setApprovalResult(approvalResult);
             priceMechanismFillingMainService.updatePriceMechanismFillingMain(priceMechanismFillingMain);
             return AjaxResult.success("提交成功，请前往飞书审批流程查看详情", url);
         } catch (Exception e) {
@@ -270,6 +284,178 @@ public class FeishuApprovalController {
             return AjaxResult.error("提交审批失败: " + e.getMessage());
         }
     }
+
+//    /**
+//     * 构建审批回调链接
+//     * @param priceMechanismFillingRequestDto
+//     * @return
+//     */
+//    @PostMapping("/submit")
+//    public AjaxResult submitApproval(@RequestBody PriceMechanismFillingRequestDto priceMechanismFillingRequestDto) {
+//        try {
+//            // 获取当前用户手机号
+//            Long userId = SecurityUtils.getUserId();
+//            // 用户的userId（飞书系统用户唯一标识）
+//            SysUser sysUser = sysUserService.selectUserById(userId);
+//            String feishuUserId = sysUser.getFeishuGlobalUserid();
+//            if (feishuUserId == null) {
+//                return AjaxResult.error("未找到对应的飞书用户");
+//            }
+//
+//            // 获取机制类型（0-达播，1-自播）
+//            Integer mechanismType = priceMechanismFillingRequestDto.getMechanismType();
+//            String value = "";
+//            if (mechanismType == 0) {
+//                value = "m96r3n6u-o290jw4145-0";
+//            } else {
+//                value = "m96r3n6u-y91kssb98jg-0";
+//            }
+//            JSONArray formData = new JSONArray();
+//
+//            JSONObject typeObject = new JSONObject();
+//            typeObject.put("id", "widget17440109678450001");
+//            typeObject.put("name", "线上类型");
+//            typeObject.put("type", "radioV2");
+//            typeObject.put("value", value);
+//            formData.add(typeObject);
+//
+//            JSONObject level = new JSONObject();
+//            String promotionLevelName = priceMechanismFillingRequestDto.getPromotionLevelName();
+//            if ("日常".equals(promotionLevelName)) {
+//                value = "m96r5b9w-x1peuboe3c-0";
+//            } else if ("A级".equals(promotionLevelName)) {
+//                value = "m96r5b9w-wh8xlentpzj-0";
+//            } else if ("S级".equals(promotionLevelName)) {
+//                value = "m96r5b9w-22mwat10bik-0";
+//            } else if ("618".equals(promotionLevelName)) {
+//                value = "m96r5ba4-11wzgt0nrt1p-1";
+//            } else if ("双11".equals(promotionLevelName)) {
+//                value = "m96r5ba4-bgoqyc0b95t-3";
+//            }
+//            level.put("id", "widget17440110457160001");
+//            level.put("name", "大促等级");
+//            level.put("type", "radioV2");
+//            level.put("value", value);
+//            formData.add(level);
+//
+//            JSONObject brand = new JSONObject();
+//            String brandDictionaryName = priceMechanismFillingRequestDto.getBrandDictionaryName();
+//            if ("可复美".equals(brandDictionaryName)) {
+//                value = "$i18n-m96qrc2j-0lvlvyv4h1em-20";
+//            } else if ("可丽金".equals(brandDictionaryName)) {
+//                value = "m96r7plg-usdh3zq0mm-1";
+//            } else if ("可预".equals(brandDictionaryName)) {
+//                value = "m96r7plg-wwypuxbw9up-3";
+//            } else if ("欣苷".equals(brandDictionaryName)) {
+//                value = "m96r7plg-4422xw510fp-5";
+//            } else if ("参苷".equals(brandDictionaryName)) {
+//                value = "m96r7plg-zngum8myfr-7";
+//            } else if ("可痕".equals(brandDictionaryName)) {
+//                value = "m96r7plg-ywuww81e2ba-9";
+//            } else {
+//                value = "m96r7plg-sihcskbth7d-11";
+//            }
+//            brand.put("id", "widget17440111127320001");
+//            brand.put("name", "品牌");
+//            brand.put("type", "radioV2");
+//            brand.put("value", value);
+//            formData.add(brand);
+//
+//            // 保存或更新数据
+//            String id = priceMechanismFillingRequestDto.getId();
+//            PriceMechanismFillingMain priceMechanismFillingMain = new PriceMechanismFillingMain();
+//            if (Objects.isNull(id)) {
+//                // 新增数据
+//                priceMechanismFillingMain.setId(SequenceGenerator.getNextSequenceId());
+//                Long deptId = SecurityUtils.getDeptId();
+//                priceMechanismFillingMain.setUserId(userId);
+//                priceMechanismFillingMain.setDeptId(deptId);
+//                priceMechanismFillingMain.setMechanismStatus(0);
+//
+//                List<PriceMechanismFillingMain> priceMechanismFillingMains = priceMechanismFillingMainService.selectPriceMechanismFillingMainList(priceMechanismFillingMain);
+//                if (priceMechanismFillingMains.size() >= 3) {
+//                    return AjaxResult.error("您的填报暂存数量已经达到三次,请提交审批通过后重新填报");
+//                }
+//                BeanUtils.copyProperties(priceMechanismFillingRequestDto, priceMechanismFillingMain);
+//                PriceMechanismFillingMain result = priceMechanismFillingMainService.insertPriceMechanism(priceMechanismFillingRequestDto);
+//                if (result == null) {
+//                    return AjaxResult.error("数据保存失败");
+//                }
+//                priceMechanismFillingRequestDto.setId(result.getId());
+//            } else {
+//                // 更新数据
+//                priceMechanismFillingMain.setId(id);
+//                BeanUtils.copyProperties(priceMechanismFillingRequestDto, priceMechanismFillingMain);
+//                int updateResult = priceMechanismFillingMainService.updatePriceMechanismFillingMain(priceMechanismFillingMain);
+//                if (updateResult <= 0) {
+//                    return AjaxResult.error("数据更新失败");
+//                }
+//            }
+//
+//            // 生成授权链接
+//            String mechanismId = priceMechanismFillingRequestDto.getId();
+//            String activeType = priceMechanismFillingRequestDto.getMechanismType().toString();
+//            String originalUrl = "http://internalai1.xajuzi.com/priceCalculation/watchView?mechanismId="+mechanismId+"&activeType="+activeType;
+//
+//            // 生成飞书免登链接（包裹原始链接）
+//            String redirectUri = URLEncoder.encode(originalUrl, "UTF-8");
+//            String authUrl = "https://open.feishu.cn/open-apis/authen/v1/index?" +
+//                    "redirect_uri=" + redirectUri +
+//                    "&app_id=" + feishuConfig.getAppId() + // 从配置获取飞书应用ID
+//                    "&state=" + mechanismId; // 可选参数，可用于安全验证
+//
+//            JSONObject detail = new JSONObject();
+//            detail.put("id", "widget17440112427880001");
+//            detail.put("name", "审批详情");
+//            detail.put("type", "input");
+//            log.info("飞书回调url{}", authUrl);
+//            detail.put("value", authUrl); // 这里放入的是飞书免登链接
+//            formData.add(detail);
+//
+//            JSONObject number = new JSONObject();
+//            number.put("id", "widget17450325535020001");
+//            number.put("name", "测算机制流水号");
+//            number.put("type", "input");
+//            number.put("value", priceMechanismFillingRequestDto.getId());
+//            formData.add(number);
+//            String form = JSONArray.toJSONString(formData);
+//
+//            // 提交审批
+//            JSONObject jsonObject = feishuApprovalService.submitApproval(feishuUserId, form);
+//            log.info("飞书审批提交结果：{}", jsonObject);
+//            JSONObject data = jsonObject.getJSONObject("data");
+//            String approvalCode = data.getString("instance_code");
+//
+//            priceMechanismFillingRequestDto.setApprovalProcessId(approvalCode);
+//            int i = feishuApprovalService.syncApprovalStatus(approvalCode);
+//            BeanUtils.copyProperties(priceMechanismFillingRequestDto, priceMechanismFillingMain);
+//            BigDecimal commissionRate = priceMechanismFillingMain.getCommissionRate();
+//            if (commissionRate != null) {
+//                BigDecimal commissionRateDecimal = commissionRate.divide(BigDecimal.valueOf(100), 4, RoundingMode.HALF_UP);
+//                priceMechanismFillingMain.setCommissionRate(commissionRateDecimal);
+//            }
+//            String approvalResult = "进行中";
+//            if (i == 2) {
+//                approvalResult = "进行中";
+//            } else if (i == 3) {
+//                approvalResult = "已结束";
+//            } else if (i == 4) {
+//                approvalResult = "已结束";
+//            } else if (i == 1) {
+//                approvalResult = "已结束";
+//            } else if (i == 5) {
+//                approvalResult = "已结束";
+//            } else {
+//                approvalResult = "未发起";
+//            }
+//            priceMechanismFillingMain.setApprovalResult(approvalResult);
+//            priceMechanismFillingMainService.updatePriceMechanismFillingMain(priceMechanismFillingMain);
+//            return AjaxResult.success("提交成功，请前往飞书审批流程查看详情", authUrl);
+//        } catch (Exception e) {
+//            log.error("提交审批失败", e);
+//            return AjaxResult.error("提交审批失败: " + e.getMessage());
+//        }
+//    }
 
 
     /**
@@ -289,13 +475,7 @@ public class FeishuApprovalController {
     }
 
 
-    /**
-     * 生成飞书授权链接
-     *
-     * @param mechanismId 机制ID
-     * @param activeType  活动类型
-     * @return 生成的授权链接
-     */
+
     /**
      * 生成飞书授权链接
      *

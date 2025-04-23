@@ -155,11 +155,16 @@ public class MaterialArchiveController extends BaseController
             String inventoryName = materialArchive.getInventoryName();
             String inventoryCode = materialArchive.getInventoryCode();
             String msg = "您收到了一条来自飞书物料管理档案维护的推送消息,存货编码为"+inventoryCode+",请及时前往测算平台进行档案维护，系统链接:http://internalai1.xajuzi.com/dataManagement/materialarchive";
-            //赵永霞
+            //赵永霞维护成本价
             TextMessage message = new TextMessage("27agc1f9",msg);
+
+            String twoMsg = "您收到了一条来自飞书业财平台的推送消息,存货名称为"+inventoryName+",请及时前往业财平台进行二手价维护，系统链接:http://internalai1.xajuzi.com/dataManagement/pricecontrolrule";
+            //李姝璇维护二手价
+            TextMessage message2 = new TextMessage("f1c5159f",twoMsg);
             //李旗
 //            TextMessage message = new TextMessage("37gadf6e",msg);
             materialArchiveService.sendMessage(message);
+            materialArchiveService.sendMessage(message2);
             return toAjax(result);
         }else {
             return AjaxResult.error("新增失败，请联系技术人员进行排查");

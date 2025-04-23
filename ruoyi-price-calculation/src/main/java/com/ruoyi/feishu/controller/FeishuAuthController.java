@@ -1,9 +1,11 @@
 package com.ruoyi.feishu.controller;
 
+import cn.hutool.json.JSONObject;
 import com.ruoyi.common.core.domain.AjaxResult;
 import com.ruoyi.common.core.domain.entity.SysDept;
 import com.ruoyi.common.core.domain.entity.SysUser;
 import com.ruoyi.common.core.domain.model.LoginUser;
+import com.ruoyi.common.utils.SecurityUtils;
 import com.ruoyi.feishu.config.FeishuConfig;
 import com.ruoyi.feishu.domain.UserBasicInfo;
 import com.ruoyi.framework.web.service.SysPermissionService;
@@ -16,6 +18,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 
 import org.springframework.web.bind.annotation.*;
 
+import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.net.URLEncoder;
@@ -23,6 +26,8 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+
+import static com.ruoyi.framework.datasource.DynamicDataSourceContextHolder.log;
 
 
 @RestController
@@ -45,8 +50,35 @@ public class FeishuAuthController {
     private SysPermissionService permissionService;
 
     @Autowired
-    private ISysDeptService deptService;
+    private ISysUserService sysUserService;
 
+
+    @GetMapping("/watchView")
+    public String watchView(@RequestParam String mechanismId,
+                            @RequestParam String activeType,
+                            @RequestParam(value = "code", required = false) String code,
+                            HttpServletRequest request) {
+        try {
+            // 如果有code参数，说明是从飞书免登跳转过来的
+            if (code != null && !code.isEmpty()) {
+                // 1. 获取飞书用户信息
+                Long userId = SecurityUtils.getUserId();
+
+                // 2. 根据飞书用户ID获取系统用户
+                SysUser sysUser = sysUserService.selectUserById(userId);
+                if (sysUser != null) {
+
+                    request.getSession().setAttribute("currentUser", sysUser);
+                }
+            }
+            // 4. 继续原有逻辑（不需要重定向，保持原有URL）
+            // 这里应该是你原有的业务处理逻辑
+            return "priceCalculation/watchView"; // 返回原有视图
+        } catch (Exception e) {
+            log.error("免登处理失败", e);
+            return "redirect:/login"; // 失败时跳转到登录页
+        }
+    }
 
     /**
      * 跳转到飞书登录页
