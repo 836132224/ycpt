@@ -159,5 +159,18 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
 	<select id="selectFeishuDeptList" resultType="java.util.Map">
 		select * from syn_feishu_group
 	</select>
+	<select id="selectDeptNewList" resultMap="SysDeptResult">
+		<include refid="selectDeptVo"/>
+		where d.del_flag = '0'
+		<if test="deptId != null">
+			AND d.dept_id = #{deptId}
+		</if>
+		<if test="parentId != null">
+			AND d.parent_id = #{parentId}
+		</if>
+		<if test="deptName != null and deptName != ''">
+			AND d.dept_name LIKE CONCAT('%', #{deptName}, '%')
+		</if>
+	</select>
 
 </mapper>

@@ -126,4 +126,5 @@ public interface SysDeptMapper
      */
     List<Map<String,Object>> selectFeishuDeptList();
 
+    List<SysDept> selectDeptNewList(SysDept dept);
 }

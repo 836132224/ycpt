@@ -212,8 +212,8 @@
             </if>
             <if test="deptIds != null and deptIds.size() > 0">
                 AND dept_id IN
-                <foreach collection="deptIds" item="deptId" open="(" separator="," close=")">
-                    #{deptId}
+                <foreach collection="deptIds" item="did" open="(" separator="," close=")">
+                    #{did}
                 </foreach>
             </if>
         </where>

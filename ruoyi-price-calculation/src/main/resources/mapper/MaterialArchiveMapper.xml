@@ -40,7 +40,7 @@
             1 = 1
             and ma.del_flag = 0
             <if test="inventorySubject != null  and inventorySubject != ''"> and inventory_subject = #{inventorySubject}</if>
-            <if test="inventoryCode != null  and inventoryCode != ''"> and inventory_code = #{inventoryCode}</if>
+            <if test="inventoryCode != null  and inventoryCode != ''"> and inventory_code like concat('%', #{inventoryCode}, '%')</if>
             <if test="inventoryName != null  and inventoryName != ''"> and inventory_name like concat('%', #{inventoryName}, '%')</if>
             <if test="inventoryShortName != null  and inventoryShortName != ''"> and inventory_short_name like concat('%', #{inventoryShortName}, '%')</if>
             <if test="inventorySpec != null  and inventorySpec != ''"> and inventory_spec = #{inventorySpec}</if>
@@ -57,7 +57,7 @@
     <!-- 在MaterialArchiveMapper.xml中添加 -->
     <select id="selectMaterialArchiveByInventoryCode" parameterType="String" resultMap="MaterialArchiveResult">
         <include refid="selectMaterialArchiveVo"/>
-        where inventory_code = #{inventoryCode} and del_flag = 0
+        where inventory_code like concat('%', #{inventoryCode}, '%') and del_flag = 0
     </select>
 
     <select id="selectMaterialArchiveById" parameterType="Long" resultMap="MaterialArchiveResult">

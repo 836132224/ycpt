@@ -361,6 +361,11 @@ public class SysDeptServiceImpl implements ISysDeptService
         return deptMapper.deleteDeptById(deptId);
     }
 
+    @Override
+    public List<SysDept> seleDeptNewList(SysDept dept) {
+        return deptMapper.selectDeptNewList(dept);
+    }
+
     /**
      * 递归列表
      */

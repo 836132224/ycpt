@@ -68,47 +68,73 @@ public class PriceMechanismFillingMainServiceImpl implements IPriceMechanismFill
         LoginUser loginUser = SecurityUtils.getLoginUser();
         Long userId = loginUser.getUserId();
         Long deptId = loginUser.getDeptId();
-        List<String> roles = sysRoleService.selectRoleKeysByUserId(userId);
+        List<String> roles = sysRoleService.selectRoleKeysByUserId(userId); // 使用统一的方法获取角色
 
         // 设置查询条件
-        if(!roles.contains("allDataManage") && userId != 1L) {
-            if(roles.contains("datamanager")) {
-                priceMechanismFillingMain.setDeptIds(getSubDepartmentIds(deptId));
+        if (!hasAllDataPermission(roles, userId)) {
+            if (isDataManager(roles)) {
+                // 获取完整的部门ID层级结构
+                List<Long> deptIds = getCompleteDeptHierarchy(deptId);
+                priceMechanismFillingMain.setDeptIds(deptIds);
+                log.debug("查询部门范围: {}", deptIds); // 添加日志
             } else {
                 priceMechanismFillingMain.setUserId(userId);
             }
         }
 
         PageUtils.startPage();
-        // 执行查询
         return priceMechanismFillingMainMapper.selectPriceMechanismFillingMainList(priceMechanismFillingMain);
     }
 
-
-    // 获取用户角色列表方法
-    public List<String> getUserRoles(Long userId) {
-        return sysRoleService.selectRoleKeysByUserId(userId);
+    // 判断是否有全部数据权限
+    private boolean hasAllDataPermission(List<String> roles, Long userId) {
+        return roles.contains("allDataManage") || userId == 1L;
     }
 
-    // 获取部门及其所有子部门ID
-    private List<Long> getSubDepartmentIds(Long deptId) {
-        // 使用若依的部门服务查询子部门
-        SysDept dept = new SysDept();
-        dept.setDeptId(deptId);
-        List<SysDept> depts = deptService.selectDeptList(dept);
-
-        // 构建部门ID列表（包含自身）
-        List<Long> deptIds = new ArrayList<>();
-        deptIds.add(deptId);
-
-        // 递归查找所有子部门
-        findChildDepts(deptId, depts, deptIds);
-
-        return deptIds;
+    // 判断是否是数据管理员
+    private boolean isDataManager(List<String> roles) {
+        return roles.contains("datamanager");
     }
 
-    // 递归查找子部门
-    private void findChildDepts(Long parentId, List<SysDept> allDepts, List<Long> result) {
+    // 获取完整的部门层级结构（包含上级部门）
+    private List<Long> getCompleteDeptHierarchy(Long deptId) {
+        // 1. 获取当前部门完整信息
+        SysDept currentDept = deptService.selectDeptById(deptId);
+        if (currentDept == null) {
+            return Collections.singletonList(deptId);
+        }
+
+        // 2. 获取所有部门数据（一次性查询提高性能）
+        List<SysDept> allDepts = deptService.seleDeptNewList(new SysDept());
+
+        // 3. 构建包含所有上级和下级部门的ID列表
+        Set<Long> deptIds = new HashSet<>();
+
+        // 添加当前部门及其所有上级部门
+        Long tempDeptId = deptId;
+        while (tempDeptId != null) {
+            deptIds.add(tempDeptId);
+            tempDeptId = getParentDeptId(tempDeptId, allDepts);
+        }
+
+        // 添加所有下级部门
+        findChildDepts(deptId, allDepts, deptIds);
+
+        return new ArrayList<>(deptIds);
+    }
+
+    // 获取父部门ID
+    private Long getParentDeptId(Long deptId, List<SysDept> allDepts) {
+        for (SysDept dept : allDepts) {
+            if (dept.getDeptId().equals(deptId)) {
+                return dept.getParentId();
+            }
+        }
+        return null;
+    }
+
+    // 递归查找子部门（使用Set避免重复）
+    private void findChildDepts(Long parentId, List<SysDept> allDepts, Set<Long> result) {
         for (SysDept dept : allDepts) {
             if (parentId.equals(dept.getParentId())) {
                 result.add(dept.getDeptId());
