@@ -28,7 +28,7 @@
           </el-table>
         </template>
       </el-table-column>
-      <el-table-column :prop="item.props" :label="item.label" v-for="item in tableProps" show-overflow-tooltip
+      <el-table-column :prop="item.props" :label="item.label" v-for="item in visibleTableProps" show-overflow-tooltip
         align="center">
         <template #default="scope">
           {{ getFormattedValue(item, scope.row[item.props], scope.row) }}
