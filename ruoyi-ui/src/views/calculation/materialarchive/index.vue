@@ -109,7 +109,7 @@
             <el-option v-for="item in brand_choice" :key="item.value" :label="item.label" :value="item.value" />
           </el-select>
         </el-form-item>
-        <div v-if="title == '修改物料档案'" v-hasPermi="['system:archive:isTrue']">
+        <div v-if="title == '修改物料档案'">
           <el-form-item label="产品" prop="product">
             <el-input v-model.trim="form.product" placeholder="请输入产品" />
           </el-form-item>
