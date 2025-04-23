@@ -59,7 +59,8 @@
                     </el-radio-group>
                   </el-form-item>
                 </el-col>
-                <div v-if="item.isClick">
+                <div
+                  v-if="item.isClick && (activities.formData.platformName == '天猫' || activities.formData.platformName == '小红书')">
                   <el-row :gutter="20">
                     <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="8">
                       <el-form-item label="跨店满减">
@@ -294,6 +295,25 @@ function handleSave (type) {
         let params = { ...activities.value.formData }
         params.activities = activities.value.tableData
         console.log(params, '测算');
+        const priceNum = params.activities.every(item => {
+          if (item.type == 0) {
+            if (Number(item.livePrice) === Number(item.pagePrice)) {
+              return true
+            }
+            const full = item.activityCrossStoreFull ? Number(item.activityCrossStoreFull) : 0
+            const reduction = item.activityCrossStoreReduction ? Number(item.activityCrossStoreReduction) : 0
+            const activityCoupon = item.activityCoupon ? Number(item.activityCoupon) : 0
+            const redEnvelope = item.activityRedEnvelope ? Number(item.activityRedEnvelope) : 0
+            const goldRecharge = item.activityShoppingGoldRecharge ? Number(item.activityShoppingGoldRecharge) : 0
+            const goldEarned = item.activityShoppingGoldEarned ? Number(item.activityShoppingGoldEarned) : 0
+            return full !== 0 || reduction !== 0 || activityCoupon !== 0 || redEnvelope !== 0 || goldRecharge !== 0 || goldEarned !== 0;
+          }
+          return true;
+        })
+        if (!priceNum) {
+          proxy.$modal.msgError("页面价格不一致，请先填写活动详情");
+          return false;
+        }
         loadingTime.value = true
         findCalData(params).then(response => {
           if (response.code === 200) {
@@ -352,8 +372,6 @@ function handleSave (type) {
       }
     }
   });
-
-
 }
 function changeData (val) {
   activities.value.tableData.forEach(res => {
@@ -362,7 +380,7 @@ function changeData (val) {
       res.activityCrossStoreReduction = val.activityCrossStoreReduction
       res.activityCoupon = val.activityCoupon
       res.activityRedEnvelope = val.activityRedEnvelope
-      res.has88vip = val.has88vip
+      // res.has88vip = val.has88vip
       res.activityShoppingGoldRecharge = val.activityShoppingGoldRecharge
       res.activityShoppingGoldEarned = val.activityShoppingGoldEarned
       res.isClick = true
