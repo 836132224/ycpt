@@ -511,10 +511,11 @@ public class PriceMechanismActivityServiceImpl implements IPriceMechanismActivit
             }
             BigDecimal priceAfterCoupons;
             if(Objects.isNull(dto.getActivityCoupon()) || dto.getActivityCoupon().compareTo(BigDecimal.ZERO) == 0){
-                // 2. 优惠券：叠加使用
-                 priceAfterCoupons = subtractWithMinZero(priceAfterFullReduction, dto.getActivityCoupon());
+                priceAfterCoupons = priceAfterFullReduction;
             }else{
-                 priceAfterCoupons = priceAfterFullReduction;
+
+                // 2. 优惠券：叠加使用
+                priceAfterCoupons = subtractWithMinZero(priceAfterFullReduction, dto.getActivityCoupon());
             }
             BigDecimal priceAfterDiscount;
             if(Objects.isNull(dto.getHas88vip())){
@@ -539,10 +540,10 @@ public class PriceMechanismActivityServiceImpl implements IPriceMechanismActivit
             }
             BigDecimal finalPrice;
             if (Objects.isNull(dto.getActivityRedEnvelope())){
-                // 5. 红包
-                finalPrice = applyRedEnvelopeDiscount(priceAfterShoppingGold, dto.getActivityRedEnvelope());
-            }else{
                 finalPrice = priceAfterShoppingGold;
+                // 5. 红包
+            }else{
+                finalPrice = applyRedEnvelopeDiscount(priceAfterShoppingGold, dto.getActivityRedEnvelope());
             }
             // 保留一位小数
             return finalPrice.setScale(2, RoundingMode.HALF_UP);
