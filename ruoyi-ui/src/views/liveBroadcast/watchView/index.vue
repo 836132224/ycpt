@@ -21,20 +21,8 @@
           <el-table :data="props.row.materials" :border="true">
             <el-table-column :prop="item.props" :label="item.label" v-for="item in tableItems" show-overflow-tooltip
               align="center">
-              <template #default="scope" v-if="item.props == item.slots">
-                <div v-if="item.slots === 'activityStartTime'">
-                  {{ scope.row.activityType == 0 ? scope.row.activityStartTime :
-                    scope.row.activityStartTime + ' ~ ' + scope.row.activityEndTime }}
-                </div>
-                <div v-if="item.slots === 'retailTotalPrice'">
-                  {{ $formatNumber(scope.row.retailTotalPrice) }}
-                </div>
-                <div v-if="item.slots === 'materialPrice'">
-                  {{ $formatNumber(scope.row.materialPrice) }}
-                </div>
-                <div v-if="item.slots === 'promotionPriceControl'">
-                  {{ $formatNumber(scope.row.promotionPriceControl) }}
-                </div>
+              <template #default="scope">
+                {{ getFormattedValue(item, scope.row[item.props], scope.row) }}
               </template>
             </el-table-column>
           </el-table>
@@ -42,30 +30,8 @@
       </el-table-column>
       <el-table-column :prop="item.props" :label="item.label" v-for="item in tableProps" show-overflow-tooltip
         align="center">
-        <template #default="scope" v-if="item.props == item.slots">
-          <div v-if="item.slots === 'packageDiscountRate'">
-            {{ (scope.row.packageDiscountRate * 100).toFixed(2) + '%' }}
-          </div>
-          <div v-if="item.slots === 'retailTotalPrice'"> {{ $formatNumber(scope.row.retailTotalPrice) }}</div>
-          <div v-if="item.slots === 'pagePrice'"> {{ $formatNumber(scope.row.pagePrice) }}</div>
-          <div v-if="item.slots === 'livePrice'"> {{ $formatNumber(scope.row.livePrice) }}</div>
-          <div v-if="item.slots === 'minPurchasePrice'"> {{ $formatNumber(scope.row.minPurchasePrice) }}</div>
-          <div v-if="item.slots === 'liveStreamingRevenueAfterTax'">
-            {{ $formatNumber(scope.row.liveStreamingRevenueAfterTax) }}
-          </div>
-          <div v-if="item.slots === 'lowestPostTaxIncome'"> {{ $formatNumber(scope.row.lowestPostTaxIncome) }}</div>
-        </template>
-      </el-table-column>
-      <el-table-column prop="def1" label="直播价毛利率" show-overflow-tooltip align="center"
-        v-hasPermi="['system:pricemechanismfillingmain:isTrue']">
         <template #default="scope">
-          {{ (scope.row.def1 * 100).toFixed(2) + '%' }}
-        </template>
-      </el-table-column>
-      <el-table-column prop="def2" label="最低价毛利率" show-overflow-tooltip align="center"
-        v-hasPermi="['system:pricemechanismfillingmain:isTrue']">
-        <template #default="scope">
-          {{ (scope.row.def2 * 100).toFixed(2) + '%' }}
+          {{ getFormattedValue(item, scope.row[item.props], scope.row) }}
         </template>
       </el-table-column>
     </el-table>
@@ -76,40 +42,57 @@
 import { onMounted, computed, onBeforeUnmount } from 'vue';
 import { getMechanismById } from "@/api/calculation/materialarchive/materialarchive.js";
 import { getCurrentInstance } from 'vue';
+import useUserStore from '@/store/modules/user'
 
+const userStore = useUserStore()
 const { proxy } = getCurrentInstance();
 const itemdetail = ref({})
 const tableData = ref([]);
 const shopList = ref([]);
 const activeName = ref('')
 const expandedKeys = ref([]);
-const tableProps = [
-  { props: 'activityName', label: '机制名称' },
-  { props: 'retailTotalPrice', label: '零售总价', slots: 'retailTotalPrice' },
-  { props: 'pagePrice', label: '页面标价', slots: 'pagePrice' },
-  { props: 'livePrice', label: '机制直播价', slots: 'livePrice' },
-  { props: 'activityDetails', label: '活动详情', slots: 'activityDetails' },
-  { props: 'minPurchasePrice', label: '顾客最低到手价', slots: 'minPurchasePrice' },
-  { props: 'packageDiscountRate', label: '套装折扣率', slots: 'packageDiscountRate' },
-  { props: 'activityStartTime', label: '机制有效期', slots: 'activityStartTime' },
-  { props: 'liveStreamingRevenueAfterTax', label: '直播价税后收入', slots: 'liveStreamingRevenueAfterTax' },
-  { props: 'lowestPostTaxIncome', label: '最低价税后收入', slots: 'lowestPostTaxIncome' },
-  { props: 'secondHandStatus', label: '二手控价最终结果', slots: 'secondHandStatus' },
-  { props: 'liveFinalEvaluationResult', label: '直播价最终评定结果', slots: 'liveFinalEvaluationResult' },
-  { props: 'lowestFinalEvaluationResult', label: '最低价最终评定结果', slots: 'lowestFinalEvaluationResult' },
-  // { props: 'marketAveragePrice', label: '市场均价', slots: 'marketAveragePrice' },
-  // { props: 'averageAveragePrice', label: '平均均价', slots: 'averageAveragePrice' },
-]
+const tableProps = ref([
+  { props: 'activityName', label: '机制名称', formatter: v => v },
+  { props: 'retailTotalPrice', label: '零售总价', slots: 'retailTotalPrice', formatter: v => proxy.$formatNumber(v) },
+  { props: 'pagePrice', label: '页面标价', slots: 'pagePrice', formatter: v => proxy.$formatNumber(v) },
+  { props: 'livePrice', label: '机制直播价', slots: 'livePrice', formatter: v => proxy.$formatNumber(v) },
+  { props: 'activityDetails', label: '活动详情', slots: 'activityDetails', formatter: v => v },
+  { props: 'minPurchasePrice', label: '顾客最低到手价', slots: 'minPurchasePrice', formatter: v => proxy.$formatNumber(v) },
+  { props: 'packageDiscountRate', label: '套装折扣率', slots: 'packageDiscountRate', formatter: v => (v * 100).toFixed(2) + '%' },
+  { props: 'activityStartTime', label: '机制有效期', slots: 'activityStartTime', formatter: v => v },
+  { props: 'liveStreamingRevenueAfterTax', label: '直播价税后收入', slots: 'liveStreamingRevenueAfterTax', formatter: v => proxy.$formatNumber(v) },
+  { props: 'lowestPostTaxIncome', label: '最低价税后收入', slots: 'lowestPostTaxIncome', formatter: v => proxy.$formatNumber(v) },
+  { props: 'secondHandStatus', label: '二手控价最终结果', slots: 'secondHandStatus', formatter: v => v },
+  { props: 'liveFinalEvaluationResult', label: '直播价最终评定结果', slots: 'liveFinalEvaluationResult', formatter: v => v },
+  { props: 'lowestFinalEvaluationResult', label: '最低价最终评定结果', slots: 'lowestFinalEvaluationResult', formatter: v => v },
+  { props: 'def1', label: '直播价毛利率', slots: 'def1', formatter: v => (v * 100).toFixed(2) + '%' },
+  { props: 'def2', label: '最低价毛利率', slots: 'def2', formatter: v => (v * 100).toFixed(2) + '%' }
+])
 const tableItems = [
-  { props: 'materialCode', label: '货品编号' },
-  { props: 'materialName', label: '货品名称', slots: 'materialName' },
-  { props: 'materialSpecification', label: '规格', slots: 'materialSpecification' },
-  { props: 'materialPrice', label: '价格', slots: 'materialPrice' },
-  { props: 'promotionPriceControl', label: '二手价控价', slots: 'promotionPriceControl' },
-  { props: 'materialNum', label: '数量', slots: 'materialNum' },
-  { props: 'materialPropertiesName', label: '产品性质', slots: 'materialPropertiesName' },
-  { props: 'retailTotalPrice', label: '零售总价', slots: 'retailTotalPrice' },
+  { props: 'materialCode', label: '货品编号', formatter: v => v },
+  { props: 'materialName', label: '货品名称', slots: 'materialName', formatter: v => v },
+  { props: 'materialSpecification', label: '规格', slots: 'materialSpecification', formatter: v => v },
+  { props: 'materialPrice', label: '价格', slots: 'materialPrice', formatter: v => proxy.$formatNumber(v) },
+  { props: 'promotionPriceControl', label: '二手价控价', slots: 'promotionPriceControl', formatter: v => proxy.$formatNumber(v) },
+  { props: 'materialNum', label: '数量', slots: 'materialNum', formatter: v => v },
+  { props: 'materialPropertiesName', label: '产品性质', slots: 'materialPropertiesName', formatter: v => v },
+  { props: 'retailTotalPrice', label: '零售总价', slots: 'retailTotalPrice', formatter: v => proxy.$formatNumber(v) },
 ]
+const getFormattedValue = (column, value, row) => {
+  if (typeof column.formatter === 'function') {
+    if (column.props === 'activityStartTime') {
+      return row.activityType === 0 ? row.activityStartTime : `${row.activityStartTime}~${row.activityEndTime}`;
+    }
+    return column.formatter(value);
+  }
+  return value ?? '--'; // 默认空值处理
+};
+const visibleTableProps = computed(() => {
+  return tableProps.value.filter(prop => {
+    const hasPermission = userStore.permissions.includes(`disable:PriceMechanismFillingMain:${prop.props}`);
+    return !hasPermission;
+  });
+});
 function getDetail (id) {
   getMechanismById(id).then(res => {
     itemdetail.value = res.data

@@ -21,29 +21,6 @@
             </el-select>
           </el-form-item>
         </el-col>
-        <!-- <el-col :span="6">
-          <el-form-item label="A价控价" prop="aPriceControl" style="width: 100%;">
-            <el-input v-model="queryParams.aPriceControl" placeholder="请输入A价控价" clearable @keyup.enter="handleQuery" />
-          </el-form-item>
-        </el-col>
-        <el-col :span="6">
-          <el-form-item label="大促等级控价" prop="promotionPriceControl" style="width: 100%;">
-            <el-input v-model="queryParams.promotionPriceControl" placeholder="请输入大促等级控价" clearable
-              @keyup.enter="handleQuery" />
-          </el-form-item>
-        </el-col>
-        <el-col :span="6">
-          <el-form-item label="超头单支控价" prop="supeHeadPriceControl" style="width: 100%;">
-            <el-input v-model="queryParams.supeHeadPriceControl" placeholder="请输入超头单支控价" clearable
-              @keyup.enter="handleQuery" />
-          </el-form-item>
-        </el-col>
-        <el-col :span="6">
-          <el-form-item label="非超头单支控价" prop="notSupeHeadPriceControl" style="width: 100%;">
-            <el-input v-model="queryParams.notSupeHeadPriceControl" placeholder="请输入非超头单支控价" clearable
-              @keyup.enter="handleQuery" />
-          </el-form-item>
-        </el-col> -->
         <el-col :xs="24" :sm="24" :md="12" :lg="8" :xl="6">
           <el-form-item>
             <el-button type="primary" icon="Search" @click="handleQuery">搜索</el-button>
@@ -75,15 +52,8 @@
 
     <el-table v-loading="loading" :data="pricecontrolruleList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="商品编码" align="center" prop="materialCode" sortable width="180" />
-      <el-table-column label="商品名称" align="center" prop="materialName" sortable show-overflow-tooltip />
-      <el-table-column label="品牌" align="center" prop="brandName" sortable show-overflow-tooltip />
-      <el-table-column label="大促等级" align="center" prop="promotionLevelName" sortable show-overflow-tooltip />
-      <el-table-column label="包装规格" align="center" prop="materialInventorySpec" sortable show-overflow-tooltip />
-      <el-table-column label="A价控价" align="center" prop="aPriceControl" sortable width="180" />
-      <el-table-column label="二手控价" align="center" prop="promotionPriceControl" sortable width="180" />
-      <el-table-column label="超头单支控价" align="center" prop="supeHeadPriceControl" sortable width="180" />
-      <el-table-column label="非超头单支控价" align="center" prop="notSupeHeadPriceControl" sortable width="180" />
+      <el-table-column align="center" sortable v-for="(item, index) in visibleTableProps" :key="index"
+        :label="item.label" :prop="item.props" :width="item.width || 'auto'" show-overflow-tooltip />
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width" fixed="right" width="180">
         <template #default="scope">
           <el-button link type="primary" icon="Edit" @click="handleUpdate(scope.row)"
@@ -148,6 +118,9 @@
 <script setup name="Pricecontrolrule">
 import { listPricecontrolrule, getPricecontrolrule, delPricecontrolrule, addPricecontrolrule, updatePricecontrolrule } from "@/api/calculation/pricecontrolrule/pricecontrolrule.js";
 import { getArchiveNameList } from "@/api/calculation/materialarchive/materialarchive.js";
+import useUserStore from '@/store/modules/user'
+
+const userStore = useUserStore()
 const { proxy } = getCurrentInstance();
 const { promotion_level, brand_choice } = proxy.useDict('promotion_level', 'brand_choice');
 
@@ -221,7 +194,30 @@ const data = reactive({
 });
 
 const { queryParams, form, rules } = toRefs(data);
-
+const tableProps = ref([
+  { props: 'materialCode', label: '商品编码', width: 120, formatter: (v) => v },
+  { props: 'materialName', label: '商品名称', width: 180, formatter: (v) => v },
+  { props: 'brandName', label: '品牌', formatter: (v) => v },
+  { props: 'promotionLevelName', label: '大促等级', formatter: (v) => v },
+  { props: 'materialInventorySpec', label: '包装规格', formatter: (v) => v },
+  { props: 'aPriceControl', label: 'A价控价', formatter: (v) => v },
+  { props: 'promotionPriceControl', label: '二手控价', width: 130, formatter: (v) => v },
+  { props: 'supeHeadPriceControl', label: '超头单支控价', formatter: (v) => v },
+  { props: 'notSupeHeadPriceControl', label: '非超头单支控价', formatter: (v) => v },
+]);
+// 统一处理函数
+const getFormattedValue = (column, value) => {
+  if (typeof column.formatter === 'function') {
+    return column.formatter(value);
+  }
+  return value ?? '--'; // 默认空值处理
+};
+const visibleTableProps = computed(() => {
+  return tableProps.value.filter(prop => {
+    const hasPermission = userStore.permissions.includes(`disable:PriceControlRule:${prop.props}`);
+    return !hasPermission;
+  });
+});
 /** 查询二手价规格维护列表 */
 function getList () {
   loading.value = true;

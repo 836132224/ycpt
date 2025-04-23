@@ -132,7 +132,7 @@
 
       <template #footer>
         <span class="dialog-footer">
-          <el-button plain icon="Close" @click="dialogVisible = false">取消</el-button>
+          <el-button plain icon="Close" @click="activteVisable = false">取消</el-button>
           <el-button type="primary" icon="Check" @click="submitBtn" :loading="loading">
             提交
           </el-button>

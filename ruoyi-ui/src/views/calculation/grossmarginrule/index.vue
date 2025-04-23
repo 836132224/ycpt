@@ -45,41 +45,14 @@
         <el-button type="success" plain icon="Edit" @click="handleRoleUpdata"
           v-hasPermi="['system:grossmarginrule:update']">毛利率规则修改</el-button>
       </el-col>
-      <!-- <right-toolbar v-model:showSearch="showSearch" @queryTable="getList"></right-toolbar> -->
     </el-row>
 
     <el-table v-loading="loading" :data="grossmarginruleList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="品牌" align="center" prop="brandDictionaryKey">
+      <el-table-column v-for="(item, index) in visibleTableProps" :key="index" :prop="item.props" :label="item.label"
+        :width="item.width || 'auto'" show-overflow-tooltip align="center">
         <template #default="scope">
-          <dict-tag :options="brand_choice" :value="scope.row.brandDictionaryKey" />
-        </template>
-      </el-table-column>
-      <el-table-column label="产品分类" align="center" prop="product" />
-      <el-table-column label="机制类型" align="center" prop="mechanismType">
-        <template #default="scope">
-          <dict-tag :options="mechanism_list" :value="scope.row.mechanismType" />
-        </template>
-      </el-table-column>
-      <el-table-column label="大促等级" align="center" prop="promotionLevelKey">
-        <template #default="scope">
-          <dict-tag :options="promotion_level" :value="scope.row.promotionLevelKey" />
-        </template>
-      </el-table-column>
-      <!-- <el-table-column label="毛利率调整最低(%)" align="center" prop="grossMarginAdjustMin">
-        <template #default="scope">
-          {{ (scope.row.grossMarginAdjustMin * 100).toFixed(2) }}
-        </template>
-      </el-table-column>
-      <el-table-column label="毛利率调整最高(%)" align="center" prop="grossMarginAdjustMax">
-        <template #default="scope">
-          {{ (scope.row.grossMarginAdjustMax * 100).toFixed(2) }}
-        </template>
-      </el-table-column> -->
-      <el-table-column label="底线毛利率(%)" align="center" prop="grossProfitMarginBottomLine"
-        v-hasPermi="['system:grossmarginrule:isTrue']">
-        <template #default="scope">
-          {{ (scope.row.grossProfitMarginBottomLine * 100).toFixed(3) + '%' }}
+          {{ getFormattedValue(item, scope.row[item.props]) }}
         </template>
       </el-table-column>
       <el-table-column label="操作" align="center" fixed="right" width="180" class-name="small-padding fixed-width">
@@ -108,8 +81,7 @@
           <el-select v-model="form.brandDictionaryKey" placeholder="请选择品牌" multiple
             @change="handleChange(brand_choice, 'brandDictionaryKey', 'brandDictionaryName')"
             :disabled="title == '修改毛利率规则维护'" clearable>
-            <el-option v-for="dict in brand_choice" :key="dict.value" :label="dict.label"
-              :value="dict.value"></el-option>
+            <el-option v-for="dict in brand_choice" :key="dict.value" :label="dict.label" :value="dict.value" />
           </el-select>
         </el-form-item>
         <el-form-item label="产品分类" prop="product">
@@ -126,13 +98,6 @@
               :value="dict.value"></el-option>
           </el-select>
         </el-form-item>
-
-        <!-- <el-form-item label="最低调整毛利率" prop="grossMarginAdjustMin">
-          <el-input v-model="form.grossMarginAdjustMin" placeholder="请输入毛利率调整最低" />
-        </el-form-item>
-        <el-form-item label="最高调整毛利率" prop="grossMarginAdjustMax">
-          <el-input v-model="form.grossMarginAdjustMax" placeholder="请输入毛利率调整最高" />
-        </el-form-item> -->
         <el-form-item label="底线毛利率(%)" prop="grossProfitMarginBottomLine">
           <el-input v-model="form.grossProfitMarginBottomLine" placeholder="请输入底线毛利率" clearable />
         </el-form-item>
@@ -192,6 +157,9 @@
 <script setup name="Grossmarginrule">
 import { listGrossmarginrule, getGrossmarginrule, delGrossmarginrule, addGrossmarginrule, updateGrossmarginrule, getGrossprofitRules, putDictData } from "@/api/calculation/grossmarginrule/grossmarginrule";
 import { findTypeByBrand } from "@/api/calculation/materialarchive/materialarchive.js";
+import useUserStore from '@/store/modules/user'
+
+const userStore = useUserStore()
 const { proxy } = getCurrentInstance();
 const { promotion_level, brand_choice } = proxy.useDict('promotion_level', 'brand_choice');
 const grossmarginruleList = ref([]);
@@ -251,12 +219,6 @@ const data = reactive({
     promotionLevelName: [
       { required: true, message: "大促等级名称不能为空", trigger: "blur" }
     ],
-    // grossMarginAdjustMin: [
-    //   { required: true, message: "毛利率调整最低不能为空", trigger: "blur" }, { validator: validateRoi, trigger: 'blur', message: '请输入数字且小数保留两位' }
-    // ],
-    // grossMarginAdjustMax: [
-    //   { required: true, message: "毛利率调整最高不能为空", trigger: "blur" }, { validator: validateRoi, trigger: 'blur', message: '请输入数字且小数保留两位' }
-    // ],
     grossProfitMarginBottomLine: [
       { required: true, message: "运营端底线毛利率不能为空", trigger: "blur" }, { validator: validateRoi, trigger: 'blur', message: '请输入数字且小数保留三位' }
     ],
@@ -266,6 +228,26 @@ const data = reactive({
 const { queryParams, form, rules } = toRefs(data);
 const typeByBrandList = ref([])
 const typeByBrandListFilter = ref([])
+const tableProps = ref([
+  { props: 'brandDictionaryName', label: '品牌', width: 120, formatter: (v) => v },
+  { props: 'product', label: '产品分类', formatter: (v) => v },
+  { props: 'mechanismType', label: '机制类型', formatter: (v) => v == 0 ? '达播' : '自营' },
+  { props: 'promotionLevelName', label: '大促等级', formatter: (v) => v },
+  { props: 'grossProfitMarginBottomLine', label: '底线毛利率(%)', formatter: (v) => `${(v * 100).toFixed(3)}%` },
+])
+// 统一处理函数
+const getFormattedValue = (column, value) => {
+  if (typeof column.formatter === 'function') {
+    return column.formatter(value);
+  }
+  return value ?? '--'; // 默认空值处理
+};
+const visibleTableProps = computed(() => {
+  return tableProps.value.filter(prop => {
+    const hasPermission = userStore.permissions.includes(`disable:PriceGrossMarginRule:${prop.props}`);
+    return !hasPermission;
+  });
+});
 /** 查询毛利率规则维护列表 */
 function getList () {
   loading.value = true;

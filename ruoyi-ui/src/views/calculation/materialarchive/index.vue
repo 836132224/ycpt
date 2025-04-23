@@ -64,24 +64,10 @@
 
     <el-table v-loading="loading" :data="archiveList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
-      <!-- <el-table-column label="存货主体" align="center" prop="inventorySubject">
+      <el-table-column align="center" show-overflow-tooltip v-for="(item, index) in visibleTableProps"
+        :width="item.width || 'auto'" :label="item.label" :prop="item.props">
         <template #default="scope">
-          <dict-tag :options="company_entity" :value="scope.row.inventorySubject" />
-        </template>
-</el-table-column> -->
-      <el-table-column label="存货编码" align="center" prop="inventoryCode" width="180" show-overflow-tooltip />
-      <el-table-column label="存货名称" align="center" prop="inventoryName" width="180" show-overflow-tooltip />
-      <el-table-column label="存货简称" align="center" prop="inventoryShortName" show-overflow-tooltip />
-      <el-table-column label="存货规格" align="center" prop="inventorySpec" show-overflow-tooltip />
-      <el-table-column label="品牌" align="center" prop="brand" show-overflow-tooltip />
-      <el-table-column label="产品" align="center" prop="product" show-overflow-tooltip />
-      <el-table-column label="零售价(元)" align="center" prop="unitPrice" show-overflow-tooltip />
-      <el-table-column label="存货成本(元)" align="center" prop="inventoryCost" v-hasPermi="['system:archive:isTrue']"
-        show-overflow-tooltip />
-      <el-table-column label="税率(%)" align="center" prop="taxRate" v-hasPermi="['system:archive:isTrue']"
-        show-overflow-tooltip>
-        <template #default="scope">
-          {{ (scope.row.taxRate * 100).toFixed(3) + '%' }}
+          {{ getFormattedValue(item, scope.row[item.props]) }}
         </template>
       </el-table-column>
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width" width="180"
@@ -101,11 +87,6 @@
     <!-- 添加或修改物料档案对话框 -->
     <el-dialog :title="title" v-model="open" width="45%" append-to-body draggable destroy-on-close>
       <el-form ref="archiveRef" :model="form" :rules="rules" label-width="80px">
-        <!-- <el-form-item label="存货主体" prop="inventorySubject">
-          <el-select v-model="form.inventorySubject" placeholder="请选择存货主体">
-            <el-option v-for="item in company_entity" :key="item.value" :label="item.label" :value="item.value" />
-          </el-select>
-        </el-form-item> -->
         <el-form-item label="存货编码" prop="inventoryCode">
           <el-select v-model="form.inventoryCode" filterable remote reserve-keyword placeholder="请选择存货编码"
             @change="handleInventoryCode" :remote-method="getfromWdt" :loading="loading" clearable
@@ -178,6 +159,9 @@
 <script setup name="Archive">
 import { listArchive, getArchive, delArchive, addArchive, updateArchive, getArchiveNameList, getArchivefromWdt } from "@/api/calculation/materialarchive/materialarchive.js";
 import { getToken } from "@/utils/auth";
+import useUserStore from '@/store/modules/user'
+
+const userStore = useUserStore()
 const { proxy } = getCurrentInstance();
 const { brand_choice, company_entity } = proxy.useDict("brand_choice", "company_entity");
 const archiveList = ref([]);
@@ -233,7 +217,30 @@ const data = reactive({
 });
 
 const { queryParams, form, rules } = toRefs(data);
-
+const tableProps = ref([
+  { props: 'inventoryCode', label: '存货编码', width: 120, formatter: (v) => v },
+  { props: 'inventoryName', label: '存货名称', width: 180, formatter: (v) => v },
+  { props: 'inventoryShortName', label: '存货简称', formatter: (v) => v },
+  { props: 'inventorySpec', label: '存货规格', formatter: (v) => v },
+  { props: 'brand', label: '品牌', formatter: (v) => v },
+  { props: 'product', label: '产品', formatter: (v) => v },
+  { props: 'unitPrice', label: '零售价(元)', width: 130, formatter: (v) => v },
+  { props: 'inventoryCost', label: '存货成本(元)', formatter: (v) => v },
+  { props: 'taxRate', label: '税率(%)', formatter: (v) => `${(v * 100).toFixed(3)}%` },
+]);
+// 统一处理函数
+const getFormattedValue = (column, value) => {
+  if (typeof column.formatter === 'function') {
+    return column.formatter(value);
+  }
+  return value ?? '--'; // 默认空值处理
+};
+const visibleTableProps = computed(() => {
+  return tableProps.value.filter(prop => {
+    const hasPermission = userStore.permissions.includes(`disable:MaterialArchive:${prop.props}`);
+    return !hasPermission;
+  });
+});
 /** 查询物料档案列表 */
 function getList () {
   loading.value = true;

@@ -26,8 +26,6 @@
               {{ queryParams.approvalTime[0] + ' - ' + queryParams.approvalTime[0] }}
             </div>
             <div class="datetime" v-if="queryParams.approvalTime.length === 0" @click="showPicker = true">点击选择日期 </div>
-            <!-- @blur="showPicker = true"  -->
-            <!-- <van-field readonly clickable :value="" @click="showPicker = true" placeholder="点击选择日期" /> -->
           </el-form-item>
         </el-col>
         <el-col :xs="24" :sm="24" :md="12" :lg="8" :xl="6">
