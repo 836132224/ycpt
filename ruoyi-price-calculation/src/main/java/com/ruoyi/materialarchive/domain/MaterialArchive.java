@@ -62,6 +62,17 @@ public class MaterialArchive extends BaseEntity
     @Excel(name = "税率(%)")
     private BigDecimal taxRate;
 
+    private Integer delFlag;
+
+
+    public Integer getDelFlag() {
+        return delFlag;
+    }
+
+    public void setDelFlag(Integer delFlag) {
+        this.delFlag = delFlag;
+    }
+
     public String getBrandKey() {
         return brandKey;
     }
