@@ -3,6 +3,7 @@ package com.ruoyi.grossmarginrule.service.impl;
 import cn.hutool.core.util.IdUtil;
 import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.common.utils.SecurityUtils;
+import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.grossmarginrule.domain.PriceGrossMarginRule;
 import com.ruoyi.grossmarginrule.mapper.PriceGrossMarginRuleMapper;
 import com.ruoyi.grossmarginrule.service.IPriceGrossMarginRuleService;
@@ -171,4 +172,24 @@ public class PriceGrossMarginRuleServiceImpl implements IPriceGrossMarginRuleSer
     {
         return priceGrossMarginRuleMapper.deletePriceGrossMarginRuleById(id);
     }
+
+    @Override
+    public String importPriceGrossMarginRule(List<PriceGrossMarginRule> priceGrossMarginRuleList, boolean updateSupport, String operName) {
+        if (StringUtils.isNull(priceGrossMarginRuleList) || priceGrossMarginRuleList.size() == 0)
+        {
+            throw new RuntimeException("导入数据不能为空！");
+        }
+        Date nowDate = DateUtils.getNowDate();
+        for (PriceGrossMarginRule priceGrossMarginRule : priceGrossMarginRuleList){
+            priceGrossMarginRule.setUpdateBy(operName);
+            priceGrossMarginRule.setUpdateTime(nowDate);
+        }
+        priceGrossMarginRuleMapper.updatePriceGrossMarginRuleBatch(priceGrossMarginRuleList);
+        return "数据更新完成";
+    }
+
+
+
+
+
 }

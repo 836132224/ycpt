@@ -59,4 +59,14 @@ public interface IPriceGrossMarginRuleService
      * @return 结果
      */
     public int deletePriceGrossMarginRuleById(Long mechanismType);
+
+    /**
+     * 导入毛利率规则维护数据
+     *
+     * @param priceGrossMarginRuleList 毛利率规则维护数据列表
+     * @param updateSupport 是否更新已存在数据
+     * @param operName 操作用户名称
+     * @return 结果
+     */
+    String importPriceGrossMarginRule(List<PriceGrossMarginRule> priceGrossMarginRuleList, boolean updateSupport, String operName);
 }

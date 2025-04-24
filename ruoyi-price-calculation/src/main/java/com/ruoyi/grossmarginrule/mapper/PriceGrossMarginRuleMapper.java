@@ -58,6 +58,13 @@ public interface PriceGrossMarginRuleMapper
     public int updatePriceGrossMarginRule(PriceGrossMarginRule priceGrossMarginRule);
 
     /**
+     * 批量修改毛利率规则维护
+     * @param list
+     * @return
+     */
+    public int updatePriceGrossMarginRuleBatch(List<PriceGrossMarginRule> list);
+
+    /**
      * 删除毛利率规则维护
      * 
      * @param mechanismType 毛利率规则维护主键
@@ -72,4 +79,8 @@ public interface PriceGrossMarginRuleMapper
      * @return 结果
      */
     public int deletePriceGrossMarginRuleByIds(Long[] ids);
+
+
+    List<PriceGrossMarginRule> selectPriceGrossMarginRuleTemp1();
+
 }

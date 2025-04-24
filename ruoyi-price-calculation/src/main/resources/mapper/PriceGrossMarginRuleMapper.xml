@@ -55,6 +55,71 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         where  id = #{id}
     </select>
 
+
+    <select id="selectPriceGrossMarginRuleTemp1" resultMap="PriceGrossMarginRuleResult">
+        SELECT
+        a1.mechanism_type mechanism_type,
+        a1.brand_value brand_dictionary_key,
+        a1.product product,
+        a1.dict_value promotion_level_key,
+        a1.brand_dict_type  brand_dictionary_type,
+        a1.brand brand_dictionary_name,
+        a1.dict_type promotion_level_value,
+        a1.dict_label promotion_level_name,
+        'admin' create_by,
+        now() create_time,
+        'admin' update_by,
+        now() update_time
+        from
+        (
+
+        SELECT * from
+        (
+
+        SELECT
+        DISTINCT
+        a.brand,
+        sys_dict_data.dict_value AS brand_value,
+        sys_dict_data.dict_type AS brand_dict_type,
+        a.product
+        from
+        (
+        SELECT
+        brand,
+        product
+        from
+        price.material_archive m
+        where 1=1
+        and del_flag = '0'
+        group by brand, product
+        ) a
+        left join  mysql_38.price_calculation.sys_dict_data sys_dict_data on  a.brand = sys_dict_data.dict_label and dict_type = 'brand_choice' and sys_dict_data.`status` = '0'
+        ) b,
+        (
+        SELECT '1' AS mechanism_type
+        UNION
+        SELECT '0'
+        ) mechanism_type_tabel,
+        (
+        SELECT dict_value, dict_label,dict_type from
+        mysql_38.price_calculation.sys_dict_data sys_dict_data WHERE dict_type = 'promotion_level' and sys_dict_data.`status` = '0'
+        ) promotion_level_table
+
+        ) a1
+        left join (SELECT
+        mechanism_type, product, brand_dictionary_name,promotion_level_name
+        from
+        price_gross_margin_rule
+        GROUP by mechanism_type,product, brand_dictionary_name,promotion_level_name) b
+        on a1.brand = b.brand_dictionary_name
+        and a1.mechanism_type = b.mechanism_type
+        and a1.product = b.product
+        and a1.dict_label = b.promotion_level_name
+
+        where 1=1
+        and b.mechanism_type is null
+    </select>
+
     <insert id="insertPriceGrossMarginRule" parameterType="PriceGrossMarginRule">
         insert into price_gross_margin_rule
         <trim prefix="(" suffix=")" suffixOverrides=",">
@@ -112,55 +177,24 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     <!--批量插入-->
     <insert id="insertPriceGrossMarginRuleBatch" parameterType="java.util.List">
         insert into price_gross_margin_rule
-            <trim prefix="(" suffix=")" suffixOverrides=",">
-                <if test="list[0].mechanismType != null">mechanism_type,</if>
-                <if test="list[0].brandDictionaryKey != null and brandDictionaryKey != ''">brand_dictionary_key,</if>
-                <if test="list[0].product != null and product != ''">product,</if>
-                <if test="list[0].promotionLevelKey != null and promotionLevelKey != ''">promotion_level_key,</if>
-                <if test="brandDictionaryType != null">brand_dictionary_type,</if>
-                <if test="brandDictionaryName != null and brandDictionaryName != ''">brand_dictionary_name,</if>
-                <if test="promotionLevelValue != null">promotion_level_value,</if>
-                <if test="promotionLevelName != null and promotionLevelName != ''">promotion_level_name,</if>
-                <if test="grossMarginAdjustMin != null">gross_margin_adjust_min,</if>
-                <if test="grossMarginAdjustMax != null">gross_margin_adjust_max,</if>
-                <if test="grossProfitMarginBottomLine != null">gross_profit_margin_bottom_line,</if>
-                <if test="createBy != null and createBy != ''">create_by,</if>
-                <if test="createTime != null">create_time,</if>
-                <if test="updateBy != null and updateBy != ''">update_by,</if>
-                <if test="updateTime != null">update_time,</if>
-                <if test="delFlag != null">del_flag,</if>
-                <if test="def1 != null and def1 != ''">def1,</if>
-                <if test="def2 != null and def2 != ''">def2,</if>
-                <if test="def3 != null and def3 != ''">def3,</if>
-                <if test="def4 != null and def4 != ''">def4,</if>
-                <if test="def5 != null and def5 != ''">def5,</if>
-            </trim>
-            values
-            <foreach item="item" index="index" collection="list" separator=",">
-                <trim prefix=" (" suffix=")" suffixOverrides=",">
-                    <if test="mechanismType != null">#{item.mechanismType},</if>
-                    <if test="brandDictionaryKey != null and brandDictionaryKey != ''">#{item.brandDictionaryKey},</if>
-                    <if test="product != null and product != ''">#{item.product},</if>
-                    <if test="promotionLevelKey != null and promotionLevelKey != ''">#{item.promotionLevelKey},</if>
-                    <if test="brandDictionaryType != null">#{item.brandDictionaryType},</if>
-                    <if test="brandDictionaryName != null and brandDictionaryName != ''">#{item.brandDictionaryName},</if>
-                    <if test="promotionLevelValue != null">#{item.promotionLevelValue},</if>
-                    <if test="promotionLevelName != null and promotionLevelName != ''">#{item.promotionLevelName},</if>
-                    <if test="grossMarginAdjustMin != null">#{item.grossMarginAdjustMin},</if>
-                    <if test="grossMarginAdjustMax != null">#{item.grossMarginAdjustMax},</if>
-                    <if test="grossProfitMarginBottomLine != null">#{item.grossProfitMarginBottomLine},</if>
-                    <if test="createBy != null and createBy != ''">#{item.createBy},</if>
-                    <if test="createTime != null">#{item.createTime},</if>
-                    <if test="updateBy != null and updateBy != ''">#{item.updateBy},</if>
-                    <if test="updateTime != null">#{item.updateTime},</if>
-                    <if test="delFlag != null">#{item.delFlag},</if>
-                    <if test="def1 != null and def1 != ''">#{item.def1},</if>
-                    <if test="def2 != null and def2 != ''">#{item.def2},</if>
-                    <if test="def3 != null and def3 != ''">#{item.def3},</if>
-                    <if test="def4 != null and def4 != ''">#{item.def4},</if>
-                    <if test="def5 != null and def5 != ''">#{item.def5},</if>
-                </trim>
-            </foreach>
+        (
+        id, mechanism_type, brand_dictionary_key, product,
+        promotion_level_key, brand_dictionary_type, brand_dictionary_name,
+        promotion_level_value, promotion_level_name, gross_margin_adjust_min,
+        gross_margin_adjust_max, gross_profit_margin_bottom_line, create_by,
+        create_time, update_by, update_time, del_flag, def1, def2, def3, def4, def5
+        )
+        values
+        <foreach item="item" collection="list" separator=",">
+            (
+            #{item.id}, #{item.mechanismType}, #{item.brandDictionaryKey}, #{item.product},
+            #{item.promotionLevelKey}, #{item.brandDictionaryType}, #{item.brandDictionaryName},
+            #{item.promotionLevelValue}, #{item.promotionLevelName}, ifnull(#{item.grossMarginAdjustMin},'0'),
+            ifnull(#{item.grossMarginAdjustMax},'0'), ifnull(#{item.grossProfitMarginBottomLine},'0'), #{item.createBy},
+            #{item.createTime}, #{item.updateBy}, #{item.updateTime}, ifnull(#{item.delFlag},'0'),
+            ifnull(#{item.def1},''), ifnull(#{item.def2},''), ifnull(#{item.def3},''), ifnull(#{item.def4},''), ifnull(#{item.def5},'')
+            )
+        </foreach>
     </insert>
 
 
@@ -184,6 +218,37 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         where id = #{id}
     </update>
 
+    <!--批量更新-->
+    <update id="updatePriceGrossMarginRuleBatch" parameterType="java.util.List">
+        <foreach collection="list" item="item" separator=";">
+            update price_gross_margin_rule
+            <set>
+               <!-- <if test="item.mechanismType != null">mechanism_type = #{item.mechanismType},</if>
+                <if test="item.brandDictionaryKey != null and item.brandDictionaryKey != ''">brand_dictionary_key = #{item.brandDictionaryKey},</if>
+                <if test="item.product != null and item.product != ''">product = #{item.product},</if>
+                <if test="item.promotionLevelKey != null and item.promotionLevelKey != ''">promotion_level_key = #{item.promotionLevelKey},</if>
+                <if test="item.brandDictionaryType != null">brand_dictionary_type = #{item.brandDictionaryType},</if>
+                <if test="item.brandDictionaryName != null and item.brandDictionaryName != ''">brand_dictionary_name = #{item.brandDictionaryName},</if>
+                <if test="item.promotionLevelValue != null">promotion_level_value = #{item.promotionLevelValue},</if>
+                <if test="item.promotionLevelName != null and item.promotionLevelName != ''">promotion_level_name = #{item.promotionLevelName},</if>-->
+
+                <if test="item.grossMarginAdjustMin != null">gross_margin_adjust_min = #{item.grossMarginAdjustMin},</if>
+                <if test="item.grossMarginAdjustMax != null">gross_margin_adjust_max = #{item.grossMarginAdjustMax},</if>
+                <if test="item.grossProfitMarginBottomLine != null">gross_profit_margin_bottom_line = #{item.grossProfitMarginBottomLine},</if>
+                <if test="item.createBy != null and item.createBy != ''">create_by = #{item.createBy},</if>
+                <if test="item.createTime != null">create_time = #{item.createTime},</if>
+                <if test="item.updateBy != null and item.updateBy != ''">update_by = #{item.updateBy},</if>
+                <if test="item.updateTime != null">update_time = #{item.updateTime},</if>
+                <if test="item.delFlag != null">del_flag = #{item.delFlag},</if>
+                <if test="item.def1 != null and item.def1 != ''">def1 = #{item.def1},</if>
+                <if test="item.def2 != null and item.def2 != ''">def2 = #{item.def2},</if>
+                <if test="item.def3 != null and item.def3 != ''">def3 = #{item.def3},</if>
+                <if test="item.def4 != null and item.def4 != ''">def4 = #{item.def4},</if>
+                <if test="item.def5 != null and item.def5 != ''">def5 = #{item.def5},</if>
+            </set>
+            where id = #{item.id}
+        </foreach>
+    </update>
 
     <delete id="deletePriceGrossMarginRuleById" parameterType="Long">
         delete from price_gross_margin_rule where id = #{id}

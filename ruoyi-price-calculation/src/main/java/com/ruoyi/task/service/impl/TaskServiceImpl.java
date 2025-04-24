@@ -1,7 +1,10 @@
 package com.ruoyi.task.service.impl;
 
+import cn.hutool.core.util.IdUtil;
 import com.alibaba.fastjson2.JSON;
 import com.alibaba.fastjson2.JSONObject;
+import com.ruoyi.grossmarginrule.domain.PriceGrossMarginRule;
+import com.ruoyi.grossmarginrule.mapper.PriceGrossMarginRuleMapper;
 import com.ruoyi.task.mapper.TaskMapper;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -19,6 +22,10 @@ import java.util.Map;
 public class TaskServiceImpl {
     @Autowired
     private TaskMapper taskMapper;
+
+    @Autowired
+    private PriceGrossMarginRuleMapper priceGrossMarginRuleMapper;
+
     /**
      * 更新飞书用户ID
      * @return
@@ -74,6 +81,17 @@ public class TaskServiceImpl {
         } else {
             log.error("请求失败，状态码：" + response.getStatusCodeValue());
         }
+
+    }
+
+
+    public void importPriceGrossMarginRule(){
+        //获取需要插入的数据
+        List<PriceGrossMarginRule> maps = priceGrossMarginRuleMapper.selectPriceGrossMarginRuleTemp1();
+        for (PriceGrossMarginRule priceGrossMarginRule : maps) {
+            priceGrossMarginRule.setId(IdUtil.getSnowflakeNextId());
+        }
+        priceGrossMarginRuleMapper.insertPriceGrossMarginRuleBatch(maps);
 
     }
 

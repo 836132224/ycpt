@@ -23,6 +23,7 @@ public class PriceGrossMarginRule extends BaseEntity
      * 唯一ID
      */
     @JsonFormat(shape = JsonFormat.Shape.STRING)
+    @Excel(name = "id",sort=5)
     private Long id;
 
     /** 机制类型 */

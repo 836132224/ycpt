@@ -38,6 +38,13 @@
         <el-button type="warning" plain icon="Download" @click="handleExport"
           v-hasPermi="['system:grossmarginrule:export']">导出</el-button>
       </el-col>
+
+      <el-col :span="1.5">
+              <el-button type="info" plain icon="Upload" @click="handleImport"
+                v-hasPermi="['system:grossmarginrule:import']">导入</el-button>
+            </el-col>
+
+
       <el-col :span="1.5">
         <el-button type="success" plain icon="View" @click="handleView">毛利率规则查看</el-button>
       </el-col>
@@ -109,6 +116,32 @@
         </div>
       </template>
     </el-dialog>
+
+   <el-dialog :title="upload.title" v-model="upload.open" width="400px" append-to-body draggable destroy-on-close>
+      <el-upload ref="uploadRef" :limit="1" accept=".xlsx, .xls" :headers="upload.headers"
+        :action="upload.url + '?updateSupport=' + upload.updateSupport" :disabled="upload.isUploading"
+        :on-progress="handleFileUploadProgress" :on-success="handleFileSuccess" :auto-upload="false" drag>
+        <el-icon class="el-icon--upload"><upload-filled /></el-icon>
+        <div class="el-upload__text">将文件拖到此处，或<em>点击上传</em></div>
+        <template #tip>
+          <div class="el-upload__tip text-center">
+            <span>仅允许导入xls、xlsx格式文件。</span>
+            <!--
+            <el-link type="primary" :underline="false" style="font-size: 12px; vertical-align: baseline"
+              @click="importTemplate">下载模板</el-link>
+              -->
+          </div>
+        </template>
+      </el-upload>
+      <template #footer>
+        <div class="dialog-footer">
+          <el-button type="primary" @click="submitFileForm">确 定</el-button>
+          <el-button @click="upload.open = false">取 消</el-button>
+        </div>
+      </template>
+    </el-dialog>
+
+
     <el-dialog title="毛利率规则查看" v-model="rulesOpen" width="40%" append-to-body draggable destroy-on-close>
       <div class="text">① 计算单品税后收入：单品税后收入=((顾客到手价or顾客最低到手价)*单品总零售价占比)/(1+税率)</div>
       <div class="text" style="margin-left: 20px;">总税后收入=单品税后收入合计</div>
@@ -158,6 +191,7 @@
 import { listGrossmarginrule, getGrossmarginrule, delGrossmarginrule, addGrossmarginrule, updateGrossmarginrule, getGrossprofitRules, putDictData } from "@/api/calculation/grossmarginrule/grossmarginrule";
 import { findTypeByBrand } from "@/api/calculation/materialarchive/materialarchive.js";
 import useUserStore from '@/store/modules/user'
+import { getToken } from "@/utils/auth";
 
 const userStore = useUserStore()
 const { proxy } = getCurrentInstance();
@@ -171,6 +205,22 @@ const single = ref(true);
 const multiple = ref(true);
 const total = ref(0);
 const title = ref("");
+const upload = reactive({
+  // 是否显示弹出层（用户导入）
+  open: false,
+  // 弹出层标题（用户导入）
+  title: "",
+  // 是否禁用上传
+  isUploading: false,
+  // 是否更新已经存在的用户数据
+  updateSupport: 0,
+  // 设置上传的请求头部
+  headers: { Authorization: "Bearer " + getToken() },
+  // 上传的地址
+  url: import.meta.env.VITE_APP_BASE_API + "/system/grossmarginrule/importData"
+});
+
+
 const mechanism_list = ref([
   { value: "0", label: '达播', elTagType: "default" },
   { value: "1", label: '自播', elTagType: "default" }
@@ -381,6 +431,44 @@ function handleExport () {
     ...queryParams.value
   }, `毛利率规则信息_${new Date().getTime()}.xlsx`)
 }
+
+
+/** 导入按钮操作 */
+function handleImport () {
+  upload.title = "毛利率规则信息模版";
+  upload.open = true;
+}
+
+/** 模版下载 */
+function importTemplate () {
+proxy.download('system/grossmarginrule/importTemplate', {
+    ...queryParams.value
+  }, `毛利率规则信息模版_${new Date().getTime()}.xlsx`)
+}
+
+
+  /** 提交上传文件 */
+ function submitFileForm () {
+   proxy.$refs["uploadRef"].submit();
+ };
+
+ /**文件上传中处理 */
+ const handleFileUploadProgress = (event, file, fileList) => {
+   upload.isUploading = true;
+ };
+
+ /** 文件上传成功处理 */
+ const handleFileSuccess = (response, file, fileList) => {
+   upload.open = false;
+   upload.isUploading = false;
+   proxy.$refs["uploadRef"].handleRemove(file);
+   proxy.$alert("<div style='overflow: auto;overflow-x: hidden;max-height: 70vh;padding: 10px 20px 0;'>" + response.msg + "</div>", "导入结果", { dangerouslyUseHTMLString: true });
+   getList();
+ };
+
+
+
+
 function handleChange (list, val, label) {
   const filterList = list.filter(item => form.value[val].some(res => res === item.value));
   form.value[label] = filterList.map(item => item.label).join(',')

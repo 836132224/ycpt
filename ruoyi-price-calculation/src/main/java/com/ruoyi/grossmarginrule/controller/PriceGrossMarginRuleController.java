@@ -11,6 +11,7 @@ import com.ruoyi.grossmarginrule.service.IPriceGrossMarginRuleService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import javax.servlet.http.HttpServletResponse;
 import java.util.List;
@@ -96,4 +97,34 @@ public class PriceGrossMarginRuleController extends BaseController
     {
         return toAjax(priceGrossMarginRuleService.deletePriceGrossMarginRuleByIds(id));
     }
+
+
+    /**
+     * 下载导入模板
+     */
+    @PostMapping("/importTemplate")
+    public void importTemplate(HttpServletResponse response)
+    {
+        ExcelUtil<PriceGrossMarginRule> util = new ExcelUtil<PriceGrossMarginRule>(PriceGrossMarginRule.class);
+        util.importTemplateExcel(response, "毛利率规则信息模版");
+    }
+
+
+    // importData
+
+    @Log(title = "毛利率规则信息模版", businessType = BusinessType.IMPORT)
+    @PreAuthorize("@ss.hasPermi('system:grossmarginrule:import')")
+    @PostMapping("/importData")
+    public AjaxResult importData(MultipartFile file, boolean updateSupport) throws Exception
+    {
+        ExcelUtil<PriceGrossMarginRule> util = new ExcelUtil<PriceGrossMarginRule>(PriceGrossMarginRule.class);
+        List<PriceGrossMarginRule> priceGrossMarginRuleList = util.importExcel(file.getInputStream());
+
+         String operName = getUsername();
+         String message = priceGrossMarginRuleService.importPriceGrossMarginRule(priceGrossMarginRuleList, updateSupport, operName);
+        return AjaxResult.success(message);
+    }
+
+
+
 }
