@@ -441,7 +441,7 @@ public class PriceMechanismActivityServiceImpl implements IPriceMechanismActivit
         System.out.println(jsonString);
         Map<String, Object> result = calculationServiceUtils.grossMargin(jsonString);
         if(Objects.isNull(result)){
-            throw new RuntimeException("该物品毛利率相关数据未维护，请联系赵永霞进行数据维护后再进行测算");
+            throw new RuntimeException("该机制中所选商品毛利率相关数据未维护，请联系赵永霞进行数据维护后再进行测算");
         }
         Map<String, Object> priceMap = calculationServiceUtils.secondHandPriceControl(priceString);
         String pricestatus = priceMap.get("status").toString();
@@ -449,9 +449,9 @@ public class PriceMechanismActivityServiceImpl implements IPriceMechanismActivit
         if(Objects.isNull(priceMap) || pricestatus.equals("error")){
             throw new RuntimeException(message);
         }
-        String priceStatus = priceMap.getOrDefault("status", "未配置二手控价,请联系李姝璇配置").toString();
-        if(priceStatus.equals("未配置二手控价,请联系李姝璇配置")){
-            throw new RuntimeException("未配置二手控价,请联系李姝璇配置");
+        String priceStatus = priceMap.getOrDefault("status", "该机制中所选商品二手控价相关数据未维护，请联系李姝璇进行数据维护后再进行测算").toString();
+        if(priceStatus.equals("该机制中所选商品二手控价相关数据未维护，请联系李姝璇进行数据维护后再进行测算")){
+            throw new RuntimeException("该机制中所选商品二手控价相关数据未维护，请联系李姝璇进行数据维护后再进行测算");
         }
         Map<String,Object> map = (Map<String, Object>) priceMap.get("result");
         String secondHandStatus = map.get("secondHandStatus").toString();
@@ -459,7 +459,7 @@ public class PriceMechanismActivityServiceImpl implements IPriceMechanismActivit
         String singlePriceStatus = map.get("singlePriceStatus").toString();
         String status = result.get("status").toString();
         if(status.equals("error")){
-            throw new RuntimeException("该物品毛利率相关数据未维护，请联系赵永霞进行数据维护后再进行测算");
+            throw new RuntimeException("该机制中所选商品毛利率相关数据未维护，请联系赵永霞进行数据维护后再进行测算");
         }
         //直播价毛利率
         String liveGrossMargin = result.get("value").toString();
@@ -473,12 +473,12 @@ public class PriceMechanismActivityServiceImpl implements IPriceMechanismActivit
         String mllString = objectMapper.writeValueAsString(mlldto);
         Map<String, Object> lowStatus = calculationServiceUtils.grossMargin(mllString);
         if(Objects.isNull(lowStatus)){
-            throw new RuntimeException("该物品毛利率相关数据未维护，请联系赵永霞进行数据维护后再进行测算");
+            throw new RuntimeException("该机制中所选商品毛利率相关数据未维护，请联系赵永霞进行数据维护后再进行测算");
         }
         String lowResult = lowStatus.get("status").toString();
         String lowGrossMargin = lowStatus.get("value").toString();
         if(lowResult.equals("error")){
-            throw new RuntimeException("该物品毛利率相关数据未维护，请联系赵永霞进行数据维护后再进行测算");
+            throw new RuntimeException("该机制中所选商品毛利率相关数据未维护，请联系赵永霞进行数据维护后再进行测算");
         }
         activity.setSecondHandStatus(secondHandStatus);
         activity.setaPriceStatus(aPriceStatus);
