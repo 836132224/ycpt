@@ -291,7 +291,10 @@ function selectList () {
 
 function handleSave () {
   if (activities.value.tableData[tableIndex.value].materials.length == 0) {
-    activities.value.tableData[tableIndex.value].activityName = activeName.value + '-' + multipleSelection.value[0].inventoryName + '-' + Number(tableIndex.value + 1)
+    const multipleItem = multipleSelection.value.reduce((max, current) =>
+      (max === null || current.unitPrice > max.unitPrice) ? current : max,
+      null);
+    activities.value.tableData[tableIndex.value].activityName = activeName.value + '-' + multipleItem.inventoryName + '-' + Number(tableIndex.value + 1)
   }
   const materials = multipleSelection.value.map(item => {
     return {
@@ -314,8 +317,17 @@ function handleDelS (index, ind) {
   if (activities.value.tableData[index].materials.length === 0) {
     activities.value.tableData[index].activityName = undefined
   } else {
-    const findind = activities.value.tableData[index].materials.findIndex(res => res.materialPropertiesName == '主品' || res.materialPropertiesName == '秒杀品')
-    findind !== -1 && (activities.value.tableData[index].activityName = activeName.value + '-' + activities.value.tableData[index].materials[findind].materialName + '-' + Number(index + 1))
+    const arr = activities.value.tableData[index].materials.filter(res => res.materialPropertiesName == '主品' || res.materialPropertiesName == '秒杀品')
+    console.log(arr);
+    let multipleItem = null
+    if (arr.length > 0) {
+      multipleItem = arr.reduce((max, current) =>
+        (max === null || current.materialPrice > max.materialPrice) ? current : max,
+        null);
+    } else {
+      multipleItem = activities.value.tableData[index].materials[0]
+    }
+    activities.value.tableData[index].activityName = activeName.value + '-' + multipleItem.materialName + '-' + Number(index + 1)
   }
 }
 function handleDelM (index) {
@@ -334,10 +346,17 @@ function handleTableClick (e) {
 }
 function handleChange (list, val, index, ind) {
   activities.value.tableData[ind].materials[index].materialPropertiesName = list.find(item => item.value == val).label;
-  const findind = activities.value.tableData[ind].materials.findIndex(res => res.materialPropertiesName == '主品' || res.materialPropertiesName == '秒杀品')
-  if (findind !== -1) {
-    activities.value.tableData[ind].activityName = activeName.value + '-' + activities.value.tableData[ind].materials[findind].materialName + '-' + Number(ind + 1)
+  const arr = activities.value.tableData[ind].materials.filter(res => res.materialPropertiesName == '主品' || res.materialPropertiesName == '秒杀品')
+  console.log(arr);
+  let multipleItem = null
+  if (arr.length > 0) {
+    multipleItem = arr.reduce((max, current) =>
+      (max === null || current.materialPrice > max.materialPrice) ? current : max,
+      null);
+  } else {
+    multipleItem = activities.value.tableData[ind].materials[0]
   }
+  activities.value.tableData[ind].activityName = activeName.value + '-' + multipleItem.materialName + '-' + Number(ind + 1)
 }
 
 function handleRowClick (row, column, event) {

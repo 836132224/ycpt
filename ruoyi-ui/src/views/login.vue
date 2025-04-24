@@ -76,7 +76,6 @@ const redirect = ref(undefined);
 const eLoading = ref(false)
 watch(route, (newRoute) => {
   redirect.value = newRoute.query && newRoute.query.redirect;
-  console.log(newRoute.query.redirect, '测试一下redirectwatch');
 }, { immediate: true });
 
 async function handleLogin () {
@@ -117,14 +116,25 @@ async function handleLogin () {
         const form = { username: loginForm.value.username, password: loginForm.value.password }
         userStore.login(form).then(() => {
           const query = route.query;
-          console.log(route.query, '测试一下redirect');
-
+          console.log(route.query, 'redirect');
           const otherQueryParams = Object.keys(query).reduce((acc, cur) => {
             if (cur !== "redirect") {
               acc[cur] = query[cur];
             }
             return acc;
           }, {});
+          const queryString = route.query.redirect.split('?')
+          if (queryString.length > 1) {
+            const keyValuePairs = queryString[1].split('&');
+            keyValuePairs.forEach(pair => {
+              const [key, value] = pair.split('=');
+              if (key) {
+                otherQueryParams[key] = value;
+              }
+            });
+          }
+          console.log(otherQueryParams, '路由参数');
+
           router.push({ path: redirect.value || "/", query: otherQueryParams });
         }).catch(() => {
           loading.value = false;
