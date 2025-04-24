@@ -39,7 +39,7 @@
                   </el-form-item>
                   <el-form-item label="机制(开始|结束)" v-if="item.activityType == 1"
                     :prop="`tableData.${index}.activityEndTime`" :rules="rules.activityEndTime">
-                    <el-date-picker v-model="item.activityTime" type="datetimerange" range-separator="To"
+                    <el-date-picker v-model="item.activityTime" type="datetimerange" range-separator="-"
                       start-placeholder="开始日期" end-placeholder="结束日期" @change="handeleTime(item.activityTime, index)"
                       value-format="YYYY-MM-DD HH:mm:ss" />
                   </el-form-item>

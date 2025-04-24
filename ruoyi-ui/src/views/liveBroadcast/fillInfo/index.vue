@@ -378,6 +378,10 @@ const toCalculation = () => {
     proxy.$message.error('请将商品信息填写完整且商品分类必须包含：“主品”或“秒杀品”')
   } else {
     activities.value.tableData.forEach(activity => {
+      console.log();
+      if (activity.activityType == 1) {
+        activity.activityTime = [activity.activityStartTime, activity.activityEndTime]
+      }
       activity.materials.forEach(material => {
         material.retailTotalPrice = Number(material.materialNum) * Number(material.materialPrice)
       })
