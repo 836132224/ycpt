@@ -160,10 +160,9 @@ const activities = ref({
   dialogVisible: false
 })
 const validateRoi = (rule, value, callback) => {
-  const result = value.split(',').join('')
+  // const result = value?.split(',').join('')
   const regex = /^\d+(\.\d{1,2})?$/; // 正则表达式，匹配整数或两位小数
-  console.log(result);
-  // return
+  console.log(value);
   if (!regex.test(value)) {
     callback(new Error('只能输入数字格式，小数保留两位'));
   } else {
@@ -236,12 +235,12 @@ const data = reactive({
     brandDictionaryKey: [{ required: true, message: "品牌不能为空", trigger: ["blur", "change"] }],
     roi: [{ required: true, message: "Roi不能为空", trigger: "blur" }],
     liveRoomName: [{ required: true, message: "直播间名称不能为空", trigger: "blur" }],
-    //pitProductionEstimation: [{ required: true, message: "坑产预估不能为空", trigger: "blur" }, { validator: validateRoi, trigger: 'blur', message: '请输入数字且小数保留两位' }],
-    pitProductionEstimation: [{ required: true, message: "坑产预估不能为空", trigger: "blur" }],
+    // { validator: validateRoi, trigger: 'blur', message: '请输入数字且小数保留两位' }
+    pitProductionEstimation: [{ required: true, message: "坑产预估不能为空", trigger: "blur" }, { validator: validateRoi, trigger: 'blur', message: '请输入数字且小数保留两位' }],
     commissionRate: [{ required: true, message: "佣金比例不能为空", trigger: "blur" }, { validator: validateRate, trigger: 'blur', message: '请输入正整数' }],
     liveTime: [{ required: true, message: "直播时间不能为空", trigger: ["blur", "change"] }],
-    //pitFee: [{ required: true, message: "坑位费不能为空", trigger: "blur" }, { validator: validateRoi, trigger: 'blur', message: '请输入数字且小数保留两位' }],
-    pitFee: [{ required: true, message: "坑位费不能为空", trigger: "blur" }],
+    //{ validator: validateRoi, trigger: 'change', message: '请输入数字且小数保留两位' }
+    pitFee: [{ required: true, message: "坑位费不能为空", trigger: "blur" }, { validator: validateRoi, trigger: 'blur', message: '请输入数字且小数保留两位' }],
     discountMethodsKey: [{ required: true, message: "优惠方式不能为空", trigger: ["blur", "change"] }],
     promotionLevelKey: [{ required: true, message: "大促等级不能为空", trigger: ["blur", "change"] }],
     cooperationFrequencyKey: [{ required: true, message: "合作频次不能为空", trigger: ["blur", "change"] }],

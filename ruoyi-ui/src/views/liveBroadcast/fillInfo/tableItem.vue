@@ -313,6 +313,9 @@ function handleDelS (index, ind) {
   activities.value.tableData[index].materials.splice(ind, 1)
   if (activities.value.tableData[index].materials.length === 0) {
     activities.value.tableData[index].activityName = undefined
+  } else {
+    const findind = activities.value.tableData[index].materials.findIndex(res => res.materialPropertiesName == '主品' || res.materialPropertiesName == '秒杀品')
+    findind !== -1 && (activities.value.tableData[index].activityName = activeName.value + '-' + activities.value.tableData[index].materials[findind].materialName + '-' + Number(index + 1))
   }
 }
 function handleDelM (index) {
