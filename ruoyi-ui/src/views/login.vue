@@ -76,6 +76,7 @@ const redirect = ref(undefined);
 const eLoading = ref(false)
 watch(route, (newRoute) => {
   redirect.value = newRoute.query && newRoute.query.redirect;
+  console.log(newRoute.query.redirect, '测试一下redirectwatch');
 }, { immediate: true });
 
 async function handleLogin () {
@@ -116,6 +117,8 @@ async function handleLogin () {
         const form = { username: loginForm.value.username, password: loginForm.value.password }
         userStore.login(form).then(() => {
           const query = route.query;
+          console.log(route.query, '测试一下redirect');
+
           const otherQueryParams = Object.keys(query).reduce((acc, cur) => {
             if (cur !== "redirect") {
               acc[cur] = query[cur];
