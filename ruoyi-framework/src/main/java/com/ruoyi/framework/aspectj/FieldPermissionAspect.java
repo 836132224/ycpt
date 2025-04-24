@@ -1,14 +1,18 @@
 package com.ruoyi.framework.aspectj;
 
-import com.ruoyi.common.annotation.FieldPermission;
-import org.aspectj.lang.JoinPoint;
+import com.ruoyi.common.core.domain.model.LoginUser;
+import com.ruoyi.common.utils.SecurityUtils;
+import org.aspectj.lang.ProceedingJoinPoint;
 import org.aspectj.lang.annotation.Around;
 import org.aspectj.lang.annotation.Aspect;
 import org.aspectj.lang.annotation.Pointcut;
-import org.aspectj.lang.reflect.MethodSignature;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
+
+import java.lang.reflect.Field;
+import java.math.BigInteger;
+import java.util.Set;
 
 /**
  * 权限过滤
@@ -21,75 +25,118 @@ public class FieldPermissionAspect
 {
     private static final Logger log = LoggerFactory.getLogger(FieldPermissionAspect.class);
 
-
     /**
-     * 定义切点：拦截所有带有 @FieldPermission 注解的方法
+     * 定义切点：拦截所有带有查询方法
      */
-    @Pointcut("@annotation(com.ruoyi.common.annotation.FieldPermission)"
-            + "|| @within(com.ruoyi.common.annotation.FieldPermission)")
-    public void fieldPermissionPointCut()
-    {
-
+    @Pointcut("execution(* com.ruoyi..service.*.select*(..))" +
+            "|| execution(* com.ruoyi..service.*.find*(..))" +
+            "|| execution(* com.ruoyi..service.*.query*(..))")
+    public void returnsEntity() {
     }
 
-    /**
-     * 处理请求前执行
-     */
-    @Around("fieldPermissionPointCut()")
-    public Object doBefore(JoinPoint joinPoint) throws Throwable {
-        MethodSignature signature = (MethodSignature) joinPoint.getSignature();
-        FieldPermission fieldPermission = signature.getMethod().getAnnotation(FieldPermission.class);
-        if (fieldPermission != null) {
-            // 获取方法名
-            String methodName = signature.getName();
-            // 获取字段名
-            String fieldName = getFieldName(methodName);
-            // 获取字段上的注解
-            FieldPermission fieldPerm = getFieldPermission(joinPoint.getTarget().getClass(), fieldName);
-            if (fieldPerm != null) {
-                // 进行权限检查
-                boolean hasPermission = checkPermission(fieldPerm.value());
-                if (!hasPermission) {
-                    log.warn("Permission denied for field: {}", fieldName);
-                    throw new RuntimeException("Permission denied");
+    @Around("returnsEntity()")
+    public Object processFieldMask(ProceedingJoinPoint joinPoint) throws Throwable {
+        Object result = joinPoint.proceed();
+        return processResultData(result);
+    }
+
+    private Object processResultData(Object data) {
+        LoginUser loginUser = null;
+        if (data == null) {
+            return null;
+        }
+
+        try {
+            loginUser = SecurityUtils.getLoginUser();
+        } catch (Exception e) {
+            return data;
+        }
+
+        // 获取当前用户权限
+        Set<String> userPermissions = loginUser.getPermissions();
+        // 处理数据
+        processResultData1(data, userPermissions);
+
+        return data;
+    }
+
+    private void processResultData1(Object obj, Set<String> userPermissions) {
+        if (obj == null) {
+            return;
+        }
+
+        if (obj instanceof com.github.pagehelper.Page) {
+            // 将 data 转换为 Page 对象
+            com.github.pagehelper.Page<?> page = (com.github.pagehelper.Page<?>) obj;
+            // 遍历 Page 对象中的每个元素，并对每个元素进行字段权限检查
+            processElements(page, userPermissions);
+        } else if (obj instanceof java.util.ArrayList) {
+            // 将 data 转换为 ArrayList 对象
+            java.util.ArrayList<?> list = (java.util.ArrayList<?>) obj;
+            // 遍历 ArrayList 对象中的每个元素，并对每个元素进行字段权限检查
+            processElements(list, userPermissions);
+        } else {
+            checkFields(obj, userPermissions);
+        }
+    }
+
+    private void processElements(Iterable<?> elements, Set<String> userPermissions) {
+        for (Object obj : elements) {
+            processResultData1(obj, userPermissions);
+        }
+    }
+    private void checkFields(Object obj, Set<String> userPermissions) {
+        String tmpString = "disable:";
+        Field[] fields = obj.getClass().getDeclaredFields();
+        String name = obj.getClass().getSimpleName();
+        tmpString += name + ":";
+        for (Field field : fields) {
+            field.setAccessible(true);
+            String tmpString1 = tmpString + field.getName();
+            //System.out.println("拼接:" + tmpString1);
+            for (String permission : userPermissions) {
+                if (permission.equalsIgnoreCase(tmpString1)) {
+                    // 如果匹配到,将字段值设置为null
+                    try {
+                        field.set(obj, null);
+                    } catch (IllegalAccessException e) {
+                        log.error("Failed to set field {} to null for object {}. Cause: {}", field.getName(), obj, e.getMessage(), e);
+                    }
                 }
             }
+
+            // 递归处理复合对象
+            try {
+                Object fieldValue = field.get(obj);
+                if (fieldValue != null && !isPrimitiveOrWrapper(field.getType()) && isDeepClass(fieldValue.getClass())) {
+                    processResultData1(fieldValue, userPermissions);
+                }
+            } catch (IllegalAccessException e) {
+                log.error("Failed to access field {} for object {}. Cause: {}", field.getName(), obj, e.getMessage(), e);
+            }
         }
-        // 继续执行目标方法
-        return null;
     }
 
-    /**
-     * 获取字段名
-     */
-    private String getFieldName(String methodName) {
-        if (methodName.startsWith("get")) {
-            return methodName.substring(3, 4).toLowerCase() + methodName.substring(4);
-        } else if (methodName.startsWith("set")) {
-            return methodName.substring(3, 4).toLowerCase() + methodName.substring(4);
-        }
-        return null;
+    private boolean isPrimitiveOrWrapper(Class<?> clazz) {
+        return clazz.isPrimitive() ||
+                clazz.equals(Boolean.class) ||
+                clazz.equals(Character.class) ||
+                clazz.equals(Byte.class) ||
+                clazz.equals(Short.class) ||
+                clazz.equals(Integer.class) ||
+                clazz.equals(Long.class) ||
+                clazz.equals(Float.class) ||
+                clazz.equals(Double.class) ||
+                clazz.equals(Void.class) ||
+                clazz.equals(String.class) ||
+                clazz.equals(BigInteger.class);
     }
 
-    /**
-     * 获取字段上的 @FieldPermission 注解
-     */
-    private FieldPermission getFieldPermission(Class<?> clazz, String fieldName) {
-        try {
-            return clazz.getDeclaredField(fieldName).getAnnotation(FieldPermission.class);
-        } catch (NoSuchFieldException e) {
-            log.error("Field not found: {}", fieldName, e);
-        }
-        return null;
+    private boolean isDeepClass(Class<?> clazz) {
+        return clazz.getName().startsWith("com.ruoyi.")
+                || "java.util.ArrayList".equalsIgnoreCase(clazz.getTypeName())
+                || "com.github.pagehelper.Page".equalsIgnoreCase(clazz.getTypeName()) ;
     }
 
-    /**
-     * 检查权限
-     */
-    private boolean checkPermission(String[] permissions) {
-        // 这里需要实现具体的权限检查逻辑
-        // 例如，从当前用户的权限列表中检查是否包含这些权限
-        // 这里仅作示例，返回 true 表示有权限
-        return true;
-    }
+
 }
