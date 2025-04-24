@@ -89,7 +89,7 @@ const getFormattedValue = (column, value, row) => {
 };
 const visibleTableProps = computed(() => {
   return tableProps.value.filter(prop => {
-    const hasPermission = userStore.permissions.includes(`disable:PriceMechanismFillingMain:${prop.props}`);
+    const hasPermission = userStore.permissions.includes(`disable:PriceMechanismActivityMaterial:${prop.props}`);
     return !hasPermission;
   });
 });
