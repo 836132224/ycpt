@@ -317,7 +317,7 @@
 </template>
 
 <script setup name="Main">
-import { listMain, getMain, delMain, addMain, updateMain } from "@/api/system/main";
+import { listMain, getMain, delMain, addMain, updateMain } from "@/api/pricemechanismfillingmain/pricemechanismfillingmain";
 
 const { proxy } = getCurrentInstance();
 
