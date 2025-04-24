@@ -1,26 +1,24 @@
 package com.ruoyi.materialarchive.service.impl;
 
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-
 import com.alibaba.fastjson2.JSON;
 import com.alibaba.fastjson2.JSONObject;
+import com.ruoyi.common.annotation.DataScope;
 import com.ruoyi.common.core.domain.AjaxResult;
 import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.common.utils.http.HttpUtils;
-import com.ruoyi.feishu.config.FeishuConfig;
 import com.ruoyi.feishu.domain.messageEntity.BaseFeishuMessage;
 import com.ruoyi.feishu.service.FeishuApprovalService;
 import com.ruoyi.materialarchive.domain.MaterialArchive;
 import com.ruoyi.materialarchive.mapper.MaterialArchiveMapper;
 import com.ruoyi.materialarchive.service.IMaterialArchiveService;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 /**
  * 物料档案Service业务层处理
@@ -60,6 +58,7 @@ public class MaterialArchiveServiceImpl implements IMaterialArchiveService
      * @return 物料档案
      */
     @Override
+    @DataScope(deptAlias = "d", userAlias = "u")
     public List<MaterialArchive> selectMaterialArchiveList(MaterialArchive materialArchive)
     {
         return materialArchiveMapper.selectMaterialArchiveList(materialArchive);
