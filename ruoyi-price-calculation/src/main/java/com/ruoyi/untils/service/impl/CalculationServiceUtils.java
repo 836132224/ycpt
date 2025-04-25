@@ -179,7 +179,8 @@ public class CalculationServiceUtils
 
                         // 获取配置底线毛利率
                         if(!materialInfo.containsKey("gross_profit_margin_bottom_line") || materialInfo.get("gross_profit_margin_bottom_line") == null || StringUtils.isBlank(materialInfo.get("gross_profit_margin_bottom_line").toString())){
-                            throw new ArithmeticException("商品:"+materialInfo.get("material_code")+"未检索到底线毛利率,请联系赵永霞进行维护");
+//                            throw new ArithmeticException("商品:"+materialInfo.get("material_code")+"未检索到底线毛利率,请联系赵永霞进行维护");
+                            throw new ArithmeticException("商品:"+materialInfo.get("material_code")+"未检索到测算规则,请联系赵永霞进行维护");
                         }
 
                         BigDecimal grossProfitMarginBottomLine = convertToBigDecimal(materialInfo.get("gross_profit_margin_bottom_line"));
@@ -280,13 +281,15 @@ public class CalculationServiceUtils
 
             // 毛利率计算
             if (totalAfterTaxIncome.compareTo(BigDecimal.ZERO) == 0) {
-                throw new ArithmeticException("总税后收入为零，无法计算毛利率");
+//                throw new ArithmeticException("总税后收入为零，无法计算毛利率");
+                throw new ArithmeticException("总税后收入为零，无法计算测算规则");
             }
             BigDecimal grossMargin = grossProfit.divide(totalAfterTaxIncome, 3, BigDecimal.ROUND_HALF_UP);
 
             // 主品加权底线毛利率计算
             if (sumNum.compareTo(BigDecimal.ZERO) == 0) {
-                throw new ArithmeticException("主品数量总和为零，无法计算主品加权底线毛利率");
+//                throw new ArithmeticException("主品数量总和为零，无法计算主品加权底线毛利率");
+                throw new ArithmeticException("主品数量总和为零，计算异常");
             }
             BigDecimal weightedGrossMarginMain = sumMultiply.divide(sumNum, 3, BigDecimal.ROUND_HALF_UP);
 
@@ -317,7 +320,7 @@ public class CalculationServiceUtils
             return resultMap;
 
         } catch (Exception e) {
-            log.error("毛利率计算异常: {}", e.getMessage(), e);
+            log.error("测算规则计算异常: {}", e.getMessage(), e);
             Map<String, Object> errorResult = new HashMap<>();
             errorResult.put("status", "error");
             errorResult.put("value", "0");
