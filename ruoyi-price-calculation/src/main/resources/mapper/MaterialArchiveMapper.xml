@@ -51,8 +51,8 @@
         FROM
         material_archive ma
         LEFT JOIN price.price_bip_bd_material ppbb ON ma.inventory_code = ppbb.material_code
-        LEFT JOIN mysql_38.price_calculation.sys_user u on u.user_name = ma.create_by   and u.del_flag = '0'
-        LEFT JOIN mysql_38.price_calculation.sys_dept d on u.dept_id = d.dept_id   and d.del_flag = '0'
+<!--        LEFT JOIN mysql_38.price_calculation.sys_user u ON u.user_name = ma.create_by AND u.del_flag = '0' and u.user_name != '' and u.user_name is not null-->
+<!--        LEFT JOIN mysql_38.price_calculation.sys_dept d ON u.dept_id = d.dept_id AND d.del_flag = '0'-->
         <where>
             1 = 1
             and ma.del_flag = 0
@@ -69,7 +69,7 @@
             <if test="taxRate != null "> and tax_rate = #{taxRate}</if>
         </where>
         <!--数据范围过滤-->
-        ${params.dataScope}
+<!--        ${params.dataScope}-->
         ORDER BY ma.create_time DESC,ma.id DESC
     </select>
 

@@ -1,8 +1,9 @@
 package com.ruoyi.system.mapper;
 
-import java.util.List;
-import org.apache.ibatis.annotations.Param;
 import com.ruoyi.common.core.domain.entity.SysDictData;
+import org.apache.ibatis.annotations.Param;
+
+import java.util.List;
 
 /**
  * 字典表 数据层
@@ -75,6 +76,19 @@ public interface SysDictDataMapper
      * @return 结果
      */
     public int insertDictData(SysDictData dictData);
+
+
+    /**
+     * 新增字典数据信息, 自动生成ID
+     *
+     * @param dictData 字典数据信息
+     * @return 结果
+     */
+    public int insertDictDataAutoID(SysDictData dictData);
+
+
+
+
 
     /**
      * 修改字典数据信息
