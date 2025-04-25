@@ -69,7 +69,10 @@ public interface PriceMechanismFillingMainMapper  {
      */
     int updateApprovalStatus(PriceMechanismFillingRequestDto priceMechanismFillingRequestDto);
 
-    List<PriceMechanismFillingMain> getExpertNameAndLiveName(@Param("expertName") String expertName,
+    List<PriceMechanismFillingMain> getExpertName(@Param("expertName") String expertName,
+                                                             @Param("liveRoomName") String liveRoomName);
+
+    List<PriceMechanismFillingMain> getLiveName(@Param("expertName") String expertName,
                                                              @Param("liveRoomName") String liveRoomName);
 
     /**

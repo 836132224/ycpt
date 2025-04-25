@@ -231,6 +231,20 @@ public class MaterialArchiveController extends BaseController
         return AjaxResult.success(message);
     }
 
+
+
+//    @PostMapping("/importData")
+//    @ResponseBody
+//    public AjaxResult importData(MultipartFile file, boolean updateSupport) throws Exception {
+//        ExcelUtil<MaterialArchiveImportDto> util = new ExcelUtil<>(MaterialArchiveImportDto.class);
+//        List<MaterialArchiveImportDto> importList = util.importExcel(file.getInputStream());
+//        String message = materialArchiveService.importMaterialArchive(importList, updateSupport, getUsername());
+//        return AjaxResult.success(message);
+//
+//    }
+
+
+
     /**
      * 下载导入模板
      */

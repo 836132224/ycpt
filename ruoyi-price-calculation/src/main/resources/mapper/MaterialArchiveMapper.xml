@@ -141,6 +141,28 @@
         </where>
         ORDER BY ma.create_time DESC,ma.id DESC
     </select>
+    <select id="selectMaterialArchiveByInventoryCodes" resultType="com.ruoyi.materialarchive.domain.MaterialArchive">
+        <include refid="selectMaterialArchiveVo"/>
+        WHERE inventory_code IN
+        <foreach item="inventoryCode" index="index" collection="list" open="(" separator="," close=")">
+            #{inventoryCode}
+        </foreach>
+    </select>
+    <select id="selectFromWdts" resultType="com.ruoyi.materialarchive.domain.MaterialArchive">
+        SELECT
+        ojpr.货品编号 AS inventoryCode,
+        ppbb.`material_name` AS inventoryName,
+        ojpr. 货品简称 AS inventoryShortName,
+        ppbb.material_spec AS inventorySpec,
+        ppbb.brand_name AS brand
+        FROM ods.ods_jzsw_product_rpa ojpr
+        LEFT JOIN price.price_bip_bd_material ppbb
+        ON ojpr.`货品编号` = ppbb.material_code
+        where `货品编号`  in
+        <foreach item="inventoryCode" index="index" collection="list" open="(" separator="," close=")">
+            #{inventoryCode}
+        </foreach>
+    </select>
 
     <insert id="insertMaterialArchive" parameterType="MaterialArchive" useGeneratedKeys="true" keyProperty="id">
         insert into material_archive
