@@ -113,11 +113,11 @@ public class PriceMechanismActivity extends BaseEntity {
     @Excel(name = "删除标识（0:正常 1：删除）")
     private Integer delFlag;
 
-    /** 预留字段1 */
+    /** 直播价毛利率 */
     @Excel(name = "预留字段1")
     private String def1;
 
-    /** 预留字段2 */
+    /** 最低价毛利率 */
     @Excel(name = "预留字段2")
     private String def2;
 

@@ -120,5 +120,44 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
  			sysdate()
  		)
 	</insert>
+
+	<insert id="insertDictDataAutoID" parameterType="SysDictData">
+		insert into sys_dict_data(
+		dict_sort,
+		<if test="dictLabel != null and dictLabel != ''">dict_label,</if>
+		dict_value,
+		<if test="dictType != null and dictType != ''">dict_type,</if>
+		<if test="cssClass != null and cssClass != ''">css_class,</if>
+		<if test="listClass != null and listClass != ''">list_class,</if>
+		<if test="isDefault != null and isDefault != ''">is_default,</if>
+		<if test="status != null">status,</if>
+		<if test="remark != null and remark != ''">remark,</if>
+		<if test="createBy != null and createBy != ''">create_by,</if>
+		create_time
+		)values(
+		(select
+		max(dict_sort) dict_sort
+		from  sys_dict_data s
+		where 1=1
+		and s.dict_type = 'brand_choice'),
+		<if test="dictLabel != null and dictLabel != ''">#{dictLabel},</if>
+		(select
+		max(dict_value) dict_value
+		from sys_dict_data s
+		where 1=1
+		and s.dict_type = 'brand_choice'),
+		<if test="dictType != null and dictType != ''">#{dictType},</if>
+		<if test="cssClass != null and cssClass != ''">#{cssClass},</if>
+		<if test="listClass != null and listClass != ''">#{listClass},</if>
+		<if test="isDefault != null and isDefault != ''">#{isDefault},</if>
+		<if test="status != null">#{status},</if>
+		<if test="remark != null and remark != ''">#{remark},</if>
+		<if test="createBy != null and createBy != ''">#{createBy},</if>
+		sysdate()
+		)
+	</insert>
+
+
+
 	
 </mapper> 

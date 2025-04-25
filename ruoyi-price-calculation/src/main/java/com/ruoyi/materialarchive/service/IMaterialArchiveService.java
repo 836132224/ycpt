@@ -3,6 +3,8 @@ package com.ruoyi.materialarchive.service;
 import com.ruoyi.common.core.domain.AjaxResult;
 import com.ruoyi.feishu.domain.messageEntity.BaseFeishuMessage;
 import com.ruoyi.materialarchive.domain.MaterialArchive;
+import org.springframework.scheduling.annotation.Async;
+import org.springframework.scheduling.annotation.EnableAsync;
 
 import java.util.List;
 
@@ -12,6 +14,7 @@ import java.util.List;
  * @author ruoyi
  * @date 2025-03-31
  */
+@EnableAsync
 public interface IMaterialArchiveService 
 {
     /**
@@ -99,6 +102,7 @@ public interface IMaterialArchiveService
      * @param message
      * @return
      */
+    @Async
     AjaxResult sendMessage(BaseFeishuMessage message);
 
     /**

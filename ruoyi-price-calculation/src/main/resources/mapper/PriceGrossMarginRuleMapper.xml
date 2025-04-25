@@ -60,7 +60,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         SELECT
         a1.mechanism_type mechanism_type,
         a1.brand_value brand_dictionary_key,
-        a1.product product,
+        ifnull(a1.product,'') product,
         a1.dict_value promotion_level_key,
         a1.brand_dict_type  brand_dictionary_type,
         a1.brand brand_dictionary_name,
@@ -69,7 +69,8 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         'admin' create_by,
         now() create_time,
         'admin' update_by,
-        now() update_time
+        now() update_time,
+        b.*
         from
         (
 
@@ -78,7 +79,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
 
         SELECT
         DISTINCT
-        a.brand,
+        a.brand AS brand,
         sys_dict_data.dict_value AS brand_value,
         sys_dict_data.dict_type AS brand_dict_type,
         a.product
@@ -118,6 +119,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
 
         where 1=1
         and b.mechanism_type is null
+        and b.product is not null
     </select>
 
     <insert id="insertPriceGrossMarginRule" parameterType="PriceGrossMarginRule">
@@ -224,13 +226,13 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             update price_gross_margin_rule
             <set>
                <!-- <if test="item.mechanismType != null">mechanism_type = #{item.mechanismType},</if>
-                <if test="item.brandDictionaryKey != null and item.brandDictionaryKey != ''">brand_dictionary_key = #{item.brandDictionaryKey},</if>
+                <if test="item.brandDictionaryKey != null and item.brandDictionaryKey != ''">brand_dictionary_key = #{item.brandDictionaryKey},</if>-->
                 <if test="item.product != null and item.product != ''">product = #{item.product},</if>
-                <if test="item.promotionLevelKey != null and item.promotionLevelKey != ''">promotion_level_key = #{item.promotionLevelKey},</if>
-                <if test="item.brandDictionaryType != null">brand_dictionary_type = #{item.brandDictionaryType},</if>
-                <if test="item.brandDictionaryName != null and item.brandDictionaryName != ''">brand_dictionary_name = #{item.brandDictionaryName},</if>
-                <if test="item.promotionLevelValue != null">promotion_level_value = #{item.promotionLevelValue},</if>
-                <if test="item.promotionLevelName != null and item.promotionLevelName != ''">promotion_level_name = #{item.promotionLevelName},</if>-->
+<!--                <if test="item.promotionLevelKey != null and item.promotionLevelKey != ''">promotion_level_key = #{item.promotionLevelKey},</if>-->
+<!--                <if test="item.brandDictionaryType != null">brand_dictionary_type = #{item.brandDictionaryType},</if>-->
+<!--                <if test="item.brandDictionaryName != null and item.brandDictionaryName != ''">brand_dictionary_name = #{item.brandDictionaryName},</if>-->
+<!--                <if test="item.promotionLevelValue != null">promotion_level_value = #{item.promotionLevelValue},</if>-->
+<!--                <if test="item.promotionLevelName != null and item.promotionLevelName != ''">promotion_level_name = #{item.promotionLevelName},</if>-->
 
                 <if test="item.grossMarginAdjustMin != null">gross_margin_adjust_min = #{item.grossMarginAdjustMin},</if>
                 <if test="item.grossMarginAdjustMax != null">gross_margin_adjust_max = #{item.grossMarginAdjustMax},</if>

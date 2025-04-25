@@ -58,7 +58,7 @@ public class MaterialArchiveServiceImpl implements IMaterialArchiveService
      * @return 物料档案
      */
     @Override
-    @DataScope(deptAlias = "d", userAlias = "u")
+    @DataScope(deptAlias = "d",dataSourceAlias = "mysql_38.price_calculation.", userAlias = "u")
     public List<MaterialArchive> selectMaterialArchiveList(MaterialArchive materialArchive)
     {
         return materialArchiveMapper.selectMaterialArchiveList(materialArchive);
