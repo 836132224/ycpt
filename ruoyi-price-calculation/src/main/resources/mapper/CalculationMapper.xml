@@ -39,6 +39,7 @@
         select
         price_control_rule.*,
         price_bip_bd_material.material_name_ty,
+        price_bip_bd_material.min_number,
         price_bip_bd_material.min_specs
         from  price.price_control_rule as price_control_rule
         left join price.price_bip_bd_material as price_bip_bd_material
