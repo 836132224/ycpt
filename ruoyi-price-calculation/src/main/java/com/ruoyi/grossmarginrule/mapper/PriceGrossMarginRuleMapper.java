@@ -83,4 +83,7 @@ public interface PriceGrossMarginRuleMapper
 
     List<PriceGrossMarginRule> selectPriceGrossMarginRuleTemp1();
 
+
+
+
 }

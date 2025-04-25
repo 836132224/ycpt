@@ -169,8 +169,15 @@ public class MaterialArchiveController extends BaseController
             TextMessage message2 = new TextMessage("f1c5159f",twoMsg);
             //李旗
 //            TextMessage message = new TextMessage("37gadf6e",msg);
-            materialArchiveService.sendMessage(message);
-            materialArchiveService.sendMessage(message2);
+             materialArchiveService.sendMessage(message);
+             materialArchiveService.sendMessage(message2);
+
+            //同步数据到毛利率规则维护表
+            taskServiceImpl.importPriceGrossMarginRule();
+
+            //同步数据到二手价规则维护表
+            taskServiceImpl.importPriceControlRule();
+
             return toAjax(result);
         }else {
             return AjaxResult.error("新增失败，请联系技术人员进行排查");
@@ -186,7 +193,13 @@ public class MaterialArchiveController extends BaseController
     @PutMapping
     public AjaxResult edit(@RequestBody MaterialArchive materialArchive)
     {
-        return toAjax(materialArchiveService.updateMaterialArchive(materialArchive));
+        int resultNum = materialArchiveService.updateMaterialArchive(materialArchive);
+
+        //同步数据到毛利率规则维护表
+        taskServiceImpl.importPriceGrossMarginRule();
+        //同步数据到二手价规则维护表
+        taskServiceImpl.importPriceControlRule();
+        return toAjax(resultNum);
     }
 
     /**

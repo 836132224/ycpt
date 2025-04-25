@@ -7,6 +7,7 @@ import com.ruoyi.common.core.domain.entity.SysDictData;
 import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.grossmarginrule.domain.PriceGrossMarginRule;
 import com.ruoyi.grossmarginrule.mapper.PriceGrossMarginRuleMapper;
+import com.ruoyi.pricecontrolrule.domain.PriceControlRule;
 import com.ruoyi.system.service.ISysDictDataService;
 import com.ruoyi.task.mapper.TaskMapper;
 import lombok.extern.slf4j.Slf4j;
@@ -147,5 +148,41 @@ public class TaskServiceImpl {
         }
 
     }
+
+
+    /**
+     * 自动同步二手控价信息
+     */
+    @Async
+    public void importPriceControlRule(){
+        try {
+            // 获取需要插入的二手价数据
+            List<PriceControlRule> maps = taskMapper.selectPriceControlRuleTemp1();
+
+            // 如果数据为空，直接返回
+            if (maps.isEmpty()) {
+                log.info("No data to import for PriceGrossMarginRule.");
+                return;
+            }
+            // 批量生成 ID
+            for (PriceControlRule priceControlRule : maps) {
+                priceControlRule.setId(IdUtil.getSnowflakeNextId());
+                priceControlRule.setDelFlag(0L);
+                priceControlRule.setDef1("");
+                priceControlRule.setDef2("");
+                priceControlRule.setDef3("");
+                priceControlRule.setDef4("");
+                priceControlRule.setDef5("");
+            }
+            // 批量插入数据
+            taskMapper.insertPriceControlRuleBatch(maps);
+            log.info("Successfully imported {} PriceGrossMarginRule records.", maps.size());
+        } catch (Exception e) {
+            log.error("Failed to import PriceGrossMarginRule records", e);
+        }
+
+    }
+
+
 
 }

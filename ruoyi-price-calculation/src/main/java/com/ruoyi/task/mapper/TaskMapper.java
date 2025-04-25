@@ -2,6 +2,7 @@ package com.ruoyi.task.mapper;
 
 import com.ruoyi.common.annotation.DataSource;
 import com.ruoyi.common.enums.DataSourceType;
+import com.ruoyi.pricecontrolrule.domain.PriceControlRule;
 import org.apache.ibatis.annotations.Mapper;
 
 import java.util.List;
@@ -19,6 +20,13 @@ public interface TaskMapper {
 
     @DataSource(DataSourceType.MASTER)
      int updateUserFeiShuId(Map<String,Object> map);
+
+
+    @DataSource(DataSourceType.SLAVE)
+    List<PriceControlRule> selectPriceControlRuleTemp1();
+
+    @DataSource(DataSourceType.SLAVE)
+    int insertPriceControlRuleBatch(List<PriceControlRule> list);
 
 
 }
