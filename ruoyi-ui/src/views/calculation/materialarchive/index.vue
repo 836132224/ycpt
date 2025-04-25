@@ -148,8 +148,8 @@
       </el-upload>
       <template #footer>
         <div class="dialog-footer">
-          <el-button type="primary" @click="submitFileForm">确 定</el-button>
-          <el-button @click="upload.open = false">取 消</el-button>
+          <el-button type="primary" @click="submitFileForm" :loading="uploadLoading">确 定</el-button>
+          <el-button @click="upload.open = false" :loading="uploadLoading">取 消</el-button>
         </div>
       </template>
     </el-dialog>
@@ -190,6 +190,7 @@ const upload = reactive({
   // 上传的地址
   url: import.meta.env.VITE_APP_BASE_API + "/system/archive/importData"
 });
+const uploadLoading = ref(false)
 const data = reactive({
   form: {},
   queryParams: {
@@ -433,11 +434,13 @@ function submitFileForm () {
 /**文件上传中处理 */
 const handleFileUploadProgress = (event, file, fileList) => {
   upload.isUploading = true;
+  uploadLoading.value = true;
 };
 /** 文件上传成功处理 */
 const handleFileSuccess = (response, file, fileList) => {
   upload.open = false;
   upload.isUploading = false;
+  uploadLoading.value = false;
   proxy.$refs["uploadRef"].handleRemove(file);
   proxy.$alert("<div style='overflow: auto;overflow-x: hidden;max-height: 70vh;padding: 10px 20px 0;'>" + response.msg + "</div>", "导入结果", { dangerouslyUseHTMLString: true });
   getList();

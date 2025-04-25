@@ -395,6 +395,8 @@ const toCalculation = () => {
 
 function getNameHistory (query) {
   if (query) {
+    console.log(query, form.value.expertName, 'sssss');
+    form.value.expertName = query
     getExpertNameAndLiveName({ expertName: form.value.expertName, liveName: null }).then(res => {
       console.log(res.data);
       nameList.value = res.data
@@ -407,6 +409,7 @@ function getNameHistory (query) {
 
 function getliveNameHistory (query) {
   if (query) {
+    form.value.liveRoomName = query
     getExpertNameAndLiveName({ liveName: form.value.liveRoomName, expertName: null }).then(res => {
       liveNameList.value = res.data
     })

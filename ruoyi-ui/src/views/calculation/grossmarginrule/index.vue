@@ -40,9 +40,9 @@
       </el-col>
 
       <el-col :span="1.5">
-              <el-button type="info" plain icon="Upload" @click="handleImport"
-                v-hasPermi="['system:grossmarginrule:import']">导入</el-button>
-            </el-col>
+        <el-button type="info" plain icon="Upload" @click="handleImport"
+          v-hasPermi="['system:grossmarginrule:import']">导入</el-button>
+      </el-col>
 
 
       <el-col :span="1.5">
@@ -117,7 +117,7 @@
       </template>
     </el-dialog>
 
-   <el-dialog :title="upload.title" v-model="upload.open" width="400px" append-to-body draggable destroy-on-close>
+    <el-dialog :title="upload.title" v-model="upload.open" width="400px" append-to-body draggable destroy-on-close>
       <el-upload ref="uploadRef" :limit="1" accept=".xlsx, .xls" :headers="upload.headers"
         :action="upload.url + '?updateSupport=' + upload.updateSupport" :disabled="upload.isUploading"
         :on-progress="handleFileUploadProgress" :on-success="handleFileSuccess" :auto-upload="false" drag>
@@ -135,8 +135,8 @@
       </el-upload>
       <template #footer>
         <div class="dialog-footer">
-          <el-button type="primary" @click="submitFileForm">确 定</el-button>
-          <el-button @click="upload.open = false">取 消</el-button>
+          <el-button type="primary" @click="submitFileForm" :loading="uploadLoading">确 定</el-button>
+          <el-button @click="upload.open = false" :loading="uploadLoading">取 消</el-button>
         </div>
       </template>
     </el-dialog>
@@ -219,7 +219,7 @@ const upload = reactive({
   // 上传的地址
   url: import.meta.env.VITE_APP_BASE_API + "/system/grossmarginrule/importData"
 });
-
+const uploadLoading = ref(false)
 
 const mechanism_list = ref([
   { value: "0", label: '达播', elTagType: "default" },
@@ -441,30 +441,32 @@ function handleImport () {
 
 /** 模版下载 */
 function importTemplate () {
-proxy.download('system/grossmarginrule/importTemplate', {
+  proxy.download('system/grossmarginrule/importTemplate', {
     ...queryParams.value
   }, `毛利率规则信息模版_${new Date().getTime()}.xlsx`)
 }
 
 
-  /** 提交上传文件 */
- function submitFileForm () {
-   proxy.$refs["uploadRef"].submit();
- };
+/** 提交上传文件 */
+function submitFileForm () {
+  proxy.$refs["uploadRef"].submit();
+};
 
- /**文件上传中处理 */
- const handleFileUploadProgress = (event, file, fileList) => {
-   upload.isUploading = true;
- };
+/**文件上传中处理 */
+const handleFileUploadProgress = (event, file, fileList) => {
+  upload.isUploading = true;
+  uploadLoading.value = true;
+};
 
- /** 文件上传成功处理 */
- const handleFileSuccess = (response, file, fileList) => {
-   upload.open = false;
-   upload.isUploading = false;
-   proxy.$refs["uploadRef"].handleRemove(file);
-   proxy.$alert("<div style='overflow: auto;overflow-x: hidden;max-height: 70vh;padding: 10px 20px 0;'>" + response.msg + "</div>", "导入结果", { dangerouslyUseHTMLString: true });
-   getList();
- };
+/** 文件上传成功处理 */
+const handleFileSuccess = (response, file, fileList) => {
+  upload.open = false;
+  upload.isUploading = false;
+  uploadLoading.value = false;
+  proxy.$refs["uploadRef"].handleRemove(file);
+  proxy.$alert("<div style='overflow: auto;overflow-x: hidden;max-height: 70vh;padding: 10px 20px 0;'>" + response.msg + "</div>", "导入结果", { dangerouslyUseHTMLString: true });
+  getList();
+};
 
 
 
