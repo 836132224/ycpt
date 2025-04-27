@@ -318,6 +318,7 @@ function handleSave () {
   })
   activities.value.tableData[tableIndex.value].materials = activities.value.tableData[tableIndex.value].materials.concat(materials)
   dialogVisible.value = false
+  resetQuery()
 }
 function handleDelS (index, ind) {
   activities.value.tableData[index].materials.splice(ind, 1)
