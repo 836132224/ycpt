@@ -135,6 +135,24 @@
       </el-button>
     </div>
     <calculationDialog v-model:activities="activities"></calculationDialog>
+    <el-dialog title="产品形态" v-model="open" width="40%" append-to-body draggable destroy-on-close>
+      <el-form ref="tableDataruleRef" :model="tableForm" :rules="tableDatarules" label-width="80px">
+        <el-form-item label="产品形态" prop="def3">
+          <el-radio-group v-model="tableForm.def3" size="small">
+            <el-radio :label="dict.label" :value="dict.value" v-for="dict in sales_type"></el-radio>
+          </el-radio-group>
+        </el-form-item>
+      </el-form>
+      <p>单品机制中只能选择一个SKU作为主品</p>
+      <p>套组机制中需选择两个及以上SKU作为主品</p>
+      <p>秒杀品只能选择一个或者多个为主品的SKU</p>
+      <template #footer>
+        <div class="dialog-footer">
+          <el-button type="primary" @click="submitForm">确 定</el-button>
+          <el-button @click="cancel">取 消</el-button>
+        </div>
+      </template>
+    </el-dialog>
   </div>
 </template>
 
@@ -146,10 +164,11 @@ import useUserStore from "@/store/modules/user";
 import { getId, getDetailData, getDataNoId, getExpertNameAndLiveName } from "@/api/calculation/materialarchive/materialarchive.js";
 const { userInfo } = useUserStore();
 const { proxy } = getCurrentInstance();
-const { brand_choice, discount_methods, cooperation_frequency, expert_level, promotion_level, platform_options } = proxy.useDict("brand_choice", "discount_methods", "cooperation_frequency", "expert_level", "promotion_level", "platform_options");
+const { brand_choice, discount_methods, cooperation_frequency, expert_level, promotion_level, platform_options, sales_type } = proxy.useDict("brand_choice", "discount_methods", "cooperation_frequency", "expert_level", "promotion_level", "platform_options", "sales_type");
 const route = useRoute()
 const router = useRouter()
 
+const open = ref(false)
 const liveNameList = ref(null)
 const nameList = ref([])
 const mechanismId = ref(null)
@@ -159,6 +178,12 @@ const activities = ref({
   formData: {},
   dialogVisible: false
 })
+const tableDatarules = {
+  def3: [
+    { required: true, message: "产品形态不能为空", trigger: "blur" }
+  ],
+}
+const tableForm = ref({})
 const validateRoi = (rule, value, callback) => {
   // const result = value?.split(',').join('')
   const regex = /^\d+(\.\d{1,2})?$/; // 正则表达式，匹配整数或两位小数
@@ -274,7 +299,7 @@ const onAddItem = () => {
   proxy.$refs.userRef.validate(valid => {
     if (valid) {
       getId().then(res => {
-        activities.value.tableData.push({
+        const obj = {
           activityName: undefined,
           pagePrice: undefined,
           livePrice: undefined,
@@ -302,13 +327,35 @@ const onAddItem = () => {
           secondHandStatus: undefined,
           aPriceStatus: undefined,
           singlePriceStatus: undefined,
-        })
+        }
+        activities.value.tableData.push(obj)
+        tableForm.value = Object.assign({}, obj)
+        tableForm.value.def3 = undefined
+        open.value = true;
         // activities.value.formData = Object.assign({}, form.value)
       })
     } else {
       proxy.$message.error('请将基础信息填写完整')
     }
   });
+}
+function cancel () {
+  open.value = false;
+  proxy.resetForm("tableDataruleRef");
+}
+function submitForm () {
+  proxy.$refs.tableDataruleRef.validate(valid => {
+    if (valid) {
+      const index = activities.value.tableData.findIndex(item => item.id === tableForm.value.id)
+      if (index !== -1) {
+        activities.value.tableData[index].def3 = tableForm.value.def3
+        open.value = false;
+        proxy.resetForm("tableDataruleRef");
+      } else {
+        proxy.$message.error('请选择要修改的机制')
+      }
+    }
+  })
 }
 function getInfoList () {
   getDetailData(mechanismId.value).then(res => {
@@ -344,7 +391,7 @@ const toCalculation = () => {
   const brandList = activities.value.tableData.map(activity => activity.materials.every(res => res.materialBrand === activities.value.formData.brandDictionaryName))
   const isBrand = brandList.every(res => res)
   if (!isBrand) {
-    proxy.$message.error('主品和秒杀品必须的品牌必须和上面填写的品牌一致')
+    proxy.$message.error('主品的品牌必须和表单填写的品牌一致')
     return
   }
   form.value.roi = calculatedValue.value
@@ -367,7 +414,7 @@ const toCalculation = () => {
         valid: errors.length === 0,
       };
     });
-    const propertiesKeyres = activity.materials.some(res => res.materialPropertiesKey == "0" || res.materialPropertiesKey == "2")
+    const propertiesKeyres = activity.materials.some(res => res.materialPropertiesKey == "0")
     hasValidKey = materialValidations.every(m => m.valid);
     return {
       result: hasValidKey && isActivityName && propertiesKeyres && isBrand,
@@ -375,7 +422,7 @@ const toCalculation = () => {
   });
   const flagRes = validator.every(res => res.result)
   if (!flagRes) {
-    proxy.$message.error('请将商品信息填写完整且商品分类必须包含：“主品”或“秒杀品”')
+    proxy.$message.error('请将商品信息填写完整且商品分类必须包含：“主品”')
   } else {
     activities.value.tableData.forEach(activity => {
       console.log();

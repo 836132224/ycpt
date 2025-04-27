@@ -37,6 +37,11 @@
         </template>
       </el-table-column>
       <el-table-column prop="activityName" label="机制名称" show-overflow-tooltip />
+      <el-table-column prop="def3" label="产品形态" show-overflow-tooltip>
+        <template #default="scope">
+          <dict-tag :options="sales_type" :value="scope.row.def3" />
+        </template>
+      </el-table-column>
       <el-table-column label="操作" fixed="right" width="150">
         <template #default="props">
           <el-link :underline="false" type="primary" @click="handleDelM(props.$index)">删除机制</el-link>
@@ -47,6 +52,8 @@
     <div class="activity-container" v-if="innerwidth <= 992">
       <div v-for="(item, index) in activities.tableData" class="activity-item">
         <div class="activity-title">机制名称：{{ item.activityName }}</div>
+        <div class="activity-title" style="display:flex;align-items: center;">产品形态： <dict-tag :options="sales_type"
+            :value="item.def3" /></div>
         <div class="action-buttons">
           <div class="action-btn" @click="handleDelM(index)"> 删除</div>
           <div class="action-btn" @click="handleAdd(index)"> 添加商品 </div>
@@ -162,7 +169,7 @@ const route = useRoute();
 const activities = defineModel('activities', { default: {}, type: Object })
 const dialogVisible = ref(false)
 const { proxy } = getCurrentInstance();
-const { brand_choice, material_properties } = proxy.useDict("brand_choice", "material_properties");
+const { brand_choice, material_properties, sales_type } = proxy.useDict("brand_choice", "material_properties", "sales_type");
 const queryParams = ref({
   pageNum: 1,
   pageSize: 10,
@@ -317,7 +324,7 @@ function handleDelS (index, ind) {
   if (activities.value.tableData[index].materials.length === 0) {
     activities.value.tableData[index].activityName = undefined
   } else {
-    const arr = activities.value.tableData[index].materials.filter(res => res.materialPropertiesName == '主品' || res.materialPropertiesName == '秒杀品')
+    const arr = activities.value.tableData[index].materials.filter(res => res.materialPropertiesName == '主品')
     console.log(arr);
     let multipleItem = null
     if (arr.length > 0) {
@@ -345,8 +352,26 @@ function handleTableClick (e) {
   e.stopPropagation()
 }
 function handleChange (list, val, index, ind) {
+  const def3 = activities.value.tableData[ind].def3
+  if (def3 == 1) {
+    const count = activities.value.tableData[ind].materials.reduce((acc, material) => {
+      return material.materialPropertiesKey == '0' ? acc += 1 : acc;
+    }, 0);
+    if (count > 1) {
+      activities.value.tableData[ind].materials[index].materialPropertiesKey = null
+      activities.value.tableData[ind].materials[index].materialPropertiesName = null
+      return proxy.$modal.msgError('主品只能选择一个');
+    }
+  } else if (def3 == 3) {
+    const count = activities.value.tableData[ind].materials.some(material => material.materialPropertiesKey == '1');
+    if (count) {
+      activities.value.tableData[ind].materials[index].materialPropertiesKey = '0'
+      activities.value.tableData[ind].materials[index].materialPropertiesName = '主品'
+      return proxy.$modal.msgError('秒杀品只能选择主品');
+    }
+  }
   activities.value.tableData[ind].materials[index].materialPropertiesName = list.find(item => item.value == val).label;
-  const arr = activities.value.tableData[ind].materials.filter(res => res.materialPropertiesName == '主品' || res.materialPropertiesName == '秒杀品')
+  const arr = activities.value.tableData[ind].materials.filter(res => res.materialPropertiesName == '主品')
   console.log(arr);
   let multipleItem = null
   if (arr.length > 0) {
