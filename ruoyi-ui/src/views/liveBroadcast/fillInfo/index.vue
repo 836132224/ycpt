@@ -401,7 +401,18 @@ const toCalculation = () => {
     let hasValidKey = true;
     let isActivityName = true;
     if (!activity.activityName) isActivityName = false
-
+    let countNum = true;
+    let countRes = true;
+    if (!activity.def3) countNum = false
+    if (activity.def3 == 1) {
+      const count = activity.materials.reduce((acc, material) => {
+        return material.materialPropertiesKey == '0' ? acc += 1 : acc;
+      }, 0);
+      if (count > 1) countNum = false
+    } else if (activity.def3 == 3) {
+      const count = activity.materials.some(material => material.materialPropertiesKey == '1');
+      if (count) countRes = false
+    }
     // 遍历物料并校验
     const materialValidations = activity.materials.map(material => {
       const errors = [];
@@ -419,12 +430,12 @@ const toCalculation = () => {
     const propertiesKeyres = activity.materials.some(res => res.materialPropertiesKey == "0")
     hasValidKey = materialValidations.every(m => m.valid);
     return {
-      result: hasValidKey && isActivityName && propertiesKeyres && isBrand,
+      result: hasValidKey && isActivityName && propertiesKeyres && isBrand && countNum && countRes,
     }
   });
   const flagRes = validator.every(res => res.result)
   if (!flagRes) {
-    proxy.$message.error('请将商品信息填写完整且商品分类必须包含：“主品”')
+    proxy.$message.error('请将商品信息填写完整且商品分类必须对应商品的产品形态')
   } else {
     activities.value.tableData.forEach(activity => {
       console.log();
