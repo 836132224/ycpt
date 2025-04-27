@@ -1,10 +1,10 @@
 <template>
   <div class="navbar">
-    <hamburger id="hamburger-container" :is-active="appStore.sidebar.opened" class="hamburger-container"
+    <!-- <hamburger id="hamburger-container" :is-active="appStore.sidebar.opened" class="hamburger-container"
       @toggleClick="toggleSideBar" v-if="false" />
     <breadcrumb v-if="!settingsStore.topNav" id="breadcrumb-container" class="breadcrumb-container" />
-    <top-nav v-if="settingsStore.topNav" id="topmenu-container" class="topmenu-container" />
-
+    <top-nav v-if="settingsStore.topNav" id="topmenu-container" class="topmenu-container" /> -->
+    <tags-view />
     <div class="right-menu">
       <template v-if="appStore.device !== 'mobile' && false">
         <header-search id="header-search" class="right-menu-item" />
@@ -67,6 +67,7 @@ import RuoYiDoc from '@/components/RuoYi/Doc'
 import useAppStore from '@/store/modules/app'
 import useUserStore from '@/store/modules/user'
 import useSettingsStore from '@/store/modules/settings'
+import tagsView from './TagsView/index.vue'
 
 const appStore = useAppStore()
 const userStore = useUserStore()
@@ -113,6 +114,7 @@ function toggleTheme () {
 
 <style lang='scss' scoped>
 .navbar {
+  display: flex;
   height: 50px;
   overflow: hidden;
   position: relative;
