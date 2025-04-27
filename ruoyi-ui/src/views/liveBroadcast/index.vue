@@ -113,6 +113,8 @@ const queryParams = ref({
   approvalTime: [], // 审批创建日期
   mechanismType: activeName.value,
   mechanismStatus: undefined, // 审批状态
+  orderByColumn: 'create_time',
+  isAsc: 'desc',
 });
 const dialogInfo = ref({
   dialogVisible: false,
