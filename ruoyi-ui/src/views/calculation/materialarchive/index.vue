@@ -60,7 +60,7 @@
       </el-col>
       <el-col :span="1.5">
         <el-button type="info" plain icon="Upload" @click="handleImport"
-          v-hasPermi="['materialarchive:materialarchive:import']">导入</el-button>
+          v-hasPermi="['materialarchive:materialarchive:import', 'materialarchive:materialarchive:importEbAnaly']">导入</el-button>
       </el-col>
       <!-- <right-toolbar v-model:showSearch="showSearch" @queryTable="getList"></right-toolbar> -->
     </el-row>
