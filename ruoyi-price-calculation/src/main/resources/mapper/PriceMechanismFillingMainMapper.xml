@@ -64,160 +64,197 @@
     </sql>
 
     <select id="selectPriceMechanismFillingMainList" resultMap="PriceMechanismFillingMainResult">
-        select
-        id, create_time, user_id, dept_id, user_phone, user_name, platform_key, platform_type, platform_name,
-        promotion_level_key, promotion_level_value, promotion_level_name, expert_name, expert_level_key,
-        expert_level_type, expert_level_name, cooperation_frequency_key, cooperation_frequency_type,
-        cooperation_frequency_name, discount_methods_key, discount_methods_type, discount_methods_name,
-        brand_dictionary_key, brand_dictionary_type, brand_dictionary_name, pit_fee, live_time, ROUND(commission_rate * 100, 1) as commission_rate,
-        live_room_name, pit_production_estimation, roi, mechanism_type, approval_process_id, mechanism_status,
-        approval_result, remark, approval_creation_time, create_by, update_by, update_time, del_flag, def1, def2, def3, def4, def5
-        from price_mechanism_filling_main
+        SELECT
+        price_mechanism_filling_main.id,
+        price_mechanism_filling_main.create_time,
+        price_mechanism_filling_main.user_id,
+        price_mechanism_filling_main.dept_id,
+        price_mechanism_filling_main.user_phone,
+        price_mechanism_filling_main.user_name,
+        price_mechanism_filling_main.platform_key,
+        price_mechanism_filling_main.platform_type,
+        price_mechanism_filling_main.platform_name,
+        price_mechanism_filling_main.promotion_level_key,
+        price_mechanism_filling_main.promotion_level_value,
+        price_mechanism_filling_main.promotion_level_name,
+        price_mechanism_filling_main.expert_name,
+        price_mechanism_filling_main.expert_level_key,
+        price_mechanism_filling_main.expert_level_type,
+        price_mechanism_filling_main.expert_level_name,
+        price_mechanism_filling_main.cooperation_frequency_key,
+        price_mechanism_filling_main.cooperation_frequency_type,
+        price_mechanism_filling_main.cooperation_frequency_name,
+        price_mechanism_filling_main.discount_methods_key,
+        price_mechanism_filling_main.discount_methods_type,
+        price_mechanism_filling_main.discount_methods_name,
+        price_mechanism_filling_main.brand_dictionary_key,
+        price_mechanism_filling_main.brand_dictionary_type,
+        price_mechanism_filling_main.brand_dictionary_name,
+        price_mechanism_filling_main.pit_fee,
+        price_mechanism_filling_main.live_time,
+        ROUND(price_mechanism_filling_main.commission_rate * 100, 1) AS commission_rate,
+        price_mechanism_filling_main.live_room_name,
+        price_mechanism_filling_main.pit_production_estimation,
+        price_mechanism_filling_main.roi,
+        price_mechanism_filling_main.mechanism_type,
+        price_mechanism_filling_main.approval_process_id,
+        price_mechanism_filling_main.mechanism_status,
+        price_mechanism_filling_main.approval_result,
+        price_mechanism_filling_main.remark,
+        price_mechanism_filling_main.approval_creation_time,
+        price_mechanism_filling_main.create_by,
+        price_mechanism_filling_main.update_by,
+        price_mechanism_filling_main.update_time,
+        price_mechanism_filling_main.del_flag,
+        price_mechanism_filling_main.def1,
+        price_mechanism_filling_main.def2,
+        price_mechanism_filling_main.def3,
+        price_mechanism_filling_main.def4,
+        price_mechanism_filling_main.def5
+        FROM
+        price_mechanism_filling_main price_mechanism_filling_main
+        LEFT JOIN mysql_38.price_calculation.sys_user u ON u.user_name = price_mechanism_filling_main.create_by AND u.del_flag = '0' and u.user_name != '' and u.user_name is not null
+        LEFT JOIN mysql_38.price_calculation.sys_dept d ON u.dept_id = d.dept_id AND d.del_flag = '0'
         <where>
             <if test="id != null">
-                and id = #{id}
+                and price_mechanism_filling_main.id = #{id}
             </if>
             <if test="userId != null">
-                and user_id = #{userId}
+                and price_mechanism_filling_main.user_id = #{userId}
             </if>
             <if test="userPhone != null and userPhone != ''">
-                and user_phone = #{userPhone}
+                and price_mechanism_filling_main.user_phone = #{userPhone}
             </if>
             <if test="userName != null and userName != ''">
-                and user_name = #{userName}
+                and price_mechanism_filling_main.user_name = #{userName}
             </if>
             <if test="platformKey != null and platformKey != ''">
-                and platform_key = #{platformKey}
+                and price_mechanism_filling_main.platform_key = #{platformKey}
             </if>
             <if test="platformType != null and platformType != ''">
-                and platform_type = #{platformType}
+                and price_mechanism_filling_main.platform_type = #{platformType}
             </if>
             <if test="platformName != null and platformName != ''">
-                and platform_name = #{platformName}
+                and price_mechanism_filling_main.platform_name = #{platformName}
             </if>
             <if test="promotionLevelKey != null and promotionLevelKey != ''">
-                and promotion_level_key = #{promotionLevelKey}
+                and price_mechanism_filling_main.promotion_level_key = #{promotionLevelKey}
             </if>
             <if test="promotionLevelValue != null and promotionLevelValue != ''">
-                and promotion_level_value = #{promotionLevelValue}
+                and price_mechanism_filling_main.promotion_level_value = #{promotionLevelValue}
             </if>
             <if test="promotionLevelName != null and promotionLevelName != ''">
-                and promotion_level_name = #{promotionLevelName}
+                and price_mechanism_filling_main.promotion_level_name = #{promotionLevelName}
             </if>
             <if test="expertName != null and expertName != ''">
-                and expert_name = #{expertName}
+                and price_mechanism_filling_main.expert_name = #{expertName}
             </if>
             <if test="expertLevelKey != null and expertLevelKey != ''">
-                and expert_level_key = #{expertLevelKey}
+                and price_mechanism_filling_main.expert_level_key = #{expertLevelKey}
             </if>
             <if test="expertLevelType != null and expertLevelType != ''">
-                and expert_level_type = #{expertLevelType}
+                and price_mechanism_filling_main.expert_level_type = #{expertLevelType}
             </if>
             <if test="expertLevelName != null and expertLevelName != ''">
-                and expert_level_name = #{expertLevelName}
+                and price_mechanism_filling_main.expert_level_name = #{expertLevelName}
             </if>
             <if test="cooperationFrequencyKey != null and cooperationFrequencyKey != ''">
-                and cooperation_frequency_key = #{cooperationFrequencyKey}
+                and price_mechanism_filling_main.cooperation_frequency_key = #{cooperationFrequencyKey}
             </if>
             <if test="cooperationFrequencyType != null and cooperationFrequencyType != ''">
-                and cooperation_frequency_type = #{cooperationFrequencyType}
+                and price_mechanism_filling_main.cooperation_frequency_type = #{cooperationFrequencyType}
             </if>
             <if test="cooperationFrequencyName != null and cooperationFrequencyName != ''">
-                and cooperation_frequency_name = #{cooperationFrequencyName}
+                and price_mechanism_filling_main.cooperation_frequency_name = #{cooperationFrequencyName}
             </if>
             <if test="discountMethodsKey != null and discountMethodsKey != ''">
-                and discount_methods_key = #{discountMethodsKey}
+                and price_mechanism_filling_main.discount_methods_key = #{discountMethodsKey}
             </if>
             <if test="discountMethodsType != null and discountMethodsType != ''">
-                and discount_methods_type = #{discountMethodsType}
+                and price_mechanism_filling_main.discount_methods_type = #{discountMethodsType}
             </if>
             <if test="discountMethodsName != null and discountMethodsName != ''">
-                and discount_methods_name = #{discountMethodsName}
+                and price_mechanism_filling_main.discount_methods_name = #{discountMethodsName}
             </if>
             <if test="brandDictionaryKey != null and brandDictionaryKey != ''">
-                and brand_dictionary_key = #{brandDictionaryKey}
+                and price_mechanism_filling_main.brand_dictionary_key = #{brandDictionaryKey}
             </if>
             <if test="brandDictionaryType != null and brandDictionaryType != ''">
-                and brand_dictionary_type = #{brandDictionaryType}
+                and price_mechanism_filling_main.brand_dictionary_type = #{brandDictionaryType}
             </if>
             <if test="brandDictionaryName != null and brandDictionaryName != ''">
-                and brand_dictionary_name = #{brandDictionaryName}
+                and price_mechanism_filling_main.brand_dictionary_name = #{brandDictionaryName}
             </if>
             <if test="pitFee != null">
-                and pit_fee = #{pitFee}
+                and price_mechanism_filling_main.pit_fee = #{pitFee}
             </if>
             <if test="liveTime != null">
-                and live_time = #{liveTime}
+                and price_mechanism_filling_main.live_time = #{liveTime}
             </if>
             <if test="commissionRate != null">
-                and commission_rate = #{commissionRate}
+                and price_mechanism_filling_main.commission_rate = #{commissionRate}
             </if>
             <if test="liveRoomName != null and liveRoomName != ''">
-                and live_room_name = #{liveRoomName}
+                and price_mechanism_filling_main.live_room_name = #{liveRoomName}
             </if>
             <if test="pitProductionEstimation != null">
-                and pit_production_estimation = #{pitProductionEstimation}
+                and price_mechanism_filling_main.pit_production_estimation = #{pitProductionEstimation}
             </if>
             <if test="roi != null">
-                and roi = #{roi}
+                and price_mechanism_filling_main.roi = #{roi}
             </if>
             <if test="mechanismType != null">
-                and mechanism_type = #{mechanismType}
+                and price_mechanism_filling_main.mechanism_type = #{mechanismType}
             </if>
             <if test="approvalProcessId != null and approvalProcessId != ''">
-                and approval_process_id = #{approvalProcessId}
+                and price_mechanism_filling_main.approval_process_id = #{approvalProcessId}
             </if>
             <if test="mechanismStatus != null">
-                and mechanism_status = #{mechanismStatus}
+                and price_mechanism_filling_main.mechanism_status = #{mechanismStatus}
             </if>
             <if test="approvalResult != null and approvalResult != ''">
-                and approval_result = #{approvalResult}
+                and price_mechanism_filling_main.approval_result = #{approvalResult}
             </if>
             <if test="remark != null and remark != ''">
-                and remark = #{remark}
+                and price_mechanism_filling_main.remark = #{remark}
             </if>
             <!-- 新增条件判断 -->
             <if test="startTime != null">
-                and approval_creation_time &gt;= #{startTime, jdbcType=DATE}
+                and price_mechanism_filling_main.approval_creation_time &gt;= #{startTime, jdbcType=DATE}
             </if>
             <if test="endTime != null">
-                and approval_creation_time &lt;= #{endTime, jdbcType=DATE}
+                and price_mechanism_filling_main.approval_creation_time &lt;= #{endTime, jdbcType=DATE}
             </if>
             <if test="createBy != null and createBy != ''">
-                and create_by = #{createBy}
+                and price_mechanism_filling_main.create_by = #{createBy}
             </if>
             <if test="updateBy != null and updateBy != ''">
-                and update_by = #{updateBy}
+                and price_mechanism_filling_main.update_by = #{updateBy}
             </if>
             <if test="updateTime != null">
-                and update_time = #{updateTime}
+                and price_mechanism_filling_main.update_time = #{updateTime}
             </if>
             <if test="delFlag != null">
-                and del_flag = #{delFlag}
+                and price_mechanism_filling_main.del_flag = #{delFlag}
             </if>
             <if test="def1 != null and def1 != ''">
-                and def1 = #{def1}
+                and price_mechanism_filling_main.def1 = #{def1}
             </if>
             <if test="def2 != null and def2 != ''">
-                and def2 = #{def2}
+                and price_mechanism_filling_main.def2 = #{def2}
             </if>
             <if test="def3 != null and def3 != ''">
-                and def3 = #{def3}
+                and price_mechanism_filling_main.def3 = #{def3}
             </if>
             <if test="def4 != null and def4 != ''">
-                and def4 = #{def4}
+                and price_mechanism_filling_main.def4 = #{def4}
             </if>
             <if test="def5 != null and def5 != ''">
-                and def5 = #{def5}
+                and price_mechanism_filling_main.def5 = #{def5}
             </if>
-            <if test="deptIds != null and deptIds.size() > 0">
-                AND dept_id IN
-                <foreach collection="deptIds" item="did" open="(" separator="," close=")">
-                    #{did}
-                </foreach>
-            </if>
+            <!--数据范围过滤-->
+                    ${params.dataScope}
         </where>
-        order by create_time desc
     </select>
 
     <select id="selectPriceMechanismFillingMainById" resultMap="PriceMechanismFillingMainResult">

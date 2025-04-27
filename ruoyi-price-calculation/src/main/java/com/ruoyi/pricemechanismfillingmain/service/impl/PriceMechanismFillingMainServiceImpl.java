@@ -1,11 +1,8 @@
 package com.ruoyi.pricemechanismfillingmain.service.impl;
-import com.github.pagehelper.PageHelper;
+
 import com.ruoyi.common.core.domain.entity.SysDept;
-import com.ruoyi.common.core.domain.model.LoginUser;
-import com.ruoyi.common.utils.PageUtils;
 import com.ruoyi.common.utils.SecurityUtils;
 import com.ruoyi.common.utils.SequenceGenerator;
-import com.ruoyi.common.utils.spring.SpringUtils;
 import com.ruoyi.pricemechanismfillingmain.domain.PriceMechanismActivity;
 import com.ruoyi.pricemechanismfillingmain.domain.PriceMechanismActivityMaterial;
 import com.ruoyi.pricemechanismfillingmain.domain.PriceMechanismFillingMain;
@@ -64,25 +61,26 @@ public class PriceMechanismFillingMainServiceImpl implements IPriceMechanismFill
 
     @Override
     public List<PriceMechanismFillingMain> selectPriceMechanismFillingMainList(PriceMechanismFillingMain priceMechanismFillingMain) {
-        // 获取用户信息
-        LoginUser loginUser = SecurityUtils.getLoginUser();
-        Long userId = loginUser.getUserId();
-        Long deptId = loginUser.getDeptId();
-        List<String> roles = sysRoleService.selectRoleKeysByUserId(userId); // 使用统一的方法获取角色
 
-        // 设置查询条件
-        if (!hasAllDataPermission(roles, userId)) {
-            if (isDataManager(roles)) {
-                // 获取完整的部门ID层级结构
-                List<Long> deptIds = getCompleteDeptHierarchy(deptId);
-                priceMechanismFillingMain.setDeptIds(deptIds);
-                log.debug("查询部门范围: {}", deptIds); // 添加日志
-            } else {
-                priceMechanismFillingMain.setUserId(userId);
-            }
-        }
-
-        PageUtils.startPage();
+//        // 获取用户信息
+//        LoginUser loginUser = SecurityUtils.getLoginUser();
+//        Long userId = loginUser.getUserId();
+//        Long deptId = loginUser.getDeptId();
+//
+//        List<String> roles = sysRoleService.selectRoleKeysByUserId(userId); // 使用统一的方法获取角色
+//
+//        // 设置查询条件
+//        if (!hasAllDataPermission(roles, userId)) {
+//            if (isDataManager(roles)) {
+//                // 获取完整的部门ID层级结构
+//                List<Long> deptIds = getCompleteDeptHierarchy(deptId);
+//                priceMechanismFillingMain.setDeptIds(deptIds);
+//                log.debug("查询部门范围: {}", deptIds); // 添加日志
+//            } else {
+//                priceMechanismFillingMain.setUserId(userId);
+//            }
+//        }
+        //PageUtils.startPage();
         return priceMechanismFillingMainMapper.selectPriceMechanismFillingMainList(priceMechanismFillingMain);
     }
 
