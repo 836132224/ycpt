@@ -73,7 +73,6 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         b.*
         from
         (
-
         SELECT * from
         (
 
@@ -116,10 +115,8 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         and a1.mechanism_type = b.mechanism_type
         and a1.product = b.product
         and a1.dict_label = b.promotion_level_name
-
         where 1=1
         and b.mechanism_type is null
-        and b.product is not null
     </select>
 
     <insert id="insertPriceGrossMarginRule" parameterType="PriceGrossMarginRule">
@@ -227,7 +224,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <set>
                <!-- <if test="item.mechanismType != null">mechanism_type = #{item.mechanismType},</if>
                 <if test="item.brandDictionaryKey != null and item.brandDictionaryKey != ''">brand_dictionary_key = #{item.brandDictionaryKey},</if>-->
-                <if test="item.product != null and item.product != ''">product = #{item.product},</if>
+<!--                <if test="item.product != null and item.product != ''">product = #{item.product},</if>-->
 <!--                <if test="item.promotionLevelKey != null and item.promotionLevelKey != ''">promotion_level_key = #{item.promotionLevelKey},</if>-->
 <!--                <if test="item.brandDictionaryType != null">brand_dictionary_type = #{item.brandDictionaryType},</if>-->
 <!--                <if test="item.brandDictionaryName != null and item.brandDictionaryName != ''">brand_dictionary_name = #{item.brandDictionaryName},</if>-->

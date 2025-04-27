@@ -4,6 +4,34 @@
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.ruoyi.task.mapper.TaskMapper">
 
+
+    <resultMap type="PriceControlRule" id="PriceControlRuleResult">
+        <result property="id"    column="id"    />
+        <result property="materialCode"    column="material_code"    />
+        <result property="promotionLevelKey"    column="promotion_level_key"    />
+        <result property="materialName"    column="material_name"    />
+        <result property="materialInventorySpec"    column="material_inventory_spec"    />
+        <result property="aPriceControl"    column="a_price_control"    />
+        <result property="promotionLevelValue"    column="promotion_level_value"    />
+        <result property="promotionLevelName"    column="promotion_level_name"    />
+        <result property="promotionPriceControl"    column="promotion_price_control"    />
+        <result property="supeHeadPriceControl"    column="supe_head_price_control"    />
+        <result property="notSupeHeadPriceControl"    column="not_supe_head_price_control"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="delFlag"    column="del_flag"    />
+        <result property="def1"    column="def1"    />
+        <result property="def2"    column="def2"    />
+        <result property="def3"    column="def3"    />
+        <result property="def4"    column="def4"    />
+        <result property="def5"    column="def5"    />
+        <result property="brandName"    column="brand_name"    />
+    </resultMap>
+
+
+
     <select id="getUserHasNotFeishuUserIdList">
         select
         *
@@ -29,6 +57,120 @@
         where user_id = #{user_id}
 
     </update>
+
+    <select id="selectPriceControlRuleTemp1" resultMap="PriceControlRuleResult">
+        SELECT
+        a1.material_code,
+        a1.promotion_level_key,
+        a1.material_name,
+        a1.material_inventory_spec,
+        '0' AS a_price_control,
+        a1.promotion_level_value,
+        a1.promotion_level_name,
+        unit_price,
+        ROUND((unit_price * 0.3392305169),2) promotion_price_control,
+        '0' supe_head_price_control,
+        '0' not_supe_head_price_control,
+        'admin' create_by,
+        now() create_time,
+        'admin' update_by,
+        now() update_time,
+        b.*
+        from
+        (
+        SELECT
+        a.inventory_code material_code,
+        promotion_level_table.dict_value promotion_level_key,
+        a.inventory_name material_name,
+        a.inventory_spec material_inventory_spec,
+        a.unit_price unit_price,
+        promotion_level_table.dict_type promotion_level_value,
+        promotion_level_table.dict_label promotion_level_name
+        from
+        (SELECT
+        DISTINCT
+        inventory_code,
+        inventory_name,
+        inventory_spec,
+        unit_price
+        from
+        price.material_archive m
+        where 1=1
+        and del_flag = '0') a,
+        (
+        SELECT dict_value, dict_label,dict_type from
+        mysql_38.price_calculation.sys_dict_data sys_dict_data WHERE dict_type = 'promotion_level' and sys_dict_data.`status` = '0'
+        ) promotion_level_table
+
+        ) a1
+        left join
+        (
+        SELECT
+        material_code,promotion_level_key
+        from
+        price.price_control_rule
+
+        GROUP by material_code,promotion_level_key
+        ) b
+        on a1.material_code = b.material_code
+        and a1.promotion_level_key = b.promotion_level_key
+        where 1=1
+        and unit_price is  not null
+        and b.material_code is null
+    </select>
+
+
+
+    <insert id="insertPriceControlRuleBatch" parameterType="PriceControlRule">
+        insert into price_control_rule (
+            id,
+            material_code,
+            promotion_level_key,
+            material_name,
+            material_inventory_spec,
+            a_price_control,
+            promotion_level_value,
+            promotion_level_name,
+            promotion_price_control,
+            supe_head_price_control,
+            not_supe_head_price_control,
+            create_by,
+            create_time,
+            update_by,
+            update_time,
+            del_flag,
+            def1,
+            def2,
+            def3,
+            def4,
+            def5
+        ) values
+        <foreach item="item" collection="list" separator=",">
+            (
+            #{item.id},
+            #{item.materialCode},
+            #{item.promotionLevelKey},
+            #{item.materialName},
+            #{item.materialInventorySpec},
+            #{item.aPriceControl},
+            #{item.promotionLevelValue},
+            #{item.promotionLevelName},
+            #{item.promotionPriceControl},
+            #{item.supeHeadPriceControl},
+            #{item.notSupeHeadPriceControl},
+            #{item.createBy},
+            #{item.createTime},
+            #{item.updateBy},
+            #{item.updateTime},
+            #{item.delFlag},
+            #{item.def1},
+            #{item.def2},
+            #{item.def3},
+            #{item.def4},
+            #{item.def5}
+            )
+        </foreach>
+    </insert>
 
 
 </mapper>

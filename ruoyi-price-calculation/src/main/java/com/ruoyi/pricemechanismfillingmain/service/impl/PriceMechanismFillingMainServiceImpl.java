@@ -523,7 +523,11 @@ public class PriceMechanismFillingMainServiceImpl implements IPriceMechanismFill
      */
     @Override
     public List<PriceMechanismFillingMain> getExpertNameAndLiveName(String expertName, String liveName) {
-       return priceMechanismFillingMainMapper.getExpertNameAndLiveName(expertName, liveName);
+        if(Objects.isNull(expertName)){
+            return priceMechanismFillingMainMapper.getLiveName(expertName, liveName);
+        }else {
+            return priceMechanismFillingMainMapper.getExpertName(expertName, liveName);
+        }
     }
 
     @Override

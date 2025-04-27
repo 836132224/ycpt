@@ -83,6 +83,16 @@ public interface MaterialArchiveMapper
      */
     List<MaterialArchive> selectFromWdt(String inventoryCode);
 
+
+    List<MaterialArchive> selectFromWdts(List<String> inventoryCodes);
+
+    /**
+     * 根据物料编码批量查询物料
+     * @param inventoryCodes
+     * @return
+     */
+    List<MaterialArchive> selectMaterialArchiveByInventoryCodes(List<String> inventoryCodes);
+
     /**
      * 根据品牌查询物料档案
      * @return

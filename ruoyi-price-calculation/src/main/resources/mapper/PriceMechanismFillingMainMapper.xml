@@ -226,9 +226,24 @@
         from price_mechanism_filling_main
         where id = #{id}
     </select>
-    <select id="getExpertNameAndLiveName" resultMap="PriceMechanismFillingMainResult">
+    <select id="getLiveName" resultMap="PriceMechanismFillingMainResult">
         select
-        <include refid="PriceMechanismFillingMainColumns"/>
+        distinct live_room_name
+        from price_mechanism_filling_main
+        <where>
+            1=1
+            <if test="expertName != null and expertName != ''">
+                and expert_name like CONCAT('%', #{expertName}, '%')
+            </if>
+            <if test="liveRoomName != null and liveRoomName != ''">
+                and live_room_name like CONCAT('%', #{liveRoomName}, '%')
+            </if>
+            and mechanism_type = 0
+        </where>
+    </select>
+    <select id="getExpertName" resultMap="PriceMechanismFillingMainResult">
+        select
+        distinct expert_name
         from price_mechanism_filling_main
         <where>
             1=1
