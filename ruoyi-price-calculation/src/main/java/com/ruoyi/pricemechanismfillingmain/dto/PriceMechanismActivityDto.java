@@ -2,9 +2,6 @@ package com.ruoyi.pricemechanismfillingmain.dto;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.ruoyi.common.annotation.Excel;
-import lombok.AllArgsConstructor;
-import lombok.Data;
-import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
 import java.util.Date;
@@ -116,6 +113,13 @@ public class PriceMechanismActivityDto {
     /** 预留字段2 */
     @Excel(name = "预留字段2")
     private String def2;
+
+
+    /** 产品形态  */
+    @Excel(name = "预留字段3")
+    private String def3;
+
+
 
     /** 活动详情(来源实际活动拼接) */
     @Excel(name = "活动详情(来源实际活动拼接)")
@@ -346,6 +350,14 @@ public class PriceMechanismActivityDto {
 
     public void setDef2(String def2) {
         this.def2 = def2;
+    }
+
+    public String getDef3() {
+        return def3;
+    }
+
+    public void setDef3(String def3) {
+        this.def3 = def3;
     }
 
     public String getSecondHandStatus() {
