@@ -54,7 +54,8 @@
       </el-col>
     </el-row>
 
-    <el-table v-loading="loading" :data="grossmarginruleList" @selection-change="handleSelectionChange">
+    <el-table v-loading="loading" :data="grossmarginruleList" @selection-change="handleSelectionChange"
+      max-height="60vh">
       <el-table-column type="selection" width="55" align="center" />
       <el-table-column v-for="(item, index) in visibleTableProps" :key="index" :prop="item.props" :label="item.label"
         :width="item.width || 'auto'" show-overflow-tooltip align="center">

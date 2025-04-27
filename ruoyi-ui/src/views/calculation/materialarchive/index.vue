@@ -31,6 +31,9 @@
         <el-col :xs="24" :sm="24" :md="12" :lg="8" :xl="6">
           <el-form-item label="产品" prop="product" style="width: 100%;">
             <el-input v-model.trim="queryParams.product" placeholder="请输入产品" clearable @keyup.enter="handleQuery" />
+            <!-- <el-select v-model="queryParams.product" placeholder="请选择产品" clearable>
+              <el-option v-for="item in productList" :key="item.value" :label="item.label" :value="item.label" />
+            </el-select> -->
           </el-form-item>
         </el-col>
         <el-col :xs="24" :sm="24" :md="12" :lg="8" :xl="6">
@@ -62,7 +65,7 @@
       <!-- <right-toolbar v-model:showSearch="showSearch" @queryTable="getList"></right-toolbar> -->
     </el-row>
 
-    <el-table v-loading="loading" :data="archiveList" @selection-change="handleSelectionChange">
+    <el-table v-loading="loading" :data="archiveList" @selection-change="handleSelectionChange" max-height="60vh">
       <el-table-column type="selection" width="55" align="center" />
       <el-table-column align="center" show-overflow-tooltip v-for="(item, index) in visibleTableProps"
         :width="item.width || 'auto'" :label="item.label" :prop="item.props">
@@ -157,7 +160,7 @@
 </template>
 
 <script setup name="Archive">
-import { listArchive, getArchive, delArchive, addArchive, updateArchive, getArchiveNameList, getArchivefromWdt } from "@/api/calculation/materialarchive/materialarchive.js";
+import { listArchive, getArchive, delArchive, addArchive, updateArchive, getArchiveNameList, getArchivefromWdt, findGoodsByType } from "@/api/calculation/materialarchive/materialarchive.js";
 import { getToken } from "@/utils/auth";
 import useUserStore from '@/store/modules/user'
 
@@ -176,6 +179,7 @@ const multiple = ref(true);
 const total = ref(0);
 const title = ref("");
 const codeList = ref([])
+const productList = ref([])
 const upload = reactive({
   // 是否显示弹出层（用户导入）
   open: false,
@@ -257,7 +261,15 @@ function cancel () {
   open.value = false;
   reset();
 }
-
+function getfindTypeByBrand () {
+  findGoodsByType().then(res => {
+    const { data } = res;
+    productList.value = data.map(item => {
+      return { label: item.product, value: item.id }
+    })
+  })
+}
+getfindTypeByBrand()
 // 表单重置
 function reset () {
   form.value = {

@@ -50,7 +50,8 @@
       <!-- <right-toolbar v-model:showSearch="showSearch" @queryTable="getList"></right-toolbar> -->
     </el-row>
 
-    <el-table v-loading="loading" :data="pricecontrolruleList" @selection-change="handleSelectionChange">
+    <el-table v-loading="loading" :data="pricecontrolruleList" @selection-change="handleSelectionChange"
+      max-height="60vh">
       <el-table-column type="selection" width="55" align="center" />
       <el-table-column align="center" sortable v-for="(item, index) in visibleTableProps" :key="index"
         :label="item.label" :prop="item.props" :width="item.width || 'auto'" show-overflow-tooltip />
