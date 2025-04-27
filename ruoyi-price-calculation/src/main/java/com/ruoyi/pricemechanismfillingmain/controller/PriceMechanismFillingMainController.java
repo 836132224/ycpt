@@ -1,15 +1,19 @@
 package com.ruoyi.pricemechanismfillingmain.controller;
 
 import com.ruoyi.common.annotation.Log;
+import com.ruoyi.common.annotation.RepeatSubmit;
 import com.ruoyi.common.core.controller.BaseController;
 import com.ruoyi.common.core.domain.AjaxResult;
 import com.ruoyi.common.core.page.TableDataInfo;
 import com.ruoyi.common.enums.BusinessType;
 import com.ruoyi.common.utils.SecurityUtils;
+import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.common.utils.poi.ExcelUtil;
 import com.ruoyi.pricemechanismfillingmain.domain.PriceMechanismActivity;
 import com.ruoyi.pricemechanismfillingmain.domain.PriceMechanismActivityMaterial;
 import com.ruoyi.pricemechanismfillingmain.domain.PriceMechanismFillingMain;
+import com.ruoyi.pricemechanismfillingmain.dto.PriceMechanismActivityDto;
+import com.ruoyi.pricemechanismfillingmain.dto.PriceMechanismActivityMaterialDto;
 import com.ruoyi.pricemechanismfillingmain.dto.PriceMechanismFillingRequestDto;
 import com.ruoyi.pricemechanismfillingmain.service.IPriceMechanismActivityMaterialService;
 import com.ruoyi.pricemechanismfillingmain.service.IPriceMechanismActivityService;
@@ -105,10 +109,15 @@ public class PriceMechanismFillingMainController extends BaseController {
     @PreAuthorize("@ss.hasPermi('system:pricemechanismfillingmain:add')")
     @Log(title = "价格机制填报主", businessType = BusinessType.INSERT)
     @PostMapping
+    @RepeatSubmit(interval = 3000, message = "请求过于频繁,请勿重复提交")
     public AjaxResult add(@RequestBody PriceMechanismFillingRequestDto priceMechanismFillingRequestDto) throws ParseException {
+        //暂存数据校验
+        checkRules(priceMechanismFillingRequestDto);
+
         String id = priceMechanismFillingRequestDto.getId();
         if(Objects.nonNull(id)){
             int result = priceMechanismFillingMainService.updateMechanismData(priceMechanismFillingRequestDto);
+
             if(result > 0){
                 return AjaxResult.success("填报数据更新成功");
             }else {
@@ -131,6 +140,8 @@ public class PriceMechanismFillingMainController extends BaseController {
             return AjaxResult.success("填报数据暂存成功",priceMechanism);
         }
     }
+
+
 
     /**
      * 修改价格机制填报主
@@ -214,6 +225,54 @@ public class PriceMechanismFillingMainController extends BaseController {
         }
         return AjaxResult.success(priceMechanismFillingMain);
     }
+
+
+
+    private void checkRules(PriceMechanismFillingRequestDto priceMechanismFillingRequestDto) {
+        List<PriceMechanismActivityDto> activities = priceMechanismFillingRequestDto.getActivities();
+        for (PriceMechanismActivityDto activityDto : activities) {
+            String def3 = activityDto.getDef3();
+            if (StringUtils.isEmpty(def3)) {
+                throw new RuntimeException("产品形态不能为空");
+            }
+
+            List<PriceMechanismActivityMaterialDto> materials = activityDto.getMaterials();
+            int countMainProduct = 0;
+            boolean hasGiftProduct = false;
+
+            for (PriceMechanismActivityMaterialDto materialDto : materials) {
+                if (materialDto.getMaterialPropertiesKey().equals("0")) {
+                    countMainProduct++;
+                } else if (materialDto.getMaterialPropertiesKey().equals("1")) {
+                    hasGiftProduct = true;
+                }
+            }
+
+            switch (def3) {
+                //单品机制
+                case "1":
+                    if (countMainProduct > 1) {
+                        throw new RuntimeException("单品机制中，货品属性为主品的条目数不能大于 1");
+                    }
+                    break;
+                //套组机制
+                case "2":
+                    if (countMainProduct <= 1) {
+                        throw new RuntimeException("套组机制中，货品属性为主品的条目数必须大于 1");
+                    }
+                    break;
+                //秒杀品机制
+                case "3":
+                    if (hasGiftProduct) {
+                        throw new RuntimeException("秒杀品机制中，不能包含货品属性为赠品的商品");
+                    }
+                    break;
+                default:
+                    throw new RuntimeException("产品形态不合法");
+            }
+        }
+    }
+
 
 
 }
