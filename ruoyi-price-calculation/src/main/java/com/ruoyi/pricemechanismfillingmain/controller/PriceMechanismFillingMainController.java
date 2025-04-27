@@ -1,13 +1,11 @@
 package com.ruoyi.pricemechanismfillingmain.controller;
 
-import com.ruoyi.common.annotation.Anonymous;
 import com.ruoyi.common.annotation.Log;
 import com.ruoyi.common.core.controller.BaseController;
 import com.ruoyi.common.core.domain.AjaxResult;
 import com.ruoyi.common.core.page.TableDataInfo;
 import com.ruoyi.common.enums.BusinessType;
 import com.ruoyi.common.utils.SecurityUtils;
-import com.ruoyi.common.utils.SequenceGenerator;
 import com.ruoyi.common.utils.poi.ExcelUtil;
 import com.ruoyi.pricemechanismfillingmain.domain.PriceMechanismActivity;
 import com.ruoyi.pricemechanismfillingmain.domain.PriceMechanismActivityMaterial;
@@ -62,7 +60,7 @@ public class PriceMechanismFillingMainController extends BaseController {
     /**
      * 查询价格机制填报主列表
      */
-//    @PreAuthorize("@ss.hasPermi('system:pricemechanismfillingmain:list')")
+    @PreAuthorize("@ss.hasPermi('system:pricemechanismfillingmain:list')")
     @GetMapping("/list")
     public TableDataInfo list(PriceMechanismFillingMain priceMechanismFillingMain) {
         //获取当前用户的userId
