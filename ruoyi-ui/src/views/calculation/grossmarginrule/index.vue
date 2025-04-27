@@ -17,6 +17,14 @@
           </el-form-item>
         </el-col>
         <el-col :xs="24" :sm="24" :md="12" :lg="8" :xl="6">
+          <el-form-item label="产品分类" prop="product" style="width: 100%;">
+            <el-input v-model.trim="queryParams.product" placeholder="请输入产品分类" clearable @keyup.enter="handleQuery" />
+            <!-- <el-select v-model="queryParams.promotionLevelKey" placeholder="请输入产品分类" clearable>
+              <el-option v-for="dict in promotion_level" :key="dict.value" :label="dict.label" :value="dict.value" />
+            </el-select> -->
+          </el-form-item>
+        </el-col>
+        <el-col :xs="24" :sm="24" :md="12" :lg="8" :xl="6">
           <el-form-item>
             <el-button type="primary" icon="Search" @click="handleQuery">搜索</el-button>
             <el-button icon="Refresh" @click="resetQuery">重置</el-button>

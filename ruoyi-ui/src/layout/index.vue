@@ -6,8 +6,8 @@
     <sidebar v-if="!sidebar.hide" class="sidebar-box" />
     <div :class="{ hasTagsView: needTagsView, sidebarHide: sidebar.hide }" class="main-container">
       <div :class="{ 'fixed-header': fixedHeader }">
-        <!-- <navbar @setLayout="setLayout" /> -->
-        <tags-view v-if="needTagsView" />
+        <navbar @setLayout="setLayout" />
+        <!-- <tags-view v-if="needTagsView" /> -->
       </div>
       <app-main style="flex: 1;overflow-y: auto;" />
       <settings ref="settingRef" />
