@@ -1,5 +1,6 @@
 package com.ruoyi.materialarchive.controller;
 
+import com.ruoyi.common.annotation.Anonymous;
 import com.ruoyi.common.annotation.Log;
 import com.ruoyi.common.core.controller.BaseController;
 import com.ruoyi.common.core.domain.AjaxResult;
@@ -112,6 +113,7 @@ public class MaterialArchiveController extends BaseController
     }
 
     @GetMapping("/findNewTypeByBrands")
+    @Anonymous
     public AjaxResult findNewTypeByBrands(String brandList) {
         if(Objects.isNull(brandList)){
             MaterialArchive materialArchive = new MaterialArchive();
