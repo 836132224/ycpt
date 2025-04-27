@@ -78,6 +78,17 @@ public interface IMaterialArchiveService
     public String importMaterialArchive(List<MaterialArchive> materialArchiveList, Boolean isUpdateSupport, String operName);
 
     /**
+     * 导入物料档案数据
+     *
+     * @param materialArchiveList 物料档案列表
+     * @param updateSupport 是否更新支持
+     * @param operName 操作人
+     * @return 结果消息
+     */
+    String importNewMaterialArchive(List<MaterialArchive> materialArchiveList, boolean updateSupport, String operName);
+
+
+    /**
      * 根据物料编码查询数据信息
      * @param inventoryCode
      * @return

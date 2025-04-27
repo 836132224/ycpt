@@ -4,7 +4,9 @@ import com.alibaba.fastjson2.JSON;
 import com.alibaba.fastjson2.JSONObject;
 import com.ruoyi.common.annotation.DataScope;
 import com.ruoyi.common.core.domain.AjaxResult;
+import com.ruoyi.common.exception.ServiceException;
 import com.ruoyi.common.utils.DateUtils;
+import com.ruoyi.common.utils.SecurityUtils;
 import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.common.utils.http.HttpUtils;
 import com.ruoyi.feishu.domain.messageEntity.BaseFeishuMessage;
@@ -17,16 +19,13 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
 /**
  * 物料档案Service业务层处理
- * 
+ *
  * @author ruoyi
  * @date 2025-03-31
  */
@@ -45,7 +44,7 @@ public class MaterialArchiveServiceImpl implements IMaterialArchiveService
 
     /**
      * 查询物料档案
-     * 
+     *
      * @param id 物料档案主键
      * @return 物料档案
      */
@@ -57,7 +56,7 @@ public class MaterialArchiveServiceImpl implements IMaterialArchiveService
 
     /**
      * 查询物料档案列表
-     * 
+     *
      * @param materialArchive 物料档案
      * @return 物料档案
      */
@@ -75,7 +74,7 @@ public class MaterialArchiveServiceImpl implements IMaterialArchiveService
 
     /**
      * 新增物料档案
-     * 
+     *
      * @param materialArchive 物料档案
      * @return 结果
      */
@@ -88,7 +87,7 @@ public class MaterialArchiveServiceImpl implements IMaterialArchiveService
 
     /**
      * 修改物料档案
-     * 
+     *
      * @param materialArchive 物料档案
      * @return 结果
      */
@@ -101,7 +100,7 @@ public class MaterialArchiveServiceImpl implements IMaterialArchiveService
 
     /**
      * 批量删除物料档案
-     * 
+     *
      * @param ids 需要删除的物料档案主键
      * @return 结果
      */
@@ -113,7 +112,7 @@ public class MaterialArchiveServiceImpl implements IMaterialArchiveService
 
     /**
      * 删除物料档案信息
-     * 
+     *
      * @param id 物料档案主键
      * @return 结果
      */
@@ -285,6 +284,100 @@ public class MaterialArchiveServiceImpl implements IMaterialArchiveService
         return successMsg.toString();
     }
 
+    @Override
+    public String importNewMaterialArchive(List<MaterialArchive> materialArchiveList, boolean updateSupport, String operName) {
+        if (CollectionUtils.isEmpty(materialArchiveList)) {
+            throw new ServiceException("导入物料档案数据不能为空！");
+        }
+
+        // 获取当前用户的权限
+        boolean hasFullImportPermission = SecurityUtils.hasPermi("materialarchive:materialarchive:import");
+        boolean hasEbAnalyPermission = SecurityUtils.hasPermi("materialarchive:materialarchive:importEbAnaly");
+
+        if (!hasFullImportPermission && !hasEbAnalyPermission) {
+            throw new ServiceException("没有导入权限，请联系管理员授权");
+        }
+
+        int successNum = 0;
+        int failureNum = 0;
+        StringBuilder successMsg = new StringBuilder();
+        StringBuilder failureMsg = new StringBuilder();
+
+        List<String> inventoryCodes = materialArchiveList.stream()
+                .map(MaterialArchive::getInventoryCode)
+                .distinct()
+                .collect(Collectors.toList());
+
+        List<MaterialArchive> materialArchives = materialArchiveMapper.selectMaterialArchiveByInventoryCodes(inventoryCodes);
+        if(materialArchives.size() == 0){
+            throw new ServiceException("导入物料在旺店通不存在");
+        }
+
+        for (MaterialArchive materialArchive : materialArchives) {
+            try {
+                // 权限校验和数据处理
+                MaterialArchive importData = processImportData(materialArchive, hasFullImportPermission);
+                // 检查是否允许更新
+                if (importData.getId() != null) {
+                    importData.setUpdateBy(operName);
+                    materialArchiveMapper.updateMaterialArchive(importData);
+                    successNum++;
+                    successMsg.append("<br/>" + successNum + "、物料 " + importData.getInventoryName() + " 更新成功");
+                } else {
+                    importData.setCreateBy(operName);
+                    materialArchiveMapper.insertMaterialArchive(importData);
+                    successNum++;
+                    successMsg.append("<br/>" + successNum + "、物料 " + importData.getInventoryName() + " 导入成功");
+                }
+            } catch (Exception e) {
+                failureNum++;
+                String msg = "<br/>" + failureNum + "、物料 " + materialArchive.getInventoryName() + " 导入失败：";
+                failureMsg.append(msg + e.getMessage());
+                log.error(msg, e);
+            }
+        }
+
+        if (failureNum > 0) {
+            failureMsg.insert(0, "很抱歉，导入失败！共 " + failureNum + " 条数据格式不正确，错误如下：");
+            throw new ServiceException(failureMsg.toString());
+        } else {
+            successMsg.insert(0, "恭喜您，数据已全部导入成功！共 " + successNum + " 条，数据如下：");
+        }
+
+        return successMsg.toString();
+    }
+
+    /**
+     * 根据权限处理导入数据
+     */
+    private MaterialArchive processImportData(MaterialArchive data, boolean hasFullImportPermission) {
+        MaterialArchive result = new MaterialArchive();
+
+        // 复制允许导入的字段
+        result.setId(data.getId());
+        result.setInventorySubject(data.getInventorySubject());
+        result.setInventoryCode(data.getInventoryCode());
+        result.setInventoryName(data.getInventoryName());
+        result.setInventoryShortName(data.getInventoryShortName());
+        result.setInventorySpec(data.getInventorySpec());
+        result.setBrand(data.getBrand());
+        result.setUnitPrice(data.getUnitPrice());
+        result.setTaxRate(data.getTaxRate());
+        result.setBrandKey(data.getBrandKey());
+
+        // 只有完整权限才能导入产品和存货成本
+        if (hasFullImportPermission) {
+            result.setProduct(data.getProduct());
+            result.setInventoryCost(data.getInventoryCost());
+        } else {
+            // 对于importEbAnaly权限，从数据库中获取原有数据的产品和存货成本
+            if (data.getId() != null) {
+                MaterialArchive existingData = materialArchiveMapper.selectMaterialArchiveById(data.getId());
+            }
+        }
+
+        return result;
+    }
 
 
     @Override

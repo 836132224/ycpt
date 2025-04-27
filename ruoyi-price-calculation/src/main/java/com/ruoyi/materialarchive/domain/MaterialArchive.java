@@ -18,6 +18,7 @@ public class MaterialArchive extends BaseEntity
     private static final long serialVersionUID = 1L;
 
     /** 主键ID */
+    @Excel(name = "主键ID")
     private Long id;
 
     /** 存货主体 */
