@@ -136,16 +136,16 @@
     </div>
     <calculationDialog v-model:activities="activities"></calculationDialog>
     <el-dialog title="产品形态" v-model="open" width="40%" append-to-body draggable destroy-on-close>
-      <el-form ref="tableDataruleRef" :model="tableForm" :rules="tableDatarules" label-width="80px">
-        <el-form-item label="产品形态" prop="def3">
+      <el-form ref="tableDataruleRef" :model="tableForm" :rules="tableDatarules" label-width="">
+        <el-form-item label="" prop="def3">
           <el-radio-group v-model="tableForm.def3" size="small">
             <el-radio :label="dict.label" :value="dict.value" v-for="dict in sales_type"></el-radio>
           </el-radio-group>
         </el-form-item>
+        <el-form-item label="单品机制中只能选择一个SKU作为主品" required label-width=""></el-form-item>
+        <el-form-item label="套组机制中需选择两个及以上SKU作为主品" required label-width=""></el-form-item>
+        <el-form-item label="秒杀品只能选择一个或者多个为主品的SKU" required label-width=""></el-form-item>
       </el-form>
-      <p>单品机制中只能选择一个SKU作为主品</p>
-      <p>套组机制中需选择两个及以上SKU作为主品</p>
-      <p>秒杀品只能选择一个或者多个为主品的SKU</p>
       <template #footer>
         <div class="dialog-footer">
           <el-button type="primary" @click="submitForm">确 定</el-button>
@@ -330,7 +330,7 @@ const onAddItem = () => {
         }
         activities.value.tableData.push(obj)
         tableForm.value = Object.assign({}, obj)
-        tableForm.value.def3 = undefined
+        tableForm.value.def3 = '1'
         open.value = true;
         // activities.value.formData = Object.assign({}, form.value)
       })
@@ -364,6 +364,7 @@ function getInfoList () {
     res.data.activities.forEach(item => {
       item.activityType = String(item.activityType)
       item.has88vip = String(item.has88vip)
+      item.def3 = String(item.def3)
     })
     activities.value.tableData = res.data.activities
   })
@@ -376,6 +377,7 @@ function getDataNoIdList () {
     res.data.activities.forEach(item => {
       item.activityType = String(item.activityType)
       item.has88vip = String(item.has88vip)
+      item.def3 = String(item.def3)
     })
     activities.value.tableData = res.data.activities
   })

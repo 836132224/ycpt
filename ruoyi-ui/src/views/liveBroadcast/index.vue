@@ -225,6 +225,10 @@ const resetQuery = () => {
     expertName: undefined, // 手机号码
     approvalCreationTime: undefined, // 审批创建日期
     approvalTime: [], // 审批创建日期
+    platformName: undefined, // 平台
+    mechanismStatus: route.query?.typeValue,
+    orderByColumn: 'create_time',
+    isAsc: 'desc',
   }
   getList()
 };

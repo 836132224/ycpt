@@ -39,7 +39,9 @@
       <el-table-column prop="activityName" label="机制名称" show-overflow-tooltip />
       <el-table-column prop="def3" label="产品形态" show-overflow-tooltip>
         <template #default="scope">
-          <dict-tag :options="sales_type" :value="scope.row.def3" />
+          <el-select v-model="scope.row.def3" placeholder="请选择产品形态" clearable style="width: 230px;">
+            <el-option v-for="item in sales_type" :key="item.value" :label="item.label" :value="item.value" />
+          </el-select>
         </template>
       </el-table-column>
       <el-table-column label="操作" fixed="right" width="150">
@@ -52,8 +54,11 @@
     <div class="activity-container" v-if="innerwidth <= 992">
       <div v-for="(item, index) in activities.tableData" class="activity-item">
         <div class="activity-title">机制名称：{{ item.activityName }}</div>
-        <div class="activity-title" style="display:flex;align-items: center;">产品形态： <dict-tag :options="sales_type"
-            :value="item.def3" /></div>
+        <div class="activity-title" style="display:flex;align-items: center;">产品形态：
+          <el-select v-model="item.def3" placeholder="请选择产品形态" clearable style="width: 230px;">
+            <el-option v-for="item in sales_type" :key="item.value" :label="item.label" :value="item.value" />
+          </el-select>
+        </div>
         <div class="action-buttons">
           <div class="action-btn" @click="handleDelM(index)"> 删除</div>
           <div class="action-btn" @click="handleAdd(index)"> 添加商品 </div>
