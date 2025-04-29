@@ -75,7 +75,7 @@ public interface IMaterialArchiveService
      * @param operName
      * @return
      */
-    public String importMaterialArchive(List<MaterialArchive> materialArchiveList, Boolean isUpdateSupport, String operName);
+//    public String importMaterialArchive(List<MaterialArchive> materialArchiveList, Boolean isUpdateSupport, String operName);
 
     /**
      * 导入物料档案数据

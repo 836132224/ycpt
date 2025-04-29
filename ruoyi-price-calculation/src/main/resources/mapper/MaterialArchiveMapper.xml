@@ -234,6 +234,50 @@
         </trim>
     </insert>
 
+    <insert id="insertMaterialArchiveBatch" parameterType="java.util.List" useGeneratedKeys="true" keyProperty="id">
+        insert into material_archive
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="list[0].inventorySubject != null">inventory_subject,</if>
+            <if test="list[0].inventoryCode != null and list[0].inventoryCode != ''">inventory_code,</if>
+            <if test="list[0].inventoryName != null and list[0].inventoryName != ''">inventory_name,</if>
+            <if test="list[0].inventoryShortName != null">inventory_short_name,</if>
+            <if test="list[0].inventorySpec != null">inventory_spec,</if>
+            <if test="list[0].brand != null">brand,</if>
+            <if test="list[0].brandKey != null">brand_key,</if>
+            <if test="list[0].product != null">product,</if>
+            <if test="list[0].unitPrice != null">unit_price,</if>
+            <if test="list[0].inventoryCost != null">inventory_cost,</if>
+            <if test="list[0].taxRate != null">tax_rate,</if>
+            <if test="list[0].createBy != null">create_by,</if>
+            <if test="list[0].createTime != null">create_time,</if>
+            <if test="list[0].updateBy != null">update_by,</if>
+            <if test="list[0].updateTime != null">update_time,</if>
+        </trim>
+        values
+        <foreach collection="list" item="item" separator=",">
+            <trim prefix="(" suffix=")" suffixOverrides=",">
+                <if test="item.inventorySubject != null">#{item.inventorySubject},</if>
+                <if test="item.inventoryCode != null and item.inventoryCode != ''">#{item.inventoryCode},</if>
+                <if test="item.inventoryName != null and item.inventoryName != ''">#{item.inventoryName},</if>
+                <if test="item.inventoryShortName != null">#{item.inventoryShortName},</if>
+                <if test="item.inventorySpec != null">#{item.inventorySpec},</if>
+                <if test="item.brand != null">#{item.brand},</if>
+                <if test="item.brandKey != null">#{item.brandKey},</if>
+                <if test="item.product != null">#{item.product},</if>
+                <if test="item.unitPrice != null">#{item.unitPrice},</if>
+                <if test="item.inventoryCost != null">#{item.inventoryCost},</if>
+                <if test="item.taxRate != null">#{item.taxRate},</if>
+                <if test="item.createBy != null">#{item.createBy},</if>
+                <if test="item.createTime != null">#{item.createTime},</if>
+                <if test="item.updateBy != null">#{item.updateBy},</if>
+                <if test="item.updateTime != null">#{item.updateTime},</if>
+            </trim>
+        </foreach>
+    </insert>
+
+
+
+
     <update id="updateMaterialArchive" parameterType="MaterialArchive">
         update material_archive
         <trim prefix="SET" suffixOverrides=",">
@@ -261,6 +305,30 @@
             #{id}
         </foreach>
     </update>
+    <update id="updateMaterialArchiveBatch" parameterType="java.util.List">
+        <foreach collection="list" item="item" separator=";">
+            UPDATE material_archive
+            <trim prefix="SET" suffixOverrides=",">
+                <if test="item.inventorySubject != null">inventory_subject = #{item.inventorySubject},</if>
+                <if test="item.inventoryCode != null and item.inventoryCode != ''">inventory_code = #{item.inventoryCode},</if>
+                <if test="item.inventoryName != null and item.inventoryName != ''">inventory_name = #{item.inventoryName},</if>
+                <if test="item.inventoryShortName != null">inventory_short_name = #{item.inventoryShortName},</if>
+                <if test="item.inventorySpec != null">inventory_spec = #{item.inventorySpec},</if>
+                <if test="item.brand != null">brand = #{item.brand},</if>
+                <if test="item.brandKey != null">brand_key = #{item.brandKey},</if>
+                <if test="item.product != null">product = #{item.product},</if>
+                <if test="item.unitPrice != null">unit_price = #{item.unitPrice},</if>
+                <if test="item.inventoryCost != null">inventory_cost = #{item.inventoryCost},</if>
+                <if test="item.taxRate != null">tax_rate = #{item.taxRate},</if>
+                <if test="item.createBy != null">create_by = #{item.createBy},</if>
+                <if test="item.createTime != null">create_time = #{item.createTime},</if>
+                <if test="item.updateBy != null">update_by = #{item.updateBy},</if>
+                <if test="item.updateTime != null">update_time = #{item.updateTime},</if>
+            </trim>
+            WHERE id = #{item.id}
+        </foreach>
+    </update>
+
 
     <delete id="deleteMaterialArchiveById" parameterType="Long">
         delete from material_archive where id = #{id}

@@ -15,6 +15,7 @@ import com.ruoyi.materialarchive.domain.MaterialArchive;
 import com.ruoyi.materialarchive.mapper.MaterialArchiveMapper;
 import com.ruoyi.materialarchive.service.IMaterialArchiveService;
 import lombok.extern.slf4j.Slf4j;
+import org.aspectj.weaver.ast.Var;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
@@ -123,166 +124,90 @@ public class MaterialArchiveServiceImpl implements IMaterialArchiveService
     }
 
 
-    /**
-     * 导入物料档案数据
-     *
-     * @param materialArchiveList 物料档案数据列表
-     * @param isUpdateSupport 是否更新支持，如果已存在，则进行更新数据
-     * @param operName 操作用户
-     * @return 结果
-     */
 //    @Override
-//    public String importMaterialArchive(List<MaterialArchive> materialArchiveList, Boolean isUpdateSupport, String operName)
-//    {
-//
-//        if (StringUtils.isNull(materialArchiveList) || materialArchiveList.size() == 0)
-//        {
+//    public String importMaterialArchive(List<MaterialArchive> materialArchiveList, Boolean isUpdateSupport, String operName) {
+//        // 1. 参数校验
+//        if (CollectionUtils.isEmpty(materialArchiveList)) {
 //            throw new RuntimeException("导入数据不能为空！");
 //        }
+//
 //        int successNum = 0;
 //        int failureNum = 0;
 //        StringBuilder successMsg = new StringBuilder();
 //        StringBuilder failureMsg = new StringBuilder();
 //
-//        for (MaterialArchive materialArchive : materialArchiveList)
-//        {
-//            try
-//            {
-//                //验证导入的物料是否存在旺店通物料表中
-//                List<MaterialArchive> materialArchives = materialArchiveMapper.selectFromWdt(materialArchive.getInventoryCode());
-//                if (materialArchives.size() == 0)
-//                {
-//                    throw new RuntimeException("物料编码:"+materialArchive.getInventoryCode() +"导入物料在旺店通不存在");
+//        // 2. 提取所有物料编码并去重
+//        List<String> inventoryCodes = materialArchiveList.stream()
+//                .map(MaterialArchive::getInventoryCode)
+//                .distinct()
+//                .collect(Collectors.toList());
+//
+//        // 3. 查询本地数据库中已存在的物料档案
+//        Map<String, MaterialArchive> existingMaterialsMap = materialArchiveMapper.selectMaterialArchiveByInventoryCodes(inventoryCodes)
+//                .stream()
+//                .collect(Collectors.toMap(MaterialArchive::getInventoryCode, Function.identity()));
+//
+//        // 4. 验证导入的物料是否存在旺店通物料表中
+//        List<MaterialArchive> wdtMaterials = materialArchiveMapper.selectFromWdts(inventoryCodes);
+//        if (wdtMaterials.isEmpty()) {
+//            throw new RuntimeException("导入物料在旺店通不存在");
+//        }
+//
+//        // 构建旺店通物料编码集合
+//        Set<String> wdtInventoryCodes = wdtMaterials.stream()
+//                .map(MaterialArchive::getInventoryCode)
+//                .collect(Collectors.toSet());
+//
+//        // 5. 处理每条导入数据
+//        for (MaterialArchive materialArchive : materialArchiveList) {
+//            String inventoryCode = materialArchive.getInventoryCode();
+//
+//            try {
+//                // 5.1 校验旺店通是否存在
+//                if (!wdtInventoryCodes.contains(inventoryCode)) {
+//                    failureNum++;
+//                    failureMsg.append("<br/>").append(failureNum).append("、存货编码 ").append(inventoryCode).append(" 在旺店通中不存在");
+//                    continue;
 //                }
-//                // 验证是否存在这个物料
-//                MaterialArchive existMaterial = materialArchiveMapper.selectMaterialArchiveByInventoryCode(materialArchive.getInventoryCode());
-//                if (existMaterial == null)
-//                {
+//
+//                // 5.2 检查本地是否已存在
+//                MaterialArchive existMaterial = existingMaterialsMap.get(inventoryCode);
+//
+//                if (existMaterial == null) {
+//                    // 不存在则新增
 //                    materialArchive.setCreateBy(operName);
 //                    this.insertMaterialArchive(materialArchive);
 //                    successNum++;
-//                    successMsg.append("<br/>" + successNum + "、存货编码 " + materialArchive.getInventoryCode() + " 导入成功");
-//                }
-//                else if (isUpdateSupport)
-//                {
+//                    successMsg.append("<br/>").append(successNum).append("、存货编码 ").append(inventoryCode).append(" 导入成功");
+//                } else if (Boolean.TRUE.equals(isUpdateSupport)) {
+//                    // 存在且允许更新
 //                    materialArchive.setId(existMaterial.getId());
 //                    materialArchive.setUpdateBy(operName);
 //                    this.updateMaterialArchive(materialArchive);
 //                    successNum++;
-//                    successMsg.append("<br/>" + successNum + "、存货编码 " + materialArchive.getInventoryCode() + " 更新成功");
-//                }
-//                else
-//                {
+//                    successMsg.append("<br/>").append(successNum).append("、存货编码 ").append(inventoryCode).append(" 更新成功");
+//                } else {
+//                    // 存在但不允许更新
 //                    failureNum++;
-//                    failureMsg.append("<br/>" + failureNum + "、存货编码 " + materialArchive.getInventoryCode() + " 已存在");
+//                    failureMsg.append("<br/>").append(failureNum).append("、存货编码 ").append(inventoryCode).append(" 已存在且未开启更新支持");
 //                }
-//            }
-//            catch (Exception e)
-//            {
+//            } catch (Exception e) {
 //                failureNum++;
-//                String msg = "<br/>" + failureNum + "、存货编码 " + materialArchive.getInventoryCode() + " 导入失败：";
-//                failureMsg.append(msg + e.getMessage());
+//                String msg = "<br/>" + failureNum + "、存货编码 " + inventoryCode + " 导入失败：";
+//                failureMsg.append(msg).append(e.getMessage());
 //                log.error(msg, e);
 //            }
 //        }
-//        if (failureNum > 0)
-//        {
+//
+//        // 6. 返回处理结果
+//        if (failureNum > 0) {
 //            failureMsg.insert(0, "很抱歉，导入失败！共 " + failureNum + " 条数据格式不正确，错误如下：");
 //            throw new RuntimeException(failureMsg.toString());
-//        }
-//        else
-//        {
+//        } else {
 //            successMsg.insert(0, "恭喜您，数据已全部导入成功！共 " + successNum + " 条，数据如下：");
 //        }
 //        return successMsg.toString();
 //    }
-
-
-
-    @Override
-    public String importMaterialArchive(List<MaterialArchive> materialArchiveList, Boolean isUpdateSupport, String operName) {
-        // 1. 参数校验
-        if (CollectionUtils.isEmpty(materialArchiveList)) {
-            throw new RuntimeException("导入数据不能为空！");
-        }
-
-        int successNum = 0;
-        int failureNum = 0;
-        StringBuilder successMsg = new StringBuilder();
-        StringBuilder failureMsg = new StringBuilder();
-
-        // 2. 提取所有物料编码并去重
-        List<String> inventoryCodes = materialArchiveList.stream()
-                .map(MaterialArchive::getInventoryCode)
-                .distinct()
-                .collect(Collectors.toList());
-
-        // 3. 查询本地数据库中已存在的物料档案
-        Map<String, MaterialArchive> existingMaterialsMap = materialArchiveMapper.selectMaterialArchiveByInventoryCodes(inventoryCodes)
-                .stream()
-                .collect(Collectors.toMap(MaterialArchive::getInventoryCode, Function.identity()));
-
-        // 4. 验证导入的物料是否存在旺店通物料表中
-        List<MaterialArchive> wdtMaterials = materialArchiveMapper.selectFromWdts(inventoryCodes);
-        if (wdtMaterials.isEmpty()) {
-            throw new RuntimeException("导入物料在旺店通不存在");
-        }
-
-        // 构建旺店通物料编码集合
-        Set<String> wdtInventoryCodes = wdtMaterials.stream()
-                .map(MaterialArchive::getInventoryCode)
-                .collect(Collectors.toSet());
-
-        // 5. 处理每条导入数据
-        for (MaterialArchive materialArchive : materialArchiveList) {
-            String inventoryCode = materialArchive.getInventoryCode();
-
-            try {
-                // 5.1 校验旺店通是否存在
-                if (!wdtInventoryCodes.contains(inventoryCode)) {
-                    failureNum++;
-                    failureMsg.append("<br/>").append(failureNum).append("、存货编码 ").append(inventoryCode).append(" 在旺店通中不存在");
-                    continue;
-                }
-
-                // 5.2 检查本地是否已存在
-                MaterialArchive existMaterial = existingMaterialsMap.get(inventoryCode);
-
-                if (existMaterial == null) {
-                    // 不存在则新增
-                    materialArchive.setCreateBy(operName);
-                    this.insertMaterialArchive(materialArchive);
-                    successNum++;
-                    successMsg.append("<br/>").append(successNum).append("、存货编码 ").append(inventoryCode).append(" 导入成功");
-                } else if (Boolean.TRUE.equals(isUpdateSupport)) {
-                    // 存在且允许更新
-                    materialArchive.setId(existMaterial.getId());
-                    materialArchive.setUpdateBy(operName);
-                    this.updateMaterialArchive(materialArchive);
-                    successNum++;
-                    successMsg.append("<br/>").append(successNum).append("、存货编码 ").append(inventoryCode).append(" 更新成功");
-                } else {
-                    // 存在但不允许更新
-                    failureNum++;
-                    failureMsg.append("<br/>").append(failureNum).append("、存货编码 ").append(inventoryCode).append(" 已存在且未开启更新支持");
-                }
-            } catch (Exception e) {
-                failureNum++;
-                String msg = "<br/>" + failureNum + "、存货编码 " + inventoryCode + " 导入失败：";
-                failureMsg.append(msg).append(e.getMessage());
-                log.error(msg, e);
-            }
-        }
-
-        // 6. 返回处理结果
-        if (failureNum > 0) {
-            failureMsg.insert(0, "很抱歉，导入失败！共 " + failureNum + " 条数据格式不正确，错误如下：");
-            throw new RuntimeException(failureMsg.toString());
-        } else {
-            successMsg.insert(0, "恭喜您，数据已全部导入成功！共 " + successNum + " 条，数据如下：");
-        }
-        return successMsg.toString();
-    }
 
     @Override
     public String importNewMaterialArchive(List<MaterialArchive> materialArchiveList, boolean updateSupport, String operName) {
@@ -308,42 +233,56 @@ public class MaterialArchiveServiceImpl implements IMaterialArchiveService
                 .distinct()
                 .collect(Collectors.toList());
 
-        List<MaterialArchive> materialArchives = materialArchiveMapper.selectMaterialArchiveByInventoryCodes(inventoryCodes);
-        if(materialArchives.size() == 0){
-            throw new ServiceException("导入物料在旺店通不存在");
+        List<MaterialArchive> materialArchives = materialArchiveMapper.selectFromWdts(inventoryCodes);
+        if (materialArchives.size() < inventoryCodes.size()) {
+            throw new ServiceException("导入数据中部分物料在旺店通不存在");
         }
 
-        for (MaterialArchive materialArchive : materialArchives) {
+        List<MaterialArchive> insertMaterialArchives = new ArrayList<>();
+        List<MaterialArchive> updateMaterialArchives = new ArrayList<>();
+
+        for (MaterialArchive materialArchive : materialArchiveList) {
             try {
-                // 权限校验和数据处理
-                MaterialArchive importData = processImportData(materialArchive, hasFullImportPermission);
-                // 检查是否允许更新
-                if (importData.getId() != null) {
-                    importData.setUpdateBy(operName);
-                    materialArchiveMapper.updateMaterialArchive(importData);
-                    successNum++;
-                    successMsg.append("<br/>" + successNum + "、物料 " + importData.getInventoryName() + " 更新成功");
+                MaterialArchive processedArchive = processImportData(materialArchive, hasFullImportPermission);
+                if (materialArchive.getId() == null) {
+                    processedArchive.setCreateBy(operName);
+                    processedArchive.setCreateTime(DateUtils.getNowDate());
+                    insertMaterialArchives.add(processedArchive);
                 } else {
-                    importData.setCreateBy(operName);
-                    materialArchiveMapper.insertMaterialArchive(importData);
-                    successNum++;
-                    successMsg.append("<br/>" + successNum + "、物料 " + importData.getInventoryName() + " 导入成功");
+                    processedArchive.setUpdateBy(operName);
+                    processedArchive.setUpdateTime(DateUtils.getNowDate());
+                    updateMaterialArchives.add(processedArchive);
                 }
+                successNum++;
+                successMsg.append("<br/>").append(successNum).append("、存货编码 ").append(materialArchive.getInventoryCode()).append(" 处理成功");
             } catch (Exception e) {
                 failureNum++;
-                String msg = "<br/>" + failureNum + "、物料 " + materialArchive.getInventoryName() + " 导入失败：";
-                failureMsg.append(msg + e.getMessage());
+                String msg = "<br/>" + failureNum + "、存货编码 " + materialArchive.getInventoryCode() + " 处理失败：";
+                failureMsg.append(msg).append(e.getMessage());
                 log.error(msg, e);
             }
         }
 
-        if (failureNum > 0) {
-            failureMsg.insert(0, "很抱歉，导入失败！共 " + failureNum + " 条数据格式不正确，错误如下：");
-            throw new ServiceException(failureMsg.toString());
-        } else {
-            successMsg.insert(0, "恭喜您，数据已全部导入成功！共 " + successNum + " 条，数据如下：");
+        try {
+            if (!insertMaterialArchives.isEmpty()) {
+                int insertNum = materialArchiveMapper.insertMaterialArchiveBatch(insertMaterialArchives);
+                log.info("批量插入 {} 条记录成功", insertNum);
+            }
+            if (!updateMaterialArchives.isEmpty()) {
+                int updateNum = materialArchiveMapper.updateMaterialArchiveBatch(updateMaterialArchives);
+                log.info("批量更新 {} 条记录成功", updateNum);
+            }
+        } catch (Exception e) {
+            log.error("批量插入或更新操作失败", e);
+            throw new ServiceException("批量插入或更新操作失败: " + e.getMessage());
         }
 
+        if (failureNum > 0) {
+            failureMsg.insert(0, "很抱歉，导入失败！共 " + failureNum + " 条数据处理失败，错误如下：");
+            throw new ServiceException(failureMsg.toString());
+        } else {
+            successMsg.insert(0, "恭喜您，数据已全部导入成功！共新增 " + insertMaterialArchives.size() + " 条，更新 " + updateMaterialArchives.size() + " 条");
+        }
         return successMsg.toString();
     }
 
@@ -352,7 +291,6 @@ public class MaterialArchiveServiceImpl implements IMaterialArchiveService
      */
     private MaterialArchive processImportData(MaterialArchive data, boolean hasFullImportPermission) {
         MaterialArchive result = new MaterialArchive();
-
         // 复制允许导入的字段
         result.setId(data.getId());
         result.setInventorySubject(data.getInventorySubject());
@@ -373,6 +311,8 @@ public class MaterialArchiveServiceImpl implements IMaterialArchiveService
             // 对于importEbAnaly权限，从数据库中获取原有数据的产品和存货成本
             if (data.getId() != null) {
                 MaterialArchive existingData = materialArchiveMapper.selectMaterialArchiveById(data.getId());
+                result.setProduct(existingData.getProduct());
+                result.setInventoryCost(existingData.getInventoryCost());
             }
         }
 
