@@ -43,6 +43,14 @@ public class PriceMechanismFillingMainController extends BaseController {
     private IPriceMechanismActivityMaterialService priceMechanismActivityMaterialService;
 
 
+
+    // 最大暂存数量常量
+    private static final int MAX_TEMP_SAVE_COUNT = 3;
+
+    /**
+     * 获取用户详情信息
+     * @return 用户详情信息
+     */
     @GetMapping("/getUserDetail")
     public AjaxResult getUserDetail() {
         Map<String,Object> userDetail =  priceMechanismFillingMainService.getUserDetail();
@@ -50,9 +58,10 @@ public class PriceMechanismFillingMainController extends BaseController {
     }
 
     /**
-     * @param expertName
-     * @param liveName
-     * @return
+     * 根据名称和直播名称查询价格机制填报信息
+     * @param expertName 名称
+     * @param liveName 直播名称
+     * @return 价格机制填报信息列表
      */
     @GetMapping("/getExpertNameAndLiveName")
     public AjaxResult getExpertNameAndLiveName(String expertName, String liveName) {
@@ -94,13 +103,26 @@ public class PriceMechanismFillingMainController extends BaseController {
         return success(priceMechanismFillingMainService.selectPriceMechanismFillingMainById(id));
     }
 
+    /**
+     * 生成新的价格机制ID
+     * @return 包含新ID的价格机制请求DTO
+     */
     @GetMapping("/getId")
     public AjaxResult getId() {
         PriceMechanismFillingRequestDto priceMechanismFillingDto = new PriceMechanismFillingRequestDto();
-        String id = UUID.randomUUID().toString().replaceAll("-", "");
-        priceMechanismFillingDto.setId(id);
+        priceMechanismFillingDto.setId(generateUUID());
         return AjaxResult.success(priceMechanismFillingDto);
     }
+
+    /**
+     * 生成不带横线的UUID
+     * @return 生成的UUID字符串
+     */
+    private String generateUUID() {
+        return UUID.randomUUID().toString().replaceAll("-", "");
+    }
+
+
 
 
     /**
@@ -111,34 +133,69 @@ public class PriceMechanismFillingMainController extends BaseController {
     @PostMapping
     @RepeatSubmit(interval = 3000, message = "请求过于频繁,请勿重复提交")
     public AjaxResult add(@RequestBody PriceMechanismFillingRequestDto priceMechanismFillingRequestDto) throws ParseException {
-        //暂存数据校验
+        // 数据校验
         checkRules(priceMechanismFillingRequestDto);
 
-        String id = priceMechanismFillingRequestDto.getId();
-        if(Objects.nonNull(id)){
-            int result = priceMechanismFillingMainService.updateMechanismData(priceMechanismFillingRequestDto);
-
-            if(result > 0){
-                return AjaxResult.success("填报数据更新成功");
-            }else {
-                return AjaxResult.error("填报数据更新失败,请联系技术人员处理");
-            }
-        }else {
-            Integer mechanismType = priceMechanismFillingRequestDto.getMechanismType();
-            PriceMechanismFillingMain priceMechanismFillingMain = new PriceMechanismFillingMain();
-            Long userId = SecurityUtils.getUserId();
-            priceMechanismFillingMain.setUserId(userId);
-            priceMechanismFillingMain.setMechanismStatus(0);
-            List<PriceMechanismFillingMain> priceMechanismFillingMains = priceMechanismFillingMainService.selectPriceMechanismFillingMainList(priceMechanismFillingMain);
-            if (priceMechanismFillingMains.size() >= 3) {
-                return AjaxResult.error("您的填报暂存数量已经达到三次,请提交审批通过后重新填报");
-            }
-            if (Objects.isNull(mechanismType)) {
-                return AjaxResult.error("填报类型不能为空");
-            }
-            PriceMechanismFillingMain priceMechanism = priceMechanismFillingMainService.insertPriceMechanism(priceMechanismFillingRequestDto);
-            return AjaxResult.success("填报数据暂存成功",priceMechanism);
+        // 根据ID判断是更新还是新增
+        if (isUpdateOperation(priceMechanismFillingRequestDto)) {
+            return handleUpdateOperation(priceMechanismFillingRequestDto);
+        } else {
+            return handleAddOperation(priceMechanismFillingRequestDto);
         }
+    }
+
+    /**
+     * 判断是否为更新操作
+     * @param dto 价格机制请求DTO
+     * @return 是否为更新操作
+     */
+    private boolean isUpdateOperation(PriceMechanismFillingRequestDto dto) {
+        return Objects.nonNull(dto.getId());
+    }
+
+    /**
+     * 处理更新操作
+     * @param dto 价格机制请求DTO
+     * @return 操作结果
+     */
+    private AjaxResult handleUpdateOperation(PriceMechanismFillingRequestDto dto) {
+        int result = priceMechanismFillingMainService.updateMechanismData(dto);
+        return result > 0
+            ? AjaxResult.success("填报数据更新成功")
+            : AjaxResult.error("填报数据更新失败,请联系技术人员处理");
+    }
+
+    /**
+     * 处理新增操作
+     * @param dto 价格机制请求DTO
+     * @return 操作结果
+     */
+    private AjaxResult handleAddOperation(PriceMechanismFillingRequestDto dto) {
+        // 校验填报类型
+        if (Objects.isNull(dto.getMechanismType())) {
+            return AjaxResult.error("填报类型不能为空");
+        }
+
+        // 校验暂存数量
+        if (hasReachedMaxTempSaveCount()) {
+            return AjaxResult.error("您的填报暂存数量已经达到三次,请提交审批通过后重新填报");
+        }
+
+        // 执行新增操作
+        PriceMechanismFillingMain result = priceMechanismFillingMainService.insertPriceMechanism(dto);
+        return AjaxResult.success("填报数据暂存成功", result);
+    }
+
+    /**
+     * 检查是否已达到最大暂存数量
+     * @return 是否已达到最大暂存数量
+     */
+    private boolean hasReachedMaxTempSaveCount() {
+        PriceMechanismFillingMain query = new PriceMechanismFillingMain();
+        query.setUserId(SecurityUtils.getUserId());
+        query.setMechanismStatus(0); // 0表示暂存状态
+        List<PriceMechanismFillingMain> tempSaves = priceMechanismFillingMainService.selectPriceMechanismFillingMainList(query);
+        return tempSaves.size() >= MAX_TEMP_SAVE_COUNT;
     }
 
 
@@ -158,15 +215,11 @@ public class PriceMechanismFillingMainController extends BaseController {
      */
     @PutMapping("/updateMechanismData")
     public AjaxResult updateMechanismData(@RequestBody PriceMechanismFillingRequestDto priceMechanismFillingRequestDto) {
-        String id = priceMechanismFillingRequestDto.getId();
+        // 数据校验
+        checkRules(priceMechanismFillingRequestDto);
 
-        int result = priceMechanismFillingMainService.updateMechanismData(priceMechanismFillingRequestDto);
-        if(result > 0){
-            return AjaxResult.success("填报数据更新成功");
-        }else {
-            return AjaxResult.error("填报数据更新失败,请联系技术人员处理");
-        }
-
+        // 执行更新操作
+        return handleUpdateOperation(priceMechanismFillingRequestDto);
     }
 
     /**
@@ -184,6 +237,11 @@ public class PriceMechanismFillingMainController extends BaseController {
      * @param mechanismId
      * @return
      */
+    /**
+     * 根据机制ID获取详情数据
+     * @param mechanismId 机制ID
+     * @return 价格机制填报详情
+     */
     @GetMapping("/getDetailData")
     public AjaxResult getDetailData(String mechanismId) {
         PriceMechanismFillingMain priceMechanismFillingMain = priceMechanismFillingMainService.getDetailData(mechanismId);
@@ -191,9 +249,9 @@ public class PriceMechanismFillingMainController extends BaseController {
     }
 
     /**
-     * 获取详情数据（返回数据不带id）
-     * @param mechanismId
-     * @return
+     * 获取不包含ID的详情数据
+     * @param mechanismId 机制ID
+     * @return 不包含ID的价格机制填报详情
      */
     @GetMapping("/getDataNoId")
     public AjaxResult getDataNoId(String mechanismId) {
@@ -203,74 +261,165 @@ public class PriceMechanismFillingMainController extends BaseController {
 
 
 
+    /**
+     * 复制价格机制
+     * @param priceMechanismFillingRequestDto 价格机制请求DTO
+     * @return 复制后的价格机制
+     */
     @PostMapping("/copyMechanism")
     public AjaxResult copyMechanism(@RequestBody PriceMechanismFillingRequestDto priceMechanismFillingRequestDto) {
-        //获取 MechanismId
         String mechanismId = priceMechanismFillingRequestDto.getId();
         PriceMechanismFillingMain priceMechanismFillingMain = priceMechanismFillingMainService.getDetailData(mechanismId);
-        String id = UUID.randomUUID().toString().replace("-", "");
-        priceMechanismFillingMain.setId(id);
-        int i = priceMechanismFillingMainService.insertPriceMechanismFillingMain(priceMechanismFillingMain);
-        List<PriceMechanismActivity> activities = priceMechanismFillingMain.getActivities();
-        for (PriceMechanismActivity activity : activities) {
-            activity.setId(UUID.randomUUID().toString().replace("-", ""));
-            activity.setMechanismId(id);
-            priceMechanismActivityService.insertPriceMechanismActivity(activity);
-            List<PriceMechanismActivityMaterial> materials = activity.getMaterials();
-            for (PriceMechanismActivityMaterial material : materials) {
-                material.setId(UUID.randomUUID().toString().replace("-", ""));
-                material.setActivityId(activity.getId());
-                priceMechanismActivityMaterialService.add(material);
-            }
-        }
+
+        // 生成新ID并保存主表
+        String newId = generateUUID();
+        priceMechanismFillingMain.setId(newId);
+        priceMechanismFillingMainService.insertPriceMechanismFillingMain(priceMechanismFillingMain);
+
+        // 批量处理活动和物料
+        batchCopyActivitiesAndMaterials(priceMechanismFillingMain.getActivities(), newId);
+
         return AjaxResult.success(priceMechanismFillingMain);
+    }
+
+    /**
+     * 批量复制活动和物料
+     * @param activities 活动列表
+     * @param newMechanismId 新机制ID
+     */
+    private void batchCopyActivitiesAndMaterials(List<PriceMechanismActivity> activities, String newMechanismId) {
+        for (PriceMechanismActivity activity : activities) {
+            // 生成新活动ID
+            String newActivityId = generateUUID();
+            activity.setId(newActivityId);
+            activity.setMechanismId(newMechanismId);
+            priceMechanismActivityService.insertPriceMechanismActivity(activity);
+
+            // 批量处理物料
+            batchCopyMaterials(activity.getMaterials(), newActivityId);
+        }
+    }
+
+    /**
+     * 批量复制物料
+     * @param materials 物料列表
+     * @param newActivityId 新活动ID
+     */
+    private void batchCopyMaterials(List<PriceMechanismActivityMaterial> materials, String newActivityId) {
+        for (PriceMechanismActivityMaterial material : materials) {
+            material.setId(generateUUID());
+            material.setActivityId(newActivityId);
+            priceMechanismActivityMaterialService.add(material);
+        }
     }
 
 
 
+    // 产品形态常量
+    private static final String PRODUCT_TYPE_SINGLE = "1"; // 单品机制
+    private static final String PRODUCT_TYPE_SET = "2";    // 套组机制
+    private static final String PRODUCT_TYPE_FLASH_SALE = "3"; // 秒杀品机制
+
+    // 物料属性常量
+    private static final String MATERIAL_PROPERTY_MAIN = "0"; // 主品
+    private static final String MATERIAL_PROPERTY_GIFT = "1"; // 赠品
+
+    /**
+     * 校验价格机制规则
+     * @param priceMechanismFillingRequestDto 价格机制请求DTO
+     * @throws RuntimeException 校验不通过时抛出异常
+     */
     private void checkRules(PriceMechanismFillingRequestDto priceMechanismFillingRequestDto) {
         List<PriceMechanismActivityDto> activities = priceMechanismFillingRequestDto.getActivities();
         for (PriceMechanismActivityDto activityDto : activities) {
-            String def3 = activityDto.getDef3();
-            if (StringUtils.isEmpty(def3)) {
-                throw new RuntimeException("产品形态不能为空");
-            }
-
-            List<PriceMechanismActivityMaterialDto> materials = activityDto.getMaterials();
-            int countMainProduct = 0;
-            boolean hasGiftProduct = false;
-
-            for (PriceMechanismActivityMaterialDto materialDto : materials) {
-                if (materialDto.getMaterialPropertiesKey().equals("0")) {
-                    countMainProduct++;
-                } else if (materialDto.getMaterialPropertiesKey().equals("1")) {
-                    hasGiftProduct = true;
-                }
-            }
-
-            switch (def3) {
-                //单品机制
-                case "1":
-                    if (countMainProduct > 1) {
-                        throw new RuntimeException("单品机制中，货品属性为主品的条目数不能大于 1");
-                    }
-                    break;
-                //套组机制
-                case "2":
-                    if (countMainProduct <= 1) {
-                        throw new RuntimeException("套组机制中，货品属性为主品的条目数必须大于 1");
-                    }
-                    break;
-                //秒杀品机制
-                case "3":
-                    if (hasGiftProduct) {
-                        throw new RuntimeException("秒杀品机制中，不能包含货品属性为赠品的商品");
-                    }
-                    break;
-                default:
-                    throw new RuntimeException("产品形态不合法");
-            }
+            validateProductType(activityDto);
         }
+    }
+
+    /**
+     * 校验产品形态规则
+     * @param activityDto 活动DTO
+     * @throws RuntimeException 校验不通过时抛出异常
+     */
+    private void validateProductType(PriceMechanismActivityDto activityDto) {
+        String productType = activityDto.getDef3();
+        if (StringUtils.isEmpty(productType)) {
+            throw new RuntimeException("产品形态不能为空");
+        }
+
+        List<PriceMechanismActivityMaterialDto> materials = activityDto.getMaterials();
+        int mainProductCount = countMaterialByProperty(materials, MATERIAL_PROPERTY_MAIN);
+        boolean hasGiftProduct = hasMaterialWithProperty(materials, MATERIAL_PROPERTY_GIFT);
+
+        switch (productType) {
+            case PRODUCT_TYPE_SINGLE:
+                validateSingleProduct(mainProductCount);
+                break;
+            case PRODUCT_TYPE_SET:
+                validateSetProduct(mainProductCount);
+                break;
+            case PRODUCT_TYPE_FLASH_SALE:
+                validateFlashSaleProduct(hasGiftProduct);
+                break;
+            default:
+                throw new RuntimeException("产品形态不合法");
+        }
+    }
+
+    /**
+     * 校验单品机制规则
+     * @param mainProductCount 主品数量
+     * @throws RuntimeException 校验不通过时抛出异常
+     */
+    private void validateSingleProduct(int mainProductCount) {
+        if (mainProductCount > 1) {
+            throw new RuntimeException("单品机制中，货品属性为主品的条目数不能大于 1");
+        }
+    }
+
+    /**
+     * 校验套组机制规则
+     * @param mainProductCount 主品数量
+     * @throws RuntimeException 校验不通过时抛出异常
+     */
+    private void validateSetProduct(int mainProductCount) {
+        if (mainProductCount <= 1) {
+            throw new RuntimeException("套组机制中，货品属性为主品的条目数必须大于 1");
+        }
+    }
+
+    /**
+     * 校验秒杀品机制规则
+     * @param hasGiftProduct 是否包含赠品
+     * @throws RuntimeException 校验不通过时抛出异常
+     */
+    private void validateFlashSaleProduct(boolean hasGiftProduct) {
+        if (hasGiftProduct) {
+            throw new RuntimeException("秒杀品机制中，不能包含货品属性为赠品的商品");
+        }
+    }
+
+    /**
+     * 统计指定属性的物料数量
+     * @param materials 物料列表
+     * @param property 物料属性
+     * @return 数量
+     */
+    private int countMaterialByProperty(List<PriceMechanismActivityMaterialDto> materials, String property) {
+        return (int) materials.stream()
+                .filter(m -> property.equals(m.getMaterialPropertiesKey()))
+                .count();
+    }
+
+    /**
+     * 判断是否存在指定属性的物料
+     * @param materials 物料列表
+     * @param property 物料属性
+     * @return 是否存在
+     */
+    private boolean hasMaterialWithProperty(List<PriceMechanismActivityMaterialDto> materials, String property) {
+        return materials.stream()
+                .anyMatch(m -> property.equals(m.getMaterialPropertiesKey()));
     }
 
 
