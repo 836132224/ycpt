@@ -45,6 +45,7 @@ const useUserStore = defineStore(
       },
       feishuLogin(res) {
         return new Promise((resolve, reject) => {
+          console.log(res, 'storeuserrrrrrr');
           loginFeishu({
             code: res.code,
             state: 'ready'

@@ -13,7 +13,8 @@
           <template #prefix><svg-icon icon-class="password" class="el-input__icon input-icon" /></template>
         </el-input>
       </el-form-item>
-      <el-form-item prop="code" v-if="captchaEnabled">
+      <!-- <el-form-item prop="code" v-if="captchaEnabled"> -->
+      <el-form-item prop="code" v-if="false">
         <el-input v-model="loginForm.code" size="large" auto-complete="off" placeholder="验证码" style="width: 63%"
           @keyup.enter="handleLogin">
           <template #prefix><svg-icon icon-class="validCode" class="el-input__icon input-icon" /></template>
@@ -79,72 +80,38 @@ watch(route, (newRoute) => {
 }, { immediate: true });
 
 async function handleLogin () {
-  const res = window.navigator.userAgent.match(/Lark/i)?.[0] === "Lark"
-  if (res) {
-    window.h5sdk.error(err => {
-      throw ('h5sdk error:', JSON.stringify(err));
-    });
-    console.log('feishu');
-    // 通过ready接口确认环境准备就绪后才能调用API
-    window.h5sdk.ready(() => {
-      console.log("window.h5sdk.ready");
-      tt.requestAccess({
-        scopeList: ["contact:user.base:readonly"],
-        appID: "cli_a76b450c2fe3100c", // 网页应用必传
-        async success (res) {
-          userStore.feishuLogin(res).then(() => {
-            const query = route.query;
-            const otherQueryParams = Object.keys(query).reduce((acc, cur) => {
-              if (cur !== "redirect") {
-                acc[cur] = query[cur];
-              }
-              return acc;
-            }, {});
-            router.push({ path: redirect.value || "/", query: otherQueryParams });
-          }).catch(() => {
-            loading.value = false;
-          });
-        },
-        fail (res) {
-          console.log(`requestAccess fail: ${JSON.stringify(res)}`);
-        },
-      });
-    });
-  } else {
-    proxy.$refs["loginRef"].validate(valid => {
-      if (valid) {
-        const form = { username: loginForm.value.username, password: loginForm.value.password }
-        userStore.login(form).then(() => {
-          const query = route.query;
-          console.log(route.query, 'redirect');
-          const otherQueryParams = Object.keys(query).reduce((acc, cur) => {
-            if (cur !== "redirect") {
-              acc[cur] = query[cur];
-            }
-            return acc;
-          }, {});
-          const queryString = route.query.redirect.split('?')
-          if (queryString.length > 1) {
-            const keyValuePairs = queryString[1].split('&');
-            keyValuePairs.forEach(pair => {
-              const [key, value] = pair.split('=');
-              if (key) {
-                otherQueryParams[key] = value;
-              }
-            });
+  proxy.$refs["loginRef"].validate(valid => {
+    if (valid) {
+      const form = { username: loginForm.value.username, password: loginForm.value.password }
+      userStore.login(form).then(() => {
+        const query = route.query;
+        console.log(route.query, 'redirect');
+        const otherQueryParams = Object.keys(query).reduce((acc, cur) => {
+          if (cur !== "redirect") {
+            acc[cur] = query[cur];
           }
-          console.log(otherQueryParams, '路由参数');
+          return acc;
+        }, {});
+        const queryString = route.query.redirect.split('?')
+        if (queryString.length > 1) {
+          const keyValuePairs = queryString[1].split('&');
+          keyValuePairs.forEach(pair => {
+            const [key, value] = pair.split('=');
+            if (key) {
+              otherQueryParams[key] = value;
+            }
+          });
+        }
+        console.log(otherQueryParams, '路由参数');
 
-          router.push({ path: redirect.value || "/", query: otherQueryParams });
-        }).catch(() => {
-          loading.value = false;
-        });
-      } else {
+        router.push({ path: redirect.value || "/", query: otherQueryParams });
+      }).catch(() => {
+        loading.value = false;
+      });
+    } else {
 
-      }
-    });
-
-  }
+    }
+  });
 }
 onMounted(() => {
   nextTick(() => {
@@ -161,11 +128,14 @@ onMounted(() => {
       });
       // 通过ready接口确认环境准备就绪后才能调用API
       window.h5sdk.ready(() => {
-        console.log("window.h5sdk.ready");
-        tt.requestAccess({
+        console.log("window.h5sdk.ready==========测试测试");
+        console.log(window.tt.requestAccess);
+
+        window.tt.requestAccess({
           scopeList: ["contact:user.base:readonly"],
           appID: "cli_a76b450c2fe3100c", // 网页应用必传
-          async success (res) {
+          success: (res) => {
+            console.log(res, '飞书测试success');
             userStore.feishuLogin(res).then(() => {
               const query = route.query;
               const otherQueryParams = Object.keys(query).reduce((acc, cur) => {
@@ -187,19 +157,18 @@ onMounted(() => {
                 });
               }
               console.log(otherQueryParams, '路由参数飞书');
-
-              router.push({ path: redirect.value || "/", query: otherQueryParams });
               eLoading.value.close()
               router.push({ path: redirect.value || "/", query: otherQueryParams });
               proxy.$message.success('登录成功')
             }).catch((err) => {
-              console.log(err);
+              console.log('err===========>', err);
               eLoading.value.close()
             });
           },
-          fail (res) {
-            console.log(`requestAccess fail: ${JSON.stringify(res)}`);
-            proxy.$message.error(res.errMsg)
+          fail: (error) => {
+            console.log('fail===========>', error);
+            console.log(`requestAccess fail: ${error.errMsg}`);
+            proxy.$message.error(error.errMsg)
             eLoading.value.close()
           },
         });
@@ -228,7 +197,7 @@ function getCookie () {
   };
 }
 
-getCode();
+// getCode();
 getCookie();
 </script>
 
