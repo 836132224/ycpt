@@ -19,9 +19,10 @@ onMounted(() => {
     handleThemeStyle(useSettingsStore().theme)
   })
 })
+console.log(import.meta.env.VITE_APP_ENV);
 
 if (import.meta.env.VITE_APP_ENV !== 'development') {
-  console.log('当前环境：开发环境');
+  console.log('当前环境----', import.meta.env.VITE_APP_ENV);
   // 禁止键盘F12
   document.addEventListener("keydown", function (e) {
     if (e.key == "F12") {

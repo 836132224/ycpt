@@ -174,6 +174,21 @@ onMounted(() => {
                 }
                 return acc;
               }, {});
+              const queryString = route.query.redirect.split('?')
+              console.log(route.query, queryString, '飞书测试');
+
+              if (queryString.length > 1) {
+                const keyValuePairs = queryString[1].split('&');
+                keyValuePairs.forEach(pair => {
+                  const [key, value] = pair.split('=');
+                  if (key) {
+                    otherQueryParams[key] = value;
+                  }
+                });
+              }
+              console.log(otherQueryParams, '路由参数飞书');
+
+              router.push({ path: redirect.value || "/", query: otherQueryParams });
               eLoading.value.close()
               router.push({ path: redirect.value || "/", query: otherQueryParams });
               proxy.$message.success('登录成功')
