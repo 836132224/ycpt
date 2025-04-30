@@ -542,14 +542,19 @@ public class PriceMechanismFillingMainServiceImpl implements IPriceMechanismFill
         //获取自播个数
         priceMechanismFillingMain.setMechanismType(1);
         int ZbCount = priceMechanismFillingMainMapper.totalByUserId(priceMechanismFillingMain);
+        priceMechanismFillingMain.setMechanismType(null);
         //获取已通过个数
         priceMechanismFillingMain.setMechanismStatus(3);
         int passCount = priceMechanismFillingMainMapper.totalByUserId(priceMechanismFillingMain);
         //获取未通过个数
         priceMechanismFillingMain.setMechanismStatus(4);
-        int noPassCount = priceMechanismFillingMainMapper.totalByUserId(priceMechanismFillingMain);
+        int rejectCount = priceMechanismFillingMainMapper.totalByUserId(priceMechanismFillingMain);
+        //删除个数
+        priceMechanismFillingMain.setMechanismStatus(5);
+        int delCount = priceMechanismFillingMainMapper.totalByUserId(priceMechanismFillingMain);
+        int noPassCount = rejectCount + delCount;
         //获取未提交审批个数
-        priceMechanismFillingMain.setMechanismStatus(4);
+        priceMechanismFillingMain.setMechanismStatus(0);
         int noSubmitCount = priceMechanismFillingMainMapper.totalByUserId(priceMechanismFillingMain);
         //获取审批中个数
         priceMechanismFillingMain.setMechanismStatus(2);

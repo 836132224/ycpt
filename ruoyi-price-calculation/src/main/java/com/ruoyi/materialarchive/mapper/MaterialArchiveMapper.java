@@ -5,6 +5,7 @@ import java.util.List;
 import com.ruoyi.common.annotation.DataSource;
 import com.ruoyi.common.enums.DataSourceType;
 import com.ruoyi.materialarchive.domain.MaterialArchive;
+import io.lettuce.core.dynamic.annotation.Param;
 
 /**
  * 物料档案Mapper接口
@@ -38,6 +39,13 @@ public interface MaterialArchiveMapper
      * @return 结果
      */
     public int insertMaterialArchive(MaterialArchive materialArchive);
+
+    /**
+     * 批量插入物料档案
+     * @param materialArchives
+     * @return
+     */
+    int insertMaterialArchiveBatch(@Param("list") List<MaterialArchive> materialArchives);
 
     /**
      * 修改物料档案
@@ -107,4 +115,11 @@ public interface MaterialArchiveMapper
      * @return
      */
     int updateDelflag(Long[] ids);
+
+    /**
+     * 批量更新物料档案
+     * @param updateMaterialArchives
+     * @return
+     */
+    int updateMaterialArchiveBatch(List<MaterialArchive> updateMaterialArchives);
 }

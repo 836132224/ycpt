@@ -52,31 +52,32 @@ public class FeishuAuthController {
     @Autowired
     private ISysUserService sysUserService;
 
+    @GetMapping("/callbackApproval")
+    public String handleOAuthCallback(
+            @RequestParam("code") String code,
+            @RequestParam("state") String state,
+            @RequestParam("mechanismId") String mechanismId,
+            @RequestParam("activeType") String activeType,
+            HttpServletRequest request) {
 
-    @GetMapping("/watchView")
-    public String watchView(@RequestParam String mechanismId,
-                            @RequestParam String activeType,
-                            @RequestParam(value = "code", required = false) String code,
-                            HttpServletRequest request) {
         try {
-            // 如果有code参数，说明是从飞书免登跳转过来的
-            if (code != null && !code.isEmpty()) {
-                // 1. 获取飞书用户信息
-                Long userId = SecurityUtils.getUserId();
+            // 1. 使用code获取access_token
+            String accessToken = feishuAuthService.getAccessToken(code);
 
-                // 2. 根据飞书用户ID获取系统用户
-                SysUser sysUser = sysUserService.selectUserById(userId);
-                if (sysUser != null) {
 
-                    request.getSession().setAttribute("currentUser", sysUser);
-                }
-            }
-            // 4. 继续原有逻辑（不需要重定向，保持原有URL）
-            // 这里应该是你原有的业务处理逻辑
-            return "priceCalculation/watchView"; // 返回原有视图
+            // 2. 获取用户信息
+            UserBasicInfo userBasicInfo = feishuAuthService.getUserBasicInfo(accessToken);
+            String feishuUserId = userBasicInfo.getUnion_id();
+
+            // 3. 自动登录逻辑
+            SysUser user = userService.selectUserByFeishuUserId(feishuUserId);
+            request.getSession().setAttribute("currentUser", user);
+
+            // 4. 跳转到详情页
+            return "redirect:/priceCalculation/watchView?mechanismId="+mechanismId+"&activeType="+activeType;
         } catch (Exception e) {
-            log.error("免登处理失败", e);
-            return "redirect:/login"; // 失败时跳转到登录页
+            log.error("OAuth回调处理失败", e);
+            return "error";
         }
     }
 

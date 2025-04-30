@@ -6,10 +6,12 @@ import com.ruoyi.common.core.controller.BaseController;
 import com.ruoyi.common.core.domain.AjaxResult;
 import com.ruoyi.common.core.page.TableDataInfo;
 import com.ruoyi.common.enums.BusinessType;
+import com.ruoyi.common.utils.SecurityUtils;
 import com.ruoyi.common.utils.poi.ExcelUtil;
 import com.ruoyi.feishu.domain.messageEntity.TextMessage;
 import com.ruoyi.materialarchive.domain.MaterialArchive;
 import com.ruoyi.materialarchive.service.IMaterialArchiveService;
+import com.ruoyi.system.service.ISysRoleService;
 import com.ruoyi.task.service.impl.TaskServiceImpl;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -36,6 +38,9 @@ public class MaterialArchiveController extends BaseController
 
     @Autowired
     private TaskServiceImpl taskServiceImpl;
+
+    @Autowired
+    private ISysRoleService sysRoleService;
 
 
 
@@ -221,35 +226,36 @@ public class MaterialArchiveController extends BaseController
     /**
      * 导入物料档案数据
      */
+//    @Log(title = "物料档案", businessType = BusinessType.IMPORT)
+//    @PreAuthorize("@ss.hasPermi('materialarchive:materialarchive:import')")
+//    @PostMapping("/importData")
+//    public AjaxResult importData(MultipartFile file, boolean updateSupport) throws Exception
+//    {
+//        ExcelUtil<MaterialArchive> util = new ExcelUtil<MaterialArchive>(MaterialArchive.class);
+//        List<MaterialArchive> materialArchiveList = util.importExcel(file.getInputStream());
+//        String operName = getUsername();
+//        String message = materialArchiveService.importMaterialArchive(materialArchiveList, updateSupport, operName);
+//        return AjaxResult.success(message);
+//    }
+
+
     @Log(title = "物料档案", businessType = BusinessType.IMPORT)
-    @PreAuthorize("@ss.hasPermi('materialarchive:materialarchive:import')")
+    @PreAuthorize("@ss.hasAnyPermi('materialarchive:materialarchive:import,materialarchive:materialarchive:importEbAnaly')")
     @PostMapping("/importData")
-    public AjaxResult importData(MultipartFile file, boolean updateSupport) throws Exception
-    {
+    public AjaxResult newimportData(MultipartFile file, boolean updateSupport) throws Exception {
         ExcelUtil<MaterialArchive> util = new ExcelUtil<MaterialArchive>(MaterialArchive.class);
         List<MaterialArchive> materialArchiveList = util.importExcel(file.getInputStream());
         String operName = getUsername();
-        String message = materialArchiveService.importMaterialArchive(materialArchiveList, updateSupport, operName);
+        String message = materialArchiveService.importNewMaterialArchive(materialArchiveList, updateSupport, operName);
         return AjaxResult.success(message);
     }
-
-
-
-//    @PostMapping("/importData")
-//    @ResponseBody
-//    public AjaxResult importData(MultipartFile file, boolean updateSupport) throws Exception {
-//        ExcelUtil<MaterialArchiveImportDto> util = new ExcelUtil<>(MaterialArchiveImportDto.class);
-//        List<MaterialArchiveImportDto> importList = util.importExcel(file.getInputStream());
-//        String message = materialArchiveService.importMaterialArchive(importList, updateSupport, getUsername());
-//        return AjaxResult.success(message);
-//
-//    }
 
 
 
     /**
      * 下载导入模板
      */
+    @PreAuthorize("@ss.hasPermi('materialarchive:materialarchive:download')")
     @PostMapping("/importTemplate")
     public void importTemplate(HttpServletResponse response)
     {
