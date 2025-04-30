@@ -23,7 +23,7 @@
           <img :src="codeUrl" @click="getCode" class="login-code-img" />
         </div>
       </el-form-item>
-      <el-checkbox v-model="loginForm.rememberMe" style="margin:0px 0px 25px 0px;">记住密码</el-checkbox>
+      <!-- <el-checkbox v-model="loginForm.rememberMe" style="margin:0px 0px 25px 0px;">记住密码</el-checkbox> -->
       <el-form-item style="width:100%;">
         <el-button :loading="loading" size="large" type="primary" style="width:100%;" @click.prevent="handleLogin">
           <span v-if="!loading">登 录</span>
@@ -47,6 +47,11 @@ import Cookies from "js-cookie";
 import { encrypt, decrypt } from "@/utils/jsencrypt";
 import useUserStore from '@/store/modules/user'
 import { ElLoading } from 'element-plus'
+import {
+  getToken,
+  setToken,
+  removeToken
+} from '@/utils/auth'
 const title = import.meta.env.VITE_APP_TITLE;
 const userStore = useUserStore();
 const route = useRoute();
@@ -173,6 +178,32 @@ onMounted(() => {
           },
         });
       });
+    } else {
+      console.log('非飞书环境');
+      const query = route.query;
+      console.log(route.query, '非飞书环境route.query');
+      const otherQueryParams = Object.keys(query).reduce((acc, cur) => {
+        if (cur !== "redirect") {
+          acc[cur] = query[cur];
+        }
+        return acc;
+      }, {});
+      const queryString = route.query.redirect.split('?')
+      if (queryString.length > 1) {
+        const keyValuePairs = queryString[1].split('&');
+        keyValuePairs.forEach(pair => {
+          const [key, value] = pair.split('=');
+          if (key) {
+            otherQueryParams[key] = value;
+          }
+        });
+      }
+      console.log(otherQueryParams, '非飞书环境路由参数');
+      if (otherQueryParams.token) {
+        console.log('token存在', otherQueryParams.token);
+        setToken(otherQueryParams.token)
+      }
+      router.push({ path: redirect.value || "/", query: otherQueryParams });
     }
   })
 })
