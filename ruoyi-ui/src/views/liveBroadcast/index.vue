@@ -129,6 +129,9 @@ const itemdetail = ref({
 const loading = ref(true);
 const tableData = ref([]);
 const tableProps = computed(() => [
+  { props: 'activityName', label: '机制名称', width: 120, slots: 'activityName', visible: true },
+  { props: 'livePrice', label: '机制直播价', width: 120, slots: 'livePrice', visible: true },
+  { props: 'brandDictionaryName', label: '品牌', width: 120, slots: 'brandDictionaryName', visible: true },
   { props: 'createTime', label: '审批创建日期', width: 120, slots: 'createTime', visible: true },
   { props: 'mechanismStatus', label: '审批状态', width: 120, slots: 'mechanismStatus', visible: true },
   { props: 'approvalResult', label: '审批结果', width: 120, slots: 'approvalResult', visible: true },
@@ -160,6 +163,7 @@ const renderCell = (item, row) => {
         return parseTime(row[item.props], '{y}-{m}-{d}');
       case 'pitFee':
       case 'roi':
+      case 'livePrice':
       case 'pitProductionEstimation':
         return proxy.$formatNumber(row[item.props]);
       default:
