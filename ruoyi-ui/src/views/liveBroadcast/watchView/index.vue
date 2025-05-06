@@ -31,7 +31,9 @@
       <el-table-column :prop="item.props" :label="item.label" v-for="item in visibleTableProps" show-overflow-tooltip
         align="center">
         <template #default="scope">
-          {{ getFormattedValue(item, scope.row[item.props], scope.row) }}
+          <div :style="{ color: item?.style?.(scope.row[item.props]) }">
+            {{ getFormattedValue(item, scope.row[item.props], scope.row) }}
+          </div>
         </template>
       </el-table-column>
     </el-table>
@@ -62,9 +64,9 @@ const tableProps = ref([
   { props: 'activityStartTime', label: '机制有效期', slots: 'activityStartTime', formatter: v => v },
   { props: 'liveStreamingRevenueAfterTax', label: '直播价税后收入', slots: 'liveStreamingRevenueAfterTax', formatter: v => proxy.$formatNumber(v) },
   { props: 'lowestPostTaxIncome', label: '最低价税后收入', slots: 'lowestPostTaxIncome', formatter: v => proxy.$formatNumber(v) },
-  { props: 'secondHandStatus', label: '二手控价最终结果', slots: 'secondHandStatus', formatter: v => v },
-  { props: 'liveFinalEvaluationResult', label: '直播价最终评定结果', slots: 'liveFinalEvaluationResult', formatter: v => v },
-  { props: 'lowestFinalEvaluationResult', label: '最低价最终评定结果', slots: 'lowestFinalEvaluationResult', formatter: v => v },
+  { props: 'secondHandStatus', label: '二手控价最终结果', slots: 'secondHandStatus', formatter: v => v, style: v => formatStyle(v) },
+  { props: 'liveFinalEvaluationResult', label: '直播价最终评定结果', slots: 'liveFinalEvaluationResult', formatter: v => v, style: v => formatStyle(v) },
+  { props: 'lowestFinalEvaluationResult', label: '最低价最终评定结果', slots: 'lowestFinalEvaluationResult', formatter: v => v, style: v => formatStyle(v) },
   { props: 'def1', label: '直播价毛利率', slots: 'def1', formatter: v => (v * 100).toFixed(2) + '%' },
   { props: 'def2', label: '最低价毛利率', slots: 'def2', formatter: v => (v * 100).toFixed(2) + '%' }
 ])
@@ -93,6 +95,14 @@ const visibleTableProps = computed(() => {
     return !hasPermission;
   });
 });
+const formatStyle = (value) => {
+  const statusMap = {
+    '不通过': '#f56c6c',
+    '调整': '#e6a23c',
+    '通过': '#67c23a'
+  }
+  return statusMap[value] || '#606266'
+}
 function getDetail (id) {
   getMechanismById(id).then(res => {
     itemdetail.value = res.data
@@ -217,5 +227,9 @@ onBeforeUnmount(() => {
     white-space: pre-wrap;
     line-height: 1.5;
   }
+}
+
+.red {
+  color: #ce1414;
 }
 </style>
