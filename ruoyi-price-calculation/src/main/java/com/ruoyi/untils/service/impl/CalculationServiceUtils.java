@@ -107,10 +107,15 @@ public class CalculationServiceUtils
             }
 
             // 获取系统配置系数
+            // 税金及附加
             BigDecimal taxRateCoefficient = configCoefficients.get(158L);
+            // 运输成本系数
             BigDecimal transportCostCoefficient = configCoefficients.get(159L);
-            BigDecimal maxTransportCost = configCoefficients.get(160L);
-            BigDecimal minTransportCost = configCoefficients.get(161L);
+            // 运输成本系数最低
+            BigDecimal minTransportCost  = configCoefficients.get(160L);
+            // 运输成本系数最高
+            BigDecimal maxTransportCost = configCoefficients.get(161L);
+            //  毛利率调整区间
             BigDecimal toleranceOffset = configCoefficients.get(162L);
 
             // 验证系统配置系数
