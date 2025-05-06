@@ -572,7 +572,7 @@ public class CalculationServiceUtils
 
            // BigDecimal minNumber = (BigDecimal) maxMaterialMap.get("minNumber");
             if (numberValue2.compareTo(BigDecimal.ZERO) == 0) {
-                throw new ArithmeticException("单支控价计算异常,未获取到最小生产单位");
+                throw new ArithmeticException("物料:" +maxMaterialMap.get("materialCode")+ "单支控价计算异常,未获取到最小生产单位");
             }
             BigDecimal calculateThePricePerUnit = price.subtract(nonCoreResidualValue2).divide(numberValue2, 2, BigDecimal.ROUND_HALF_UP);
             BigDecimal supeHeadPriceControl = (BigDecimal) maxMaterialMap.get("supeHeadPriceControl");
