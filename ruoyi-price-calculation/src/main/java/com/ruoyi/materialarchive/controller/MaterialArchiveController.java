@@ -176,8 +176,8 @@ public class MaterialArchiveController extends BaseController
             TextMessage message2 = new TextMessage("f1c5159f",twoMsg);
             //李旗
 //            TextMessage message = new TextMessage("37gadf6e",msg);
-             materialArchiveService.sendMessage(message);
-             materialArchiveService.sendMessage(message2);
+            materialArchiveService.sendMessage(message);
+            materialArchiveService.sendMessage(message2);
 
             //同步数据到毛利率规则维护表
             taskServiceImpl.importPriceGrossMarginRule();

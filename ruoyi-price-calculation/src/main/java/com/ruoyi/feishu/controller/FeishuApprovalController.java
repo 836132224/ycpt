@@ -17,6 +17,8 @@ import com.ruoyi.feishu.domain.UserBasicInfo;
 import com.ruoyi.feishu.dto.FeishuCallbackData;
 import com.ruoyi.feishu.service.FeishuApprovalService;
 import com.ruoyi.feishu.service.FeishuAuthService;
+import com.ruoyi.framework.web.service.SysPermissionService;
+import com.ruoyi.framework.web.service.TokenService;
 import com.ruoyi.pricemechanismfillingmain.domain.PriceMechanismFillingMain;
 import com.ruoyi.pricemechanismfillingmain.dto.PriceMechanismFillingRequestDto;
 import com.ruoyi.pricemechanismfillingmain.service.IPriceMechanismFillingMainService;
@@ -56,6 +58,12 @@ public class FeishuApprovalController {
 
     @Autowired
     private FeishuConfig feishuConfig;
+
+    @Autowired
+    private SysPermissionService permissionService;
+
+    @Autowired
+    private TokenService tokenService;
 
 
     @PostMapping("/synApprovalStatus")
@@ -290,9 +298,19 @@ public class FeishuApprovalController {
 
     public String generateFeishuOAuthUrl(String mechanismId, String activeType) {
         try {
+
+            Long userId = SecurityUtils.getUserId();
+            SysUser user = sysUserService.selectUserById(userId);
+            LoginUser loginUser = new LoginUser();
+            loginUser.setUser(user);
+            loginUser.setDeptId(user.getDeptId());
+            loginUser.setUserId(user.getUserId());
+            loginUser.setPermissions(permissionService.getMenuPermission(user));
+            System.out.println(loginUser);
+            String token = tokenService.createToken(loginUser);
             String appId = feishuConfig.getAppId();// 替换为您的真实AppID
             String redirectUri = URLEncoder.encode(
-                    "http://internalai1.xajuzi.com/priceCalculation/watchView?mechanismId="+mechanismId+"&activeType="+activeType,
+                    "http://internalai1.xajuzi.com/priceCalculation/watchView?mechanismId="+mechanismId+"&activeType="+activeType+"&token="+token,
                     "UTF-8"
             );
 

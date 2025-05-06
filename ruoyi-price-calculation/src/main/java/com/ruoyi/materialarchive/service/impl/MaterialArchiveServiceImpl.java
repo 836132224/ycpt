@@ -4,6 +4,7 @@ import com.alibaba.fastjson2.JSON;
 import com.alibaba.fastjson2.JSONObject;
 import com.ruoyi.common.annotation.DataScope;
 import com.ruoyi.common.core.domain.AjaxResult;
+import com.ruoyi.common.core.domain.entity.SysDictData;
 import com.ruoyi.common.exception.ServiceException;
 import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.common.utils.SecurityUtils;
@@ -14,6 +15,7 @@ import com.ruoyi.feishu.service.FeishuApprovalService;
 import com.ruoyi.materialarchive.domain.MaterialArchive;
 import com.ruoyi.materialarchive.mapper.MaterialArchiveMapper;
 import com.ruoyi.materialarchive.service.IMaterialArchiveService;
+import com.ruoyi.system.mapper.SysDictDataMapper;
 import lombok.extern.slf4j.Slf4j;
 import org.aspectj.weaver.ast.Var;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -39,6 +41,9 @@ public class MaterialArchiveServiceImpl implements IMaterialArchiveService
 
     @Autowired
     private FeishuApprovalService feishuApprovalService;
+
+    @Autowired
+    private SysDictDataMapper sysDictDataMapper;
 
     private static final String FEISHU_API_BASE = "https://open.feishu.cn/open-apis";
 
@@ -301,7 +306,8 @@ public class MaterialArchiveServiceImpl implements IMaterialArchiveService
         result.setBrand(data.getBrand());
         result.setUnitPrice(data.getUnitPrice());
         result.setTaxRate(data.getTaxRate());
-        result.setBrandKey(data.getBrandKey());
+        SysDictData sysDictData = sysDictDataMapper.selectDictKeyByDictLabel(data.getBrand());
+        result.setBrandKey(sysDictData.getDictValue());
 
         // 只有完整权限才能导入产品和存货成本
         if (hasFullImportPermission) {

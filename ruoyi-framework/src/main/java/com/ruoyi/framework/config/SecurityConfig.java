@@ -118,6 +118,7 @@ public class SecurityConfig
 //                        .antMatchers("/oauth/**","/dataTest/**","/approval/**","/system/archive/**",
 //                                "/system/pricemechanismfillingmain/**","/system/details/**","/activity/**").permitAll()
                         .antMatchers("/oauth/**").permitAll()
+                        .antMatchers("/priceCalculation/**").permitAll()
                         // 除上面外的所有请求全部需要鉴权认证
                     .anyRequest().authenticated();
             })

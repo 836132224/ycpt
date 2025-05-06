@@ -106,4 +106,6 @@ public interface SysDictDataMapper
      * @return 结果
      */
     public int updateDictDataType(@Param("oldDictType") String oldDictType, @Param("newDictType") String newDictType);
+
+    SysDictData selectDictKeyByDictLabel(String brand);
 }

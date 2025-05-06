@@ -1,8 +1,10 @@
 package com.ruoyi.pricemechanismfillingmain.service.impl;
 
 import com.ruoyi.common.core.domain.entity.SysDept;
+import com.ruoyi.common.core.domain.entity.SysUser;
 import com.ruoyi.common.utils.SecurityUtils;
 import com.ruoyi.common.utils.SequenceGenerator;
+import com.ruoyi.framework.config.SecurityConfig;
 import com.ruoyi.pricemechanismfillingmain.domain.PriceMechanismActivity;
 import com.ruoyi.pricemechanismfillingmain.domain.PriceMechanismActivityMaterial;
 import com.ruoyi.pricemechanismfillingmain.domain.PriceMechanismFillingMain;
@@ -467,7 +469,12 @@ public class PriceMechanismFillingMainServiceImpl implements IPriceMechanismFill
     @Override
     public PriceMechanismFillingMain getDataNoId(String mechanismId) {
         PriceMechanismFillingMain priceMechanismFillingMain = priceMechanismFillingMainMapper.selectPriceMechanismFillingMainById(mechanismId);
-
+        SysUser user = SecurityUtils.getLoginUser().getUser();
+        String nickName = user.getNickName();
+        String phonenumber = user.getPhonenumber();
+        priceMechanismFillingMain.setCreateBy(nickName);
+        priceMechanismFillingMain.setUserName(nickName);
+        priceMechanismFillingMain.setUserPhone(phonenumber);
         priceMechanismFillingMain.setId("");
         priceMechanismFillingMain.setMechanismStatus(2);
         priceMechanismFillingMain.setApprovalResult("未发起");
