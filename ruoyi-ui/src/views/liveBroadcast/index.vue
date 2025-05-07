@@ -55,7 +55,7 @@
         v-hasPermi="['system:pricemechanismfillingmain:export']">导出</el-button>
       <el-button type="primary" plain icon="Plus" @click="handleAdd" v-hasPermi="['system:scope:toPage']">新增</el-button>
     </el-row>
-    <el-table :data="tableData" style="width: 100%">
+    <el-table :data="tableData" style="width: 100%" v-loading="loading">
       <el-table-column label="ID" width="110" align="center" show-overflow-tooltip>
         <template #default="{ row, $index }">
           <div @click="handleCurrentChange(row)" class="point"> {{ row.id }} </div>
