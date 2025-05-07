@@ -201,6 +201,27 @@ public class PriceMechanismFillingMain extends BaseEntity {
     private Date endTime;
 
 
+    private String activityName;
+
+    private BigDecimal livePrice;
+
+
+    public String getActivityName() {
+        return activityName;
+    }
+
+    public void setActivityName(String activityName) {
+        this.activityName = activityName;
+    }
+
+    public BigDecimal getLivePrice() {
+        return livePrice;
+    }
+
+    public void setLivePrice(BigDecimal livePrice) {
+        this.livePrice = livePrice;
+    }
+
     private List<Long> deptIds;
 
     public List<Long> getDeptIds() {
