@@ -65,55 +65,58 @@
 
     <select id="selectPriceMechanismFillingMainList" resultMap="PriceMechanismFillingMainResult">
         SELECT
-        price_mechanism_filling_main.id,
-        price_mechanism_filling_main.create_time,
-        price_mechanism_filling_main.user_id,
-        price_mechanism_filling_main.dept_id,
-        price_mechanism_filling_main.user_phone,
-        price_mechanism_filling_main.user_name,
-        price_mechanism_filling_main.platform_key,
-        price_mechanism_filling_main.platform_type,
-        price_mechanism_filling_main.platform_name,
-        price_mechanism_filling_main.promotion_level_key,
-        price_mechanism_filling_main.promotion_level_value,
-        price_mechanism_filling_main.promotion_level_name,
-        price_mechanism_filling_main.expert_name,
-        price_mechanism_filling_main.expert_level_key,
-        price_mechanism_filling_main.expert_level_type,
-        price_mechanism_filling_main.expert_level_name,
-        price_mechanism_filling_main.cooperation_frequency_key,
-        price_mechanism_filling_main.cooperation_frequency_type,
-        price_mechanism_filling_main.cooperation_frequency_name,
-        price_mechanism_filling_main.discount_methods_key,
-        price_mechanism_filling_main.discount_methods_type,
-        price_mechanism_filling_main.discount_methods_name,
-        price_mechanism_filling_main.brand_dictionary_key,
-        price_mechanism_filling_main.brand_dictionary_type,
-        price_mechanism_filling_main.brand_dictionary_name,
-        price_mechanism_filling_main.pit_fee,
-        price_mechanism_filling_main.live_time,
-        ROUND(price_mechanism_filling_main.commission_rate * 100, 1) AS commission_rate,
-        price_mechanism_filling_main.live_room_name,
-        price_mechanism_filling_main.pit_production_estimation,
-        price_mechanism_filling_main.roi,
-        price_mechanism_filling_main.mechanism_type,
-        price_mechanism_filling_main.approval_process_id,
-        price_mechanism_filling_main.mechanism_status,
-        price_mechanism_filling_main.approval_result,
-        price_mechanism_filling_main.remark,
-        price_mechanism_filling_main.approval_creation_time,
-        price_mechanism_filling_main.create_by,
-        price_mechanism_filling_main.update_by,
-        price_mechanism_filling_main.update_time,
-        price_mechanism_filling_main.del_flag,
-        price_mechanism_filling_main.def1,
-        price_mechanism_filling_main.def2,
-        price_mechanism_filling_main.def3,
-        price_mechanism_filling_main.def4,
-        price_mechanism_filling_main.def5
+        ANY_VALUE(price_mechanism_filling_main.id) AS id,
+        ANY_VALUE(price_mechanism_filling_main.create_time) AS create_time,
+        ANY_VALUE(price_mechanism_filling_main.user_id) AS user_id,
+        ANY_VALUE(price_mechanism_filling_main.dept_id) AS dept_id,
+        ANY_VALUE(price_mechanism_filling_main.user_phone) AS user_phone,
+        ANY_VALUE(price_mechanism_filling_main.user_name) AS user_name,
+        ANY_VALUE(price_mechanism_filling_main.platform_key) AS platform_key,
+        ANY_VALUE(price_mechanism_filling_main.platform_type) AS platform_type,
+        ANY_VALUE(price_mechanism_filling_main.platform_name) AS platform_name,
+        ANY_VALUE(price_mechanism_filling_main.promotion_level_key) AS promotion_level_key,
+        ANY_VALUE(price_mechanism_filling_main.promotion_level_value) AS promotion_level_value,
+        ANY_VALUE(price_mechanism_filling_main.promotion_level_name) AS promotion_level_name,
+        ANY_VALUE(price_mechanism_filling_main.expert_name) AS expert_name,
+        ANY_VALUE(price_mechanism_filling_main.expert_level_key) AS expert_level_key,
+        ANY_VALUE(price_mechanism_filling_main.expert_level_type) AS expert_level_type,
+        ANY_VALUE(price_mechanism_filling_main.expert_level_name) AS expert_level_name,
+        ANY_VALUE(price_mechanism_filling_main.cooperation_frequency_key) AS cooperation_frequency_key,
+        ANY_VALUE(price_mechanism_filling_main.cooperation_frequency_type) AS cooperation_frequency_type,
+        ANY_VALUE(price_mechanism_filling_main.cooperation_frequency_name) AS cooperation_frequency_name,
+        ANY_VALUE(price_mechanism_filling_main.discount_methods_key) AS discount_methods_key,
+        ANY_VALUE(price_mechanism_filling_main.discount_methods_type) AS discount_methods_type,
+        ANY_VALUE(price_mechanism_filling_main.discount_methods_name) AS discount_methods_name,
+        ANY_VALUE(price_mechanism_filling_main.brand_dictionary_key) AS brand_dictionary_key,
+        ANY_VALUE(price_mechanism_filling_main.brand_dictionary_type) AS brand_dictionary_type,
+        ANY_VALUE(price_mechanism_filling_main.brand_dictionary_name) AS brand_dictionary_name,
+        ANY_VALUE(price_mechanism_filling_main.pit_fee) AS pit_fee,
+        ANY_VALUE(price_mechanism_filling_main.live_time) AS live_time,
+        ROUND(ANY_VALUE(price_mechanism_filling_main.commission_rate) * 100, 1) AS commission_rate,
+        ANY_VALUE(price_mechanism_filling_main.live_room_name) AS live_room_name,
+        ANY_VALUE(price_mechanism_filling_main.pit_production_estimation) AS pit_production_estimation,
+        ANY_VALUE(price_mechanism_filling_main.roi) AS roi,
+        ANY_VALUE(price_mechanism_filling_main.mechanism_type) AS mechanism_type,
+        ANY_VALUE(price_mechanism_filling_main.approval_process_id) AS approval_process_id,
+        ANY_VALUE(price_mechanism_filling_main.mechanism_status) AS mechanism_status,
+        ANY_VALUE(price_mechanism_filling_main.approval_result) AS approval_result,
+        ANY_VALUE(price_mechanism_filling_main.remark) AS remark,
+        ANY_VALUE(price_mechanism_filling_main.approval_creation_time) AS approval_creation_time,
+        ANY_VALUE(price_mechanism_filling_main.create_by) AS create_by,
+        ANY_VALUE(price_mechanism_filling_main.update_by) AS update_by,
+        ANY_VALUE(price_mechanism_filling_main.update_time) AS update_time,
+        ANY_VALUE(price_mechanism_filling_main.del_flag) AS del_flag,
+        ANY_VALUE(price_mechanism_filling_main.def1) AS def1,
+        ANY_VALUE(price_mechanism_filling_main.def2) AS def2,
+        ANY_VALUE(price_mechanism_filling_main.def3) AS def3,
+        ANY_VALUE(price_mechanism_filling_main.def4) AS def4,
+        ANY_VALUE(price_mechanism_filling_main.def5) AS def5,
+        ANY_VALUE(price_mechanism_activity.activity_name) AS activityName,
+        ANY_VALUE(price_mechanism_activity.live_price) AS livePrice
         FROM
         price_mechanism_filling_main price_mechanism_filling_main
-        LEFT JOIN mysql_38.price_calculation.sys_user u ON u.user_name = price_mechanism_filling_main.create_by AND u.del_flag = '0' and u.user_name != '' and u.user_name is not null
+        LEFT JOIN price_mechanism_activity ON price_mechanism_filling_main.id = price_mechanism_activity.mechanism_id
+        LEFT JOIN mysql_38.price_calculation.sys_user u ON u.user_name = price_mechanism_filling_main.user_phone AND u.del_flag = '0' and u.user_name != '' and u.user_name is not null
         LEFT JOIN mysql_38.price_calculation.sys_dept d ON u.dept_id = d.dept_id AND d.del_flag = '0'
         <where>
             <if test="id != null">
@@ -255,6 +258,7 @@
             <!--数据范围过滤-->
                     ${params.dataScope}
         </where>
+        GROUP BY price_mechanism_filling_main.id
     </select>
 
     <select id="selectPriceMechanismFillingMainById" resultMap="PriceMechanismFillingMainResult">

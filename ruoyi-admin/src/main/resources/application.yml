@@ -96,7 +96,7 @@ token:
   secret: abcdefghijklmnopqrstuvwxyz
   # 令牌有效期（默认30分钟）
 #  expireTime: 60
-  expireTime: 5256000
+  expireTime: 600
 
 # MyBatis配置
 mybatis:

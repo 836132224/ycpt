@@ -14,7 +14,7 @@ public class SequenceGenerator {
         String yearMonth = currentDate.format(YEAR_MONTH_FORMATTER);
 
         // 生成4位随机数
-        int randomNumber = 1000 + random.nextInt(9000); // 生成1000到9999之间的随机数
+        int randomNumber = 1000 + random.nextInt(900000); // 生成1000到9999之间的随机数
 
         return String.format("%s%04d", yearMonth, randomNumber);
     }

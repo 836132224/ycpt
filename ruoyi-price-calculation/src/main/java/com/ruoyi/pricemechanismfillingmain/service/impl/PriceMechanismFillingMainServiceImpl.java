@@ -83,7 +83,8 @@ public class PriceMechanismFillingMainServiceImpl implements IPriceMechanismFill
 //            }
 //        }
         //PageUtils.startPage();
-        return priceMechanismFillingMainMapper.selectPriceMechanismFillingMainList(priceMechanismFillingMain);
+        List<PriceMechanismFillingMain> priceMechanismFillingMains = priceMechanismFillingMainMapper.selectPriceMechanismFillingMainList(priceMechanismFillingMain);
+        return priceMechanismFillingMains;
     }
 
     // 判断是否有全部数据权限
