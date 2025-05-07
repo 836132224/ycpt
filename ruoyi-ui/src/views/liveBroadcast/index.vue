@@ -217,7 +217,7 @@ function getList () {
     if (res.code == 200) {
       tableData.value = res.rows;
       total.value = res.total;
-      loading.value = true;
+      loading.value = false;
     }
   })
 }
