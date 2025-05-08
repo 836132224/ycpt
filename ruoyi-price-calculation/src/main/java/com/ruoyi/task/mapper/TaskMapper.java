@@ -28,6 +28,9 @@ public interface TaskMapper {
     @DataSource(DataSourceType.SLAVE)
     int insertPriceControlRuleBatch(List<PriceControlRule> list);
 
-
+    @DataSource(DataSourceType.MASTER)
+    String selectToken();
+    @DataSource(DataSourceType.MASTER)
+    List<String> selectUserList();
 }
 

@@ -293,6 +293,7 @@ public class CalculationServiceUtils
 //                throw new ArithmeticException("总税后收入为零，无法计算毛利率");
                 throw new ArithmeticException("总税后收入为零，无法计算测算规则");
             }
+            //计算毛利率
             BigDecimal grossMargin = grossProfit.divide(totalAfterTaxIncome, 3, BigDecimal.ROUND_HALF_UP);
 
             // 主品加权底线毛利率计算
@@ -300,25 +301,31 @@ public class CalculationServiceUtils
 //                throw new ArithmeticException("主品数量总和为零，无法计算主品加权底线毛利率");
                 throw new ArithmeticException("主品数量总和为零，计算异常");
             }
+            //所有主品底线加权平均毛利率
             BigDecimal weightedGrossMarginMain = sumMultiply.divide(sumNum, 3, BigDecimal.ROUND_HALF_UP);
 
 
-            // 主品加权底线毛利率-1%
-            BigDecimal weightedGrossMarginMainDown = weightedGrossMarginMain.subtract(ONE_PERCENT);
+            // 主品加权底线毛利率-偏移量%
+            BigDecimal weightedGrossMarginMainDown = weightedGrossMarginMain.subtract(toleranceOffset);
+            // 主品加权底线毛利率+偏移量%
+            BigDecimal weightedGrossMarginMainUp = weightedGrossMarginMain.add(toleranceOffset);
+
+
 
             log.info("计算毛利率: {}", grossMargin);
             log.info("主品加权底线毛利率: {}", weightedGrossMarginMain);
-            log.info("主品加权底线毛利率-1%: {}", weightedGrossMarginMainDown);
+            log.info("主品加权底线毛利率+ 偏移量%: {}", weightedGrossMarginMainDown);
+            log.info("主品加权底线毛利率- 偏移量%: {}", weightedGrossMarginMainUp);
 
             // 判断毛利率结果
-            String status;
-            if (grossMargin.compareTo(weightedGrossMarginMain) > 0) {
-                status = "通过";
-            } else if (grossMargin.compareTo(weightedGrossMarginMainDown) > 0 && grossMargin.compareTo(weightedGrossMarginMain) <= 0) {
-                status = "调整";
-            } else {
-                status = "不通过";
-            }
+            /**
+             *
+             * 通过: 计算毛利率-所有主品底线加权平均毛利率＞偏移量
+             * 调整：所有主品底线加权平均毛利率+偏移量% > 计算毛利率 ≥所有主品底线加权平均毛利率-偏移量%
+             * 不通过: 计算毛利率-所有主品底线加权平均毛利率≤-偏移量
+             *
+             */
+            String status = validateGrossMargin(grossMargin, weightedGrossMarginMain, toleranceOffset);
 
             // 构建返回结果 Map
             Map<String, Object> resultMap = new HashMap<>();
@@ -636,6 +643,29 @@ public class CalculationServiceUtils
             }
         } else {
             throw new IllegalArgumentException("不支持的类型: " + obj.getClass().getName());
+        }
+    }
+
+    /**
+     * 毛利率验证
+     * @param calculatedMargin 计算毛利率
+     * @param weightedAverageMargin 所有主品底线加权平均毛利率
+     * @param offset 偏移量
+     * @return 验证结果："通过"、"调整"或"不通过"
+     */
+    public String validateGrossMargin(BigDecimal calculatedMargin, BigDecimal weightedAverageMargin, BigDecimal offset) {
+        if (calculatedMargin == null || weightedAverageMargin == null || offset == null) {
+            throw new IllegalArgumentException("确实必要测算参数");
+        }
+        //计算毛利率 - 所有主品底线加权平均毛利率 = 差值
+        BigDecimal difference = calculatedMargin.subtract(weightedAverageMargin);
+
+        if (difference.compareTo(offset) > 0) {
+            return "通过";
+        } else if (difference.compareTo(offset.negate()) >= 0) {
+            return "调整";
+        } else {
+            return "不通过";
         }
     }
 
