@@ -3,6 +3,7 @@ package com.ruoyi.pricemechanismfillingmain.mapper;
 import com.ruoyi.common.annotation.DataSource;
 import com.ruoyi.common.enums.DataSourceType;
 import com.ruoyi.pricemechanismfillingmain.domain.PriceMechanismActivityMaterial;
+import com.ruoyi.pricemechanismfillingmain.dto.MechanismExportDto;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
@@ -70,4 +71,9 @@ public interface PriceMechanismActivityMaterialMapper  {
 
     List<PriceMechanismActivityMaterial> selectDetail(@Param("activityId") String activityId,
                                                       @Param("promotionLevelName") String promotionLevelName);
+
+    // PriceMechanismActivityMaterialMapper.java
+    List<PriceMechanismActivityMaterial> selectByActivityIds(@Param("activityIds") List<String> activityIds);
+
+    List<MechanismExportDto> selectExportList();
 }

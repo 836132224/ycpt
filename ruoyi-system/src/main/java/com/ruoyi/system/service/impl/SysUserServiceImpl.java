@@ -550,8 +550,8 @@ public class SysUserServiceImpl implements ISysUserService
 
 
     @Override
-    public SysUser selectUserByFeishuUserId(String unionId) {
-        return userMapper.selectUserByFeishuUserId(unionId);
+    public SysUser selectUserByFeishuUserId(String openId) {
+        return userMapper.selectUserByFeishuUserId(openId);
     }
 
 

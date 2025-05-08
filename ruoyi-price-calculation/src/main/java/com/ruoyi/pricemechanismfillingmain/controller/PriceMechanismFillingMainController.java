@@ -12,6 +12,7 @@ import com.ruoyi.common.utils.poi.ExcelUtil;
 import com.ruoyi.pricemechanismfillingmain.domain.PriceMechanismActivity;
 import com.ruoyi.pricemechanismfillingmain.domain.PriceMechanismActivityMaterial;
 import com.ruoyi.pricemechanismfillingmain.domain.PriceMechanismFillingMain;
+import com.ruoyi.pricemechanismfillingmain.dto.MechanismExportDto;
 import com.ruoyi.pricemechanismfillingmain.dto.PriceMechanismActivityDto;
 import com.ruoyi.pricemechanismfillingmain.dto.PriceMechanismActivityMaterialDto;
 import com.ruoyi.pricemechanismfillingmain.dto.PriceMechanismFillingRequestDto;
@@ -89,8 +90,8 @@ public class PriceMechanismFillingMainController extends BaseController {
     @Log(title = "价格机制填报主", businessType = BusinessType.EXPORT)
     @PostMapping("/export")
     public void export(HttpServletResponse response, PriceMechanismFillingMain priceMechanismFillingMain) {
-        List<PriceMechanismFillingMain> list = priceMechanismFillingMainService.selectPriceMechanismFillingMainList(priceMechanismFillingMain);
-        ExcelUtil<PriceMechanismFillingMain> util = new ExcelUtil<>(PriceMechanismFillingMain.class);
+        List<MechanismExportDto> list = priceMechanismFillingMainService.selectPriceMechanismFillingMain(priceMechanismFillingMain);
+        ExcelUtil<MechanismExportDto> util = new ExcelUtil<>(MechanismExportDto.class);
         util.exportExcel(response, list, "价格机制填报主数据");
     }
 

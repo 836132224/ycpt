@@ -135,6 +135,84 @@
         on pmam.material_code = pcr.material_code
         where pmam.activity_id = #{activityId} and (pcr.promotion_level_name = #{promotionLevelName} or pcr.promotion_level_name is null);
     </select>
+    <select id="selectByActivityIds" resultMap="PriceMechanismActivityMaterialResult">
+        SELECT
+        <include refid="PriceMechanismActivityMaterialColumns"/>
+        FROM price_mechanism_activity_material
+        WHERE activity_id IN
+        <foreach item="id" collection="activityIds" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </select>
+    <select id="selectExportList" resultType="com.ruoyi.pricemechanismfillingmain.dto.MechanismExportDto">
+        select
+        pmfm.id as id,
+        pma.id  as activityId,
+        pmam.id as materialId,
+        pmfm.user_id as userId,
+        pmfm.dept_id as deptId,
+        pmfm.user_phone as userPhone,
+        pmfm.user_name as userName,
+        pmfm.platform_name as platformName,
+        pmfm.promotion_level_name as promotionLevelName,
+        pmfm.expert_name as expertName,
+        pmfm.expert_level_name as expertLevelName,
+        pmfm.cooperation_frequency_name as cooperationFrequencyName,
+        pmfm.discount_methods_name as discountMethodsName,
+        pmfm.brand_dictionary_name as brandDictionaryName,
+        pmfm.pit_fee as pitFee,
+        pmfm.live_time as liveTime,
+        pmfm.commission_rate as commissionRate,
+        pmfm.live_room_name as liveRoomName,
+        pmfm.pit_production_estimation as pitProductionEstimation,
+        pmfm.roi as roi,
+        pmfm.mechanism_type as mechanismType,
+        pmfm.approval_process_id as approvalProcessId,
+        pmfm.mechanism_status as mechanismStatus,
+        pmfm.approval_result as approvalResult,
+        pmfm.remark as remark,
+        pmfm.approval_creation_time as approvalCreationTime,
+        pmfm.create_by as createBy,
+        pma.activity_name as activityName,
+        pma.live_price as livePrice,
+        pma.activity_type as activityType,
+        pma.activity_start_time as activityStartTime,
+        pma.activity_end_time as activityEndTime,
+        pma.page_price as pagePrice,
+        pma.package_discount_rate as packageDiscountRate,
+        pma.min_purchase_price as minPurchasePrice,
+        pma.live_streaming_revenue_after_tax as liveStreamingRevenueAfterTax,
+        pma.live_final_evaluation_result as liveFinalEvaluationResult,
+        pma.lowest_post_tax_income as lowestPostTaxIncome,
+        pma.lowest_final_evaluation_result as lowestFinalEvaluationResult,
+        pma.activity_cross_store_full as activityCrossStoreFull,
+        pma.activity_cross_store_reduction as activityCrossStoreReduction,
+        pma.activity_coupon as activityCoupon,
+        pma.activity_red_envelope as activityRedEnvelope,
+        pma.activity_shopping_gold_recharge as activityShoppingGoldRecharge,
+        pma.activity_shopping_gold_earned as activityShoppingGoldEarned,
+        pma.retail_total_price as retailTotalPrice,
+        pma.has_88vip as has88vip,
+        pma.activity_details as activityDetails,
+        pma.def1 as def1,
+        pma.def2 as def2,
+        pma.second_hand_status as secondHandStatus,
+        pma.a_price_status as aPriceStatus,
+        pma.single_price_status as singlePriceStatus,
+        pmam.material_code as materialCode,
+        pmam.material_name as materialName,
+        pmam.material_brand as materialBrand,
+        pmam.material_specification as materialSpecification,
+        pmam.material_price as materialPrice,
+        pmam.material_num as materialNum,
+        pmam.material_properties_key as materialPropertiesKey
+        from price_mechanism_activity_material pmam
+        left join price_mechanism_activity pma
+        on pmam.activity_id = pma.id
+        left join price_mechanism_filling_main pmfm
+        on pma.mechanism_id = pmfm.id
+        where pmfm.del_flag = 0
+    </select>
 
     <insert id="insertPriceMechanismActivityMaterial" useGeneratedKeys="true" keyProperty="id">
         insert into price_mechanism_activity_material

@@ -10,8 +10,10 @@ import com.lark.oapi.service.contact.v3.model.BatchGetIdUserReq;
 import com.lark.oapi.service.contact.v3.model.BatchGetIdUserReqBody;
 import com.lark.oapi.service.contact.v3.model.BatchGetIdUserResp;
 import com.lark.oapi.service.contact.v3.model.UserContactInfo;
+import com.ruoyi.api.feishu.FeishuApprovalApi;
 import com.ruoyi.common.utils.http.HttpUtils;
 import com.ruoyi.feishu.config.FeishuConfig;
+import com.ruoyi.feishu.dto.ApprovalBotMessageDTO;
 import com.ruoyi.feishu.service.FeishuApprovalService;
 import com.ruoyi.pricemechanismfillingmain.domain.PriceMechanismFillingMain;
 import com.ruoyi.pricemechanismfillingmain.mapper.PriceMechanismFillingMainMapper;
@@ -44,6 +46,8 @@ public class FeishuApprovalServiceImpl implements FeishuApprovalService {
     @Autowired
     private PriceMechanismFillingMainMapper priceMechanismFillingMainMapper;
 
+    private FeishuApprovalApi  feishuApprovalApi;
+
 
     // 缓存令牌及其过期时间
     private final ConcurrentHashMap<String, TokenInfo> tokenCache = new ConcurrentHashMap<>();
@@ -56,6 +60,30 @@ public class FeishuApprovalServiceImpl implements FeishuApprovalService {
             this.token = token;
             this.expireTime = expireTime;
         }
+    }
+
+    @Override
+    public JSONObject sendBotMessage(ApprovalBotMessageDTO dto) {
+        JSONObject request = new JSONObject();
+        request.put("approval_code", dto.getApprovalCode());
+        request.put("node_id", dto.getNodeId());
+        request.put("user_id", dto.getUserId());
+        request.put("msg_type", dto.getMsgType());
+        request.put("content", dto.getContent());
+
+        return feishuApprovalApi.createBotMessage("Bearer " + getAccessToken(), request);
+    }
+
+
+    /**
+     * 更新审批 Bot 消息
+     */
+    @Override
+    public JSONObject updateBotMessage(String messageId, JSONObject newContent) {
+        JSONObject request = new JSONObject();
+        request.put("message_id", messageId);
+        request.put("content", newContent);
+        return feishuApprovalApi.updateBotMessage("Bearer " + getAccessToken(), request);
     }
 
     /**

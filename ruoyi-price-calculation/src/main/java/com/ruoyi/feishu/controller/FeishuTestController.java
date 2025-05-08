@@ -1,21 +1,29 @@
 package com.ruoyi.feishu.controller;
 
+import cn.hutool.http.HttpUtil;
+import com.alibaba.fastjson2.JSONObject;
 import com.ruoyi.common.annotation.Anonymous;
 import com.ruoyi.common.core.domain.entity.SysUser;
 import com.ruoyi.common.core.domain.model.LoginUser;
+import com.ruoyi.feishu.config.FeishuConfig;
 import com.ruoyi.feishu.domain.UserBasicInfo;
+import com.ruoyi.feishu.service.FeishuApprovalService;
 import com.ruoyi.feishu.service.FeishuAuthService;
 import com.ruoyi.framework.web.service.PermissionService;
 import com.ruoyi.framework.web.service.SysPermissionService;
 import com.ruoyi.framework.web.service.TokenService;
 import com.ruoyi.system.service.ISysUserService;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.data.redis.core.RedisTemplate;
+import org.springframework.web.bind.annotation.*;
 
 import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
+
+import java.io.IOException;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
+import java.util.Objects;
 
 import static com.ruoyi.framework.datasource.DynamicDataSourceContextHolder.log;
 
@@ -27,6 +35,9 @@ public class FeishuTestController {
     private FeishuAuthService feishuAuthService;
 
     @Autowired
+    private FeishuApprovalService feishuApprovalService;
+
+    @Autowired
     private ISysUserService userService;
 
     @Autowired
@@ -35,37 +46,90 @@ public class FeishuTestController {
     @Autowired
     private TokenService tokenService;
 
+    @Autowired
+    private RedisTemplate<String, String> redisTemplate;
+
+    @Autowired
+    private ISysUserService sysUserService;
+
+    @Autowired
+    private FeishuConfig  feishuConfig;
+
+
+//    @GetMapping("/watchView")
+//    public String handleOAuthCallback(
+//            @RequestParam("code") String code,
+//            @RequestParam("mechanismId") String mechanismId,
+//            @RequestParam("activeType") String activeType) {
+//
+//        try {
+//            // 1. 使用code获取access_token
+//            String accessToken = feishuAuthService.getAccessToken(code);
+//
+//
+//            // 2. 获取用户信息
+//            UserBasicInfo userBasicInfo = feishuAuthService.getUserBasicInfo(accessToken);
+//            String feishuUserId = userBasicInfo.getUnion_id();
+//            // 3. 自动登录逻辑
+//            SysUser user = userService.selectUserByFeishuUserId(feishuUserId);
+////            request.getSession().setAttribute("currentUser", user);
+//
+//            // 4.生成token
+//            LoginUser loginUser = new LoginUser();
+//            loginUser.setUser(user);
+//            loginUser.setDeptId(user.getDeptId());
+//            loginUser.setUserId(user.getUserId());
+//            loginUser.setPermissions(permissionService.getMenuPermission(user));
+//            String token = tokenService.createToken(loginUser);
+//            // 4. 跳转到详情页
+//            return "redirect:/priceCalculation/watchView?mechanismId="+mechanismId+"&activeType="+activeType+"&token="+token;
+//        } catch (Exception e) {
+//            log.error("OAuth回调处理失败", e);
+//            return "error";
+//        }
+//    }
+
     @GetMapping("/watchView")
-    public String handleOAuthCallback(
-            @RequestParam("code") String code,
-            @RequestParam("state") String state,
-            @RequestParam("mechanismId") String mechanismId,
-            @RequestParam("activeType") String activeType) {
-
+    public void handleFeishuCallback(@RequestParam("mechanismId") String mechanismId,
+                                     @RequestParam("activeType") String activeType,
+                                     @RequestParam("code") String code,
+                                     HttpServletResponse response,
+                                     HttpServletRequest request) throws IOException {
         try {
-            // 1. 使用code获取access_token
-            String accessToken = feishuAuthService.getAccessToken(code);
+            // 1. 使用 code 获取 access_token
+            String tenantAccessToken = feishuAuthService.getAccessToken(code);
 
+            // 2. 使用 access_token 获取当前用户 openId
+            UserBasicInfo userInfo = feishuAuthService.getUserBasicInfo(tenantAccessToken);
+            String openId = userInfo.getOpen_id();
 
-            // 2. 获取用户信息
-            UserBasicInfo userBasicInfo = feishuAuthService.getUserBasicInfo(accessToken);
-            String feishuUserId = userBasicInfo.getUnion_id();
-            // 3. 自动登录逻辑
-            SysUser user = userService.selectUserByFeishuUserId(feishuUserId);
-//            request.getSession().setAttribute("currentUser", user);
-
-            // 4.生成token
+            // 3. 查询用户信息
+            SysUser user = sysUserService.selectUserByFeishuUserId(openId);
             LoginUser loginUser = new LoginUser();
-            loginUser.setUser(user);
-            loginUser.setDeptId(user.getDeptId());
-            loginUser.setUserId(user.getUserId());
-            loginUser.setPermissions(permissionService.getMenuPermission(user));
+            if(Objects.nonNull(user)){
+                // 4. 将token返回给前端
+                loginUser.setUser(user);
+                loginUser.setDeptId(user.getDeptId());
+                loginUser.setUserId(user.getUserId());
+                loginUser.setPermissions(permissionService.getMenuPermission(user));
+                SysUser u = loginUser.getUser();
+                System.out.println("登录用户信息：" + u);
+            }
             String token = tokenService.createToken(loginUser);
-            // 4. 跳转到详情页
-            return "redirect:/priceCalculation/watchView?mechanismId="+mechanismId+"&activeType="+activeType+"&token="+token;
+
+            // 对每个参数单独编码
+            String encodedMechanismId = URLEncoder.encode(mechanismId, StandardCharsets.UTF_8.toString());
+            String encodedActiveType = URLEncoder.encode(activeType, StandardCharsets.UTF_8.toString());
+            String encodedToken = URLEncoder.encode(token, StandardCharsets.UTF_8.toString());
+            String targetUrl = String.format(
+                    "http://internalai1.xajuzi.com/priceCalculation/watchView?mechanismId=%s&activeType=%s&token=%s",
+                    encodedMechanismId, encodedActiveType, encodedToken
+            );
+            // 6. 重定向到飞书审批详情页
+            response.sendRedirect(targetUrl);
         } catch (Exception e) {
-            log.error("OAuth回调处理失败", e);
-            return "error";
+            log.error("处理飞书回调失败", e);
+            response.sendRedirect("/error");
         }
     }
 }

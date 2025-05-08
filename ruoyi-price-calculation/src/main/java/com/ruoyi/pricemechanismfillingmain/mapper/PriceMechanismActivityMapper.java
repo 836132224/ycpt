@@ -4,6 +4,7 @@ import com.ruoyi.common.annotation.DataSource;
 import com.ruoyi.common.enums.DataSourceType;
 import com.ruoyi.pricemechanismfillingmain.domain.PriceMechanismActivity;
 import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
 
 import java.util.List;
 
@@ -66,4 +67,8 @@ public interface PriceMechanismActivityMapper {
     List<PriceMechanismActivity> selectPriceMechanismActivityByMechanismId(String mechanismId);
 
     int deletePriceMechanismActivityByMechanismId(String mechanismId);
+
+
+    // PriceMechanismActivityMapper.java
+    List<PriceMechanismActivity> selectByMechanismIds(@Param("mechanismIds") List<String> mechanismIds);
 }
