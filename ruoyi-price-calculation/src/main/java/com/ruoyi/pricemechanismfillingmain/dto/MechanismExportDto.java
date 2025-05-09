@@ -2,6 +2,7 @@ package com.ruoyi.pricemechanismfillingmain.dto;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.ruoyi.common.annotation.Excel;
+import com.ruoyi.common.core.domain.BaseEntity;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.Getter;
@@ -13,7 +14,7 @@ import java.util.Date;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-public class MechanismExportDto {
+public class MechanismExportDto extends BaseEntity {
 
     /** 主键ID */
     @Excel(name = "审批ID")
