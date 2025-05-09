@@ -32,11 +32,11 @@ public class PriceMechanismFillingMain extends BaseEntity {
     private String userName;
 
     /** 平台字典key */
-    @Excel(name = "平台字典key")
+//    @Excel(name = "平台字典key")
     private String platformKey;
 
     /** 平台字典type */
-    @Excel(name = "平台字典type")
+//    @Excel(name = "平台字典type")
     private String platformType;
 
     /** 平台name */
@@ -44,11 +44,11 @@ public class PriceMechanismFillingMain extends BaseEntity {
     private String platformName;
 
     /** 大促等级字典key */
-    @Excel(name = "大促等级字典key")
+//    @Excel(name = "大促等级字典key")
     private String promotionLevelKey;
 
     /** 大促等级字典type */
-    @Excel(name = "大促等级字典type")
+//    @Excel(name = "大促等级字典type")
     private String promotionLevelValue;
 
     /** 大促等级name */
@@ -60,11 +60,11 @@ public class PriceMechanismFillingMain extends BaseEntity {
     private String expertName;
 
     /** 达人等级字典key */
-    @Excel(name = "达人等级字典key")
+//    @Excel(name = "达人等级字典key")
     private String expertLevelKey;
 
     /** 达人等级字典type */
-    @Excel(name = "达人等级字典type")
+//    @Excel(name = "达人等级字典type")
     private String expertLevelType;
 
     /** 达人等级name */
@@ -72,11 +72,11 @@ public class PriceMechanismFillingMain extends BaseEntity {
     private String expertLevelName;
 
     /** 合作频次字典key */
-    @Excel(name = "合作频次字典key")
+//    @Excel(name = "合作频次字典key")
     private String cooperationFrequencyKey;
 
     /** 合作频次字典type */
-    @Excel(name = "合作频次字典type")
+//    @Excel(name = "合作频次字典type")
     private String cooperationFrequencyType;
 
     /** 合作频次name */
@@ -84,11 +84,11 @@ public class PriceMechanismFillingMain extends BaseEntity {
     private String cooperationFrequencyName;
 
     /** 优惠方式字典key */
-    @Excel(name = "优惠方式字典key")
+//    @Excel(name = "优惠方式字典key")
     private String discountMethodsKey;
 
     /** 优惠方式字典type */
-    @Excel(name = "优惠方式字典type")
+//    @Excel(name = "优惠方式字典type")
     private String discountMethodsType;
 
     /** 优惠方式name */
@@ -96,11 +96,11 @@ public class PriceMechanismFillingMain extends BaseEntity {
     private String discountMethodsName;
 
     /** 品牌字典key */
-    @Excel(name = "品牌字典key")
+//    @Excel(name = "品牌字典key")
     private String brandDictionaryKey;
 
     /** 品牌字典type */
-    @Excel(name = "品牌字典type")
+//    @Excel(name = "品牌字典type")
     private String brandDictionaryType;
 
     /** 品牌name */
@@ -133,7 +133,7 @@ public class PriceMechanismFillingMain extends BaseEntity {
     private BigDecimal roi;
 
     /** 机制类型(0：达播；1：自营) */
-    @Excel(name = "机制类型(0：达播；1：自营)")
+    @Excel(name = "机制类型",readConverterExp = "0=达播,1=自营")
     private Integer mechanismType;
 
     /** 审批流ID */
@@ -141,7 +141,7 @@ public class PriceMechanismFillingMain extends BaseEntity {
     private String approvalProcessId;
 
     /** 机制状态（0:未发起 1:已取消 2:审批中 3:已通过 4:已拒绝） */
-    @Excel(name = "机制状态（0:未发起 1:已取消 2:审批中 3:已通过 4:已拒绝）")
+    @Excel(name = "机制状态",readConverterExp = "0=未发起,1=已取消,2=审批中,3=已通过,4=已拒绝")
     private Integer mechanismStatus;
 
     /** 审批结果 */
@@ -175,23 +175,23 @@ public class PriceMechanismFillingMain extends BaseEntity {
     private Integer delFlag;
 
     /** 预留字段1 */
-    @Excel(name = "预留字段1")
+//    @Excel(name = "预留字段1")
     private String def1;
 
     /** 预留字段2 */
-    @Excel(name = "预留字段2")
+//    @Excel(name = "预留字段2")
     private String def2;
 
     /** 预留字段3 */
-    @Excel(name = "预留字段3")
+//    @Excel(name = "预留字段3")
     private String def3;
 
     /** 预留字段4 */
-    @Excel(name = "预留字段4")
+//    @Excel(name = "预留字段4")
     private String def4;
 
     /** 预留字段5 */
-    @Excel(name = "预留字段5")
+//    @Excel(name = "预留字段5")
     private String def5;
 
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
@@ -200,9 +200,10 @@ public class PriceMechanismFillingMain extends BaseEntity {
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private Date endTime;
 
-
+    @Excel(name = "机制名称")
     private String activityName;
 
+    @Excel(name = "机制直播价")
     private BigDecimal livePrice;
 
 
@@ -232,6 +233,7 @@ public class PriceMechanismFillingMain extends BaseEntity {
         this.deptIds = deptIds;
     }
 
+    @Excel(name = "机制活动数据")
     private List<PriceMechanismActivity> activities;
 
     public List<PriceMechanismActivity> getActivities() {

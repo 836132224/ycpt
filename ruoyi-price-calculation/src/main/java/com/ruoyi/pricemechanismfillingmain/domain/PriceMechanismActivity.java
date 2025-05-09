@@ -23,7 +23,7 @@ public class PriceMechanismActivity extends BaseEntity {
     private String activityName;
 
     /** 机制有效期状态（0:长期 1:定期） */
-    @Excel(name = "机制有效期状态（0:长期 1:定期）")
+    @Excel(name = "机制有效期状态（0:长期 1:定期）",readConverterExp = "0=长期,1=定期")
     private Integer activityType;
 
     /** 机制开始时间 */
@@ -103,49 +103,52 @@ public class PriceMechanismActivity extends BaseEntity {
     private BigDecimal retailTotalPrice;
 
     /** 是88vip（0: 是 1:否） */
-    @Excel(name = "是88vip（0: 是 1:否）")
+    @Excel(name = "是88vip（0: 是 1:否）",readConverterExp = "0=是,1=否")
     private Integer has88vip;
 
     /** 活动详情(来源实际活动拼接) */
     @Excel(name = "活动详情(来源实际活动拼接)")
     private String activityDetails;
 
-    @Excel(name = "删除标识（0:正常 1：删除）")
+//    @Excel(name = "删除标识（0:正常 1：删除）")
     private Integer delFlag;
 
     /** 直播价毛利率 */
-    @Excel(name = "预留字段1")
+    @Excel(name = "直播价毛利率")
     private String def1;
 
     /** 最低价毛利率 */
-    @Excel(name = "预留字段2")
+    @Excel(name = "最低价毛利率")
     private String def2;
 
     /** 预留字段3 */
-    @Excel(name = "预留字段3")
+//    @Excel(name = "预留字段3")
     private String def3;
 
     /** 预留字段4 */
-    @Excel(name = "预留字段4")
+//    @Excel(name = "预留字段4")
     private String def4;
 
     /** 预留字段5 */
-    @Excel(name = "预留字段5")
+//    @Excel(name = "预留字段5")
     private String def5;
 
     /**
      * 二手价控制
      */
+    @Excel(name = "二手价控制")
     private String secondHandStatus;
 
     /**
      * A价控制
      */
+    @Excel(name = "A价控制")
     private String aPriceStatus;
 
     /**
      * 单支核算
      */
+    @Excel(name = "单支核算")
     private String singlePriceStatus;
 
     public String getSecondHandStatus() {

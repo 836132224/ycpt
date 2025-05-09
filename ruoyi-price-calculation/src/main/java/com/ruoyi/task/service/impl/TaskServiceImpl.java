@@ -5,6 +5,8 @@ import com.alibaba.fastjson2.JSON;
 import com.alibaba.fastjson2.JSONObject;
 import com.ruoyi.common.core.domain.entity.SysDictData;
 import com.ruoyi.common.utils.StringUtils;
+import com.ruoyi.common.utils.http.HttpUtils;
+import com.ruoyi.feishu.domain.messageEntity.TextMessage;
 import com.ruoyi.grossmarginrule.domain.PriceGrossMarginRule;
 import com.ruoyi.grossmarginrule.mapper.PriceGrossMarginRuleMapper;
 import com.ruoyi.pricecontrolrule.domain.PriceControlRule;
@@ -184,5 +186,56 @@ public class TaskServiceImpl {
     }
 
 
+
+
+    @Async
+    public void sendMessage() throws InterruptedException {
+        String msg = "新版 “业财平台-价格管理系统” 上线及意见征集通知\n" +
+                "各位同事：\n" +
+                "        “业财平台-价格管理系统” 新版将于2025年5月7日正式上线。为确保系统顺利过渡并帮助大家快速熟悉新功能，现将相关安排通知如下:\n" +
+                "\n" +
+                "\uD83D\uDD39 新旧系统过渡安排\n" +
+                "        自2025年5月7日起，老系统的新增机制功能将关闭，所有新发起的机制流程需在新系统中进行操作。请提前做好相应准备和调整。\n" +
+                "\n" +
+                "\uD83D\uDD39 新系统升级亮点\n" +
+                "        ✅ 新增二手价测算功能\n" +
+                "        ✅ 支持多项优惠活动同时配置，系统自动判别最优活动。\n" +
+                "        ✅ 机制录入页面自动带出历史记录，便于快速填写。\n" +
+                "        ✅ 机制添加支持 “产品形态分类”，便于管理与归类。\n" +
+                "\n" +
+                "\uD83D\uDD39 使用准备\n" +
+                "        操作手册：https://h2rh5a414y.feishu.cn/docx/DYFZd6lJ9opeIwxgEJyc3N30nxE\n" +
+                "\n" +
+                "\uD83D\uDD39 反馈与支持\n" +
+                "        问题建议填写：https://h2rh5a414y.feishu.cn/base/I7IRbpC3OaGTymsWdQlcVfinnJb?table=tblmlfKseFAIjlLS&view=vewK2ruDnL";
+
+        //String accessToken = "t-g10456h0FAITYYR7WRTN7QHHW5D22JCAZWD65CM5";
+
+        String accessToken = taskMapper.selectToken();
+        List<String> strings = taskMapper.selectUserList();
+
+        for (String s : strings){
+            TextMessage message = new TextMessage(s,msg);
+            // 发送消息的URL
+            String url =  "https://open.feishu.cn/open-apis/message/v4/send/";
+            Map<String, String> headers = new HashMap<>();
+            headers.put("Authorization", "Bearer " + accessToken);
+            headers.put("Content-Type", "application/json; charset=utf-8");
+
+            JSONObject requestBody = new JSONObject();
+            requestBody.put("user_id", message.getReceive_id());
+            requestBody.put("msg_type", message.getMsg_type().getType());
+            requestBody.put("content", message.getContent());
+
+            String response = HttpUtils.sendPost(url, requestBody.toJSONString(), headers);
+            JSONObject responseJson = JSON.parseObject(response);
+            if (responseJson.getIntValue("code") == 0) {
+                System.out.println("消息发送成功");
+            } else {
+                System.out.println("消息发送失败: " + responseJson.getString("msg"));
+            }
+            Thread.sleep(1000);
+        }
+    }
 
 }

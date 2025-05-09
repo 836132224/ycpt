@@ -173,5 +173,22 @@
         </foreach>
     </insert>
 
+    <select id="selectToken" resultType="java.lang.String">
+        SELECT
+        tenant_access_token
+        from  base_dw.dw_app_feishu_info
+        where 1=1
+        and app_id = 'cli_a76b450c2fe3100c'
+    </select>
+
+    <select id="selectUserList" resultType="java.lang.String">
+        SELECT feishu_global_userid from sys_user su
+        WHERE 1=1
+        and su.phonenumber in (
+        '17795687332'
+        )
+    </select>
+
+
 
 </mapper>

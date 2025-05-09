@@ -2,10 +2,23 @@ package com.ruoyi.feishu.service;
 
 
 import com.alibaba.fastjson2.JSONObject;
+import com.ruoyi.feishu.dto.ApprovalBotMessageDTO;
 
 import java.util.Map;
 
 public interface FeishuApprovalService {
+
+    /**
+     * 发送审批bot消息
+     * @param dto
+     * @return
+     */
+    public JSONObject sendBotMessage(ApprovalBotMessageDTO dto);
+
+    /**
+     * 更新审批 Bot 消息
+     */
+    public JSONObject updateBotMessage(String messageId, JSONObject newContent);
 
     /**
      * 获取飞书应用tenant_access_token

@@ -64,7 +64,6 @@ public class FeishuAuthController {
             // 1. 使用code获取access_token
             String accessToken = feishuAuthService.getAccessToken(code);
 
-
             // 2. 获取用户信息
             UserBasicInfo userBasicInfo = feishuAuthService.getUserBasicInfo(accessToken);
             String feishuUserId = userBasicInfo.getUnion_id();

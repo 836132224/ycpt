@@ -175,6 +175,16 @@
         where mechanism_id = #{mechanismId}
         order by create_time desc
     </select>
+    <select id="selectByMechanismIds" resultMap="PriceMechanismActivityResult">
+        SELECT
+        <include refid="PriceMechanismActivityColumns"/>
+        FROM price_mechanism_activity
+        WHERE mechanism_id in
+        <foreach item="id" collection="mechanismIds" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+        ORDER BY create_time DESC
+    </select>
 
     <insert id="insertPriceMechanismActivity" useGeneratedKeys="true" keyProperty="id">
         insert into price_mechanism_activity

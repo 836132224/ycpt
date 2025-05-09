@@ -8,6 +8,7 @@ import com.ruoyi.framework.config.SecurityConfig;
 import com.ruoyi.pricemechanismfillingmain.domain.PriceMechanismActivity;
 import com.ruoyi.pricemechanismfillingmain.domain.PriceMechanismActivityMaterial;
 import com.ruoyi.pricemechanismfillingmain.domain.PriceMechanismFillingMain;
+import com.ruoyi.pricemechanismfillingmain.dto.MechanismExportDto;
 import com.ruoyi.pricemechanismfillingmain.dto.PriceMechanismActivityDto;
 import com.ruoyi.pricemechanismfillingmain.dto.PriceMechanismActivityMaterialDto;
 import com.ruoyi.pricemechanismfillingmain.dto.PriceMechanismFillingRequestDto;
@@ -26,6 +27,7 @@ import org.springframework.stereotype.Service;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.*;
+import java.util.stream.Collectors;
 
 @Service
 @Slf4j
@@ -575,6 +577,12 @@ public class PriceMechanismFillingMainServiceImpl implements IPriceMechanismFill
         map.put("未提交审批个数", noSubmitCount);
         map.put("审批中个数", submitCount);
         return map;
+    }
+
+    @Override
+    public List<MechanismExportDto> selectPriceMechanismFillingMain(PriceMechanismFillingMain priceMechanismFillingMain) {
+        List<MechanismExportDto> mechanismExportDtoList = priceMechanismActivityMaterialMapper.selectExportList();
+        return mechanismExportDtoList;
     }
 
     /**

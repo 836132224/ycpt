@@ -12,6 +12,7 @@ import com.ruoyi.common.core.domain.entity.SysUser;
 import com.ruoyi.common.core.domain.model.LoginUser;
 import com.ruoyi.common.utils.SecurityUtils;
 import com.ruoyi.common.utils.SequenceGenerator;
+import com.ruoyi.common.utils.uuid.IdUtils;
 import com.ruoyi.feishu.config.FeishuConfig;
 import com.ruoyi.feishu.domain.UserBasicInfo;
 import com.ruoyi.feishu.dto.FeishuCallbackData;
@@ -24,10 +25,13 @@ import com.ruoyi.pricemechanismfillingmain.dto.PriceMechanismFillingRequestDto;
 import com.ruoyi.pricemechanismfillingmain.service.IPriceMechanismFillingMainService;
 import com.ruoyi.system.service.ISysUserService;
 import lombok.extern.slf4j.Slf4j;
+import lombok.val;
 import org.apache.commons.codec.digest.DigestUtils;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.client.RestTemplate;
 import org.springframework.web.servlet.view.RedirectView;
 
 import javax.servlet.http.HttpServletResponse;
@@ -38,6 +42,7 @@ import java.math.RoundingMode;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.util.*;
+import java.util.concurrent.TimeUnit;
 
 import static com.ruoyi.common.utils.SecurityUtils.getLoginUser;
 
@@ -64,6 +69,9 @@ public class FeishuApprovalController {
 
     @Autowired
     private TokenService tokenService;
+
+    @Autowired
+    private RedisTemplate redisTemplate;
 
 
     @PostMapping("/synApprovalStatus")
@@ -211,7 +219,7 @@ public class FeishuApprovalController {
             PriceMechanismFillingMain priceMechanismFillingMain = new PriceMechanismFillingMain();
             if (Objects.isNull(id)) {
                 // 新增数据
-                priceMechanismFillingMain.setId(SequenceGenerator.getNextSequenceId());
+                priceMechanismFillingMain.setId(IdUtils.generateSnowflakeId());
                 Long deptId = SecurityUtils.getDeptId();
                 priceMechanismFillingMain.setUserId(userId);
                 priceMechanismFillingMain.setDeptId(deptId);
@@ -296,9 +304,39 @@ public class FeishuApprovalController {
         }
     }
 
+//    public String generateFeishuOAuthUrl(String mechanismId, String activeType) {
+//        try {
+//
+//            Long userId = SecurityUtils.getUserId();
+//            SysUser user = sysUserService.selectUserById(userId);
+//            LoginUser loginUser = new LoginUser();
+//            loginUser.setUser(user);
+//            loginUser.setDeptId(user.getDeptId());
+//            loginUser.setUserId(user.getUserId());
+//            loginUser.setPermissions(permissionService.getMenuPermission(user));
+//            System.out.println(loginUser);
+//            String token = tokenService.createToken(loginUser);
+//            String appId = feishuConfig.getAppId();// 替换为您的真实AppID
+//            String redirectUri = URLEncoder.encode(
+//                    "http://internalai1.xajuzi.com/priceCalculation/watchView?mechanismId="+mechanismId+"&activeType="+activeType,
+//                    "UTF-8"
+//            );
+//
+//
+//            String format = String.format("https://open.feishu.cn/open-apis/authen/v1/authorize?app_id=%s&redirect_uri=%s", appId, redirectUri);
+//            System.out.println(format);
+//            return format;
+//        } catch (UnsupportedEncodingException e) {
+//            log.error("生成飞书授权链接失败", e);
+//            return null;
+//        }
+//    }
+
+    /**
+     * 生成飞书 OAuth 授权链接（修改为跳转到后端接口）
+     */
     public String generateFeishuOAuthUrl(String mechanismId, String activeType) {
         try {
-
             Long userId = SecurityUtils.getUserId();
             SysUser user = sysUserService.selectUserById(userId);
             LoginUser loginUser = new LoginUser();
@@ -306,24 +344,23 @@ public class FeishuApprovalController {
             loginUser.setDeptId(user.getDeptId());
             loginUser.setUserId(user.getUserId());
             loginUser.setPermissions(permissionService.getMenuPermission(user));
-            System.out.println(loginUser);
-            String token = tokenService.createToken(loginUser);
-            String appId = feishuConfig.getAppId();// 替换为您的真实AppID
+
+            String appId = feishuConfig.getAppId();
+
+            // 将 cacheKey 放入 redirect_uri 的 query 中
             String redirectUri = URLEncoder.encode(
-                    "http://internalai1.xajuzi.com/priceCalculation/watchView?mechanismId="+mechanismId+"&activeType="+activeType+"&token="+token,
+                    "http://internalai1.xajuzi.com/priceCalculation/watchView?mechanismId="+mechanismId+"&activeType="+activeType,
                     "UTF-8"
             );
 
-            return String.format(
-                    "https://open.feishu.cn/open-apis/authen/v1/authorize?app_id=%s&redirect_uri=%s",
-                    appId,
-                    redirectUri
-            );
-        } catch (UnsupportedEncodingException e) {
+            return String.format("https://open.feishu.cn/open-apis/authen/v1/authorize?app_id=%s&redirect_uri=%s", appId, redirectUri);
+        } catch (Exception e) {
             log.error("生成飞书授权链接失败", e);
             return null;
         }
     }
+
+
 
 
 

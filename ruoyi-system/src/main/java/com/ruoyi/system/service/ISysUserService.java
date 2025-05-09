@@ -205,8 +205,8 @@ public interface ISysUserService
     public String importUser(List<SysUser> userList, Boolean isUpdateSupport, String operName);
 
     /**
-     * 通过飞书union_id查询用户
+     * 通过飞书openId查询用户
      */
-    SysUser selectUserByFeishuUserId(String unionId);
+    SysUser selectUserByFeishuUserId(String openId);
 
 }

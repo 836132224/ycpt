@@ -40,11 +40,11 @@ public class PriceMechanismActivityMaterial extends BaseEntity {
     private Integer materialNum;
 
     /** 产品性质key（0:主品 1:赠品 2:秒杀品） */
-    @Excel(name = "产品性质key（0:主品 1:赠品 2:秒杀品）")
+    @Excel(name = "产品性质key（0:主品 1:赠品 2:秒杀品）",readConverterExp = "0=主品,1=赠品,2=秒杀品")
     private String materialPropertiesKey;
 
     /** 产品性质字典类型 */
-    @Excel(name = "产品性质字典类型")
+//    @Excel(name = "产品性质字典类型")
     private String materialPropertiesType;
 
     /** 产品性质名称 */
@@ -56,28 +56,29 @@ public class PriceMechanismActivityMaterial extends BaseEntity {
     private BigDecimal retailTotalPrice;
 
     /** 删除标志（0代表存在 1代表删除） */
-    @Excel(name = "删除标志（0代表存在 1代表删除）")
+//    @Excel(name = "删除标志（0代表存在 1代表删除）")
     private Integer delFlag;
 
     /** 预留字段1 */
-    @Excel(name = "预留字段1")
+//    @Excel(name = "预留字段1")
     private String def1;
 
     /** 预留字段2 */
-    @Excel(name = "预留字段2")
+//    @Excel(name = "预留字段2")
     private String def2;
 
     /** 预留字段3 */
-    @Excel(name = "预留字段3")
+//    @Excel(name = "预留字段3")
     private String def3;
 
     /** 预留字段4 */
-    @Excel(name = "预留字段4")
+//    @Excel(name = "预留字段4")
     private String def4;
 
     /** 预留字段5 */
-    @Excel(name = "预留字段5")
+//    @Excel(name = "预留字段5")
     private String def5;
+
 
     private BigDecimal promotionPriceControl;
 

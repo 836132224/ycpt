@@ -3,7 +3,9 @@ package com.ruoyi.feishu.controller;
 import com.alibaba.fastjson2.JSONObject;
 import com.ruoyi.common.annotation.Anonymous;
 import com.ruoyi.common.core.domain.AjaxResult;
+import com.ruoyi.feishu.dto.ApprovalBotMessageDTO;
 import com.ruoyi.feishu.dto.FeishuEvent;
+import com.ruoyi.feishu.service.FeishuApprovalService;
 import com.ruoyi.feishu.service.FeishuNewApprovalService;
 import com.ruoyi.pricemechanismfillingmain.domain.PriceMechanismFillingMain;
 import com.ruoyi.pricemechanismfillingmain.service.IPriceMechanismFillingMainService;
@@ -23,7 +25,32 @@ public class FeishuWebhookController {
     private IPriceMechanismFillingMainService priceMechanismFillingMainService;
 
     @Autowired
-    private FeishuNewApprovalService feishuApprovalService;
+    private FeishuApprovalService feishuApprovalService;
+
+    @Autowired
+    private FeishuNewApprovalService feishuNewApprovalService;
+
+    @PostMapping("/send-bot-message")
+    public AjaxResult sendBotMessage(
+            @RequestParam String approvalCode,
+            @RequestParam String nodeId,
+            @RequestParam String userId,
+            @RequestParam String status) {
+
+        ApprovalBotMessageDTO dto = new ApprovalBotMessageDTO();
+        dto.setApprovalCode(approvalCode);
+        dto.setNodeId(nodeId);
+        dto.setUserId(userId);
+        dto.setMsgType("text");
+
+        JSONObject content = new JSONObject();
+        content.put("text", "审批状态已更新为：" + status);
+        dto.setContent(content);
+
+        JSONObject response = feishuApprovalService.sendBotMessage(dto);
+        return AjaxResult.success(response);
+    }
+
 
     /**
      * 接收飞书事件推送
@@ -33,9 +60,7 @@ public class FeishuWebhookController {
     public Object callbackApprovalStatus(@RequestBody FeishuEvent request) {
         try {
             log.info("飞书审批状态更新:{}", request);
-
             JSONObject response = new JSONObject();
-
             // 1. 处理URL验证（飞书首次订阅时会发送）
             if ("url_verification".equals(request.getType())) {
                 response.put("challenge", request.getChallenge());  // 直接返回 challenge
@@ -115,7 +140,7 @@ public class FeishuWebhookController {
      */
     @PostMapping("/subscribe/{approvalCode}")
     public AjaxResult subscribe() {
-        return feishuApprovalService.subscribeApproval();
+        return feishuNewApprovalService.subscribeApproval();
     }
 
     /**
@@ -123,6 +148,6 @@ public class FeishuWebhookController {
      */
     @PostMapping("/unsubscribe/{approvalCode}")
     public AjaxResult unsubscribe(@PathVariable String approvalCode) {
-        return feishuApprovalService.unsubscribeApproval(approvalCode);
+        return feishuNewApprovalService.unsubscribeApproval(approvalCode);
     }
 }
