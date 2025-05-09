@@ -36,6 +36,14 @@
             </el-select>
           </el-form-item>
         </el-col>
+        <el-col :xs="24" :sm="24" :md="12" :lg="8" :xl="6">
+          <el-form-item label="审批状态" prop="mechanismStatus" class="form-item-responsive">
+            <el-select v-model.trim="queryParams.mechanismStatus" placeholder="请选择审批状态" clearable>
+              <el-option v-for="dict in mechanismStatusList" :key="dict.value" :label="dict.label"
+                :value="dict.value"></el-option>
+            </el-select>
+          </el-form-item>
+        </el-col>
         <!-- 操作按钮 -->
         <el-col :xs="24" :sm="24" :md="24" :lg="8" :xl="6">
           <el-form-item class="form-item-responsive">
@@ -183,6 +191,13 @@ const formatVal = (val) => {
   }
   return obj[val]
 }
+const mechanismStatusList = ref([
+  { label: '未发起', value: '0' },
+  { label: '已取消', value: '1' },
+  { label: '审批中', value: '2' },
+  { label: '已通过', value: '3' },
+  { label: '已拒绝', value: '4' }
+])
 watch(() => route.query, async (val) => {
   if (val && val.activeName) {
     activeName.value = val.activeName
@@ -235,7 +250,7 @@ const resetQuery = () => {
     approvalCreationTime: undefined, // 审批创建日期
     approvalTime: [], // 审批创建日期
     platformName: undefined, // 平台
-    mechanismStatus: route.query?.typeValue,
+    mechanismStatus: route.query?.typeValue ?? undefined, // 审批状态
     orderByColumn: 'create_time',
     isAsc: 'desc',
   }
