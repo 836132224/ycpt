@@ -1,8 +1,10 @@
 package com.ruoyi.pricemechanismfillingmain.mapper;
 
+import com.ruoyi.common.annotation.DataScope;
 import com.ruoyi.common.annotation.DataSource;
 import com.ruoyi.common.enums.DataSourceType;
 import com.ruoyi.pricemechanismfillingmain.domain.PriceMechanismActivityMaterial;
+import com.ruoyi.pricemechanismfillingmain.domain.PriceMechanismFillingMain;
 import com.ruoyi.pricemechanismfillingmain.dto.MechanismExportDto;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
@@ -75,5 +77,7 @@ public interface PriceMechanismActivityMaterialMapper  {
     // PriceMechanismActivityMaterialMapper.java
     List<PriceMechanismActivityMaterial> selectByActivityIds(@Param("activityIds") List<String> activityIds);
 
-    List<MechanismExportDto> selectExportList();
+    @DataScope(deptAlias = "d",dataSourceAlias = "mysql_38.price_calculation.", userAlias = "u")
+    List<MechanismExportDto> selectExportList(MechanismExportDto mechanismExportDto);
+
 }
