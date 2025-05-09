@@ -94,6 +94,7 @@ import { listPriceMechanism, copyMechanism, getMechanismById } from "@/api/calcu
 import dialogInfoVis from "./components/dialogInfo.vue";
 import watchDetail from "./components/watchDetail.vue";
 import { parseTime } from "@/utils/ruoyi.js";
+import { ElMessage } from 'element-plus'
 const { proxy } = getCurrentInstance();
 const { approve_status, platform_options } = proxy.useDict("approve_status", "platform_options");
 const route = useRoute();
@@ -214,11 +215,15 @@ function getList () {
     params.endTime = queryParams.value.approvalTime[1]
   }
   listPriceMechanism(params).then(res => {
-    if (res.code == 200) {
-      tableData.value = res.rows;
-      total.value = res.total;
-      loading.value = false;
-    }
+    tableData.value = res?.rows;
+    total.value = res?.total;
+    loading.value = false;
+  }).catch(err => {
+    ElMessage({
+      message: err || 'Error',
+      type: 'error',
+    })
+    loading.value = false;
   })
 }
 const resetQuery = () => {
