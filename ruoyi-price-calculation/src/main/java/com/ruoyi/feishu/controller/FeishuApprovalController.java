@@ -349,7 +349,7 @@ public class FeishuApprovalController {
 
             // 将 cacheKey 放入 redirect_uri 的 query 中
             String redirectUri = URLEncoder.encode(
-                    "http://internalai1.xajuzi.com/priceCalculation/watchView?mechanismId="+mechanismId+"&activeType="+activeType,
+                    "http://internalai1.xajuzi.com/prod-api/priceCalculation/watchView?mechanismId="+mechanismId+"&activeType="+activeType,
                     "UTF-8"
             );
 
