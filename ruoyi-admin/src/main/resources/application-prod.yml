@@ -118,3 +118,12 @@ user:
         # 密码锁定时间（默认10分钟）
         lockTime: 10
 
+app:
+    appId: cli_a76b450c2fe3100c
+    appSecret: OnhtB20SMnTRFkiBjvE35cbo0Ku3behB
+    approvalCode: 3679BEDB-F615-4998-A8A7-1CF22F1BBD01
+
+# 数据源配置
+datasource:
+    aliases:
+        priceCalculation: mysql_38.price_calculation.
