@@ -356,6 +356,23 @@ function handleSave (type) {
         params.activities = activities.value.tableData
         params.mechanismStatus = 2
         console.log(params, '审批');
+        const isTrue = params.activities.every(res => {
+          const minPurchasePrice = res.minPurchasePrice ? Number(res.minPurchasePrice) : 0
+          const packageDiscountRate = res.packageDiscountRate ? Number(res.packageDiscountRate) : 0
+          const def1 = res.def1 ? Number(res.def1) : 0
+          const def2 = res.def2 ? Number(res.def2) : 0
+          if (minPurchasePrice < 0 && packageDiscountRate < 0 && def1 < 0 && def2 < 0) {
+            return true
+          } else {
+            return false
+          }
+        })
+        if (isTrue) {
+          proxy.$modal.msgError("请重新测算");
+          loading.value = false
+          isReport.value = 1
+          return false
+        }
         approvalSubmit(params).then(response => {
           proxy.$modal.msgSuccess("操作成功");
           loading.value = false

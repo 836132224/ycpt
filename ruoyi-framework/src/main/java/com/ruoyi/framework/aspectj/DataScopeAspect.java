@@ -8,11 +8,16 @@ import com.ruoyi.common.core.domain.entity.SysUser;
 import com.ruoyi.common.core.domain.model.LoginUser;
 import com.ruoyi.common.core.text.Convert;
 import com.ruoyi.common.utils.SecurityUtils;
+import com.ruoyi.common.utils.SpringUtil;
 import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.framework.security.context.PermissionContextHolder;
 import org.aspectj.lang.JoinPoint;
 import org.aspectj.lang.annotation.Aspect;
 import org.aspectj.lang.annotation.Before;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
@@ -56,6 +61,10 @@ public class DataScopeAspect
      * 数据权限过滤关键字
      */
     public static final String DATA_SCOPE = "dataScope";
+    private static final Logger log = LoggerFactory.getLogger(DataScopeAspect.class);
+
+    @Autowired
+    private static ApplicationContext applicationContext;
 
     @Before("@annotation(controllerDataScope)")
     public void doBefore(JoinPoint point, DataScope controllerDataScope) throws Throwable
@@ -91,6 +100,21 @@ public class DataScopeAspect
      */
     public static void dataScopeFilter(JoinPoint joinPoint, SysUser user, String deptAlias, String userAlias, String dataSourceAlias, String permission)
     {
+        // 如果 dataSourceAlias 是以 #{ 开头的 SpEL 表达式，则进行解析
+        // 处理${}格式的配置值
+        if (dataSourceAlias != null && dataSourceAlias.startsWith("${") && dataSourceAlias.endsWith("}")) {
+            try {
+                String propertyKey = dataSourceAlias.substring(2, dataSourceAlias.length() - 1);
+                dataSourceAlias = SpringUtil.getApplicationContext().getEnvironment().getProperty(propertyKey);
+                if (dataSourceAlias == null) {
+                    dataSourceAlias = "";
+                }
+            } catch (Exception e) {
+                log.error("解析dataSourceAlias异常", e);
+                dataSourceAlias = "";
+            }
+        }
+
         StringBuilder sqlString = new StringBuilder();
         List<String> conditions = new ArrayList<String>();
         List<String> scopeCustomIds = new ArrayList<String>();
@@ -168,6 +192,10 @@ public class DataScopeAspect
             {
                 BaseEntity baseEntity = (BaseEntity) params;
                 baseEntity.getParams().put(DATA_SCOPE, " AND (" + sqlString.substring(4) + ")");
+                // 将解析后的dataSourceAlias放入params
+                if (dataSourceAlias != null) {
+                    baseEntity.getParams().put("dataSourceAlias", dataSourceAlias);
+                }
             }
         }
     }

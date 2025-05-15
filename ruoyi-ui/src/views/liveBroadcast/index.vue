@@ -7,20 +7,20 @@
     <el-form :model="queryParams" ref="queryRef" class="responsive-form" label-width="96px">
       <el-row :gutter="20">
         <!-- 达人名称 -->
-        <el-col v-if="activeName == '0'" :xs="24" :sm="24" :md="12" :lg="8" :xl="5">
+        <el-col v-if="activeName == '0'" :xs="24" :sm="24" :md="12" :lg="8" :xl="6">
           <el-form-item label="达人名称" prop="expertName" class="form-item-responsive">
             <el-input v-model="queryParams.expertName" placeholder="请输入达人名称" clearable @keyup.enter="handleQuery" />
           </el-form-item>
         </el-col>
 
         <!-- 审批日期 -->
-        <el-col :xs="24" :sm="24" :md="12" :lg="8" :xl="5" v-if="innerwidth > 992">
+        <el-col :xs="24" :sm="24" :md="12" :lg="8" :xl="6" v-if="innerwidth > 992">
           <el-form-item label="审批创建日期" prop="approvalTime" class="form-item-responsive">
             <el-date-picker v-model="queryParams.approvalTime" type="datetimerange" range-separator="-"
               start-placeholder="开始日期" end-placeholder="结束日期" value-format="YYYY-MM-DD HH:mm:ss" style="width: 100%" />
           </el-form-item>
         </el-col>
-        <el-col :xs="24" :sm="24" :md="12" :lg="8" :xl="5" v-if="innerwidth <= 992">
+        <el-col :xs="24" :sm="24" :md="12" :lg="8" :xl="6" v-if="innerwidth <= 992">
           <el-form-item label="审批创建日期" prop="approvalTime" class="form-item-responsive">
             <div class="datetimes" v-if="queryParams.approvalTime.length > 0" @click="showPicker = true">
               {{ queryParams.approvalTime[0] + ' - ' + queryParams.approvalTime[0] }}
@@ -28,7 +28,7 @@
             <div class="datetime" v-if="queryParams.approvalTime.length === 0" @click="showPicker = true">点击选择日期 </div>
           </el-form-item>
         </el-col>
-        <el-col :xs="24" :sm="24" :md="12" :lg="8" :xl="5">
+        <el-col :xs="24" :sm="24" :md="12" :lg="8" :xl="6">
           <el-form-item label="平台" prop="platformName" class="form-item-responsive">
             <el-select v-model.trim="queryParams.platformName" placeholder="请选择平台" clearable>
               <el-option v-for="dict in platform_options" :key="dict.value" :label="dict.label"
@@ -36,7 +36,7 @@
             </el-select>
           </el-form-item>
         </el-col>
-        <el-col :xs="24" :sm="24" :md="12" :lg="8" :xl="5">
+        <el-col :xs="24" :sm="24" :md="12" :lg="8" :xl="6">
           <el-form-item label="审批状态" prop="mechanismStatus" class="form-item-responsive">
             <el-select v-model.trim="queryParams.mechanismStatus" placeholder="请选择审批状态" clearable>
               <el-option v-for="dict in mechanismStatusList" :key="dict.value" :label="dict.label"
@@ -44,8 +44,18 @@
             </el-select>
           </el-form-item>
         </el-col>
+        <el-col :xs="24" :sm="24" :md="12" :lg="8" :xl="6">
+          <el-form-item label="手机号" prop="userPhone" class="form-item-responsive">
+            <el-input v-model.trim="queryParams.userPhone" placeholder="请输入手机号" clearable @keyup.enter="handleQuery" />
+          </el-form-item>
+        </el-col>
+        <el-col :xs="24" :sm="24" :md="12" :lg="8" :xl="6">
+          <el-form-item label="填报人" prop="userName" class="form-item-responsive">
+            <el-input v-model.trim="queryParams.userName" placeholder="请输入填报人" clearable @keyup.enter="handleQuery" />
+          </el-form-item>
+        </el-col>
         <!-- 操作按钮 -->
-        <el-col :xs="24" :sm="24" :md="24" :lg="8" :xl="4">
+        <el-col :xs="24" :sm="24" :md="24" :lg="8" :xl="6">
           <el-form-item class="form-item-responsive" label-width="0">
             <el-button type="primary" plain icon="Search" @click="handleQuery"
               style="margin-right: 10px;margin-bottom: 10px;">
