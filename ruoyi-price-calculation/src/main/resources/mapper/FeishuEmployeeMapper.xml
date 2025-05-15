@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.org.feishuemployee.mapper.FeishuEmployeeMapper">
+
+    <resultMap type="FeishuEmployee" id="FeishuEmployeeResult">
+        <result property="id"    column="id"    />
+        <result property="name"    column="name"    />
+        <result property="mobile"    column="mobile"    />
+        <result property="email"    column="email"    />
+        <result property="deptId"    column="dept_id"    />
+        <result property="leaderId"    column="leader_id"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectFeishuEmployeeVo">
+        select id, name, mobile, email, dept_id, leader_id, create_time, update_time from feishu_employee
+    </sql>
+
+    <select id="selectFeishuEmployeeList" parameterType="FeishuEmployee" resultMap="FeishuEmployeeResult">
+        <include refid="selectFeishuEmployeeVo"/>
+        <where>
+            <if test="name != null  and name != ''"> and name like concat('%', #{name}, '%')</if>
+            <if test="mobile != null  and mobile != ''"> and mobile = #{mobile}</if>
+            <if test="email != null  and email != ''"> and email = #{email}</if>
+            <if test="deptId != null "> and dept_id = #{deptId}</if>
+            <if test="leaderId != null "> and leader_id = #{leaderId}</if>
+        </where>
+    </select>
+
+    <select id="selectFeishuEmployeeById" parameterType="String" resultMap="FeishuEmployeeResult">
+        <include refid="selectFeishuEmployeeVo"/>
+        where id = #{id}
+    </select>
+    <select id="selectByDeptId" resultType="com.alibaba.fastjson2.JSONObject">
+        <include refid="selectFeishuEmployeeVo"/>
+        where dept_id = #{deptId}
+    </select>
+
+    <insert id="insertFeishuEmployee" parameterType="FeishuEmployee">
+        insert into feishu_employee
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="id != null">id,</if>
+            <if test="name != null and name != ''">name,</if>
+            <if test="mobile != null">mobile,</if>
+            <if test="email != null">email,</if>
+            <if test="deptId != null">dept_id,</if>
+            <if test="leaderId != null">leader_id,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateTime != null">update_time,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="id != null">#{id},</if>
+            <if test="name != null and name != ''">#{name},</if>
+            <if test="mobile != null">#{mobile},</if>
+            <if test="email != null">#{email},</if>
+            <if test="deptId != null">#{deptId},</if>
+            <if test="leaderId != null">#{leaderId},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+        </trim>
+    </insert>
+
+    <update id="updateFeishuEmployee" parameterType="FeishuEmployee">
+        update feishu_employee
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="name != null and name != ''">name = #{name},</if>
+            <if test="mobile != null">mobile = #{mobile},</if>
+            <if test="email != null">email = #{email},</if>
+            <if test="deptId != null">dept_id = #{deptId},</if>
+            <if test="leaderId != null">leader_id = #{leaderId},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteFeishuEmployeeById" parameterType="String">
+        delete from feishu_employee where id = #{id}
+    </delete>
+
+    <delete id="deleteFeishuEmployeeByIds" parameterType="String">
+        delete from feishu_employee where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

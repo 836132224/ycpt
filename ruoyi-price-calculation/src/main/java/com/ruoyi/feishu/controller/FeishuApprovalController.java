@@ -21,9 +21,11 @@ import com.ruoyi.feishu.service.FeishuAuthService;
 import com.ruoyi.framework.web.service.SysPermissionService;
 import com.ruoyi.framework.web.service.TokenService;
 import com.ruoyi.pricemechanismfillingmain.domain.PriceMechanismFillingMain;
+import com.ruoyi.pricemechanismfillingmain.dto.PriceMechanismActivityDto;
 import com.ruoyi.pricemechanismfillingmain.dto.PriceMechanismFillingRequestDto;
 import com.ruoyi.pricemechanismfillingmain.service.IPriceMechanismFillingMainService;
 import com.ruoyi.system.service.ISysUserService;
+import com.ruoyi.untils.ValidationUtils;
 import lombok.extern.slf4j.Slf4j;
 import lombok.val;
 import org.apache.commons.codec.digest.DigestUtils;
@@ -266,7 +268,26 @@ public class FeishuApprovalController {
             number.put("value", priceMechanismFillingRequestDto.getId());
             formData.add(number);
             String form = JSONArray.toJSONString(formData);
+            List<PriceMechanismActivityDto> activities = priceMechanismFillingRequestDto.getActivities();
+            for (PriceMechanismActivityDto activity : activities) {
+                BigDecimal minPurchasePrice = activity.getMinPurchasePrice();
+                BigDecimal packageDiscountRate = activity.getPackageDiscountRate();
+                String liveFinalEvaluationResult = activity.getLiveFinalEvaluationResult();
+                BigDecimal lowestPostTaxIncome = activity.getLowestPostTaxIncome();
+                String lowestFinalEvaluationResult = activity.getLowestFinalEvaluationResult();
+                BigDecimal liveStreamingRevenueAfterTax = activity.getLiveStreamingRevenueAfterTax();
+                if (ValidationUtils.isAnyNull(
+                        liveFinalEvaluationResult,
+                        lowestFinalEvaluationResult) ||
+                        ValidationUtils.isAnyNullOrZero(
+                                minPurchasePrice,
+                                packageDiscountRate,
+                                lowestPostTaxIncome,
+                                liveStreamingRevenueAfterTax)) {
 
+                    return AjaxResult.error("请检查机制数据，存在不合理数据");
+                }
+            }
             // 提交审批
             JSONObject jsonObject = feishuApprovalService.submitApproval(feishuUserId, form);
             log.info("飞书审批提交结果：{}", jsonObject);
