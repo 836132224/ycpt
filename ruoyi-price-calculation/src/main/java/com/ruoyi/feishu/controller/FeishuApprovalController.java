@@ -289,13 +289,13 @@ public class FeishuApprovalController {
                 }
             }
             // 提交审批
-//            JSONObject jsonObject = feishuApprovalService.submitApproval(feishuUserId, form);
-//            log.info("飞书审批提交结果：{}", jsonObject);
-//            JSONObject data = jsonObject.getJSONObject("data");
-//            String approvalCode = data.getString("instance_code");
-//
-//            priceMechanismFillingRequestDto.setApprovalProcessId(approvalCode);
-//            int i = feishuApprovalService.syncApprovalStatus(approvalCode);
+            JSONObject jsonObject = feishuApprovalService.submitApproval(feishuUserId, form);
+            log.info("飞书审批提交结果：{}", jsonObject);
+            JSONObject data = jsonObject.getJSONObject("data");
+            String approvalCode = data.getString("instance_code");
+
+            priceMechanismFillingRequestDto.setApprovalProcessId(approvalCode);
+            int i = feishuApprovalService.syncApprovalStatus(approvalCode);
             BeanUtils.copyProperties(priceMechanismFillingRequestDto, priceMechanismFillingMain);
             BigDecimal commissionRate = priceMechanismFillingMain.getCommissionRate();
             if (commissionRate != null) {
@@ -303,19 +303,19 @@ public class FeishuApprovalController {
                 priceMechanismFillingMain.setCommissionRate(commissionRateDecimal);
             }
             String approvalResult = "进行中";
-//            if (i == 2) {
-//                approvalResult = "进行中";
-//            } else if (i == 3) {
-//                approvalResult = "已结束";
-//            } else if (i == 4) {
-//                approvalResult = "已结束";
-//            } else if (i == 1) {
-//                approvalResult = "已结束";
-//            } else if (i == 5) {
-//                approvalResult = "已结束";
-//            } else {
-//                approvalResult = "未发起";
-//            }
+            if (i == 2) {
+                approvalResult = "进行中";
+            } else if (i == 3) {
+                approvalResult = "已结束";
+            } else if (i == 4) {
+                approvalResult = "已结束";
+            } else if (i == 1) {
+                approvalResult = "已结束";
+            } else if (i == 5) {
+                approvalResult = "已结束";
+            } else {
+                approvalResult = "未发起";
+            }
             priceMechanismFillingMain.setApprovalResult(approvalResult);
             priceMechanismFillingMainService.updatePriceMechanismFillingMain(priceMechanismFillingMain);
             return AjaxResult.success("提交成功，请前往飞书审批流程查看详情", url);
