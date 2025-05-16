@@ -361,14 +361,14 @@ function handleSave (type) {
           const packageDiscountRate = res.packageDiscountRate ? Number(res.packageDiscountRate) : 0
           const def1 = res.def1 ? Number(res.def1) : 0
           const def2 = res.def2 ? Number(res.def2) : 0
-          if (minPurchasePrice < 0 && packageDiscountRate < 0 && def1 < 0 && def2 < 0) {
+          if (minPurchasePrice <= 0 && packageDiscountRate <= 0 && def1 <= 0 && def2 <= 0) {
             return true
           } else {
             return false
           }
         })
         if (isTrue) {
-          proxy.$modal.msgError("请重新测算");
+          proxy.$modal.msgError("请检查机制数据，存在不合理数据");
           loading.value = false
           isReport.value = 1
           return false
