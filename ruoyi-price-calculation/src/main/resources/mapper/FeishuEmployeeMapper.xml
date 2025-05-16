@@ -7,26 +7,60 @@
     <resultMap type="FeishuEmployee" id="FeishuEmployeeResult">
         <result property="id"    column="id"    />
         <result property="name"    column="name"    />
-        <result property="mobile"    column="mobile"    />
-        <result property="email"    column="email"    />
-        <result property="deptId"    column="dept_id"    />
         <result property="leaderId"    column="leader_id"    />
+        <result property="city"    column="city"    />
+        <result property="country"    column="country"    />
+        <result property="customAttrs"    column="custom_attrs"    />
+        <result property="departmentIds"    column="department_ids"    />
+        <result property="description"    column="description"    />
+        <result property="email"    column="email"    />
+        <result property="employeeNo"    column="employee_no"    />
+        <result property="employeeType"    column="employee_type"    />
+        <result property="gender"    column="gender"    />
+        <result property="isTenantManager"    column="is_tenant_manager"    />
+        <result property="jobTitle"    column="job_title"    />
+        <result property="joinTime"    column="join_time"    />
+        <result property="mobile"    column="mobile"    />
+        <result property="deptId"    column="dept_id"    />
+        <result property="status"    column="status"    />
+        <result property="unionId"    column="union_id"    />
+        <result property="workStation"    column="work_station"    />
+        <result property="mobileVisible"    column="mobile_visible"    />
+        <result property="openId"    column="open_id"    />
+        <result property="createBy"    column="create_by"    />
         <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
         <result property="updateTime"    column="update_time"    />
     </resultMap>
 
     <sql id="selectFeishuEmployeeVo">
-        select id, name, mobile, email, dept_id, leader_id, create_time, update_time from feishu_employee
+        select id, name, leader_id, city, country, custom_attrs, department_ids, description, email, employee_no, employee_type, gender, is_tenant_manager, job_title, join_time, mobile, dept_id, status, union_id, work_station, mobile_visible, open_id, create_by, create_time, update_by, update_time from feishu_employee
     </sql>
 
     <select id="selectFeishuEmployeeList" parameterType="FeishuEmployee" resultMap="FeishuEmployeeResult">
         <include refid="selectFeishuEmployeeVo"/>
         <where>
             <if test="name != null  and name != ''"> and name like concat('%', #{name}, '%')</if>
-            <if test="mobile != null  and mobile != ''"> and mobile = #{mobile}</if>
+            <if test="leaderId != null  and leaderId != ''"> and leader_id = #{leaderId}</if>
+            <if test="city != null  and city != ''"> and city = #{city}</if>
+            <if test="country != null  and country != ''"> and country = #{country}</if>
+            <if test="customAttrs != null  and customAttrs != ''"> and custom_attrs = #{customAttrs}</if>
+            <if test="departmentIds != null  and departmentIds != ''"> and department_ids = #{departmentIds}</if>
+            <if test="description != null  and description != ''"> and description = #{description}</if>
             <if test="email != null  and email != ''"> and email = #{email}</if>
-            <if test="deptId != null "> and dept_id = #{deptId}</if>
-            <if test="leaderId != null "> and leader_id = #{leaderId}</if>
+            <if test="employeeNo != null  and employeeNo != ''"> and employee_no = #{employeeNo}</if>
+            <if test="employeeType != null "> and employee_type = #{employeeType}</if>
+            <if test="gender != null "> and gender = #{gender}</if>
+            <if test="isTenantManager != null  and isTenantManager != ''"> and is_tenant_manager = #{isTenantManager}</if>
+            <if test="jobTitle != null  and jobTitle != ''"> and job_title = #{jobTitle}</if>
+            <if test="joinTime != null  and joinTime != ''"> and join_time = #{joinTime}</if>
+            <if test="mobile != null  and mobile != ''"> and mobile = #{mobile}</if>
+            <if test="deptId != null  and deptId != ''"> and dept_id = #{deptId}</if>
+            <if test="status != null  and status != ''"> and status = #{status}</if>
+            <if test="unionId != null  and unionId != ''"> and union_id = #{unionId}</if>
+            <if test="workStation != null  and workStation != ''"> and work_station = #{workStation}</if>
+            <if test="mobileVisible != null  and mobileVisible != ''"> and mobile_visible = #{mobileVisible}</if>
+            <if test="openId != null  and openId != ''"> and open_id = #{openId}</if>
         </where>
     </select>
 
@@ -34,31 +68,63 @@
         <include refid="selectFeishuEmployeeVo"/>
         where id = #{id}
     </select>
-    <select id="selectByDeptId" resultType="com.alibaba.fastjson2.JSONObject">
-        <include refid="selectFeishuEmployeeVo"/>
-        where dept_id = #{deptId}
-    </select>
 
     <insert id="insertFeishuEmployee" parameterType="FeishuEmployee">
         insert into feishu_employee
         <trim prefix="(" suffix=")" suffixOverrides=",">
             <if test="id != null">id,</if>
             <if test="name != null and name != ''">name,</if>
-            <if test="mobile != null">mobile,</if>
-            <if test="email != null">email,</if>
-            <if test="deptId != null">dept_id,</if>
             <if test="leaderId != null">leader_id,</if>
+            <if test="city != null">city,</if>
+            <if test="country != null">country,</if>
+            <if test="customAttrs != null">custom_attrs,</if>
+            <if test="departmentIds != null">department_ids,</if>
+            <if test="description != null">description,</if>
+            <if test="email != null">email,</if>
+            <if test="employeeNo != null">employee_no,</if>
+            <if test="employeeType != null">employee_type,</if>
+            <if test="gender != null">gender,</if>
+            <if test="isTenantManager != null">is_tenant_manager,</if>
+            <if test="jobTitle != null">job_title,</if>
+            <if test="joinTime != null">join_time,</if>
+            <if test="mobile != null">mobile,</if>
+            <if test="deptId != null">dept_id,</if>
+            <if test="status != null">status,</if>
+            <if test="unionId != null">union_id,</if>
+            <if test="workStation != null">work_station,</if>
+            <if test="mobileVisible != null">mobile_visible,</if>
+            <if test="openId != null">open_id,</if>
+            <if test="createBy != null">create_by,</if>
             <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
             <if test="updateTime != null">update_time,</if>
         </trim>
         <trim prefix="values (" suffix=")" suffixOverrides=",">
             <if test="id != null">#{id},</if>
             <if test="name != null and name != ''">#{name},</if>
-            <if test="mobile != null">#{mobile},</if>
-            <if test="email != null">#{email},</if>
-            <if test="deptId != null">#{deptId},</if>
             <if test="leaderId != null">#{leaderId},</if>
+            <if test="city != null">#{city},</if>
+            <if test="country != null">#{country},</if>
+            <if test="customAttrs != null">#{customAttrs},</if>
+            <if test="departmentIds != null">#{departmentIds},</if>
+            <if test="description != null">#{description},</if>
+            <if test="email != null">#{email},</if>
+            <if test="employeeNo != null">#{employeeNo},</if>
+            <if test="employeeType != null">#{employeeType},</if>
+            <if test="gender != null">#{gender},</if>
+            <if test="isTenantManager != null">#{isTenantManager},</if>
+            <if test="jobTitle != null">#{jobTitle},</if>
+            <if test="joinTime != null">#{joinTime},</if>
+            <if test="mobile != null">#{mobile},</if>
+            <if test="deptId != null">#{deptId},</if>
+            <if test="status != null">#{status},</if>
+            <if test="unionId != null">#{unionId},</if>
+            <if test="workStation != null">#{workStation},</if>
+            <if test="mobileVisible != null">#{mobileVisible},</if>
+            <if test="openId != null">#{openId},</if>
+            <if test="createBy != null">#{createBy},</if>
             <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
             <if test="updateTime != null">#{updateTime},</if>
         </trim>
     </insert>
@@ -67,11 +133,29 @@
         update feishu_employee
         <trim prefix="SET" suffixOverrides=",">
             <if test="name != null and name != ''">name = #{name},</if>
-            <if test="mobile != null">mobile = #{mobile},</if>
-            <if test="email != null">email = #{email},</if>
-            <if test="deptId != null">dept_id = #{deptId},</if>
             <if test="leaderId != null">leader_id = #{leaderId},</if>
+            <if test="city != null">city = #{city},</if>
+            <if test="country != null">country = #{country},</if>
+            <if test="customAttrs != null">custom_attrs = #{customAttrs},</if>
+            <if test="departmentIds != null">department_ids = #{departmentIds},</if>
+            <if test="description != null">description = #{description},</if>
+            <if test="email != null">email = #{email},</if>
+            <if test="employeeNo != null">employee_no = #{employeeNo},</if>
+            <if test="employeeType != null">employee_type = #{employeeType},</if>
+            <if test="gender != null">gender = #{gender},</if>
+            <if test="isTenantManager != null">is_tenant_manager = #{isTenantManager},</if>
+            <if test="jobTitle != null">job_title = #{jobTitle},</if>
+            <if test="joinTime != null">join_time = #{joinTime},</if>
+            <if test="mobile != null">mobile = #{mobile},</if>
+            <if test="deptId != null">dept_id = #{deptId},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="unionId != null">union_id = #{unionId},</if>
+            <if test="workStation != null">work_station = #{workStation},</if>
+            <if test="mobileVisible != null">mobile_visible = #{mobileVisible},</if>
+            <if test="openId != null">open_id = #{openId},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
             <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
             <if test="updateTime != null">update_time = #{updateTime},</if>
         </trim>
         where id = #{id}

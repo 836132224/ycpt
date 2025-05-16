@@ -1,14 +1,15 @@
 package com.ruoyi.org.feishuemployee.mapper;
 
-import com.alibaba.fastjson2.JSONObject;
 import com.ruoyi.org.feishuemployee.domain.FeishuEmployee;
 
 import java.util.List;
+
+
 /**
  * 员工信息Mapper接口
  * 
  * @author ruoyi
- * @date 2025-05-14
+ * @date 2025-05-16
  */
 public interface FeishuEmployeeMapper 
 {
@@ -59,6 +60,4 @@ public interface FeishuEmployeeMapper
      * @return 结果
      */
     public int deleteFeishuEmployeeByIds(String[] ids);
-
-    List<JSONObject> selectByDeptId(String deptId);
 }

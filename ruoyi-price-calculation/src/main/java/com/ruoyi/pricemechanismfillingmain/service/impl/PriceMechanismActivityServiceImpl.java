@@ -458,8 +458,10 @@ public class PriceMechanismActivityServiceImpl implements IPriceMechanismActivit
         String aPriceStatus = map.get("aPriceStatus").toString();
         String singlePriceStatus = map.get("singlePriceStatus").toString();
         String status = result.get("status").toString();
+
         if(status.equals("error")){
-            throw new RuntimeException("该物品测算规则未维护，请联系赵永霞进行维护后再进行测算");
+            String msg = result.get("message").toString();
+            throw new RuntimeException(msg);
         }
         //直播价毛利率
         String liveGrossMargin = result.get("value").toString();

@@ -9,41 +9,105 @@ import com.ruoyi.common.core.domain.BaseEntity;
  * 员工信息对象 feishu_employee
  * 
  * @author ruoyi
- * @date 2025-05-14
+ * @date 2025-05-16
  */
 public class FeishuEmployee extends BaseEntity
 {
     private static final long serialVersionUID = 1L;
 
-    /** 员工ID */
+    /** 员工ID（飞书的user_id） */
     private String id;
 
     /** 员工姓名 */
     @Excel(name = "员工姓名")
     private String name;
 
-    /** 手机号 */
-    @Excel(name = "手机号")
-    private String mobile;
+    /** 上级领导ID(飞书的leader_user_id) */
+    @Excel(name = "上级领导ID(飞书的leader_user_id)")
+    private String leaderId;
+
+    /** 城市 */
+    @Excel(name = "城市")
+    private String city;
+
+    /** 国家 */
+    @Excel(name = "国家")
+    private String country;
+
+    /** 自定义属性 */
+    @Excel(name = "自定义属性")
+    private String customAttrs;
+
+    /** 所属部门列表 */
+    @Excel(name = "所属部门列表")
+    private String departmentIds;
+
+    /** 描述 */
+    @Excel(name = "描述")
+    private String description;
 
     /** 邮箱 */
     @Excel(name = "邮箱")
     private String email;
 
-    /** 部门ID */
-    @Excel(name = "部门ID")
+    /** 员工编号 */
+    @Excel(name = "员工编号")
+    private String employeeNo;
+
+    /** 员工类型 */
+    @Excel(name = "员工类型")
+    private Long employeeType;
+
+    /** 性别 */
+    @Excel(name = "性别")
+    private Long gender;
+
+    /** 是否租户管理员 */
+    @Excel(name = "是否租户管理员")
+    private String isTenantManager;
+
+    /** 职位 */
+    @Excel(name = "职位")
+    private String jobTitle;
+
+    /** 入职时间（时间戳） */
+    @Excel(name = "入职时间", readConverterExp = "时=间戳")
+    private String joinTime;
+
+    /** 手机号 */
+    @Excel(name = "手机号")
+    private String mobile;
+
+    /** 部门排序信息 */
+    @Excel(name = "部门排序信息")
     private String deptId;
 
-    /** 上级领导ID */
-    @Excel(name = "上级领导ID")
-    private String leaderId;
+    /** 人员状态 */
+    @Excel(name = "人员状态")
+    private String status;
 
-    public void setId(String id)
+    /** unionId */
+    @Excel(name = "unionId")
+    private String unionId;
+
+    /** 工位 */
+    @Excel(name = "工位")
+    private String workStation;
+
+    /** 手机号是否可见 */
+    @Excel(name = "手机号是否可见")
+    private String mobileVisible;
+
+    /** openId */
+    @Excel(name = "openId")
+    private String openId;
+
+    public void setId(String id) 
     {
         this.id = id;
     }
 
-    public String getId()
+    public String getId() 
     {
         return id;
     }
@@ -58,14 +122,64 @@ public class FeishuEmployee extends BaseEntity
         return name;
     }
 
-    public void setMobile(String mobile) 
+    public void setLeaderId(String leaderId) 
     {
-        this.mobile = mobile;
+        this.leaderId = leaderId;
     }
 
-    public String getMobile() 
+    public String getLeaderId() 
     {
-        return mobile;
+        return leaderId;
+    }
+
+    public void setCity(String city) 
+    {
+        this.city = city;
+    }
+
+    public String getCity() 
+    {
+        return city;
+    }
+
+    public void setCountry(String country) 
+    {
+        this.country = country;
+    }
+
+    public String getCountry() 
+    {
+        return country;
+    }
+
+    public void setCustomAttrs(String customAttrs) 
+    {
+        this.customAttrs = customAttrs;
+    }
+
+    public String getCustomAttrs() 
+    {
+        return customAttrs;
+    }
+
+    public void setDepartmentIds(String departmentIds) 
+    {
+        this.departmentIds = departmentIds;
+    }
+
+    public String getDepartmentIds() 
+    {
+        return departmentIds;
+    }
+
+    public void setDescription(String description) 
+    {
+        this.description = description;
+    }
+
+    public String getDescription() 
+    {
+        return description;
     }
 
     public void setEmail(String email) 
@@ -78,24 +192,134 @@ public class FeishuEmployee extends BaseEntity
         return email;
     }
 
-    public void setDeptId(String deptId)
+    public void setEmployeeNo(String employeeNo) 
+    {
+        this.employeeNo = employeeNo;
+    }
+
+    public String getEmployeeNo() 
+    {
+        return employeeNo;
+    }
+
+    public void setEmployeeType(Long employeeType) 
+    {
+        this.employeeType = employeeType;
+    }
+
+    public Long getEmployeeType() 
+    {
+        return employeeType;
+    }
+
+    public void setGender(Long gender) 
+    {
+        this.gender = gender;
+    }
+
+    public Long getGender() 
+    {
+        return gender;
+    }
+
+    public void setIsTenantManager(String isTenantManager) 
+    {
+        this.isTenantManager = isTenantManager;
+    }
+
+    public String getIsTenantManager() 
+    {
+        return isTenantManager;
+    }
+
+    public void setJobTitle(String jobTitle) 
+    {
+        this.jobTitle = jobTitle;
+    }
+
+    public String getJobTitle() 
+    {
+        return jobTitle;
+    }
+
+    public void setJoinTime(String joinTime) 
+    {
+        this.joinTime = joinTime;
+    }
+
+    public String getJoinTime() 
+    {
+        return joinTime;
+    }
+
+    public void setMobile(String mobile) 
+    {
+        this.mobile = mobile;
+    }
+
+    public String getMobile() 
+    {
+        return mobile;
+    }
+
+    public void setDeptId(String deptId) 
     {
         this.deptId = deptId;
     }
 
-    public String getDeptId()
+    public String getDeptId() 
     {
         return deptId;
     }
 
-    public void setLeaderId(String leaderId)
+    public void setStatus(String status) 
     {
-        this.leaderId = leaderId;
+        this.status = status;
     }
 
-    public String getLeaderId()
+    public String getStatus() 
     {
-        return leaderId;
+        return status;
+    }
+
+    public void setUnionId(String unionId) 
+    {
+        this.unionId = unionId;
+    }
+
+    public String getUnionId() 
+    {
+        return unionId;
+    }
+
+    public void setWorkStation(String workStation) 
+    {
+        this.workStation = workStation;
+    }
+
+    public String getWorkStation() 
+    {
+        return workStation;
+    }
+
+    public void setMobileVisible(String mobileVisible) 
+    {
+        this.mobileVisible = mobileVisible;
+    }
+
+    public String getMobileVisible() 
+    {
+        return mobileVisible;
+    }
+
+    public void setOpenId(String openId) 
+    {
+        this.openId = openId;
+    }
+
+    public String getOpenId() 
+    {
+        return openId;
     }
 
     @Override
@@ -103,11 +327,29 @@ public class FeishuEmployee extends BaseEntity
         return new ToStringBuilder(this,ToStringStyle.MULTI_LINE_STYLE)
             .append("id", getId())
             .append("name", getName())
-            .append("mobile", getMobile())
-            .append("email", getEmail())
-            .append("deptId", getDeptId())
             .append("leaderId", getLeaderId())
+            .append("city", getCity())
+            .append("country", getCountry())
+            .append("customAttrs", getCustomAttrs())
+            .append("departmentIds", getDepartmentIds())
+            .append("description", getDescription())
+            .append("email", getEmail())
+            .append("employeeNo", getEmployeeNo())
+            .append("employeeType", getEmployeeType())
+            .append("gender", getGender())
+            .append("isTenantManager", getIsTenantManager())
+            .append("jobTitle", getJobTitle())
+            .append("joinTime", getJoinTime())
+            .append("mobile", getMobile())
+            .append("deptId", getDeptId())
+            .append("status", getStatus())
+            .append("unionId", getUnionId())
+            .append("workStation", getWorkStation())
+            .append("mobileVisible", getMobileVisible())
+            .append("openId", getOpenId())
+            .append("createBy", getCreateBy())
             .append("createTime", getCreateTime())
+            .append("updateBy", getUpdateBy())
             .append("updateTime", getUpdateTime())
             .toString();
     }

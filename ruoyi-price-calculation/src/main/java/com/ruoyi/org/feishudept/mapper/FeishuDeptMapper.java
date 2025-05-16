@@ -8,7 +8,7 @@ import java.util.List;
  * 部门信息Mapper接口
  * 
  * @author ruoyi
- * @date 2025-05-14
+ * @date 2025-05-16
  */
 public interface FeishuDeptMapper 
 {
@@ -50,7 +50,7 @@ public interface FeishuDeptMapper
      * @param id 部门信息主键
      * @return 结果
      */
-    public int deleteFeishuDeptById(Long id);
+    public int deleteFeishuDeptById(String id);
 
     /**
      * 批量删除部门信息
@@ -58,5 +58,5 @@ public interface FeishuDeptMapper
      * @param ids 需要删除的数据主键集合
      * @return 结果
      */
-    public int deleteFeishuDeptByIds(Long[] ids);
+    public int deleteFeishuDeptByIds(String[] ids);
 }

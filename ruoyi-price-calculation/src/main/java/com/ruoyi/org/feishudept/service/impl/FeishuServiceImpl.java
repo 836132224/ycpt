@@ -1,6 +1,7 @@
 package com.ruoyi.org.feishudept.service.impl;
 
 import com.alibaba.fastjson2.JSONObject;
+import com.ruoyi.common.utils.SecurityUtils;
 import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.feishu.service.FeishuApprovalService;
 import com.ruoyi.org.feishudept.domain.FeishuDept;
@@ -42,7 +43,7 @@ public class FeishuServiceImpl implements FeishuService {
     @Transactional
     public void syncOrganization() {
         // 1. 同步部门信息
-        syncDepartments();
+//        syncDepartments();
 
         // 2. 同步员工信息
         syncEmployees();
@@ -126,7 +127,6 @@ public class FeishuServiceImpl implements FeishuService {
             pageToken = data.getString("page_token");
 
         } while (pageToken != null && !pageToken.isEmpty());
-
         return allDepts;
     }
 
@@ -182,13 +182,20 @@ public class FeishuServiceImpl implements FeishuService {
      */
     private void syncDepartments() {
         List<JSONObject> deptList = getDepartmentList();
-
         for (JSONObject dept : deptList) {
+            System.out.println(dept);
             FeishuDept sysDept = new FeishuDept();
             sysDept.setId(dept.getString("open_department_id"));
+            sysDept.setLeaderUserId(dept.getString("leader_user_id"));
+            sysDept.setLeaders(dept.getString("leaders"));
+            sysDept.setMemberCount(dept.getLong("member_count"));
             sysDept.setName(dept.getString("name"));
+            sysDept.setOrder(dept.getString("order"));
             sysDept.setParentId(dept.getString("parent_department_id"));
+            sysDept.setPrimaryMemberCount(dept.getLong("primary_member_count"));
+            sysDept.setStatus(dept.getString("status"));
             sysDept.setCreateTime(new Date());
+            sysDept.setCreateBy("admin");
             FeishuDept feishuDept = deptMapper.selectFeishuDeptById(sysDept.getId());
             if(Objects.nonNull(feishuDept)){
                 deptMapper.updateFeishuDept(sysDept);
@@ -213,13 +220,31 @@ public class FeishuServiceImpl implements FeishuService {
                 FeishuEmployee employee = new FeishuEmployee();
                 employee.setId(emp.getString("user_id"));
                 employee.setName(emp.getString("name"));
-                employee.setMobile(emp.getString("mobile"));
-                employee.setEmail(emp.getString("email"));
-                employee.setDeptId(dept.getId());
-
                 // 处理上级领导
                 String leaderUserId = emp.getString("leader_user_id");
                 employee.setLeaderId(leaderUserId);
+                employee.setCity(emp.getString("city"));
+                employee.setCountry(emp.getString("country"));
+                employee.setCustomAttrs(emp.getString("custom_attrs"));
+                employee.setDepartmentIds(emp.getString("department_ids"));
+                employee.setDescription(emp.getString("description"));
+                employee.setEmail(emp.getString("email"));
+                employee.setEmployeeNo(emp.getString("employee_no"));
+                employee.setEmployeeType(emp.getLong("employee_type"));
+                employee.setGender(emp.getLong("gender"));
+                employee.setIsTenantManager(emp.getString("is_tenant_manager"));
+                employee.setJobTitle(emp.getString("job_title"));
+                employee.setJoinTime(emp.getString("join_time"));
+                employee.setMobileVisible(emp.getString("mobile_visible"));
+                employee.setMobile(emp.getString("mobile"));
+                employee.setOpenId(emp.getString("open_id"));
+                employee.setStatus(emp.getString("status"));
+                employee.setUnionId(emp.getString("union_id"));
+                employee.setWorkStation(emp.getString("work_station"));
+
+                employee.setDeptId(dept.getId());
+
+
 //                JSONObject leader = emp.getJSONObject("leader");
 //                if (leader != null) {
 //                    employee.setLeaderId(leader.getLong("leader_id"));
