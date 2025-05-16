@@ -19,7 +19,7 @@ public interface PriceMechanismFillingMainMapper  {
      * @param priceMechanismFillingMain 价格机制填报主
      * @return 价格机制填报主集合
      */
-    @DataScope(deptAlias = "d", dataSourceAlias = "${datasource.aliases.priceCalculation}", userAlias = "u")
+    @DataScope(deptAlias = "d", userAlias = "u")
     public List<PriceMechanismFillingMain> selectPriceMechanismFillingMainList(PriceMechanismFillingMain priceMechanismFillingMain);
 
     /**

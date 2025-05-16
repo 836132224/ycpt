@@ -29,7 +29,7 @@ public @interface DataScope
     /**
      * 数据源表的别名
      */
-    public String dataSourceAlias() default "";
+    public String dataSourceAlias() default "${datasource.aliases.priceCalculation}";
 
     /**
      * 权限字符（用于多个角色匹配符合要求的权限）默认根据权限注解@ss获取，多个权限用逗号分隔开来
