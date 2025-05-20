@@ -76,10 +76,5 @@ xss:
   # 匹配链接
   urlPatterns: /system/*,/monitor/*,/tool/*
 
-# 数据源配置
-datasource:
-  aliases:
-    priceCalculation: mysql_38.price_calculation.
-
 
 
