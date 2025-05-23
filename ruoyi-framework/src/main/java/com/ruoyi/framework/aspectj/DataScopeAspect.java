@@ -7,17 +7,20 @@ import com.ruoyi.common.core.domain.entity.SysRole;
 import com.ruoyi.common.core.domain.entity.SysUser;
 import com.ruoyi.common.core.domain.model.LoginUser;
 import com.ruoyi.common.core.text.Convert;
+import com.ruoyi.common.enums.DataSourceType;
 import com.ruoyi.common.utils.SecurityUtils;
 import com.ruoyi.common.utils.SpringUtil;
 import com.ruoyi.common.utils.StringUtils;
+import com.ruoyi.framework.datasource.DynamicDataSourceContextHolder;
 import com.ruoyi.framework.security.context.PermissionContextHolder;
 import org.aspectj.lang.JoinPoint;
 import org.aspectj.lang.annotation.Aspect;
 import org.aspectj.lang.annotation.Before;
-import org.slf4j.Logger;
+import org.slf4j.Logger; 
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
+import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
@@ -29,6 +32,7 @@ import java.util.List;
  * @author ruoyi
  */
 @Aspect
+@Order(2)
 @Component
 public class DataScopeAspect
 {
@@ -75,6 +79,7 @@ public class DataScopeAspect
 
     protected void handleDataScope(final JoinPoint joinPoint, DataScope controllerDataScope)
     {
+
         // 获取当前的用户
         LoginUser loginUser = SecurityUtils.getLoginUser();
         if (StringUtils.isNotNull(loginUser))
@@ -100,99 +105,121 @@ public class DataScopeAspect
      */
     public static void dataScopeFilter(JoinPoint joinPoint, SysUser user, String deptAlias, String userAlias, String dataSourceAlias, String permission)
     {
-        // 如果 dataSourceAlias 是以 #{ 开头的 SpEL 表达式，则进行解析
-        // 处理${}格式的配置值
-        if (dataSourceAlias != null && dataSourceAlias.startsWith("${") && dataSourceAlias.endsWith("}")) {
-            try {
-                String propertyKey = dataSourceAlias.substring(2, dataSourceAlias.length() - 1);
-                dataSourceAlias = SpringUtil.getApplicationContext().getEnvironment().getProperty(propertyKey);
-                if (dataSourceAlias == null) {
-                    dataSourceAlias = "";
-                }
-            } catch (Exception e) {
-                log.error("解析dataSourceAlias异常", e);
-                dataSourceAlias = "";
-            }
-        }
+        // 解析数据源别名
+        dataSourceAlias = resolveDataSourceAlias(dataSourceAlias);
+
+        // 获取当前数据源类型
+        String currentDataSource = DynamicDataSourceContextHolder.getDataSourceType();
+        boolean isSlave = DataSourceType.isSlave(currentDataSource);
 
         StringBuilder sqlString = new StringBuilder();
-        List<String> conditions = new ArrayList<String>();
-        List<String> scopeCustomIds = new ArrayList<String>();
-        user.getRoles().forEach(role -> {
-            if (DATA_SCOPE_CUSTOM.equals(role.getDataScope()) && StringUtils.equals(role.getStatus(), UserConstants.ROLE_NORMAL) && StringUtils.containsAny(role.getPermissions(), Convert.toStrArray(permission)))
-            {
-                scopeCustomIds.add(Convert.toStr(role.getRoleId()));
-            }
-        });
+        List<String> conditions = new ArrayList<>();
+        List<String> scopeCustomIds = collectCustomScopeRoleIds(user, permission);
+
         for (SysRole role : user.getRoles())
         {
+            if (shouldSkipRole(role, conditions, permission)) {
+                continue;
+            }
+
             String dataScope = role.getDataScope();
-            if (conditions.contains(dataScope) || StringUtils.equals(role.getStatus(), UserConstants.ROLE_DISABLE))
-            {
-                continue;
-            }
-            if (!StringUtils.containsAny(role.getPermissions(), Convert.toStrArray(permission)))
-            {
-                continue;
-            }
-            if (DATA_SCOPE_ALL.equals(dataScope))
-            {
-                sqlString = new StringBuilder();
-                conditions.add(dataScope);
-                break;
-            }
-            else if (DATA_SCOPE_CUSTOM.equals(dataScope))
-            {
-                if (scopeCustomIds.size() > 1)
-                {
-                    // 多个自定数据权限使用in查询，避免多次拼接。
-                    sqlString.append(StringUtils.format(" OR {}.dept_id IN ( SELECT dept_id FROM {}sys_role_dept WHERE role_id in ({}) ) ", deptAlias, dataSourceAlias, String.join(",", scopeCustomIds)));
-
-                }
-                else
-                {
-
-                    sqlString.append(StringUtils.format(" OR {}.dept_id IN ( SELECT dept_id FROM {}sys_role_dept WHERE role_id = {} ) ", deptAlias, dataSourceAlias, role.getRoleId()));
-
-                }
-            }
-            else if (DATA_SCOPE_DEPT.equals(dataScope))
-            {
-                sqlString.append(StringUtils.format(" OR {}.dept_id = {} ", deptAlias, user.getDeptId()));
-            }
-            else if (DATA_SCOPE_DEPT_AND_CHILD.equals(dataScope))
-            {
-                sqlString.append(StringUtils.format(" OR {}.dept_id IN ( SELECT dept_id FROM {}sys_dept WHERE dept_id = {} or find_in_set( {} , ancestors ) )", deptAlias,dataSourceAlias, user.getDeptId(), user.getDeptId()));
-            }
-            else if (DATA_SCOPE_SELF.equals(dataScope))
-            {
-                if (StringUtils.isNotBlank(userAlias))
-                {
-                    sqlString.append(StringUtils.format(" OR {}.user_id = {} ", userAlias, user.getUserId()));
-                }
-                else
-                {
-                    // 数据权限为仅本人且没有userAlias别名不查询任何数据
-                    sqlString.append(StringUtils.format(" OR {}.dept_id = 0 ", deptAlias));
-                }
+            switch (dataScope) {
+                case DATA_SCOPE_ALL:
+                    sqlString = new StringBuilder();
+                    conditions.add(dataScope);
+                    break;
+                case DATA_SCOPE_CUSTOM:
+                    handleCustomScope(deptAlias, dataSourceAlias, isSlave, sqlString, scopeCustomIds, role);
+                    break;
+                case DATA_SCOPE_DEPT:
+                    sqlString.append(StringUtils.format(" OR {}.dept_id = {} ", deptAlias, user.getDeptId()));
+                    break;
+                case DATA_SCOPE_DEPT_AND_CHILD:
+                    handleDeptAndChildScope(deptAlias, dataSourceAlias, isSlave, sqlString, user);
+                    break;
+                case DATA_SCOPE_SELF:
+                    handleSelfScope(deptAlias, userAlias, sqlString, user);
+                    break;
+                default:
+                    break;
             }
             conditions.add(dataScope);
         }
 
-        // 角色都不包含传递过来的权限字符，这个时候sqlString也会为空，所以要限制一下,不查询任何数据
-        if (StringUtils.isEmpty(conditions))
-        {
+        applyDataScopeCondition(joinPoint, deptAlias, sqlString, conditions, dataSourceAlias);
+    }
+
+    private static String resolveDataSourceAlias(String dataSourceAlias) {
+        if (dataSourceAlias != null && dataSourceAlias.startsWith("${") && dataSourceAlias.endsWith("}")) {
+            try {
+                String propertyKey = dataSourceAlias.substring(2, dataSourceAlias.length() - 1);
+                dataSourceAlias = SpringUtil.getApplicationContext().getEnvironment().getProperty(propertyKey);
+                return dataSourceAlias == null ? "" : dataSourceAlias;
+            } catch (Exception e) {
+                log.error("解析dataSourceAlias异常", e);
+                return "";
+            }
+        }
+        return dataSourceAlias;
+    }
+
+    private static List<String> collectCustomScopeRoleIds(SysUser user, String permission) {
+        List<String> scopeCustomIds = new ArrayList<>();
+        user.getRoles().forEach(role -> {
+            if (DATA_SCOPE_CUSTOM.equals(role.getDataScope())
+                && StringUtils.equals(role.getStatus(), UserConstants.ROLE_NORMAL)
+                && StringUtils.containsAny(role.getPermissions(), Convert.toStrArray(permission))) {
+                scopeCustomIds.add(Convert.toStr(role.getRoleId()));
+            }
+        });
+        return scopeCustomIds;
+    }
+
+    private static boolean shouldSkipRole(SysRole role, List<String> conditions, String permission) {
+        return conditions.contains(role.getDataScope())
+            || StringUtils.equals(role.getStatus(), UserConstants.ROLE_DISABLE)
+            || !StringUtils.containsAny(role.getPermissions(), Convert.toStrArray(permission));
+    }
+
+    private static void handleCustomScope(String deptAlias, String dataSourceAlias, boolean isSlave,
+                                        StringBuilder sqlString, List<String> scopeCustomIds, SysRole role) {
+        if (scopeCustomIds.size() > 1) {
+            String tablePrefix = isSlave ? dataSourceAlias : "";
+            sqlString.append(StringUtils.format(" OR {}.dept_id IN ( SELECT dept_id FROM {}sys_role_dept WHERE role_id in ({}) ) ",
+                deptAlias, tablePrefix, String.join(",", scopeCustomIds)));
+        } else {
+            String tablePrefix = isSlave ? dataSourceAlias : "";
+            sqlString.append(StringUtils.format(" OR {}.dept_id IN ( SELECT dept_id FROM {}sys_role_dept WHERE role_id = {} ) ",
+                deptAlias, tablePrefix, role.getRoleId()));
+        }
+    }
+
+    private static void handleDeptAndChildScope(String deptAlias, String dataSourceAlias, boolean isSlave,
+                                              StringBuilder sqlString, SysUser user) {
+        String tablePrefix = isSlave ? dataSourceAlias : "";
+        sqlString.append(StringUtils.format(" OR {}.dept_id IN ( SELECT dept_id FROM {}sys_dept WHERE dept_id = {} or find_in_set( {} , ancestors ) )",
+            deptAlias, tablePrefix, user.getDeptId(), user.getDeptId()));
+    }
+
+    private static void handleSelfScope(String deptAlias, String userAlias, StringBuilder sqlString, SysUser user) {
+        if (StringUtils.isNotBlank(userAlias)) {
+            sqlString.append(StringUtils.format(" OR {}.user_id = {} ", userAlias, user.getUserId()));
+        } else {
+            sqlString.append(StringUtils.format(" OR {}.dept_id = 0 ", deptAlias));
+        }
+    }
+
+    private static void applyDataScopeCondition(JoinPoint joinPoint, String deptAlias,
+                                              StringBuilder sqlString, List<String> conditions, String dataSourceAlias) {
+        if (StringUtils.isEmpty(conditions)) {
             sqlString.append(StringUtils.format(" OR {}.dept_id = 0 ", deptAlias));
         }
 
-        if (StringUtils.isNotBlank(sqlString.toString()))
-        {
+        if (StringUtils.isNotBlank(sqlString.toString())) {
             Object params = joinPoint.getArgs()[0];
-            if (StringUtils.isNotNull(params) && params instanceof BaseEntity)
-            {
+            if (StringUtils.isNotNull(params) && params instanceof BaseEntity) {
                 BaseEntity baseEntity = (BaseEntity) params;
                 baseEntity.getParams().put(DATA_SCOPE, " AND (" + sqlString.substring(4) + ")");
-                // 将解析后的dataSourceAlias放入params
                 if (dataSourceAlias != null) {
                     baseEntity.getParams().put("dataSourceAlias", dataSourceAlias);
                 }
