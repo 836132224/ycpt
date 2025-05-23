@@ -1,6 +1,7 @@
 package com.ruoyi.api.control;
 
 import com.alibaba.fastjson2.JSONObject;
+import com.ruoyi.common.annotation.Anonymous;
 import com.ruoyi.common.core.domain.AjaxResult;
 import com.ruoyi.untils.service.impl.CalculationServiceUtils;
 import org.springframework.beans.factory.annotation.Autowired;

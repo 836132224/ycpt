@@ -144,7 +144,20 @@ public class CalculationServiceUtils
 
             // 根据物料置换税率及其他信息
             List<Map<String, Object>> materialInfoList = calculationMapper.selectMaterialByCode(mechanismType, giftMaterialCodes.toString(), promotionLevel);
-
+            if(materialInfoList.size() == 0){
+                throw new IllegalArgumentException("所有商品不在物料档案库中，请联系陈敏茹维护");
+            }
+            //所有主品物料编码
+            String code = giftMaterialCodes.toString();
+            String[] split = code.split(",");
+            for (Map<String, Object> materialInfo : materialInfoList) {
+                //获取数据库中查询到的物料编码
+                String inventoryCode = materialInfo.get("inventory_code").toString();
+                //如果不存在该物料编码，则抛出异常
+                if (!Arrays.asList(split).contains(inventoryCode)) {
+                    throw new IllegalArgumentException("商品:" + inventoryCode + "不在物料档案库中，请联系陈敏茹维护");
+                }
+            }
 
             // 主品数量求和
             BigDecimal sumNum = BigDecimal.ZERO;
