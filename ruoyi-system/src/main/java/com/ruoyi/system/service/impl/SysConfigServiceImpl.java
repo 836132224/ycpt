@@ -3,6 +3,9 @@ package com.ruoyi.system.service.impl;
 import java.util.Collection;
 import java.util.List;
 import javax.annotation.PostConstruct;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import com.ruoyi.common.annotation.DataSource;
@@ -25,6 +28,7 @@ import com.ruoyi.system.service.ISysConfigService;
 @Service
 public class SysConfigServiceImpl implements ISysConfigService
 {
+    private static final Logger log = LoggerFactory.getLogger(SysConfigServiceImpl.class);
     @Autowired
     private SysConfigMapper configMapper;
 
@@ -65,10 +69,12 @@ public class SysConfigServiceImpl implements ISysConfigService
     public String selectConfigByKey(String configKey)
     {
         String configValue = Convert.toStr(redisCache.getCacheObject(getCacheKey(configKey)));
+
         if (StringUtils.isNotEmpty(configValue))
         {
             return configValue;
         }
+
         SysConfig config = new SysConfig();
         config.setConfigKey(configKey);
         SysConfig retConfig = configMapper.selectConfig(config);
@@ -91,7 +97,8 @@ public class SysConfigServiceImpl implements ISysConfigService
         String captchaEnabled = selectConfigByKey("sys.account.captchaEnabled");
         if (StringUtils.isEmpty(captchaEnabled))
         {
-            return true;
+            log.error("获取验证码开关参数失败值为{},返回默认值false",captchaEnabled);
+            return false;
         }
         return Convert.toBool(captchaEnabled);
     }
