@@ -16,12 +16,12 @@ public class PriceMechanismFillingMain extends BaseEntity {
 
     /** 填报人ID */
     @Excel(name = "填报人ID")
-    private Long userId;
+    private String userId;
 
     /**
      * 部门ID
      */
-    private Long deptId;
+    private String deptId;
 
     /** 电话号码 */
     @Excel(name = "电话号码")
@@ -223,13 +223,13 @@ public class PriceMechanismFillingMain extends BaseEntity {
         this.livePrice = livePrice;
     }
 
-    private List<Long> deptIds;
+    private List<String> deptIds;
 
-    public List<Long> getDeptIds() {
+    public List<String> getDeptIds() {
         return deptIds;
     }
 
-    public void setDeptIds(List<Long> deptIds) {
+    public void setDeptIds(List<String> deptIds) {
         this.deptIds = deptIds;
     }
 
@@ -244,11 +244,11 @@ public class PriceMechanismFillingMain extends BaseEntity {
         this.activities = activities;
     }
 
-    public Long getDeptId() {
+    public String getDeptId() {
         return deptId;
     }
 
-    public void setDeptId(Long deptId) {
+    public void setDeptId(String deptId) {
         this.deptId = deptId;
     }
 
@@ -277,11 +277,11 @@ public class PriceMechanismFillingMain extends BaseEntity {
         this.id = id;
     }
 
-    public Long getUserId() {
+    public String getUserId() {
         return userId;
     }
 
-    public void setUserId(Long userId) {
+    public void setUserId(String userId) {
         this.userId = userId;
     }
 

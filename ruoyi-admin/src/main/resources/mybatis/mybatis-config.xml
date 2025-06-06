@@ -16,5 +16,13 @@ PUBLIC "-//mybatis.org//DTD Config 3.0//EN"
         <!-- 使用驼峰命名法转换字段 -->
 		<!-- <setting name="mapUnderscoreToCamelCase" value="true"/> -->
 	</settings>
-	
+
+	<!-- 类型处理器 -->
+	<typeHandlers>
+		<!-- 字符串类型处理器 -->
+<!--		<typeHandler handler="org.apache.ibatis.type.StringTypeHandler"/>-->
+		<!-- 自定义字符串ID处理器 -->
+<!--		<typeHandler handler="com.ruoyi.common.mybatis.StringIdTypeHandler" javaType="java.lang.String" jdbcType="VARCHAR"/>-->
+
+	</typeHandlers>
 </configuration>

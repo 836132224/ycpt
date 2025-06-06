@@ -5,6 +5,7 @@ import com.ruoyi.common.annotation.Excel.ColumnType;
 import com.ruoyi.common.annotation.Excel.Type;
 import com.ruoyi.common.annotation.Excels;
 import com.ruoyi.common.core.domain.BaseEntity;
+import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.common.xss.Xss;
 import org.apache.commons.lang3.builder.ToStringBuilder;
 import org.apache.commons.lang3.builder.ToStringStyle;
@@ -25,12 +26,12 @@ public class SysUser extends BaseEntity
     private static final long serialVersionUID = 1L;
 
     /** 用户ID */
-    @Excel(name = "用户序号", type = Type.EXPORT, cellType = ColumnType.NUMERIC, prompt = "用户编号")
-    private Long userId;
+    @Excel(name = "用户序号", type = Type.EXPORT, cellType = ColumnType.STRING, prompt = "用户编号")
+    private String userId;
 
     /** 部门ID */
     @Excel(name = "部门编号", type = Type.IMPORT)
-    private Long deptId;
+    private String deptId;
 
     /** 用户账号 */
     @Excel(name = "登录名称")
@@ -79,6 +80,14 @@ public class SysUser extends BaseEntity
     @Excel(name = "飞书用户ID", type = Type.EXPORT)
     private String feishuUserId;
 
+    /** 领导标识 */
+    private String leaderId;
+    /** 领导名称 */
+    private String leaderName;
+    /** 领导组层级 */
+    private String ancestors;
+
+
     /** 部门对象 */
     @Excels({
         @Excel(name = "部门名称", targetAttr = "deptName", type = Type.EXPORT),
@@ -105,7 +114,7 @@ public class SysUser extends BaseEntity
 
     }
 
-    public SysUser(Long userId)
+    public SysUser(String userId)
     {
         this.userId = userId;
     }
@@ -118,12 +127,12 @@ public class SysUser extends BaseEntity
         this.feishuGlobalUserid = feishuGlobalUserid;
     }
 
-    public Long getUserId()
+    public String getUserId()
     {
         return userId;
     }
 
-    public void setUserId(Long userId)
+    public void setUserId(String userId)
     {
         this.userId = userId;
     }
@@ -133,17 +142,17 @@ public class SysUser extends BaseEntity
         return isAdmin(this.userId);
     }
 
-    public static boolean isAdmin(Long userId)
+    public static boolean isAdmin(String userId)
     {
-        return userId != null && 1L == userId;
+        return StringUtils.isNotEmpty(userId) && "1".equals(userId);
     }
 
-    public Long getDeptId()
+    public String getDeptId()
     {
         return deptId;
     }
 
-    public void setDeptId(Long deptId)
+    public void setDeptId(String deptId)
     {
         this.deptId = deptId;
     }
@@ -332,6 +341,30 @@ public class SysUser extends BaseEntity
         this.roleId = roleId;
     }
 
+    public String getLeaderId() {
+        return leaderId;
+    }
+
+    public void setLeaderId(String leaderId) {
+        this.leaderId = leaderId;
+    }
+
+    public String getLeaderName() {
+        return leaderName;
+    }
+
+    public void setLeaderName(String leaderName) {
+        this.leaderName = leaderName;
+    }
+
+    public String getAncestors() {
+        return ancestors;
+    }
+
+    public void setAncestors(String ancestors) {
+        this.ancestors = ancestors;
+    }
+
     @Override
     public String toString() {
         return new ToStringBuilder(this,ToStringStyle.MULTI_LINE_STYLE)
@@ -354,6 +387,9 @@ public class SysUser extends BaseEntity
             .append("updateTime", getUpdateTime())
             .append("feishuUnionId", getFeishuUnionId())
             .append("feiShuUserId", getFeishuUserId())
+            .append("leaderId", getLeaderId())
+            .append("leaderName", getLeaderName())
+            .append("ancestors", getAncestors())
             .append("updateTime", getUpdateTime())
             .append("remark", getRemark())
             .append("dept", getDept())

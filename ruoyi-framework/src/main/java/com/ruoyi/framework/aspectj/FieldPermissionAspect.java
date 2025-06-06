@@ -31,6 +31,7 @@ public class FieldPermissionAspect
     @Pointcut("execution(* com.ruoyi..service.*.select*(..))" +
             "|| execution(* com.ruoyi..service.*.find*(..))" +
             "|| execution(* com.ruoyi..service.*.query*(..))")
+
     public void returnsEntity() {
     }
 

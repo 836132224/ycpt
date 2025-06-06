@@ -5,19 +5,14 @@ import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.ruoyi.common.annotation.Anonymous;
 import com.ruoyi.common.core.domain.AjaxResult;
-
 import com.ruoyi.common.core.domain.entity.SysUser;
 import com.ruoyi.common.core.domain.model.LoginUser;
 import com.ruoyi.common.utils.SecurityUtils;
-import com.ruoyi.common.utils.SequenceGenerator;
 import com.ruoyi.common.utils.uuid.IdUtils;
 import com.ruoyi.feishu.config.FeishuConfig;
-import com.ruoyi.feishu.domain.UserBasicInfo;
 import com.ruoyi.feishu.dto.FeishuCallbackData;
 import com.ruoyi.feishu.service.FeishuApprovalService;
-import com.ruoyi.feishu.service.FeishuAuthService;
 import com.ruoyi.framework.web.service.SysPermissionService;
 import com.ruoyi.framework.web.service.TokenService;
 import com.ruoyi.pricemechanismfillingmain.domain.PriceMechanismFillingMain;
@@ -27,26 +22,18 @@ import com.ruoyi.pricemechanismfillingmain.service.IPriceMechanismFillingMainSer
 import com.ruoyi.system.service.ISysUserService;
 import com.ruoyi.untils.ValidationUtils;
 import lombok.extern.slf4j.Slf4j;
-import lombok.val;
-import org.apache.commons.codec.digest.DigestUtils;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.client.RestTemplate;
-import org.springframework.web.servlet.view.RedirectView;
 
 import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
-import java.io.UnsupportedEncodingException;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.net.URLEncoder;
-import java.nio.charset.StandardCharsets;
-import java.util.*;
-import java.util.concurrent.TimeUnit;
-
-import static com.ruoyi.common.utils.SecurityUtils.getLoginUser;
+import java.util.List;
+import java.util.Objects;
 
 
 @RestController
@@ -149,7 +136,7 @@ public class FeishuApprovalController {
     public AjaxResult submitApproval(@RequestBody PriceMechanismFillingRequestDto priceMechanismFillingRequestDto) {
         try {
             // 获取当前用户手机号
-            Long userId = SecurityUtils.getUserId();
+            String userId = SecurityUtils.getUserId();
             // 用户的userId（飞书系统用户唯一标识）
             SysUser sysUser = sysUserService.selectUserById(userId);
             String feishuUserId = sysUser.getFeishuGlobalUserid();
@@ -222,7 +209,7 @@ public class FeishuApprovalController {
             if (Objects.isNull(id)) {
                 // 新增数据
                 priceMechanismFillingMain.setId(IdUtils.generateSnowflakeId());
-                Long deptId = SecurityUtils.getDeptId();
+                String deptId = SecurityUtils.getDeptId();
                 priceMechanismFillingMain.setUserId(userId);
                 priceMechanismFillingMain.setDeptId(deptId);
                 priceMechanismFillingMain.setMechanismStatus(0);
@@ -358,7 +345,7 @@ public class FeishuApprovalController {
      */
     public String generateFeishuOAuthUrl(String mechanismId, String activeType) {
         try {
-            Long userId = SecurityUtils.getUserId();
+            String userId = SecurityUtils.getUserId();
             SysUser user = sysUserService.selectUserById(userId);
             LoginUser loginUser = new LoginUser();
             loginUser.setUser(user);

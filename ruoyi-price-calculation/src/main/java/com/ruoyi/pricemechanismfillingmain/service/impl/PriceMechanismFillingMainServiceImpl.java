@@ -4,7 +4,6 @@ import com.ruoyi.common.core.domain.entity.SysDept;
 import com.ruoyi.common.core.domain.entity.SysUser;
 import com.ruoyi.common.utils.SecurityUtils;
 import com.ruoyi.common.utils.SequenceGenerator;
-import com.ruoyi.framework.config.SecurityConfig;
 import com.ruoyi.pricemechanismfillingmain.domain.PriceMechanismActivity;
 import com.ruoyi.pricemechanismfillingmain.domain.PriceMechanismActivityMaterial;
 import com.ruoyi.pricemechanismfillingmain.domain.PriceMechanismFillingMain;
@@ -27,7 +26,6 @@ import org.springframework.stereotype.Service;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.*;
-import java.util.stream.Collectors;
 
 @Service
 @Slf4j
@@ -100,7 +98,8 @@ public class PriceMechanismFillingMainServiceImpl implements IPriceMechanismFill
     }
 
     // 获取完整的部门层级结构（包含上级部门）
-    private List<Long> getCompleteDeptHierarchy(Long deptId) {
+    private List<String> getCompleteDeptHierarchy(String deptId) {
+
         // 1. 获取当前部门完整信息
         SysDept currentDept = deptService.selectDeptById(deptId);
         if (currentDept == null) {
@@ -111,10 +110,10 @@ public class PriceMechanismFillingMainServiceImpl implements IPriceMechanismFill
         List<SysDept> allDepts = deptService.seleDeptNewList(new SysDept());
 
         // 3. 构建包含所有上级和下级部门的ID列表
-        Set<Long> deptIds = new HashSet<>();
+        Set<String> deptIds = new HashSet<>();
 
         // 添加当前部门及其所有上级部门
-        Long tempDeptId = deptId;
+        String tempDeptId = deptId;
         while (tempDeptId != null) {
             deptIds.add(tempDeptId);
             tempDeptId = getParentDeptId(tempDeptId, allDepts);
@@ -127,7 +126,7 @@ public class PriceMechanismFillingMainServiceImpl implements IPriceMechanismFill
     }
 
     // 获取父部门ID
-    private Long getParentDeptId(Long deptId, List<SysDept> allDepts) {
+    private String getParentDeptId(String deptId, List<SysDept> allDepts) {
         for (SysDept dept : allDepts) {
             if (dept.getDeptId().equals(deptId)) {
                 return dept.getParentId();
@@ -137,7 +136,7 @@ public class PriceMechanismFillingMainServiceImpl implements IPriceMechanismFill
     }
 
     // 递归查找子部门（使用Set避免重复）
-    private void findChildDepts(Long parentId, List<SysDept> allDepts, Set<Long> result) {
+    private void findChildDepts(String parentId, List<SysDept> allDepts, Set<String> result) {
         for (SysDept dept : allDepts) {
             if (parentId.equals(dept.getParentId())) {
                 result.add(dept.getDeptId());
@@ -221,7 +220,8 @@ public class PriceMechanismFillingMainServiceImpl implements IPriceMechanismFill
     public PriceMechanismFillingMain insertPriceMechanism(PriceMechanismFillingRequestDto requestDto) {
         try {
             Integer mechanismType = requestDto.getMechanismType();
-            Long userId = SecurityUtils.getUserId();
+
+            String userId = SecurityUtils.getUserId();
 
             // 创建主表实体
             PriceMechanismFillingMain mainEntity = createMainEntity(requestDto, userId);
@@ -356,7 +356,7 @@ public class PriceMechanismFillingMainServiceImpl implements IPriceMechanismFill
         }
     }
 
-    private PriceMechanismFillingMain createMainEntity(PriceMechanismFillingRequestDto dto, Long userId) {
+    private PriceMechanismFillingMain createMainEntity(PriceMechanismFillingRequestDto dto, String userId) {
         PriceMechanismFillingMain main = new PriceMechanismFillingMain();
         BeanUtils.copyProperties(dto, main);
         main.setId(SequenceGenerator.getNextSequenceId());
@@ -542,7 +542,7 @@ public class PriceMechanismFillingMainServiceImpl implements IPriceMechanismFill
     public Map<String, Object> getUserDetail() {
         PriceMechanismFillingMain priceMechanismFillingMain = new PriceMechanismFillingMain();
         Map<String, Object> map = new HashMap<>();
-        Long userId = SecurityUtils.getUserId();
+        String userId = SecurityUtils.getUserId();
         priceMechanismFillingMain.setUserId(userId);
         //获取用户机制总数
         int total = priceMechanismFillingMainMapper.totalByUserId(priceMechanismFillingMain);
