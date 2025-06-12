@@ -123,6 +123,7 @@ public class DataScopeAspect
             }
 
             String dataScope = role.getDataScope();
+
             switch (dataScope) {
                 case DATA_SCOPE_ALL:
                     sqlString = new StringBuilder();
@@ -185,11 +186,11 @@ public class DataScopeAspect
                                         StringBuilder sqlString, List<String> scopeCustomIds, SysRole role) {
         if (scopeCustomIds.size() > 1) {
             String tablePrefix = isSlave ? dataSourceAlias : "";
-            sqlString.append(StringUtils.format(" OR {}.dept_id IN ( SELECT dept_id FROM {}sys_role_dept WHERE role_id in ({}) ) ",
-                deptAlias, tablePrefix, String.join(",", scopeCustomIds)));
+            sqlString.append(StringUtils.format(" OR {}.dept_id IN ( SELECT dept_id FROM {}sys_role_dept WHERE role_id in ('{}') ) ",
+                deptAlias, tablePrefix, String.join("','", scopeCustomIds)));
         } else {
             String tablePrefix = isSlave ? dataSourceAlias : "";
-            sqlString.append(StringUtils.format(" OR {}.dept_id IN ( SELECT dept_id FROM {}sys_role_dept WHERE role_id = {} ) ",
+            sqlString.append(StringUtils.format(" OR {}.dept_id IN ( SELECT dept_id FROM {}sys_role_dept WHERE role_id = '{}' ) ",
                 deptAlias, tablePrefix, role.getRoleId()));
         }
     }
@@ -197,17 +198,33 @@ public class DataScopeAspect
     private static void handleDeptAndChildScope(String deptAlias, String dataSourceAlias, boolean isSlave,
                                               StringBuilder sqlString, SysUser user) {
         String tablePrefix = isSlave ? dataSourceAlias : "";
-        sqlString.append(StringUtils.format(" OR {}.dept_id IN ( SELECT dept_id FROM {}sys_dept WHERE dept_id = {} or find_in_set( {} , ancestors ) )",
+        sqlString.append(StringUtils.format(" OR {}.dept_id IN ( SELECT dept_id FROM {}sys_dept WHERE dept_id = '{}' or find_in_set( '{}' , ancestors ) )",
             deptAlias, tablePrefix, user.getDeptId(), user.getDeptId()));
     }
 
     private static void handleSelfScope(String deptAlias, String userAlias, StringBuilder sqlString, SysUser user) {
         if (StringUtils.isNotBlank(userAlias)) {
-            sqlString.append(StringUtils.format(" OR {}.user_id = {} ", userAlias, user.getUserId()));
+            sqlString.append(StringUtils.format(" OR {}.user_id = '{}' ", userAlias, user.getUserId()));
         } else {
             sqlString.append(StringUtils.format(" OR {}.dept_id = 0 ", deptAlias));
         }
     }
+
+
+    /**
+     * 拼接实体类权限sql片段
+     * @param deptAlias
+     * @param userAlias
+     * @param sqlString
+     * @param user
+     */
+    private static void handleEntityScope(String deptAlias, String userAlias, StringBuilder sqlString, SysUser user) {
+
+
+    }
+
+
+
 
     private static void applyDataScopeCondition(JoinPoint joinPoint, String deptAlias,
                                               StringBuilder sqlString, List<String> conditions, String dataSourceAlias) {

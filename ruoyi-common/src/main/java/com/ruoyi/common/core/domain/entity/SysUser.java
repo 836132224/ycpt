@@ -87,6 +87,9 @@ public class SysUser extends BaseEntity
     /** 领导组层级 */
     private String ancestors;
 
+    /*飞书层级启用状态*/
+    private String leaderIdPermission;
+
 
     /** 部门对象 */
     @Excels({
@@ -365,6 +368,14 @@ public class SysUser extends BaseEntity
         this.ancestors = ancestors;
     }
 
+    public String getLeaderIdPermission() {
+        return leaderIdPermission;
+    }
+
+    public void setLeaderIdPermission(String leaderIdPermission) {
+        this.leaderIdPermission = leaderIdPermission;
+    }
+
     @Override
     public String toString() {
         return new ToStringBuilder(this,ToStringStyle.MULTI_LINE_STYLE)
@@ -390,6 +401,7 @@ public class SysUser extends BaseEntity
             .append("leaderId", getLeaderId())
             .append("leaderName", getLeaderName())
             .append("ancestors", getAncestors())
+            .append("leaderIdPermission", getLeaderIdPermission())
             .append("updateTime", getUpdateTime())
             .append("remark", getRemark())
             .append("dept", getDept())
