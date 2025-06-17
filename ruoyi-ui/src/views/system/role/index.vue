@@ -89,8 +89,8 @@
       v-model:limit="queryParams.pageSize" @pagination="getList" />
 
     <!-- 添加或修改角色配置对话框 -->
-    <el-dialog :title="title" v-model="open" width="500px" append-to-body draggable destroy-on-close>
-      <el-form ref="roleRef" :model="form" :rules="rules" label-width="100px">
+    <el-dialog :title="title" v-model="open" width="40%" append-to-body draggable destroy-on-close>
+      <el-form ref="roleRef" :model="form" :rules="rules" label-width="120px">
         <el-form-item label="角色名称" prop="roleName">
           <el-input v-model="form.roleName" placeholder="请输入角色名称" />
         </el-form-item>
@@ -107,6 +107,12 @@
         </el-form-item>
         <el-form-item label="角色顺序" prop="roleSort">
           <el-input-number v-model="form.roleSort" controls-position="right" :min="0" />
+        </el-form-item>
+        <el-form-item label="角色公共字段" prop="roleSort">
+          <el-select v-model="form.roleSort">
+            <!-- <el-option v-for="item in dataScopeOptions" :key="item.value" :label="item.label"
+              :value="item.value"></el-option> -->
+          </el-select>
         </el-form-item>
         <el-form-item label="状态">
           <el-radio-group v-model="form.status">
@@ -473,22 +479,23 @@ function dataScopeSelectChange (value) {
 
 /** 分配数据权限操作 */
 function handleDataScope (row) {
-  reset();
-  const deptTreeSelect = getDeptTree(row.roleId);
-  getRole(row.roleId).then(response => {
-    form.value = response.data;
-    openDataScope.value = true;
-    nextTick(() => {
-      deptTreeSelect.then(res => {
-        nextTick(() => {
-          if (deptRef.value) {
-            deptRef.value.setCheckedKeys(res.checkedKeys);
-          }
-        });
-      });
-    });
-  });
-  title.value = "分配数据权限";
+  router.push("/system/role-detail/user/" + row.roleId);
+  // reset();
+  // const deptTreeSelect = getDeptTree(row.roleId);
+  // getRole(row.roleId).then(response => {
+  //   form.value = response.data;
+  //   openDataScope.value = true;
+  //   nextTick(() => {
+  //     deptTreeSelect.then(res => {
+  //       nextTick(() => {
+  //         if (deptRef.value) {
+  //           deptRef.value.setCheckedKeys(res.checkedKeys);
+  //         }
+  //       });
+  //     });
+  //   });
+  // });
+  // title.value = "分配数据权限";
 }
 
 /** 提交按钮（数据权限） */

@@ -117,3 +117,31 @@ export function deptTreeSelect(roleId) {
     method: 'get'
   })
 }
+
+// 分配角色
+// /rule/getTableNameList
+export function getTableNameList() {
+  return request({
+    url: '/rule/getTableNameList',
+    method: 'get'
+  })
+}
+
+// /rule/getColumnList
+
+export function getColumnList(data) {
+  return request({
+    url: '/rule/getColumnList',
+    method: 'get',
+    params: data
+  })
+}
+
+// /rule/getRuleList
+export function postRuleList(data) {
+  return request({
+    url: '/rule',
+    method: 'post',
+    data
+  })
+}
