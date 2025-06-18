@@ -1,11 +1,10 @@
 package com.ruoyi.system.mapper;
 
 import java.util.List;
-import java.util.Map;
 
 import com.ruoyi.common.annotation.DataSource;
 import com.ruoyi.common.enums.DataSourceType;
-import com.ruoyi.system.domain.SysRoleRule;
+import com.ruoyi.common.core.domain.entity.SysRoleRule;
 import com.ruoyi.system.domain.vo.ColumnVo;
 import com.ruoyi.system.domain.vo.TableVo;
 import org.apache.ibatis.annotations.Param;

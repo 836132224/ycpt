@@ -1,7 +1,6 @@
 package com.ruoyi.system.mapper;
 
-import com.ruoyi.system.domain.SysRoleRule;
-import com.ruoyi.system.domain.SysRuleDetail;
+import com.ruoyi.common.core.domain.entity.SysRuleDetail;
 
 import java.util.List;
 

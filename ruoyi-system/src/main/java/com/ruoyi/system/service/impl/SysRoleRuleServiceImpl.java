@@ -1,14 +1,11 @@
 package com.ruoyi.system.service.impl;
 
-import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 
-import com.ruoyi.common.config.DbConfigProperties;
 import com.ruoyi.common.utils.DateUtils;
-import com.ruoyi.common.utils.SecurityUtils;
 import com.ruoyi.common.utils.uuid.IdUtils;
-import com.ruoyi.system.domain.SysRuleDetail;
+import com.ruoyi.common.core.domain.entity.SysRuleDetail;
 import com.ruoyi.system.domain.vo.ColumnVo;
 import com.ruoyi.system.domain.vo.TableVo;
 import com.ruoyi.system.mapper.SysRuleDetailMapper;
@@ -16,7 +13,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import com.ruoyi.system.mapper.SysRoleRuleMapper;
-import com.ruoyi.system.domain.SysRoleRule;
+import com.ruoyi.common.core.domain.entity.SysRoleRule;
 import com.ruoyi.system.service.ISysRoleRuleService;
 import org.springframework.transaction.annotation.Transactional;
 

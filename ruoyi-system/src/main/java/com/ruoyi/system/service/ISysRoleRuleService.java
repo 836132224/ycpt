@@ -1,7 +1,7 @@
 package com.ruoyi.system.service;
 
 import java.util.List;
-import com.ruoyi.system.domain.SysRoleRule;
+import com.ruoyi.common.core.domain.entity.SysRoleRule;
 import com.ruoyi.system.domain.vo.ColumnVo;
 import com.ruoyi.system.domain.vo.TableVo;
 
