@@ -25,6 +25,8 @@ public class SysRoleRule extends BaseEntity
     @Excel(name = "规则id(主键)")
     private String ruleMainId;
 
+    private int type;
+
     /** 资源（实体）描述 */
     @Excel(name = "实体描述", readConverterExp = "实=体")
     private String resourceComment;
@@ -52,6 +54,13 @@ public class SysRoleRule extends BaseEntity
     @Excel(name = "删除状态(0-未删除,1-已删除)")
     private Long deleteFlag;
 
+    public int getType() {
+        return type;
+    }
+
+    public void setType(int type) {
+        this.type = type;
+    }
 
     public List<SysRuleDetail> getRuleDetailList() {
         return ruleDetailList;

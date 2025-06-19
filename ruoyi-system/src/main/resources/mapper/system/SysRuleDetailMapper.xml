@@ -71,6 +71,28 @@
         </trim>
     </insert>
 
+    <!-- 批量插入 -->
+    <insert id="insertSysRuleDetailBatch" parameterType="java.util.List">
+        INSERT INTO sys_rule_detail
+        (rule_id, field, field_name, operator, field_value, logic, create_time, create_by, update_time, update_by)
+        VALUES
+        <foreach collection="list" item="item" separator=",">
+            (
+            #{item.ruleId},
+            #{item.field},
+            #{item.fieldName},
+            #{item.operator},
+            #{item.fieldValue},
+            #{item.logic},
+            #{item.createTime},
+            #{item.createBy},
+            #{item.updateTime},
+            #{item.updateBy}
+            )
+        </foreach>
+    </insert>
+
+
     <update id="updateSysRuleDetail" parameterType="SysRuleDetail">
         update sys_rule_detail
         <trim prefix="SET" suffixOverrides=",">
@@ -98,4 +120,10 @@
             #{id}
         </foreach>
     </delete>
+    <delete id="deleteSysRuleDetailByRuleId">
+        delete from sys_rule_detail where rule_id = #{ruleId}
+    </delete>
+
+
+
 </mapper>

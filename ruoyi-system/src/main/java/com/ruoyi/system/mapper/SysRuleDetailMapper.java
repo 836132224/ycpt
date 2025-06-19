@@ -36,6 +36,8 @@ public interface SysRuleDetailMapper
      */
     public int insertSysRuleDetail(SysRuleDetail sysRuleDetail);
 
+    public int insertSysRuleDetailBatch(List<SysRuleDetail> sysRuleDetail);
+
     /**
      * 修改规则详情
      * 
@@ -61,4 +63,6 @@ public interface SysRuleDetailMapper
     public int deleteSysRuleDetailByIds(Long[] ids);
 
     List<SysRuleDetail> selectByRuleMainId(String ruleId);
+
+    int deleteSysRuleDetailByRuleId(String ruleId);
 }

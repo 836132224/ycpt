@@ -3,6 +3,8 @@ package com.ruoyi.web.controller.system;
 import java.util.ArrayList;
 import java.util.List;
 import javax.servlet.http.HttpServletResponse;
+
+import com.ruoyi.common.annotation.Anonymous;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
@@ -39,6 +41,14 @@ public class SysDictDataController extends BaseController
 
     @Autowired
     private ISysDictTypeService dictTypeService;
+
+    @GetMapping("/getCommonField")
+    @Anonymous
+    public AjaxResult getCommonField()
+    {
+        List<SysDictData> sysDictTypeList = dictTypeService.getCommonField();
+        return AjaxResult.success(sysDictTypeList);
+    }
 
     @PreAuthorize("@ss.hasPermi('system:dict:list')")
     @GetMapping("/list")

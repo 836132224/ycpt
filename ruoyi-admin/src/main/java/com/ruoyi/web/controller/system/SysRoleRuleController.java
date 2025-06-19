@@ -1,11 +1,18 @@
 package com.ruoyi.web.controller.system;
 
 import java.util.List;
+import java.util.Objects;
 import javax.servlet.http.HttpServletResponse;
 
 import com.ruoyi.common.annotation.Anonymous;
+import com.ruoyi.common.core.domain.entity.SysRuleDetail;
+import com.ruoyi.common.utils.DateUtils;
+import com.ruoyi.common.utils.uuid.IdUtils;
+import com.ruoyi.system.domain.SysRoleDept;
 import com.ruoyi.system.domain.vo.ColumnVo;
+import com.ruoyi.system.domain.vo.RuleVo;
 import com.ruoyi.system.domain.vo.TableVo;
+import com.ruoyi.system.service.ISysRuleDetailService;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -38,6 +45,9 @@ public class SysRoleRuleController extends BaseController
     @Autowired
     private ISysRoleRuleService sysRoleRuleService;
 
+    @Autowired
+    private ISysRuleDetailService sysRuleDetailService;
+
     /**
      * 获取表名列表
      * @return
@@ -54,8 +64,10 @@ public class SysRoleRuleController extends BaseController
      * @return
      */
     @GetMapping("/getColumnList")
-    public AjaxResult getColumnList(String tableName,String type){
-        List<ColumnVo> columnList = sysRoleRuleService.getColumnList(tableName,type);
+    public AjaxResult getColumnList(String tableName,
+                                    String tableComment,
+                                    String type){
+        List<ColumnVo> columnList = sysRoleRuleService.getColumnList(tableName,tableComment,type);
         return AjaxResult.success(columnList);
     }
 
@@ -110,16 +122,65 @@ public class SysRoleRuleController extends BaseController
      * 新增规则明细
      */
 //    @PreAuthorize("@ss.hasPermi('system:rule:add')")
+//    @Log(title = "规则明细", businessType = BusinessType.INSERT)
+//    @PostMapping
+//    @Anonymous
+//    public AjaxResult add(@RequestBody List<SysRoleRule> sysRoleRuleList)
+//    {
+//        System.out.println("sysRoleRuleList:"+sysRoleRuleList);
+//        for (SysRoleRule sysRoleRule : sysRoleRuleList) {
+//            int result = sysRuleDetailService.deleteSysRuleDetailByRuleId(sysRoleRule.getRuleMainId());
+//            sysRoleRuleService.deleteSysRoleRuleByRoleId(sysRoleRule.getRoleId());
+//            if(Objects.nonNull(sysRoleRule.getResourceName())){
+//                sysRoleRuleService.insertSysRoleRule(sysRoleRule);
+//            }else {
+//                return AjaxResult.success("添加成功");
+//            }
+//        }
+//        return AjaxResult.success("添加成功");
+//    }
+
     @Log(title = "规则明细", businessType = BusinessType.INSERT)
     @PostMapping
     @Anonymous
-    public AjaxResult add(@RequestBody List<SysRoleRule> sysRoleRuleList)
-    {
-        for (SysRoleRule sysRoleRule : sysRoleRuleList) {
-            sysRoleRuleService.insertSysRoleRule(sysRoleRule);
+    public AjaxResult add(@RequestBody List<SysRoleRule> sysRoleRuleList) {
+        if (sysRoleRuleList == null || sysRoleRuleList.isEmpty()) {
+            return AjaxResult.error("无规则数据");
         }
+
+        for (SysRoleRule sysRoleRule : sysRoleRuleList) {
+            sysRuleDetailService.deleteSysRuleDetailByRuleId(sysRoleRule.getRuleMainId());
+            sysRoleRuleService.deleteSysRoleRuleByRoleId(sysRoleRule.getRoleId());
+        }
+        for (SysRoleRule sysRoleRule : sysRoleRuleList) {
+            // Step 1: 清理历史数据
+            String id = IdUtils.generateSnowflakeId();
+            sysRoleRule.setRuleMainId(id);
+            sysRoleRule.setCreateTime(DateUtils.getNowDate());
+//        sysRoleRule.setCreateBy(SecurityUtils.getUserId());
+            sysRoleRule.setCreateBy("1");
+            // Step 2: 插入主表
+            if (Objects.nonNull(sysRoleRule.getResourceName())) {
+                sysRoleRuleService.insertSysRoleRule(sysRoleRule);
+
+                // Step 3: 插入明细表
+                List<SysRuleDetail> ruleDetailList = sysRoleRule.getRuleDetailList();
+                for (SysRuleDetail sysRuleDetail : ruleDetailList) {
+                    sysRuleDetail.setRuleId(sysRoleRule.getRuleMainId());
+                    sysRuleDetail.setCreateTime(DateUtils.getNowDate());
+                    sysRuleDetail.setCreateBy("1");
+                }
+                if (ruleDetailList != null && !ruleDetailList.isEmpty()) {
+                    sysRuleDetailService.insertSysRuleDetailBatch(ruleDetailList);
+                }
+            } else {
+                return AjaxResult.success("添加成功");
+            }
+        }
+
         return AjaxResult.success("添加成功");
     }
+
 
     /**
      * 修改规则明细
@@ -130,6 +191,14 @@ public class SysRoleRuleController extends BaseController
     public AjaxResult edit(@RequestBody SysRoleRule sysRoleRule)
     {
         return toAjax(sysRoleRuleService.updateSysRoleRule(sysRoleRule));
+    }
+
+    @GetMapping("/getAuthRule/{roleId}/{ruleMainId}")
+    @Anonymous
+    public AjaxResult getAuthRule(@PathVariable("roleId") Long roleId,
+                                  @PathVariable("ruleMainId") String ruleMainId){
+        SysRoleRule authRule = sysRoleRuleService.getAuthRule(roleId, ruleMainId);
+        return AjaxResult.success(authRule);
     }
 
 //    /**

@@ -93,4 +93,14 @@ public class SysRuleDetailServiceImpl implements ISysRuleDetailService
     {
         return sysRuleDetailMapper.deleteSysRuleDetailById(id);
     }
+
+    @Override
+    public int deleteSysRuleDetailByRuleId(String ruleMainId) {
+        return sysRuleDetailMapper.deleteSysRuleDetailByRuleId(ruleMainId);
+    }
+
+    @Override
+    public int insertSysRuleDetailBatch(List<SysRuleDetail> ruleDetailList) {
+        return sysRuleDetailMapper.insertSysRuleDetailBatch(ruleDetailList);
+    }
 }

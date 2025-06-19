@@ -58,4 +58,13 @@ public interface ISysRuleDetailService
      * @return 结果
      */
     public int deleteSysRuleDetailById(Long id);
+
+    /**
+     * 根据规则主表id删除规则详情数据
+     * @param ruleMainId
+     * @return
+     */
+    int deleteSysRuleDetailByRuleId(String ruleMainId);
+
+    int insertSysRuleDetailBatch(List<SysRuleDetail> ruleDetailList);
 }

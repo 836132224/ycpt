@@ -6,6 +6,10 @@ import lombok.Data;
 @Data
 public class ColumnVo {
 
+    private String tableName;
+
+    private String tableComment;
+
     @Excel(name = "字段名称")
     private String columnName;
 

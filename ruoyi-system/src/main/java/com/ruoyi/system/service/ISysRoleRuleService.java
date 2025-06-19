@@ -3,6 +3,7 @@ package com.ruoyi.system.service;
 import java.util.List;
 import com.ruoyi.common.core.domain.entity.SysRoleRule;
 import com.ruoyi.system.domain.vo.ColumnVo;
+import com.ruoyi.system.domain.vo.RuleVo;
 import com.ruoyi.system.domain.vo.TableVo;
 
 /**
@@ -71,8 +72,17 @@ public interface ISysRoleRuleService
      * 根据表名获取字段详情列表
      * @return
      */
-    List<ColumnVo> getColumnList(String tableName, String type);
+    List<ColumnVo> getColumnList(String tableName,
+                                 String tableComment,
+                                 String type);
 
     List<SysRoleRule> findByRoleId(Long roleId);
 
+    /**
+     * 根据角色id和授权规则id查询授权规则列表
+     * @param roleId
+     * @param ruleMainId
+     * @return
+     */
+    SysRoleRule getAuthRule(Long roleId, String ruleMainId);
 }

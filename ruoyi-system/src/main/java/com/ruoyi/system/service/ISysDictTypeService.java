@@ -95,4 +95,7 @@ public interface ISysDictTypeService
      * @return 结果
      */
     public boolean checkDictTypeUnique(SysDictType dictType);
+
+    List<SysDictData> getCommonField();
+
 }
