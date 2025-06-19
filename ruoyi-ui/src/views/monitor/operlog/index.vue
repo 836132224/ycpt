@@ -82,7 +82,7 @@
          </el-table-column>
          <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
             <template #default="scope">
-               <el-button link type="primary" icon="View" @click="handleView(scope.row, scope.index)"
+               <el-button link type="primary" icon="View" @click="handleView(scope.row, scope.$index)"
                   v-hasPermi="['monitor:operlog:query']">详细</el-button>
             </template>
          </el-table-column>
@@ -98,7 +98,7 @@
                <el-col :span="12">
                   <el-form-item label="操作模块：">{{ form.title }} / {{ typeFormat(form) }}</el-form-item>
                   <el-form-item label="登录信息：">{{ form.operName }} / {{ form.operIp }} / {{ form.operLocation
-                  }}</el-form-item>
+                     }}</el-form-item>
                </el-col>
                <el-col :span="12">
                   <el-form-item label="请求地址：">{{ form.operUrl }}</el-form-item>
