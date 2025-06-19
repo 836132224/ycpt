@@ -79,11 +79,18 @@
                 :show-overflow-tooltip="true" />
               <el-table-column label="手机号码" align="center" key="phonenumber" prop="phonenumber"
                 v-if="columns[4].visible" width="120" />
-              <el-table-column label="上级领导" align="center" v-if="columns[3].visible" :show-overflow-tooltip="true" />
+              <el-table-column label="上级领导" align="center" prop="leaderName" v-if="columns[3].visible"
+                :show-overflow-tooltip="true" />
               <el-table-column label="上级领导权限" align="center" key="status" v-if="columns[5].visible">
                 <template #default="scope">
-                  <!-- <el-switch v-model="scope.row.status" active-value="0" inactive-value="1"
-                    @change="handleStatusChange(scope.row)"></el-switch> -->
+                  <el-switch v-model="scope.row.leaderIdPermission" active-value="0" inactive-value="1"
+                    @change="handleLeaderIdPermissionChange(scope.row)"></el-switch>
+                </template>
+              </el-table-column>
+              <el-table-column label="用户状态" align="center" key="status" v-if="columns[5].visible">
+                <template #default="scope">
+                  <el-switch v-model="scope.row.status" active-value="0" inactive-value="1"
+                    @change="handleStatusChange(scope.row)"></el-switch>
                 </template>
               </el-table-column>
               <!-- <el-table-column label="创建时间" align="center" prop="createTime" v-if="columns[6].visible" width="160">
@@ -397,17 +404,28 @@ function handleExport () {
 };
 
 /** 用户状态修改  */
+function handleLeaderIdPermissionChange (row) {
+  let text = row.leaderIdPermission === "0" ? "启用" : "停用";
+  proxy.$modal.confirm('确认要' + text + '' + row.nickName + '上级领导权限吗?').then(function () {
+    return updateUser(row)
+  }).then(response => {
+    proxy.$modal.msgSuccess(text + "成功");
+    getList();
+  }).catch(function () {
+    row.leaderIdPermission = row.leaderIdPermission === "0" ? "1" : "0";
+  });
+};
 function handleStatusChange (row) {
   let text = row.status === "0" ? "启用" : "停用";
-  proxy.$modal.confirm('确认要"' + text + '""' + row.userName + '"用户吗?').then(function () {
+  proxy.$modal.confirm('确认要' + text + '' + row.nickName + '用户吗?').then(function () {
     return changeUserStatus(row.userId, row.status);
   }).then(() => {
     proxy.$modal.msgSuccess(text + "成功");
+    getList();
   }).catch(function () {
     row.status = row.status === "0" ? "1" : "0";
   });
 };
-
 /** 更多操作 */
 function handleCommand (command, row) {
   switch (command) {

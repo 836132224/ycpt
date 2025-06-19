@@ -20,22 +20,24 @@
         </pane>
         <pane size="75">
           <el-col>
-            <el-select v-model="logicValue" class="m-2" placeholder="Select" style="width: 240px" @change="changeLogic">
-              <el-option v-for="item in logicOption" :key="item.value" :label="item.label" :value="item.value" />
-            </el-select>
             <div style="height: 60vh; overflow-y: auto;margin: 10px 0;">
-              <div v-for="(item, index) in activeList" :key="index" class="columnItem">
-                <div class="columnItem-div">{{ item.fieldName }}</div>
+              <div v-for="(item, index) in columnOpen.form.ruleDetailList" :key="index" class="columnItem">
+                <div class="columnItem-div">{{ columnOpen.form.type == 1 ? item.fieldName : item.tableComment }}</div>
                 <div style="width: 20%" class="columnItem-div">
                   <el-select v-model="item.operator" class="m-2" placeholder="Select">
-                    <el-option v-for="item in operatorOption" :key="item.value" :label="item.label"
+                    <el-option v-for="item in operator_role" :key="item.value" :label="item.label"
                       :value="item.value" />
                   </el-select>
                 </div>
                 <div style="width: 20%" class="columnItem-div">
                   <el-input v-model="item.fieldValue"></el-input>
                 </div>
-                <el-link class="columnItem-div" @click="delActive(index)">删除</el-link>
+                <div style="width: 20%" class="columnItem-div">
+                  <el-select v-model="item.logic" class="m-2" placeholder="Select">
+                    <el-option v-for="item in logic_role" :key="item.value" :label="item.label" :value="item.value" />
+                  </el-select>
+                </div>
+                <el-link class="columnItem-div" type="primary" @click="delActive(index)">删除</el-link>
               </div>
             </div>
 
@@ -56,9 +58,10 @@
 </template>
 
 <script setup name="SelectUser">
-import { getColumnList, postRuleList } from "@/api/system/role";
+import { getColumnList } from "@/api/system/role";
 import useAppStore from "@/store/modules/app";
 import { Splitpanes, Pane } from "splitpanes";
+import { ElMessage } from 'element-plus'
 import "splitpanes/dist/splitpanes.css";
 const route = useRoute();
 const appStore = useAppStore();
@@ -66,61 +69,72 @@ const columnOpen = defineModel("columnOpen", { default: {}, type: Object });
 const columnList = ref([]);
 const activeList = ref([]);
 const { proxy } = getCurrentInstance();
-const { sys_normal_disable } = proxy.useDict("sys_normal_disable");
-const logicValue = ref('1')
-const logicOption = ref([
-  { label: "并且", value: "1", },
-  { label: "或者", value: "2", }
-])
-const operatorOption = ref([
-  { label: "等于", value: "1", },
-  { label: "不等于", value: "2", },
-  { label: "包含", value: "3", },
-  { label: "左包含", value: "4", },
-  { label: "右包含", value: "5", },
-])
+const { operator_role, logic_role } = proxy.useDict("operator_role", "logic_role");
+const emits = defineEmits(["changeRuleType"]);
 
 watch(() => columnOpen.value.form, (newVal) => {
-  console.log("watch", newVal);
   if (newVal.resourceName) {
-    getColumn({ tableName: newVal.resourceName, type: newVal.actionName });
+    getColumn({ tableName: newVal.resourceName, type: newVal.type, tableComment: newVal.resourceComment });
   }
 }, { immediate: true, deep: true });
 
-
 function submit () {
+  if (columnOpen.value.form.ruleDetailList.length === 0) {
+    ElMessage.error("请填写规则明细");
+    return;
+  }
+  const isEmpty = columnOpen.value.form.ruleDetailList.every(res => res.operator && res.logic && res.fieldValue);
+  if (!isEmpty) {
+    ElMessage.error("请填写规则明细");
+    return;
+  }
+  activeList.value = columnOpen.value.form.ruleDetailList
+  const subText = activeList.value.reduce((pre, cur, index, array) => {
+    let part = `${cur.fieldName}${operator_role.value.find(res => res.value == cur.operator).label}${cur.fieldValue}`;
+    if (index < array.length - 1) {
+      part += `${logic_role.value.find(res => res.value == cur.logic).label}`;
+    }
+    return pre + part;
+  }, '')
 
-  columnOpen.value.form.ruleDetailList = activeList.value
-  //
-  console.log(columnOpen.value.form);
-
-  postRuleList(columnOpen.value.form).then(res => {
-    console.log(res);
-    columnOpen.value.dialogVisible = false;
+  if (columnOpen.value.form.roleOption.length >= 4) {
+    columnOpen.value.form.roleOption.forEach(res => {
+      if (res.value === "4") res.label = subText
+    })
+  } else {
+    columnOpen.value.form.roleOption.unshift({
+      value: '4',
+      label: subText
+    })
+  }
+  columnOpen.value.form.roleOption.forEach(res => {
+    if (res.value === "3") res.label = "修改规则"
   })
+  columnOpen.value.form.ruleType = '4'
+  emits("changeRuleType", subText)
+  columnOpen.value.dialogVisible = false;
 }
 async function getColumn (obj) {
-  console.log();
   const { data } = await getColumnList(obj);
-  console.log(data);
   columnList.value = data;
 }
 
 function handleClick (item) {
-  activeList.value.push({
+  columnOpen.value?.form?.ruleDetailList.push({
     field: item.columnName,
     fieldName: item.columnComment,
-    operator: "1",
+    operator: "=",
     fieldValue: "",
     logic: "1",
+    tableComment: item.tableComment
   });
 }
 
-function changeLogic (val) {
-  activeList.value.forEach(element => element.logic = val);
-}
+// function changeLogic (val) {
+//   activeList.value.forEach(element => element.logic = val);
+// }
 function delActive (index) {
-  activeList.value.splice(index, 1);
+  columnOpen.value.form.ruleDetailList.splice(index, 1);
 }
 </script>
 

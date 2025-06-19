@@ -137,11 +137,18 @@ export function getColumnList(data) {
   })
 }
 
-// /rule/getRuleList
 export function postRuleList(data) {
   return request({
     url: '/rule',
     method: 'post',
     data
+  })
+}
+
+// /rule/{roleId}
+export function getRuleList(roleId) {
+  return request({
+    url: '/rule/' + roleId,
+    method: 'get'
   })
 }
