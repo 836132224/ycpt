@@ -108,10 +108,9 @@
         <el-form-item label="角色顺序" prop="roleSort">
           <el-input-number v-model="form.roleSort" controls-position="right" :min="0" />
         </el-form-item>
-        <el-form-item label="角色公共字段" prop="roleSort">
-          <el-select v-model="form.roleSort">
-            <!-- <el-option v-for="item in dataScopeOptions" :key="item.value" :label="item.label"
-              :value="item.value"></el-option> -->
+        <el-form-item label="角色公共字段" prop="roleCommonField">
+          <el-select v-model="form.roleCommonField" multiple>
+            <el-option v-for="item in role_common_field" :key="item.value" :label="item.label" :value="item.value" />
           </el-select>
         </el-form-item>
         <el-form-item label="状态">
@@ -182,7 +181,7 @@ import { roleMenuTreeselect, treeselect as menuTreeselect } from "@/api/system/m
 
 const router = useRouter();
 const { proxy } = getCurrentInstance();
-const { sys_normal_disable } = proxy.useDict("sys_normal_disable");
+const { sys_normal_disable, role_common_field } = proxy.useDict("sys_normal_disable", "role_common_field");
 
 const roleList = ref([]);
 const open = ref(false);
@@ -346,7 +345,8 @@ function reset () {
     deptIds: [],
     menuCheckStrictly: true,
     deptCheckStrictly: true,
-    remark: undefined
+    remark: undefined,
+    roleCommonField: []
   };
   proxy.resetForm("roleRef");
 }
@@ -367,6 +367,7 @@ function handleUpdate (row) {
   getRole(roleId).then(response => {
     form.value = response.data;
     form.value.roleSort = Number(form.value.roleSort);
+    form.value.roleCommonField = form.value.roleCommonField ? form.value.roleCommonField?.split(',') : []
     open.value = true;
     nextTick(() => {
       roleMenu.then((res) => {
@@ -445,6 +446,7 @@ function getMenuAllCheckedKeys () {
 function submitForm () {
   proxy.$refs["roleRef"].validate(valid => {
     if (valid) {
+      form.value.roleCommonField = form.value.roleCommonField.join(',');
       if (form.value.roleId != undefined) {
         form.value.menuIds = getMenuAllCheckedKeys();
         updateRole(form.value).then(response => {

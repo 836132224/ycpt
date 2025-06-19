@@ -21,7 +21,7 @@
         <pane size="75">
           <el-col>
             <div style="height: 60vh; overflow-y: auto;margin: 10px 0;">
-              <div v-for="(item, index) in columnOpen.form.ruleDetailList" :key="index" class="columnItem">
+              <div v-for="(item, index) in ruleDetailList" :key="index" class="columnItem">
                 <div class="columnItem-div">{{ columnOpen.form.type == 1 ? item.fieldName : item.tableComment }}</div>
                 <div style="width: 20%" class="columnItem-div">
                   <el-select v-model="item.operator" class="m-2" placeholder="Select">
@@ -40,14 +40,11 @@
                 <el-link class="columnItem-div" type="primary" @click="delActive(index)">删除</el-link>
               </div>
             </div>
-
           </el-col>
         </pane>
       </splitpanes>
     </el-row>
-
     <template #footer>
-
       <div class="dialog-footer">
         <el-button type="primary" @click="submit">确 定</el-button>
         <el-button @click="columnOpen.dialogVisible = false">取 消</el-button>
@@ -67,50 +64,48 @@ const route = useRoute();
 const appStore = useAppStore();
 const columnOpen = defineModel("columnOpen", { default: {}, type: Object });
 const columnList = ref([]);
-const activeList = ref([]);
+const ruleDetailList = ref([])
 const { proxy } = getCurrentInstance();
 const { operator_role, logic_role } = proxy.useDict("operator_role", "logic_role");
 const emits = defineEmits(["changeRuleType"]);
-
-watch(() => columnOpen.value.form, (newVal) => {
-  if (newVal.resourceName) {
-    getColumn({ tableName: newVal.resourceName, type: newVal.type, tableComment: newVal.resourceComment });
-  }
+watch(() => columnOpen.value, async (newVal) => {
+  init()
 }, { immediate: true, deep: true });
 
+async function init () {
+  if (columnOpen.value.form.resourceName) {
+    await getColumn({
+      tableName: columnOpen.value.form.resourceName,
+      type: columnOpen.value.form.type,
+      tableComment: columnOpen.value.form.resourceComment
+    })
+  }
+  if (columnOpen.value.isEdit) {
+    ruleDetailList.value = columnOpen.value.form.ruleDetailList
+  } else {
+    ruleDetailList.value = [];
+  }
+}
 function submit () {
-  if (columnOpen.value.form.ruleDetailList.length === 0) {
+  if (ruleDetailList.value.length === 0) {
     ElMessage.error("请填写规则明细");
     return;
   }
-  const isEmpty = columnOpen.value.form.ruleDetailList.every(res => res.operator && res.logic && res.fieldValue);
+  const isEmpty = ruleDetailList.value.every(res => res.operator && res.logic && res.fieldValue);
   if (!isEmpty) {
     ElMessage.error("请填写规则明细");
     return;
   }
-  activeList.value = columnOpen.value.form.ruleDetailList
-  const subText = activeList.value.reduce((pre, cur, index, array) => {
-    let part = `${cur.fieldName}${operator_role.value.find(res => res.value == cur.operator).label}${cur.fieldValue}`;
-    if (index < array.length - 1) {
-      part += `${logic_role.value.find(res => res.value == cur.logic).label}`;
-    }
-    return pre + part;
-  }, '')
-
-  if (columnOpen.value.form.roleOption.length >= 4) {
-    columnOpen.value.form.roleOption.forEach(res => {
-      if (res.value === "4") res.label = subText
-    })
-  } else {
-    columnOpen.value.form.roleOption.unshift({
-      value: '4',
-      label: subText
-    })
-  }
-  columnOpen.value.form.roleOption.forEach(res => {
-    if (res.value === "3") res.label = "修改规则"
-  })
-  columnOpen.value.form.ruleType = '4'
+  const operatorMap = new Map(operator_role.value.map(item => [item.value, item.label]));
+  const logicMap = new Map(logic_role.value.map(item => [item.value, item.label]));
+  const subText = ruleDetailList.value.map((detail, idx) => {
+    const part = `${detail.fieldName}${operatorMap.get(detail.operator) || ''}${detail.fieldValue}`;
+    return (idx < ruleDetailList.value.length - 1)
+      ? part + (logicMap.get(detail.logic) || '')
+      : part;
+  }).join('');
+  columnOpen.value.form.ruleDetailList = ruleDetailList.value
+  columnOpen.value.form.ruleType = subText
   emits("changeRuleType", subText)
   columnOpen.value.dialogVisible = false;
 }
@@ -120,7 +115,7 @@ async function getColumn (obj) {
 }
 
 function handleClick (item) {
-  columnOpen.value?.form?.ruleDetailList.push({
+  ruleDetailList.value.push({
     field: item.columnName,
     fieldName: item.columnComment,
     operator: "=",
@@ -129,10 +124,6 @@ function handleClick (item) {
     tableComment: item.tableComment
   });
 }
-
-// function changeLogic (val) {
-//   activeList.value.forEach(element => element.logic = val);
-// }
 function delActive (index) {
   columnOpen.value.form.ruleDetailList.splice(index, 1);
 }

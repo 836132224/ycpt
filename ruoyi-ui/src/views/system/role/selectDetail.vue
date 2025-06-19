@@ -41,7 +41,7 @@
                 <el-button type="primary" plain icon="Plus" @click="openSelectUser">添加权限</el-button>
               </el-col>
               <el-col :span="1.5">
-                <el-button type="success" plain icon="Plus" @click="handleAdd">保存规则</el-button>
+                <el-button type="success" plain icon="Check" @click="handleAdd">保存规则</el-button>
               </el-col>
               <el-col :span="1.5">
                 <el-button type="warning" plain icon="Close" @click="handleClose">关闭</el-button>
@@ -49,18 +49,13 @@
             </el-row>
             <el-table v-loading="loading" :data="roleList" max-height="65vh">
               <el-table-column label="实体名称" prop="resourceComment" :show-overflow-tooltip="true" align="center" />
-              <el-table-column label="授权规则" prop="ruleType" align="center">
-                <template #default="scope">
-                  <el-select v-model="scope.row.ruleType">
-                    <el-option v-for="dict in scope.row.roleOption" :key="dict.value" :label="dict.label"
-                      :value="dict.value" @click="changeColumnList(scope.row.ruleType, scope.row, scope.$index)" />
-                  </el-select>
-                </template>
-              </el-table-column>
+              <el-table-column label="授权规则" prop="ruleType" align="center" />
               <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
                 <template #default="scope">
-                  <el-button link type="primary" icon="CircleClose"
-                    @click="cancelAuthUser(scope.row, scope.$index)">删除</el-button>
+                  <el-button link type="primary" @click="handleRuleType(scope.row, scope.$index, !!scope.row.ruleType)">
+                    {{ scope.row.ruleType ? "修改规则" : "新增规则" }}
+                  </el-button>
+                  <el-button link type="danger" @click="cancelAuthUser(scope.row, scope.$index)">删除</el-button>
                 </template>
               </el-table-column>
             </el-table>
@@ -68,8 +63,6 @@
         </pane>
       </splitpanes>
     </el-row>
-
-
     <el-dialog title="新增授权规则" v-model="openDataScope" width="500px" append-to-body draggable destroy-on-close>
       <el-form :model="roleForm" label-width="80px">
         <el-form-item label="实体名称" required>
@@ -112,6 +105,7 @@ const openDataScope = ref(false);
 const columnOpen = ref({
   dialogVisible: false,
   form: {},
+  isEdit: null
 })
 const form = ref({
   roleName: undefined,
@@ -131,15 +125,6 @@ const dataScopeOptions = ref([
   { value: "4", label: "本部门及以下数据权限" },
   { value: "5", label: "仅本人数据权限" }
 ]);
-const logicOption = ref([
-  { label: "并且", value: "1", },
-  { label: "或者", value: "2", }
-])
-const roleOption = ref([
-  { value: "1", label: "全部有权" },
-  { value: "2", label: "全部无权" },
-  { value: "3", label: "新增规则" },
-])
 
 /** 根据角色ID查询部门树结构 */
 function getDeptTree (roleId) {
@@ -262,7 +247,6 @@ function submitBtn () {
     ruleType: roleForm.value.ruleType,
     type: roleForm.value.type,
     ruleDetailList: [],
-    roleOption: roleOption.value
   })
   openDataScope.value = false
   roleForm.value = {}
@@ -280,19 +264,15 @@ function cancelAuthUser (row, index) {
 function cancelBtn () {
   roleList.value = []
 }
-
-function changeColumnList (val, row, index) {
-  if (val === '3') {
-    columnOpen.value = {
-      dialogVisible: true,
-      form: { ...row },
-    }
-    columnindex.value = index
-  }
+function handleRuleType (row, index, status) {
+  columnOpen.value.dialogVisible = true
+  columnOpen.value.form = row
+  columnOpen.value.isEdit = status
+  columnindex.value = index
 }
 
 function handleAdd () {
-  const isEmpty = roleList.value.every(res => res.ruleType && res.ruleType != '3')
+  const isEmpty = roleList.value.every(res => res.ruleType)
   if (!isEmpty) {
     ElMessage.error("请正确选择授权规则");
     return
@@ -308,35 +288,12 @@ function handleAdd () {
 function getList () {
   loading.value = true
   getRuleList(route.params.roleId).then(res => {
-    if (res.data.length > 0) {
-      const operatorMap = new Map(operator_role.value.map(item => [item.value, item.label]));
-      const logicMap = new Map(logicOption.value.map(item => [item.value, item.label]));
-      res.data.forEach(item => {
-        if (item.ruleType != "1" && item.ruleType != "2" && item.ruleType != "") {
-          // 使用map+join替代reduce，更清晰高效
-          const subText = item.ruleDetailList.map((detail, idx) => {
-            const part = `${detail.fieldName}${operatorMap.get(detail.operator) || ''}${detail.fieldValue}`;
-            return (idx < item.ruleDetailList.length - 1)
-              ? part + (logicMap.get(detail.logic) || '')
-              : part;
-          }).join('');
-          item.roleOption = [
-            { value: "4", label: subText },
-            { value: "1", label: "全部有权" },
-            { value: "2", label: "全部无权" },
-            { value: "3", label: "修改规则" },
-          ]
-        } else {
-          item.roleOption = roleOption.value
-        }
-      })
-    }
     roleList.value = res.data
     loading.value = false
   })
 }
 function changeRuleType (val) {
-  roleList.value[columnindex.value].ruleType = '4'
+  roleList.value[columnindex.value].ruleType = val
 }
 getList()
 handleDataScope()
