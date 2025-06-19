@@ -120,6 +120,16 @@
         <if test="params.dataSourceAlias != null and params.dataSourceAlias != ''">
             ${params.dataSourceAlias}
         </if>
+        sys_dict_data sys_dict_data1 on sys_dict_data1.dict_value =  price_mechanism_filling_main.platform_key and sys_dict_data1.dict_type = 'platform_options'
+        LEFT JOIN
+        <if test="params.dataSourceAlias != null and params.dataSourceAlias != ''">
+            ${params.dataSourceAlias}
+        </if>
+        sys_dict_data sys_dict_data2 on sys_dict_data2.dict_value =  price_mechanism_filling_main.promotion_level_key and sys_dict_data2.dict_type = 'promotion_level'
+        LEFT JOIN
+        <if test="params.dataSourceAlias != null and params.dataSourceAlias != ''">
+            ${params.dataSourceAlias}
+        </if>
         sys_user u ON u.user_name = price_mechanism_filling_main.create_by AND u.del_flag = '0' and u.user_name != '' and u.user_name is not null
         LEFT JOIN
         <if test="params.dataSourceAlias != null and params.dataSourceAlias != ''">
