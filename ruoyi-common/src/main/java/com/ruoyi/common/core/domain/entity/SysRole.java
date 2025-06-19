@@ -33,6 +33,9 @@ public class SysRole extends BaseEntity
     @Excel(name = "角色权限")
     private String roleKey;
 
+    /** 角色公共字段 */
+    private String roleCommonField;
+
     /** 角色排序 */
     @Excel(name = "角色排序")
     private Integer roleSort;
@@ -73,6 +76,14 @@ public class SysRole extends BaseEntity
     public SysRole()
     {
 
+    }
+
+    public String getRoleCommonField() {
+        return roleCommonField;
+    }
+
+    public void setRoleCommonField(String roleCommonField) {
+        this.roleCommonField = roleCommonField;
     }
 
     public List<SysRoleRule> getRoleRuleList() {

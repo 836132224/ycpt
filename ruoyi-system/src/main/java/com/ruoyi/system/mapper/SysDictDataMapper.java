@@ -108,4 +108,11 @@ public interface SysDictDataMapper
     public int updateDictDataType(@Param("oldDictType") String oldDictType, @Param("newDictType") String newDictType);
 
     SysDictData selectDictKeyByDictLabel(String brand);
+
+    /**
+     * 查询公共角色数据
+     * @return
+     */
+    List<SysDictData> getCommonField();
+
 }

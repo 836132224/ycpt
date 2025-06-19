@@ -3,9 +3,10 @@ package com.ruoyi.system.service.impl;
 import java.util.List;
 import java.util.Objects;
 
-import com.ruoyi.common.utils.DateUtils;
-import com.ruoyi.common.utils.uuid.IdUtils;
+import com.ruoyi.common.core.domain.entity.SysRoleRule;
 import com.ruoyi.common.core.domain.entity.SysRuleDetail;
+import com.ruoyi.common.utils.DateUtils;
+
 import com.ruoyi.system.domain.vo.ColumnVo;
 import com.ruoyi.system.domain.vo.TableVo;
 import com.ruoyi.system.mapper.SysRuleDetailMapper;
@@ -13,7 +14,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import com.ruoyi.system.mapper.SysRoleRuleMapper;
-import com.ruoyi.common.core.domain.entity.SysRoleRule;
 import com.ruoyi.system.service.ISysRoleRuleService;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -71,38 +71,47 @@ public class SysRoleRuleServiceImpl implements ISysRoleRuleService {
      * @param sysRoleRule 规则明细
      * @return 结果
      */
+//    @Override
+//    @Transactional(rollbackFor = Exception.class)
+//    public int insertSysRoleRule(SysRoleRule sysRoleRule) {
+//        String id = IdUtils.generateSnowflakeId();
+//        sysRoleRule.setRuleMainId(id);
+//        sysRoleRule.setCreateTime(DateUtils.getNowDate());
+////        sysRoleRule.setCreateBy(SecurityUtils.getUserId());
+//        sysRoleRule.setCreateBy("1");
+//        List<SysRuleDetail> ruleDetailList = sysRoleRule.getRuleDetailList();
+//        if(ruleDetailList.size() > 0){
+////            StringBuilder ruleTypeBuilder = new StringBuilder();
+//
+//            for (int i = 0; i < ruleDetailList.size(); i++) {
+//                SysRuleDetail sysRuleDetail = ruleDetailList.get(i);
+//                sysRuleDetail.setRuleId(sysRoleRule.getRuleMainId());
+//                sysRuleDetail.setCreateTime(DateUtils.getNowDate());
+////            sysRuleDetail.setCreateBy(SecurityUtils.getUserId());
+//                sysRuleDetail.setCreateBy("1");
+//                String fieldName = sysRuleDetail.getFieldName(); // 字段描述
+//                String operator = sysRuleDetail.getOperator();   // 操作符
+//                String fieldValue = sysRuleDetail.getFieldValue(); // 字段值
+//                String logic = sysRuleDetail.getLogic();// 逻辑符
+//                sysRuleDetail.setRuleId(id);
+//                sysRuleDetailMapper.insertSysRuleDetail(sysRuleDetail);
+//                // 拼接 ruleType：字段描述+操作符+字段值+逻辑符（最后一项不加逻辑符）
+////                ruleTypeBuilder.append(fieldName).append(operator).append(fieldValue);
+////                if (i != ruleDetailList.size() - 1) {
+////                    ruleTypeBuilder.append(logic); // 非最后一项才添加逻辑符
+////                }
+//            }
+//            // 设置最终拼接的 ruleType 值到 sysRoleRule 对象中
+////            sysRoleRule.setRuleType(ruleTypeBuilder.toString());
+//        }
+//
+//        int result = sysRoleRuleMapper.insertSysRoleRule(sysRoleRule);
+//        return result;
+//    }
+
     @Override
     @Transactional(rollbackFor = Exception.class)
     public int insertSysRoleRule(SysRoleRule sysRoleRule) {
-        String id = IdUtils.generateSnowflakeId();
-        sysRoleRule.setRuleMainId(id);
-        sysRoleRule.setCreateTime(DateUtils.getNowDate());
-//        sysRoleRule.setCreateBy(SecurityUtils.getUserId());
-        sysRoleRule.setCreateBy("1");
-        List<SysRuleDetail> ruleDetailList = sysRoleRule.getRuleDetailList();
-        StringBuilder ruleTypeBuilder = new StringBuilder();
-
-        for (int i = 0; i < ruleDetailList.size(); i++) {
-            SysRuleDetail sysRuleDetail = ruleDetailList.get(i);
-            sysRuleDetail.setRuleId(sysRoleRule.getRuleMainId());
-            sysRuleDetail.setCreateTime(DateUtils.getNowDate());
-//            sysRuleDetail.setCreateBy(SecurityUtils.getUserId());
-            sysRuleDetail.setCreateBy("1");
-            String fieldName = sysRuleDetail.getFieldName(); // 字段描述
-            String operator = sysRuleDetail.getOperator();   // 操作符
-            String fieldValue = sysRuleDetail.getFieldValue(); // 字段值
-            String logic = sysRuleDetail.getLogic();// 逻辑符
-            sysRuleDetail.setRuleId(id);
-            sysRuleDetailMapper.insertSysRuleDetail(sysRuleDetail);
-            // 拼接 ruleType：字段描述+操作符+字段值+逻辑符（最后一项不加逻辑符）
-            ruleTypeBuilder.append(fieldName).append(operator).append(fieldValue);
-            if (i != ruleDetailList.size() - 1) {
-                ruleTypeBuilder.append(logic); // 非最后一项才添加逻辑符
-            }
-        }
-
-        // 设置最终拼接的 ruleType 值到 sysRoleRule 对象中
-        sysRoleRule.setRuleType(ruleTypeBuilder.toString());
         int result = sysRoleRuleMapper.insertSysRoleRule(sysRoleRule);
         return result;
     }
@@ -160,10 +169,18 @@ public class SysRoleRuleServiceImpl implements ISysRoleRuleService {
      * @return
      */
     @Override
-    public List<ColumnVo> getColumnList(String tableName, String type) {
+    public List<ColumnVo> getColumnList(String tableName,
+                                        String tableComment,
+                                        String type) {
 
         if(type.equals("0")){
-            return sysRoleRuleMapper.getDictColumnList(tableName);
+            List<ColumnVo> dictColumnList = sysRoleRuleMapper.getDictColumnList(tableName);
+            for (ColumnVo columnVo : dictColumnList) {
+//                columnVo.setColumnComment(tableComment);
+                columnVo.setTableName(tableName);
+                columnVo.setTableComment(tableComment);
+            }
+            return dictColumnList;
         }else {
             System.out.println("tableName:"+tableName);
             System.out.println("schemaName:"+schemaName);
@@ -179,5 +196,13 @@ public class SysRoleRuleServiceImpl implements ISysRoleRuleService {
             sysRoleRule.setRuleDetailList(sysRuleDetailList);
         }
         return sysRoleRules;
+    }
+
+    @Override
+    public SysRoleRule getAuthRule(Long roleId, String ruleMainId) {
+        SysRoleRule sysRoleRule = new SysRoleRule();
+        sysRoleRule.setRoleId(roleId);
+        sysRoleRule.setRuleMainId(ruleMainId);
+        return sysRoleRuleMapper.selectSysRoleRuleByRoleId(sysRoleRule);
     }
 }

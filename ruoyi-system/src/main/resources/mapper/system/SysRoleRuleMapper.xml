@@ -6,8 +6,10 @@
 
     <resultMap type="SysRoleRule" id="SysRoleRuleResult">
         <result property="roleId"    column="role_id"    />
+        <result property="type"    column="type"    />
         <result property="ruleMainId"    column="rule_main_id"    />
         <result property="resourceName"    column="resource_name"    />
+        <result property="resourceComment"    column="resource_comment"    />
         <result property="actionName"    column="action_name"    />
         <result property="ruleType"    column="rule_type"    />
         <result property="description"    column="description"    />
@@ -20,7 +22,7 @@
     </resultMap>
 
     <sql id="selectSysRoleRuleVo">
-        select role_id, rule_main_id, resource_comment, resource_name, action_name, rule_type, description, remark, create_time, create_by, update_time, update_by, delete_flag from sys_role_rule
+        select role_id, type, rule_main_id, resource_comment, resource_name, action_name, rule_type, description, remark, create_time, create_by, update_time, update_by, delete_flag from sys_role_rule
     </sql>
 
     <select id="selectSysRoleRuleList" parameterType="SysRoleRule" resultMap="SysRoleRuleResult">
@@ -98,6 +100,7 @@
         insert into sys_role_rule
         <trim prefix="(" suffix=")" suffixOverrides=",">
             <if test="roleId != null">role_id,</if>
+            <if test="type != null">type,</if>
             <if test="ruleMainId != null">rule_main_id,</if>
             <if test="resourceName != null and resourceName != ''">resource_name,</if>
             <if test="resourceComment != null and resourceComment != ''">resource_comment,</if>
@@ -113,6 +116,7 @@
         </trim>
         <trim prefix="values (" suffix=")" suffixOverrides=",">
             <if test="roleId != null">#{roleId},</if>
+            <if test="type != null">#{type},</if>
             <if test="ruleMainId != null">#{ruleMainId},</if>
             <if test="resourceName != null and resourceName != ''">#{resourceName},</if>
             <if test="resourceComment != null and resourceComment != ''">#{resourceComment},</if>
@@ -132,6 +136,7 @@
         update sys_role_rule
         <trim prefix="SET" suffixOverrides=",">
             <if test="ruleMainId != null">rule_main_id = #{ruleMainId},</if>
+            <if test="type != null">type = #{type},</if>
             <if test="resourceName != null and resourceName != ''">resource_name = #{resourceName},</if>
             <if test="actionName != null">action_name = #{actionName},</if>
             <if test="ruleType != null">rule_type = #{ruleType},</if>
