@@ -9,6 +9,7 @@ import org.apache.commons.lang3.builder.ToStringStyle;
 import javax.validation.constraints.NotBlank;
 import javax.validation.constraints.NotNull;
 import javax.validation.constraints.Size;
+import java.util.List;
 import java.util.Set;
 
 /**
@@ -50,6 +51,10 @@ public class SysRole extends BaseEntity
     @Excel(name = "角色状态", readConverterExp = "0=正常,1=停用")
     private String status;
 
+    private List<SysRoleRule> roleRuleList;
+
+
+
     /** 删除标志（0代表存在 2代表删除） */
     private String delFlag;
 
@@ -68,6 +73,14 @@ public class SysRole extends BaseEntity
     public SysRole()
     {
 
+    }
+
+    public List<SysRoleRule> getRoleRuleList() {
+        return roleRuleList;
+    }
+
+    public void setRoleRuleList(List<SysRoleRule> roleRuleList) {
+        this.roleRuleList = roleRuleList;
     }
 
     public SysRole(Long roleId)

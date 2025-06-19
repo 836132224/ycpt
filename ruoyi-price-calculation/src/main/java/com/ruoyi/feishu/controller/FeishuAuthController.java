@@ -136,7 +136,7 @@ public class FeishuAuthController {
             sysUser.setFeishuUserId(userBasicInfo.getOpen_id());
             sysUser.setUserName(userBasicInfo.getName());
             sysUser.setNickName(userBasicInfo.getEn_name());
-            sysUser.setDeptId("103");
+//            sysUser.setDeptId("103");
             userService.insertUser(sysUser);
             return AjaxResult.success();
         }

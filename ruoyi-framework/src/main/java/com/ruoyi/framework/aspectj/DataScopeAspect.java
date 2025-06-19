@@ -127,7 +127,6 @@ public class DataScopeAspect
             switch (dataScope) {
                 case DATA_SCOPE_ALL:
                     sqlString = new StringBuilder();
-                    conditions.add(dataScope);
                     break;
                 case DATA_SCOPE_CUSTOM:
                     handleCustomScope(deptAlias, dataSourceAlias, isSlave, sqlString, scopeCustomIds, role);
