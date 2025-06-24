@@ -16,7 +16,7 @@ import com.ruoyi.framework.security.context.PermissionContextHolder;
 import org.aspectj.lang.JoinPoint;
 import org.aspectj.lang.annotation.Aspect;
 import org.aspectj.lang.annotation.Before;
-import org.slf4j.Logger; 
+import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
@@ -145,7 +145,6 @@ public class DataScopeAspect
             }
             conditions.add(dataScope);
         }
-
         applyDataScopeCondition(joinPoint, deptAlias, sqlString, conditions, dataSourceAlias);
     }
 
@@ -174,6 +173,7 @@ public class DataScopeAspect
         });
         return scopeCustomIds;
     }
+
 
     private static boolean shouldSkipRole(SysRole role, List<String> conditions, String permission) {
         return conditions.contains(role.getDataScope())
@@ -224,7 +224,6 @@ public class DataScopeAspect
 
 
 
-
     private static void applyDataScopeCondition(JoinPoint joinPoint, String deptAlias,
                                               StringBuilder sqlString, List<String> conditions, String dataSourceAlias) {
         if (StringUtils.isEmpty(conditions)) {
@@ -235,7 +234,9 @@ public class DataScopeAspect
             Object params = joinPoint.getArgs()[0];
             if (StringUtils.isNotNull(params) && params instanceof BaseEntity) {
                 BaseEntity baseEntity = (BaseEntity) params;
-                baseEntity.getParams().put(DATA_SCOPE, " AND (" + sqlString.substring(4) + ")");
+
+
+                baseEntity.getParams().put(DATA_SCOPE, " AND (" + sqlString.substring(4) + ")  jzswdev2025 ");
                 if (dataSourceAlias != null) {
                     baseEntity.getParams().put("dataSourceAlias", dataSourceAlias);
                 }
