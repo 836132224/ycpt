@@ -4,6 +4,10 @@
       <splitpanes :horizontal="appStore.device === 'mobile'" class="default-theme">
         <pane size="20">
           <el-col>
+            <div style="display: flex;align-items: center;justify-content: flex-end;margin-bottom: 10px;">
+              <el-button type="primary" @click="submitDataScope">确 定</el-button>
+              <!-- <el-button @click="cancelDataScope">取 消</el-button> -->
+            </div>
             <el-form :model="form" label-width="80px" style="flex: 1;">
               <el-form-item label="角色名称">
                 <el-input v-model="form.roleName" :disabled="true" />
@@ -28,10 +32,6 @@
                   :props="{ label: 'label', children: 'children' }" style="height: 48vh;overflow: auto;"></el-tree>
               </el-form-item>
             </el-form>
-            <div style="display: flex;align-items: center;justify-content: flex-end;">
-              <el-button type="primary" @click="submitDataScope">确 定</el-button>
-              <el-button @click="cancelDataScope">取 消</el-button>
-            </div>
           </el-col>
         </pane>
         <pane size="75">
