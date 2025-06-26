@@ -96,7 +96,7 @@ export const dynamicRoutes = [{
     hidden: true,
     permissions: ['system:user:edit'],
     children: [{
-      path: 'role/:userId(\\d+)',
+      path: 'role/:userId([a-zA-Z0-9]+)',
       component: () => import('@/views/system/user/authRole'),
       name: 'AuthRole',
       meta: {

@@ -81,10 +81,10 @@
                 v-if="columns[4].visible" width="120" />
               <el-table-column label="上级领导" align="center" prop="leaderName" v-if="columns[3].visible"
                 :show-overflow-tooltip="true" />
-              <el-table-column label="上级领导权限" align="center" key="status" v-if="columns[5].visible">
+              <el-table-column label="是否查看下级数据权限" align="center" key="status" v-if="columns[5].visible">
                 <template #default="scope">
                   <el-switch v-model="scope.row.leaderIdPermission" active-value="0" inactive-value="1"
-                    @change="handleLeaderIdPermissionChange(scope.row)"></el-switch>
+                    @change="handleStatusChange(scope.row)"></el-switch>
                 </template>
               </el-table-column>
               <el-table-column label="用户状态" align="center" key="status" v-if="columns[5].visible">
@@ -169,13 +169,14 @@
         </el-row>
         <el-row>
           <el-col :span="12">
-            <el-form-item label="用户性别">
-              <el-select v-model="form.sex" placeholder="请选择">
-                <el-option v-for="dict in sys_user_sex" :key="dict.value" :label="dict.label"
-                  :value="dict.value"></el-option>
+            <el-form-item label="角色">
+              <el-select v-model="form.roleIds" multiple placeholder="请选择">
+                <el-option v-for="item in roleOptions" :key="item.roleId" :label="item.roleName" :value="item.roleId"
+                  :disabled="item.status == 1"></el-option>
               </el-select>
             </el-form-item>
           </el-col>
+
           <el-col :span="12">
             <el-form-item label="状态">
               <el-radio-group v-model="form.status">
@@ -185,24 +186,24 @@
             </el-form-item>
           </el-col>
         </el-row>
-        <el-row>
-          <!-- <el-col :span="12">
+        <!-- <el-row>
+          <el-col :span="12">
             <el-form-item label="岗位">
               <el-select v-model="form.postIds" multiple placeholder="请选择">
                 <el-option v-for="item in postOptions" :key="item.postId" :label="item.postName" :value="item.postId"
                   :disabled="item.status == 1"></el-option>
               </el-select>
             </el-form-item>
-          </el-col> -->
+          </el-col>
           <el-col :span="12">
-            <el-form-item label="角色">
-              <el-select v-model="form.roleIds" multiple placeholder="请选择">
-                <el-option v-for="item in roleOptions" :key="item.roleId" :label="item.roleName" :value="item.roleId"
-                  :disabled="item.status == 1"></el-option>
+            <el-form-item label="用户性别">
+              <el-select v-model="form.sex" placeholder="请选择">
+                <el-option v-for="dict in sys_user_sex" :key="dict.value" :label="dict.label"
+                  :value="dict.value"></el-option>
               </el-select>
             </el-form-item>
           </el-col>
-        </el-row>
+        </el-row> -->
         <el-row>
           <el-col :span="24">
             <el-form-item label="备注">
@@ -404,26 +405,16 @@ function handleExport () {
 };
 
 /** 用户状态修改  */
-function handleLeaderIdPermissionChange (row) {
-  let text = row.leaderIdPermission === "0" ? "启用" : "停用";
-  proxy.$modal.confirm('确认要' + text + '' + row.nickName + '上级领导权限吗?').then(function () {
-    return updateUser(row)
-  }).then(response => {
-    proxy.$modal.msgSuccess(text + "成功");
-    getList();
-  }).catch(function () {
-    row.leaderIdPermission = row.leaderIdPermission === "0" ? "1" : "0";
-  });
-};
 function handleStatusChange (row) {
   let text = row.status === "0" ? "启用" : "停用";
-  proxy.$modal.confirm('确认要' + text + '' + row.nickName + '用户吗?').then(function () {
-    return changeUserStatus(row.userId, row.status);
+  proxy.$modal.confirm('确认要' + text + '' + row.nickName + '用户/权限吗?').then(function () {
+    return changeUserStatus(row.userId, row.status, row.leaderIdPermission);
   }).then(() => {
     proxy.$modal.msgSuccess(text + "成功");
     getList();
   }).catch(function () {
     row.status = row.status === "0" ? "1" : "0";
+    row.leaderIdPermission = row.leaderIdPermission === "0" ? "1" : "0";
   });
 };
 /** 更多操作 */

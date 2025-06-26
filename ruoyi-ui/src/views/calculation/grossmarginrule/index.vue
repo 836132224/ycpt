@@ -19,9 +19,6 @@
         <el-col :xs="24" :sm="24" :md="12" :lg="8" :xl="6">
           <el-form-item label="产品分类" prop="product" style="width: 100%;">
             <el-input v-model.trim="queryParams.product" placeholder="请输入产品分类" clearable @keyup.enter="handleQuery" />
-            <!-- <el-select v-model="queryParams.promotionLevelKey" placeholder="请输入产品分类" clearable>
-              <el-option v-for="dict in promotion_level" :key="dict.value" :label="dict.label" :value="dict.value" />
-            </el-select> -->
           </el-form-item>
         </el-col>
         <el-col :xs="24" :sm="24" :md="12" :lg="8" :xl="6">
@@ -46,13 +43,10 @@
         <el-button type="warning" plain icon="Download" @click="handleExport"
           v-hasPermi="['system:grossmarginrule:export']">导出</el-button>
       </el-col>
-
       <el-col :span="1.5">
         <el-button type="info" plain icon="Upload" @click="handleImport"
           v-hasPermi="['system:grossmarginrule:import']">导入</el-button>
       </el-col>
-
-
       <el-col :span="1.5">
         <el-button type="success" plain icon="View" @click="handleView">毛利率规则查看</el-button>
       </el-col>
@@ -71,7 +65,7 @@
           {{ getFormattedValue(item, scope.row[item.props]) }}
         </template>
       </el-table-column>
-      <el-table-column label="操作" align="center" fixed="right" width="180" class-name="small-padding fixed-width">
+      <el-table-column label="操作" align="center" fixed="right" width="180">
         <template #default="scope">
           <el-button link type="primary" icon="Edit" @click="handleUpdate(scope.row)"
             v-hasPermi="['system:grossmarginrule:edit']">修改</el-button>
@@ -279,7 +273,8 @@ const data = reactive({
       { required: true, message: "大促等级名称不能为空", trigger: "blur" }
     ],
     grossProfitMarginBottomLine: [
-      { required: true, message: "运营端底线毛利率不能为空", trigger: "blur" }, { validator: validateRoi, trigger: 'blur', message: '请输入数字且小数保留三位' }
+      { required: true, message: "运营端底线毛利率不能为空", trigger: "blur" },
+      { validator: validateRoi, trigger: 'blur', message: '请输入数字且小数保留三位' }
     ],
   }
 });

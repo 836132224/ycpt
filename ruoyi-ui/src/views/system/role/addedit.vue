@@ -22,7 +22,9 @@
           <el-col>
             <div style="height: 60vh; overflow-y: auto;margin: 10px 0;">
               <div v-for="(item, index) in ruleDetailList" :key="index" class="columnItem">
-                <div class="columnItem-div">{{ columnOpen.form.type == 1 ? item.fieldName : item.tableComment }}</div>
+                <div class="columnItem-div">
+                  {{ columnOpen.form.type == 1 ? item.fieldName : columnOpen.form.resourceComment }}
+                </div>
                 <div style="width: 20%" class="columnItem-div">
                   <el-select v-model="item.operator" class="m-2" placeholder="Select">
                     <el-option v-for="item in operator_role" :key="item.value" :label="item.label"
@@ -30,6 +32,7 @@
                   </el-select>
                 </div>
                 <div style="width: 20%" class="columnItem-div">
+                  <!-- :disabled="columnOpen.form.type == 0" -->
                   <el-input v-model="item.fieldValue"></el-input>
                 </div>
                 <div style="width: 20%" class="columnItem-div">
@@ -99,11 +102,17 @@ function submit () {
   const operatorMap = new Map(operator_role.value.map(item => [item.value, item.label]));
   const logicMap = new Map(logic_role.value.map(item => [item.value, item.label]));
   const subText = ruleDetailList.value.map((detail, idx) => {
-    const part = `${detail.fieldName}${operatorMap.get(detail.operator) || ''}${detail.fieldValue}`;
+    let part = ''
+    if (columnOpen.value.form.type == 1) {
+      part = `${detail.fieldName}${operatorMap.get(detail.operator) || ''}${detail.fieldValue}`;
+    } else {
+      part = `${columnOpen.value.form.resourceComment}${operatorMap.get(detail.operator) || ''}${detail.fieldName}`;
+    }
     return (idx < ruleDetailList.value.length - 1)
       ? part + (logicMap.get(detail.logic) || '')
       : part;
   }).join('');
+  console.log(ruleDetailList.value, subText);
   columnOpen.value.form.ruleDetailList = ruleDetailList.value
   columnOpen.value.form.ruleType = subText
   emits("changeRuleType", subText)
@@ -119,13 +128,13 @@ function handleClick (item) {
     field: item.columnName,
     fieldName: item.columnComment,
     operator: "=",
-    fieldValue: "",
-    logic: "1",
+    fieldValue: columnOpen.value.form.type == 1 ? "" : item.columnName,
+    logic: "and",
     tableComment: item.tableComment
   });
 }
 function delActive (index) {
-  columnOpen.value.form.ruleDetailList.splice(index, 1);
+  ruleDetailList.value.splice(index, 1);
 }
 </script>
 
