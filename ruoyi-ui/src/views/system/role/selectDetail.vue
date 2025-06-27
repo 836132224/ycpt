@@ -64,7 +64,7 @@
       </splitpanes>
     </el-row>
     <el-dialog title="新增授权规则" v-model="openDataScope" width="500px" append-to-body draggable destroy-on-close>
-      <el-form :model="roleForm" label-width="80px">
+      <el-form :model="roleForm" ref="roleFormRef" label-width="80px">
         <el-form-item label="实体名称" required>
           <el-select v-model="roleForm.resourceName" @change="changeResourceName">
             <el-option v-for="item in columnList" :key="item.tableName" :label="item.tableComment"
@@ -95,6 +95,7 @@ const appStore = useAppStore()
 const { proxy } = getCurrentInstance();
 const { role_type, operator_role } = proxy.useDict("role_type", "operator_role");
 
+const roleFormRef = ref(null)
 const roleList = ref([]);
 const loading = ref(false);
 const deptExpand = ref(true);
@@ -164,7 +165,7 @@ function handleCheckedTreeConnect (value, type) {
 }
 /** 分配数据权限操作 */
 function handleDataScope (row) {
-  reset();
+  // reset();
   const deptTreeSelect = getDeptTree(route.params.roleId);
   getRole(route.params.roleId).then(response => {
     form.value = response.data;
@@ -199,31 +200,29 @@ function getDeptAllCheckedKeys () {
   checkedKeys.unshift.apply(checkedKeys, halfCheckedKeys);
   return checkedKeys;
 }
-/** 取消按钮（数据权限）*/
-function cancelDataScope () {
-  openDataScope.value = false;
-  reset();
-}
+
 /** 重置新增的表单以及其他数据  */
-function reset () {
-  deptExpand.value = true;
-  deptNodeAll.value = false;
-  form.value = {
-    roleId: undefined,
-    roleName: undefined,
-    roleKey: undefined,
-    roleSort: 0,
-    status: "0",
-    menuIds: [],
-    deptIds: [],
-    menuCheckStrictly: true,
-    deptCheckStrictly: true,
-    remark: undefined
-  };
-  proxy.resetForm("roleRef");
-}
+// function reset () {
+//   deptExpand.value = true;
+//   deptNodeAll.value = false;
+//   form.value = {
+//     roleId: undefined,
+//     roleName: undefined,
+//     roleKey: undefined,
+//     roleSort: 0,
+//     status: "0",
+//     menuIds: [],
+//     deptIds: [],
+//     menuCheckStrictly: true,
+//     deptCheckStrictly: true,
+//     remark: undefined
+//   };
+//   proxy.resetForm("roleRef");
+// }
 function openSelectUser () {
   openDataScope.value = true
+  roleForm.value = {}
+  proxy.resetForm("roleFormRef");
 }
 function handleClose () {
   const obj = { path: "/system/role" };
@@ -262,7 +261,9 @@ function cancelAuthUser (row, index) {
 }
 
 function cancelBtn () {
-  roleList.value = []
+  roleForm.value = {}
+  proxy.resetForm("roleFormRef");
+  openDataScope.value = false
 }
 function handleRuleType (row, index, status) {
   columnOpen.value.dialogVisible = true

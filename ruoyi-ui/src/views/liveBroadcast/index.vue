@@ -25,7 +25,9 @@
             <div class="datetimes" v-if="queryParams.approvalTime.length > 0" @click="showPicker = true">
               {{ queryParams.approvalTime[0] + ' - ' + queryParams.approvalTime[0] }}
             </div>
-            <div class="datetime" v-if="queryParams.approvalTime.length === 0" @click="showPicker = true">点击选择日期 </div>
+            <div class="datetime" v-if="queryParams.approvalTime.length === 0" @click="showPicker = true">
+              点击选择日期
+            </div>
           </el-form-item>
         </el-col>
         <el-col :xs="24" :sm="24" :md="12" :lg="8" :xl="6">
@@ -100,19 +102,25 @@
     </el-table>
     <pagination v-show="total > 0" :total="total" v-model:page="queryParams.pageNum"
       v-model:limit="queryParams.pageSize" @pagination="getList" />
-    <dialogInfoVis v-model:dialogInfo="dialogInfo" />
-    <watchDetail v-model:itemdetail="itemdetail" />
-    <van-calendar v-model:show="showPicker" type="range" @confirm="onConfirm" color="#1989fa" safe-area-inset-bottom
-      :min-date="mindate" />
+    <div>
+      <dialogInfoVis v-model:dialogInfo="dialogInfo" />
+      <watchDetail v-model:itemdetail="itemdetail" />
+      <van-calendar v-model:show="showPicker" type="range" @confirm="onConfirm" color="#1989fa" safe-area-inset-bottom
+        :min-date="mindate" />
+    </div>
   </div>
 </template>
 
-<script setup>
+<script setup name="liveBroadcast">
+defineOptions({
+  name: 'liveBroadcast' // 必须与路由中的 name 一致
+})
+
+import { onMounted, onActivated, onDeactivated, shallowRef } from "vue";
 import { listPriceMechanism, copyMechanism, getMechanismById } from "@/api/calculation/materialarchive/materialarchive.js";
 import dialogInfoVis from "./components/dialogInfo.vue";
 import watchDetail from "./components/watchDetail.vue";
 import { parseTime } from "@/utils/ruoyi.js";
-import { ElMessage } from 'element-plus'
 const { proxy } = getCurrentInstance();
 const { approve_status, platform_options } = proxy.useDict("approve_status", "platform_options");
 const route = useRoute();
@@ -130,7 +138,7 @@ const queryParams = ref({
   expertName: undefined, // 达人名称
   approvalCreationTime: undefined, // 审批创建日期
   approvalTime: [], // 审批创建日期
-  mechanismType: activeName.value,
+  mechanismType: 0,
   mechanismStatus: undefined, // 审批状态
   orderByColumn: 'approvalCreationTime', // 排序字段
   isAsc: 'desc',
@@ -145,8 +153,8 @@ const itemdetail = ref({
   detail: {},
   activeName: '0',
 });
-const loading = ref(true);
-const tableData = ref([]);
+const loading = ref(false);
+const tableData = shallowRef([]);
 const tableProps = computed(() => [
   { props: 'activityName', label: '机制名称', width: 120, slots: 'activityName', visible: true },
   { props: 'livePrice', label: '机制直播价', width: 120, slots: 'livePrice', visible: true },
@@ -208,8 +216,18 @@ const mechanismStatusList = ref([
   { label: '已通过', value: '3' },
   { label: '已拒绝', value: '4' }
 ])
+onMounted(() => {
+  console.log('mounted');
+});
+onActivated(() => {
+  console.log('activated');
+});
+onDeactivated(() => {
+  console.log('deactivated');
+});
+getList()
 watch(() => route.query, async (val) => {
-  if (val && val.activeName) {
+  if (!!val.activeName) {
     activeName.value = val.activeName
     queryParams.value.mechanismStatus = val?.typeValue
     queryParams.value.mechanismType = activeName.value
@@ -242,12 +260,6 @@ function getList () {
   listPriceMechanism(params).then(res => {
     tableData.value = res?.rows;
     total.value = res?.total;
-    loading.value = false;
-  }).catch(err => {
-    ElMessage({
-      message: err || 'Error',
-      type: 'error',
-    })
     loading.value = false;
   })
 }
@@ -327,7 +339,7 @@ const formatDateTime = (date) => {
     `${pad(datatime.getSeconds())}`;
   return formatted
 };
-getList()
+
 </script>
 
 <style scoped lang="scss">

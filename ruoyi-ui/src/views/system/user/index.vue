@@ -84,13 +84,13 @@
               <el-table-column label="是否查看下级数据权限" align="center" key="status" v-if="columns[5].visible">
                 <template #default="scope">
                   <el-switch v-model="scope.row.leaderIdPermission" active-value="0" inactive-value="1"
-                    @change="handleStatusChange(scope.row)"></el-switch>
+                    @change="handleStatusChange(scope.row, 'leader')"></el-switch>
                 </template>
               </el-table-column>
               <el-table-column label="用户状态" align="center" key="status" v-if="columns[5].visible">
                 <template #default="scope">
                   <el-switch v-model="scope.row.status" active-value="0" inactive-value="1"
-                    @change="handleStatusChange(scope.row)"></el-switch>
+                    @change="handleStatusChange(scope.row, 'status')"></el-switch>
                 </template>
               </el-table-column>
               <!-- <el-table-column label="创建时间" align="center" prop="createTime" v-if="columns[6].visible" width="160">
@@ -405,16 +405,21 @@ function handleExport () {
 };
 
 /** 用户状态修改  */
-function handleStatusChange (row) {
+function handleStatusChange (row, type) {
   let text = row.status === "0" ? "启用" : "停用";
-  proxy.$modal.confirm('确认要' + text + '' + row.nickName + '用户/权限吗?').then(function () {
+  let leaderIdPermission = row.leaderIdPermission === "0" ? "启用" : "停用";
+  const label = type === 'status' ? text : leaderIdPermission
+  proxy.$modal.confirm('确认要' + label + '' + row.nickName + '用户/权限吗?').then(function () {
     return changeUserStatus(row.userId, row.status, row.leaderIdPermission);
   }).then(() => {
     proxy.$modal.msgSuccess(text + "成功");
     getList();
   }).catch(function () {
-    row.status = row.status === "0" ? "1" : "0";
-    row.leaderIdPermission = row.leaderIdPermission === "0" ? "1" : "0";
+    if (type === 'status') {
+      row.status = row.status === "0" ? "1" : "0";
+    } else {
+      row.leaderIdPermission = row.leaderIdPermission === "0" ? "1" : "0";
+    }
   });
 };
 /** 更多操作 */

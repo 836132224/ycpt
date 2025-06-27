@@ -195,7 +195,7 @@ import { listGrossmarginrule, getGrossmarginrule, delGrossmarginrule, addGrossma
 import { findTypeByBrand } from "@/api/calculation/materialarchive/materialarchive.js";
 import useUserStore from '@/store/modules/user'
 import { getToken } from "@/utils/auth";
-
+import { onMounted, onActivated, onDeactivated, shallowRef } from "vue";
 const userStore = useUserStore()
 const { proxy } = getCurrentInstance();
 const { promotion_level, brand_choice } = proxy.useDict('promotion_level', 'brand_choice');
@@ -301,6 +301,15 @@ const visibleTableProps = computed(() => {
     const hasPermission = userStore.permissions.includes(`disable:PriceGrossMarginRule:${prop.props}`);
     return !hasPermission;
   });
+});
+onMounted(() => {
+  console.log('mountedssssssssssssssssssss');
+});
+onActivated(() => {
+  console.log('activatedssssssssssssssssssssss');
+});
+onDeactivated(() => {
+  console.log('deactivatedsssssssssssssssss');
 });
 /** 查询毛利率规则维护列表 */
 function getList () {
