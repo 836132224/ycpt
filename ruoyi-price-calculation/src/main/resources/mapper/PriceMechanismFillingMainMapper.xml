@@ -126,6 +126,33 @@
             ${params.dataSourceAlias}
         </if>
         sys_dict_data sys_dict_data2 on sys_dict_data2.dict_value =  price_mechanism_filling_main.promotion_level_key and sys_dict_data2.dict_type = 'promotion_level'
+
+        LEFT JOIN
+        <if test="params.dataSourceAlias != null and params.dataSourceAlias != ''">
+            ${params.dataSourceAlias}
+        </if>
+        sys_dict_data sys_dict_data3 on sys_dict_data3.dict_value =  price_mechanism_filling_main.expert_level_key and sys_dict_data3.dict_type = 'expert_level'
+
+        LEFT JOIN
+        <if test="params.dataSourceAlias != null and params.dataSourceAlias != ''">
+            ${params.dataSourceAlias}
+        </if>
+        sys_dict_data sys_dict_data4 on sys_dict_data4.dict_value =  price_mechanism_filling_main.cooperation_frequency_key and sys_dict_data4.dict_type = 'cooperation_frequency'
+
+        LEFT JOIN
+        <if test="params.dataSourceAlias != null and params.dataSourceAlias != ''">
+            ${params.dataSourceAlias}
+        </if>
+        sys_dict_data sys_dict_data5 on sys_dict_data5.dict_value =  price_mechanism_filling_main.discount_methods_key and sys_dict_data5.dict_type = 'discount_methods'
+
+
+        LEFT JOIN
+        <if test="params.dataSourceAlias != null and params.dataSourceAlias != ''">
+            ${params.dataSourceAlias}
+        </if>
+        sys_dict_data sys_dict_data6 on sys_dict_data6.dict_value =  price_mechanism_filling_main.brand_dictionary_key and sys_dict_data6.dict_type = 'brand_choice'
+
+
         LEFT JOIN
         <if test="params.dataSourceAlias != null and params.dataSourceAlias != ''">
             ${params.dataSourceAlias}
@@ -275,6 +302,8 @@
             </if>
             <!--数据范围过滤-->
                     ${params.dataScope}
+            <!--实体字段数据范围过滤-->
+            ${params.entityDataScope}
         </where>
         GROUP BY price_mechanism_filling_main.id
     </select>
