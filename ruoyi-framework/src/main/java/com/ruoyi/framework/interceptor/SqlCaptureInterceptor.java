@@ -1,5 +1,6 @@
 package com.ruoyi.framework.interceptor;
 
+import com.ruoyi.common.constant.DataScopeConstants;
 import com.ruoyi.common.core.domain.entity.SysRole;
 import com.ruoyi.common.core.domain.entity.SysRoleRule;
 import com.ruoyi.common.core.domain.entity.SysRuleDetail;
@@ -15,10 +16,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.sql.Connection;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Properties;
+import java.util.*;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -27,7 +25,13 @@ public class SqlCaptureInterceptor implements Interceptor {
 
     private static final Logger log = LoggerFactory.getLogger(SqlCaptureInterceptor.class);
 
+    private static final int MYSQL_TYPE = 0;
+    private static final int DORIS_TYPE = 1;
+
+
     private final String priceCalculationDataSourceName;
+
+
 
     public SqlCaptureInterceptor(String priceCalculationDataSourceName) {
         this.priceCalculationDataSourceName = priceCalculationDataSourceName;
@@ -51,16 +55,12 @@ public class SqlCaptureInterceptor implements Interceptor {
             log.error("获取当前用户失败", e);
         }
         String appendSql = "";
-        String modifiedSql = "";
 
         if (loginUser != null) {
             if (true) {
                 appendSql = appendSql(loginUser, sql);
-                System.out.println(appendSql);
             }
-
-             modifiedSql = sql.replace("jzswdev2025", appendSql);
-
+            String modifiedSql = sql.replace(DataScopeConstants.DATA_RELACE_ALIAS_VALUE, appendSql);
             log.info("原始SQL: {}", sql);
             log.info("修改后SQL: {}", modifiedSql);
             // 使用反射修改 BoundSql 的 sql 字段
@@ -69,115 +69,6 @@ public class SqlCaptureInterceptor implements Interceptor {
         }
         // 继续执行原始逻辑
         return invocation.proceed();
-    }
-
-    private String appendSql(LoginUser loginUser,String sql) {
-        List<SysRole> roles = loginUser.getUser().getRoles();
-        String appendSql = "";
-
-        for (SysRole role : roles) {
-            List<SysRoleRule> roleRuleList = role.getRoleRuleList();
-            //设置的权限规则列表
-            for (SysRoleRule roleRule : roleRuleList) {
-                //实体表名类型
-                int type = roleRule.getType();
-
-                //资源(实体)名称
-                String resourceName = roleRule.getResourceName();
-
-                if (resourceName == null || "".equals(resourceName)) {
-                    continue;
-                }
-                //校验sql中是否有资源名称
-                Pattern pattern = Pattern.compile(resourceName);
-                Matcher matcher = pattern.matcher(sql);
-                if (!matcher.find()) {
-                    continue;
-                }
-                List<SysRuleDetail> ruleDetailList = roleRule.getRuleDetailList();
-                //ruleDetailList排序,将logic为and的排在前面
-                ruleDetailList.sort((o1, o2) -> {
-                    if ("and".equals(o1.getLogic()) && "or".equals(o2.getLogic())) {
-                        return -1;
-                    } else if ("or".equals(o1.getLogic()) && "and".equals(o2.getLogic())) {
-                        return 1;
-                    } else {
-                        return 0;
-                    }
-                });
-
-                if (1 == type) {
-                    //Doris 实体表
-                    for (SysRuleDetail ruleDetail : ruleDetailList) {
-                        //表字段名
-                        String field = ruleDetail.getField();
-                        // 操作符
-                        String operator = ruleDetail.getOperator();
-                        String fieldValue = ruleDetail.getFieldValue();
-
-                        // 逻辑关系符 and or
-                        String logic = ruleDetail.getLogic();
-
-                        switch (operator) {
-                            case "in":
-                                appendSql += " " + logic + " " + field + " " + operator + "(" + fieldValue + ")";
-                                break;
-                            case "like":
-                                appendSql += " " + logic + " " + field + " " + operator + "%" + fieldValue +"%";
-                                break;
-                            case "like_start":
-                                appendSql += " " + logic + " " + field + " " + operator + fieldValue +"%";
-                                break;
-                            case "like_end":
-                                appendSql += " " + logic + " " + field + " " + operator + "%" + fieldValue;
-                                break;
-                            default:
-                                appendSql += " " + logic + " " + field + " " + operator + fieldValue;
-                        }
-                    }
-
-                } else if (0 == type) {
-                    //mysql 实体表
-                    for (SysRuleDetail ruleDetail : ruleDetailList) {
-                        //表字段名
-                        String field = ruleDetail.getField();
-                        // 操作符
-                        String operator = ruleDetail.getOperator();
-                        String fieldValue = ruleDetail.getFieldValue();
-                        // 逻辑关系符 and or
-                        String logic = ruleDetail.getLogic();
-
-                        String replaceOperator = operator.replace("&lt;", "<").toLowerCase().replace("&gt;", ">");
-
-                        // 获取对应表别名
-                        String tableAlias = getTableAliasByDictType(sql, resourceName,priceCalculationDataSourceName);
-
-                        switch (replaceOperator) {
-                            case "in":
-                                appendSql += " " + logic+ " " + priceCalculationDataSourceName +tableAlias+".dict_value " +replaceOperator + "('" + fieldValue + "')";
-                                break;
-                            case "like":
-                                appendSql += " " + logic+ " " + priceCalculationDataSourceName +tableAlias+".dict_value " + replaceOperator + "'%" + fieldValue + "%'";
-                                break;
-                            case "like_start":
-                                appendSql += " " + logic+ " " + priceCalculationDataSourceName +tableAlias+".dict_value " + "like '" + fieldValue + "%'";
-                                break;
-                            case "like_end":
-                                appendSql += " " + logic+ " " + priceCalculationDataSourceName +tableAlias+".dict_value " + "like '%"+fieldValue + "'";
-                                break;
-                            default:
-                                appendSql += " " + logic+ " " + priceCalculationDataSourceName +tableAlias+".dict_value " + replaceOperator + "'" + fieldValue + "'";
-                        }
-                    }
-                }
-            }
-        }
-
-        // 替换 appendSql 中第一个and或者第一个or 为空格
-        if(StringUtils.isBlank(appendSql)) {
-            return "";
-        }
-        return " and ("+ appendSql.replaceFirst("(?i)(?:and|or)", " ") +")";
     }
 
 
@@ -201,12 +92,7 @@ public class SqlCaptureInterceptor implements Interceptor {
      * @return Map<dict_type, table_alias>
      */
     public static Map<String, String> extractDictTableAliases(String sql,String priceCalculationDataSourceName) {
-
-
-         priceCalculationDataSourceName = priceCalculationDataSourceName.replace(".", "\\.") + "(?:\\s*)sys_dict_data";
-
-
-
+        priceCalculationDataSourceName = priceCalculationDataSourceName.replace(".", "\\.") + "(?:\\s*)sys_dict_data";
         Map<String, String> aliasMap = new HashMap<>();
         // 新增更灵活的正则表达式，匹配不同格式的JOIN条件
         String regex = "(?i)(?:LEFT\\s+JOIN|JOIN|RIGHT\\s+JOIN|INNER\\s+JOIN)" +
@@ -229,6 +115,36 @@ public class SqlCaptureInterceptor implements Interceptor {
         return aliasMap;
     }
 
+
+    public static String getTableAliasFromSql(String sql, String tableName) {
+        if (sql == null || tableName == null || sql.isEmpty() || tableName.isEmpty()) {
+            return null;
+        }
+        String cleanedSql = sql.replaceAll("--.*|/\\*.*?\\*/", "");
+        String regex = "(?i)(?:FROM|JOIN)\\s+(?:[\\w\\.]*\\.)?(?:`|\\[)?\\b" +
+                Pattern.quote(tableName) +
+                "\\b(?:`|\\])?(?:\\s+AS)?\\s+\\b(\\w+)";
+
+        Pattern pattern = Pattern.compile(regex, Pattern.DOTALL | Pattern.CASE_INSENSITIVE);
+        Matcher matcher = pattern.matcher(cleanedSql);
+        if (matcher.find()) {
+            String group = matcher.group(1);
+            if (group == null || group.isEmpty() ||
+                    "left".equalsIgnoreCase(group) ||
+                    "right".equalsIgnoreCase(group) ||
+                    "inner".equalsIgnoreCase(group) ||
+                    "full".equalsIgnoreCase(group) ||
+                    "outer".equalsIgnoreCase(group) ||
+                    "cross".equalsIgnoreCase(group) ||
+                    "natural".equalsIgnoreCase(group) ||
+                    "join".equalsIgnoreCase(group)) {
+                return tableName;
+            }
+            return group;
+        }
+        return tableName;
+    }
+
     /**
      * 获取指定 dict_type 对应的表别名
      *
@@ -241,6 +157,117 @@ public class SqlCaptureInterceptor implements Interceptor {
         return aliasMap.get(dictType);
 
     }
+
+
+    private String appendSql(LoginUser loginUser, String sql) {
+        List<SysRole> roles = loginUser.getUser().getRoles();
+        if (roles == null) {
+            return "";
+        }
+
+        StringBuilder appendSqlBuilder = new StringBuilder();
+
+        for (SysRole role : roles) {
+            List<SysRoleRule> roleRuleList = role.getRoleRuleList();
+            if (roleRuleList == null) {
+                continue;
+            }
+
+            for (SysRoleRule roleRule : roleRuleList) {
+                int type = roleRule.getType();
+                String resourceName = roleRule.getResourceName();
+                if (StringUtils.isBlank(resourceName)) {
+                    continue;
+                }
+
+                if (!sql.contains(resourceName)) {
+                    continue;
+                }
+
+                List<SysRuleDetail> ruleDetailList = roleRule.getRuleDetailList();
+                if (ruleDetailList == null || ruleDetailList.isEmpty()) {
+                    continue;
+                }
+
+                ruleDetailList.sort(Comparator.comparingInt(o -> "and".equalsIgnoreCase(o.getLogic()) ? 0 : 1));
+                if (type == DORIS_TYPE) {
+                    buildDorisSql(appendSqlBuilder, sql, resourceName, ruleDetailList);
+                } else if (type == MYSQL_TYPE) {
+                    buildMysqlSql(appendSqlBuilder, sql, resourceName, ruleDetailList);
+                }
+            }
+        }
+
+        String appendSql = appendSqlBuilder.toString();
+        if (StringUtils.isBlank(appendSql)) {
+            return "";
+        }
+        return " and (" + appendSql.replaceFirst("(?i)(?:and|or)", " ") + ")";
+    }
+
+    private void buildDorisSql(StringBuilder builder, String sql, String resourceName, List<SysRuleDetail> ruleDetails) {
+        for (SysRuleDetail ruleDetail : ruleDetails) {
+            String field = ruleDetail.getField();
+            String operator = ruleDetail.getOperator().toLowerCase();
+            String fieldValue = escapeSql(ruleDetail.getFieldValue());
+            String logic = ruleDetail.getLogic();
+            String replaceOperator = operator.replace("&lt;", "<").replace("&gt;", ">");
+            String tableAlias = getTableAliasFromSql(sql, resourceName);
+
+            builder.append(" ").append(logic).append(" ").append(tableAlias).append(".").append(field).append(" ");
+
+            switch (replaceOperator) {
+                case "in":
+                    builder.append(replaceOperator).append(" ('").append(fieldValue).append("')");
+                    break;
+                case "like":
+                    builder.append("like '%").append(fieldValue).append("%'");
+                    break;
+                case "like_start":
+                    builder.append("like '").append(fieldValue).append("%'");
+                    break;
+                case "like_end":
+                    builder.append("like '%").append(fieldValue).append("'");
+                    break;
+                default:
+                    builder.append(replaceOperator).append(" '").append(fieldValue).append("'");
+            }
+        }
+    }
+
+    private void buildMysqlSql(StringBuilder builder, String sql, String resourceName, List<SysRuleDetail> ruleDetails) {
+        for (SysRuleDetail ruleDetail : ruleDetails) {
+            String operator = ruleDetail.getOperator().toLowerCase();
+            String fieldValue = escapeSql(ruleDetail.getFieldValue());
+            String logic = ruleDetail.getLogic();
+            String replaceOperator = operator.replace("&lt;", "<").replace("&gt;", ">");
+            String tableAlias = getTableAliasByDictType(sql, resourceName, priceCalculationDataSourceName);
+            builder.append(" ").append(logic).append(" ").append(priceCalculationDataSourceName).append(tableAlias).append(".dict_value ");
+            switch (replaceOperator) {
+                case "in":
+                    builder.append(replaceOperator).append("('").append(fieldValue).append("')");
+                    break;
+                case "like":
+                    builder.append("like '%").append(fieldValue).append("%'");
+                    break;
+                case "like_start":
+                    builder.append("like '").append(fieldValue).append("%'");
+                    break;
+                case "like_end":
+                    builder.append("like '%").append(fieldValue).append("'");
+                    break;
+                default:
+                    builder.append(replaceOperator).append(" '").append(fieldValue).append("'");
+            }
+        }
+    }
+
+    private String escapeSql(String input) {
+        return input.replace("'", "''");
+    }
+
+
+
 
 
 

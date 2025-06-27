@@ -143,9 +143,10 @@ public class DataScopeAspect
                 default:
                     break;
             }
+
             conditions.add(dataScope);
         }
-        applyDataScopeCondition(joinPoint, deptAlias, sqlString, conditions, dataSourceAlias);
+        applyDataScopeCondition(user,userAlias,isSlave,joinPoint, deptAlias, sqlString, conditions, dataSourceAlias);
     }
 
     private static String resolveDataSourceAlias(String dataSourceAlias) {
@@ -209,40 +210,33 @@ public class DataScopeAspect
         }
     }
 
-
-    /**
-     * 拼接实体类权限sql片段
-     * @param deptAlias
-     * @param userAlias
-     * @param sqlString
-     * @param user
-     */
-    private static void handleEntityScope(String deptAlias, String userAlias, StringBuilder sqlString, SysUser user) {
-
-
-    }
-
-
-
-    private static void applyDataScopeCondition(JoinPoint joinPoint, String deptAlias,
+    private static void applyDataScopeCondition(SysUser user,String userAlias, boolean isSlave, JoinPoint joinPoint, String deptAlias,
                                               StringBuilder sqlString, List<String> conditions, String dataSourceAlias) {
+
         if (StringUtils.isEmpty(conditions)) {
             sqlString.append(StringUtils.format(" OR {}.dept_id = 0 ", deptAlias));
         }
+
+        // 判断当前登录用户是否可以查看下级数据
+        String tablePrefix = isSlave ? dataSourceAlias : "";
+        if("0".equals(user.getLeaderIdPermission()) && StringUtils.isNotBlank(userAlias)){
+            sqlString.append(StringUtils.format(" OR {}.user_id in ( select user_id from {}sys_user where find_in_set( '{}' , ancestors ) )", userAlias,tablePrefix,user.getUserId()));
+        }
+
 
         if (StringUtils.isNotBlank(sqlString.toString())) {
             Object params = joinPoint.getArgs()[0];
             if (StringUtils.isNotNull(params) && params instanceof BaseEntity) {
                 BaseEntity baseEntity = (BaseEntity) params;
-
-
-                baseEntity.getParams().put(DATA_SCOPE, " AND (" + sqlString.substring(4) + ")  jzswdev2025 ");
+                baseEntity.getParams().put(DATA_SCOPE, " AND (" + sqlString.substring(4) + ")");
                 if (dataSourceAlias != null) {
                     baseEntity.getParams().put("dataSourceAlias", dataSourceAlias);
                 }
             }
         }
+
     }
+
 
     /**
      * 拼接权限sql前先清空params.dataScope参数防止注入

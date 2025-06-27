@@ -50,6 +50,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
 		<id     property="roleId"       column="role_id"        />
 		<result property="roleName"     column="role_name"      />
 		<result property="roleKey"      column="role_key"       />
+		<result property="roleCommonField"      column="role_common_field"       />
 		<result property="roleSort"     column="role_sort"      />
 		<result property="dataScope"    column="data_scope"     />
 		<result property="status"       column="role_status"    />
@@ -84,7 +85,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
                u.sex, u.status, u.del_flag, u.login_ip, u.login_date, u.create_by, u.create_time, u.remark,
                u.feishu_union_id, u.feishu_user_id, u.feishu_global_userid, u.user_id as leaderId, pu.nick_name as leaderName, u.ancestors as ancestors,  u.leader_id_permission as leaderIdPermission,
         		d.dept_id, d.parent_id, d.ancestors, d.dept_name, d.order_num, d.leader, d.status as dept_status,
-        		r.role_id, r.role_name, r.role_key, r.role_sort, r.data_scope, r.status as role_status,
+        		r.role_id, r.role_name, r.role_key, r.role_common_field, r.role_sort, r.data_scope, r.status as role_status,
 				sys_role_rule.rule_main_id,sys_role_rule.type, sys_role_rule.resource_comment, sys_role_rule.resource_name, sys_role_rule.action_name, sys_role_rule.rule_type,
 		        sys_rule_detail.id, sys_rule_detail.rule_id, sys_rule_detail.field, sys_rule_detail.field_name, sys_rule_detail.operator, sys_rule_detail.field_value, sys_rule_detail.logic
         from sys_user u

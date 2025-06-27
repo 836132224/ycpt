@@ -70,7 +70,10 @@
         </where>
         <!--数据范围过滤-->
 <!--        ${params.dataScope}-->
+        <!--实体字段数据范围过滤-->
+        ${params.entityDataScope}
         ORDER BY ma.create_time DESC,ma.id DESC
+
     </select>
 
     <!-- 在MaterialArchiveMapper.xml中添加 -->
@@ -111,6 +114,7 @@
         ON ojpr.`货品编号` = ppbb.material_code
         where `货品编号`  like concat('%', #{inventoryCode}, '%')
     </select>
+
     <select id="findTypeByBrand" resultMap="MaterialArchiveResult">
         select distinct product from material_archive
         <where>
