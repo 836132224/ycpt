@@ -17,7 +17,7 @@ public class PriceMechanismFillingRequestDto {
 
     private String id;
 
-    private Long deptId;
+    private String deptId;
 
     @Excel(name = "用户手机号")
     private String userPhone;
@@ -26,7 +26,7 @@ public class PriceMechanismFillingRequestDto {
     private String userName;
 
     @Excel(name = "用户id")
-    private Long userId;
+    private String userId;
 
     /** 机制类型(0：达播；1：自营) */
     @Excel(name = "机制类型(0：达播；1：自播)")
