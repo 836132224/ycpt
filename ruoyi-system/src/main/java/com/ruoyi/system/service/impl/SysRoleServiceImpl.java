@@ -395,7 +395,7 @@ public class SysRoleServiceImpl implements ISysRoleService
      * @return 结果
      */
     @Override
-    public int deleteAuthUsers(Long roleId, Long[] userIds)
+    public int deleteAuthUsers(Long roleId, String[] userIds)
     {
         return userRoleMapper.deleteUserRoleInfos(roleId, userIds);
     }

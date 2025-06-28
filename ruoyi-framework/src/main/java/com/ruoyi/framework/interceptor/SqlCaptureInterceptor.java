@@ -202,7 +202,7 @@ public class SqlCaptureInterceptor implements Interceptor {
         if (StringUtils.isBlank(appendSql)) {
             return "";
         }
-        return " and (" + appendSql.replaceFirst("(?i)(?:and|or)", " ") + ")";
+        return " AND (" + appendSql.replaceFirst("(?i)(?:and|or)", " ") + ")";
     }
 
     private void buildDorisSql(StringBuilder builder, String sql, String resourceName, List<SysRuleDetail> ruleDetails) {

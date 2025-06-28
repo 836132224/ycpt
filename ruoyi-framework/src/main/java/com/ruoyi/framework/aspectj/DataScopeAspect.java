@@ -218,10 +218,13 @@ public class DataScopeAspect
         }
 
         // 判断当前登录用户是否可以查看下级数据
-        String tablePrefix = isSlave ? dataSourceAlias : "";
-        if("0".equals(user.getLeaderIdPermission()) && StringUtils.isNotBlank(userAlias)){
-            sqlString.append(StringUtils.format(" OR {}.user_id in ( select user_id from {}sys_user where find_in_set( '{}' , ancestors ) )", userAlias,tablePrefix,user.getUserId()));
+        if (StringUtils.isNotBlank(sqlString.toString())) {
+            String tablePrefix = isSlave ? dataSourceAlias : "";
+            if("0".equals(user.getLeaderIdPermission()) && StringUtils.isNotBlank(userAlias)){
+                sqlString.append(StringUtils.format(" OR {}.user_id in ( select user_id from {}sys_user where find_in_set( '{}' , ancestors ) )", userAlias,tablePrefix,user.getUserId()));
+            }
         }
+
 
 
         if (StringUtils.isNotBlank(sqlString.toString())) {
