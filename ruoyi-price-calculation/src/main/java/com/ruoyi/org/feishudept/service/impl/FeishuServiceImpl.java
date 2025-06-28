@@ -1,7 +1,6 @@
 package com.ruoyi.org.feishudept.service.impl;
 
 import com.alibaba.fastjson2.JSONObject;
-import com.ruoyi.common.utils.SecurityUtils;
 import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.feishu.service.FeishuApprovalService;
 import com.ruoyi.org.feishudept.domain.FeishuDept;
@@ -218,6 +217,10 @@ public class FeishuServiceImpl implements FeishuService {
             for (JSONObject emp : empList) {
                 System.out.println(emp.toJSONString());
                 FeishuEmployee employee = new FeishuEmployee();
+                if(emp.getString("name").equals("严亚娟")){
+                    System.out.println(emp);
+                    System.out.println(emp.getString("custom_attrs"));
+                }
                 employee.setId(emp.getString("user_id"));
                 employee.setName(emp.getString("name"));
                 // 处理上级领导

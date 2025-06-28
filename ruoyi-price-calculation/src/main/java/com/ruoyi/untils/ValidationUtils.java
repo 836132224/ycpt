@@ -21,4 +21,14 @@ public class ValidationUtils {
         }
         return false;
     }
+
+    // 新增方法：判断任意一个字符串为空或空白
+    public static boolean isAnyBlank(String... strings) {
+        for (String s : strings) {
+            if (s == null || s.trim().isEmpty()) {
+                return true;
+            }
+        }
+        return false;
+    }
 }

@@ -14,11 +14,11 @@ public class FeishuConfig {
     private String appSecret;
     private String approvalCode;
 
-    private String redirectUrl = "http://internalai1.xajuzi.com/oauth/callback";
+    private String redirectUrl = "https://internalai1.xajuzi.com/oauth/callback";
     private String authUrl = "https://open.feishu.cn/open-apis/authen/v1/access_token";
     private String userInfoUrl = "https://open.feishu.cn/open-apis/contact/v1/user/batch_get_id";
 
-    private String approvalDetail = "http://internalai1.xajuzi.com/priceCalculation/liveBroadcast";
+    private String approvalDetail = "https://internalai1.xajuzi.com/priceCalculation/liveBroadcast";
 
 
     public String getApprovalDetail() {

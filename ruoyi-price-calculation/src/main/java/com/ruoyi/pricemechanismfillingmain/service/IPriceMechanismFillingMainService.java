@@ -2,7 +2,6 @@ package com.ruoyi.pricemechanismfillingmain.service;
 
 import com.ruoyi.pricemechanismfillingmain.domain.PriceMechanismFillingMain;
 import com.ruoyi.pricemechanismfillingmain.dto.MechanismExportDto;
-import com.ruoyi.pricemechanismfillingmain.dto.PriceMechanismFillingDto;
 import com.ruoyi.pricemechanismfillingmain.dto.PriceMechanismFillingRequestDto;
 
 import java.util.List;
@@ -92,4 +91,6 @@ public interface IPriceMechanismFillingMainService {
     Map<String, Object> getUserDetail();
 
     List<MechanismExportDto> selectPriceMechanismFillingMain(PriceMechanismFillingMain priceMechanismFillingMain);
+
+    PriceMechanismFillingMain insertApprovalPriceMechanism(PriceMechanismFillingRequestDto priceMechanismFillingMain);
 }

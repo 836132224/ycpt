@@ -16,11 +16,9 @@ import com.ruoyi.feishu.service.FeishuApprovalService;
 import com.ruoyi.framework.web.service.SysPermissionService;
 import com.ruoyi.framework.web.service.TokenService;
 import com.ruoyi.pricemechanismfillingmain.domain.PriceMechanismFillingMain;
-import com.ruoyi.pricemechanismfillingmain.dto.PriceMechanismActivityDto;
 import com.ruoyi.pricemechanismfillingmain.dto.PriceMechanismFillingRequestDto;
 import com.ruoyi.pricemechanismfillingmain.service.IPriceMechanismFillingMainService;
 import com.ruoyi.system.service.ISysUserService;
-import com.ruoyi.untils.ValidationUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -219,7 +217,7 @@ public class FeishuApprovalController {
                     return AjaxResult.error("您的填报暂存数量已经达到三次,请提交审批通过后重新填报");
                 }
                 BeanUtils.copyProperties(priceMechanismFillingRequestDto, priceMechanismFillingMain);
-                PriceMechanismFillingMain result = priceMechanismFillingMainService.insertPriceMechanism(priceMechanismFillingRequestDto);
+                PriceMechanismFillingMain result = priceMechanismFillingMainService.insertApprovalPriceMechanism(priceMechanismFillingRequestDto);
                 if (result == null) {
                     return AjaxResult.error("数据保存失败");
                 }
@@ -242,7 +240,6 @@ public class FeishuApprovalController {
             detail.put("id", "widget17440112427880001");
             detail.put("name", "审批详情");
             detail.put("type", "input");
-//            String url = "http://internalai1.xajuzi.com/priceCalculation/watchView?mechanismId="+mechanismId+"&activeType="+activeType;
             String url = generateFeishuOAuthUrl(mechanismId, activeType);
             log.info("飞书回调url{}", url);
             detail.put("value", url);
@@ -255,26 +252,7 @@ public class FeishuApprovalController {
             number.put("value", priceMechanismFillingRequestDto.getId());
             formData.add(number);
             String form = JSONArray.toJSONString(formData);
-            List<PriceMechanismActivityDto> activities = priceMechanismFillingRequestDto.getActivities();
-            for (PriceMechanismActivityDto activity : activities) {
-                BigDecimal minPurchasePrice = activity.getMinPurchasePrice();
-                BigDecimal packageDiscountRate = activity.getPackageDiscountRate();
-                String liveFinalEvaluationResult = activity.getLiveFinalEvaluationResult();
-                BigDecimal lowestPostTaxIncome = activity.getLowestPostTaxIncome();
-                String lowestFinalEvaluationResult = activity.getLowestFinalEvaluationResult();
-                BigDecimal liveStreamingRevenueAfterTax = activity.getLiveStreamingRevenueAfterTax();
-                if (ValidationUtils.isAnyNull(
-                        liveFinalEvaluationResult,
-                        lowestFinalEvaluationResult) ||
-                        ValidationUtils.isAnyNullOrZero(
-                                minPurchasePrice,
-                                packageDiscountRate,
-                                lowestPostTaxIncome,
-                                liveStreamingRevenueAfterTax)) {
 
-                    return AjaxResult.error("请检查机制数据，存在不合理数据");
-                }
-            }
             // 提交审批
             JSONObject jsonObject = feishuApprovalService.submitApproval(feishuUserId, form);
             log.info("飞书审批提交结果：{}", jsonObject);
@@ -312,34 +290,6 @@ public class FeishuApprovalController {
         }
     }
 
-//    public String generateFeishuOAuthUrl(String mechanismId, String activeType) {
-//        try {
-//
-//            Long userId = SecurityUtils.getUserId();
-//            SysUser user = sysUserService.selectUserById(userId);
-//            LoginUser loginUser = new LoginUser();
-//            loginUser.setUser(user);
-//            loginUser.setDeptId(user.getDeptId());
-//            loginUser.setUserId(user.getUserId());
-//            loginUser.setPermissions(permissionService.getMenuPermission(user));
-//            System.out.println(loginUser);
-//            String token = tokenService.createToken(loginUser);
-//            String appId = feishuConfig.getAppId();// 替换为您的真实AppID
-//            String redirectUri = URLEncoder.encode(
-//                    "http://internalai1.xajuzi.com/priceCalculation/watchView?mechanismId="+mechanismId+"&activeType="+activeType,
-//                    "UTF-8"
-//            );
-//
-//
-//            String format = String.format("https://open.feishu.cn/open-apis/authen/v1/authorize?app_id=%s&redirect_uri=%s", appId, redirectUri);
-//            System.out.println(format);
-//            return format;
-//        } catch (UnsupportedEncodingException e) {
-//            log.error("生成飞书授权链接失败", e);
-//            return null;
-//        }
-//    }
-
     /**
      * 生成飞书 OAuth 授权链接（修改为跳转到后端接口）
      */
@@ -355,13 +305,25 @@ public class FeishuApprovalController {
 
             String appId = feishuConfig.getAppId();
 
-            // 将 cacheKey 放入 redirect_uri 的 query 中
-            String redirectUri = URLEncoder.encode(
-                    "http://internalai1.xajuzi.com/prod-api/priceCalculation/watchView?mechanismId="+mechanismId+"&activeType="+activeType,
-                    "UTF-8"
+            // 1. 首先构建基础的OAuth URL
+            String baseOAuthUrl = String.format(
+                    "https://open.feishu.cn/open-apis/authen/v1/authorize?app_id=%s&redirect_uri=%s",
+                    appId,
+                    URLEncoder.encode(
+                            String.format("https://internalai1.xajuzi.com/prod-api/priceCalculation/watchView?mechanismId=%s&activeType=%s",
+                                    mechanismId, activeType),
+                            "UTF-8"
+                    )
             );
 
-            return String.format("https://open.feishu.cn/open-apis/authen/v1/authorize?app_id=%s&redirect_uri=%s", appId, redirectUri);
+            // 2. 使用applink包装OAuth URL
+            String appLinkUrl = String.format(
+                    "https://applink.feishu.cn/client/web_url/open?app_id=%s&url=%s",
+                    appId,
+                    URLEncoder.encode(baseOAuthUrl, "UTF-8")
+            );
+
+            return appLinkUrl;
         } catch (Exception e) {
             log.error("生成飞书授权链接失败", e);
             return null;

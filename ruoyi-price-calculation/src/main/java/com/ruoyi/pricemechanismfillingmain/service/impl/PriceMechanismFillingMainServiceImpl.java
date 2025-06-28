@@ -17,6 +17,7 @@ import com.ruoyi.pricemechanismfillingmain.mapper.PriceMechanismFillingMainMappe
 import com.ruoyi.pricemechanismfillingmain.service.IPriceMechanismFillingMainService;
 import com.ruoyi.system.service.ISysDeptService;
 import com.ruoyi.system.service.ISysRoleService;
+import com.ruoyi.untils.ValidationUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.beans.BeanUtils;
@@ -99,7 +100,6 @@ public class PriceMechanismFillingMainServiceImpl implements IPriceMechanismFill
 
     // 获取完整的部门层级结构（包含上级部门）
     private List<String> getCompleteDeptHierarchy(String deptId) {
-
         // 1. 获取当前部门完整信息
         SysDept currentDept = deptService.selectDeptById(deptId);
         if (currentDept == null) {
@@ -220,7 +220,6 @@ public class PriceMechanismFillingMainServiceImpl implements IPriceMechanismFill
     public PriceMechanismFillingMain insertPriceMechanism(PriceMechanismFillingRequestDto requestDto) {
         try {
             Integer mechanismType = requestDto.getMechanismType();
-
             String userId = SecurityUtils.getUserId();
 
             // 创建主表实体
@@ -294,7 +293,6 @@ public class PriceMechanismFillingMainServiceImpl implements IPriceMechanismFill
         for (PriceMechanismActivityDto activityDto : requestDto.getActivities()) {
             PriceMechanismActivity activity = createActivityEntity(activityDto, mainEntity.getId());
             priceMechanismActivityMapper.insertPriceMechanismActivity(activity);
-
             if (CollectionUtils.isEmpty(activityDto.getMaterials())) {
                 throw new RuntimeException("机制商品不能为空");
             }
@@ -303,7 +301,6 @@ public class PriceMechanismFillingMainServiceImpl implements IPriceMechanismFill
                 if (!validateMaterialBrand(mainEntity.getBrandDictionaryName(), materialDto)) {
                     throw new RuntimeException("机制商品品牌不匹配");
                 }
-
                 PriceMechanismActivityMaterial material = createMaterialEntity(materialDto, activity.getId());
                 priceMechanismActivityMaterialMapper.insertPriceMechanismActivityMaterial(material);
             }
@@ -584,6 +581,196 @@ public class PriceMechanismFillingMainServiceImpl implements IPriceMechanismFill
         MechanismExportDto mechanismExportDto = new MechanismExportDto();
         List<MechanismExportDto> mechanismExportDtoList = priceMechanismActivityMaterialMapper.selectExportList(mechanismExportDto);
         return mechanismExportDtoList;
+    }
+
+    @Override
+    public PriceMechanismFillingMain insertApprovalPriceMechanism(PriceMechanismFillingRequestDto requestDto) {
+        try {
+            Integer mechanismType = requestDto.getMechanismType();
+            String userId = SecurityUtils.getUserId();
+
+            // 创建主表实体
+            PriceMechanismFillingMain mainEntity = createMainEntity(requestDto, userId);
+
+            // 处理不同类型的数据
+            if (mechanismType == 1) {
+                // 自播逻辑
+                return handleApprovalSelfBroadcast(requestDto, mainEntity);
+            } else {
+                // 达播逻辑
+                return handleApprovalExpertBroadcast(requestDto, mainEntity);
+            }
+        } catch (Exception e) {
+            log.error("保存价格机制失败", e);
+            throw new RuntimeException("保存价格机制失败", e);
+        }
+    }
+
+    private PriceMechanismFillingMain handleApprovalSelfBroadcast(PriceMechanismFillingRequestDto requestDto,
+                                                          PriceMechanismFillingMain mainEntity) {
+
+
+        priceMechanismFillingMainMapper.insertPriceMechanismFillingMain(mainEntity);
+
+        if (CollectionUtils.isEmpty(requestDto.getActivities())) {
+            return new PriceMechanismFillingMain();
+        }
+        for (PriceMechanismActivityDto activityDto : requestDto.getActivities()) {
+            PriceMechanismActivity activity = createActivityEntity(activityDto, mainEntity.getId());
+            //顾客最低到手价
+            BigDecimal minPurchasePrice = activity.getMinPurchasePrice();
+            //套装折扣率
+            BigDecimal packageDiscountRate = activity.getPackageDiscountRate();
+            //直播价最终评定结果
+            String liveFinalEvaluationResult = activity.getLiveFinalEvaluationResult();
+            //最低价税后收入
+            BigDecimal lowestPostTaxIncome = activity.getLowestPostTaxIncome();
+            //最低价最终评定结果
+            String lowestFinalEvaluationResult = activity.getLowestFinalEvaluationResult();
+            //直播价税后收入
+            BigDecimal liveStreamingRevenueAfterTax = activity.getLiveStreamingRevenueAfterTax();
+            System.out.println("顾客最低到手价:"+minPurchasePrice);
+            System.out.println("==============================");
+            System.out.println("套装折扣率:"+packageDiscountRate);
+            System.out.println("==============================");
+            System.out.println("直播价最终评定结果:"+liveFinalEvaluationResult);
+            System.out.println("==============================");
+            System.out.println("最低价税后收入:"+lowestPostTaxIncome);
+            System.out.println("==============================");
+            System.out.println("最低价最终评定结果:"+lowestFinalEvaluationResult);
+            System.out.println("==============================");
+            System.out.println("直播价税后收入:"+liveStreamingRevenueAfterTax);
+
+            // 校验字符串是否为空或空白
+            if (ValidationUtils.isAnyBlank(
+                    liveFinalEvaluationResult,
+                    lowestFinalEvaluationResult)) {
+                throw new RuntimeException("请检查机制数据，存在不合理数据：字符串字段不能为空");
+            }
+
+            // 校验数值是否为 null 或 0
+            if (ValidationUtils.isAnyNullOrZero(
+                    minPurchasePrice,
+                    packageDiscountRate,
+                    lowestPostTaxIncome,
+                    liveStreamingRevenueAfterTax)) {
+                throw new RuntimeException("请检查机制数据，存在不合理数据：数值字段必须大于 0");
+            }
+
+            if ((minPurchasePrice != null && minPurchasePrice.compareTo(BigDecimal.ZERO) <= 0) ||
+                    (packageDiscountRate != null && packageDiscountRate.compareTo(BigDecimal.ZERO) <= 0) ||
+                    (lowestPostTaxIncome != null && lowestPostTaxIncome.compareTo(BigDecimal.ZERO) <= 0) ||
+                    (liveStreamingRevenueAfterTax != null && liveStreamingRevenueAfterTax.compareTo(BigDecimal.ZERO) <= 0)) {
+                throw new RuntimeException("请检查机制数据，存在不合理数据：数值字段必须大于 0");
+            }
+            priceMechanismActivityMapper.insertPriceMechanismActivity(activity);
+
+            if (CollectionUtils.isEmpty(activityDto.getMaterials())) {
+                throw new RuntimeException("机制商品不能为空");
+            }
+
+            for (PriceMechanismActivityMaterialDto materialDto : activityDto.getMaterials()) {
+                if (!validateMaterialBrand(mainEntity.getBrandDictionaryName(), materialDto)) {
+                    throw new RuntimeException("机制商品品牌不匹配");
+                }
+
+                PriceMechanismActivityMaterial material = createMaterialEntity(materialDto, activity.getId());
+                priceMechanismActivityMaterialMapper.insertPriceMechanismActivityMaterial(material);
+            }
+        }
+        String id = mainEntity.getId();
+        PriceMechanismFillingMain priceMechanismFillingMain = priceMechanismFillingMainMapper.selectPriceMechanismFillingMainById(id);
+        List<PriceMechanismActivity> priceMechanismActivityList = priceMechanismActivityMapper.selectPriceMechanismActivityByMechanismId(id);
+        for (PriceMechanismActivity priceMechanismActivity : priceMechanismActivityList) {
+            String activityId = priceMechanismActivity.getId();
+            List<PriceMechanismActivityMaterial> materials = priceMechanismActivityMaterialMapper.selectByForeignKey(activityId);
+            priceMechanismActivity.setMaterials(materials);
+        }
+        priceMechanismFillingMain.setActivities(priceMechanismActivityList);
+        return priceMechanismFillingMain;
+    }
+
+    private PriceMechanismFillingMain handleApprovalExpertBroadcast(PriceMechanismFillingRequestDto requestDto,
+                                                            PriceMechanismFillingMain mainEntity) {
+        // 计算ROI等业务逻辑
+        calculateRoi(requestDto, mainEntity);
+
+        priceMechanismFillingMainMapper.insertPriceMechanismFillingMain(mainEntity);
+
+        if (CollectionUtils.isEmpty(requestDto.getActivities())) {
+            throw new RuntimeException("机制商品不能为空");
+        }
+
+        for (PriceMechanismActivityDto activityDto : requestDto.getActivities()) {
+            PriceMechanismActivity activity = createActivityEntity(activityDto, mainEntity.getId());
+            //顾客最低到手价
+            BigDecimal minPurchasePrice = activity.getMinPurchasePrice();
+            //套装折扣率
+            BigDecimal packageDiscountRate = activity.getPackageDiscountRate();
+            //直播价最终评定结果
+            String liveFinalEvaluationResult = activity.getLiveFinalEvaluationResult();
+            //最低价税后收入
+            BigDecimal lowestPostTaxIncome = activity.getLowestPostTaxIncome();
+            //最低价最终评定结果
+            String lowestFinalEvaluationResult = activity.getLowestFinalEvaluationResult();
+            //直播价税后收入
+            BigDecimal liveStreamingRevenueAfterTax = activity.getLiveStreamingRevenueAfterTax();
+            System.out.println("顾客最低到手价:"+minPurchasePrice);
+            System.out.println("==============================");
+            System.out.println("套装折扣率:"+packageDiscountRate);
+            System.out.println("==============================");
+            System.out.println("直播价最终评定结果:"+liveFinalEvaluationResult);
+            System.out.println("==============================");
+            System.out.println("最低价税后收入:"+lowestPostTaxIncome);
+            System.out.println("==============================");
+            System.out.println("最低价最终评定结果:"+lowestFinalEvaluationResult);
+            System.out.println("==============================");
+            System.out.println("直播价税后收入:"+liveStreamingRevenueAfterTax);
+
+            // 校验字符串是否为空或空白
+            if (ValidationUtils.isAnyBlank(
+                    liveFinalEvaluationResult,
+                    lowestFinalEvaluationResult)) {
+                throw new RuntimeException("请检查机制数据，存在不合理数据：字符串字段不能为空");
+            }
+
+            // 校验数值是否为 null 或 0
+            if (ValidationUtils.isAnyNullOrZero(
+                    minPurchasePrice,
+                    packageDiscountRate,
+                    lowestPostTaxIncome,
+                    liveStreamingRevenueAfterTax)) {
+                throw new RuntimeException("请检查机制数据，存在不合理数据：数值字段必须大于 0");
+            }
+
+            if ((minPurchasePrice != null && minPurchasePrice.compareTo(BigDecimal.ZERO) <= 0) ||
+                    (packageDiscountRate != null && packageDiscountRate.compareTo(BigDecimal.ZERO) <= 0) ||
+                    (lowestPostTaxIncome != null && lowestPostTaxIncome.compareTo(BigDecimal.ZERO) <= 0) ||
+                    (liveStreamingRevenueAfterTax != null && liveStreamingRevenueAfterTax.compareTo(BigDecimal.ZERO) <= 0)) {
+                throw new RuntimeException("请检查机制数据，存在不合理数据：数值字段必须大于 0");
+            }
+            priceMechanismActivityMapper.insertPriceMechanismActivity(activity);
+            if (CollectionUtils.isEmpty(activityDto.getMaterials())) {
+                throw new RuntimeException("机制商品不能为空");
+            }
+
+            for (PriceMechanismActivityMaterialDto materialDto : activityDto.getMaterials()) {
+                if (!validateMaterialBrand(mainEntity.getBrandDictionaryName(), materialDto)) {
+                    throw new RuntimeException("机制商品品牌不匹配");
+                }
+                PriceMechanismActivityMaterial material = createMaterialEntity(materialDto, activity.getId());
+                priceMechanismActivityMaterialMapper.insertPriceMechanismActivityMaterial(material);
+            }
+        }
+        String id = mainEntity.getId();
+        List<PriceMechanismActivity> priceMechanismActivityList = priceMechanismActivityMapper.selectPriceMechanismActivityByMechanismId(id);
+        for (PriceMechanismActivity priceMechanismActivity : priceMechanismActivityList) {
+            String activityId = priceMechanismActivity.getId();
+            List<PriceMechanismActivityMaterial> materials = priceMechanismActivityMaterialMapper.selectByForeignKey(activityId);
+            priceMechanismActivity.setMaterials(materials);
+        }
+        mainEntity.setActivities(priceMechanismActivityList);
+        return mainEntity;
     }
 
     /**

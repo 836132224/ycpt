@@ -129,6 +129,7 @@ public class FeishuAuthController {
             System.out.println("Generated Token: " + token);
             Map<String, Object> claims = new HashMap<>();
             claims.put("token", token);
+            System.out.println("Claims: " + claims);
             return AjaxResult.success(claims);
         } else {
             SysUser sysUser = new SysUser();
@@ -136,12 +137,11 @@ public class FeishuAuthController {
             sysUser.setFeishuUserId(userBasicInfo.getOpen_id());
             sysUser.setUserName(userBasicInfo.getName());
             sysUser.setNickName(userBasicInfo.getEn_name());
-//            sysUser.setDeptId("103");
+            sysUser.setDeptId("新增人员");
             userService.insertUser(sysUser);
             return AjaxResult.success();
         }
     }
-
 
 
 
