@@ -65,46 +65,6 @@
           @keyup.enter="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="预留字段1" prop="def1">
-        <el-input
-          v-model="queryParams.def1"
-          placeholder="请输入预留字段1"
-          clearable
-          @keyup.enter="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="预留字段2" prop="def2">
-        <el-input
-          v-model="queryParams.def2"
-          placeholder="请输入预留字段2"
-          clearable
-          @keyup.enter="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="预留字段3" prop="def3">
-        <el-input
-          v-model="queryParams.def3"
-          placeholder="请输入预留字段3"
-          clearable
-          @keyup.enter="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="预留字段4" prop="def4">
-        <el-input
-          v-model="queryParams.def4"
-          placeholder="请输入预留字段4"
-          clearable
-          @keyup.enter="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="预留字段5" prop="def5">
-        <el-input
-          v-model="queryParams.def5"
-          placeholder="请输入预留字段5"
-          clearable
-          @keyup.enter="handleQuery"
-        />
-      </el-form-item>
       <el-form-item>
         <el-button type="primary" icon="Search" @click="handleQuery">搜索</el-button>
         <el-button icon="Refresh" @click="resetQuery">重置</el-button>
@@ -169,11 +129,6 @@
       </el-table-column>
       <el-table-column label="预估成本" align="center" prop="estimatedCost" />
       <el-table-column label="产品审批状态(0:审批结束或未发起，1:审批中)" align="center" prop="approveStatus" />
-      <el-table-column label="预留字段1" align="center" prop="def1" />
-      <el-table-column label="预留字段2" align="center" prop="def2" />
-      <el-table-column label="预留字段3" align="center" prop="def3" />
-      <el-table-column label="预留字段4" align="center" prop="def4" />
-      <el-table-column label="预留字段5" align="center" prop="def5" />
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template #default="scope">
           <el-button link type="primary" icon="Edit" @click="handleUpdate(scope.row)" v-hasPermi="['product:product:edit']">修改</el-button>
@@ -270,31 +225,6 @@
               </el-select>
             </template>
           </el-table-column>
-          <el-table-column label="预留字段1" prop="def1" width="150">
-            <template #default="scope">
-              <el-input v-model="scope.row.def1" placeholder="请输入预留字段1" />
-            </template>
-          </el-table-column>
-          <el-table-column label="预留字段2" prop="def2" width="150">
-            <template #default="scope">
-              <el-input v-model="scope.row.def2" placeholder="请输入预留字段2" />
-            </template>
-          </el-table-column>
-          <el-table-column label="预留字段3" prop="def3" width="150">
-            <template #default="scope">
-              <el-input v-model="scope.row.def3" placeholder="请输入预留字段3" />
-            </template>
-          </el-table-column>
-          <el-table-column label="预留字段4" prop="def4" width="150">
-            <template #default="scope">
-              <el-input v-model="scope.row.def4" placeholder="请输入预留字段4" />
-            </template>
-          </el-table-column>
-          <el-table-column label="预留字段5" prop="def5" width="150">
-            <template #default="scope">
-              <el-input v-model="scope.row.def5" placeholder="请输入预留字段5" />
-            </template>
-          </el-table-column>
         </el-table>
       </el-form>
       <template #footer>
@@ -339,11 +269,6 @@ const data = reactive({
     expectedTime: null,
     estimatedCost: null,
     approveStatus: null,
-    def1: null,
-    def2: null,
-    def3: null,
-    def4: null,
-    def5: null
   },
   rules: {
     id: [
@@ -514,11 +439,6 @@ function handleAddCostEstimationProductFile() {
   obj.fileSuffix = "";
   obj.fileType = "";
   obj.filePath = "";
-  obj.def1 = "";
-  obj.def2 = "";
-  obj.def3 = "";
-  obj.def4 = "";
-  obj.def5 = "";
   costEstimationProductFileList.value.push(obj);
 }
 
