@@ -87,48 +87,48 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <trim prefix="(" suffix=")" suffixOverrides=",">
             <if test="id != null">id,</if>
             <if test="createTime != null">create_time,</if>
-            <if test="productCode != null">product_code,</if>
-            <if test="productShotName != null">product_shot_name,</if>
-            <if test="productName != null">product_name,</if>
-            <if test="specs != null">specs,</if>
+            <if test="productCode != null and productCode != ''">product_code,</if>
+            <if test="productShotName != null and productShotName != ''">product_shot_name,</if>
+            <if test="productName != null and productName != ''">product_name,</if>
+            <if test="specs != null and specs != ''">specs,</if>
             <if test="msrp != null">msrp,</if>
             <if test="productGrade != null">product_grade,</if>
-            <if test="mainControlChannel != null">main_control_channel,</if>
+            <if test="mainControlChannel != null and mainControlChannel != ''">main_control_channel,</if>
             <if test="expectedTime != null">expected_time,</if>
             <if test="estimatedCost != null">estimated_cost,</if>
             <if test="approveStatus != null">approve_status,</if>
-            <if test="createBy != null and createBy != ''">create_by,</if>
-            <if test="updateBy != null and updateBy != ''">update_by,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="updateBy != null">update_by,</if>
             <if test="updateTime != null">update_time,</if>
             <if test="delFlag != null">del_flag,</if>
-            <if test="def1 != null and def1 != ''">def1,</if>
-            <if test="def2 != null and def2 != ''">def2,</if>
-            <if test="def3 != null and def3 != ''">def3,</if>
-            <if test="def4 != null and def4 != ''">def4,</if>
-            <if test="def5 != null and def5 != ''">def5,</if>
+            <if test="def1 != null">def1,</if>
+            <if test="def2 != null">def2,</if>
+            <if test="def3 != null">def3,</if>
+            <if test="def4 != null">def4,</if>
+            <if test="def5 != null">def5,</if>
          </trim>
         <trim prefix="values (" suffix=")" suffixOverrides=",">
             <if test="id != null">#{id},</if>
             <if test="createTime != null">#{createTime},</if>
-            <if test="productCode != null">#{productCode},</if>
-            <if test="productShotName != null">#{productShotName},</if>
-            <if test="productName != null">#{productName},</if>
-            <if test="specs != null">#{specs},</if>
+            <if test="productCode != null and productCode != ''">#{productCode},</if>
+            <if test="productShotName != null and productShotName != ''">#{productShotName},</if>
+            <if test="productName != null and productName != ''">#{productName},</if>
+            <if test="specs != null and specs != ''">#{specs},</if>
             <if test="msrp != null">#{msrp},</if>
             <if test="productGrade != null">#{productGrade},</if>
-            <if test="mainControlChannel != null">#{mainControlChannel},</if>
+            <if test="mainControlChannel != null and mainControlChannel != ''">#{mainControlChannel},</if>
             <if test="expectedTime != null">#{expectedTime},</if>
             <if test="estimatedCost != null">#{estimatedCost},</if>
             <if test="approveStatus != null">#{approveStatus},</if>
-            <if test="createBy != null and createBy != ''">#{createBy},</if>
-            <if test="updateBy != null and updateBy != ''">#{updateBy},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="updateBy != null">#{updateBy},</if>
             <if test="updateTime != null">#{updateTime},</if>
             <if test="delFlag != null">#{delFlag},</if>
-            <if test="def1 != null and def1 != ''">#{def1},</if>
-            <if test="def2 != null and def2 != ''">#{def2},</if>
-            <if test="def3 != null and def3 != ''">#{def3},</if>
-            <if test="def4 != null and def4 != ''">#{def4},</if>
-            <if test="def5 != null and def5 != ''">#{def5},</if>
+            <if test="def1 != null">#{def1},</if>
+            <if test="def2 != null">#{def2},</if>
+            <if test="def3 != null">#{def3},</if>
+            <if test="def4 != null">#{def4},</if>
+            <if test="def5 != null">#{def5},</if>
          </trim>
     </insert>
 
@@ -136,25 +136,25 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         update cost_estimation_product
         <trim prefix="SET" suffixOverrides=",">
             <if test="createTime != null">create_time = #{createTime},</if>
-            <if test="productCode != null">product_code = #{productCode},</if>
-            <if test="productShotName != null">product_shot_name = #{productShotName},</if>
-            <if test="productName != null">product_name = #{productName},</if>
-            <if test="specs != null">specs = #{specs},</if>
+            <if test="productCode != null and productCode != ''">product_code = #{productCode},</if>
+            <if test="productShotName != null and productShotName != ''">product_shot_name = #{productShotName},</if>
+            <if test="productName != null and productName != ''">product_name = #{productName},</if>
+            <if test="specs != null and specs != ''">specs = #{specs},</if>
             <if test="msrp != null">msrp = #{msrp},</if>
             <if test="productGrade != null">product_grade = #{productGrade},</if>
-            <if test="mainControlChannel != null">main_control_channel = #{mainControlChannel},</if>
+            <if test="mainControlChannel != null and mainControlChannel != ''">main_control_channel = #{mainControlChannel},</if>
             <if test="expectedTime != null">expected_time = #{expectedTime},</if>
             <if test="estimatedCost != null">estimated_cost = #{estimatedCost},</if>
             <if test="approveStatus != null">approve_status = #{approveStatus},</if>
-            <if test="createBy != null and createBy != ''">create_by = #{createBy},</if>
-            <if test="updateBy != null and updateBy != ''">update_by = #{updateBy},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
             <if test="updateTime != null">update_time = #{updateTime},</if>
             <if test="delFlag != null">del_flag = #{delFlag},</if>
-            <if test="def1 != null and def1 != ''">def1 = #{def1},</if>
-            <if test="def2 != null and def2 != ''">def2 = #{def2},</if>
-            <if test="def3 != null and def3 != ''">def3 = #{def3},</if>
-            <if test="def4 != null and def4 != ''">def4 = #{def4},</if>
-            <if test="def5 != null and def5 != ''">def5 = #{def5},</if>
+            <if test="def1 != null">def1 = #{def1},</if>
+            <if test="def2 != null">def2 = #{def2},</if>
+            <if test="def3 != null">def3 = #{def3},</if>
+            <if test="def4 != null">def4 = #{def4},</if>
+            <if test="def5 != null">def5 = #{def5},</if>
         </trim>
         where id = #{id}
     </update>

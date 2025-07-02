@@ -28,7 +28,7 @@ import com.ruoyi.common.core.page.TableDataInfo;
  * @date 2025-07-02
  */
 @RestController
-@RequestMapping("/product/product")
+@RequestMapping("/cost/product")
 public class CostEstimationProductController extends BaseController
 {
     @Autowired
@@ -37,7 +37,7 @@ public class CostEstimationProductController extends BaseController
     /**
      * 查询产品基本信息列表
      */
-    @PreAuthorize("@ss.hasPermi('product:product:list')")
+    @PreAuthorize("@ss.hasPermi('cost:product:list')")
     @GetMapping("/list")
     public TableDataInfo list(CostEstimationProduct costEstimationProduct)
     {
@@ -49,7 +49,7 @@ public class CostEstimationProductController extends BaseController
     /**
      * 导出产品基本信息列表
      */
-    @PreAuthorize("@ss.hasPermi('product:product:export')")
+    @PreAuthorize("@ss.hasPermi('cost:product:export')")
     @Log(title = "产品基本信息", businessType = BusinessType.EXPORT)
     @PostMapping("/export")
     public void export(HttpServletResponse response, CostEstimationProduct costEstimationProduct)
@@ -62,7 +62,7 @@ public class CostEstimationProductController extends BaseController
     /**
      * 获取产品基本信息详细信息
      */
-    @PreAuthorize("@ss.hasPermi('product:product:query')")
+    @PreAuthorize("@ss.hasPermi('cost:product:query')")
     @GetMapping(value = "/{id}")
     public AjaxResult getInfo(@PathVariable("id") Long id)
     {
@@ -72,7 +72,7 @@ public class CostEstimationProductController extends BaseController
     /**
      * 新增产品基本信息
      */
-    @PreAuthorize("@ss.hasPermi('product:product:add')")
+    @PreAuthorize("@ss.hasPermi('cost:product:add')")
     @Log(title = "产品基本信息", businessType = BusinessType.INSERT)
     @PostMapping
     public AjaxResult add(@RequestBody CostEstimationProduct costEstimationProduct)
@@ -83,7 +83,7 @@ public class CostEstimationProductController extends BaseController
     /**
      * 修改产品基本信息
      */
-    @PreAuthorize("@ss.hasPermi('product:product:edit')")
+    @PreAuthorize("@ss.hasPermi('cost:product:edit')")
     @Log(title = "产品基本信息", businessType = BusinessType.UPDATE)
     @PutMapping
     public AjaxResult edit(@RequestBody CostEstimationProduct costEstimationProduct)
@@ -94,7 +94,7 @@ public class CostEstimationProductController extends BaseController
     /**
      * 删除产品基本信息
      */
-    @PreAuthorize("@ss.hasPermi('product:product:remove')")
+    @PreAuthorize("@ss.hasPermi('cost:product:remove')")
     @Log(title = "产品基本信息", businessType = BusinessType.DELETE)
 	@DeleteMapping("/{ids}")
     public AjaxResult remove(@PathVariable Long[] ids)

@@ -19,6 +19,7 @@ public class CostEstimationProductFile extends BaseEntity
     private Long id;
 
     /** 产品表-主键ID（外键） */
+    @Excel(name = "产品表-主键ID", readConverterExp = "外=键")
     private Long productId;
 
     /** 文件后缀 */
