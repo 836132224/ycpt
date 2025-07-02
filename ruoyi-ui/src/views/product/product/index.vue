@@ -118,7 +118,7 @@
           plain
           icon="Plus"
           @click="handleAdd"
-          v-hasPermi="['cost:product:add']"
+          v-hasPermi="['product:product:add']"
         >新增</el-button>
       </el-col>
       <el-col :span="1.5">
@@ -128,7 +128,7 @@
           icon="Edit"
           :disabled="single"
           @click="handleUpdate"
-          v-hasPermi="['cost:product:edit']"
+          v-hasPermi="['product:product:edit']"
         >修改</el-button>
       </el-col>
       <el-col :span="1.5">
@@ -138,7 +138,7 @@
           icon="Delete"
           :disabled="multiple"
           @click="handleDelete"
-          v-hasPermi="['cost:product:remove']"
+          v-hasPermi="['product:product:remove']"
         >删除</el-button>
       </el-col>
       <el-col :span="1.5">
@@ -147,7 +147,7 @@
           plain
           icon="Download"
           @click="handleExport"
-          v-hasPermi="['cost:product:export']"
+          v-hasPermi="['product:product:export']"
         >导出</el-button>
       </el-col>
       <right-toolbar v-model:showSearch="showSearch" @queryTable="getList"></right-toolbar>
@@ -176,8 +176,8 @@
       <el-table-column label="预留字段5" align="center" prop="def5" />
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template #default="scope">
-          <el-button link type="primary" icon="Edit" @click="handleUpdate(scope.row)" v-hasPermi="['cost:product:edit']">修改</el-button>
-          <el-button link type="primary" icon="Delete" @click="handleDelete(scope.row)" v-hasPermi="['cost:product:remove']">删除</el-button>
+          <el-button link type="primary" icon="Edit" @click="handleUpdate(scope.row)" v-hasPermi="['product:product:edit']">修改</el-button>
+          <el-button link type="primary" icon="Delete" @click="handleDelete(scope.row)" v-hasPermi="['product:product:remove']">删除</el-button>
         </template>
       </el-table-column>
     </el-table>
@@ -308,7 +308,7 @@
 </template>
 
 <script setup name="Product">
-import { listProduct, getProduct, delProduct, addProduct, updateProduct } from "@/api/cost/product";
+import { listProduct, getProduct, delProduct, addProduct, updateProduct } from "@/api/product/product";
 
 const { proxy } = getCurrentInstance();
 
@@ -542,7 +542,7 @@ function handleCostEstimationProductFileSelectionChange(selection) {
 
 /** 导出按钮操作 */
 function handleExport() {
-  proxy.download('cost/product/export', {
+  proxy.download('product/product/export', {
     ...queryParams.value
   }, `product_${new Date().getTime()}.xlsx`)
 }

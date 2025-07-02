@@ -1,4 +1,4 @@
-package com.ruoyi.cost.domain;
+package com.ruoyi.product.domain;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -12,8 +12,8 @@ import com.ruoyi.common.core.domain.BaseEntity;
 /**
  * 产品基本信息对象 cost_estimation_product
  * 
- * @author ruoyi
- * @date 2025-07-01
+ * @author 殷瑜泰
+ * @date 2025-07-02
  */
 public class CostEstimationProduct extends BaseEntity
 {

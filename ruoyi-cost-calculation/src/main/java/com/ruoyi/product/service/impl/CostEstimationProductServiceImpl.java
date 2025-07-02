@@ -1,4 +1,4 @@
-package com.ruoyi.cost.service.impl;
+package com.ruoyi.product.service.impl;
 
 import java.util.List;
 import com.ruoyi.common.utils.DateUtils;
@@ -7,16 +7,16 @@ import org.springframework.stereotype.Service;
 import java.util.ArrayList;
 import com.ruoyi.common.utils.StringUtils;
 import org.springframework.transaction.annotation.Transactional;
-import com.ruoyi.cost.domain.CostEstimationProductFile;
-import com.ruoyi.cost.mapper.CostEstimationProductMapper;
-import com.ruoyi.cost.domain.CostEstimationProduct;
-import com.ruoyi.cost.service.ICostEstimationProductService;
+import com.ruoyi.product.domain.CostEstimationProductFile;
+import com.ruoyi.product.mapper.CostEstimationProductMapper;
+import com.ruoyi.product.domain.CostEstimationProduct;
+import com.ruoyi.product.service.ICostEstimationProductService;
 
 /**
  * 产品基本信息Service业务层处理
  * 
- * @author ruoyi
- * @date 2025-07-01
+ * @author 殷瑜泰
+ * @date 2025-07-02
  */
 @Service
 public class CostEstimationProductServiceImpl implements ICostEstimationProductService 

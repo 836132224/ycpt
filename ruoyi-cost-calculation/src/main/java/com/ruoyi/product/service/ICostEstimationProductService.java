@@ -1,13 +1,13 @@
-package com.ruoyi.cost.service;
+package com.ruoyi.product.service;
 
 import java.util.List;
-import com.ruoyi.cost.domain.CostEstimationProduct;
+import com.ruoyi.product.domain.CostEstimationProduct;
 
 /**
  * 产品基本信息Service接口
  * 
- * @author ruoyi
- * @date 2025-07-01
+ * @author 殷瑜泰
+ * @date 2025-07-02
  */
 public interface ICostEstimationProductService 
 {

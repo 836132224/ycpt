@@ -1,4 +1,4 @@
-package com.ruoyi.cost.domain;
+package com.ruoyi.product.domain;
 
 import org.apache.commons.lang3.builder.ToStringBuilder;
 import org.apache.commons.lang3.builder.ToStringStyle;
@@ -8,8 +8,8 @@ import com.ruoyi.common.core.domain.BaseEntity;
 /**
  * 产品基本信息附件对象 cost_estimation_product_file
  * 
- * @author ruoyi
- * @date 2025-07-01
+ * @author 殷瑜泰
+ * @date 2025-07-02
  */
 public class CostEstimationProductFile extends BaseEntity
 {

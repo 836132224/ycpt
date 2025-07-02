@@ -1,14 +1,14 @@
-package com.ruoyi.cost.mapper;
+package com.ruoyi.product.mapper;
 
 import java.util.List;
-import com.ruoyi.cost.domain.CostEstimationProduct;
-import com.ruoyi.cost.domain.CostEstimationProductFile;
+import com.ruoyi.product.domain.CostEstimationProduct;
+import com.ruoyi.product.domain.CostEstimationProductFile;
 
 /**
  * 产品基本信息Mapper接口
  * 
- * @author ruoyi
- * @date 2025-07-01
+ * @author 殷瑜泰
+ * @date 2025-07-02
  */
 public interface CostEstimationProductMapper 
 {
