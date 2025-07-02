@@ -1,0 +1,87 @@
+package com.ruoyi.cost.mapper;
+
+import java.util.List;
+import com.ruoyi.cost.domain.CostEstimationProduct;
+import com.ruoyi.cost.domain.CostEstimationProductFile;
+
+/**
+ * 产品基本信息Mapper接口
+ * 
+ * @author ruoyi
+ * @date 2025-07-01
+ */
+public interface CostEstimationProductMapper 
+{
+    /**
+     * 查询产品基本信息
+     * 
+     * @param id 产品基本信息主键
+     * @return 产品基本信息
+     */
+    public CostEstimationProduct selectCostEstimationProductById(Long id);
+
+    /**
+     * 查询产品基本信息列表
+     * 
+     * @param costEstimationProduct 产品基本信息
+     * @return 产品基本信息集合
+     */
+    public List<CostEstimationProduct> selectCostEstimationProductList(CostEstimationProduct costEstimationProduct);
+
+    /**
+     * 新增产品基本信息
+     * 
+     * @param costEstimationProduct 产品基本信息
+     * @return 结果
+     */
+    public int insertCostEstimationProduct(CostEstimationProduct costEstimationProduct);
+
+    /**
+     * 修改产品基本信息
+     * 
+     * @param costEstimationProduct 产品基本信息
+     * @return 结果
+     */
+    public int updateCostEstimationProduct(CostEstimationProduct costEstimationProduct);
+
+    /**
+     * 删除产品基本信息
+     * 
+     * @param id 产品基本信息主键
+     * @return 结果
+     */
+    public int deleteCostEstimationProductById(Long id);
+
+    /**
+     * 批量删除产品基本信息
+     * 
+     * @param ids 需要删除的数据主键集合
+     * @return 结果
+     */
+    public int deleteCostEstimationProductByIds(Long[] ids);
+
+    /**
+     * 批量删除产品基本信息附件
+     * 
+     * @param ids 需要删除的数据主键集合
+     * @return 结果
+     */
+    public int deleteCostEstimationProductFileByProductIds(Long[] ids);
+    
+    /**
+     * 批量新增产品基本信息附件
+     * 
+     * @param costEstimationProductFileList 产品基本信息附件列表
+     * @return 结果
+     */
+    public int batchCostEstimationProductFile(List<CostEstimationProductFile> costEstimationProductFileList);
+    
+
+    /**
+     * 通过产品基本信息主键删除产品基本信息附件信息
+     * 
+     * @param id 产品基本信息ID
+     * @return 结果
+     */
+    public int deleteCostEstimationProductFileByProductId(Long id);
+}

@@ -226,6 +226,13 @@
                 <version>${ruoyi.version}</version>
             </dependency>
 
+            <!--成本测算模块-->
+            <dependency>
+                <groupId>com.ruoyi</groupId>
+                <artifactId>ruoyi-cost-calculation</artifactId>
+                <version>${ruoyi.version}</version>
+            </dependency>
+
         </dependencies>
     </dependencyManagement>
 
@@ -237,6 +244,7 @@
         <module>ruoyi-generator</module>
         <module>ruoyi-common</module>
         <module>ruoyi-price-calculation</module>
+        <module>ruoyi-cost-calculation</module>
     </modules>
     <packaging>pom</packaging>
 
