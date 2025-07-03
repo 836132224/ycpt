@@ -112,7 +112,9 @@ public class CostEstimationProductServiceImpl implements ICostEstimationProductS
     @Override
     public int deleteCostEstimationProductByIds(Long[] ids)
     {
+        // 批量删除产品基本信息附件
         costEstimationProductMapper.deleteCostEstimationProductFileByProductIds(ids);
+        // 批量删除产品基本信息
         return costEstimationProductMapper.deleteCostEstimationProductByIds(ids);
     }
 

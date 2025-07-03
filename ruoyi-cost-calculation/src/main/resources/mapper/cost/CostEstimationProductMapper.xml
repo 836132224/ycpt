@@ -72,7 +72,8 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
 
     <select id="selectCostEstimationProductList" parameterType="CostEstimationProduct" resultMap="CostEstimationProductResult">
         <include refid="selectCostEstimationProductVo"/>
-        <where>  
+        <where>
+            and del_flag = '0'
             <if test="productCode != null  and productCode != ''"> and product_code = #{productCode}</if>
             <if test="productShotName != null  and productShotName != ''"> and product_shot_name like concat('%', #{productShotName}, '%')</if>
             <if test="productName != null  and productName != ''"> and product_name like concat('%', #{productName}, '%')</if>
@@ -90,13 +91,17 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     <select id="selectCostEstimationProductById" parameterType="Long" resultMap="CostEstimationProductCostEstimationProductFileResult">
         select id, create_time, product_code, product_shot_name, product_name, specs, msrp, product_grade, main_control_channel, expected_time, estimated_cost, subject, scene, approve_status, create_by, update_by, update_time, del_flag, def1, def2, def3, def4, def5
         from cost_estimation_product
-        where id = #{id}
+        where 1=1
+        and del_flag = '0'
+        and id = #{id}
     </select>
 
     <select id="selectCostEstimationProductFileList" resultMap="CostEstimationProductFileResult">
         select id, create_time, product_id, file_suffix, file_type, file_path, create_by, update_by, update_time, del_flag, def1, def2, def3, def4, def5
         from cost_estimation_product_file
-        where product_id = #{product_id}
+        where 1=1
+        and del_flag = '0'
+        and product_id = #{product_id}
     </select>
 
     <insert id="insertCostEstimationProduct" parameterType="CostEstimationProduct">
@@ -182,27 +187,35 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         where id = #{id}
     </update>
 
-    <delete id="deleteCostEstimationProductById" parameterType="Long">
-        delete from cost_estimation_product where id = #{id}
-    </delete>
+    <update id="deleteCostEstimationProductById" parameterType="Long">
+        update from cost_estimation_product
+        set del_flag = '1'
+        where id = #{id}
+    </update>
 
-    <delete id="deleteCostEstimationProductByIds" parameterType="String">
-        delete from cost_estimation_product where id in 
+    <update id="deleteCostEstimationProductByIds" parameterType="String">
+        update  cost_estimation_product
+        set del_flag = '1'
+        where id in
         <foreach item="id" collection="array" open="(" separator="," close=")">
             #{id}
         </foreach>
-    </delete>
+    </update>
     
-    <delete id="deleteCostEstimationProductFileByProductIds" parameterType="String">
-        delete from cost_estimation_product_file where product_id in 
+    <update id="deleteCostEstimationProductFileByProductIds" parameterType="String">
+        update cost_estimation_product_file
+        set del_flag = '1'
+        where product_id in
         <foreach item="productId" collection="array" open="(" separator="," close=")">
             #{productId}
         </foreach>
-    </delete>
+    </update>
 
-    <delete id="deleteCostEstimationProductFileByProductId" parameterType="Long">
-        delete from cost_estimation_product_file where product_id = #{productId}
-    </delete>
+    <update id="deleteCostEstimationProductFileByProductId" parameterType="Long">
+        update cost_estimation_product_file
+        set del_flag = '1'
+        where product_id = #{productId}
+    </update>
 
     <insert id="batchCostEstimationProductFile">
         insert into cost_estimation_product_file( id, create_time, product_id, file_suffix, file_type, file_path, create_by, update_by, update_time, del_flag) values
