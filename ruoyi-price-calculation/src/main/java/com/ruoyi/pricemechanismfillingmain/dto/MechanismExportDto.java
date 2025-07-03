@@ -37,13 +37,13 @@ public class MechanismExportDto extends BaseEntity {
 
     /** 填报人ID */
 //    @Excel(name = "填报人ID")
-    private Long userId;
+    private String userId;
 
     /**
      * 部门ID
      */
 //    @Excel(name = "部门ID")
-    private Long deptId;
+    private String deptId;
 
     /** 电话号码 */
     @Excel(name = "手机号")
