@@ -1,16 +1,20 @@
 package com.ruoyi.product.service.impl;
 
-import java.util.List;
+import cn.hutool.core.util.IdUtil;
 import com.ruoyi.common.utils.DateUtils;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
-import java.util.ArrayList;
+import com.ruoyi.common.utils.SecurityUtils;
 import com.ruoyi.common.utils.StringUtils;
-import org.springframework.transaction.annotation.Transactional;
+import com.ruoyi.product.domain.CostEstimationProduct;
 import com.ruoyi.product.domain.CostEstimationProductFile;
 import com.ruoyi.product.mapper.CostEstimationProductMapper;
-import com.ruoyi.product.domain.CostEstimationProduct;
 import com.ruoyi.product.service.ICostEstimationProductService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.List;
 
 /**
  * 产品基本信息Service业务层处理
@@ -54,13 +58,28 @@ public class CostEstimationProductServiceImpl implements ICostEstimationProductS
      * @param costEstimationProduct 产品基本信息
      * @return 结果
      */
-    @Transactional
+    //@Transactional
     @Override
     public int insertCostEstimationProduct(CostEstimationProduct costEstimationProduct)
     {
-        costEstimationProduct.setCreateTime(DateUtils.getNowDate());
+        String loginUserName = SecurityUtils.getUsername();
+        Date nowDate = DateUtils.getNowDate();
+
+        //自动生成id
+        costEstimationProduct.setId(IdUtil.getSnowflakeNextId());
+        //设置创建人
+        costEstimationProduct.setCreateBy(loginUserName);
+        //设置创建时间
+        costEstimationProduct.setCreateTime(nowDate);
+        //设置更新人
+        costEstimationProduct.setUpdateBy(loginUserName);
+        //设置更新时间
+        costEstimationProduct.setUpdateTime(nowDate);
+
+        //主表数据插入
         int rows = costEstimationProductMapper.insertCostEstimationProduct(costEstimationProduct);
         insertCostEstimationProductFile(costEstimationProduct);
+
         return rows;
     }
 
@@ -70,10 +89,13 @@ public class CostEstimationProductServiceImpl implements ICostEstimationProductS
      * @param costEstimationProduct 产品基本信息
      * @return 结果
      */
-    @Transactional
+    //@Transactional
     @Override
     public int updateCostEstimationProduct(CostEstimationProduct costEstimationProduct)
     {
+        costEstimationProduct.setCreateBy(null);
+        costEstimationProduct.setCreateTime(null);
+        costEstimationProduct.setUpdateBy(SecurityUtils.getUsername());
         costEstimationProduct.setUpdateTime(DateUtils.getNowDate());
         costEstimationProductMapper.deleteCostEstimationProductFileByProductId(costEstimationProduct.getId());
         insertCostEstimationProductFile(costEstimationProduct);
@@ -86,11 +108,13 @@ public class CostEstimationProductServiceImpl implements ICostEstimationProductS
      * @param ids 需要删除的产品基本信息主键
      * @return 结果
      */
-    @Transactional
+    //@Transactional
     @Override
     public int deleteCostEstimationProductByIds(Long[] ids)
     {
+        // 批量删除产品基本信息附件
         costEstimationProductMapper.deleteCostEstimationProductFileByProductIds(ids);
+        // 批量删除产品基本信息
         return costEstimationProductMapper.deleteCostEstimationProductByIds(ids);
     }
 
@@ -120,10 +144,20 @@ public class CostEstimationProductServiceImpl implements ICostEstimationProductS
         if (StringUtils.isNotNull(costEstimationProductFileList))
         {
             List<CostEstimationProductFile> list = new ArrayList<CostEstimationProductFile>();
+            Date nowDate = DateUtils.getNowDate();
+            String username = SecurityUtils.getLoginUser().getUsername();
+
             for (CostEstimationProductFile costEstimationProductFile : costEstimationProductFileList)
             {
+                costEstimationProductFile.setId(IdUtil.getSnowflakeNextId());
                 costEstimationProductFile.setProductId(id);
+                costEstimationProductFile.setCreateBy(username);
+                costEstimationProductFile.setCreateTime(nowDate);
+                costEstimationProductFile.setDelFlag(0L);
+                costEstimationProductFile.setUpdateBy(username);
+                costEstimationProductFile.setUpdateTime(nowDate);
                 list.add(costEstimationProductFile);
+
             }
             if (list.size() > 0)
             {

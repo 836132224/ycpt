@@ -1,5 +1,6 @@
 package com.ruoyi.product.domain;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
 import org.apache.commons.lang3.builder.ToStringBuilder;
 import org.apache.commons.lang3.builder.ToStringStyle;
 import com.ruoyi.common.annotation.Excel;
@@ -16,9 +17,11 @@ public class CostEstimationProductFile extends BaseEntity
     private static final long serialVersionUID = 1L;
 
     /** 产品信息附件-主键ID */
+    @JsonFormat(shape = JsonFormat.Shape.STRING)
     private Long id;
 
     /** 产品表-主键ID（外键） */
+    @JsonFormat(shape = JsonFormat.Shape.STRING)
     @Excel(name = "产品表-主键ID", readConverterExp = "外=键")
     private Long productId;
 

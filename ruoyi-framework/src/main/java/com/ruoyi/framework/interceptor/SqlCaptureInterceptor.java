@@ -63,6 +63,7 @@ public class SqlCaptureInterceptor implements Interceptor {
             String modifiedSql = sql.replace(DataScopeConstants.DATA_RELACE_ALIAS_VALUE, appendSql);
             log.info("原始SQL: {}", sql);
             log.info("修改后SQL: {}", modifiedSql);
+
             // 使用反射修改 BoundSql 的 sql 字段
             MetaObject metaObject = SystemMetaObject.forObject(boundSql);
             metaObject.setValue("sql", modifiedSql);

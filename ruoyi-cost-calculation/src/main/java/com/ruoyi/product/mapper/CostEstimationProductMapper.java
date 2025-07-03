@@ -1,8 +1,12 @@
 package com.ruoyi.product.mapper;
 
-import java.util.List;
+import com.ruoyi.common.annotation.DataScope;
+import com.ruoyi.common.annotation.DataSource;
+import com.ruoyi.common.enums.DataSourceType;
 import com.ruoyi.product.domain.CostEstimationProduct;
 import com.ruoyi.product.domain.CostEstimationProductFile;
+
+import java.util.List;
 
 /**
  * 产品基本信息Mapper接口
@@ -10,6 +14,7 @@ import com.ruoyi.product.domain.CostEstimationProductFile;
  * @author 殷瑜泰
  * @date 2025-07-02
  */
+@DataSource(DataSourceType.SLAVE)
 public interface CostEstimationProductMapper 
 {
     /**
@@ -26,6 +31,8 @@ public interface CostEstimationProductMapper
      * @param costEstimationProduct 产品基本信息
      * @return 产品基本信息集合
      */
+
+    @DataScope(deptAlias = "d", userAlias = "u")
     public List<CostEstimationProduct> selectCostEstimationProductList(CostEstimationProduct costEstimationProduct);
 
     /**
@@ -73,7 +80,7 @@ public interface CostEstimationProductMapper
      * 
      * @param costEstimationProductFileList 产品基本信息附件列表
      * @return 结果
-     */
+//     */
     public int batchCostEstimationProductFile(List<CostEstimationProductFile> costEstimationProductFileList);
     
 
