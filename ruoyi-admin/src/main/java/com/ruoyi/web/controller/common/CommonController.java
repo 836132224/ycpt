@@ -19,7 +19,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
-import java.util.ArrayList;
+import java.io.IOException;
 import java.util.List;
 
 /**
@@ -74,64 +74,113 @@ public class CommonController
      * 通用上传请求（单个）
      */
     @PostMapping("/upload")
-    public AjaxResult uploadFile(MultipartFile file) throws Exception
-    {
-        try
-        {
+    public AjaxResult uploadFile(MultipartFile file) throws Exception {
+        String originalFilename = file.getOriginalFilename();
+        if (originalFilename == null || originalFilename.isEmpty()) {
+            return AjaxResult.error("原始文件名为空");
+        }
+        String mimeType = file.getContentType();
+
+        try {
             // 上传文件路径
             String filePath = RuoYiConfig.getUploadPath();
+
             // 上传并返回新文件名称
             String fileName = FileUploadUtils.upload(filePath, file);
             String url = serverConfig.getUrl() + fileName;
             AjaxResult ajax = AjaxResult.success();
+            // 提取文件后缀
+            String fileSuffix = "";
+            if (originalFilename.contains(".")) {
+                fileSuffix = originalFilename.substring(originalFilename.lastIndexOf(".") + 1);
+            }
+
+            // 使用 MIME 类型作为文件类型
+            String fileType = mimeType != null && !mimeType.isEmpty() ? mimeType : "unknown";
+
             ajax.put("url", url);
             ajax.put("fileName", fileName);
             ajax.put("newFileName", FileUtils.getName(fileName));
-            ajax.put("originalFilename", file.getOriginalFilename());
+            ajax.put("originalFilename", originalFilename);
+            ajax.put("fileSuffix", fileSuffix);
+            ajax.put("fileType", fileType);
+
             return ajax;
-        }
-        catch (Exception e)
-        {
+        } catch (IOException e) {
+            // 记录日志便于排查
+            log.error("文件上传失败: {}", e.getMessage(), e);
+            return AjaxResult.error("文件上传失败");
+        } catch (Exception e) {
+            log.error("未知错误: {}", e.getMessage(), e);
             return AjaxResult.error(e.getMessage());
         }
     }
 
+
+    /**
+     * 通用上传请求（多个）
+     */
     /**
      * 通用上传请求（多个）
      */
     @PostMapping("/uploads")
-    public AjaxResult uploadFiles(List<MultipartFile> files) throws Exception
-    {
-        try
-        {
+    public AjaxResult uploadFiles(List<MultipartFile> files) throws Exception {
+        String[] resultUrls = new String[files.size()];
+        String[] resultFileNames = new String[files.size()];
+        String[] resultNewFileNames = new String[files.size()];
+        String[] resultOriginalFilenames = new String[files.size()];
+
+        String[] fileTypes = new String[files.size()];
+        String[] fileSuffixs = new String[files.size()];
+
+
+        try {
             // 上传文件路径
             String filePath = RuoYiConfig.getUploadPath();
-            List<String> urls = new ArrayList<String>();
-            List<String> fileNames = new ArrayList<String>();
-            List<String> newFileNames = new ArrayList<String>();
-            List<String> originalFilenames = new ArrayList<String>();
-            for (MultipartFile file : files)
-            {
+
+            for (int i = 0; i < files.size(); i++) {
+                MultipartFile file = files.get(i);
                 // 上传并返回新文件名称
                 String fileName = FileUploadUtils.upload(filePath, file);
                 String url = serverConfig.getUrl() + fileName;
-                urls.add(url);
-                fileNames.add(fileName);
-                newFileNames.add(FileUtils.getName(fileName));
-                originalFilenames.add(file.getOriginalFilename());
+
+                // 提取文件后缀
+                String fileSuffix = "";
+                if (file.getOriginalFilename().contains(".")) {
+                    fileSuffix = file.getOriginalFilename().substring(file.getOriginalFilename().lastIndexOf(".") + 1);
+                }
+                String mimeType = file.getContentType();
+                // 使用 MIME 类型作为文件类型
+                String fileType = mimeType != null && !mimeType.isEmpty() ? mimeType : "unknown";
+
+                resultUrls[i] = url;
+                resultFileNames[i] = fileName;
+                resultNewFileNames[i] = FileUtils.getName(fileName);
+                resultOriginalFilenames[i] = file.getOriginalFilename();
+                fileTypes[i] = fileType;
+                fileSuffixs[i] = fileSuffix;
+
             }
             AjaxResult ajax = AjaxResult.success();
-            ajax.put("urls", StringUtils.join(urls, FILE_DELIMETER));
-            ajax.put("fileNames", StringUtils.join(fileNames, FILE_DELIMETER));
-            ajax.put("newFileNames", StringUtils.join(newFileNames, FILE_DELIMETER));
-            ajax.put("originalFilenames", StringUtils.join(originalFilenames, FILE_DELIMETER));
+            ajax.put("urls", StringUtils.join(resultUrls, FILE_DELIMETER));
+            ajax.put("fileNames", StringUtils.join(resultFileNames, FILE_DELIMETER));
+            ajax.put("newFileNames", StringUtils.join(resultNewFileNames, FILE_DELIMETER));
+            ajax.put("originalFilenames", StringUtils.join(resultOriginalFilenames, FILE_DELIMETER));
+            ajax.put("fileTypes", StringUtils.join(fileTypes, FILE_DELIMETER));
+            ajax.put("fileSuffixs", StringUtils.join(fileSuffixs, FILE_DELIMETER));
+
+
             return ajax;
-        }
-        catch (Exception e)
-        {
+
+        } catch (IOException e) {
+            log.error("文件上传失败: {}", e.getMessage(), e);
+            return AjaxResult.error("文件上传失败");
+        } catch (Exception e) {
+            log.error("未知错误: {}", e.getMessage(), e);
             return AjaxResult.error(e.getMessage());
         }
     }
+
 
     /**
      *
