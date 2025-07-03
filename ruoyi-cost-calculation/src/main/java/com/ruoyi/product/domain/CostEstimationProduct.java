@@ -1,13 +1,14 @@
 package com.ruoyi.product.domain;
 
-import java.math.BigDecimal;
-import java.util.List;
-import java.util.Date;
 import com.fasterxml.jackson.annotation.JsonFormat;
-import org.apache.commons.lang3.builder.ToStringBuilder;
-import org.apache.commons.lang3.builder.ToStringStyle;
 import com.ruoyi.common.annotation.Excel;
 import com.ruoyi.common.core.domain.BaseEntity;
+import org.apache.commons.lang3.builder.ToStringBuilder;
+import org.apache.commons.lang3.builder.ToStringStyle;
+
+import java.math.BigDecimal;
+import java.util.Date;
+import java.util.List;
 
 /**
  * 产品基本信息对象 cost_estimation_product
@@ -20,6 +21,7 @@ public class CostEstimationProduct extends BaseEntity
     private static final long serialVersionUID = 1L;
 
     /** 主键ID */
+    @JsonFormat(shape = JsonFormat.Shape.STRING)
     private Long id;
 
     /** 产品编码 */
@@ -59,8 +61,15 @@ public class CostEstimationProduct extends BaseEntity
     @Excel(name = "预估成本")
     private BigDecimal estimatedCost;
 
+    /** 主体（陕巨,西巨） */
+    @Excel(name = "主体", readConverterExp = "陕=巨,西巨")
+    private String subject;
+
+    /** 测算场景（老品升级、新品开发） */
+    @Excel(name = "测算场景", readConverterExp = "老=品升级、新品开发")
+    private String scene;
+
     /** 产品审批状态(0:审批结束或未发起，1:审批中) */
-    @Excel(name = "产品审批状态(0:审批结束或未发起，1:审批中)")
     private Long approveStatus;
 
     /** 删除标识（0:正常 1：删除） */
@@ -184,6 +193,26 @@ public class CostEstimationProduct extends BaseEntity
         return estimatedCost;
     }
 
+    public void setSubject(String subject) 
+    {
+        this.subject = subject;
+    }
+
+    public String getSubject() 
+    {
+        return subject;
+    }
+
+    public void setScene(String scene) 
+    {
+        this.scene = scene;
+    }
+
+    public String getScene() 
+    {
+        return scene;
+    }
+
     public void setApproveStatus(Long approveStatus) 
     {
         this.approveStatus = approveStatus;
@@ -278,6 +307,8 @@ public class CostEstimationProduct extends BaseEntity
             .append("mainControlChannel", getMainControlChannel())
             .append("expectedTime", getExpectedTime())
             .append("estimatedCost", getEstimatedCost())
+            .append("subject", getSubject())
+            .append("scene", getScene())
             .append("approveStatus", getApproveStatus())
             .append("createBy", getCreateBy())
             .append("updateBy", getUpdateBy())

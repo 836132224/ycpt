@@ -3,55 +3,71 @@
 PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
 "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.ruoyi.product.mapper.CostEstimationProductMapper">
-    
+
+    <!-- 主实体映射 -->
     <resultMap type="CostEstimationProduct" id="CostEstimationProductResult">
-        <result property="id"    column="id"    />
-        <result property="createTime"    column="create_time"    />
-        <result property="productCode"    column="product_code"    />
-        <result property="productShotName"    column="product_shot_name"    />
-        <result property="productName"    column="product_name"    />
-        <result property="specs"    column="specs"    />
-        <result property="msrp"    column="msrp"    />
-        <result property="productGrade"    column="product_grade"    />
-        <result property="mainControlChannel"    column="main_control_channel"    />
-        <result property="expectedTime"    column="expected_time"    />
-        <result property="estimatedCost"    column="estimated_cost"    />
-        <result property="approveStatus"    column="approve_status"    />
-        <result property="createBy"    column="create_by"    />
-        <result property="updateBy"    column="update_by"    />
-        <result property="updateTime"    column="update_time"    />
-        <result property="delFlag"    column="del_flag"    />
-        <result property="def1"    column="def1"    />
-        <result property="def2"    column="def2"    />
-        <result property="def3"    column="def3"    />
-        <result property="def4"    column="def4"    />
-        <result property="def5"    column="def5"    />
+        <result property="id" column="id"/>
+        <result property="createTime" column="create_time"/>
+        <result property="productCode" column="product_code"/>
+        <result property="productShotName" column="product_shot_name"/>
+        <result property="productName" column="product_name"/>
+        <result property="specs" column="specs"/>
+        <result property="msrp" column="msrp"/>
+        <result property="productGrade" column="product_grade"/>
+        <result property="mainControlChannel" column="main_control_channel"/>
+        <result property="expectedTime" column="expected_time"/>
+        <result property="estimatedCost" column="estimated_cost"/>
+        <result property="subject" column="subject"/>
+        <result property="scene" column="scene"/>
+        <result property="approveStatus" column="approve_status"/>
+        <result property="createBy" column="create_by"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="delFlag" column="del_flag"/>
+        <result property="def1" column="def1"/>
+        <result property="def2" column="def2"/>
+        <result property="def3" column="def3"/>
+        <result property="def4" column="def4"/>
+        <result property="def5" column="def5"/>
+        <collection property="costEstimationProductFileList"
+                    javaType="java.util.List"
+                    column="id"
+                    select="selectCostEstimationProductFileList"/>
     </resultMap>
 
-    <resultMap id="CostEstimationProductCostEstimationProductFileResult" type="CostEstimationProduct" extends="CostEstimationProductResult">
-        <collection property="costEstimationProductFileList" ofType="CostEstimationProductFile" column="id" select="selectCostEstimationProductFileList" />
+    <!-- 子表映射 -->
+    <resultMap id="CostEstimationProductCostEstimationProductFileResult"
+               type="CostEstimationProduct"
+               extends="CostEstimationProductResult">
+
+        <collection property="costEstimationProductFileList"
+                    ofType="CostEstimationProductFile"
+                    column="id"
+                    select="selectCostEstimationProductFileList"/>
     </resultMap>
 
+    <!-- 文件信息映射 -->
     <resultMap type="CostEstimationProductFile" id="CostEstimationProductFileResult">
-        <result property="id"    column="id"    />
-        <result property="createTime"    column="create_time"    />
-        <result property="productId"    column="product_id"    />
-        <result property="fileSuffix"    column="file_suffix"    />
-        <result property="fileType"    column="file_type"    />
-        <result property="filePath"    column="file_path"    />
-        <result property="createBy"    column="create_by"    />
-        <result property="updateBy"    column="update_by"    />
-        <result property="updateTime"    column="update_time"    />
-        <result property="delFlag"    column="del_flag"    />
-        <result property="def1"    column="def1"    />
-        <result property="def2"    column="def2"    />
-        <result property="def3"    column="def3"    />
-        <result property="def4"    column="def4"    />
-        <result property="def5"    column="def5"    />
+        <result property="id" column="id"/>
+        <result property="productId" column="product_id"/>
+        <result property="createTime" column="create_time"/>
+        <result property="fileSuffix" column="file_suffix"/>
+        <result property="fileType" column="file_type"/>
+        <result property="filePath" column="file_path"/>
+        <result property="createBy" column="create_by"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="delFlag" column="del_flag"/>
+        <result property="def1" column="def1"/>
+        <result property="def2" column="def2"/>
+        <result property="def3" column="def3"/>
+        <result property="def4" column="def4"/>
+        <result property="def5" column="def5"/>
     </resultMap>
+
 
     <sql id="selectCostEstimationProductVo">
-        select id, create_time, product_code, product_shot_name, product_name, specs, msrp, product_grade, main_control_channel, expected_time, estimated_cost, approve_status, create_by, update_by, update_time, del_flag, def1, def2, def3, def4, def5 from cost_estimation_product
+        select id, create_time, product_code, product_shot_name, product_name, specs, msrp, product_grade, main_control_channel, expected_time, estimated_cost, subject, scene, approve_status, create_by, update_by, update_time, del_flag, def1, def2, def3, def4, def5 from cost_estimation_product
     </sql>
 
     <select id="selectCostEstimationProductList" parameterType="CostEstimationProduct" resultMap="CostEstimationProductResult">
@@ -66,12 +82,13 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="mainControlChannel != null  and mainControlChannel != ''"> and main_control_channel = #{mainControlChannel}</if>
             <if test="expectedTime != null "> and expected_time = #{expectedTime}</if>
             <if test="estimatedCost != null "> and estimated_cost = #{estimatedCost}</if>
-            <if test="approveStatus != null "> and approve_status = #{approveStatus}</if>
+            <if test="subject != null  and subject != ''"> and subject = #{subject}</if>
+            <if test="scene != null  and scene != ''"> and scene = #{scene}</if>
         </where>
     </select>
     
     <select id="selectCostEstimationProductById" parameterType="Long" resultMap="CostEstimationProductCostEstimationProductFileResult">
-        select id, create_time, product_code, product_shot_name, product_name, specs, msrp, product_grade, main_control_channel, expected_time, estimated_cost, approve_status, create_by, update_by, update_time, del_flag, def1, def2, def3, def4, def5
+        select id, create_time, product_code, product_shot_name, product_name, specs, msrp, product_grade, main_control_channel, expected_time, estimated_cost, subject, scene, approve_status, create_by, update_by, update_time, del_flag, def1, def2, def3, def4, def5
         from cost_estimation_product
         where id = #{id}
     </select>
@@ -96,6 +113,8 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="mainControlChannel != null and mainControlChannel != ''">main_control_channel,</if>
             <if test="expectedTime != null">expected_time,</if>
             <if test="estimatedCost != null">estimated_cost,</if>
+            <if test="subject != null and subject != ''">subject,</if>
+            <if test="scene != null">scene,</if>
             <if test="approveStatus != null">approve_status,</if>
             <if test="createBy != null">create_by,</if>
             <if test="updateBy != null">update_by,</if>
@@ -119,6 +138,8 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="mainControlChannel != null and mainControlChannel != ''">#{mainControlChannel},</if>
             <if test="expectedTime != null">#{expectedTime},</if>
             <if test="estimatedCost != null">#{estimatedCost},</if>
+            <if test="subject != null and subject != ''">#{subject},</if>
+            <if test="scene != null">#{scene},</if>
             <if test="approveStatus != null">#{approveStatus},</if>
             <if test="createBy != null">#{createBy},</if>
             <if test="updateBy != null">#{updateBy},</if>
@@ -145,6 +166,8 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="mainControlChannel != null and mainControlChannel != ''">main_control_channel = #{mainControlChannel},</if>
             <if test="expectedTime != null">expected_time = #{expectedTime},</if>
             <if test="estimatedCost != null">estimated_cost = #{estimatedCost},</if>
+            <if test="subject != null and subject != ''">subject = #{subject},</if>
+            <if test="scene != null">scene = #{scene},</if>
             <if test="approveStatus != null">approve_status = #{approveStatus},</if>
             <if test="createBy != null">create_by = #{createBy},</if>
             <if test="updateBy != null">update_by = #{updateBy},</if>
@@ -182,9 +205,12 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     </delete>
 
     <insert id="batchCostEstimationProductFile">
-        insert into cost_estimation_product_file( id, create_time, product_id, file_suffix, file_type, file_path, create_by, update_by, update_time, del_flag, def1, def2, def3, def4, def5) values
+        insert into cost_estimation_product_file( id, create_time, product_id, file_suffix, file_type, file_path, create_by, update_by, update_time, del_flag) values
         <foreach item="item" index="index" collection="list" separator=",">
-            ( #{item.id}, #{item.createTime}, #{item.productId}, #{item.fileSuffix}, #{item.fileType}, #{item.filePath}, #{item.createBy}, #{item.updateBy}, #{item.updateTime}, #{item.delFlag}, #{item.def1}, #{item.def2}, #{item.def3}, #{item.def4}, #{item.def5})
+            ( #{item.id}, #{item.createTime}, #{item.productId},
+            #{item.fileSuffix}, #{item.fileType}, #{item.filePath},
+            #{item.createBy}, #{item.updateBy}, #{item.updateTime}, #{item.delFlag}
+            )
         </foreach>
     </insert>
 </mapper>

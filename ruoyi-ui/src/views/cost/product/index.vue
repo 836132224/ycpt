@@ -65,6 +65,26 @@
           @keyup.enter="handleQuery"
         />
       </el-form-item>
+      <el-form-item label="主体" prop="subject">
+        <el-select v-model="queryParams.subject" placeholder="请选择主体" clearable>
+          <el-option
+            v-for="dict in subject"
+            :key="dict.value"
+            :label="dict.label"
+            :value="dict.value"
+          />
+        </el-select>
+      </el-form-item>
+      <el-form-item label="测算场景" prop="scene">
+        <el-select v-model="queryParams.scene" placeholder="请选择测算场景" clearable>
+          <el-option
+            v-for="dict in scene"
+            :key="dict.value"
+            :label="dict.label"
+            :value="dict.value"
+          />
+        </el-select>
+      </el-form-item>
       <el-form-item>
         <el-button type="primary" icon="Search" @click="handleQuery">搜索</el-button>
         <el-button icon="Refresh" @click="resetQuery">重置</el-button>
@@ -128,7 +148,16 @@
         </template>
       </el-table-column>
       <el-table-column label="预估成本" align="center" prop="estimatedCost" />
-      <el-table-column label="产品审批状态(0:审批结束或未发起，1:审批中)" align="center" prop="approveStatus" />
+      <el-table-column label="主体" align="center" prop="subject">
+        <template #default="scope">
+          <dict-tag :options="subject" :value="scope.row.subject"/>
+        </template>
+      </el-table-column>
+      <el-table-column label="测算场景" align="center" prop="scene">
+        <template #default="scope">
+          <dict-tag :options="scene" :value="scope.row.scene"/>
+        </template>
+      </el-table-column>
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template #default="scope">
           <el-button link type="primary" icon="Edit" @click="handleUpdate(scope.row)" v-hasPermi="['cost:product:edit']">修改</el-button>
@@ -182,6 +211,29 @@
         </el-form-item>
         <el-form-item label="预估成本" prop="estimatedCost">
           <el-input v-model="form.estimatedCost" placeholder="请输入预估成本" />
+        </el-form-item>
+        <el-form-item label="主体" prop="subject">
+          <el-select v-model="form.subject" placeholder="请选择主体">
+            <el-option
+              v-for="dict in subject"
+              :key="dict.value"
+              :label="dict.label"
+              :value="dict.value"
+            ></el-option>
+          </el-select>
+        </el-form-item>
+        <el-form-item label="测算场景" prop="scene">
+          <el-select v-model="form.scene" placeholder="请选择测算场景">
+            <el-option
+              v-for="dict in scene"
+              :key="dict.value"
+              :label="dict.label"
+              :value="dict.value"
+            ></el-option>
+          </el-select>
+        </el-form-item>
+        <el-form-item label="产品审批状态(0:审批结束或未发起，1:审批中)" prop="approveStatus">
+          <el-input v-model="form.approveStatus" placeholder="请输入产品审批状态(0:审批结束或未发起，1:审批中)" />
         </el-form-item>
         <el-form-item label="删除标识" prop="delFlag">
           <el-input v-model="form.delFlag" placeholder="请输入删除标识" />
@@ -239,6 +291,7 @@
 import { listProduct, getProduct, delProduct, addProduct, updateProduct } from "@/api/cost/product";
 
 const { proxy } = getCurrentInstance();
+const { scene, subject } = proxy.useDict('scene', 'subject');
 
 const productList = ref([]);
 const costEstimationProductFileList = ref([]);
@@ -266,9 +319,13 @@ const data = reactive({
     mainControlChannel: null,
     expectedTime: null,
     estimatedCost: null,
-    approveStatus: null,
+    subject: null,
+    scene: null,
   },
   rules: {
+    createTime: [
+      { required: true, message: "创建时间不能为空", trigger: "blur" }
+    ],
     productCode: [
       { required: true, message: "产品编码不能为空", trigger: "blur" }
     ],
@@ -283,6 +340,9 @@ const data = reactive({
     ],
     mainControlChannel: [
       { required: true, message: "主控渠道不能为空", trigger: "blur" }
+    ],
+    subject: [
+      { required: true, message: "主体不能为空", trigger: "change" }
     ],
   }
 });
@@ -319,6 +379,8 @@ function reset() {
     mainControlChannel: null,
     expectedTime: null,
     estimatedCost: null,
+    subject: null,
+    scene: null,
     approveStatus: null,
     createBy: null,
     updateBy: null,
