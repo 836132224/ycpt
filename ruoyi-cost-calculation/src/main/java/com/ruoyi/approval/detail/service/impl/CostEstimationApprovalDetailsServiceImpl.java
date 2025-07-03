@@ -1,0 +1,97 @@
+package com.ruoyi.approval.detail.service.impl;
+
+import java.util.List;
+
+import com.ruoyi.approval.detail.domain.CostEstimationApprovalDetails;
+import com.ruoyi.approval.detail.mapper.CostEstimationApprovalDetailsMapper;
+import com.ruoyi.approval.detail.service.ICostEstimationApprovalDetailsService;
+import com.ruoyi.common.utils.DateUtils;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+/**
+ * 成本测算审批明细Service业务层处理
+ * 
+ * @author ruoyi
+ * @date 2025-07-02
+ */
+@Service
+public class CostEstimationApprovalDetailsServiceImpl implements ICostEstimationApprovalDetailsService
+{
+    @Autowired
+    private CostEstimationApprovalDetailsMapper costEstimationApprovalDetailsMapper;
+
+    /**
+     * 查询成本测算审批明细
+     * 
+     * @param id 成本测算审批明细主键
+     * @return 成本测算审批明细
+     */
+    @Override
+    public CostEstimationApprovalDetails selectCostEstimationApprovalDetailsById(Long id)
+    {
+        return costEstimationApprovalDetailsMapper.selectCostEstimationApprovalDetailsById(id);
+    }
+
+    /**
+     * 查询成本测算审批明细列表
+     * 
+     * @param costEstimationApprovalDetails 成本测算审批明细
+     * @return 成本测算审批明细
+     */
+    @Override
+    public List<CostEstimationApprovalDetails> selectCostEstimationApprovalDetailsList(CostEstimationApprovalDetails costEstimationApprovalDetails)
+    {
+        return costEstimationApprovalDetailsMapper.selectCostEstimationApprovalDetailsList(costEstimationApprovalDetails);
+    }
+
+    /**
+     * 新增成本测算审批明细
+     * 
+     * @param costEstimationApprovalDetails 成本测算审批明细
+     * @return 结果
+     */
+    @Override
+    public int insertCostEstimationApprovalDetails(CostEstimationApprovalDetails costEstimationApprovalDetails)
+    {
+        costEstimationApprovalDetails.setCreateTime(DateUtils.getNowDate());
+        return costEstimationApprovalDetailsMapper.insertCostEstimationApprovalDetails(costEstimationApprovalDetails);
+    }
+
+    /**
+     * 修改成本测算审批明细
+     * 
+     * @param costEstimationApprovalDetails 成本测算审批明细
+     * @return 结果
+     */
+    @Override
+    public int updateCostEstimationApprovalDetails(CostEstimationApprovalDetails costEstimationApprovalDetails)
+    {
+        costEstimationApprovalDetails.setUpdateTime(DateUtils.getNowDate());
+        return costEstimationApprovalDetailsMapper.updateCostEstimationApprovalDetails(costEstimationApprovalDetails);
+    }
+
+    /**
+     * 批量删除成本测算审批明细
+     * 
+     * @param ids 需要删除的成本测算审批明细主键
+     * @return 结果
+     */
+    @Override
+    public int deleteCostEstimationApprovalDetailsByIds(Long[] ids)
+    {
+        return costEstimationApprovalDetailsMapper.deleteCostEstimationApprovalDetailsByIds(ids);
+    }
+
+    /**
+     * 删除成本测算审批明细信息
+     * 
+     * @param id 成本测算审批明细主键
+     * @return 结果
+     */
+    @Override
+    public int deleteCostEstimationApprovalDetailsById(Long id)
+    {
+        return costEstimationApprovalDetailsMapper.deleteCostEstimationApprovalDetailsById(id);
+    }
+}

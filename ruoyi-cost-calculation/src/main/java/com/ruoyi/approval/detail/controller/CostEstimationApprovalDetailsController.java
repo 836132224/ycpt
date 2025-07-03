@@ -1,0 +1,105 @@
+package com.ruoyi.approval.detail.controller;
+
+import java.util.List;
+import javax.servlet.http.HttpServletResponse;
+
+import com.ruoyi.approval.detail.domain.CostEstimationApprovalDetails;
+import com.ruoyi.approval.detail.service.ICostEstimationApprovalDetailsService;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+import com.ruoyi.common.annotation.Log;
+import com.ruoyi.common.core.controller.BaseController;
+import com.ruoyi.common.core.domain.AjaxResult;
+import com.ruoyi.common.enums.BusinessType;
+import com.ruoyi.common.utils.poi.ExcelUtil;
+import com.ruoyi.common.core.page.TableDataInfo;
+
+/**
+ * 成本测算审批明细Controller
+ * 
+ * @author ruoyi
+ * @date 2025-07-02
+ */
+@RestController
+@RequestMapping("/approval/details")
+public class CostEstimationApprovalDetailsController extends BaseController
+{
+    @Autowired
+    private ICostEstimationApprovalDetailsService costEstimationApprovalDetailsService;
+
+    /**
+     * 查询成本测算审批明细列表
+     */
+    @PreAuthorize("@ss.hasPermi('system:details:list')")
+    @GetMapping("/list")
+    public TableDataInfo list(CostEstimationApprovalDetails costEstimationApprovalDetails)
+    {
+        startPage();
+        List<CostEstimationApprovalDetails> list = costEstimationApprovalDetailsService.selectCostEstimationApprovalDetailsList(costEstimationApprovalDetails);
+        return getDataTable(list);
+    }
+
+    /**
+     * 导出成本测算审批明细列表
+     */
+    @PreAuthorize("@ss.hasPermi('system:details:export')")
+    @Log(title = "成本测算审批明细", businessType = BusinessType.EXPORT)
+    @PostMapping("/export")
+    public void export(HttpServletResponse response, CostEstimationApprovalDetails costEstimationApprovalDetails)
+    {
+        List<CostEstimationApprovalDetails> list = costEstimationApprovalDetailsService.selectCostEstimationApprovalDetailsList(costEstimationApprovalDetails);
+        ExcelUtil<CostEstimationApprovalDetails> util = new ExcelUtil<CostEstimationApprovalDetails>(CostEstimationApprovalDetails.class);
+        util.exportExcel(response, list, "成本测算审批明细数据");
+    }
+
+    /**
+     * 获取成本测算审批明细详细信息
+     */
+    @PreAuthorize("@ss.hasPermi('system:details:query')")
+    @GetMapping(value = "/{id}")
+    public AjaxResult getInfo(@PathVariable("id") Long id)
+    {
+        return success(costEstimationApprovalDetailsService.selectCostEstimationApprovalDetailsById(id));
+    }
+
+    /**
+     * 新增成本测算审批明细
+     */
+    @PreAuthorize("@ss.hasPermi('system:details:add')")
+    @Log(title = "成本测算审批明细", businessType = BusinessType.INSERT)
+    @PostMapping
+    public AjaxResult add(@RequestBody CostEstimationApprovalDetails costEstimationApprovalDetails)
+    {
+        return toAjax(costEstimationApprovalDetailsService.insertCostEstimationApprovalDetails(costEstimationApprovalDetails));
+    }
+
+    /**
+     * 修改成本测算审批明细
+     */
+    @PreAuthorize("@ss.hasPermi('system:details:edit')")
+    @Log(title = "成本测算审批明细", businessType = BusinessType.UPDATE)
+    @PutMapping
+    public AjaxResult edit(@RequestBody CostEstimationApprovalDetails costEstimationApprovalDetails)
+    {
+        return toAjax(costEstimationApprovalDetailsService.updateCostEstimationApprovalDetails(costEstimationApprovalDetails));
+    }
+
+    /**
+     * 删除成本测算审批明细
+     */
+    @PreAuthorize("@ss.hasPermi('system:details:remove')")
+    @Log(title = "成本测算审批明细", businessType = BusinessType.DELETE)
+	@DeleteMapping("/{ids}")
+    public AjaxResult remove(@PathVariable Long[] ids)
+    {
+        return toAjax(costEstimationApprovalDetailsService.deleteCostEstimationApprovalDetailsByIds(ids));
+    }
+}

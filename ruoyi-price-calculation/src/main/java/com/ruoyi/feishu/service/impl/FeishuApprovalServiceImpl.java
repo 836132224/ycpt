@@ -18,6 +18,7 @@ import com.ruoyi.feishu.service.FeishuApprovalService;
 import com.ruoyi.pricemechanismfillingmain.domain.PriceMechanismFillingMain;
 import com.ruoyi.pricemechanismfillingmain.mapper.PriceMechanismFillingMainMapper;
 import lombok.extern.slf4j.Slf4j;
+import org.checkerframework.checker.units.qual.A;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.*;
 import org.springframework.stereotype.Service;
@@ -47,6 +48,9 @@ public class FeishuApprovalServiceImpl implements FeishuApprovalService {
     private PriceMechanismFillingMainMapper priceMechanismFillingMainMapper;
 
     private FeishuApprovalApi  feishuApprovalApi;
+
+    @Autowired
+    private FeishuApprovalService feishuApprovalService;
 
 
     // 缓存令牌及其过期时间
@@ -301,5 +305,27 @@ public class FeishuApprovalServiceImpl implements FeishuApprovalService {
             main.setMechanismStatus(i);
             int result = priceMechanismFillingMainMapper.updatePriceMechanismFillingMain(main);
         }
+    }
+
+    /**
+     * 获取审批实例详情
+     */
+    @Override
+    public Map<String, Object> getApprovalInstance(String instanceId) {
+        String url = feishuConfig.getApprovalApi() + "/instances/" + instanceId;
+
+        HttpHeaders headers = new HttpHeaders();
+        headers.set("Authorization", "Bearer " + feishuApprovalService.getAccessToken());
+
+        HttpEntity<?> entity = new HttpEntity<>(headers);
+
+        ResponseEntity<Map> response = restTemplate.exchange(
+                url, HttpMethod.GET, entity, Map.class);
+
+        if (response.getStatusCode().is2xxSuccessful() && response.getBody() != null) {
+            return (Map<String, Object>) response.getBody().get("data");
+        }
+
+        throw new RuntimeException("Failed to get approval instance");
     }
 }

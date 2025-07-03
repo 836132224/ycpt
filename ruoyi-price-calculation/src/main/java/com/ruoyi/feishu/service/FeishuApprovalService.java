@@ -68,4 +68,10 @@ public interface FeishuApprovalService {
      */
     public void syncAllPendingApprovals();
 
+    /**
+     * 获取审批实例
+     * @param instanceId
+     * @return
+     */
+    Map<String, Object> getApprovalInstance(String instanceId);
 }

@@ -369,4 +369,10 @@ public class FeishuApprovalController {
     }
 
 
+    @GetMapping("/instances/{instanceId}")
+    public AjaxResult getInstance(@PathVariable String instanceId) {
+        return AjaxResult.success(feishuApprovalService.getApprovalInstance(instanceId));
+    }
+
+
 }

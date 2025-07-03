@@ -20,6 +20,16 @@ public class FeishuConfig {
 
     private String approvalDetail = "https://internalai1.xajuzi.com/priceCalculation/liveBroadcast";
 
+    private String approvalApi = "https://open.feishu.cn/open-apis/approval/v4";
+
+
+    public String getApprovalApi() {
+        return approvalApi;
+    }
+
+    public void setApprovalApi(String approvalApi) {
+        this.approvalApi = approvalApi;
+    }
 
     public String getApprovalDetail() {
         return approvalDetail;

@@ -1,0 +1,69 @@
+package com.ruoyi.approval.detail.mapper;
+
+import com.ruoyi.approval.detail.domain.CostEstimationApprovalDetails;
+
+import java.util.List;
+
+/**
+ * 成本测算审批明细Mapper接口
+ * 
+ * @author ruoyi
+ * @date 2025-07-02
+ */
+public interface CostEstimationApprovalDetailsMapper 
+{
+    /**
+     * 查询成本测算审批明细
+     * 
+     * @param id 成本测算审批明细主键
+     * @return 成本测算审批明细
+     */
+    public CostEstimationApprovalDetails selectCostEstimationApprovalDetailsById(Long id);
+
+    /**
+     * 查询成本测算审批明细列表
+     * 
+     * @param costEstimationApprovalDetails 成本测算审批明细
+     * @return 成本测算审批明细集合
+     */
+    public List<CostEstimationApprovalDetails> selectCostEstimationApprovalDetailsList(CostEstimationApprovalDetails costEstimationApprovalDetails);
+
+    /**
+     * 新增成本测算审批明细
+     * 
+     * @param costEstimationApprovalDetails 成本测算审批明细
+     * @return 结果
+     */
+    public int insertCostEstimationApprovalDetails(CostEstimationApprovalDetails costEstimationApprovalDetails);
+
+    /**
+     * 修改成本测算审批明细
+     * 
+     * @param costEstimationApprovalDetails 成本测算审批明细
+     * @return 结果
+     */
+    public int updateCostEstimationApprovalDetails(CostEstimationApprovalDetails costEstimationApprovalDetails);
+
+    /**
+     * 删除成本测算审批明细
+     * 
+     * @param id 成本测算审批明细主键
+     * @return 结果
+     */
+    public int deleteCostEstimationApprovalDetailsById(Long id);
+
+    /**
+     * 批量删除成本测算审批明细
+     * 
+     * @param ids 需要删除的数据主键集合
+     * @return 结果
+     */
+    public int deleteCostEstimationApprovalDetailsByIds(Long[] ids);
+
+    /**
+     * 根据审批编号查询详情列表
+     * @param approvalNo
+     * @return
+     */
+    List<CostEstimationApprovalDetails> selectDetailsListByApprovalNo(String approvalNo);
+}
