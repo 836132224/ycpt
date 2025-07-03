@@ -38,23 +38,18 @@ public class CostEstimationProductFile extends BaseEntity
     private Long delFlag;
 
     /** 预留字段1 */
-    @Excel(name = "预留字段1")
     private String def1;
 
     /** 预留字段2 */
-    @Excel(name = "预留字段2")
     private String def2;
 
     /** 预留字段3 */
-    @Excel(name = "预留字段3")
     private String def3;
 
     /** 预留字段4 */
-    @Excel(name = "预留字段4")
     private String def4;
 
     /** 预留字段5 */
-    @Excel(name = "预留字段5")
     private String def5;
 
     public void setId(Long id) 

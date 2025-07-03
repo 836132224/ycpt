@@ -3,7 +3,7 @@ import request from '@/utils/request'
 // 查询产品基本信息列表
 export function listProduct(query) {
   return request({
-    url: '/product/product/list',
+    url: '/cost/product/list',
     method: 'get',
     params: query
   })
@@ -12,7 +12,7 @@ export function listProduct(query) {
 // 查询产品基本信息详细
 export function getProduct(id) {
   return request({
-    url: '/product/product/' + id,
+    url: '/cost/product/' + id,
     method: 'get'
   })
 }
@@ -20,7 +20,7 @@ export function getProduct(id) {
 // 新增产品基本信息
 export function addProduct(data) {
   return request({
-    url: '/product/product',
+    url: '/cost/product',
     method: 'post',
     data: data
   })
@@ -29,7 +29,7 @@ export function addProduct(data) {
 // 修改产品基本信息
 export function updateProduct(data) {
   return request({
-    url: '/product/product',
+    url: '/cost/product',
     method: 'put',
     data: data
   })
@@ -38,7 +38,7 @@ export function updateProduct(data) {
 // 删除产品基本信息
 export function delProduct(id) {
   return request({
-    url: '/product/product/' + id,
+    url: '/cost/product/' + id,
     method: 'delete'
   })
 }

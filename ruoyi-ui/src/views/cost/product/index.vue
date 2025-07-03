@@ -65,46 +65,6 @@
           @keyup.enter="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="预留字段1" prop="def1">
-        <el-input
-          v-model="queryParams.def1"
-          placeholder="请输入预留字段1"
-          clearable
-          @keyup.enter="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="预留字段2" prop="def2">
-        <el-input
-          v-model="queryParams.def2"
-          placeholder="请输入预留字段2"
-          clearable
-          @keyup.enter="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="预留字段3" prop="def3">
-        <el-input
-          v-model="queryParams.def3"
-          placeholder="请输入预留字段3"
-          clearable
-          @keyup.enter="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="预留字段4" prop="def4">
-        <el-input
-          v-model="queryParams.def4"
-          placeholder="请输入预留字段4"
-          clearable
-          @keyup.enter="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="预留字段5" prop="def5">
-        <el-input
-          v-model="queryParams.def5"
-          placeholder="请输入预留字段5"
-          clearable
-          @keyup.enter="handleQuery"
-        />
-      </el-form-item>
       <el-form-item>
         <el-button type="primary" icon="Search" @click="handleQuery">搜索</el-button>
         <el-button icon="Refresh" @click="resetQuery">重置</el-button>
@@ -118,7 +78,7 @@
           plain
           icon="Plus"
           @click="handleAdd"
-          v-hasPermi="['product:product:add']"
+          v-hasPermi="['cost:product:add']"
         >新增</el-button>
       </el-col>
       <el-col :span="1.5">
@@ -128,7 +88,7 @@
           icon="Edit"
           :disabled="single"
           @click="handleUpdate"
-          v-hasPermi="['product:product:edit']"
+          v-hasPermi="['cost:product:edit']"
         >修改</el-button>
       </el-col>
       <el-col :span="1.5">
@@ -138,7 +98,7 @@
           icon="Delete"
           :disabled="multiple"
           @click="handleDelete"
-          v-hasPermi="['product:product:remove']"
+          v-hasPermi="['cost:product:remove']"
         >删除</el-button>
       </el-col>
       <el-col :span="1.5">
@@ -147,7 +107,7 @@
           plain
           icon="Download"
           @click="handleExport"
-          v-hasPermi="['product:product:export']"
+          v-hasPermi="['cost:product:export']"
         >导出</el-button>
       </el-col>
       <right-toolbar v-model:showSearch="showSearch" @queryTable="getList"></right-toolbar>
@@ -169,15 +129,10 @@
       </el-table-column>
       <el-table-column label="预估成本" align="center" prop="estimatedCost" />
       <el-table-column label="产品审批状态(0:审批结束或未发起，1:审批中)" align="center" prop="approveStatus" />
-      <el-table-column label="预留字段1" align="center" prop="def1" />
-      <el-table-column label="预留字段2" align="center" prop="def2" />
-      <el-table-column label="预留字段3" align="center" prop="def3" />
-      <el-table-column label="预留字段4" align="center" prop="def4" />
-      <el-table-column label="预留字段5" align="center" prop="def5" />
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template #default="scope">
-          <el-button link type="primary" icon="Edit" @click="handleUpdate(scope.row)" v-hasPermi="['product:product:edit']">修改</el-button>
-          <el-button link type="primary" icon="Delete" @click="handleDelete(scope.row)" v-hasPermi="['product:product:remove']">删除</el-button>
+          <el-button link type="primary" icon="Edit" @click="handleUpdate(scope.row)" v-hasPermi="['cost:product:edit']">修改</el-button>
+          <el-button link type="primary" icon="Delete" @click="handleDelete(scope.row)" v-hasPermi="['cost:product:remove']">删除</el-button>
         </template>
       </el-table-column>
     </el-table>
@@ -265,34 +220,7 @@
           </el-table-column>
           <el-table-column label="文件格式" prop="fileType" width="150">
             <template #default="scope">
-              <el-select v-model="scope.row.fileType" placeholder="请选择文件格式">
-                <el-option label="请选择字典生成" value="" />
-              </el-select>
-            </template>
-          </el-table-column>
-          <el-table-column label="预留字段1" prop="def1" width="150">
-            <template #default="scope">
-              <el-input v-model="scope.row.def1" placeholder="请输入预留字段1" />
-            </template>
-          </el-table-column>
-          <el-table-column label="预留字段2" prop="def2" width="150">
-            <template #default="scope">
-              <el-input v-model="scope.row.def2" placeholder="请输入预留字段2" />
-            </template>
-          </el-table-column>
-          <el-table-column label="预留字段3" prop="def3" width="150">
-            <template #default="scope">
-              <el-input v-model="scope.row.def3" placeholder="请输入预留字段3" />
-            </template>
-          </el-table-column>
-          <el-table-column label="预留字段4" prop="def4" width="150">
-            <template #default="scope">
-              <el-input v-model="scope.row.def4" placeholder="请输入预留字段4" />
-            </template>
-          </el-table-column>
-          <el-table-column label="预留字段5" prop="def5" width="150">
-            <template #default="scope">
-              <el-input v-model="scope.row.def5" placeholder="请输入预留字段5" />
+              <el-input v-model="scope.row.fileType" placeholder="请输入文件格式" />
             </template>
           </el-table-column>
         </el-table>
@@ -308,7 +236,7 @@
 </template>
 
 <script setup name="Product">
-import { listProduct, getProduct, delProduct, addProduct, updateProduct } from "@/api/product/product";
+import { listProduct, getProduct, delProduct, addProduct, updateProduct } from "@/api/cost/product";
 
 const { proxy } = getCurrentInstance();
 
@@ -339,49 +267,23 @@ const data = reactive({
     expectedTime: null,
     estimatedCost: null,
     approveStatus: null,
-    def1: null,
-    def2: null,
-    def3: null,
-    def4: null,
-    def5: null
   },
   rules: {
-    id: [
-      { required: true, message: "主键ID不能为空", trigger: "blur" }
+    productCode: [
+      { required: true, message: "产品编码不能为空", trigger: "blur" }
     ],
-    createTime: [
-      { required: true, message: "创建时间不能为空", trigger: "blur" }
+    productShotName: [
+      { required: true, message: "产品简称不能为空", trigger: "blur" }
     ],
-    approveStatus: [
-      { required: true, message: "产品审批状态(0:审批结束或未发起，1:审批中)不能为空", trigger: "change" }
+    productName: [
+      { required: true, message: "产品名称不能为空", trigger: "blur" }
     ],
-    createBy: [
-      { required: true, message: "创建人不能为空", trigger: "blur" }
+    specs: [
+      { required: true, message: "规格不能为空", trigger: "blur" }
     ],
-    updateBy: [
-      { required: true, message: "更新人不能为空", trigger: "blur" }
+    mainControlChannel: [
+      { required: true, message: "主控渠道不能为空", trigger: "blur" }
     ],
-    updateTime: [
-      { required: true, message: "更新时间不能为空", trigger: "blur" }
-    ],
-    delFlag: [
-      { required: true, message: "删除标识不能为空", trigger: "blur" }
-    ],
-    def1: [
-      { required: true, message: "预留字段1不能为空", trigger: "blur" }
-    ],
-    def2: [
-      { required: true, message: "预留字段2不能为空", trigger: "blur" }
-    ],
-    def3: [
-      { required: true, message: "预留字段3不能为空", trigger: "blur" }
-    ],
-    def4: [
-      { required: true, message: "预留字段4不能为空", trigger: "blur" }
-    ],
-    def5: [
-      { required: true, message: "预留字段5不能为空", trigger: "blur" }
-    ]
   }
 });
 
@@ -514,11 +416,6 @@ function handleAddCostEstimationProductFile() {
   obj.fileSuffix = "";
   obj.fileType = "";
   obj.filePath = "";
-  obj.def1 = "";
-  obj.def2 = "";
-  obj.def3 = "";
-  obj.def4 = "";
-  obj.def5 = "";
   costEstimationProductFileList.value.push(obj);
 }
 
@@ -542,7 +439,7 @@ function handleCostEstimationProductFileSelectionChange(selection) {
 
 /** 导出按钮操作 */
 function handleExport() {
-  proxy.download('product/product/export', {
+  proxy.download('cost/product/export', {
     ...queryParams.value
   }, `product_${new Date().getTime()}.xlsx`)
 }
