@@ -1,5 +1,6 @@
 package com.ruoyi.product.mapper;
 
+import com.ruoyi.common.annotation.DataScope;
 import com.ruoyi.common.annotation.DataSource;
 import com.ruoyi.common.enums.DataSourceType;
 import com.ruoyi.product.domain.CostEstimationProduct;
@@ -30,6 +31,8 @@ public interface CostEstimationProductMapper
      * @param costEstimationProduct 产品基本信息
      * @return 产品基本信息集合
      */
+
+    @DataScope(deptAlias = "d", userAlias = "u")
     public List<CostEstimationProduct> selectCostEstimationProductList(CostEstimationProduct costEstimationProduct);
 
     /**

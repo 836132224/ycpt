@@ -67,25 +67,63 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
 
 
     <sql id="selectCostEstimationProductVo">
-        select id, create_time, product_code, product_shot_name, product_name, specs, msrp, product_grade, main_control_channel, expected_time, estimated_cost, subject, scene, approve_status, create_by, update_by, update_time, del_flag, def1, def2, def3, def4, def5 from cost_estimation_product
+        SELECT
+        cost_estimation_product.id,
+        cost_estimation_product.create_time,
+        cost_estimation_product.product_code,
+        cost_estimation_product.product_shot_name,
+        cost_estimation_product.product_name,
+        cost_estimation_product.specs,
+        cost_estimation_product.msrp,
+        cost_estimation_product.product_grade,
+        cost_estimation_product.main_control_channel,
+        cost_estimation_product.expected_time,
+        cost_estimation_product.estimated_cost,
+        cost_estimation_product.SUBJECT,
+        cost_estimation_product.scene,
+        cost_estimation_product.approve_status,
+        cost_estimation_product.create_by,
+        cost_estimation_product.update_by,
+        cost_estimation_product.update_time,
+        cost_estimation_product.del_flag,
+        cost_estimation_product.def1,
+        cost_estimation_product.def2,
+        cost_estimation_product.def3,
+        cost_estimation_product.def4,
+        cost_estimation_product.def5
+        FROM
+        cost_estimation_product
     </sql>
 
     <select id="selectCostEstimationProductList" parameterType="CostEstimationProduct" resultMap="CostEstimationProductResult">
         <include refid="selectCostEstimationProductVo"/>
+        LEFT JOIN
+        <if test="params.dataSourceAlias != null and params.dataSourceAlias != ''">
+            ${params.dataSourceAlias}
+        </if>
+        sys_user u ON u.user_name = cost_estimation_product.create_by AND u.del_flag = '0' and u.user_name != '' and u.user_name is not null
+        LEFT JOIN
+        <if test="params.dataSourceAlias != null and params.dataSourceAlias != ''">
+            ${params.dataSourceAlias}
+        </if>
+        sys_dept d ON u.dept_id = d.dept_id AND d.del_flag = '0'
         <where>
-            and del_flag = '0'
-            <if test="productCode != null  and productCode != ''"> and product_code = #{productCode}</if>
-            <if test="productShotName != null  and productShotName != ''"> and product_shot_name like concat('%', #{productShotName}, '%')</if>
-            <if test="productName != null  and productName != ''"> and product_name like concat('%', #{productName}, '%')</if>
-            <if test="specs != null  and specs != ''"> and specs = #{specs}</if>
-            <if test="msrp != null "> and msrp = #{msrp}</if>
-            <if test="productGrade != null  and productGrade != ''"> and product_grade = #{productGrade}</if>
-            <if test="mainControlChannel != null  and mainControlChannel != ''"> and main_control_channel = #{mainControlChannel}</if>
-            <if test="expectedTime != null "> and expected_time = #{expectedTime}</if>
-            <if test="estimatedCost != null "> and estimated_cost = #{estimatedCost}</if>
-            <if test="subject != null  and subject != ''"> and subject = #{subject}</if>
-            <if test="scene != null  and scene != ''"> and scene = #{scene}</if>
+            and cost_estimation_product.del_flag = '0'
+            <if test="productCode != null  and productCode != ''"> and cost_estimation_product.product_code = #{productCode}</if>
+            <if test="productShotName != null  and productShotName != ''"> and cost_estimation_product.product_shot_name like concat('%', #{productShotName}, '%')</if>
+            <if test="productName != null  and productName != ''"> and cost_estimation_product.product_name like concat('%', #{productName}, '%')</if>
+            <if test="specs != null  and specs != ''"> and cost_estimation_product.specs = #{specs}</if>
+            <if test="msrp != null "> and cost_estimation_product.msrp = #{msrp}</if>
+            <if test="productGrade != null  and productGrade != ''"> and cost_estimation_product.product_grade = #{productGrade}</if>
+            <if test="mainControlChannel != null  and mainControlChannel != ''"> and cost_estimation_product.main_control_channel = #{mainControlChannel}</if>
+            <if test="expectedTime != null "> and cost_estimation_product.expected_time = #{expectedTime}</if>
+            <if test="estimatedCost != null "> and cost_estimation_product.estimated_cost = #{estimatedCost}</if>
+            <if test="subject != null  and subject != ''"> and cost_estimation_product.subject = #{subject}</if>
+            <if test="scene != null  and scene != ''"> and cost_estimation_product.scene = #{scene}</if>
         </where>
+        <!-- 数据范围过滤 -->
+        ${params.dataScope}
+
     </select>
     
     <select id="selectCostEstimationProductById" parameterType="Long" resultMap="CostEstimationProductCostEstimationProductFileResult">
