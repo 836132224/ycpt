@@ -62,11 +62,11 @@ public class CostEstimationProduct extends BaseEntity
     private BigDecimal estimatedCost;
 
     /** 主体（陕巨,西巨） */
-    @Excel(name = "主体", readConverterExp = "陕=巨,西巨")
+    @Excel(name = "主体", readConverterExp = "0=西巨,1=陕巨")
     private String subject;
 
     /** 测算场景（老品升级、新品开发） */
-    @Excel(name = "测算场景", readConverterExp = "老=品升级、新品开发")
+    @Excel(name = "测算场景", readConverterExp = "0=老品升级,1=新品开发")
     private String scene;
 
     /** 产品审批状态(0:审批结束或未发起，1:审批中) */
