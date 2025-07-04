@@ -18,6 +18,7 @@ import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import javax.xml.transform.Source;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.*;
@@ -266,9 +267,11 @@ public class PriceMechanismActivityServiceImpl implements IPriceMechanismActivit
             } else {
                 processSelfBroadcastActivity(activityDto, activity,promotionLevelKey, mechanismType);
             }
+            System.out.println(activity.toString());
             resultList.add(activity);
-        }
 
+        }
+        System.out.println("========="+resultList.toString());
         return AjaxResult.success(resultList);
     }
 

@@ -433,4 +433,46 @@ public class PriceMechanismActivity extends BaseEntity {
     public void setDelFlag(Integer delFlag) {
         this.delFlag = delFlag;
     }
+
+
+    @Override
+    public String toString() {
+        return "PriceMechanismActivity{" +
+                "id='" + id + '\'' +
+                ", mechanismId='" + mechanismId + '\'' +
+                ", activityName='" + activityName + '\'' +
+                ", activityType=" + activityType +
+                ", activityStartTime=" + activityStartTime +
+                ", activityEndTime=" + activityEndTime +
+                ", pagePrice=" + pagePrice +
+                ", livePrice=" + livePrice +
+                ", packageDiscountRate=" + packageDiscountRate +
+                ", minPurchasePrice=" + minPurchasePrice +
+                ", liveStreamingRevenueAfterTax=" + liveStreamingRevenueAfterTax +
+                ", liveFinalEvaluationResult='" + liveFinalEvaluationResult + '\'' +
+                ", lowestPostTaxIncome=" + lowestPostTaxIncome +
+                ", lowestFinalEvaluationResult='" + lowestFinalEvaluationResult + '\'' +
+                ", marketAveragePrice=" + marketAveragePrice +
+                ", averageAveragePrice=" + averageAveragePrice +
+                ", activityCrossStoreFull=" + activityCrossStoreFull +
+                ", activityCrossStoreReduction=" + activityCrossStoreReduction +
+                ", activityCoupon=" + activityCoupon +
+                ", activityRedEnvelope=" + activityRedEnvelope +
+                ", activityShoppingGoldRecharge=" + activityShoppingGoldRecharge +
+                ", activityShoppingGoldEarned=" + activityShoppingGoldEarned +
+                ", retailTotalPrice=" + retailTotalPrice +
+                ", has88vip=" + has88vip +
+                ", activityDetails='" + activityDetails + '\'' +
+                ", delFlag=" + delFlag +
+                ", def1='" + def1 + '\'' +
+                ", def2='" + def2 + '\'' +
+                ", def3='" + def3 + '\'' +
+                ", def4='" + def4 + '\'' +
+                ", def5='" + def5 + '\'' +
+                ", secondHandStatus='" + secondHandStatus + '\'' +
+                ", aPriceStatus='" + aPriceStatus + '\'' +
+                ", singlePriceStatus='" + singlePriceStatus + '\'' +
+                ", materials=" + materials +
+                '}';
+    }
 }
