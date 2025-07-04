@@ -42,3 +42,12 @@ export function delProduct(id) {
     method: 'delete'
   })
 }
+
+// 新增审批详情
+export function addApprovalDetails(data) {
+  return request({
+    url: '/approval/main',
+    method: 'post',
+    data: data
+  })
+}

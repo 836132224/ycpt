@@ -48,7 +48,7 @@ public class SysRegisterService
         boolean captchaEnabled = configService.selectCaptchaEnabled();
         if (captchaEnabled)
         {
-            validateCaptcha(username, registerBody.getCode(), registerBody.getUuid());
+            //validateCaptcha(username, registerBody.getCode(), registerBody.getUuid());
         }
 
         if (StringUtils.isEmpty(username))
