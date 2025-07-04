@@ -130,7 +130,7 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
             String subject = costEstimationProduct.getSubject();
             //查询产品的审批人数
             List<CostEstimationApprovalDetailsFlow> flowList = new ArrayList<>();
-            if(subject.equals("西巨")){
+            if(subject.equals("0")){
                 int xjNum = costEstimationApprovalDetailsMapper.countNumber();
                 for (int i = 0; i < xjNum; i++) {
                     CostEstimationApprovalDetailsFlow flow = new CostEstimationApprovalDetailsFlow();
@@ -145,7 +145,7 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                     flowList.add(flow);
                 }
                 costEstimationApprovalDetailsFlowMapper.batchInsert(flowList);
-            }else if(subject.equals("陕巨")){
+            }else if(subject.equals("1")){
                 int sjNum = costEstimationApprovalDetailsMapper.countSJNumber();
                 for (int i = 0; i < sjNum; i++) {
                     CostEstimationApprovalDetailsFlow flow = new CostEstimationApprovalDetailsFlow();
@@ -166,10 +166,10 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
 
         }
         int i = costEstimationApprovalDetailsMapper.addBatch(costEstimationApprovalDetailsList);
-        String userId = SecurityUtils.getUserId();
+        String userId = "37gadf6e";
 //        String userId = SecurityUtils.getUserId();
-        SysUser sysUser = sysUserMapper.selectUserById(userId);
-        feishuApprovalService.submitCBApproval(sysUser.getFeishuUserId(),"测试");
+//        SysUser sysUser = sysUserMapper.selectUserById(userId);
+        feishuApprovalService.submitCBApproval(userId,"测试");
         return i;
     }
 

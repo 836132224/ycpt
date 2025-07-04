@@ -309,7 +309,6 @@ public class PriceMechanismActivityServiceImpl implements IPriceMechanismActivit
         mlldto.setPromotionLevel(promotionLevelKey);
         BigDecimal taxRate = new BigDecimal("0.13");
         BigDecimal liveStreamingRevenueAfterTax = calculateAfterTaxIncome(livePrice, taxRate);
-        mlldto.setPrice(liveStreamingRevenueAfterTax);
         System.out.println(mlldto);
         promotionDto.setPrice(livePrice);
         promotionDto.setMaterials(materialDtos);
@@ -364,7 +363,7 @@ public class PriceMechanismActivityServiceImpl implements IPriceMechanismActivit
 
         // 计算税率相关
         BigDecimal lowestPostTaxIncome = calculateAfterTaxIncome(priceAfterDiscounts, taxRate);
-        mlldto.setPrice(lowestPostTaxIncome);
+        mlldto.setPrice(priceAfterDiscounts);
         String mllString = objectMapper.writeValueAsString(mlldto);
         Map<String, Object> lowStatus = calculationServiceUtils.grossMargin(mllString);
 
@@ -436,7 +435,7 @@ public class PriceMechanismActivityServiceImpl implements IPriceMechanismActivit
         }
         BigDecimal taxRate = new BigDecimal("0.13");
         BigDecimal liveStreamingRevenueAfterTax = calculateAfterTaxIncome(livePrice, taxRate);
-        mlldto.setPrice(liveStreamingRevenueAfterTax);
+        mlldto.setPrice(livePrice);
         // 2. 使用 ObjectMapper 转换为 JSON 字符串
         ObjectMapper objectMapper = new ObjectMapper();
         String jsonString = objectMapper.writeValueAsString(mlldto);
@@ -474,7 +473,7 @@ public class PriceMechanismActivityServiceImpl implements IPriceMechanismActivit
 
         BigDecimal lowestPostTaxIncome = calculateAfterTaxIncome(pagePrice, taxRate);
 
-        mlldto.setPrice(lowestPostTaxIncome);
+        mlldto.setPrice(priceAfterDiscounts);
         String mllString = objectMapper.writeValueAsString(mlldto);
         Map<String, Object> lowStatus = calculationServiceUtils.grossMargin(mllString);
         if(Objects.isNull(lowStatus)){
