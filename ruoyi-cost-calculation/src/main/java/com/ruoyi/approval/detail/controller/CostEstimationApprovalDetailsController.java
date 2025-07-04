@@ -5,6 +5,7 @@ import javax.servlet.http.HttpServletResponse;
 
 import com.ruoyi.approval.detail.domain.CostEstimationApprovalDetails;
 import com.ruoyi.approval.detail.service.ICostEstimationApprovalDetailsService;
+import com.ruoyi.common.annotation.Anonymous;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -38,7 +39,7 @@ public class CostEstimationApprovalDetailsController extends BaseController
     /**
      * 查询成本测算审批明细列表
      */
-    @PreAuthorize("@ss.hasPermi('system:details:list')")
+    @PreAuthorize("@ss.hasPermi('approval:details:list')")
     @GetMapping("/list")
     public TableDataInfo list(CostEstimationApprovalDetails costEstimationApprovalDetails)
     {
@@ -50,7 +51,7 @@ public class CostEstimationApprovalDetailsController extends BaseController
     /**
      * 导出成本测算审批明细列表
      */
-    @PreAuthorize("@ss.hasPermi('system:details:export')")
+    @PreAuthorize("@ss.hasPermi('approval:details:export')")
     @Log(title = "成本测算审批明细", businessType = BusinessType.EXPORT)
     @PostMapping("/export")
     public void export(HttpServletResponse response, CostEstimationApprovalDetails costEstimationApprovalDetails)
@@ -63,7 +64,7 @@ public class CostEstimationApprovalDetailsController extends BaseController
     /**
      * 获取成本测算审批明细详细信息
      */
-    @PreAuthorize("@ss.hasPermi('system:details:query')")
+    @PreAuthorize("@ss.hasPermi('approval:details:query')")
     @GetMapping(value = "/{id}")
     public AjaxResult getInfo(@PathVariable("id") Long id)
     {
@@ -73,7 +74,7 @@ public class CostEstimationApprovalDetailsController extends BaseController
     /**
      * 新增成本测算审批明细
      */
-    @PreAuthorize("@ss.hasPermi('system:details:add')")
+    @PreAuthorize("@ss.hasPermi('approval:details:add')")
     @Log(title = "成本测算审批明细", businessType = BusinessType.INSERT)
     @PostMapping
     public AjaxResult add(@RequestBody CostEstimationApprovalDetails costEstimationApprovalDetails)
@@ -82,9 +83,23 @@ public class CostEstimationApprovalDetailsController extends BaseController
     }
 
     /**
+     * 批量新增产品信息到测算基础信息列表
+     */
+//    @PreAuthorize("@ss.hasPermi('approval:details:addBatch')")
+//    @Log(title = "批量新增产品信息到测算基础信息列表", businessType = BusinessType.INSERT)
+    @PostMapping("/addBatch")
+    @Anonymous
+    public AjaxResult addBatch(@RequestBody List<CostEstimationApprovalDetails> costEstimationApprovalDetailsList)
+    {
+        return toAjax(costEstimationApprovalDetailsService.insertBatch(costEstimationApprovalDetailsList));
+    }
+
+
+
+    /**
      * 修改成本测算审批明细
      */
-    @PreAuthorize("@ss.hasPermi('system:details:edit')")
+    @PreAuthorize("@ss.hasPermi('approval:details:edit')")
     @Log(title = "成本测算审批明细", businessType = BusinessType.UPDATE)
     @PutMapping
     public AjaxResult edit(@RequestBody CostEstimationApprovalDetails costEstimationApprovalDetails)
@@ -95,7 +110,7 @@ public class CostEstimationApprovalDetailsController extends BaseController
     /**
      * 删除成本测算审批明细
      */
-    @PreAuthorize("@ss.hasPermi('system:details:remove')")
+    @PreAuthorize("@ss.hasPermi('approval:details:remove')")
     @Log(title = "成本测算审批明细", businessType = BusinessType.DELETE)
 	@DeleteMapping("/{ids}")
     public AjaxResult remove(@PathVariable Long[] ids)

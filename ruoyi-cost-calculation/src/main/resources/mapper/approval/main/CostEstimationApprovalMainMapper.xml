@@ -64,7 +64,6 @@
             <if test="createBy != null and createBy != ''">create_by,</if>
             <if test="updateBy != null and updateBy != ''">update_by,</if>
             <if test="updateTime != null">update_time,</if>
-            <if test="delFlag != null">del_flag,</if>
             <if test="def1 != null and def1 != ''">def1,</if>
             <if test="def2 != null and def2 != ''">def2,</if>
             <if test="def3 != null and def3 != ''">def3,</if>
@@ -83,7 +82,6 @@
             <if test="createBy != null and createBy != ''">#{createBy},</if>
             <if test="updateBy != null and updateBy != ''">#{updateBy},</if>
             <if test="updateTime != null">#{updateTime},</if>
-            <if test="delFlag != null">#{delFlag},</if>
             <if test="def1 != null and def1 != ''">#{def1},</if>
             <if test="def2 != null and def2 != ''">#{def2},</if>
             <if test="def3 != null and def3 != ''">#{def3},</if>

@@ -59,4 +59,7 @@ public interface ICostEstimationApprovalDetailsService
      * @return 结果
      */
     public int deleteCostEstimationApprovalDetailsById(Long id);
+
+    int insertBatch(List<CostEstimationApprovalDetails> costEstimationApprovalDetailsList);
+
 }

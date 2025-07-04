@@ -49,6 +49,8 @@ public interface FeishuApprovalService {
      */
     JSONObject submitApproval(String userId,String form);
 
+    public JSONObject submitCBApproval(String userId, String formData);
+
     /**
      * 获取审批定义
      * @return

@@ -5,7 +5,10 @@ import java.util.List;
 import com.ruoyi.approval.detail.domain.CostEstimationApprovalDetails;
 import com.ruoyi.approval.detail.mapper.CostEstimationApprovalDetailsMapper;
 import com.ruoyi.approval.detail.service.ICostEstimationApprovalDetailsService;
+import com.ruoyi.common.IdGenerator;
 import com.ruoyi.common.utils.DateUtils;
+import com.ruoyi.common.utils.SecurityUtils;
+import com.ruoyi.common.utils.SnowflakeIdGenerator;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -93,5 +96,22 @@ public class CostEstimationApprovalDetailsServiceImpl implements ICostEstimation
     public int deleteCostEstimationApprovalDetailsById(Long id)
     {
         return costEstimationApprovalDetailsMapper.deleteCostEstimationApprovalDetailsById(id);
+    }
+
+    @Override
+    public int insertBatch(List<CostEstimationApprovalDetails> costEstimationApprovalDetailsList) {
+        for (CostEstimationApprovalDetails costEstimationApprovalDetails : costEstimationApprovalDetailsList) {
+            // 1. 设置工作节点ID（单次设置即可）
+            SnowflakeIdGenerator.setWorkerId(1);
+            // 2. 直接生成ID
+            long id = SnowflakeIdGenerator.nextId();
+            System.out.println("雪花id: " + id);
+            costEstimationApprovalDetails.setId(id);
+            costEstimationApprovalDetails.setCreateTime(DateUtils.getNowDate());
+            costEstimationApprovalDetails.setCreateBy("admin");
+            costEstimationApprovalDetails.setUpdateTime(DateUtils.getNowDate());
+            costEstimationApprovalDetails.setUpdateBy("admin");
+        }
+        return costEstimationApprovalDetailsMapper.addBatch(costEstimationApprovalDetailsList);
     }
 }

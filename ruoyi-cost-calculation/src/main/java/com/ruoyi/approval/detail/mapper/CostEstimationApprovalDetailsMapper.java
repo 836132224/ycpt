@@ -1,6 +1,8 @@
 package com.ruoyi.approval.detail.mapper;
 
 import com.ruoyi.approval.detail.domain.CostEstimationApprovalDetails;
+import com.ruoyi.common.annotation.DataSource;
+import com.ruoyi.common.enums.DataSourceType;
 
 import java.util.List;
 
@@ -10,6 +12,7 @@ import java.util.List;
  * @author ruoyi
  * @date 2025-07-02
  */
+@DataSource(DataSourceType.SLAVE)
 public interface CostEstimationApprovalDetailsMapper 
 {
     /**
@@ -66,4 +69,22 @@ public interface CostEstimationApprovalDetailsMapper
      * @return
      */
     List<CostEstimationApprovalDetails> selectDetailsListByApprovalNo(String approvalNo);
+
+    /**
+     * 批量新增产品到测算基础信息列表
+     * @param costEstimationApprovalDetailsList
+     * @return
+     */
+    int addBatch(List<CostEstimationApprovalDetails> costEstimationApprovalDetailsList);
+
+    @DataSource(DataSourceType.MASTER)
+    int countNumber();
+
+    /**
+     * 陕巨数量
+     * @return
+     */
+    @DataSource(DataSourceType.MASTER)
+    int countSJNumber();
+
 }

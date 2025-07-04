@@ -14,6 +14,8 @@ public class FeishuConfig {
     private String appSecret;
     private String approvalCode;
 
+    private String approvalCodeNew;
+
     private String redirectUrl = "https://internalai1.xajuzi.com/oauth/callback";
     private String authUrl = "https://open.feishu.cn/open-apis/authen/v1/access_token";
     private String userInfoUrl = "https://open.feishu.cn/open-apis/contact/v1/user/batch_get_id";
@@ -29,6 +31,14 @@ public class FeishuConfig {
 
     public void setApprovalApi(String approvalApi) {
         this.approvalApi = approvalApi;
+    }
+
+    public String getApprovalCodeNew() {
+        return approvalCodeNew;
+    }
+
+    public void setApprovalCodeNew(String approvalCodeNew) {
+        this.approvalCodeNew = approvalCodeNew;
     }
 
     public String getApprovalDetail() {

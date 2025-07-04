@@ -307,6 +307,9 @@ public class PriceMechanismActivityServiceImpl implements IPriceMechanismActivit
         mlldto.setMaterials(materialDtos);
         mlldto.setMechanismType(mechanismType);
         mlldto.setPromotionLevel(promotionLevelKey);
+        BigDecimal taxRate = new BigDecimal("0.13");
+        BigDecimal liveStreamingRevenueAfterTax = calculateAfterTaxIncome(livePrice, taxRate);
+        mlldto.setPrice(liveStreamingRevenueAfterTax);
         System.out.println(mlldto);
         promotionDto.setPrice(livePrice);
         promotionDto.setMaterials(materialDtos);
@@ -360,8 +363,6 @@ public class PriceMechanismActivityServiceImpl implements IPriceMechanismActivit
 
 
         // 计算税率相关
-        BigDecimal taxRate = new BigDecimal("0.13");
-        BigDecimal liveStreamingRevenueAfterTax = calculateAfterTaxIncome(livePrice, taxRate);
         BigDecimal lowestPostTaxIncome = calculateAfterTaxIncome(priceAfterDiscounts, taxRate);
         mlldto.setPrice(lowestPostTaxIncome);
         String mllString = objectMapper.writeValueAsString(mlldto);
@@ -433,6 +434,9 @@ public class PriceMechanismActivityServiceImpl implements IPriceMechanismActivit
                 priceAfterDiscounts = dto.getPagePrice();
             }
         }
+        BigDecimal taxRate = new BigDecimal("0.13");
+        BigDecimal liveStreamingRevenueAfterTax = calculateAfterTaxIncome(livePrice, taxRate);
+        mlldto.setPrice(liveStreamingRevenueAfterTax);
         // 2. 使用 ObjectMapper 转换为 JSON 字符串
         ObjectMapper objectMapper = new ObjectMapper();
         String jsonString = objectMapper.writeValueAsString(mlldto);
@@ -467,8 +471,7 @@ public class PriceMechanismActivityServiceImpl implements IPriceMechanismActivit
         String liveGrossMargin = result.get("value").toString();
 
 
-        BigDecimal taxRate = new BigDecimal("0.13");
-        BigDecimal liveStreamingRevenueAfterTax = calculateAfterTaxIncome(livePrice, taxRate);
+
         BigDecimal lowestPostTaxIncome = calculateAfterTaxIncome(pagePrice, taxRate);
 
         mlldto.setPrice(lowestPostTaxIncome);

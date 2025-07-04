@@ -1,0 +1,160 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.approval.flow.mapper.CostEstimationApprovalDetailsFlowMapper">
+
+    <resultMap type="CostEstimationApprovalDetailsFlow" id="CostEstimationApprovalDetailsFlowResult">
+        <result property="id"    column="id"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="approvalDetailsId"    column="approval_details_id"    />
+        <result property="approvalNode"    column="approval_node"    />
+        <result property="loginName"    column="login_name"    />
+        <result property="hasSure"    column="has_sure"    />
+        <result property="reason"    column="reason"    />
+        <result property="approvalStatus"    column="approval_status"    />
+        <result property="approvalRemark"    column="approval_remark"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="delFlag"    column="del_flag"    />
+        <result property="def1"    column="def1"    />
+        <result property="def2"    column="def2"    />
+        <result property="def3"    column="def3"    />
+        <result property="def4"    column="def4"    />
+        <result property="def5"    column="def5"    />
+    </resultMap>
+
+    <sql id="selectCostEstimationApprovalDetailsFlowVo">
+        select id, create_time, approval_details_id, approval_node, login_name, has_sure, reason, approval_status, approval_remark, create_by, update_by, update_time, del_flag, def1, def2, def3, def4, def5 from cost_estimation_approval_details_flow
+    </sql>
+
+    <select id="selectCostEstimationApprovalDetailsFlowList" parameterType="CostEstimationApprovalDetailsFlow" resultMap="CostEstimationApprovalDetailsFlowResult">
+        <include refid="selectCostEstimationApprovalDetailsFlowVo"/>
+        <where>
+            <if test="approvalDetailsId != null "> and approval_details_id = #{approvalDetailsId}</if>
+            <if test="approvalNode != null "> and approval_node = #{approvalNode}</if>
+            <if test="loginName != null  and loginName != ''"> and login_name = #{loginName}</if>
+            <if test="hasSure != null "> and has_sure = #{hasSure}</if>
+            <if test="reason != null  and reason != ''"> and reason = #{reason}</if>
+            <if test="approvalStatus != null "> and approval_status = #{approvalStatus}</if>
+            <if test="approvalRemark != null  and approvalRemark != ''"> and approval_remark = #{approvalRemark}</if>
+            <if test="def1 != null  and def1 != ''"> and def1 = #{def1}</if>
+            <if test="def2 != null  and def2 != ''"> and def2 = #{def2}</if>
+            <if test="def3 != null  and def3 != ''"> and def3 = #{def3}</if>
+            <if test="def4 != null  and def4 != ''"> and def4 = #{def4}</if>
+            <if test="def5 != null  and def5 != ''"> and def5 = #{def5}</if>
+        </where>
+    </select>
+
+    <select id="selectCostEstimationApprovalDetailsFlowById" parameterType="Long" resultMap="CostEstimationApprovalDetailsFlowResult">
+        <include refid="selectCostEstimationApprovalDetailsFlowVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertCostEstimationApprovalDetailsFlow" parameterType="CostEstimationApprovalDetailsFlow">
+        insert into cost_estimation_approval_details_flow
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="id != null">id,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="approvalDetailsId != null">approval_details_id,</if>
+            <if test="approvalNode != null">approval_node,</if>
+            <if test="loginName != null">login_name,</if>
+            <if test="hasSure != null">has_sure,</if>
+            <if test="reason != null">reason,</if>
+            <if test="approvalStatus != null">approval_status,</if>
+            <if test="approvalRemark != null">approval_remark,</if>
+            <if test="createBy != null and createBy != ''">create_by,</if>
+            <if test="updateBy != null and updateBy != ''">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="delFlag != null">del_flag,</if>
+            <if test="def1 != null and def1 != ''">def1,</if>
+            <if test="def2 != null and def2 != ''">def2,</if>
+            <if test="def3 != null and def3 != ''">def3,</if>
+            <if test="def4 != null and def4 != ''">def4,</if>
+            <if test="def5 != null and def5 != ''">def5,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="id != null">#{id},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="approvalDetailsId != null">#{approvalDetailsId},</if>
+            <if test="approvalNode != null">#{approvalNode},</if>
+            <if test="loginName != null">#{loginName},</if>
+            <if test="hasSure != null">#{hasSure},</if>
+            <if test="reason != null">#{reason},</if>
+            <if test="approvalStatus != null">#{approvalStatus},</if>
+            <if test="approvalRemark != null">#{approvalRemark},</if>
+            <if test="createBy != null and createBy != ''">#{createBy},</if>
+            <if test="updateBy != null and updateBy != ''">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="delFlag != null">#{delFlag},</if>
+            <if test="def1 != null and def1 != ''">#{def1},</if>
+            <if test="def2 != null and def2 != ''">#{def2},</if>
+            <if test="def3 != null and def3 != ''">#{def3},</if>
+            <if test="def4 != null and def4 != ''">#{def4},</if>
+            <if test="def5 != null and def5 != ''">#{def5},</if>
+        </trim>
+    </insert>
+    <insert id="batchInsert" parameterType="java.util.List">
+        INSERT INTO cost_estimation_approval_details_flow
+        (id, create_time, approval_details_id, approval_node, login_name, has_sure, reason, approval_status, approval_remark, create_by, update_by, update_time, def1, def2, def3, def4, def5)
+        VALUES
+        <foreach collection="list" item="flow" separator=",">
+            (
+            #{flow.id},
+            #{flow.createTime},
+            #{flow.approvalDetailsId},
+            #{flow.approvalNode},
+            #{flow.loginName},
+            #{flow.hasSure},
+            #{flow.reason},
+            #{flow.approvalStatus},
+            #{flow.approvalRemark},
+            #{flow.createBy},
+            #{flow.updateBy},
+            #{flow.updateTime},
+            #{flow.def1},
+            #{flow.def2},
+            #{flow.def3},
+            #{flow.def4},
+            #{flow.def5}
+            )
+        </foreach>
+    </insert>
+
+
+    <update id="updateCostEstimationApprovalDetailsFlow" parameterType="CostEstimationApprovalDetailsFlow">
+        update cost_estimation_approval_details_flow
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="approvalDetailsId != null">approval_details_id = #{approvalDetailsId},</if>
+            <if test="approvalNode != null">approval_node = #{approvalNode},</if>
+            <if test="loginName != null">login_name = #{loginName},</if>
+            <if test="hasSure != null">has_sure = #{hasSure},</if>
+            <if test="reason != null">reason = #{reason},</if>
+            <if test="approvalStatus != null">approval_status = #{approvalStatus},</if>
+            <if test="approvalRemark != null">approval_remark = #{approvalRemark},</if>
+            <if test="createBy != null and createBy != ''">create_by = #{createBy},</if>
+            <if test="updateBy != null and updateBy != ''">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="delFlag != null">del_flag = #{delFlag},</if>
+            <if test="def1 != null and def1 != ''">def1 = #{def1},</if>
+            <if test="def2 != null and def2 != ''">def2 = #{def2},</if>
+            <if test="def3 != null and def3 != ''">def3 = #{def3},</if>
+            <if test="def4 != null and def4 != ''">def4 = #{def4},</if>
+            <if test="def5 != null and def5 != ''">def5 = #{def5},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteCostEstimationApprovalDetailsFlowById" parameterType="Long">
+        delete from cost_estimation_approval_details_flow where id = #{id}
+    </delete>
+
+    <delete id="deleteCostEstimationApprovalDetailsFlowByIds" parameterType="String">
+        delete from cost_estimation_approval_details_flow where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

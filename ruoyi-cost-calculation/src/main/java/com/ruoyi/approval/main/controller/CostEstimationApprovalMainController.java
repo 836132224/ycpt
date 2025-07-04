@@ -5,17 +5,11 @@ import javax.servlet.http.HttpServletResponse;
 
 import com.ruoyi.approval.main.domain.CostEstimationApprovalMain;
 import com.ruoyi.approval.main.service.ICostEstimationApprovalMainService;
+import com.ruoyi.common.IdGenerator;
 import com.ruoyi.common.annotation.Anonymous;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 import com.ruoyi.common.annotation.Log;
 import com.ruoyi.common.core.controller.BaseController;
 import com.ruoyi.common.core.domain.AjaxResult;
@@ -36,10 +30,11 @@ public class CostEstimationApprovalMainController extends BaseController
     @Autowired
     private ICostEstimationApprovalMainService costEstimationApprovalMainService;
 
+
     /**
      * 查询成本测算审批主列表
      */
-    @PreAuthorize("@ss.hasPermi('approval:main:list')")
+//    @PreAuthorize("@ss.hasPermi('approval:main:list')")
     @GetMapping("/list")
     @Anonymous
     public TableDataInfo list(CostEstimationApprovalMain costEstimationApprovalMain)
@@ -76,7 +71,7 @@ public class CostEstimationApprovalMainController extends BaseController
      * 新增成本测算审批主
      */
 //    @PreAuthorize("@ss.hasPermi('approval:main:add')")
-//    @Log(title = "成本测算审批主", businessType = BusinessType.INSERT)
+    @Log(title = "成本测算审批主", businessType = BusinessType.INSERT)
     @PostMapping
     @Anonymous
     public AjaxResult add(@RequestBody CostEstimationApprovalMain costEstimationApprovalMain)
@@ -105,4 +100,6 @@ public class CostEstimationApprovalMainController extends BaseController
     {
         return toAjax(costEstimationApprovalMainService.deleteCostEstimationApprovalMainByIds(ids));
     }
+
+
 }

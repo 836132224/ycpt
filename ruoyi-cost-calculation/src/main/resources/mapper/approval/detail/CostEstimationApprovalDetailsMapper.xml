@@ -45,7 +45,19 @@
     </select>
     <select id="selectDetailsListByApprovalNo"  resultMap="CostEstimationApprovalDetailsResult">
         <include refid="selectCostEstimationApprovalDetailsVo"/>
-        where approval_id = #{approvalId}
+        where approval_id = #{approvalNo}
+    </select>
+    <select id="countNumber" resultType="java.lang.Integer">
+        select count(*) from sys_role
+        left join sys_user_role
+        on sys_role.role_id = sys_user_role.role_id
+        where sys_role.role_id IN (121, 122, 123, 124, 125);
+    </select>
+    <select id="countSJNumber" resultType="java.lang.Integer">
+        select count(*) from sys_role
+        left join sys_user_role
+        on sys_role.role_id = sys_user_role.role_id
+        where sys_role.role_id IN (126, 127, 128, 129, 130);
     </select>
 
     <insert id="insertCostEstimationApprovalDetails" parameterType="CostEstimationApprovalDetails">
@@ -82,6 +94,13 @@
             <if test="def4 != null and def4 != ''">#{def4},</if>
             <if test="def5 != null and def5 != ''">#{def5},</if>
         </trim>
+    </insert>
+    <insert id="addBatch">
+        insert into cost_estimation_approval_details (id, create_time, approval_id, product_id, product_code, create_by, update_by, update_time, def1, def2, def3, def4, def5) values
+        <foreach collection="list" item="item" separator=",">
+            (#{item.id}, #{item.createTime}, #{item.approvalId}, #{item.productId}, #{item.productCode}, #{item.createBy}, #{item.updateBy}, #{item.updateTime}, #{item.def1},
+            #{item.def2},#{item.def3},#{item.def4},#{item.def5})
+        </foreach>
     </insert>
 
     <update id="updateCostEstimationApprovalDetails" parameterType="CostEstimationApprovalDetails">

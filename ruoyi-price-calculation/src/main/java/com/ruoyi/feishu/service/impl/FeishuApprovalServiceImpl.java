@@ -158,6 +158,23 @@ public class FeishuApprovalServiceImpl implements FeishuApprovalService {
         return JSONObject.parseObject(response);
     }
 
+    @Override
+    public JSONObject submitCBApproval(String userId, String formData) {
+        String url = FEISHU_API + "/approval/v4/instances";
+        String token = getAccessToken();
+        Map<String, Object> params = new HashMap<>();
+        params.put("approval_code", feishuConfig.getApprovalCodeNew());
+        params.put("user_id", userId);
+        params.put("form", formData);
+
+        Map<String, String> headers = new HashMap<>();
+        headers.put("Authorization", "Bearer " + token);
+        headers.put("Content-Type", "application/json");
+
+        String response = HttpUtils.sendPostWithHeaders(url, JSON.toJSONString(params), headers);
+        return JSONObject.parseObject(response);
+    }
+
 
     /**
      * 根据手机号获取飞书用户ID
