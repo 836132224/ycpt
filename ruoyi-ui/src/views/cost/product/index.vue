@@ -142,152 +142,19 @@
     <pagination v-show="total > 0" :total="total" v-model:page="queryParams.pageNum"
       v-model:limit="queryParams.pageSize" @pagination="getList" />
 
-    <!-- 添加或修改产品基本信息对话框 -->
-    <el-dialog :title="title" v-model="open" width="60%" append-to-body draggable destroy-on-close>
-      <el-form ref="productRef" :model="form" :rules="rules" label-width="100px">
-        <el-row :gutter="20">
-          <el-col :span="12">
-            <el-form-item label="产品编码" prop="productCode">
-              <el-input v-model="form.productCode" placeholder="请输入产品编码" />
-            </el-form-item>
-          </el-col>
-          <el-col :span="12">
-            <el-form-item label="产品简称" prop="productShotName">
-              <el-input v-model="form.productShotName" placeholder="请输入产品简称" />
-            </el-form-item>
-          </el-col>
-        </el-row>
-        <el-row :gutter="20">
-          <el-col :span="12">
-            <el-form-item label="产品名称" prop="productName">
-              <el-input v-model="form.productName" placeholder="请输入内容" />
-            </el-form-item>
-          </el-col>
-          <el-col :span="12">
-            <el-form-item label="规格" prop="specs">
-              <el-input v-model="form.specs" placeholder="请输入规格" />
-            </el-form-item>
-          </el-col>
-        </el-row>
-        <el-row :gutter="20">
-          <el-col :span="12">
-            <el-form-item label="建议零售价" prop="msrp">
-              <el-input v-model="form.msrp" placeholder="请输入建议零售价" />
-            </el-form-item>
-          </el-col>
-          <el-col :span="12">
-            <el-form-item label="产品等级" prop="productGrade">
-              <el-input v-model="form.productGrade" placeholder="请输入产品等级" />
-            </el-form-item>
-          </el-col>
-        </el-row>
-        <el-row :gutter="20">
-          <el-col :span="12">
-            <el-form-item label="主控渠道" prop="mainControlChannel">
-              <el-input v-model="form.mainControlChannel" placeholder="请输入主控渠道" />
-            </el-form-item>
-          </el-col>
-          <el-col :span="12">
-            <el-form-item label="预计上市时间" prop="expectedTime">
-              <el-date-picker clearable v-model="form.expectedTime" type="date" value-format="YYYY-MM-DD"
-                placeholder="请选择预计上市时间" style="width: 100%">
-              </el-date-picker>
-            </el-form-item>
-          </el-col>
-        </el-row>
-        <el-row :gutter="20">
-          <el-col :span="12">
-            <el-form-item label="预估成本" prop="estimatedCost">
-              <el-input v-model="form.estimatedCost" placeholder="请输入预估成本" />
-            </el-form-item>
-          </el-col>
-          <el-col :span="12">
-            <el-form-item label="主体" prop="subject">
-              <el-select v-model="form.subject" placeholder="请选择主体">
-                <el-option v-for="dict in subject" :key="dict.value" :label="dict.label"
-                  :value="dict.value"></el-option>
-              </el-select>
-            </el-form-item>
-          </el-col>
-        </el-row>
-        <el-row :gutter="20">
-          <el-col :span="12">
-            <el-form-item label="测算场景" prop="scene">
-              <el-select v-model="form.scene" placeholder="请选择测算场景">
-                <el-option v-for="dict in scene" :key="dict.value" :label="dict.label" :value="dict.value"></el-option>
-              </el-select>
-            </el-form-item>
-          </el-col>
-        </el-row>
-        <el-divider content-position="center">产品包装结构图附件信息</el-divider>
-        <el-form-item label="包装结构图" prop="costEstimationProductFileList">
-          <el-upload :action="upload.url" accept=".doc,.docx,.xlsx,.xls,.jpg,.jpeg,.png,.pdf" :auto-upload="true"
-            :on-progress="handleFileUploadProgress" :on-success="handleFileSuccess" ref="uploadRef"
-            :on-error="handleFileError" :headers="upload.headers" :show-file-list="false">
-            <el-button type="primary" :loading="upload.isUploading">添加包装结构图</el-button>
-            <template #tip>
-              <div class="el-upload__tip text-red">
-                仅支持上传文件后缀为.doc,.docx,.xlsx,.xls,.jpg,.jpeg,.png,.pdf格式文件
-              </div>
-            </template>
-          </el-upload>
-        </el-form-item>
-
-        <el-row :gutter="20" style="margin-top: 10px;">
-          <el-col :xs="24" :sm="24" :md="12" :lg="6" :xl="3"
-            v-for="(picture, index) in form.costEstimationProductFileList" :key="index" class="imgbox">
-            <el-image style="aspect-ratio: 1 / 1;width: 100%;border-radius: 10px;" :src="picture.filePath" fit="cover"
-              v-if="isImageFile(picture)" @click="handlePictureCardPreview(picture, index)" />
-            <img style="aspect-ratio: 1 / 1;width: 100%;border-radius: 10px;" :src="getFileIcon(picture.fileType)"
-              fit="cover" v-else @click="handlePreview(picture)" />
-            <div class="delimg" @click="handleRemove(picture, index)">
-              <el-icon color="#409EFC" :size="20">
-                <CloseBold />
-              </el-icon>
-            </div>
-          </el-col>
-        </el-row>
-      </el-form>
-      <template #footer>
-        <div class="dialog-footer">
-          <el-button type="primary" @click="submitForm">确 定</el-button>
-          <el-button @click="cancel">取 消</el-button>
-        </div>
-      </template>
-    </el-dialog>
-    <el-image-viewer :url-list="currprevImg" :initial-index="0" v-if="imageView"
-      @close="closeImageView"></el-image-viewer>
-    <vueOffice v-model:officePreview="officePreview"></vueOffice>
+    <addProductVue v-model:open="open" v-model:title="title" v-model:form="form" @submitForm="submitForm"
+      @handleClose="handleClose"></addProductVue>
     <el-dialog v-model="prevListVisible" title="包装结构图缩略图" width="80%" :before-close="handleClose">
-      <el-row :gutter="20" style="margin-top: 10px;">
-        <el-col :xs="24" :sm="24" :md="12" :lg="6" :xl="3" v-for="(picture, index) in prevList" :key="index"
-          class="imgbox">
-          <el-image style="aspect-ratio: 1 / 1;width: 100%;border-radius: 10px;" :src="picture.filePath" fit="cover"
-            v-if="isImageFile(picture)" @click="handlePictureCardPreview(picture, index)" />
-          <img style="aspect-ratio: 1 / 1;width: 100%;border-radius: 10px;" :src="getFileIcon(picture.fileType)"
-            fit="cover" v-else @click="handlePreview(picture)" />
-        </el-col>
-      </el-row>
+      <imgLists v-model:fileList="prevList" v-model:prevType="prevType"></imgLists>
     </el-dialog>
   </div>
 </template>
 
 <script setup name="Product">
-import vueOffice from "../componts/vueOffice.vue";
+import imgLists from "../componts/imgLists.vue";
+import addProductVue from "../componts/addProduct.vue";
 import { listProduct, getProduct, delProduct, addProduct, updateProduct, addApprovalDetails } from "@/api/cost/product";
-import { getToken } from "@/utils/auth";
-import PdfIcon from '@/assets/icons/Pdf.png';
-import ExcelIcon from '@/assets/icons/EXCEL.png';
-import WordIcon from '@/assets/icons/WORD.png';
-import DefaultIcon from '@/assets/icons/file_common.png';
-const validateRoi = (rule, value, callback) => {
-  const regex = /^\d+(\.\d{1,3})?$/; // 正则表达式，匹配整数或两位小数
-  if (!regex.test(value)) {
-    callback(new Error('只能输入数字格式，小数保留三位'));
-  } else {
-    callback()
-  }
-}
+
 const { proxy } = getCurrentInstance();
 const { scene, subject } = proxy.useDict('scene', 'subject');
 
@@ -302,30 +169,9 @@ const single = ref(true);
 const multiple = ref(true);
 const total = ref(0);
 const title = ref("");
-const uploadRef = ref(null);
-const imageView = ref(false)
-const currprevImg = ref([])
+const prevType = ref('view')
 const tableRef = ref(null)
-const upload = reactive({
-  // 是否显示弹出层（用户导入）
-  open: false,
-  // 弹出层标题（用户导入）
-  title: "",
-  // 是否禁用上传
-  isUploading: false,
-  // 是否更新已经存在的用户数据
-  updateSupport: 0,
-  // 设置上传的请求头部
-  headers: { Authorization: "Bearer " + getToken() },
-  // 上传的地址
-  url: import.meta.env.VITE_APP_BASE_API + "/common/upload"
-});
-const uploadLoading = ref(false)
-const officePreview = ref({
-  open: false,
-  docxFile: null,
-  fileType: null
-})
+
 const data = reactive({
   form: {},
   queryParams: {
@@ -345,41 +191,9 @@ const data = reactive({
     orderByColumn: 'cost_estimation_product.create_time',
     isAsc: 'desc'
   },
-  rules: {
-    createTime: [
-      { required: true, message: "创建时间不能为空", trigger: "blur" }
-    ],
-    productCode: [
-      { required: true, message: "产品编码不能为空", trigger: "blur" }
-    ],
-    productShotName: [
-      { required: true, message: "产品简称不能为空", trigger: "blur" }
-    ],
-    productName: [
-      { required: true, message: "产品名称不能为空", trigger: "blur" }
-    ],
-    specs: [
-      { required: true, message: "规格不能为空", trigger: "blur" }
-    ],
-    mainControlChannel: [
-      { required: true, message: "主控渠道不能为空", trigger: "blur" }
-    ],
-    subject: [
-      { required: true, message: "主体不能为空", trigger: "change" }
-    ],
-    msrp: [
-      { validator: validateRoi, trigger: 'blur' }
-    ],
-    estimatedCost: [
-      { validator: validateRoi, trigger: 'blur' }
-    ],
-    costEstimationProductFileList: [
-      { required: true, message: "包装结构图不能为空", trigger: "change" }
-    ]
-  }
 });
 
-const { queryParams, form, rules } = toRefs(data);
+const { queryParams, form } = toRefs(data);
 
 /** 查询产品基本信息列表 */
 function getList () {
@@ -389,12 +203,6 @@ function getList () {
     total.value = response.total;
     loading.value = false;
   });
-}
-
-// 取消按钮
-function cancel () {
-  open.value = false;
-  reset();
 }
 
 // 表单重置
@@ -416,7 +224,6 @@ function reset () {
     approveStatus: null,
     costEstimationProductFileList: []
   };
-  proxy.resetForm("productRef");
 }
 
 /** 搜索按钮操作 */
@@ -464,24 +271,20 @@ function handleUpdate (row) {
 }
 
 /** 提交按钮 */
-function submitForm () {
-  proxy.$refs["productRef"].validate(valid => {
-    if (valid) {
-      if (form.value.id != null) {
-        updateProduct(form.value).then(response => {
-          proxy.$modal.msgSuccess("修改成功");
-          open.value = false;
-          getList();
-        });
-      } else {
-        addProduct(form.value).then(response => {
-          proxy.$modal.msgSuccess("新增成功");
-          open.value = false;
-          getList();
-        });
-      }
-    }
-  });
+function submitForm (form) {
+  if (title === '添加产品基本信息') {
+    addProduct(form).then(response => {
+      proxy.$modal.msgSuccess("新增成功");
+      open.value = false;
+      getList();
+    });
+  } else {
+    updateProduct(form).then(response => {
+      proxy.$modal.msgSuccess("修改成功");
+      open.value = false;
+      getList();
+    });
+  }
 }
 
 /** 删除按钮操作 */
@@ -500,78 +303,15 @@ function handleExport () {
     ...queryParams.value
   }, `product_${new Date().getTime()}.xlsx`)
 }
-/**文件上传中处理 */
-const handleFileUploadProgress = (event, file, fileList) => {
-  upload.isUploading = true;
-  uploadLoading.value = true;
-};
+
 function handleClick (row) {
   prevListVisible.value = true
   prevList.value = row.costEstimationProductFileList
 }
-function handleClose () { prevListVisible.value = false }
+function handleClose () {
+  prevListVisible.value = false
+}
 
-/** 文件上传成功处理 */
-const handleFileSuccess = (response, file, fileList) => {
-  console.log(response);
-
-  if (response.code == 200) {
-    let obj = {}
-    obj.fileSuffix = response.fileSuffix;
-    obj.fileType = response.fileType;
-    obj.filePath = response.url;
-    form.value.costEstimationProductFileList.push(obj);
-    upload.isUploading = false;
-    uploadLoading.value = false;
-  } else {
-    proxy.$modal.msgError('暂不支持此文件格式');
-  }
-};
-
-function handleFileError (error, uploadFile, uploadFiles) {
-  proxy.$modal.msgError(error.msg);
-  upload.isUploading = false;
-  uploadLoading.value = false;
-}
-function handlePictureCardPreview (file, index) {
-  currprevImg.value[0] = file.filePath;
-  imageView.value = true
-}
-function closeImageView () {
-  imageView.value = false
-}
-function handleRemove (picture, index) {
-  form.value.costEstimationProductFileList.splice(index, 1);
-}
-const isImageFile = (picture) => {
-  return picture?.fileType?.startsWith('image/')
-}
-const fileIcons = {
-  'application/pdf': PdfIcon,
-  'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': ExcelIcon,
-  'application/vnd.openxmlformats-officedocument.wordprocessingml.document': WordIcon,
-  'default': DefaultIcon
-};
-
-// 获取文件图标
-const getFileIcon = (fileType) => {
-  return fileIcons[fileType] || fileIcons.default;
-};
-
-function handlePreview (row) {
-  if (row.fileType.includes('sheet')) {
-    officePreview.value.fileType = 'excel';
-  } else if (row.fileType.includes('document')) {
-    officePreview.value.fileType = 'word';
-  } else if (row.fileType.includes('pdf')) {
-    officePreview.value.fileType = 'pdf';
-  } else {
-    proxy.$modal.msgError('暂不支持此文件格式预览');
-    return
-  }
-  officePreview.value.open = true;
-  officePreview.value.docxFile = row.filePath;
-}
 function handleCostEstimation () {
   console.log(ids.value.length, '二次测算');
   addApprovalDetails({ hasSecond: 1, costEstimationApprovalDetailsList: ids.value }).then(res => {
