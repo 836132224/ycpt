@@ -53,10 +53,13 @@ public class CostEstimationInPackPriceServiceImpl implements ICostEstimationInPa
     }
 
     @Override
-    public void checkUserDataScope() {
+    public void checkUserDataScope(Long id) {
         if (!SysUser.isAdmin(SecurityUtils.getUserId())) {
             CostEstimationInPackPrice costEstimationInPackPrice = new CostEstimationInPackPrice();
             costEstimationInPackPrice.setCreateBy(SecurityUtils.getUsername());
+            costEstimationInPackPrice.setId(id);
+
+
             List<CostEstimationInPackPrice> list = SpringUtils.getAopProxy(this).selectCostEstimationInPackPriceList(costEstimationInPackPrice);
             if (StringUtils.isEmpty(list)) {
                 throw new ServiceException("没有权限访问该数据！");
@@ -86,8 +89,6 @@ public class CostEstimationInPackPriceServiceImpl implements ICostEstimationInPa
         costEstimationInPackPrice.setUpdateBy(loginUserName);
         //设置更新时间
         costEstimationInPackPrice.setUpdateTime(nowDate);
-
-
         return costEstimationInPackPriceMapper.insertCostEstimationInPackPrice(costEstimationInPackPrice);
     }
 

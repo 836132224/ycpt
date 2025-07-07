@@ -109,6 +109,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         sys_dept d ON u.dept_id = d.dept_id AND d.del_flag = '0'
         <where>
             and cost_estimation_product.del_flag = '0'
+            <if test="id != null  and id != ''"> and id = #{id}</if>
             <if test="productCode != null  and productCode != ''"> and cost_estimation_product.product_code = #{productCode}</if>
             <if test="productShotName != null  and productShotName != ''"> and cost_estimation_product.product_shot_name like concat('%', #{productShotName}, '%')</if>
             <if test="productName != null  and productName != ''"> and cost_estimation_product.product_name like concat('%', #{productName}, '%')</if>

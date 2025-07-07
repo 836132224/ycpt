@@ -32,7 +32,7 @@ public interface ICostEstimationProductService
     /**
      * 检查用户权限
      */
-    public void checkUserDataScope();
+    public void checkUserDataScope(Long id);
 
     /**
      * 新增产品基本信息

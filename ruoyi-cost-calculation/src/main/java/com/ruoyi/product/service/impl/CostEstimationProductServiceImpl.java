@@ -56,18 +56,19 @@ public class CostEstimationProductServiceImpl implements ICostEstimationProductS
     }
 
     @Override
-    public void checkUserDataScope() {
+    public void checkUserDataScope(Long id) {
+
         if (!SysUser.isAdmin(SecurityUtils.getUserId())) {
             CostEstimationProduct costEstimationProduct = new CostEstimationProduct();
             costEstimationProduct.setCreateBy(SecurityUtils.getUsername());
+            costEstimationProduct.setId(id);
             List<CostEstimationProduct> costEstimationProducts = SpringUtils.getAopProxy(this).selectCostEstimationProductList(costEstimationProduct);
             if (StringUtils.isEmpty(costEstimationProducts)) {
                 throw new ServiceException("没有权限访问该数据！");
             }
-
-
         }
     }
+
 
     /**
      * 新增产品基本信息
