@@ -28,6 +28,13 @@ public interface ICostEstimationInPackPriceService
      */
     public List<CostEstimationInPackPrice> selectCostEstimationInPackPriceList(CostEstimationInPackPrice costEstimationInPackPrice);
 
+
+    /**
+     * 检查用户权限
+     */
+    public void checkUserDataScope();
+
+
     /**
      * 新增内包材报价
      * 

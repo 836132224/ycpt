@@ -1,8 +1,12 @@
 package com.ruoyi.packprice.service.impl;
 
 import cn.hutool.core.util.IdUtil;
+import com.ruoyi.common.core.domain.entity.SysUser;
+import com.ruoyi.common.exception.ServiceException;
 import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.common.utils.SecurityUtils;
+import com.ruoyi.common.utils.StringUtils;
+import com.ruoyi.common.utils.spring.SpringUtils;
 import com.ruoyi.packprice.domain.CostEstimationInPackPrice;
 import com.ruoyi.packprice.mapper.CostEstimationInPackPriceMapper;
 import com.ruoyi.packprice.service.ICostEstimationInPackPriceService;
@@ -46,6 +50,18 @@ public class CostEstimationInPackPriceServiceImpl implements ICostEstimationInPa
     public List<CostEstimationInPackPrice> selectCostEstimationInPackPriceList(CostEstimationInPackPrice costEstimationInPackPrice)
     {
         return costEstimationInPackPriceMapper.selectCostEstimationInPackPriceList(costEstimationInPackPrice);
+    }
+
+    @Override
+    public void checkUserDataScope() {
+        if (!SysUser.isAdmin(SecurityUtils.getUserId())) {
+            CostEstimationInPackPrice costEstimationInPackPrice = new CostEstimationInPackPrice();
+            costEstimationInPackPrice.setCreateBy(SecurityUtils.getUsername());
+            List<CostEstimationInPackPrice> list = SpringUtils.getAopProxy(this).selectCostEstimationInPackPriceList(costEstimationInPackPrice);
+            if (StringUtils.isEmpty(list)) {
+                throw new ServiceException("没有权限访问该数据！");
+            }
+        }
     }
 
     /**
