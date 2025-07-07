@@ -1,8 +1,12 @@
 package com.ruoyi.approval.main.service.impl;
 
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 
+import com.alibaba.fastjson2.JSONArray;
+import com.alibaba.fastjson2.JSONObject;
 import com.ruoyi.approval.detail.domain.CostEstimationApprovalDetails;
 import com.ruoyi.approval.detail.mapper.CostEstimationApprovalDetailsMapper;
 import com.ruoyi.approval.flow.domain.CostEstimationApprovalDetailsFlow;
@@ -94,6 +98,10 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
     @Override
     public int insertCostEstimationApprovalMain(CostEstimationApprovalMain costEstimationApprovalMain)
     {
+        StringBuilder productNames = new StringBuilder();
+        Date tomorrow = DateUtils.addDays(DateUtils.getNowDate(), 1);
+        SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
+        String submitTime = sdf.format(tomorrow);
         // 1. 设置工作节点ID（单次设置即可）
         SnowflakeIdGenerator.setWorkerId(1);
         // 2. 直接生成ID
@@ -104,7 +112,6 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
             costEstimationApprovalMain.setApprovalNo(String.valueOf(approvalNo));
         }else {
             costEstimationApprovalMain.setApprovalNo(String.valueOf(approvalNo));
-            costEstimationApprovalMain.setApprovalId(String.valueOf(approvalNo));
         }
         costEstimationApprovalMain.setApprovalStatus("0");
         costEstimationApprovalMain.setCreateBy("admin");
@@ -128,6 +135,9 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
             costEstimationApprovalDetails.setUpdateBy("admin");
             CostEstimationProduct costEstimationProduct = costEstimationProductMapper.selectCostEstimationProductById(costEstimationApprovalDetails.getProductId());
             String subject = costEstimationProduct.getSubject();
+            String productName = costEstimationProduct.getProductName();
+            productNames = productNames.append(productName);
+
             //查询产品的审批人数
             List<CostEstimationApprovalDetailsFlow> flowList = new ArrayList<>();
             if(subject.equals("0")){
@@ -139,6 +149,8 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                     flow.setId(flowId);
                     flow.setCreateTime(DateUtils.getNowDate());
                     flow.setApprovalDetailsId(detailId);
+
+                    flow.setLoginName("");
                     flow.setCreateBy("admin");
                     flow.setUpdateBy("admin");
                     flow.setUpdateTime(DateUtils.getNowDate());
@@ -169,7 +181,38 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
         String userId = "37gadf6e";
 //        String userId = SecurityUtils.getUserId();
 //        SysUser sysUser = sysUserMapper.selectUserById(userId);
-        feishuApprovalService.submitCBApproval(userId,"测试");
+
+        JSONArray formData = new JSONArray();
+
+        JSONObject typeObject = new JSONObject();
+        typeObject.put("id", "widget17516075573900001");
+        typeObject.put("name", "产品名称");
+        typeObject.put("type", "input");
+        typeObject.put("value", productNames);
+        formData.add(typeObject);
+
+        JSONObject submitTimeObject = new JSONObject();
+        submitTimeObject.put("id", "widget17518663346710001");
+        submitTimeObject.put("name", "需提交时间");
+        submitTimeObject.put("type", "input");
+        submitTimeObject.put("value", submitTime);
+        formData.add(submitTimeObject);
+
+        JSONObject contactObject = new JSONObject();
+        submitTimeObject.put("id", "widget17518677409980001");
+        submitTimeObject.put("name", "负责人");
+        submitTimeObject.put("type", "contact");
+        submitTimeObject.put("value", submitTime);
+        formData.add(submitTimeObject);
+
+        String form = JSONArray.toJSONString(formData);
+        JSONObject jsonObject = feishuApprovalService.submitCBApproval(userId, form);
+        //获取飞书审批id
+        String instanceCode = jsonObject.getJSONObject("data").getString("instance_code");
+        costEstimationApprovalMain.setApprovalId(instanceCode);
+        //根据审批实例获取审批状态
+        JSONObject approvalStatus = feishuApprovalService.getApprovalStatus(instanceCode);
+        costEstimationApprovalMainMapper.updateCostEstimationApprovalMain(costEstimationApprovalMain);
         return i;
     }
 

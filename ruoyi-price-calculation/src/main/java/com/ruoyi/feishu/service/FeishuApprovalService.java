@@ -71,6 +71,17 @@ public interface FeishuApprovalService {
     public void syncAllPendingApprovals();
 
     /**
+     * 根据审批模板 code 查询所有审批实例
+     *
+     * @param approvalCode 审批模板唯一标识
+     * @param startTime    查询开始时间，格式：yyyy-MM-dd HH:mm:ss
+     * @param endTime      查询结束时间，格式：yyyy-MM-dd HH:mm:ss
+     * @return 分页的审批实例列表
+     */
+    JSONObject searchApprovalInstancesByCode(String approvalCode);
+
+
+    /**
      * 获取审批实例
      * @param instanceId
      * @return

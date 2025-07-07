@@ -1,6 +1,7 @@
 package com.ruoyi.approval.detail.mapper;
 
 import com.ruoyi.approval.detail.domain.CostEstimationApprovalDetails;
+import com.ruoyi.approval.detail.vo.SysUserDetails;
 import com.ruoyi.common.annotation.DataSource;
 import com.ruoyi.common.enums.DataSourceType;
 
@@ -81,10 +82,28 @@ public interface CostEstimationApprovalDetailsMapper
     int countNumber();
 
     /**
+     * 西巨审批人详情
+     * @param userId
+     * @return
+     */
+    @DataSource(DataSourceType.MASTER)
+    SysUserDetails selectUserDetails(String userId);
+
+
+
+    /**
      * 陕巨数量
      * @return
      */
     @DataSource(DataSourceType.MASTER)
     int countSJNumber();
+
+    /**
+     * 陕巨审批人详情
+     * @param userId
+     * @return
+     */
+    @DataSource(DataSourceType.MASTER)
+    SysUserDetails selectSJUserDetails(String userId);
 
 }

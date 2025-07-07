@@ -44,7 +44,7 @@ public class PriceMechanismActivityServiceImpl implements IPriceMechanismActivit
      * @return 机制活动集合
      */
     @Override
-    @DataScope(deptAlias = "d", userAlias = "u")
+//    @DataScope(deptAlias = "d", userAlias = "u")
     public List<PriceMechanismActivity> selectPriceMechanismActivityList(PriceMechanismActivity priceMechanismActivity) {
         return priceMechanismActivityMapper.selectPriceMechanismActivityList(priceMechanismActivity);
     }

@@ -25,20 +25,20 @@ public class FeishuConfig {
     private String approvalApi = "https://open.feishu.cn/open-apis/approval/v4";
 
 
-    public String getApprovalApi() {
-        return approvalApi;
-    }
-
-    public void setApprovalApi(String approvalApi) {
-        this.approvalApi = approvalApi;
-    }
-
     public String getApprovalCodeNew() {
         return approvalCodeNew;
     }
 
     public void setApprovalCodeNew(String approvalCodeNew) {
         this.approvalCodeNew = approvalCodeNew;
+    }
+
+    public String getApprovalApi() {
+        return approvalApi;
+    }
+
+    public void setApprovalApi(String approvalApi) {
+        this.approvalApi = approvalApi;
     }
 
     public String getApprovalDetail() {

@@ -11,6 +11,7 @@ import com.lark.oapi.service.contact.v3.model.BatchGetIdUserReqBody;
 import com.lark.oapi.service.contact.v3.model.BatchGetIdUserResp;
 import com.lark.oapi.service.contact.v3.model.UserContactInfo;
 import com.ruoyi.api.feishu.FeishuApprovalApi;
+import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.common.utils.http.HttpUtils;
 import com.ruoyi.feishu.config.FeishuConfig;
 import com.ruoyi.feishu.dto.ApprovalBotMessageDTO;
@@ -26,6 +27,7 @@ import org.springframework.web.client.RestTemplate;
 
 import java.net.URI;
 import java.nio.charset.StandardCharsets;
+import java.text.SimpleDateFormat;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -323,6 +325,82 @@ public class FeishuApprovalServiceImpl implements FeishuApprovalService {
             int result = priceMechanismFillingMainMapper.updatePriceMechanismFillingMain(main);
         }
     }
+
+    @Override
+    public JSONObject searchApprovalInstancesByCode(String approvalCode) {
+        String url = FEISHU_API + "/approval/v4/instances/query"; // 修正为query接口
+        try {
+            // 1. 获取accessToken
+            String accessToken = getAccessToken();
+            if(StringUtils.isEmpty(accessToken)) {
+                throw new RuntimeException("获取accessToken失败");
+            }
+
+            // 2. 构造请求参数
+            Map<String, Object> params = new HashMap<>();
+            params.put("approval_code", approvalCode);
+
+            params.put("page_size", 100); // 使用文档要求的分页参数
+
+            // 3. 设置请求头
+            Map<String, String> headers = new HashMap<>();
+            headers.put("Authorization", "Bearer " + accessToken);
+            headers.put("Content-Type", "application/json; charset=utf-8");
+
+            // 4. 发送POST请求并记录日志
+            log.info("飞书审批查询请求参数：{}", JSON.toJSONString(params));
+            String response = HttpUtils.sendPostWithHeaders(url, JSON.toJSONString(params), headers);
+            log.info("飞书审批查询响应：{}", response);
+
+            // 5. 处理响应
+            JSONObject result = JSON.parseObject(response);
+            if(result.getInteger("code") != null && result.getInteger("code") != 0) {
+                handleErrorResponse(result); // 专用错误处理方法
+            }
+            return result;
+        } catch (Exception e) {
+            log.error("查询审批实例异常", e);
+            throw new RuntimeException("查询审批实例失败：" + e.getMessage());
+        }
+    }
+
+    // 时间转换方法（确保返回13位毫秒时间戳）
+    private long parseTimeToMillis(String timeStr) {
+        try {
+            if(timeStr.matches("\\d{10}")) { // 秒级时间戳
+                return Long.parseLong(timeStr) * 1000;
+            } else if(timeStr.matches("\\d{13}")) { // 毫秒级时间戳
+                return Long.parseLong(timeStr);
+            }
+            // 日期字符串解析
+            SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
+            return sdf.parse(timeStr).getTime();
+        } catch (Exception e) {
+            throw new IllegalArgumentException("时间格式不正确：" + timeStr);
+        }
+    }
+
+    // 专用错误处理方法
+    private void handleErrorResponse(JSONObject result) {
+        int code = result.getInteger("code");
+        String msg = result.getString("msg");
+
+        switch(code) {
+            case 1390001:
+                throw new RuntimeException("参数错误：" + msg +
+                        " 参考文档：https://go.feishu.cn/s/6b85NXelg03");
+            case 1390002:
+                throw new RuntimeException("审批定义不存在，请检查approval_code：" +
+                        " 获取方式参考：https://go.feishu.cn/s/6bvRScYPY03#8151e0ae");
+            case 1390003:
+                throw new RuntimeException("审批实例不存在：" + msg);
+            case 1395001:
+                throw new RuntimeException("服务内部错误，请重试：" + msg);
+            default:
+                throw new RuntimeException("飞书接口返回错误[" + code + "]：" + msg);
+        }
+    }
+
 
     /**
      * 获取审批实例详情

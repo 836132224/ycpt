@@ -59,6 +59,40 @@
         on sys_role.role_id = sys_user_role.role_id
         where sys_role.role_id IN (126, 127, 128, 129, 130);
     </select>
+    <select id="selectUserDetails" resultType="com.ruoyi.approval.detail.vo.SysUserDetails">
+        select
+        sys_user.user_id as userId,
+        sys_user.dept_id as deptId,
+        sys_user.user_name as userName,
+        sys_user.nick_name as nickName,
+        sys_user.feishu_user_id as openId,
+        sys_role.role_id as roleId,
+        sys_role.role_name as roleName,
+        sys_role.role_key as roleKey
+        from sys_role
+        left join sys_user_role
+        on sys_role.role_id = sys_user_role.role_id
+        left join sys_user
+        on sys_user_role.user_id = sys_user.user_id
+        where sys_role.role_id IN (121, 122, 123, 124, 125);
+    </select>
+    <select id="selectSJUserDetails" resultType="com.ruoyi.approval.detail.vo.SysUserDetails">
+        select
+        sys_user.user_id as userId,
+        sys_user.dept_id as deptId,
+        sys_user.user_name as userName,
+        sys_user.nick_name as nickName,
+        sys_user.feishu_user_id as openId,
+        sys_role.role_id as roleId,
+        sys_role.role_name as roleName,
+        sys_role.role_key as roleKey
+        from sys_role
+        left join sys_user_role
+        on sys_role.role_id = sys_user_role.role_id
+        left join sys_user
+        on sys_user_role.user_id = sys_user.user_id
+        where sys_role.role_id IN (126, 127, 128, 129, 130);
+    </select>
 
     <insert id="insertCostEstimationApprovalDetails" parameterType="CostEstimationApprovalDetails">
         insert into cost_estimation_approval_details

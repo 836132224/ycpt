@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.ruoyi.approval.instances.mapper.CostEstimationApprovalInstanceDetailMapper">
+
+    <!-- Instance -->
+    <insert id="saveAllInstances">
+        INSERT INTO cost_estimation_approval_instance_detail (
+        approval_code, approval_name, department_id,
+        end_time, form, instance_code, open_id,
+        reverted, serial_number, start_time, status, user_id
+        ) VALUES
+        <foreach collection="list" item="item" separator=",">
+            (
+            #{item.approvalCode}, #{item.approvalName},
+            #{item.departmentId}, #{item.endTime}, #{item.form},
+            #{item.instanceCode}, #{item.openId}, #{item.reverted},
+            #{item.serialNumber}, #{item.startTime}, #{item.status}, #{item.userId}
+            )
+        </foreach>
+    </insert>
+
+    <!-- Task -->
+    <insert id="saveAllTasks">
+        INSERT INTO cost_estimation_approval_task (
+        instance_code, task_id, node_id,
+        node_name, open_id, start_time, end_time, status, type
+        ) VALUES
+        <foreach collection="list" item="item" separator=",">
+            (
+            #{item.instanceCode}, #{item.taskId},
+            #{item.nodeId}, #{item.nodeName}, #{item.openId},
+            #{item.startTime}, #{item.endTime}, #{item.status}, #{item.type}
+            )
+        </foreach>
+    </insert>
+
+    <!-- Timeline -->
+    <insert id="saveAllTimelines">
+        INSERT INTO cost_estimation_approval_timeline (
+        instance_code, create_time, type,
+        node_key, task_id, open_id, user_id
+        ) VALUES
+        <foreach collection="list" item="item" separator=",">
+            (
+            #{item.instanceCode}, #{item.createTime},
+            #{item.type}, #{item.nodeKey}, #{item.taskId},
+            #{item.openId}, #{item.userId}
+            )
+        </foreach>
+    </insert>
+    <insert id="insertInstance">
+        INSERT INTO cost_estimation_approval_instance_detail (
+        approval_code, approval_name, department_id,
+        end_time, form, instance_code, open_id,
+        reverted, serial_number, start_time, status, user_id
+        ) VALUES (
+        #{approvalCode}, #{approvalName}, #{departmentId},
+        #{endTime}, #{form}, #{instanceCode}, #{openId},
+        #{reverted}, #{serialNumber}, #{startTime}, #{status}, #{userId}
+        )
+    </insert>
+    <insert id="insertTask">
+        INSERT INTO cost_estimation_approval_task (
+        instance_code, task_id, node_id,
+        node_name, open_id, start_time, end_time, status, type
+        ) VALUES (
+        #{instanceCode}, #{taskId}, #{nodeId},
+        #{nodeName}, #{openId}, #{startTime}, #{endTime}, #{status}, #{type}
+        )
+    </insert>
+    <insert id="insertTimeline">
+        INSERT INTO cost_estimation_approval_timeline (
+        instance_code, create_time, type,
+        node_key, task_id, open_id, user_id
+        ) VALUES (
+        #{instanceCode}, #{createTime}, #{type},
+        #{nodeKey}, #{taskId}, #{openId}, #{userId}
+        )
+    </insert>
+    <select id="findExistInstanceCodes" resultType="java.lang.String">
+        SELECT instance_code FROM cost_estimation_approval_instance_details
+        WHERE instance_code IN
+        <foreach collection="list" item="code" open="(" separator="," close=")">
+            #{code}
+        </foreach>
+    </select>
+
+
+</mapper>

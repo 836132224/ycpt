@@ -11,6 +11,6 @@ public class FeishuConf {
     private String appId;          // 飞书应用App ID
     private String appSecret;      // 飞书应用App Secret
     private String approvalCode;    // 审批模板Code
-    private String tokenUrl;        // 获取Token的API地址
+    private String tokenUrl = "";        // 获取Token的API地址
     private String approvalUrl;     // 提交审批的API地址
 }

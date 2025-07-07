@@ -93,10 +93,9 @@
     <update id="updateCostEstimationApprovalMain" parameterType="CostEstimationApprovalMain">
         update cost_estimation_approval_main
         <trim prefix="SET" suffixOverrides=",">
-            <if test="createTime != null">create_time = #{createTime},</if>
             <if test="approvalId != null">approval_id = #{approvalId},</if>
             <if test="approvalNo != null">approval_no = #{approvalNo},</if>
-            <if test="subject != null">subject = #{subject},</if>
+            <if test="subject != null">`subject` = #{subject},</if>
             <if test="scene != null">scene = #{scene},</if>
             <if test="hasSecond != null">has_second = #{hasSecond},</if>
             <if test="approvalStatus != null">approval_status = #{approvalStatus},</if>

@@ -33,6 +33,22 @@ public class DateUtils extends org.apache.commons.lang3.time.DateUtils
             "yyyy/MM/dd", "yyyy/MM/dd HH:mm:ss", "yyyy/MM/dd HH:mm", "yyyy/MM",
             "yyyy.MM.dd", "yyyy.MM.dd HH:mm:ss", "yyyy.MM.dd HH:mm", "yyyy.MM"};
 
+    public static final String DEFAULT_PATTERN = "yyyy-MM-dd HH:mm:ss";
+
+    public static String formatTimestamp(Long timestamp, String pattern) {
+        if (timestamp == null || timestamp <= 0) return "";
+        try {
+            SimpleDateFormat sdf = new SimpleDateFormat(pattern);
+            return sdf.format(new Date(timestamp));
+        } catch (Exception e) {
+            return "";
+        }
+    }
+
+    public static String formatTimestamp(Long timestamp) {
+        return formatTimestamp(timestamp, DEFAULT_PATTERN);
+    }
+
     /**
      * 获取当前Date型日期
      * 

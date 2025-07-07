@@ -1,12 +1,15 @@
 package com.ruoyi.approval.flow.controller;
 
 import java.util.List;
+import java.util.Map;
 import javax.servlet.http.HttpServletResponse;
 
+import com.alibaba.fastjson2.JSONArray;
+import com.alibaba.fastjson2.JSONObject;
 import com.ruoyi.approval.flow.domain.CostEstimationApprovalDetailsFlow;
-import com.ruoyi.approval.flow.service.ApprovalService;
 import com.ruoyi.approval.flow.service.ICostEstimationApprovalDetailsFlowService;
 import com.ruoyi.common.annotation.Anonymous;
+import com.ruoyi.feishu.service.FeishuApprovalService;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
@@ -19,36 +22,65 @@ import com.ruoyi.common.core.page.TableDataInfo;
 
 /**
  * 人员确认Controller
- * 
+ *
  * @author 殷瑜泰
  * @date 2025-07-03
  */
 @RestController
 @RequestMapping("/cost/flow")
-public class CostEstimationApprovalDetailsFlowController extends BaseController
-{
+public class CostEstimationApprovalDetailsFlowController extends BaseController {
     @Autowired
     private ICostEstimationApprovalDetailsFlowService costEstimationApprovalDetailsFlowService;
 
     @Autowired
-    private ApprovalService approvalService;
+    private FeishuApprovalService approvalService;
 
     @PostMapping("/submit")
     @Anonymous
-    public String submitApproval(
-            @RequestParam String userId,
-            @RequestBody String formData) {
+    public AjaxResult submitApproval() {
 
-        return approvalService.submitApproval(userId, formData);
+        String feishuUserId = "37gadf6e";
+
+        JSONArray formData = new JSONArray();
+
+        JSONObject typeObject = new JSONObject();
+        typeObject.put("id", "widget17516075573900001");
+        typeObject.put("name", "产品名称");
+        typeObject.put("type", "input");
+        typeObject.put("value", "测试");
+        formData.add(typeObject);
+
+        String form = JSONArray.toJSONString(formData);
+
+        // 提交审批
+        JSONObject jsonObject = approvalService.submitCBApproval(feishuUserId, form);
+
+        return AjaxResult.success("提交成功，请前往飞书审批流程查看详情", jsonObject);
     }
+
+    @GetMapping("/getApprovalData")
+    @Anonymous
+    public AjaxResult getApprovalData(String instanceId) {
+        Map<String, Object> approvalInstance = approvalService.getApprovalInstance(instanceId);
+        return AjaxResult.success(approvalInstance);
+    }
+
+    @PostMapping("/searchApprovals")
+    @Anonymous
+    public AjaxResult searchApprovals(@RequestParam String approvalCode) {
+        JSONObject result = approvalService.searchApprovalInstancesByCode(approvalCode);
+        JSONArray jsonArray = result.getJSONObject("data").getJSONArray("instance_list");
+
+        return AjaxResult.success(result);
+    }
+
 
     /**
      * 查询人员确认列表
      */
     @PreAuthorize("@ss.hasPermi('cost:flow:list')")
     @GetMapping("/list")
-    public TableDataInfo list(CostEstimationApprovalDetailsFlow costEstimationApprovalDetailsFlow)
-    {
+    public TableDataInfo list(CostEstimationApprovalDetailsFlow costEstimationApprovalDetailsFlow) {
         startPage();
         List<CostEstimationApprovalDetailsFlow> list = costEstimationApprovalDetailsFlowService.selectCostEstimationApprovalDetailsFlowList(costEstimationApprovalDetailsFlow);
         return getDataTable(list);
@@ -60,8 +92,7 @@ public class CostEstimationApprovalDetailsFlowController extends BaseController
     @PreAuthorize("@ss.hasPermi('cost:flow:export')")
     @Log(title = "人员确认", businessType = BusinessType.EXPORT)
     @PostMapping("/export")
-    public void export(HttpServletResponse response, CostEstimationApprovalDetailsFlow costEstimationApprovalDetailsFlow)
-    {
+    public void export(HttpServletResponse response, CostEstimationApprovalDetailsFlow costEstimationApprovalDetailsFlow) {
         List<CostEstimationApprovalDetailsFlow> list = costEstimationApprovalDetailsFlowService.selectCostEstimationApprovalDetailsFlowList(costEstimationApprovalDetailsFlow);
         ExcelUtil<CostEstimationApprovalDetailsFlow> util = new ExcelUtil<CostEstimationApprovalDetailsFlow>(CostEstimationApprovalDetailsFlow.class);
         util.exportExcel(response, list, "人员确认数据");
@@ -72,8 +103,7 @@ public class CostEstimationApprovalDetailsFlowController extends BaseController
      */
     @PreAuthorize("@ss.hasPermi('cost:flow:query')")
     @GetMapping(value = "/{id}")
-    public AjaxResult getInfo(@PathVariable("id") Long id)
-    {
+    public AjaxResult getInfo(@PathVariable("id") Long id) {
         return success(costEstimationApprovalDetailsFlowService.selectCostEstimationApprovalDetailsFlowById(id));
     }
 
@@ -83,8 +113,7 @@ public class CostEstimationApprovalDetailsFlowController extends BaseController
     @PreAuthorize("@ss.hasPermi('cost:flow:add')")
     @Log(title = "人员确认", businessType = BusinessType.INSERT)
     @PostMapping
-    public AjaxResult add(@RequestBody CostEstimationApprovalDetailsFlow costEstimationApprovalDetailsFlow)
-    {
+    public AjaxResult add(@RequestBody CostEstimationApprovalDetailsFlow costEstimationApprovalDetailsFlow) {
         return toAjax(costEstimationApprovalDetailsFlowService.insertCostEstimationApprovalDetailsFlow(costEstimationApprovalDetailsFlow));
     }
 
@@ -94,8 +123,7 @@ public class CostEstimationApprovalDetailsFlowController extends BaseController
     @PreAuthorize("@ss.hasPermi('cost:flow:edit')")
     @Log(title = "人员确认", businessType = BusinessType.UPDATE)
     @PutMapping
-    public AjaxResult edit(@RequestBody CostEstimationApprovalDetailsFlow costEstimationApprovalDetailsFlow)
-    {
+    public AjaxResult edit(@RequestBody CostEstimationApprovalDetailsFlow costEstimationApprovalDetailsFlow) {
         return toAjax(costEstimationApprovalDetailsFlowService.updateCostEstimationApprovalDetailsFlow(costEstimationApprovalDetailsFlow));
     }
 
@@ -104,9 +132,8 @@ public class CostEstimationApprovalDetailsFlowController extends BaseController
      */
     @PreAuthorize("@ss.hasPermi('cost:flow:remove')")
     @Log(title = "人员确认", businessType = BusinessType.DELETE)
-	@DeleteMapping("/{ids}")
-    public AjaxResult remove(@PathVariable Long[] ids)
-    {
+    @DeleteMapping("/{ids}")
+    public AjaxResult remove(@PathVariable Long[] ids) {
         return toAjax(costEstimationApprovalDetailsFlowService.deleteCostEstimationApprovalDetailsFlowByIds(ids));
     }
 }
