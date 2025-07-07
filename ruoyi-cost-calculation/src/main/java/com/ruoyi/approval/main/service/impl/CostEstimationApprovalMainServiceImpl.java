@@ -80,7 +80,7 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
         List<CostEstimationApprovalMain> costEstimationApprovalMains = costEstimationApprovalMainMapper.selectCostEstimationApprovalMainList(costEstimationApprovalMain);
         for (CostEstimationApprovalMain estimationApprovalMain : costEstimationApprovalMains) {
             //获取审批编号
-            String approvalNo = estimationApprovalMain.getApprovalId();
+            String approvalNo = estimationApprovalMain.getApprovalNo();
             //根据审批编号查询审批详情数据列表
             List<CostEstimationApprovalDetails>  costEstimationApprovalDetailsList = costEstimationApprovalDetailsMapper.selectDetailsListByApprovalNo(approvalNo);
             //产品数据纳入对应审批主表中
@@ -198,15 +198,15 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
         submitTimeObject.put("value", submitTime);
         formData.add(submitTimeObject);
 
-//        String[] openIds = {"ou_4fe6aa1cf1a7382e9ebc2c6511b14027", "ou_012e432c174dd7ba874f75d6994350f6",
-//                "ou_43fc0f01e452f09ac6bb29ad76d1d826"};
-//
-//        JSONObject contactObject = new JSONObject();
-//        contactObject.put("id", "widget17518677409980001");
-//        contactObject.put("name", "负责人");
-//        contactObject.put("type", "contact");
-//        contactObject.put("value", openIds);
-//        formData.add(contactObject);
+        String[] openIds = {"ou_4fe6aa1cf1a7382e9ebc2c6511b14027", "ou_012e432c174dd7ba874f75d6994350f6",
+                "ou_43fc0f01e452f09ac6bb29ad76d1d826"};
+
+        JSONObject contactObject = new JSONObject();
+        contactObject.put("id", "widget17518677409980001");
+        contactObject.put("name", "负责人");
+        contactObject.put("type", "contact");
+        contactObject.put("value", openIds);
+        formData.add(contactObject);
 
         String form = JSONArray.toJSONString(formData);
         JSONObject jsonObject = feishuApprovalService.submitCBApproval(userId, form);
