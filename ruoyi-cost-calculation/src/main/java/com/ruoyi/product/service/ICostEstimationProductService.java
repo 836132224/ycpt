@@ -1,7 +1,8 @@
 package com.ruoyi.product.service;
 
-import java.util.List;
 import com.ruoyi.product.domain.CostEstimationProduct;
+
+import java.util.List;
 
 /**
  * 产品基本信息Service接口
@@ -26,6 +27,12 @@ public interface ICostEstimationProductService
      * @return 产品基本信息集合
      */
     public List<CostEstimationProduct> selectCostEstimationProductList(CostEstimationProduct costEstimationProduct);
+
+
+    /**
+     * 检查用户权限
+     */
+    public void checkUserDataScope();
 
     /**
      * 新增产品基本信息
