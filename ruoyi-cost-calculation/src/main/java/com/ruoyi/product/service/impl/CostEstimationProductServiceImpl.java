@@ -1,9 +1,12 @@
 package com.ruoyi.product.service.impl;
 
 import cn.hutool.core.util.IdUtil;
+import com.ruoyi.common.core.domain.entity.SysUser;
+import com.ruoyi.common.exception.ServiceException;
 import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.common.utils.SecurityUtils;
 import com.ruoyi.common.utils.StringUtils;
+import com.ruoyi.common.utils.spring.SpringUtils;
 import com.ruoyi.product.domain.CostEstimationProduct;
 import com.ruoyi.product.domain.CostEstimationProductFile;
 import com.ruoyi.product.mapper.CostEstimationProductMapper;
@@ -37,6 +40,7 @@ public class CostEstimationProductServiceImpl implements ICostEstimationProductS
     @Override
     public CostEstimationProduct selectCostEstimationProductById(Long id)
     {
+
         return costEstimationProductMapper.selectCostEstimationProductById(id);
     }
 
@@ -50,6 +54,20 @@ public class CostEstimationProductServiceImpl implements ICostEstimationProductS
     public List<CostEstimationProduct> selectCostEstimationProductList(CostEstimationProduct costEstimationProduct)
     {
         return costEstimationProductMapper.selectCostEstimationProductList(costEstimationProduct);
+    }
+
+    @Override
+    public void checkUserDataScope() {
+        if (!SysUser.isAdmin(SecurityUtils.getUserId())) {
+            CostEstimationProduct costEstimationProduct = new CostEstimationProduct();
+            costEstimationProduct.setCreateBy(SecurityUtils.getUsername());
+            List<CostEstimationProduct> costEstimationProducts = SpringUtils.getAopProxy(this).selectCostEstimationProductList(costEstimationProduct);
+            if (StringUtils.isEmpty(costEstimationProducts)) {
+                throw new ServiceException("没有权限访问该数据！");
+            }
+
+
+        }
     }
 
     /**

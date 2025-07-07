@@ -1,0 +1,98 @@
+package com.ruoyi.packprice.controller;
+
+import com.ruoyi.common.annotation.Log;
+import com.ruoyi.common.core.controller.BaseController;
+import com.ruoyi.common.core.domain.AjaxResult;
+import com.ruoyi.common.core.page.TableDataInfo;
+import com.ruoyi.common.enums.BusinessType;
+import com.ruoyi.common.utils.poi.ExcelUtil;
+import com.ruoyi.packprice.domain.CostEstimationInPackPrice;
+import com.ruoyi.packprice.service.ICostEstimationInPackPriceService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.*;
+
+import javax.servlet.http.HttpServletResponse;
+import java.util.List;
+
+/**
+ * 内包材报价Controller
+ * 
+ * @author 殷瑜泰
+ * @date 2025-07-07
+ */
+@RestController
+@RequestMapping("/cost/inpackprice")
+public class CostEstimationInPackPriceController extends BaseController
+{
+    @Autowired
+    private ICostEstimationInPackPriceService costEstimationInPackPriceService;
+
+    /**
+     * 查询内包材报价列表
+     */
+    @PreAuthorize("@ss.hasPermi('cost:inpackprice:list')")
+    @GetMapping("/list")
+    public TableDataInfo list(CostEstimationInPackPrice costEstimationInPackPrice)
+    {
+        startPage();
+        List<CostEstimationInPackPrice> list = costEstimationInPackPriceService.selectCostEstimationInPackPriceList(costEstimationInPackPrice);
+        return getDataTable(list);
+    }
+
+    /**
+     * 导出内包材报价列表
+     */
+    @PreAuthorize("@ss.hasPermi('cost:inpackprice:export')")
+    @Log(title = "内包材报价", businessType = BusinessType.EXPORT)
+    @PostMapping("/export")
+    public void export(HttpServletResponse response, CostEstimationInPackPrice costEstimationInPackPrice)
+    {
+        List<CostEstimationInPackPrice> list = costEstimationInPackPriceService.selectCostEstimationInPackPriceList(costEstimationInPackPrice);
+        ExcelUtil<CostEstimationInPackPrice> util = new ExcelUtil<CostEstimationInPackPrice>(CostEstimationInPackPrice.class);
+        util.exportExcel(response, list, "内包材报价数据");
+    }
+
+    /**
+     * 获取内包材报价详细信息
+     */
+    @PreAuthorize("@ss.hasPermi('cost:inpackprice:query')")
+    @GetMapping(value = "/{id}")
+    public AjaxResult getInfo(@PathVariable("id") Long id)
+    {
+        return success(costEstimationInPackPriceService.selectCostEstimationInPackPriceById(id));
+    }
+
+    /**
+     * 新增内包材报价
+     */
+    @PreAuthorize("@ss.hasPermi('cost:inpackprice:add')")
+    @Log(title = "内包材报价", businessType = BusinessType.INSERT)
+    @PostMapping
+    public AjaxResult add(@RequestBody CostEstimationInPackPrice costEstimationInPackPrice)
+    {
+        return toAjax(costEstimationInPackPriceService.insertCostEstimationInPackPrice(costEstimationInPackPrice));
+    }
+
+    /**
+     * 修改内包材报价
+     */
+    @PreAuthorize("@ss.hasPermi('cost:inpackprice:edit')")
+    @Log(title = "内包材报价", businessType = BusinessType.UPDATE)
+    @PutMapping
+    public AjaxResult edit(@RequestBody CostEstimationInPackPrice costEstimationInPackPrice)
+    {
+        return toAjax(costEstimationInPackPriceService.updateCostEstimationInPackPrice(costEstimationInPackPrice));
+    }
+
+    /**
+     * 删除内包材报价
+     */
+    @PreAuthorize("@ss.hasPermi('cost:inpackprice:remove')")
+    @Log(title = "内包材报价", businessType = BusinessType.DELETE)
+	@DeleteMapping("/{ids}")
+    public AjaxResult remove(@PathVariable Long[] ids)
+    {
+        return toAjax(costEstimationInPackPriceService.deleteCostEstimationInPackPriceByIds(ids));
+    }
+}

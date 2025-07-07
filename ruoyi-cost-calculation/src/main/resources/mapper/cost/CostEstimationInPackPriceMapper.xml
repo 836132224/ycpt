@@ -1,0 +1,180 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.packprice.mapper.CostEstimationInPackPriceMapper">
+    
+    <resultMap type="CostEstimationInPackPrice" id="CostEstimationInPackPriceResult">
+        <result property="id"    column="id"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="approvalDetailsId"    column="approval_details_id"    />
+        <result property="materialCode"    column="material_code"    />
+        <result property="materialName"    column="material_name"    />
+        <result property="specs"    column="specs"    />
+        <result property="minMum"    column="min_mum"    />
+        <result property="purchasePrice"    column="purchase_price"    />
+        <result property="stepQuantity"    column="step_quantity"    />
+        <result property="quotePrice"    column="quote_price"    />
+        <result property="quotePriceBackground"    column="quote_price_background"    />
+        <result property="remark"    column="remark"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="delFlag"    column="del_flag"    />
+        <result property="def1"    column="def1"    />
+        <result property="def2"    column="def2"    />
+        <result property="def3"    column="def3"    />
+        <result property="def4"    column="def4"    />
+        <result property="def5"    column="def5"    />
+    </resultMap>
+
+    <sql id="selectCostEstimationInPackPriceVo">
+        SELECT
+        ceipp.id,
+        ceipp.create_time,
+        ceipp.approval_details_id,
+        ceipp.material_code,
+        ceipp.material_name,
+        ceipp.specs,
+        ceipp.min_mum,
+        ceipp.purchase_price,
+        ceipp.step_quantity,
+        ceipp.quote_price,
+        ceipp.quote_price_background,
+        ceipp.remark,
+        ceipp.create_by,
+        ceipp.update_by,
+        ceipp.update_time,
+        ceipp.del_flag,
+        ceipp.def1,
+        ceipp.def2,
+        ceipp.def3,
+        ceipp.def4,
+        ceipp.def5
+        FROM
+        cost_estimation_in_pack_price ceipp
+    </sql>
+
+    <select id="selectCostEstimationInPackPriceList" parameterType="CostEstimationInPackPrice" resultMap="CostEstimationInPackPriceResult">
+        <include refid="selectCostEstimationInPackPriceVo"/>
+        LEFT JOIN
+        <if test="params.dataSourceAlias != null and params.dataSourceAlias != ''">
+            ${params.dataSourceAlias}
+        </if>
+        sys_user u ON u.user_name = ceipp.create_by AND u.del_flag = '0' and u.user_name != '' and u.user_name is not null
+        LEFT JOIN
+        <if test="params.dataSourceAlias != null and params.dataSourceAlias != ''">
+            ${params.dataSourceAlias}
+        </if>
+        sys_dept d ON u.dept_id = d.dept_id AND d.del_flag = '0'
+        <where>
+            <if test="createTime != null "> and ceipp.create_time = #{createTime}</if>
+            <if test="approvalDetailsId != null "> and ceipp.approval_details_id = #{approvalDetailsId}</if>
+            <if test="materialCode != null  and materialCode != ''"> and ceipp.material_code = #{materialCode}</if>
+            <if test="materialName != null  and materialName != ''"> and ceipp.material_name like concat('%', #{materialName}, '%')</if>
+            <if test="specs != null  and specs != ''"> and ceipp.specs = #{specs}</if>
+            <if test="minMum != null "> and ceipp.min_mum = #{minMum}</if>
+            <if test="purchasePrice != null "> and ceipp.purchase_price = #{purchasePrice}</if>
+            <if test="stepQuantity != null "> and ceipp.step_quantity = #{stepQuantity}</if>
+            <if test="quotePrice != null "> and ceipp.quote_price = #{quotePrice}</if>
+            <if test="quotePriceBackground != null  and quotePriceBackground != ''"> and ceipp.quote_price_background = #{quotePriceBackground}</if>
+            <if test="remark != null  and remark != ''"> and ceipp.remark = #{remark}</if>
+        </where>
+    </select>
+    
+    <select id="selectCostEstimationInPackPriceById" parameterType="Long" resultMap="CostEstimationInPackPriceResult">
+        <include refid="selectCostEstimationInPackPriceVo"/>
+        where ceipp.id = #{id}
+    </select>
+
+    <insert id="insertCostEstimationInPackPrice" parameterType="CostEstimationInPackPrice">
+        insert into cost_estimation_in_pack_price
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="id != null">id,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="approvalDetailsId != null">approval_details_id,</if>
+            <if test="materialCode != null">material_code,</if>
+            <if test="materialName != null">material_name,</if>
+            <if test="specs != null">specs,</if>
+            <if test="minMum != null">min_mum,</if>
+            <if test="purchasePrice != null">purchase_price,</if>
+            <if test="stepQuantity != null">step_quantity,</if>
+            <if test="quotePrice != null">quote_price,</if>
+            <if test="quotePriceBackground != null">quote_price_background,</if>
+            <if test="remark != null">remark,</if>
+            <if test="createBy != null and createBy != ''">create_by,</if>
+            <if test="updateBy != null and updateBy != ''">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="delFlag != null">del_flag,</if>
+            <if test="def1 != null and def1 != ''">def1,</if>
+            <if test="def2 != null and def2 != ''">def2,</if>
+            <if test="def3 != null and def3 != ''">def3,</if>
+            <if test="def4 != null and def4 != ''">def4,</if>
+            <if test="def5 != null and def5 != ''">def5,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="id != null">#{id},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="approvalDetailsId != null">#{approvalDetailsId},</if>
+            <if test="materialCode != null">#{materialCode},</if>
+            <if test="materialName != null">#{materialName},</if>
+            <if test="specs != null">#{specs},</if>
+            <if test="minMum != null">#{minMum},</if>
+            <if test="purchasePrice != null">#{purchasePrice},</if>
+            <if test="stepQuantity != null">#{stepQuantity},</if>
+            <if test="quotePrice != null">#{quotePrice},</if>
+            <if test="quotePriceBackground != null">#{quotePriceBackground},</if>
+            <if test="remark != null">#{remark},</if>
+            <if test="createBy != null and createBy != ''">#{createBy},</if>
+            <if test="updateBy != null and updateBy != ''">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="delFlag != null">#{delFlag},</if>
+            <if test="def1 != null and def1 != ''">#{def1},</if>
+            <if test="def2 != null and def2 != ''">#{def2},</if>
+            <if test="def3 != null and def3 != ''">#{def3},</if>
+            <if test="def4 != null and def4 != ''">#{def4},</if>
+            <if test="def5 != null and def5 != ''">#{def5},</if>
+         </trim>
+    </insert>
+
+    <update id="updateCostEstimationInPackPrice" parameterType="CostEstimationInPackPrice">
+        update cost_estimation_in_pack_price
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="approvalDetailsId != null">approval_details_id = #{approvalDetailsId},</if>
+            <if test="materialCode != null">material_code = #{materialCode},</if>
+            <if test="materialName != null">material_name = #{materialName},</if>
+            <if test="specs != null">specs = #{specs},</if>
+            <if test="minMum != null">min_mum = #{minMum},</if>
+            <if test="purchasePrice != null">purchase_price = #{purchasePrice},</if>
+            <if test="stepQuantity != null">step_quantity = #{stepQuantity},</if>
+            <if test="quotePrice != null">quote_price = #{quotePrice},</if>
+            <if test="quotePriceBackground != null">quote_price_background = #{quotePriceBackground},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            <if test="updateBy != null and updateBy != ''">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="delFlag != null">del_flag = #{delFlag},</if>
+            <if test="def1 != null and def1 != ''">def1 = #{def1},</if>
+            <if test="def2 != null and def2 != ''">def2 = #{def2},</if>
+            <if test="def3 != null and def3 != ''">def3 = #{def3},</if>
+            <if test="def4 != null and def4 != ''">def4 = #{def4},</if>
+            <if test="def5 != null and def5 != ''">def5 = #{def5},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <update id="deleteCostEstimationInPackPriceById" parameterType="Long">
+        update cost_estimation_in_pack_price
+        set del_flag = '1'
+        where id = #{id}
+    </update>
+
+    <update id="deleteCostEstimationInPackPriceByIds" parameterType="String">
+        update cost_estimation_in_pack_price
+        set del_flag = '1'
+        where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </update>
+
+</mapper>
