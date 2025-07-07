@@ -31,6 +31,8 @@
     <select id="selectCostEstimationApprovalMainList" parameterType="CostEstimationApprovalMain" resultMap="CostEstimationApprovalMainResult">
         <include refid="selectCostEstimationApprovalMainVo"/>
         <where>
+            1=1
+            and del_flag = 0
             <if test="approvalId != null  and approvalId != ''"> and approval_id = #{approvalId}</if>
             <if test="approvalNo != null  and approvalNo != ''"> and approval_no = #{approvalNo}</if>
             <if test="subject != null  and subject != ''"> and subject = #{subject}</if>
