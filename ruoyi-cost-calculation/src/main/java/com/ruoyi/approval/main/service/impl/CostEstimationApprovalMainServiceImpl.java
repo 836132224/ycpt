@@ -14,6 +14,7 @@ import com.ruoyi.approval.flow.mapper.CostEstimationApprovalDetailsFlowMapper;
 import com.ruoyi.approval.main.domain.CostEstimationApprovalMain;
 import com.ruoyi.approval.main.mapper.CostEstimationApprovalMainMapper;
 import com.ruoyi.approval.main.service.ICostEstimationApprovalMainService;
+import com.ruoyi.approval.main.vo.CostEstimationApprovalDetailsVo;
 import com.ruoyi.common.IdGenerator;
 import com.ruoyi.common.core.domain.AjaxResult;
 import com.ruoyi.common.core.domain.entity.SysUser;
@@ -25,6 +26,7 @@ import com.ruoyi.feishu.service.FeishuApprovalService;
 import com.ruoyi.product.domain.CostEstimationProduct;
 import com.ruoyi.product.mapper.CostEstimationProductMapper;
 import com.ruoyi.system.mapper.SysUserMapper;
+import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -83,8 +85,18 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
             String approvalNo = estimationApprovalMain.getApprovalNo();
             //根据审批编号查询审批详情数据列表
             List<CostEstimationApprovalDetails>  costEstimationApprovalDetailsList = costEstimationApprovalDetailsMapper.selectDetailsListByApprovalNo(approvalNo);
+            List<CostEstimationProduct> costEstimationProductList = new ArrayList<>();
+            for (CostEstimationApprovalDetails costEstimationApprovalDetails : costEstimationApprovalDetailsList) {
+                CostEstimationApprovalDetailsVo costEstimationApprovalDetailsVo = new CostEstimationApprovalDetailsVo();
+
+                Long productId = costEstimationApprovalDetails.getProductId();
+                CostEstimationProduct costEstimationProduct = costEstimationProductMapper.selectCostEstimationProductById(productId);
+                BeanUtils.copyProperties(costEstimationProduct, costEstimationApprovalDetailsVo);
+                costEstimationProductList.add(costEstimationProduct);
+            }
             //产品数据纳入对应审批主表中
-            estimationApprovalMain.setCostEstimationApprovalDetailsList(costEstimationApprovalDetailsList);
+//            estimationApprovalMain.setCostEstimationApprovalDetailsList(costEstimationApprovalDetailsList);
+            estimationApprovalMain.setCostEstimationProductList(costEstimationProductList);
         }
         return costEstimationApprovalMains;
     }

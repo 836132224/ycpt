@@ -1,6 +1,7 @@
 package com.ruoyi.approval.main.domain;
 
 import com.ruoyi.approval.detail.domain.CostEstimationApprovalDetails;
+import com.ruoyi.product.domain.CostEstimationProduct;
 import org.apache.commons.lang3.builder.ToStringBuilder;
 import org.apache.commons.lang3.builder.ToStringStyle;
 import com.ruoyi.common.annotation.Excel;
@@ -69,6 +70,16 @@ public class CostEstimationApprovalMain extends BaseEntity
     private String def5;
 
     private List<CostEstimationApprovalDetails>  costEstimationApprovalDetailsList;
+
+    private List<CostEstimationProduct> costEstimationProductList;
+
+    public List<CostEstimationProduct> getCostEstimationProductList() {
+        return costEstimationProductList;
+    }
+
+    public void setCostEstimationProductList(List<CostEstimationProduct> costEstimationProductList) {
+        this.costEstimationProductList = costEstimationProductList;
+    }
 
     public List<CostEstimationApprovalDetails> getCostEstimationApprovalDetailsList() {
         return costEstimationApprovalDetailsList;
