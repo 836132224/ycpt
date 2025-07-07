@@ -120,6 +120,9 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="estimatedCost != null "> and cost_estimation_product.estimated_cost = #{estimatedCost}</if>
             <if test="subject != null  and subject != ''"> and cost_estimation_product.subject = #{subject}</if>
             <if test="scene != null  and scene != ''"> and cost_estimation_product.scene = #{scene}</if>
+            <if test="params.createTimeStart != null  and params.createTimeStart != ''"> and cost_estimation_product.create_time >= str_to_date(#{params.createTimeStart},'%Y-%m-%d %H:%i:%s')</if>
+            <if test="params.createTimeEnd != null  and params.createTimeEnd != ''"> and cost_estimation_product.create_time &lt;= str_to_date(#{params.createTimeEnd},'%Y-%m-%d %H:%i:%s')</if>
+
         </where>
         <!-- 数据范围过滤 -->
         ${params.dataScope}

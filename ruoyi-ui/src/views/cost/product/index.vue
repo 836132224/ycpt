@@ -85,95 +85,103 @@
         <el-button type="info" plain @click="handleCostEstimation" :disabled="multiple">二次测算</el-button>
       </el-col>
     </el-row>
+    <productTable @selection-change="handleSelectionChange" ref="productTableRef" v-model:queryParams="queryParams"
+      @handleUpdate="handleUpdate">
+    </productTable>
 
-    <el-table v-loading="loading" :data="productList" @selection-change="handleSelectionChange" row-key="id"
-      ref="tableRef">
-      <el-table-column type="selection" width="55" align="center" :reserve-selection="true" />
-      <el-table-column label="产品编码" align="center" prop="productCode" fixed="left" />
-      <el-table-column label="产品简称" align="center" prop="productShotName" width="180" />
-      <el-table-column label="产品名称" align="center" prop="productName" width="180" />
-      <el-table-column label="规格" align="center" prop="specs" width="180" />
-      <el-table-column label="建议零售价" align="center" prop="msrp" width="180">
-        <template #default="scope">
-          <span>{{ scope.row.msrp.toFixed(3) }}</span>
-        </template>
-      </el-table-column>
-      <el-table-column label="产品等级" align="center" prop="productGrade" width="180" />
-      <el-table-column label="主控渠道" align="center" prop="mainControlChannel" />
-      <el-table-column label="预计上市时间" align="center" prop="expectedTime" width="180">
-        <template #default="scope">
-          <span>{{ parseTime(scope.row.expectedTime, '{y}-{m}-{d}') }}</span>
-        </template>
-      </el-table-column>
-      <el-table-column label="预估成本" align="center" prop="estimatedCost">
-        <template #default="scope">
-          <span>{{ scope.row.estimatedCost.toFixed(3) }}</span>
-        </template>
-      </el-table-column>
-      <el-table-column label="主体" align="center" prop="subject">
-        <template #default="scope">
-          <dict-tag :options="subject" :value="scope.row.subject" />
-        </template>
-      </el-table-column>
-      <el-table-column label="测算场景" align="center" prop="scene" width="180">
-        <template #default="scope">
-          <dict-tag :options="scene" :value="scope.row.scene" />
-        </template>
-      </el-table-column>
-      <el-table-column label="包装结构图" width="180" align="center">
-        <template #default="scope">
-          <el-button link type="primary" @click="handleClick(scope.row)"
-            v-if="scope.row.costEstimationProductFileList.length > 0">查看</el-button>
-          <span v-else>/</span>
-        </template>
-      </el-table-column>
-      <el-table-column label="操作" align="center" class-name="small-padding fixed-width" width="180" fixed="right">
-        <template #default="scope">
-          <div v-if="scope.row.approveStatus == 0">
-            <el-button link type="primary" icon="Edit" @click="handleUpdate(scope.row)"
-              v-hasPermi="['cost:product:edit']">修改</el-button>
-            <el-button link type="primary" icon="Delete" @click="handleDelete(scope.row)"
-              v-hasPermi="['cost:product:remove']">删除</el-button>
-          </div>
-        </template>
-      </el-table-column>
-    </el-table>
 
-    <pagination v-show="total > 0" :total="total" v-model:page="queryParams.pageNum"
-      v-model:limit="queryParams.pageSize" @pagination="getList" />
 
-    <addProductVue v-model:open="open" v-model:title="title" v-model:form="form" @submitForm="submitForm"
-      @handleClose="handleClose"></addProductVue>
-    <el-dialog v-model="prevListVisible" title="包装结构图缩略图" width="80%" :before-close="handleClose">
-      <imgLists v-model:fileList="prevList" v-model:prevType="prevType"></imgLists>
+    <el-dialog :title="title" v-model="open" width="60%" append-to-body draggable destroy-on-close>
+      <el-form ref="productRef" :model="form" :rules="rules" label-width="100px"
+        style="max-height: 70vh;overflow-y: auto;overflow-x: hidden;">
+        <addProductVue v-model:form="form" v-model:title="title"></addProductVue>
+      </el-form>
+      <template #footer>
+        <div class="dialog-footer">
+          <el-button type="primary" @click="submitForm">确 定</el-button>
+          <el-button @click="cancel">取 消</el-button>
+        </div>
+      </template>
     </el-dialog>
   </div>
 </template>
 
 <script setup name="Product">
-import imgLists from "../componts/imgLists.vue";
+import productTable from "../componts/productTable.vue";
 import addProductVue from "../componts/addProduct.vue";
-import { listProduct, getProduct, delProduct, addProduct, updateProduct, addApprovalDetails } from "@/api/cost/product";
+import { getProduct, delProduct, addProduct, updateProduct, addApprovalDetails } from "@/api/cost/product";
 
 const { proxy } = getCurrentInstance();
 const { scene, subject } = proxy.useDict('scene', 'subject');
 
-const productList = ref([]);
-const prevList = ref([])
-const prevListVisible = ref(false)
+const productTableRef = ref(null)
 const open = ref(false);
-const loading = ref(true);
 const showSearch = ref(true);
 const ids = ref([]);
 const single = ref(true);
 const multiple = ref(true);
-const total = ref(0);
 const title = ref("");
-const prevType = ref('view')
-const tableRef = ref(null)
 
+const validateRoi = (rule, value, callback) => {
+  const regex = /^(?:\d+(?:\.\d{1,3})?)?$/; // 正则表达式，匹配整数或两位小数
+  if (value) {
+    if (!regex.test(value)) {
+      callback(new Error('只能输入数字格式，小数保留三位'));
+    } else {
+      callback()
+    }
+  } else {
+    callback()
+  }
+}
+const rules = ref({
+  createTime: [
+    { required: true, message: "创建时间不能为空", trigger: "blur" }
+  ],
+  // productCode: [
+  //   { required: true, message: "产品编码不能为空", trigger: "blur" }
+  // ],
+  productShotName: [
+    { required: true, message: "产品简称不能为空", trigger: "blur" }
+  ],
+  productName: [
+    { required: true, message: "产品名称不能为空", trigger: "blur" }
+  ],
+  specs: [
+    { required: true, message: "规格不能为空", trigger: "blur" }
+  ],
+  mainControlChannel: [
+    { required: true, message: "主控渠道不能为空", trigger: "blur" }
+  ],
+  subject: [
+    { required: true, message: "主体不能为空", trigger: "change" }
+  ],
+  msrp: [
+    { validator: validateRoi, trigger: 'blur' }
+  ],
+  estimatedCost: [
+    { validator: validateRoi, trigger: 'blur' }
+  ],
+  costEstimationProductFileList: [
+    { required: true, message: "包装结构图不能为空", trigger: "change" }
+  ]
+})
 const data = reactive({
-  form: {},
+  form: {
+    productCode: null,
+    productShotName: null,
+    productName: null,
+    specs: null,
+    msrp: null,
+    productGrade: null,
+    mainControlChannel: null,
+    expectedTime: null,
+    estimatedCost: null,
+    subject: null,
+    scene: null,
+    approveStatus: null,
+    costEstimationProductFileList: []
+  },
   queryParams: {
     pageNum: 1,
     pageSize: 10,
@@ -195,15 +203,7 @@ const data = reactive({
 
 const { queryParams, form } = toRefs(data);
 
-/** 查询产品基本信息列表 */
-function getList () {
-  loading.value = true;
-  listProduct(queryParams.value).then(response => {
-    productList.value = response.rows;
-    total.value = response.total;
-    loading.value = false;
-  });
-}
+
 
 // 表单重置
 function reset () {
@@ -224,12 +224,16 @@ function reset () {
     approveStatus: null,
     costEstimationProductFileList: []
   };
+  proxy.resetForm("productRef");
 }
 
 /** 搜索按钮操作 */
 function handleQuery () {
   queryParams.value.pageNum = 1;
-  getList();
+
+  // createTimeStart: `${year}-${month}-${day} 00:00:00`,
+  // createTimeEnd: `${year}-${month}-${day} 23:59:59`
+  productTableRef.value.getProductList();
 }
 
 /** 重置按钮操作 */
@@ -239,7 +243,7 @@ function resetQuery () {
 }
 
 // 多选框选中数据
-function handleSelectionChange (selection, row) {
+function handleSelectionChange (selection) {
   ids.value = selection.map(item => {
     return {
       productId: item.id,
@@ -271,29 +275,37 @@ function handleUpdate (row) {
 }
 
 /** 提交按钮 */
-function submitForm (form) {
-  if (title === '添加产品基本信息') {
-    addProduct(form).then(response => {
-      proxy.$modal.msgSuccess("新增成功");
-      open.value = false;
-      getList();
-    });
-  } else {
-    updateProduct(form).then(response => {
-      proxy.$modal.msgSuccess("修改成功");
-      open.value = false;
-      getList();
-    });
-  }
+function submitForm () {
+  proxy.$refs["productRef"].validate(valid => {
+    if (valid) {
+      if (form.value.id != null) {
+        updateProduct(form.value).then(response => {
+          proxy.$modal.msgSuccess("修改成功");
+          open.value = false;
+          productTableRef.value.getProductList();
+        });
+      } else {
+        form.value.scene = '0';
+        addProduct(form.value).then(response => {
+          proxy.$modal.msgSuccess("新增成功");
+          open.value = false;
+          productTableRef.value.getProductList();
+        });
+      }
+    }
+  });
 }
 
 /** 删除按钮操作 */
 function handleDelete (row) {
-  const _ids = row.id || ids.value;
-  proxy.$modal.confirm('是否确认删除产品基本信息编号为"' + _ids + '"的数据项？').then(function () {
+  const productId = ids.value?.map(item => item.productId)
+  console.log(ids.value);
+  const _ids = row.id || productId;
+  proxy.$modal.confirm('是否确认删除此条产品的数据项？').then(function () {
     return delProduct(_ids);
   }).then(() => {
-    getList();
+    ids.value = []
+    productTableRef.value.getProductList();
     proxy.$modal.msgSuccess("删除成功");
   }).catch(() => { });
 }
@@ -304,22 +316,20 @@ function handleExport () {
   }, `product_${new Date().getTime()}.xlsx`)
 }
 
-function handleClick (row) {
-  prevListVisible.value = true
-  prevList.value = row.costEstimationProductFileList
-}
-function handleClose () {
-  prevListVisible.value = false
-}
+
 
 function handleCostEstimation () {
   console.log(ids.value.length, '二次测算');
   addApprovalDetails({ hasSecond: 1, costEstimationApprovalDetailsList: ids.value }).then(res => {
     proxy.$modal.msgSuccess('二次测算提交成功');
-    getList();
+    productTableRef.value.getProductList();
   })
 }
-getList();
+function cancel () {
+  open.value = false;
+  reset();
+}
+
 </script>
 
 <style lang="scss" scoped>
