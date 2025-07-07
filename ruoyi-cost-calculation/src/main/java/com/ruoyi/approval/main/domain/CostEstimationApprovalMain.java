@@ -43,7 +43,7 @@ public class CostEstimationApprovalMain extends BaseEntity
     private String hasSecond;
 
     /** 审批状态（0:审批中,1:审批通过,2:审批驳回） */
-    @Excel(name = "审批状态", readConverterExp = "0=:审批中,1:审批通过,2:审批驳回")
+    @Excel(name = "审批状态", readConverterExp = "0=:审批中,1:审批通过,2:审批驳回,3:审批撤销")
     private String approvalStatus;
 
     /** 删除标识（0:正常 1：删除） */

@@ -4,6 +4,7 @@ import com.ruoyi.approval.main.domain.CostEstimationApprovalMain;
 import com.ruoyi.common.annotation.DataSource;
 import com.ruoyi.common.enums.DataSourceType;
 import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
 
 import java.util.List;
 
@@ -64,4 +65,13 @@ public interface CostEstimationApprovalMainMapper
      * @return 结果
      */
     public int deleteCostEstimationApprovalMainByIds(Long[] ids);
+
+    /**
+     * 批量更新接口
+     * @param list
+     * @return
+     */
+    int updateBatch(@Param("list") List<CostEstimationApprovalMain> list);
+
+
 }

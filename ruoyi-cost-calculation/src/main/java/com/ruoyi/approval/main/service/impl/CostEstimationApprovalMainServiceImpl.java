@@ -214,10 +214,11 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                 "ou_43fc0f01e452f09ac6bb29ad76d1d826"};
 
         JSONObject contactObject = new JSONObject();
-        contactObject.put("id", "widget17518677409980001");
-        contactObject.put("name", "负责人");
+        contactObject.put("id", "widget17518697905600001");
+        contactObject.put("name", "联系人");
         contactObject.put("type", "contact");
         contactObject.put("value", openIds);
+        contactObject.put("open_ids", openIds);
         formData.add(contactObject);
 
         String form = JSONArray.toJSONString(formData);
@@ -266,5 +267,10 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
     public int deleteCostEstimationApprovalMainById(Long id)
     {
         return costEstimationApprovalMainMapper.deleteCostEstimationApprovalMainById(id);
+    }
+
+    @Override
+    public int updateBatch(List<CostEstimationApprovalMain> costEstimationApprovalMainList) {
+        return costEstimationApprovalMainMapper.updateBatch(costEstimationApprovalMainList);
     }
 }

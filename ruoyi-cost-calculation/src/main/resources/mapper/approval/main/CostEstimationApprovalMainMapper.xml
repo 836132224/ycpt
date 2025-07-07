@@ -111,6 +111,30 @@
         </trim>
         where id = #{id}
     </update>
+    <update id="updateBatch">
+        <foreach collection="list" item="item" separator=";">
+            UPDATE cost_estimation_approval_main
+            <trim prefix="SET" suffixOverrides=",">
+                <if test="item.approvalId != null">approval_id = #{item.approvalId},</if>
+                <if test="item.approvalNo != null">approval_no = #{item.approvalNo},</if>
+                <if test="item.subject != null">`subject` = #{item.subject},</if>
+                <if test="item.scene != null">scene = #{item.scene},</if>
+                <if test="item.hasSecond != null">has_second = #{item.hasSecond},</if>
+                <if test="item.approvalStatus != null">approval_status = #{item.approvalStatus},</if>
+                <if test="item.createBy != null and item.createBy != ''">create_by = #{item.createBy},</if>
+                <if test="item.updateBy != null and item.updateBy != ''">update_by = #{item.updateBy},</if>
+                <if test="item.updateTime != null">update_time = #{item.updateTime},</if>
+                <if test="item.delFlag != null">del_flag = #{item.delFlag},</if>
+                <if test="item.def1 != null and item.def1 != ''">def1 = #{item.def1},</if>
+                <if test="item.def2 != null and item.def2 != ''">def2 = #{item.def2},</if>
+                <if test="item.def3 != null and item.def3 != ''">def3 = #{item.def3},</if>
+                <if test="item.def4 != null and item.def4 != ''">def4 = #{item.def4},</if>
+                <if test="item.def5 != null and item.def5 != ''">def5 = #{item.def5},</if>
+            </trim>
+            WHERE approval_no = #{item.approvalNo}
+        </foreach>
+    </update>
+
 
     <delete id="deleteCostEstimationApprovalMainById" parameterType="Long">
         delete from cost_estimation_approval_main where id = #{id}

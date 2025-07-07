@@ -90,6 +90,17 @@ public class CostEstimationApprovalMainController extends BaseController
         return toAjax(costEstimationApprovalMainService.updateCostEstimationApprovalMain(costEstimationApprovalMain));
     }
 
+
+
+    @PutMapping("/editBatch")
+    @Anonymous
+    public AjaxResult editBatch(@RequestBody List<CostEstimationApprovalMain> costEstimationApprovalMainList)
+    {
+        return toAjax(costEstimationApprovalMainService.updateBatch(costEstimationApprovalMainList));
+    }
+
+
+
     /**
      * 删除成本测算审批主
      */

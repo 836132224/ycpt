@@ -60,4 +60,11 @@ public interface ICostEstimationApprovalMainService
      */
     public int deleteCostEstimationApprovalMainById(Long id);
 
+    /**
+     * 批量更新
+     * @param costEstimationApprovalMainList
+     * @return
+     */
+    int updateBatch(List<CostEstimationApprovalMain> costEstimationApprovalMainList);
+
 }
