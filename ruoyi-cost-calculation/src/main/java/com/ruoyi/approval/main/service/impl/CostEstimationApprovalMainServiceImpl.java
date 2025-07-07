@@ -198,12 +198,15 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
         submitTimeObject.put("value", submitTime);
         formData.add(submitTimeObject);
 
-        JSONObject contactObject = new JSONObject();
-        submitTimeObject.put("id", "widget17518677409980001");
-        submitTimeObject.put("name", "负责人");
-        submitTimeObject.put("type", "contact");
-        submitTimeObject.put("value", submitTime);
-        formData.add(submitTimeObject);
+//        String[] openIds = {"ou_4fe6aa1cf1a7382e9ebc2c6511b14027", "ou_012e432c174dd7ba874f75d6994350f6",
+//                "ou_43fc0f01e452f09ac6bb29ad76d1d826"};
+//
+//        JSONObject contactObject = new JSONObject();
+//        contactObject.put("id", "widget17518677409980001");
+//        contactObject.put("name", "负责人");
+//        contactObject.put("type", "contact");
+//        contactObject.put("value", openIds);
+//        formData.add(contactObject);
 
         String form = JSONArray.toJSONString(formData);
         JSONObject jsonObject = feishuApprovalService.submitCBApproval(userId, form);
