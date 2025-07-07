@@ -1,7 +1,7 @@
 <template>
   <div>
     <el-row :gutter="20" style="margin-top: 10px;">
-      <el-col :xs="24" :sm="24" :md="12" :lg="6" :xl="3" v-for="(picture, index) in fileList" :key="index"
+      <el-col :xs="24" :sm="24" :md="12" :lg="6" :xl="3" v-for="(picture, index) in fileListFamat" :key="index"
         class="imgbox">
         <el-image style="aspect-ratio: 1 / 1;width: 100%;border-radius: 10px;" :src="picture.filePath" fit="cover"
           v-if="isImageFile(picture)" @click="handlePictureCardPreview(picture, index)">
@@ -19,7 +19,7 @@
   </div>
 </template>
 <script setup>
-import { Picture as IconPicture } from '@element-plus/icons-vue'
+import { ref, watch, getCurrentInstance, defineModel, onUnmounted } from 'vue';
 import vueOffice from "./vueOffice.vue";
 import PdfIcon from '@/assets/icons/Pdf.png';
 import ExcelIcon from '@/assets/icons/EXCEL.png';
@@ -36,7 +36,6 @@ const officePreview = ref({
   imageOpen: false,
   currprevImg: []
 })
-initData()
 const fileIcons = {
   'application/pdf': PdfIcon,
   'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': ExcelIcon,
@@ -46,11 +45,20 @@ const fileIcons = {
 const isImageFile = (picture) => {
   return picture?.fileType?.startsWith('image/')
 }
-function initData () {
-  fileList.value.forEach(async item => item.filePath = await proxy.createBlobUrl(item.filePath))
-  console.log(fileList.value);
-}
-// 获取文件图标
+watch(() => fileList.value, async (newVal, oldVal) => {
+  if (!newVal) {
+    fileListFamat.value = [];
+    return;
+  }
+  const mappedItems = await Promise.all(
+    newVal.map(async item => ({
+      ...item,
+      filePath: await proxy.createBlobUrl(item.filePath)
+    }))
+  );
+  fileListFamat.value = mappedItems;
+}, { deep: true, immediate: true })
+
 const getFileIcon = (fileType) => {
   return fileIcons[fileType] || fileIcons.default;
 };
@@ -67,23 +75,22 @@ async function handlePreview (row) {
     return
   }
   console.log(row.filePath);
-
-  // const file = await proxy.createBlobUrl(row.filePath);
   officePreview.value.open = true;
   officePreview.value.docxFile = row.filePath;
 }
 async function handlePictureCardPreview (file) {
   console.log(file);
-
-  // const image = await proxy.createBlobUrl(file.filePath);
   officePreview.value.imageOpen = true
   officePreview.value.currprevImg = [file.filePath]
 }
-
-
 function handleRemove (index) {
   fileList.value.splice(index, 1);
 }
+onUnmounted(() => {
+  fileListFamat.value.forEach(item => {
+    URL.revokeObjectURL(item.filePath);
+  });
+});
 </script>
 <style scoped lang="scss">
 .imgbox {

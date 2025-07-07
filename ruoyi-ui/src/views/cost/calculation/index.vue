@@ -2,11 +2,6 @@
   <div class="app-container">
     <el-form :model="queryParams" ref="queryRef" :inline="true" v-show="showSearch" label-width="68px">
       <el-row :gutter="20" class="mb8">
-        <!-- <el-col :xs="24" :sm="24" :md="12" :lg="8" :xl="6">
-          <el-form-item label="飞书审批id" prop="approvalId" style="width: 100%;">
-            <el-input v-model="queryParams.approvalId" placeholder="请输入飞书审批id" clearable @keyup.enter="handleQuery" />
-          </el-form-item>
-        </el-col> -->
         <el-col :xs="24" :sm="24" :md="12" :lg="8" :xl="6">
           <el-form-item label="审批单号" prop="approvalNo" style="width: 100%;">
             <el-input v-model="queryParams.approvalNo" placeholder="请输入审批单号" clearable @keyup.enter="handleQuery" />
@@ -20,11 +15,6 @@
         <el-col :xs="24" :sm="24" :md="12" :lg="8" :xl="6">
           <el-form-item label="测算场景" prop="scene" style="width: 100%;">
             <el-input v-model="queryParams.scene" placeholder="请输入测算场景" clearable @keyup.enter="handleQuery" />
-          </el-form-item>
-        </el-col>
-        <el-col :xs="24" :sm="24" :md="12" :lg="8" :xl="6">
-          <el-form-item label="二次测算" prop="hasSecond" style="width: 100%;">
-            <el-input v-model="queryParams.hasSecond" placeholder="请输入二次测算" clearable @keyup.enter="handleQuery" />
           </el-form-item>
         </el-col>
         <el-col :xs="24" :sm="24" :md="12" :lg="8" :xl="6">
@@ -76,38 +66,53 @@
       v-model:limit="queryParams.pageSize" @pagination="getList" />
 
     <!-- 添加或修改成本测算审批主对话框 -->
-    <el-dialog :title="title" v-model="open" width="500px" append-to-body>
-      <el-form ref="mainRef" :model="form" :rules="rules" label-width="80px">
-
-
-        <el-form-item label="审批单号" prop="approvalNo">
-          <el-input v-model="form.approvalNo" placeholder="请输入审批单号" />
-        </el-form-item>
-        <el-form-item label="主体" prop="subject">
-          <el-input v-model="form.subject" placeholder="请输入主体" />
-        </el-form-item>
-        <el-form-item label="测算场景" prop="scene">
-          <el-input v-model="form.scene" placeholder="请输入测算场景" />
-        </el-form-item>
-        <el-form-item label="二次测算" prop="hasSecond">
-          <el-input v-model="form.hasSecond" placeholder="请输入二次测算" />
-        </el-form-item>
-      </el-form>
-      <template #footer>
-        <div class="dialog-footer">
-          <el-button type="primary" @click="submitForm">确 定</el-button>
-          <el-button @click="cancel">取 消</el-button>
-        </div>
-      </template>
+    <el-dialog title="选择产品信息" v-model="open" width="80%" append-to-body>
+      <el-row :gutter="20">
+        <el-col :span="12" style="display: flex;flex-direction: column;height:60vh;">
+          <el-form ref="productRef" :model="productInfo.form" :rules="productInfo.rules" label-width="100px"
+            style="flex: 1;overflow-y: auto;overflow-x: hidden;">
+            <addProductVue v-model:title="productInfo.title" v-model:form="productInfo.form"></addProductVue>
+          </el-form>
+          <div style="align-self: end;margin-top: 10px;">
+            <el-button type="primary" @click="submitForm">保存</el-button>
+            <el-button @click="cancelForm">取消</el-button>
+          </div>
+        </el-col>
+        <el-col :span="12" style="display: flex;flex-direction: column;height:60vh;">
+          <div style="flex: 1;">
+            <productTable @selection-change="handleSelectionProd" ref="productTableRef"
+              v-model:queryParams="productInfo.queryParams" :isEdit="false">
+            </productTable>
+          </div>
+          <div style="align-self: end;margin-top: 10px;">
+            <el-button type="primary" @click="saveForm">提交</el-button>
+            <el-button @click="cancelBtn">取 消</el-button>
+          </div>
+        </el-col>
+      </el-row>
     </el-dialog>
   </div>
 </template>
 
 <script setup name="Main">
 import { listMain, getMain, delMain, addMain, updateMain } from "@/api/cost/calculation/main.js";
-
+import { listProduct, getProduct, delProduct, addProduct, updateProduct, addApprovalDetails } from "@/api/cost/product";
+import addProductVue from "../componts/addProduct.vue";
+import productTable from "../componts/productTable.vue";
 const { proxy } = getCurrentInstance();
-
+const { scene, subject } = proxy.useDict('scene', 'subject');
+const validateRoi = (rule, value, callback) => {
+  const regex = /^(?:\d+(?:\.\d{1,3})?)?$/; // 正则表达式，匹配整数或两位小数
+  if (value) {
+    if (!regex.test(value)) {
+      callback(new Error('只能输入数字格式，小数保留三位'));
+    } else {
+      callback()
+    }
+  } else {
+    callback()
+  }
+}
 const mainList = ref([]);
 const open = ref(false);
 const loading = ref(true);
@@ -117,6 +122,74 @@ const single = ref(true);
 const multiple = ref(true);
 const total = ref(0);
 const title = ref("");
+const productTotal = ref(0);
+const productLoading = ref(true);
+const productList = ref([]);
+const productTableRef = ref(null)
+const prodList = ref([])
+const toDay = new Date()
+const year = toDay.getFullYear();
+const month = String(toDay.getMonth() + 1).padStart(2, '0');
+const day = String(toDay.getDate()).padStart(2, '0');
+
+const productInfo = ref({
+  open: false,
+  queryParams: {
+    pageNum: 1,
+    pageSize: 10,
+    scene: 1,
+    createTimeStart: `${year}-${month}-${day} 00:00:00`,
+    // createTimeEnd: `${year}-${month}-${day} 23:59:59`
+  },
+  title: "添加产品基本信息",
+  form: {
+    productCode: null,
+    productShotName: null,
+    productName: null,
+    specs: null,
+    msrp: null,
+    productGrade: null,
+    mainControlChannel: null,
+    expectedTime: null,
+    estimatedCost: null,
+    subject: null,
+    scene: null,
+    approveStatus: null,
+    costEstimationProductFileList: []
+  },
+  rules: ref({
+    createTime: [
+      { required: true, message: "创建时间不能为空", trigger: "blur" }
+    ],
+    // productCode: [
+    //   { required: true, message: "产品编码不能为空", trigger: "blur" }
+    // ],
+    productShotName: [
+      { required: true, message: "产品简称不能为空", trigger: "blur" }
+    ],
+    productName: [
+      { required: true, message: "产品名称不能为空", trigger: "blur" }
+    ],
+    specs: [
+      { required: true, message: "规格不能为空", trigger: "blur" }
+    ],
+    mainControlChannel: [
+      { required: true, message: "主控渠道不能为空", trigger: "blur" }
+    ],
+    subject: [
+      { required: true, message: "主体不能为空", trigger: "change" }
+    ],
+    msrp: [
+      { validator: validateRoi, trigger: 'blur' }
+    ],
+    estimatedCost: [
+      { validator: validateRoi, trigger: 'blur' }
+    ],
+    costEstimationProductFileList: [
+      { required: true, message: "包装结构图不能为空", trigger: "change" }
+    ]
+  })
+});
 
 const data = reactive({
   form: {},
@@ -235,7 +308,7 @@ function handleSelectionChange (selection) {
 
 /** 新增按钮操作 */
 function handleAdd () {
-  reset();
+  cancelBtn()
   open.value = true;
   title.value = "添加成本测算审批主";
 }
@@ -248,27 +321,6 @@ function handleUpdate (row) {
     form.value = response.data;
     open.value = true;
     title.value = "修改成本测算审批主";
-  });
-}
-
-/** 提交按钮 */
-function submitForm () {
-  proxy.$refs["mainRef"].validate(valid => {
-    if (valid) {
-      if (form.value.id != null) {
-        updateMain(form.value).then(response => {
-          proxy.$modal.msgSuccess("修改成功");
-          open.value = false;
-          getList();
-        });
-      } else {
-        addMain(form.value).then(response => {
-          proxy.$modal.msgSuccess("新增成功");
-          open.value = false;
-          getList();
-        });
-      }
-    }
   });
 }
 
@@ -288,6 +340,63 @@ function handleExport () {
   proxy.download('cost/main/export', {
     ...queryParams.value
   }, `main_${new Date().getTime()}.xlsx`)
+}
+
+function submitForm () {
+  proxy.$refs["productRef"].validate(valid => {
+    if (valid) {
+      productInfo.value.form.scene = '1';
+      addProduct(productInfo.value.form).then(response => {
+        proxy.$modal.msgSuccess("新增成功");
+        // open.value = false;
+        cancelForm()
+        productTableRef.value.getProductList();
+      });
+    }
+  });
+}
+function cancelForm () {
+  productInfo.value.form = {
+    id: null,
+    createTime: null,
+    productCode: null,
+    productShotName: null,
+    productName: null,
+    specs: null,
+    msrp: null,
+    productGrade: null,
+    mainControlChannel: null,
+    expectedTime: null,
+    estimatedCost: null,
+    subject: null,
+    scene: null,
+    approveStatus: null,
+    costEstimationProductFileList: []
+  };
+  proxy.resetForm("productRef");
+}
+function saveForm () {
+  addApprovalDetails({ hasSecond: 0, costEstimationApprovalDetailsList: prodList.value }).then(res => {
+    proxy.$modal.msgSuccess('测算提交成功');
+    productTableRef.value.getProductList();
+    productTableRef.value?.cleartable()
+  })
+}
+function cancelBtn () {
+  cancelForm()
+  prodList.value = []
+  productTableRef.value?.cleartable()
+  open.value = false;
+}
+function handleSelectionProd (selection) {
+  prodList.value = selection.map(item => {
+    return {
+      productId: item.id,
+      productCode: item.productCode,
+      subject: item.subject,
+    }
+  });
+  prodList.value = Array.from(new Set(prodList.value))
 }
 
 getList();
