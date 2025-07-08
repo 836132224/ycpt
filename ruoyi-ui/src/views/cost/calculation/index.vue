@@ -48,7 +48,7 @@
       ref="tableRef">
     </calculationTable>
     <!-- 添加或修改成本测算审批主对话框 -->
-    <el-dialog :title="title" v-model="open" width="80%" append-to-body>
+    <el-dialog :title="title" v-model="open" width="80%" append-to-body draggable destroy-on-close>
       <el-row :gutter="20">
         <el-col :span="12" style="display: flex;flex-direction: column;height:60vh;">
           <el-form ref="productRef" :model="productInfo.form" :rules="productInfo.rules" label-width="100px"

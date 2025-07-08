@@ -45,7 +45,8 @@
 
     <pagination v-show="total > 0" :total="total" v-model:page="queryParams.pageNum"
       v-model:limit="queryParams.pageSize" @pagination="getList" />
-    <el-dialog v-model="prevListVisible" title="包装结构图缩略图" width="80%" :before-close="handleClose">
+    <el-dialog v-model="prevListVisible" title="包装结构图缩略图" width="80%" :before-close="handleClose" append-to-body
+      draggable destroy-on-close>
       <imgLists v-model:fileList="prevList" v-model:prevType="prevType"></imgLists>
     </el-dialog>
   </div>
