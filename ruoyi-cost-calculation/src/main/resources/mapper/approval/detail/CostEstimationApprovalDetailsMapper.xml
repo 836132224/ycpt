@@ -46,7 +46,7 @@
     </select>
     <select id="selectDetailsListByApprovalNo"  resultMap="CostEstimationApprovalDetailsResult">
         <include refid="selectCostEstimationApprovalDetailsVo"/>
-        where approval_id = #{approvalNo} and del_flag = 0
+        where approval_id = #{approvalId} and del_flag = 0
     </select>
     <select id="countNumber" resultType="java.lang.Integer">
         select count(*) from sys_role

@@ -66,10 +66,10 @@ public interface CostEstimationApprovalDetailsMapper
 
     /**
      * 根据审批编号查询详情列表
-     * @param approvalNo
+     * @param approvalId
      * @return
      */
-    List<CostEstimationApprovalDetails> selectDetailsListByApprovalNo(String approvalNo);
+    List<CostEstimationApprovalDetails> selectDetailsListByApprovalNo(String approvalId);
 
     /**
      * 批量新增产品到测算基础信息列表

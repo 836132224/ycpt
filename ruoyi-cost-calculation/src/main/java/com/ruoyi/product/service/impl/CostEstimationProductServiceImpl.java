@@ -1,6 +1,9 @@
 package com.ruoyi.product.service.impl;
 
 import cn.hutool.core.util.IdUtil;
+import com.ruoyi.approval.detail.domain.CostEstimationApprovalDetails;
+import com.ruoyi.approval.detail.mapper.CostEstimationApprovalDetailsMapper;
+import com.ruoyi.common.IdGenerator;
 import com.ruoyi.common.core.domain.entity.SysUser;
 import com.ruoyi.common.exception.ServiceException;
 import com.ruoyi.common.utils.DateUtils;
@@ -18,6 +21,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import java.util.Objects;
 
 /**
  * 产品基本信息Service业务层处理
@@ -30,6 +34,9 @@ public class CostEstimationProductServiceImpl implements ICostEstimationProductS
 {
     @Autowired
     private CostEstimationProductMapper costEstimationProductMapper;
+
+    @Autowired
+    private CostEstimationApprovalDetailsMapper costEstimationApprovalDetailsMapper;
 
     /**
      * 查询产品基本信息
@@ -80,25 +87,59 @@ public class CostEstimationProductServiceImpl implements ICostEstimationProductS
     @Override
     public int insertCostEstimationProduct(CostEstimationProduct costEstimationProduct)
     {
-        String loginUserName = SecurityUtils.getUsername();
-        Date nowDate = DateUtils.getNowDate();
+        if(Objects.isNull(costEstimationProduct.getDef1())){
+            String loginUserName = SecurityUtils.getUsername();
+            Date nowDate = DateUtils.getNowDate();
 
-        //自动生成id
-        costEstimationProduct.setId(IdUtil.getSnowflakeNextId());
-        //设置创建人
-        costEstimationProduct.setCreateBy(loginUserName);
-        //设置创建时间
-        costEstimationProduct.setCreateTime(nowDate);
-        //设置更新人
-        costEstimationProduct.setUpdateBy(loginUserName);
-        //设置更新时间
-        costEstimationProduct.setUpdateTime(nowDate);
+            //自动生成id
+            costEstimationProduct.setId(IdUtil.getSnowflakeNextId());
+            //设置创建人
+            costEstimationProduct.setCreateBy(loginUserName);
+            //设置创建时间
+            costEstimationProduct.setCreateTime(nowDate);
+            //设置更新人
+            costEstimationProduct.setUpdateBy(loginUserName);
+            //设置更新时间
+            costEstimationProduct.setUpdateTime(nowDate);
 
-        //主表数据插入
-        int rows = costEstimationProductMapper.insertCostEstimationProduct(costEstimationProduct);
-        insertCostEstimationProductFile(costEstimationProduct);
+            //主表数据插入
+            int rows = costEstimationProductMapper.insertCostEstimationProduct(costEstimationProduct);
+            insertCostEstimationProductFile(costEstimationProduct);
+            return rows;
+        }else {
+            String loginUserName = SecurityUtils.getUsername();
+            Date nowDate = DateUtils.getNowDate();
 
-        return rows;
+            //自动生成id
+            costEstimationProduct.setId(IdUtil.getSnowflakeNextId());
+            //设置创建人
+            costEstimationProduct.setCreateBy(loginUserName);
+            //设置创建时间
+            costEstimationProduct.setCreateTime(nowDate);
+            //设置更新人
+            costEstimationProduct.setUpdateBy(loginUserName);
+            //设置更新时间
+            costEstimationProduct.setUpdateTime(nowDate);
+
+            //主表数据插入
+            int rows = costEstimationProductMapper.insertCostEstimationProduct(costEstimationProduct);
+            insertCostEstimationProductFile(costEstimationProduct);
+            CostEstimationApprovalDetails costEstimationApprovalDetails = new CostEstimationApprovalDetails();
+            long detailId = IdGenerator.generateTimestampWithRandom(4);
+            costEstimationApprovalDetails.setId(detailId);
+            costEstimationApprovalDetails.setApprovalId(Long.valueOf(costEstimationProduct.getDef1()));
+            costEstimationApprovalDetails.setProductId(costEstimationProduct.getId());
+            costEstimationApprovalDetails.setProductCode(costEstimationProduct.getProductCode());
+            costEstimationApprovalDetails.setCreateBy(SecurityUtils.getUsername());
+            costEstimationApprovalDetails.setCreateTime(nowDate);
+            costEstimationApprovalDetails.setUpdateBy(SecurityUtils.getUsername());
+            costEstimationApprovalDetails.setUpdateTime(nowDate);
+            int detailsRows = costEstimationApprovalDetailsMapper.insertCostEstimationApprovalDetails(costEstimationApprovalDetails);
+            return detailsRows;
+        }
+
+
+
     }
 
     /**

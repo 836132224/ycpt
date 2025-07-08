@@ -72,12 +72,11 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
     @Override
     public CostEstimationApprovalMain selectCostEstimationApprovalMainById(Long id) {
         CostEstimationApprovalMain costEstimationApprovalMain = costEstimationApprovalMainMapper.selectCostEstimationApprovalMainById(id);
-
-        List<CostEstimationApprovalDetails> costEstimationApprovalDetailsList = costEstimationApprovalDetailsMapper.selectDetailsListByApprovalNo(costEstimationApprovalMain.getApprovalNo());
+        Long Id = costEstimationApprovalMain.getId();
+        List<CostEstimationApprovalDetails> costEstimationApprovalDetailsList = costEstimationApprovalDetailsMapper.selectDetailsListByApprovalNo(String.valueOf(Id));
         List<CostEstimationProduct> costEstimationProductList = new ArrayList<>();
         for (CostEstimationApprovalDetails costEstimationApprovalDetails : costEstimationApprovalDetailsList) {
             CostEstimationApprovalDetailsVo costEstimationApprovalDetailsVo = new CostEstimationApprovalDetailsVo();
-
             Long productId = costEstimationApprovalDetails.getProductId();
             CostEstimationProduct costEstimationProduct = costEstimationProductMapper.selectCostEstimationProductById(productId);
             BeanUtils.copyProperties(costEstimationProduct, costEstimationApprovalDetailsVo);
@@ -100,9 +99,9 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
         List<CostEstimationApprovalMain> costEstimationApprovalMains = costEstimationApprovalMainMapper.selectCostEstimationApprovalMainList(costEstimationApprovalMain);
         for (CostEstimationApprovalMain estimationApprovalMain : costEstimationApprovalMains) {
             //获取审批编号
-            String approvalNo = estimationApprovalMain.getApprovalNo();
+            Long id = estimationApprovalMain.getId();
             //根据审批编号查询审批详情数据列表
-            List<CostEstimationApprovalDetails> costEstimationApprovalDetailsList = costEstimationApprovalDetailsMapper.selectDetailsListByApprovalNo(approvalNo);
+            List<CostEstimationApprovalDetails> costEstimationApprovalDetailsList = costEstimationApprovalDetailsMapper.selectDetailsListByApprovalNo(String.valueOf(id));
             List<CostEstimationProduct> costEstimationProductList = new ArrayList<>();
             for (CostEstimationApprovalDetails costEstimationApprovalDetails : costEstimationApprovalDetailsList) {
                 CostEstimationApprovalDetailsVo costEstimationApprovalDetailsVo = new CostEstimationApprovalDetailsVo();
@@ -126,10 +125,12 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
      */
     @Override
     public int insertCostEstimationApprovalMain(CostEstimationApprovalMain costEstimationApprovalMain) {
+
         StringBuilder productNames = new StringBuilder();
         Date tomorrow = DateUtils.addDays(DateUtils.getNowDate(), 1);
         SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
         long newId = IdGenerator.generateTimestampWithRandom(4);
+
         String submitTime = sdf.format(tomorrow);
         // 1. 设置工作节点ID（单次设置即可）
         SnowflakeIdGenerator.setWorkerId(1);
@@ -158,7 +159,7 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
             long detailId = IdGenerator.generateTimestampWithRandom(4);
             System.out.println("雪花id: " + id);
             costEstimationApprovalDetails.setId(detailId);
-            costEstimationApprovalDetails.setApprovalId(approvalNo);
+            costEstimationApprovalDetails.setApprovalId(newId);
             costEstimationApprovalDetails.setCreateTime(DateUtils.getNowDate());
             costEstimationApprovalDetails.setCreateBy(SecurityUtils.getUsername());
             costEstimationApprovalDetails.setUpdateTime(DateUtils.getNowDate());
@@ -183,15 +184,15 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                     List<SysUserDetails> sysUserDetails = costEstimationApprovalDetailsMapper.selectUserDetails();
                     for (int j = 0; j < sysUserDetails.size(); j++) {
                         String roleKey = sysUserDetails.get(j).getRoleKey();
-                        if(roleKey.equals("cost_formula")){
+                        if (roleKey.equals("cost_formula")) {
                             flow.setApprovalNode(1L);
-                        }else if(roleKey.equals("in_pack_quotation")){
+                        } else if (roleKey.equals("in_pack_quotation")) {
                             flow.setApprovalNode(2L);
-                        }else if(roleKey.equals("cost_out_pack_quotation")){
+                        } else if (roleKey.equals("cost_out_pack_quotation")) {
                             flow.setApprovalNode(3L);
-                        }else if(roleKey.equals("cost_production_hours")){
+                        } else if (roleKey.equals("cost_production_hours")) {
                             flow.setApprovalNode(4L);
-                        }else {
+                        } else {
                             flow.setApprovalNode(5L);
                         }
                     }
@@ -215,15 +216,15 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                     List<SysUserDetails> sysUserDetails = costEstimationApprovalDetailsMapper.selectSJUserDetails();
                     for (int j = 0; j < sysUserDetails.size(); j++) {
                         String roleKey = sysUserDetails.get(j).getRoleKey();
-                        if(roleKey.equals("sj_cost_formula")){
+                        if (roleKey.equals("sj_cost_formula")) {
                             flow.setApprovalNode(1L);
-                        }else if(roleKey.equals("sj_in_pack_quotation")){
+                        } else if (roleKey.equals("sj_in_pack_quotation")) {
                             flow.setApprovalNode(2L);
-                        }else if(roleKey.equals("sj_cost_out_pack_quotation")){
+                        } else if (roleKey.equals("sj_cost_out_pack_quotation")) {
                             flow.setApprovalNode(3L);
-                        }else if(roleKey.equals("sj_cost_production_hours")){
+                        } else if (roleKey.equals("sj_cost_production_hours")) {
                             flow.setApprovalNode(4L);
-                        }else {
+                        } else {
                             flow.setApprovalNode(5L);
                         }
                     }
@@ -340,7 +341,9 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                     if (approvalResult) {
                         costEstimationApprovalMain.setApprovalStatus("3");
                         costEstimationApprovalMainMapper.updateCostEstimationApprovalMain(costEstimationApprovalMain);
-                        List<CostEstimationApprovalDetails> costEstimationApprovalDetailsList = costEstimationApprovalDetailsMapper.selectDetailsListByApprovalNo(approvalNo);
+                        Long id = costEstimationApprovalMain.getId();
+                        String approvalNum = String.valueOf(id);
+                        List<CostEstimationApprovalDetails> costEstimationApprovalDetailsList = costEstimationApprovalDetailsMapper.selectDetailsListByApprovalNo(approvalNum);
                         List<CostEstimationProduct> costEstimationProductList = new ArrayList<>();
                         for (int j = 0; j < costEstimationApprovalDetailsList.size(); j++) {
                             CostEstimationProduct costEstimationProduct = new CostEstimationProduct();
