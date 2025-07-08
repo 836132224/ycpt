@@ -60,8 +60,9 @@ public class CostEstimationApprovalMainController extends BaseController
     /**
      * 获取成本测算审批主详细信息
      */
-    @PreAuthorize("@ss.hasPermi('approval:main:query')")
-    @GetMapping(value = "/{id}")
+//    @PreAuthorize("@ss.hasPermi('approval:main:query')")
+    @GetMapping(value = "/details/{id}")
+    @Anonymous
     public AjaxResult getInfo(@PathVariable("id") Long id)
     {
         return success(costEstimationApprovalMainService.selectCostEstimationApprovalMainById(id));

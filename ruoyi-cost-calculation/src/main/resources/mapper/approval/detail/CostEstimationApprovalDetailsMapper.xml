@@ -28,6 +28,7 @@
     <select id="selectCostEstimationApprovalDetailsList" parameterType="CostEstimationApprovalDetails" resultMap="CostEstimationApprovalDetailsResult">
         <include refid="selectCostEstimationApprovalDetailsVo"/>
         <where>
+            1 = 1 and del_flag = 0
             <if test="approvalId != null "> and approval_id = #{approvalId}</if>
             <if test="productId != null "> and product_id = #{productId}</if>
             <if test="productCode != null  and productCode != ''"> and product_code = #{productCode}</if>
@@ -45,7 +46,7 @@
     </select>
     <select id="selectDetailsListByApprovalNo"  resultMap="CostEstimationApprovalDetailsResult">
         <include refid="selectCostEstimationApprovalDetailsVo"/>
-        where approval_id = #{approvalNo}
+        where approval_id = #{approvalNo} and del_flag = 0
     </select>
     <select id="countNumber" resultType="java.lang.Integer">
         select count(*) from sys_role

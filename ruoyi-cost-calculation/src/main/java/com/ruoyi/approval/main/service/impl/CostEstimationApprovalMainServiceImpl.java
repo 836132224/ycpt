@@ -70,7 +70,22 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
      */
     @Override
     public CostEstimationApprovalMain selectCostEstimationApprovalMainById(Long id) {
-        return costEstimationApprovalMainMapper.selectCostEstimationApprovalMainById(id);
+        CostEstimationApprovalMain costEstimationApprovalMain = costEstimationApprovalMainMapper.selectCostEstimationApprovalMainById(id);
+
+        List<CostEstimationApprovalDetails> costEstimationApprovalDetailsList = costEstimationApprovalDetailsMapper.selectDetailsListByApprovalNo(costEstimationApprovalMain.getApprovalNo());
+        List<CostEstimationProduct> costEstimationProductList = new ArrayList<>();
+        for (CostEstimationApprovalDetails costEstimationApprovalDetails : costEstimationApprovalDetailsList) {
+            CostEstimationApprovalDetailsVo costEstimationApprovalDetailsVo = new CostEstimationApprovalDetailsVo();
+
+            Long productId = costEstimationApprovalDetails.getProductId();
+            CostEstimationProduct costEstimationProduct = costEstimationProductMapper.selectCostEstimationProductById(productId);
+            BeanUtils.copyProperties(costEstimationProduct, costEstimationApprovalDetailsVo);
+            costEstimationProductList.add(costEstimationProduct);
+        }
+        //产品数据纳入对应审批主表中
+//            estimationApprovalMain.setCostEstimationApprovalDetailsList(costEstimationApprovalDetailsList);
+        costEstimationApprovalMain.setCostEstimationProductList(costEstimationProductList);
+        return costEstimationApprovalMain;
     }
 
     /**

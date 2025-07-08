@@ -49,7 +49,7 @@
 
     <select id="selectCostEstimationApprovalMainById" parameterType="Long" resultMap="CostEstimationApprovalMainResult">
         <include refid="selectCostEstimationApprovalMainVo"/>
-        where id = #{id}
+        where id = #{id} and del_flag = 0
     </select>
 
     <insert id="insertCostEstimationApprovalMain" parameterType="CostEstimationApprovalMain">
