@@ -31,12 +31,12 @@
         <el-button type="primary" plain icon="Plus" @click="handleAdd" v-hasPermi="['cost:main:add']">新增</el-button>
       </el-col>
       <el-col :span="1.5">
-        <el-button type="success" plain icon="Edit" :disabled="single" @click="handleUpdate"
-          v-hasPermi="['cost:main:edit']">修改</el-button>
+        <el-button type="success" plain icon="Edit" :disabled="multiple" @click="handleRevoke"
+          v-hasPermi="['cost:main:edit']">批量撤销</el-button>
       </el-col>
       <el-col :span="1.5">
         <el-button type="danger" plain icon="Delete" :disabled="multiple" @click="handleDelete"
-          v-hasPermi="['cost:main:remove']">删除</el-button>
+          v-hasPermi="['cost:main:remove']">批量删除</el-button>
       </el-col>
       <el-col :span="1.5">
         <el-button type="warning" plain icon="Download" @click="handleExport"
@@ -44,34 +44,18 @@
       </el-col>
       <right-toolbar v-model:showSearch="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
-
-    <el-table v-loading="loading" :data="mainList" @selection-change="handleSelectionChange">
-      <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="审批编号" align="center" prop="approvalNo" />
-      <el-table-column label="主体" align="center" prop="subject" />
-      <el-table-column label="测算场景" align="center" prop="scene" />
-      <el-table-column label="二次测算" align="center" prop="hasSecond" />
-      <el-table-column label="审批状态" align="center" prop="approvalStatus" />
-      <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
-        <template #default="scope">
-          <el-button link type="primary" icon="Edit" @click="handleUpdate(scope.row)"
-            v-hasPermi="['cost:main:edit']">修改</el-button>
-          <el-button link type="primary" icon="Delete" @click="handleDelete(scope.row)"
-            v-hasPermi="['cost:main:remove']">删除</el-button>
-        </template>
-      </el-table-column>
-    </el-table>
-
-    <pagination v-show="total > 0" :total="total" v-model:page="queryParams.pageNum"
-      v-model:limit="queryParams.pageSize" @pagination="getList" />
-
+    <calculationTable v-model:queryParams="queryParams" v-model:isEdit="isEdit" v-model:apiName="apiNameTable"
+      @selection-change="handleSelectionChange" @update="handleUpdate" @revoke="handleRevoke" @delete="handleDelete"
+      ref="tableRef">
+    </calculationTable>
     <!-- 添加或修改成本测算审批主对话框 -->
     <el-dialog title="选择产品信息" v-model="open" width="80%" append-to-body>
       <el-row :gutter="20">
         <el-col :span="12" style="display: flex;flex-direction: column;height:60vh;">
           <el-form ref="productRef" :model="productInfo.form" :rules="productInfo.rules" label-width="100px"
             style="flex: 1;overflow-y: auto;overflow-x: hidden;">
-            <addProductVue v-model:title="productInfo.title" v-model:form="productInfo.form"></addProductVue>
+            <addProductVue v-model:title="productInfo.title" v-model:form="productInfo.form">
+            </addProductVue>
           </el-form>
           <div style="align-self: end;margin-top: 10px;">
             <el-button type="primary" @click="submitForm">保存</el-button>
@@ -81,7 +65,7 @@
         <el-col :span="12" style="display: flex;flex-direction: column;height:60vh;">
           <div style="flex: 1;">
             <productTable @selection-change="handleSelectionProd" ref="productTableRef"
-              v-model:queryParams="productInfo.queryParams" :isEdit="false">
+              v-model:queryParams="productInfo.queryParams" :isDelete="false" v-model:apiName="apiName">
             </productTable>
           </div>
           <div style="align-self: end;margin-top: 10px;">
@@ -91,14 +75,19 @@
         </el-col>
       </el-row>
     </el-dialog>
+    <el-dialog v-model="prevListVisible" title="包装结构图缩略图" width="80%" :before-close="handleClose">
+      <imgLists v-model:fileList="prevList" v-model:prevType="prevType"></imgLists>
+    </el-dialog>
   </div>
 </template>
 
 <script setup name="Main">
-import { listMain, getMain, delMain, addMain, updateMain } from "@/api/cost/calculation/main.js";
+import { listMain, getMain, delMain, addMain, updateMain, updateMainBatch, listDetails } from "@/api/cost/calculation/main.js";
 import { listProduct, getProduct, delProduct, addProduct, updateProduct, addApprovalDetails } from "@/api/cost/product";
 import addProductVue from "../componts/addProduct.vue";
 import productTable from "../componts/productTable.vue";
+import calculationTable from "../componts/calculationTable.vue";
+import imgLists from "../componts/imgLists.vue";
 const { proxy } = getCurrentInstance();
 const { scene, subject } = proxy.useDict('scene', 'subject');
 const validateRoi = (rule, value, callback) => {
@@ -113,25 +102,30 @@ const validateRoi = (rule, value, callback) => {
     callback()
   }
 }
+const apiName = ref(listProduct)
+const apiNameTable = ref(listMain)
 const mainList = ref([]);
 const open = ref(false);
 const loading = ref(true);
 const showSearch = ref(true);
 const ids = ref([]);
+const isEdit = ref(true)
 const single = ref(true);
 const multiple = ref(true);
 const total = ref(0);
 const title = ref("");
-const productTotal = ref(0);
-const productLoading = ref(true);
-const productList = ref([]);
+const prevListVisible = ref(false)
+const prevList = ref([])
+const prevType = ref('view')
 const productTableRef = ref(null)
+const tableRef = ref(null)
 const prodList = ref([])
 const toDay = new Date()
 const year = toDay.getFullYear();
 const month = String(toDay.getMonth() + 1).padStart(2, '0');
 const day = String(toDay.getDate()).padStart(2, '0');
-
+const isExpandAll = ref(true)
+const refreshTable = ref(true)
 const productInfo = ref({
   open: false,
   queryParams: {
@@ -139,7 +133,7 @@ const productInfo = ref({
     pageSize: 10,
     scene: 1,
     createTimeStart: `${year}-${month}-${day} 00:00:00`,
-    // createTimeEnd: `${year}-${month}-${day} 23:59:59`
+    approvalId: null,
   },
   title: "添加产品基本信息",
   form: {
@@ -161,9 +155,6 @@ const productInfo = ref({
     createTime: [
       { required: true, message: "创建时间不能为空", trigger: "blur" }
     ],
-    // productCode: [
-    //   { required: true, message: "产品编码不能为空", trigger: "blur" }
-    // ],
     productShotName: [
       { required: true, message: "产品简称不能为空", trigger: "blur" }
     ],
@@ -192,7 +183,6 @@ const productInfo = ref({
 });
 
 const data = reactive({
-  form: {},
   queryParams: {
     pageNum: 1,
     pageSize: 10,
@@ -208,44 +198,9 @@ const data = reactive({
     def4: null,
     def5: null
   },
-  rules: {
-    id: [
-      { required: true, message: "审批主键ID不能为空", trigger: "blur" }
-    ],
-    createTime: [
-      { required: true, message: "创建时间不能为空", trigger: "blur" }
-    ],
-    createBy: [
-      { required: true, message: "创建人不能为空", trigger: "blur" }
-    ],
-    updateBy: [
-      { required: true, message: "更新人不能为空", trigger: "blur" }
-    ],
-    updateTime: [
-      { required: true, message: "更新时间不能为空", trigger: "blur" }
-    ],
-    delFlag: [
-      { required: true, message: "删除标识不能为空", trigger: "blur" }
-    ],
-    def1: [
-      { required: true, message: "预留字段1不能为空", trigger: "blur" }
-    ],
-    def2: [
-      { required: true, message: "预留字段2不能为空", trigger: "blur" }
-    ],
-    def3: [
-      { required: true, message: "预留字段3不能为空", trigger: "blur" }
-    ],
-    def4: [
-      { required: true, message: "预留字段4不能为空", trigger: "blur" }
-    ],
-    def5: [
-      { required: true, message: "预留字段5不能为空", trigger: "blur" }
-    ]
-  }
 });
 
-const { queryParams, form, rules } = toRefs(data);
+const { queryParams } = toRefs(data);
 
 /** 查询成本测算审批主列表 */
 function getList () {
@@ -256,36 +211,20 @@ function getList () {
     loading.value = false;
   });
 }
-
-// 取消按钮
-function cancel () {
-  open.value = false;
-  reset();
-}
-
-// 表单重置
-function reset () {
-  form.value = {
-    id: null,
-    createTime: null,
-    approvalId: null,
-    approvalNo: null,
-    subject: null,
-    scene: null,
-    hasSecond: null,
-    approvalStatus: null,
-    createBy: null,
-    updateBy: null,
-    updateTime: null,
-    delFlag: null,
-    def1: null,
-    def2: null,
-    def3: null,
-    def4: null,
-    def5: null
-  };
-  proxy.resetForm("mainRef");
-}
+const columnList = ref([
+  { label: '产品名称', prop: 'productName', fixed: 'left', formatter: (v) => v },
+  { label: '产品简称', prop: 'productShotName', formatter: (v) => v },
+  { label: '产品编码', prop: 'productCode', formatter: (v) => v },
+  { label: '规格', prop: 'specs', formatter: (v) => v },
+  { label: '建议零售价', prop: 'msrp', width: 180, formatter: (v) => v?.toFixed(3) },
+  { label: '产品等级', prop: 'productGrade', formatter: (v) => v },
+  { label: '主控渠道', prop: 'mainControlChannel', formatter: (v) => v },
+  { label: '预计上市时间', prop: 'expectedTime', width: 180, formatter: (v) => v },
+  { label: '预估成本', prop: 'estimatedCost', formatter: (v) => v?.toFixed(3) },
+  { label: '主体', prop: 'subject', formatter: (v) => subject.value.find(item => item.value == v)?.label },
+  { label: '测算场景', prop: 'scene', formatter: (v) => scene.value.find(item => item.value == v)?.label },
+  { label: '包装结构图', prop: 'costEstimationProductFileList', width: 180, formatter: (v) => v.length > 0 ? '有' : '无' }
+])
 
 /** 搜索按钮操作 */
 function handleQuery () {
@@ -298,10 +237,21 @@ function resetQuery () {
   proxy.resetForm("queryRef");
   handleQuery();
 }
-
+const approvalStatusList = ref([
+  { label: '审批中', value: '0' },
+  { label: '已通过', value: '1' },
+  { label: '已驳回', value: '2' },
+  { label: '已撤销', value: '3' },
+  { label: '已失效', value: '4' },
+])
 // 多选框选中数据
 function handleSelectionChange (selection) {
-  ids.value = selection.map(item => item.id);
+  ids.value = selection.map(item => {
+    return {
+      approvalNo: item.approvalNo,
+      approvalStatus: item.approvalStatus
+    }
+  });
   single.value = selection.length != 1;
   multiple.value = !selection.length;
 }
@@ -315,24 +265,86 @@ function handleAdd () {
 
 /** 修改按钮操作 */
 function handleUpdate (row) {
-  reset();
-  const _id = row.id || ids.value
-  getMain(_id).then(response => {
-    form.value = response.data;
-    open.value = true;
-    title.value = "修改成本测算审批主";
-  });
+  // reset();
+  // const _id = row.id || ids.value
+  // getMain(_id).then(response => {
+  //   form.value = response.data;
+  open.value = true;
+  title.value = "修改成本测算审批主";
+  apiName.value = listDetails
+  productInfo.value.queryParams.approvalId = row.id
+  // });
 }
 
 /** 删除按钮操作 */
 function handleDelete (row) {
-  const _ids = row.id || ids.value;
-  proxy.$modal.confirm('是否确认删除成本测算审批主编号为"' + _ids + '"的数据项？').then(function () {
-    return delMain(_ids);
+  const isAll = ids.value.every(res => res.approvalStatus == 3)
+  if (!isAll) {
+    proxy.$modal.msgError('只有撤销状态的数据项才能被删除');
+    tableRef.value.cleartable();
+    return;
+  }
+  if (row.id && row.approvalStatus != 3) {
+    proxy.$modal.msgError('只有撤销状态的数据项才能被删除');
+    tableRef.value.cleartable();
+    return;
+  }
+  let _ids = []
+  if (ids.value.length > 0) {
+    _ids = ids.value.map(res => {
+      return {
+        approvalNo: res.approvalNo,
+        delFlag: 1
+      }
+    })
+  } else {
+    _ids = [{
+      approvalNo: row.approvalNo,
+      delFlag: 1
+    }]
+  }
+  proxy.$modal.confirm('是否确认删除选中数据项？').then(function () {
+    return updateMainBatch(_ids);
   }).then(() => {
     getList();
+    tableRef.value.cleartable();
     proxy.$modal.msgSuccess("删除成功");
-  }).catch(() => { });
+  }).catch(() => { tableRef.value.cleartable(); });
+}
+
+function handleRevoke (row) {
+  const isAll = ids.value.every(res => res.approvalStatus == 0)
+  if (!isAll) {
+    proxy.$modal.msgError('只有审批中状态的数据项才能被撤销');
+    tableRef.value.cleartable();
+    return;
+  }
+  if (row.id && row.approvalStatus != 0) {
+    proxy.$modal.msgError('只有审批中状态的数据项才能被撤销');
+    tableRef.value.cleartable();
+    return;
+  }
+  let _ids = []
+  if (ids.value.length > 0) {
+    _ids = ids.value.map(res => {
+      return {
+        approvalNo: res.approvalNo,
+        approvalStatus: 3
+      }
+    })
+  } else {
+    _ids = [{
+      approvalNo: row.approvalNo,
+      approvalStatus: 3
+    }]
+  }
+  proxy.$modal.confirm('是否确认撤销选中的数据项？').then(function () {
+    return updateMainBatch(_ids)
+  }).then(() => {
+    getList();
+    tableRef.value.cleartable();
+    proxy.$modal.msgSuccess("撤销成功");
+  }).catch(() => { tableRef.value.cleartable(); });
 }
 
 /** 导出按钮操作 */
@@ -348,7 +360,6 @@ function submitForm () {
       productInfo.value.form.scene = '1';
       addProduct(productInfo.value.form).then(response => {
         proxy.$modal.msgSuccess("新增成功");
-        // open.value = false;
         cancelForm()
         productTableRef.value.getProductList();
       });
@@ -378,8 +389,10 @@ function cancelForm () {
 function saveForm () {
   addApprovalDetails({ hasSecond: 0, costEstimationApprovalDetailsList: prodList.value }).then(res => {
     proxy.$modal.msgSuccess('测算提交成功');
+
     productTableRef.value.getProductList();
-    productTableRef.value?.cleartable()
+    tableRef.value.getList()
+    cancelBtn()
   })
 }
 function cancelBtn () {
@@ -398,6 +411,18 @@ function handleSelectionProd (selection) {
   });
   prodList.value = Array.from(new Set(prodList.value))
 }
-
+function handleClick (row) {
+  prevListVisible.value = true
+  prevList.value = row.costEstimationProductFileList
+}
+function handleClose () {
+  prevListVisible.value = false
+}
+function changeExpandAll () {
+  refreshTable.value = false
+  nextTick(() => {
+    refreshTable.value = true;
+  });
+}
 getList();
 </script>

@@ -1,0 +1,130 @@
+<template>
+  <div>
+    <el-switch v-model="isExpandAll" active-text="展开全部" inactive-text="收起全部" @change="changeExpandAll" />
+    <el-table v-loading="loading" v-if="refreshTable" :data="mainList" @selection-change="handleSelectionChange"
+      row-key="id" ref="tableRef" :default-expand-all="isExpandAll">
+      <el-table-column type="selection" width="55" align="center" :reserve-selection="true" />
+      <el-table-column type="expand">
+        <template #default="props">
+          <el-table :data="props.row.costEstimationProductList" :border="true">
+            <el-table-column :label="item.label" align="center" :prop="item.prop" :fixed="item.fixed"
+              show-overflow-tooltip v-for="item in columnList" :key="item.prop" :width="item.width">
+              <template #default="scope">
+                <span v-if="item.prop !== 'costEstimationProductFileList'">
+                  {{ item.formatter(scope.row[item.prop]) }}
+                </span>
+                <span v-else>
+                  <el-button link type="primary" @click="handleClick(scope.row)"
+                    v-if="scope.row.costEstimationProductFileList?.length > 0"> 查看 </el-button>
+                  <span v-else>-</span>
+                </span>
+              </template>
+            </el-table-column>
+          </el-table>
+        </template>
+      </el-table-column>
+      <el-table-column :label="item.label" :prop="item.prop" align="center" show-overflow-tooltip
+        v-for="item in tableColumn" :key="item.prop">
+        <template #default="scope">
+          {{ item.formatter(scope.row[item.prop]) }}
+        </template>
+      </el-table-column>
+
+      <slot></slot>
+      <el-table-column label="操作" align="center" class-name="small-padding fixed-width" v-if="isEdit">
+        <template #default="scope">
+          <el-button link type="primary" @click="handleRevoke(scope.row)" v-hasPermi="['cost:main:edit']"
+            v-if="scope.row.approvalStatus === '0'">撤销</el-button>
+          <el-button link type="primary" @click="handleUpdate(scope.row)" v-hasPermi="['cost:main:edit']"
+            v-if="scope.row.approvalStatus === '3'">修改</el-button>
+          <el-button link type="primary" @click="handleDelete(scope.row)" v-hasPermi="['cost:main:remove']"
+            v-if="scope.row.approvalStatus === '3'">删除</el-button>
+        </template>
+      </el-table-column>
+    </el-table>
+
+    <pagination v-show="total > 0" :total="total" v-model:page="queryParams.pageNum"
+      v-model:limit="queryParams.pageSize" @pagination="getList" />
+  </div>
+</template>
+<script setup>
+import { listMain, getMain, delMain, addMain, updateMain, updateMainBatch } from "@/api/cost/calculation/main.js";
+const queryParams = defineModel('queryParams', { type: Object, default: () => ({}) });
+const isEdit = defineModel('isEdit', { type: Boolean, default: false });
+const apiName = defineModel('apiName', { type: Function, default: () => { } });
+
+const emit = defineEmits(['selection-change']);
+const { proxy } = getCurrentInstance();
+const { scene, subject } = proxy.useDict('scene', 'subject');
+
+const mainList = ref([]);
+const loading = ref(true);
+const isExpandAll = ref(true)
+const refreshTable = ref(true)
+const total = ref(0)
+const tableRef = ref(null)
+const approvalStatusList = ref([
+  { label: '审批中', value: '0' },
+  { label: '已通过', value: '1' },
+  { label: '已驳回', value: '2' },
+  { label: '已撤销', value: '3' },
+])
+const columnList = ref([
+  { label: '产品名称', prop: 'productName', fixed: 'left', formatter: (v) => v },
+  { label: '产品简称', prop: 'productShotName', formatter: (v) => v },
+  { label: '产品编码', prop: 'productCode', formatter: (v) => v },
+  { label: '规格', prop: 'specs', formatter: (v) => v },
+  { label: '建议零售价', prop: 'msrp', width: 180, formatter: (v) => v?.toFixed(3) },
+  { label: '产品等级', prop: 'productGrade', formatter: (v) => v },
+  { label: '主控渠道', prop: 'mainControlChannel', formatter: (v) => v },
+  { label: '预计上市时间', prop: 'expectedTime', width: 180, formatter: (v) => v },
+  { label: '预估成本', prop: 'estimatedCost', formatter: (v) => v?.toFixed(3) },
+  { label: '主体', prop: 'subject', formatter: (v) => subject.value.find(item => item.value == v)?.label },
+  { label: '测算场景', prop: 'scene', formatter: (v) => scene.value.find(item => item.value == v)?.label },
+  { label: '包装结构图', prop: 'costEstimationProductFileList', width: 180, formatter: (v) => v.length > 0 ? '有' : '无' }
+])
+const tableColumn = ref([
+  { label: '审批编号', prop: 'approvalNo', formatter: (v) => v },
+  { label: '主体', prop: 'subject', formatter: (v) => subject.value.find(item => item.value == v)?.label },
+  { label: '测算场景', prop: 'scene', formatter: (v) => scene.value.find(item => item.value == v)?.label },
+  { label: '是否二次测算', prop: 'hasSecond', formatter: (v) => v == 1 ? '是' : '否' },
+  { label: '审批状态', prop: 'approvalStatus', formatter: (v) => approvalStatusList.value.find(item => item.value == v)?.label },
+])
+
+function changeExpandAll () {
+  refreshTable.value = false
+  nextTick(() => {
+    refreshTable.value = true;
+  });
+}
+
+async function getList () {
+  loading.value = true;
+  const response = await apiName.value(queryParams.value)
+  console.log(response);
+
+  mainList.value = response.rows;
+  total.value = response.total;
+  loading.value = false;
+}
+function handleSelectionChange (selection) {
+  emit('selection-change', selection);
+}
+function handleUpdate (row) {
+  emit('update', row);
+}
+function handleRevoke (row) {
+  emit('revoke', row);
+}
+function handleDelete (row) {
+  emit('delete', row);
+}
+function cleartable () {
+  tableRef.value.clearSelection()
+}
+getList()
+defineExpose({
+  getList,
+  cleartable
+})
+</script>
