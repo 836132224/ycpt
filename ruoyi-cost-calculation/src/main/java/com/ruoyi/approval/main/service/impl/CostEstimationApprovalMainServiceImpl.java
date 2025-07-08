@@ -150,6 +150,7 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
         costEstimationApprovalMain.setCreateTime(DateUtils.getNowDate());
         costEstimationApprovalMainMapper.insertCostEstimationApprovalMain(costEstimationApprovalMain);
         List<CostEstimationApprovalDetails> costEstimationApprovalDetailsList = costEstimationApprovalMain.getCostEstimationApprovalDetailsList();
+        List<CostEstimationProduct> costEstimationProductList = new ArrayList<>();
         for (CostEstimationApprovalDetails costEstimationApprovalDetails : costEstimationApprovalDetailsList) {
             // 1. 设置工作节点ID（单次设置即可）
             SnowflakeIdGenerator.setWorkerId(1);
@@ -166,7 +167,7 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
             String subject = costEstimationProduct.getSubject();
             String productName = costEstimationProduct.getProductName();
             productNames = productNames.append(productName);
-
+            costEstimationProductList.add(costEstimationProduct);
             //查询产品的审批人数
             List<CostEstimationApprovalDetailsFlow> flowList = new ArrayList<>();
             if (subject.equals("0")) {
@@ -212,9 +213,9 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
 
         }
         int i = costEstimationApprovalDetailsMapper.addBatch(costEstimationApprovalDetailsList);
-
+        costEstimationApprovalMain.setCostEstimationProductList(costEstimationProductList);
         String userId = SecurityUtils.getUserId();
-        SysUser sysUser = sysUserMapper.selectUserById(userId);
+
 
         JSONArray formData = new JSONArray();
 
@@ -247,6 +248,13 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
         JSONObject jsonObject = feishuApprovalService.submitCBApproval(userId, form);
         //获取飞书审批id
         String instanceCode = jsonObject.getJSONObject("data").getString("instance_code");
+        if(Objects.nonNull(instanceCode)){
+            for (int k = 0; k < costEstimationProductList.size(); k++) {
+                costEstimationProductList.get(k).setApproveStatus(1L);
+            }
+            costEstimationProductMapper.updateBatch(costEstimationProductList);
+        }
+
         costEstimationApprovalMain.setApprovalId(instanceCode);
         //根据审批实例获取审批状态
         JSONObject approvalStatus = feishuApprovalService.getApprovalStatus(instanceCode);
