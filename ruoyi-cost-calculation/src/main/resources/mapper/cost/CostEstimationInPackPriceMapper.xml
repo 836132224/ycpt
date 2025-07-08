@@ -68,6 +68,8 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         </if>
         sys_dept d ON u.dept_id = d.dept_id AND d.del_flag = '0'
         <where>
+            and ceipp.del_flag = '0'
+            <if test="id != null "> and ceipp.id = #{id}</if>
             <if test="createTime != null "> and ceipp.create_time = #{createTime}</if>
             <if test="approvalDetailsId != null "> and ceipp.approval_details_id = #{approvalDetailsId}</if>
             <if test="materialCode != null  and materialCode != ''"> and ceipp.material_code = #{materialCode}</if>
@@ -85,6 +87,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     <select id="selectCostEstimationInPackPriceById" parameterType="Long" resultMap="CostEstimationInPackPriceResult">
         <include refid="selectCostEstimationInPackPriceVo"/>
         where ceipp.id = #{id}
+        and ceipp.del_flag = '0'
     </select>
 
     <insert id="insertCostEstimationInPackPrice" parameterType="CostEstimationInPackPrice">

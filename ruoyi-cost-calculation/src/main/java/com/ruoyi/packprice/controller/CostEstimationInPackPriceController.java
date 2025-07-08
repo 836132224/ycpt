@@ -60,6 +60,7 @@ public class CostEstimationInPackPriceController extends BaseController
     @GetMapping(value = "/{id}")
     public AjaxResult getInfo(@PathVariable("id") Long id)
     {
+        costEstimationInPackPriceService.checkUserDataScope(id);
         return success(costEstimationInPackPriceService.selectCostEstimationInPackPriceById(id));
     }
 

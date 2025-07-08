@@ -32,7 +32,7 @@ public interface ICostEstimationInPackPriceService
     /**
      * 检查用户权限
      */
-    public void checkUserDataScope();
+    public void checkUserDataScope(Long id);
 
 
     /**
