@@ -112,7 +112,6 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                 costEstimationProductList.add(costEstimationProduct);
             }
             //产品数据纳入对应审批主表中
-//            estimationApprovalMain.setCostEstimationApprovalDetailsList(costEstimationApprovalDetailsList);
             estimationApprovalMain.setCostEstimationProductList(costEstimationProductList);
         }
         return costEstimationApprovalMains;
@@ -142,8 +141,8 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
             costEstimationApprovalMain.setApprovalNo(String.valueOf(approvalNo));
         }
         costEstimationApprovalMain.setApprovalStatus("0");
-        costEstimationApprovalMain.setCreateBy("admin");
-        costEstimationApprovalMain.setUpdateBy("admin");
+        costEstimationApprovalMain.setCreateBy(SecurityUtils.getUsername());
+        costEstimationApprovalMain.setUpdateBy(SecurityUtils.getUsername());
         costEstimationApprovalMain.setId(id);
         costEstimationApprovalMain.setUpdateTime(DateUtils.getNowDate());
         costEstimationApprovalMain.setCreateTime(DateUtils.getNowDate());
@@ -158,9 +157,9 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
             costEstimationApprovalDetails.setId(detailId);
             costEstimationApprovalDetails.setApprovalId(approvalNo);
             costEstimationApprovalDetails.setCreateTime(DateUtils.getNowDate());
-            costEstimationApprovalDetails.setCreateBy("admin");
+            costEstimationApprovalDetails.setCreateBy(SecurityUtils.getUsername());
             costEstimationApprovalDetails.setUpdateTime(DateUtils.getNowDate());
-            costEstimationApprovalDetails.setUpdateBy("admin");
+            costEstimationApprovalDetails.setUpdateBy(SecurityUtils.getUsername());
             CostEstimationProduct costEstimationProduct = costEstimationProductMapper.selectCostEstimationProductById(costEstimationApprovalDetails.getProductId());
             String subject = costEstimationProduct.getSubject();
             String productName = costEstimationProduct.getProductName();
@@ -299,10 +298,10 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                 SysUser sysUser = sysUserMapper.selectUserByUserName(userName);
                 String userId = sysUser.getUserId();
                 boolean approvalResult = feishuApprovalService.cancelApprovalInstance(approvalCodeNew, approvalId, userId);
-                if (approvalResult) {
-                    return i;
-                } else {
-                    return 0;
+                if(!approvalResult){
+                    throw new RuntimeException("撤回审批失败");
+                }else {
+                    continue;
                 }
             }
         }

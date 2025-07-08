@@ -34,9 +34,8 @@ public class CostEstimationApprovalMainController extends BaseController
     /**
      * 查询成本测算审批主列表
      */
-//    @PreAuthorize("@ss.hasPermi('approval:main:list')")
+    @PreAuthorize("@ss.hasPermi('approval:main:list')")
     @GetMapping("/list")
-    @Anonymous
     public TableDataInfo list(CostEstimationApprovalMain costEstimationApprovalMain)
     {
         startPage();
@@ -60,9 +59,8 @@ public class CostEstimationApprovalMainController extends BaseController
     /**
      * 获取成本测算审批主详细信息
      */
-//    @PreAuthorize("@ss.hasPermi('approval:main:query')")
+    @PreAuthorize("@ss.hasPermi('approval:main:query')")
     @GetMapping(value = "/details/{id}")
-    @Anonymous
     public AjaxResult getInfo(@PathVariable("id") Long id)
     {
         return success(costEstimationApprovalMainService.selectCostEstimationApprovalMainById(id));
@@ -71,10 +69,9 @@ public class CostEstimationApprovalMainController extends BaseController
     /**
      * 新增成本测算审批主
      */
-//    @PreAuthorize("@ss.hasPermi('approval:main:add')")
+    @PreAuthorize("@ss.hasPermi('approval:main:add')")
     @Log(title = "成本测算审批主", businessType = BusinessType.INSERT)
     @PostMapping
-    @Anonymous
     public AjaxResult add(@RequestBody CostEstimationApprovalMain costEstimationApprovalMain)
     {
         return toAjax(costEstimationApprovalMainService.insertCostEstimationApprovalMain(costEstimationApprovalMain));
@@ -94,7 +91,6 @@ public class CostEstimationApprovalMainController extends BaseController
 
 
     @PutMapping("/editBatch")
-    @Anonymous
     public AjaxResult editBatch(@RequestBody List<CostEstimationApprovalMain> costEstimationApprovalMainList)
     {
         return toAjax(costEstimationApprovalMainService.updateBatch(costEstimationApprovalMainList));

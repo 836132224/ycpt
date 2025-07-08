@@ -85,8 +85,8 @@ public class CostEstimationApprovalDetailsController extends BaseController
     /**
      * 批量新增产品信息到测算基础信息列表
      */
-//    @PreAuthorize("@ss.hasPermi('approval:details:addBatch')")
-//    @Log(title = "批量新增产品信息到测算基础信息列表", businessType = BusinessType.INSERT)
+    @PreAuthorize("@ss.hasPermi('approval:details:addBatch')")
+    @Log(title = "批量新增产品信息到测算基础信息列表", businessType = BusinessType.INSERT)
     @PostMapping("/addBatch")
     @Anonymous
     public AjaxResult addBatch(@RequestBody List<CostEstimationApprovalDetails> costEstimationApprovalDetailsList)
