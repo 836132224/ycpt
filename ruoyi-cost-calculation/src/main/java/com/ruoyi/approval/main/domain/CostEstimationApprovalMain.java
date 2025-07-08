@@ -1,5 +1,6 @@
 package com.ruoyi.approval.main.domain;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
 import com.ruoyi.approval.detail.domain.CostEstimationApprovalDetails;
 import com.ruoyi.product.domain.CostEstimationProduct;
 import org.apache.commons.lang3.builder.ToStringBuilder;
@@ -20,6 +21,7 @@ public class CostEstimationApprovalMain extends BaseEntity
     private static final long serialVersionUID = 1L;
 
     /** 审批主键ID */
+    @JsonFormat(shape = JsonFormat.Shape.STRING)
     private Long id;
 
     /** 飞书审批id */

@@ -61,6 +61,7 @@ public class CostEstimationApprovalMainController extends BaseController
      */
 //    @PreAuthorize("@ss.hasPermi('approval:main:query')")
     @GetMapping(value = "/details/{id}")
+    @Anonymous
     public AjaxResult getInfo(@PathVariable("id") Long id)
     {
         return success(costEstimationApprovalMainService.selectCostEstimationApprovalMainById(id));

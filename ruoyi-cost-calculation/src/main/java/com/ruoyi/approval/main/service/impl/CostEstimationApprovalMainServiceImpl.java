@@ -128,6 +128,7 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
         StringBuilder productNames = new StringBuilder();
         Date tomorrow = DateUtils.addDays(DateUtils.getNowDate(), 1);
         SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
+        long newId = IdGenerator.generateTimestampWithRandom(4);
         String submitTime = sdf.format(tomorrow);
         // 1. 设置工作节点ID（单次设置即可）
         SnowflakeIdGenerator.setWorkerId(1);
@@ -143,7 +144,7 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
         costEstimationApprovalMain.setApprovalStatus("0");
         costEstimationApprovalMain.setCreateBy(SecurityUtils.getUsername());
         costEstimationApprovalMain.setUpdateBy(SecurityUtils.getUsername());
-        costEstimationApprovalMain.setId(id);
+        costEstimationApprovalMain.setId(newId);
         costEstimationApprovalMain.setUpdateTime(DateUtils.getNowDate());
         costEstimationApprovalMain.setCreateTime(DateUtils.getNowDate());
         costEstimationApprovalMainMapper.insertCostEstimationApprovalMain(costEstimationApprovalMain);
@@ -152,7 +153,7 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
             // 1. 设置工作节点ID（单次设置即可）
             SnowflakeIdGenerator.setWorkerId(1);
             // 2. 直接生成ID
-            long detailId = SnowflakeIdGenerator.nextId();
+            long detailId = IdGenerator.generateTimestampWithRandom(4);
             System.out.println("雪花id: " + id);
             costEstimationApprovalDetails.setId(detailId);
             costEstimationApprovalDetails.setApprovalId(approvalNo);

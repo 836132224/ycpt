@@ -1,5 +1,6 @@
 package com.ruoyi.approval.flow.domain;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
 import org.apache.commons.lang3.builder.ToStringBuilder;
 import org.apache.commons.lang3.builder.ToStringStyle;
 import com.ruoyi.common.annotation.Excel;
@@ -16,6 +17,7 @@ public class CostEstimationApprovalDetailsFlow extends BaseEntity
     private static final long serialVersionUID = 1L;
 
     /** 主键ID */
+    @JsonFormat(shape = JsonFormat.Shape.STRING)
     private Long id;
 
     /** 审批明细表ID */
