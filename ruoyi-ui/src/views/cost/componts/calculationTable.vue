@@ -114,7 +114,7 @@ async function getList () {
   loading.value = true;
   const response = await apiName.value(queryParams.value)
   mainList.value = response.rows;
-  isExpandAll.value[0] = mainList.value[0].id
+  isExpandAll.value[0] = mainList.value[0]?.id
   total.value = response.total;
   loading.value = false;
 }
