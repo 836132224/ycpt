@@ -74,4 +74,6 @@ public interface CostEstimationApprovalMainMapper
     int updateBatch(@Param("list") List<CostEstimationApprovalMain> list);
 
 
+    CostEstimationApprovalMain  selectByApprovalNo(String approvalNo);
+
 }

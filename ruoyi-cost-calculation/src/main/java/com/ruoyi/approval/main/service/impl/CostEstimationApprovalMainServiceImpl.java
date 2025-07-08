@@ -292,16 +292,18 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
         for (int i = 0; i < costEstimationApprovalMainList.size(); i++) {
             boolean result = costEstimationApprovalMainList.get(i).getApprovalStatus().equals("3");
             if (result) {
-                String approvalId = costEstimationApprovalMainList.get(i).getApprovalId();
+                String approvalNo = costEstimationApprovalMainList.get(i).getApprovalNo();
+                CostEstimationApprovalMain costEstimationApprovalMain = costEstimationApprovalMainMapper.selectByApprovalNo(approvalNo);
+                String approvalId = costEstimationApprovalMain.getApprovalId();
                 String approvalCodeNew = feishuConfig.getApprovalCodeNew();
-                String userName = costEstimationApprovalMainList.get(i).getCreateBy();
+                String userName = costEstimationApprovalMain.getCreateBy();
                 SysUser sysUser = sysUserMapper.selectUserByUserName(userName);
                 String userId = sysUser.getUserId();
                 boolean approvalResult = feishuApprovalService.cancelApprovalInstance(approvalCodeNew, approvalId, userId);
-                if(!approvalResult){
-                    throw new RuntimeException("撤回审批失败");
-                }else {
+                if(approvalResult){
                     continue;
+                }else {
+                    throw new RuntimeException("撤回审批失败");
                 }
             }
         }

@@ -51,6 +51,10 @@
         <include refid="selectCostEstimationApprovalMainVo"/>
         where id = #{id} and del_flag = 0
     </select>
+    <select id="selectByApprovalNo" resultMap="CostEstimationApprovalMainResult">
+        <include refid="selectCostEstimationApprovalMainVo"/>
+        where approval_no = #{approvalNo} and del_flag = 0
+    </select>
 
     <insert id="insertCostEstimationApprovalMain" parameterType="CostEstimationApprovalMain">
         insert into cost_estimation_approval_main
