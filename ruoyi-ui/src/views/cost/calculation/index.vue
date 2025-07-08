@@ -42,14 +42,13 @@
         <el-button type="warning" plain icon="Download" @click="handleExport"
           v-hasPermi="['cost:main:export']">导出</el-button>
       </el-col>
-      <!-- <right-toolbar v-model:showSearch="showSearch" @queryTable="getList"></right-toolbar> -->
     </el-row>
     <calculationTable v-model:queryParams="queryParams" v-model:isEdit="isEdit" v-model:apiName="apiNameTable"
       @selection-change="handleSelectionChange" @update="handleUpdate" @revoke="handleRevoke" @delete="handleDelete"
       ref="tableRef">
     </calculationTable>
     <!-- 添加或修改成本测算审批主对话框 -->
-    <el-dialog title="选择产品信息" v-model="open" width="80%" append-to-body>
+    <el-dialog :title="title" v-model="open" width="80%" append-to-body>
       <el-row :gutter="20">
         <el-col :span="12" style="display: flex;flex-direction: column;height:60vh;">
           <el-form ref="productRef" :model="productInfo.form" :rules="productInfo.rules" label-width="100px"
@@ -65,7 +64,8 @@
         <el-col :span="12" style="display: flex;flex-direction: column;height:60vh;">
           <div style="flex: 1;">
             <productTable @selection-change="handleSelectionProd" ref="productTableRef"
-              v-model:queryParams="productInfo.queryParams" :isDelete="false" v-model:apiName="apiName">
+              v-model:queryParams="productInfo.queryParams" :isDelete="false" v-model:apiName="apiName"
+              @handleUpdate="handleUpdateProduct">
             </productTable>
           </div>
           <div style="align-self: end;margin-top: 10px;">
@@ -219,13 +219,15 @@ function handleSelectionChange (selection) {
 function handleAdd () {
   cancelBtn()
   open.value = true;
-  title.value = "添加成本测算审批主";
+  productInfo.value.queryParams.approvalId = null
+  apiName.value = listProduct
+  title.value = "添加产品信息";
 }
 
 /** 修改按钮操作 */
 function handleUpdate (row) {
   open.value = true;
-  title.value = "修改成本测算审批主";
+  title.value = "修改产品信息";
   apiName.value = listDetails
   productInfo.value.queryParams.approvalId = row.id
 }
@@ -311,12 +313,22 @@ function handleExport () {
 function submitForm () {
   proxy.$refs["productRef"].validate(valid => {
     if (valid) {
-      productInfo.value.form.scene = '1';
-      addProduct(productInfo.value.form).then(response => {
-        proxy.$modal.msgSuccess("新增成功");
-        cancelForm()
-        productTableRef.value?.getProductList();
-      });
+      if (productInfo.value.form.id == null) {
+        productInfo.value.form.scene = '1';
+        if (title.value == '添加产品信息') productInfo.value.form.def1 = 0
+        else productInfo.value.form.def1 = 1
+        addProduct(productInfo.value.form).then(response => {
+          proxy.$modal.msgSuccess("新增成功");
+          cancelForm()
+          productTableRef.value?.getProductList();
+        });
+      } else {
+        updateProduct(productInfo.value.form).then(response => {
+          proxy.$modal.msgSuccess("修改成功");
+          cancelForm()
+          productTableRef.value?.getProductList();
+        });
+      }
     }
   });
 }
@@ -343,7 +355,6 @@ function cancelForm () {
 function saveForm () {
   addApprovalDetails({ hasSecond: 0, costEstimationApprovalDetailsList: prodList.value }).then(res => {
     proxy.$modal.msgSuccess('测算提交成功');
-
     productTableRef.value?.getProductList();
     tableRef.value?.getList()
     cancelBtn()
@@ -366,6 +377,12 @@ function handleSelectionProd (selection) {
   prodList.value = Array.from(new Set(prodList.value))
 }
 
+function handleUpdateProduct (row) {
+  cancelForm();
+  getProduct(row.id).then(response => {
+    productInfo.value.form = response.data;
+  });
+}
 
 
 </script>
