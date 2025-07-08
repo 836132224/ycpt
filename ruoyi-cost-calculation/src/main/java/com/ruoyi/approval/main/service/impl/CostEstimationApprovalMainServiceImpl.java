@@ -181,6 +181,20 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                     flow.setApprovalDetailsId(detailId);
                     //西巨审批人详细信息
                     List<SysUserDetails> sysUserDetails = costEstimationApprovalDetailsMapper.selectUserDetails();
+                    for (int j = 0; j < sysUserDetails.size(); j++) {
+                        String roleKey = sysUserDetails.get(j).getRoleKey();
+                        if(roleKey.equals("cost_formula")){
+                            flow.setApprovalNode(1L);
+                        }else if(roleKey.equals("in_pack_quotation")){
+                            flow.setApprovalNode(2L);
+                        }else if(roleKey.equals("cost_out_pack_quotation")){
+                            flow.setApprovalNode(3L);
+                        }else if(roleKey.equals("cost_production_hours")){
+                            flow.setApprovalNode(4L);
+                        }else {
+                            flow.setApprovalNode(5L);
+                        }
+                    }
                     String userName = sysUserDetails.get(i).getUserName();
                     flow.setLoginName(userName);
                     flow.setCreateBy(SecurityUtils.getUsername());
@@ -199,6 +213,20 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                     flow.setCreateTime(DateUtils.getNowDate());
                     flow.setApprovalDetailsId(detailId);
                     List<SysUserDetails> sysUserDetails = costEstimationApprovalDetailsMapper.selectSJUserDetails();
+                    for (int j = 0; j < sysUserDetails.size(); j++) {
+                        String roleKey = sysUserDetails.get(j).getRoleKey();
+                        if(roleKey.equals("sj_cost_formula")){
+                            flow.setApprovalNode(1L);
+                        }else if(roleKey.equals("sj_in_pack_quotation")){
+                            flow.setApprovalNode(2L);
+                        }else if(roleKey.equals("sj_cost_out_pack_quotation")){
+                            flow.setApprovalNode(3L);
+                        }else if(roleKey.equals("sj_cost_production_hours")){
+                            flow.setApprovalNode(4L);
+                        }else {
+                            flow.setApprovalNode(5L);
+                        }
+                    }
                     String userName = sysUserDetails.get(i).getUserName();
                     flow.setLoginName(userName);
                     flow.setCreateBy(SecurityUtils.getUsername());
