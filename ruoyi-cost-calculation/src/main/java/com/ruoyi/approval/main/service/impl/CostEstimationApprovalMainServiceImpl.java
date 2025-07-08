@@ -233,28 +233,27 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
         submitTimeObject.put("value", submitTime);
         formData.add(submitTimeObject);
 
-//        String[] openIds = {"ou_4fe6aa1cf1a7382e9ebc2c6511b14027", "ou_012e432c174dd7ba874f75d6994350f6",
-//                "ou_43fc0f01e452f09ac6bb29ad76d1d826"};
+//            String[] openIds = {"ou_4fe6aa1cf1a7382e9ebc2c6511b14027", "ou_012e432c174dd7ba874f75d6994350f6",
+//                    "ou_43fc0f01e452f09ac6bb29ad76d1d826"};
 //
-//        JSONObject contactObject = new JSONObject();
-//        contactObject.put("id", "widget17518697905600001");
-//        contactObject.put("name", "联系人");
-//        contactObject.put("type", "contact");
-//        contactObject.put("value", openIds);
-//        contactObject.put("open_ids", openIds);
-//        formData.add(contactObject);
+//            JSONObject contactObject = new JSONObject();
+//            contactObject.put("id", "widget17518697905600001");
+//            contactObject.put("name", "联系人");
+//            contactObject.put("type", "contact");
+//            contactObject.put("value", openIds);
+//            contactObject.put("open_ids", openIds);
+//            formData.add(contactObject);
 
         String form = JSONArray.toJSONString(formData);
         JSONObject jsonObject = feishuApprovalService.submitCBApproval(userId, form);
         //获取飞书审批id
         String instanceCode = jsonObject.getJSONObject("data").getString("instance_code");
-        if(Objects.nonNull(instanceCode)){
+        if (Objects.nonNull(instanceCode)) {
             for (int k = 0; k < costEstimationProductList.size(); k++) {
                 costEstimationProductList.get(k).setApproveStatus(1L);
             }
             costEstimationProductMapper.updateBatch(costEstimationProductList);
         }
-
         costEstimationApprovalMain.setApprovalId(instanceCode);
         //根据审批实例获取审批状态
         JSONObject approvalStatus = feishuApprovalService.getApprovalStatus(instanceCode);
@@ -299,7 +298,7 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
     @Override
     public int updateBatch(List<CostEstimationApprovalMain> costEstimationApprovalMainList) {
         for (int i = 0; i < costEstimationApprovalMainList.size(); i++) {
-            if(Objects.isNull(costEstimationApprovalMainList.get(i).getDelFlag())){
+            if (Objects.isNull(costEstimationApprovalMainList.get(i).getDelFlag())) {
                 boolean result = costEstimationApprovalMainList.get(i).getApprovalStatus().equals("3");
                 if (result) {
                     String approvalNo = costEstimationApprovalMainList.get(i).getApprovalNo();
@@ -310,14 +309,24 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                     SysUser sysUser = sysUserMapper.selectUserByUserName(userName);
                     String userId = sysUser.getUserId();
                     boolean approvalResult = feishuApprovalService.cancelApprovalInstance(approvalCodeNew, approvalId, userId);
-                    if(approvalResult){
+                    if (approvalResult) {
                         costEstimationApprovalMain.setApprovalStatus("3");
                         costEstimationApprovalMainMapper.updateCostEstimationApprovalMain(costEstimationApprovalMain);
-                    }else {
+                        List<CostEstimationApprovalDetails> costEstimationApprovalDetailsList = costEstimationApprovalDetailsMapper.selectDetailsListByApprovalNo(approvalNo);
+                        List<CostEstimationProduct> costEstimationProductList = new ArrayList<>();
+                        for (int j = 0; j < costEstimationApprovalDetailsList.size(); j++) {
+                            CostEstimationProduct costEstimationProduct = new CostEstimationProduct();
+                            Long productId = costEstimationApprovalDetailsList.get(j).getProductId();
+                            costEstimationProduct.setId(productId);
+                            costEstimationProduct.setApproveStatus(0L);
+                            costEstimationProductList.add(costEstimationProduct);
+                        }
+                        int updateResult = costEstimationProductMapper.updateBatch(costEstimationProductList);
+                    } else {
                         throw new RuntimeException("撤回审批失败");
                     }
                 }
-            }else if(Objects.isNull(costEstimationApprovalMainList.get(i).getApprovalStatus())){
+            } else if (Objects.isNull(costEstimationApprovalMainList.get(i).getApprovalStatus())) {
                 costEstimationApprovalDetailsMapper.deleteBatchByApprovalNo(costEstimationApprovalMainList.get(i).getApprovalNo());
                 return costEstimationApprovalMainMapper.updateBatch(costEstimationApprovalMainList);
             }
