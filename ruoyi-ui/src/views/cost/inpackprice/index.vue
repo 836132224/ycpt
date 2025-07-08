@@ -55,45 +55,25 @@
     </el-row>
     <calculationTable v-model:queryParams="queryParams" v-model:apiName="apiNameTable"
       @selection-change="handleSelectionChange" ref="tableRef">
+      <template #tableColumn>
+        <el-table-column label="自定义操作" align="center" width="150">
+          <template #default="scope">
+            测试
+          </template>
+        </el-table-column>
+      </template>
+      <template #productColumn>
+        <el-table-column label="操作" align="center" width="120">
+          <template #default="scope">
+            操作
+          </template>
+        </el-table-column>
+      </template>
     </calculationTable>
-    <!-- <el-table v-loading="loading" :data="inpackpriceList" @selection-change="handleSelectionChange">
-      <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="创建时间" align="center" prop="createTime" width="180">
-        <template #default="scope">
-          <span>{{ parseTime(scope.row.createTime, '{y}-{m}-{d}') }}</span>
-        </template>
-</el-table-column>
-<el-table-column label="审批明细表ID" align="center" prop="approvalDetailsId" />
-<el-table-column label="包材编码" align="center" prop="materialCode" />
-<el-table-column label="包材名称" align="center" prop="materialName" />
-<el-table-column label="规格" align="center" prop="specs" />
-<el-table-column label="起订量" align="center" prop="minMum" />
-<el-table-column label="采购报价" align="center" prop="purchasePrice" />
-<el-table-column label="阶梯量" align="center" prop="stepQuantity" />
-<el-table-column label="报价" align="center" prop="quotePrice" />
-<el-table-column label="报价背景" align="center" prop="quotePriceBackground" />
-<el-table-column label="备注" align="center" prop="remark" />
-<el-table-column label="操作" align="center" class-name="small-padding fixed-width">
-  <template #default="scope">
-          <el-button link type="primary" icon="Edit" @click="handleUpdate(scope.row)"
-            v-hasPermi="['cost:inpackprice:edit']">修改</el-button>
-          <el-button link type="primary" icon="Delete" @click="handleDelete(scope.row)"
-            v-hasPermi="['cost:inpackprice:remove']">删除</el-button>
-        </template>
-</el-table-column>
-</el-table>
-
-<pagination v-show="total > 0" :total="total" v-model:page="queryParams.pageNum" v-model:limit="queryParams.pageSize"
-  @pagination="getList" /> -->
 
     <!-- 添加或修改内包材报价对话框 -->
     <el-dialog :title="title" v-model="open" width="500px" append-to-body>
       <el-form ref="inpackpriceRef" :model="form" :rules="rules" label-width="80px">
-
-        <el-form-item label="主键ID" prop="id">
-          <el-input v-model="form.id" placeholder="请输入主键ID" />
-        </el-form-item>
-
         <el-form-item label="审批明细表ID" prop="approvalDetailsId">
           <el-input v-model="form.approvalDetailsId" placeholder="请输入审批明细表ID" />
         </el-form-item>
@@ -124,24 +104,6 @@
         <el-form-item label="备注" prop="remark">
           <el-input v-model="form.remark" type="textarea" placeholder="请输入内容" />
         </el-form-item>
-        <el-form-item label="删除标识" prop="delFlag">
-          <el-input v-model="form.delFlag" placeholder="请输入删除标识" />
-        </el-form-item>
-        <el-form-item label="预留字段1" prop="def1">
-          <el-input v-model="form.def1" placeholder="请输入预留字段1" />
-        </el-form-item>
-        <el-form-item label="预留字段2" prop="def2">
-          <el-input v-model="form.def2" placeholder="请输入预留字段2" />
-        </el-form-item>
-        <el-form-item label="预留字段3" prop="def3">
-          <el-input v-model="form.def3" placeholder="请输入预留字段3" />
-        </el-form-item>
-        <el-form-item label="预留字段4" prop="def4">
-          <el-input v-model="form.def4" placeholder="请输入预留字段4" />
-        </el-form-item>
-        <el-form-item label="预留字段5" prop="def5">
-          <el-input v-model="form.def5" placeholder="请输入预留字段5" />
-        </el-form-item>
       </el-form>
       <template #footer>
         <div class="dialog-footer">
@@ -154,8 +116,9 @@
 </template>
 
 <script setup name="Inpackprice">
+import { listMain, getMain, delMain, addMain, updateMain, updateMainBatch, listDetails } from "@/api/cost/calculation/main.js";
 import { listInpackprice, getInpackprice, delInpackprice, addInpackprice, updateInpackprice } from "@/api/cost/inpackprice";
-
+import calculationTable from "../componts/calculationTable.vue";
 const { proxy } = getCurrentInstance();
 
 const inpackpriceList = ref([]);
@@ -167,6 +130,7 @@ const single = ref(true);
 const multiple = ref(true);
 const total = ref(0);
 const title = ref("");
+const apiNameTable = ref(listMain)
 
 const data = reactive({
   form: {},

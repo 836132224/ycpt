@@ -20,6 +20,7 @@
                 </span>
               </template>
             </el-table-column>
+            <slot name="productColumn"></slot>
           </el-table>
         </template>
       </el-table-column>
@@ -29,8 +30,7 @@
           {{ item.formatter(scope.row[item.prop]) }}
         </template>
       </el-table-column>
-
-      <slot></slot>
+      <slot name="tableColumn"></slot>
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width" v-if="isEdit">
         <template #default="scope">
           <el-button link type="primary" @click="handleRevoke(scope.row)" v-hasPermi="['cost:main:edit']"

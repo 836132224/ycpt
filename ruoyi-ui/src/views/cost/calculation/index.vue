@@ -311,12 +311,13 @@ function handleExport () {
 }
 
 function submitForm () {
+  console.log(productInfo.value.queryParams.approvalId);
   proxy.$refs["productRef"].validate(valid => {
     if (valid) {
       if (productInfo.value.form.id == null) {
         productInfo.value.form.scene = '1';
         if (title.value == '添加产品信息') productInfo.value.form.def1 = 0
-        else productInfo.value.form.def1 = 1
+        else productInfo.value.form.def1 = productInfo.value.queryParams.approvalId
         addProduct(productInfo.value.form).then(response => {
           proxy.$modal.msgSuccess("新增成功");
           cancelForm()
@@ -353,9 +354,25 @@ function cancelForm () {
   proxy.resetForm("productRef");
 }
 function saveForm () {
+  console.log(productInfo.value.queryParams.approvalId);
+  if (prodList.value.length == 0) {
+    proxy.$message.error('请选择产品');
+    return
+  }
   let def1 = null
   if (title.value == '添加产品信息') def1 = 0
-  else def1 = 1
+  else def1 = productInfo.value.queryParams.approvalId
+  const isStatusTrue = prodList.value.some(res => res.approveStatus == 1)
+  if (isStatusTrue) {
+    proxy.$message.error('数据已提交审批,请勿重复提交');
+    return
+  }
+  const firstSubject = prodList.value[0]?.subject
+  const result = prodList.value.every(item => item.subject == firstSubject);
+  if (!result) {
+    proxy.$message.error('主体不一致,请重新选择');
+    return
+  }
   addApprovalDetails({ hasSecond: 0, def1, costEstimationApprovalDetailsList: prodList.value }).then(res => {
     proxy.$modal.msgSuccess('测算提交成功');
     productTableRef.value?.getProductList();
