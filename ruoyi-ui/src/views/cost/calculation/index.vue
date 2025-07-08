@@ -42,7 +42,7 @@
         <el-button type="warning" plain icon="Download" @click="handleExport"
           v-hasPermi="['cost:main:export']">导出</el-button>
       </el-col>
-      <right-toolbar v-model:showSearch="showSearch" @queryTable="getList"></right-toolbar>
+      <!-- <right-toolbar v-model:showSearch="showSearch" @queryTable="getList"></right-toolbar> -->
     </el-row>
     <calculationTable v-model:queryParams="queryParams" v-model:isEdit="isEdit" v-model:apiName="apiNameTable"
       @selection-change="handleSelectionChange" @update="handleUpdate" @revoke="handleRevoke" @delete="handleDelete"
@@ -75,9 +75,7 @@
         </el-col>
       </el-row>
     </el-dialog>
-    <el-dialog v-model="prevListVisible" title="包装结构图缩略图" width="80%" :before-close="handleClose">
-      <imgLists v-model:fileList="prevList" v-model:prevType="prevType"></imgLists>
-    </el-dialog>
+
   </div>
 </template>
 
@@ -87,9 +85,8 @@ import { listProduct, getProduct, delProduct, addProduct, updateProduct, addAppr
 import addProductVue from "../componts/addProduct.vue";
 import productTable from "../componts/productTable.vue";
 import calculationTable from "../componts/calculationTable.vue";
-import imgLists from "../componts/imgLists.vue";
+
 const { proxy } = getCurrentInstance();
-const { scene, subject } = proxy.useDict('scene', 'subject');
 const validateRoi = (rule, value, callback) => {
   const regex = /^(?:\d+(?:\.\d{1,3})?)?$/; // 正则表达式，匹配整数或两位小数
   if (value) {
@@ -104,19 +101,13 @@ const validateRoi = (rule, value, callback) => {
 }
 const apiName = ref(listProduct)
 const apiNameTable = ref(listMain)
-const mainList = ref([]);
 const open = ref(false);
-const loading = ref(true);
 const showSearch = ref(true);
 const ids = ref([]);
 const isEdit = ref(true)
 const single = ref(true);
 const multiple = ref(true);
-const total = ref(0);
 const title = ref("");
-const prevListVisible = ref(false)
-const prevList = ref([])
-const prevType = ref('view')
 const productTableRef = ref(null)
 const tableRef = ref(null)
 const prodList = ref([])
@@ -124,8 +115,6 @@ const toDay = new Date()
 const year = toDay.getFullYear();
 const month = String(toDay.getMonth() + 1).padStart(2, '0');
 const day = String(toDay.getDate()).padStart(2, '0');
-const isExpandAll = ref(true)
-const refreshTable = ref(true)
 const productInfo = ref({
   open: false,
   queryParams: {
@@ -202,34 +191,10 @@ const data = reactive({
 
 const { queryParams } = toRefs(data);
 
-/** 查询成本测算审批主列表 */
-function getList () {
-  loading.value = true;
-  listMain(queryParams.value).then(response => {
-    mainList.value = response.rows;
-    total.value = response.total;
-    loading.value = false;
-  });
-}
-const columnList = ref([
-  { label: '产品名称', prop: 'productName', fixed: 'left', formatter: (v) => v },
-  { label: '产品简称', prop: 'productShotName', formatter: (v) => v },
-  { label: '产品编码', prop: 'productCode', formatter: (v) => v },
-  { label: '规格', prop: 'specs', formatter: (v) => v },
-  { label: '建议零售价', prop: 'msrp', width: 180, formatter: (v) => v?.toFixed(3) },
-  { label: '产品等级', prop: 'productGrade', formatter: (v) => v },
-  { label: '主控渠道', prop: 'mainControlChannel', formatter: (v) => v },
-  { label: '预计上市时间', prop: 'expectedTime', width: 180, formatter: (v) => v },
-  { label: '预估成本', prop: 'estimatedCost', formatter: (v) => v?.toFixed(3) },
-  { label: '主体', prop: 'subject', formatter: (v) => subject.value.find(item => item.value == v)?.label },
-  { label: '测算场景', prop: 'scene', formatter: (v) => scene.value.find(item => item.value == v)?.label },
-  { label: '包装结构图', prop: 'costEstimationProductFileList', width: 180, formatter: (v) => v.length > 0 ? '有' : '无' }
-])
-
 /** 搜索按钮操作 */
 function handleQuery () {
   queryParams.value.pageNum = 1;
-  getList();
+  tableRef.value?.getList();
 }
 
 /** 重置按钮操作 */
@@ -237,13 +202,7 @@ function resetQuery () {
   proxy.resetForm("queryRef");
   handleQuery();
 }
-const approvalStatusList = ref([
-  { label: '审批中', value: '0' },
-  { label: '已通过', value: '1' },
-  { label: '已驳回', value: '2' },
-  { label: '已撤销', value: '3' },
-  { label: '已失效', value: '4' },
-])
+
 // 多选框选中数据
 function handleSelectionChange (selection) {
   ids.value = selection.map(item => {
@@ -265,15 +224,10 @@ function handleAdd () {
 
 /** 修改按钮操作 */
 function handleUpdate (row) {
-  // reset();
-  // const _id = row.id || ids.value
-  // getMain(_id).then(response => {
-  //   form.value = response.data;
   open.value = true;
   title.value = "修改成本测算审批主";
   apiName.value = listDetails
   productInfo.value.queryParams.approvalId = row.id
-  // });
 }
 
 /** 删除按钮操作 */
@@ -281,12 +235,12 @@ function handleDelete (row) {
   const isAll = ids.value.every(res => res.approvalStatus == 3)
   if (!isAll) {
     proxy.$modal.msgError('只有撤销状态的数据项才能被删除');
-    tableRef.value.cleartable();
+    tableRef.value?.cleartable();
     return;
   }
   if (row.id && row.approvalStatus != 3) {
     proxy.$modal.msgError('只有撤销状态的数据项才能被删除');
-    tableRef.value.cleartable();
+    tableRef.value?.cleartable();
     return;
   }
   let _ids = []
@@ -306,22 +260,22 @@ function handleDelete (row) {
   proxy.$modal.confirm('是否确认删除选中数据项？').then(function () {
     return updateMainBatch(_ids);
   }).then(() => {
-    getList();
-    tableRef.value.cleartable();
+    tableRef.value?.getList();
+    tableRef.value?.cleartable();
     proxy.$modal.msgSuccess("删除成功");
-  }).catch(() => { tableRef.value.cleartable(); });
+  }).catch(() => { tableRef.value?.cleartable(); });
 }
 
 function handleRevoke (row) {
   const isAll = ids.value.every(res => res.approvalStatus == 0)
   if (!isAll) {
     proxy.$modal.msgError('只有审批中状态的数据项才能被撤销');
-    tableRef.value.cleartable();
+    tableRef.value?.cleartable();
     return;
   }
   if (row.id && row.approvalStatus != 0) {
     proxy.$modal.msgError('只有审批中状态的数据项才能被撤销');
-    tableRef.value.cleartable();
+    tableRef.value?.cleartable();
     return;
   }
   let _ids = []
@@ -341,10 +295,10 @@ function handleRevoke (row) {
   proxy.$modal.confirm('是否确认撤销选中的数据项？').then(function () {
     return updateMainBatch(_ids)
   }).then(() => {
-    getList();
-    tableRef.value.cleartable();
+    tableRef.value?.getList();
+    tableRef.value?.cleartable();
     proxy.$modal.msgSuccess("撤销成功");
-  }).catch(() => { tableRef.value.cleartable(); });
+  }).catch(() => { tableRef.value?.cleartable(); });
 }
 
 /** 导出按钮操作 */
@@ -361,7 +315,7 @@ function submitForm () {
       addProduct(productInfo.value.form).then(response => {
         proxy.$modal.msgSuccess("新增成功");
         cancelForm()
-        productTableRef.value.getProductList();
+        productTableRef.value?.getProductList();
       });
     }
   });
@@ -390,8 +344,8 @@ function saveForm () {
   addApprovalDetails({ hasSecond: 0, costEstimationApprovalDetailsList: prodList.value }).then(res => {
     proxy.$modal.msgSuccess('测算提交成功');
 
-    productTableRef.value.getProductList();
-    tableRef.value.getList()
+    productTableRef.value?.getProductList();
+    tableRef.value?.getList()
     cancelBtn()
   })
 }
@@ -411,18 +365,7 @@ function handleSelectionProd (selection) {
   });
   prodList.value = Array.from(new Set(prodList.value))
 }
-function handleClick (row) {
-  prevListVisible.value = true
-  prevList.value = row.costEstimationProductFileList
-}
-function handleClose () {
-  prevListVisible.value = false
-}
-function changeExpandAll () {
-  refreshTable.value = false
-  nextTick(() => {
-    refreshTable.value = true;
-  });
-}
-getList();
+
+
+
 </script>

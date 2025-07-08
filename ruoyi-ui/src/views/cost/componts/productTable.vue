@@ -67,8 +67,10 @@ const columnList = ref([
 async function getProductList () {
   loading.value = true;
   const response = await apiName.value(queryParams.value)
-  productList.value = response.rows;
-  total.value = response.total;
+  productList.value = response.rows || response.data;
+  console.log(productList.value);
+
+  total.value = response.total || 0;
   loading.value = false;
 }
 const emit = defineEmits(['selection-change', 'handleUpdate']);

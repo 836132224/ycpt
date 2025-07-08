@@ -240,6 +240,7 @@ function handleSelectionChange (selection) {
       productId: item.id,
       productCode: item.productCode,
       subject: item.subject,
+      approveStatus: item.approveStatus,
     }
   });
   ids.value = Array.from(new Set(ids.value))
@@ -307,6 +308,17 @@ function handleExport () {
   }, `product_${new Date().getTime()}.xlsx`)
 }
 function handleCostEstimation () {
+  const isStatusTrue = ids.value.some(res => res.approveStatus == 1)
+  if (isStatusTrue) {
+    proxy.$message.error('数据已提交审批,请勿重复提交');
+    return
+  }
+  const firstSubject = ids.value[0].subject
+  const result = ids.value.every(item => item.subject == firstSubject);
+  if (!result) {
+    proxy.$message.error('主体不一致,请重新选择');
+    return
+  }
   addApprovalDetails({ hasSecond: 1, costEstimationApprovalDetailsList: ids.value }).then(res => {
     proxy.$modal.msgSuccess('二次测算提交成功');
     productTableRef.value.getProductList();

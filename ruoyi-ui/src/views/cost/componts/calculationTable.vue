@@ -45,9 +45,13 @@
 
     <pagination v-show="total > 0" :total="total" v-model:page="queryParams.pageNum"
       v-model:limit="queryParams.pageSize" @pagination="getList" />
+    <el-dialog v-model="prevListVisible" title="包装结构图缩略图" width="80%" :before-close="handleClose">
+      <imgLists v-model:fileList="prevList" v-model:prevType="prevType"></imgLists>
+    </el-dialog>
   </div>
 </template>
 <script setup>
+import imgLists from "../componts/imgLists.vue";
 import { listMain, getMain, delMain, addMain, updateMain, updateMainBatch } from "@/api/cost/calculation/main.js";
 const queryParams = defineModel('queryParams', { type: Object, default: () => ({}) });
 const isEdit = defineModel('isEdit', { type: Boolean, default: false });
@@ -57,6 +61,9 @@ const emit = defineEmits(['selection-change']);
 const { proxy } = getCurrentInstance();
 const { scene, subject } = proxy.useDict('scene', 'subject');
 
+const prevListVisible = ref(false)
+const prevList = ref([])
+const prevType = ref('view')
 const mainList = ref([]);
 const loading = ref(true);
 const isExpandAll = ref(true)
@@ -121,6 +128,13 @@ function handleDelete (row) {
 }
 function cleartable () {
   tableRef.value.clearSelection()
+}
+function handleClick (row) {
+  prevListVisible.value = true
+  prevList.value = row.costEstimationProductFileList
+}
+function handleClose () {
+  prevListVisible.value = false
 }
 getList()
 defineExpose({
