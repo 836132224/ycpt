@@ -3,6 +3,7 @@ package com.ruoyi.feishu.service;
 
 import com.alibaba.fastjson2.JSONObject;
 import com.ruoyi.feishu.dto.ApprovalBotMessageDTO;
+import org.springframework.http.HttpMethod;
 
 import java.util.Map;
 
@@ -87,4 +88,13 @@ public interface FeishuApprovalService {
      * @return
      */
     Map<String, Object> getApprovalInstance(String instanceId);
+
+    String withdrawProcess(String processId, String userId, String accessToken);
+
+    public String callFeishuApi(String url, HttpMethod method,
+                                Object body, String accessToken);
+
+
+
+    boolean cancelApprovalInstance(String approvalCode, String instanceCode, String userId);
 }

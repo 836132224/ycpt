@@ -14,10 +14,13 @@ import javax.net.ssl.X509TrustManager;
 
 import com.alibaba.fastjson2.JSON;
 import org.apache.http.HttpResponse;
+import org.apache.http.client.HttpClient;
 import org.apache.http.client.config.RequestConfig;
 import org.apache.http.client.methods.HttpPost;
+import org.apache.http.client.methods.HttpPut;
 import org.apache.http.entity.StringEntity;
 import org.apache.http.impl.client.CloseableHttpClient;
+import org.apache.http.impl.client.HttpClientBuilder;
 import org.apache.http.impl.client.HttpClients;
 import org.apache.http.util.EntityUtils;
 import org.slf4j.Logger;
@@ -25,6 +28,7 @@ import org.slf4j.LoggerFactory;
 import com.ruoyi.common.constant.Constants;
 import com.ruoyi.common.utils.StringUtils;
 import org.springframework.http.MediaType;
+
 
 /**
  * 通用http发送方法
@@ -39,6 +43,29 @@ public class HttpUtils
     // 默认超时设置(5秒连接超时，10秒读取超时)
     private static final int DEFAULT_CONNECT_TIMEOUT = 5000;
     private static final int DEFAULT_SOCKET_TIMEOUT = 10000;
+
+
+    public static String sendPutWithHeaders(String url, String jsonBody, Map<String, String> headers) {
+        try {
+            HttpClient client = HttpClientBuilder.create().build();
+            HttpPut put = new HttpPut(url);
+
+            // 设置请求头
+            for (Map.Entry<String, String> entry : headers.entrySet()) {
+                put.setHeader(entry.getKey(), entry.getValue());
+            }
+
+            // 设置请求体
+            StringEntity entity = new StringEntity(jsonBody, org.apache.http.entity.ContentType.APPLICATION_JSON);
+            put.setEntity(entity);
+
+            HttpResponse response = client.execute(put);
+            return EntityUtils.toString(response.getEntity(), StandardCharsets.UTF_8);
+        } catch (Exception e) {
+            throw new RuntimeException("发送 PUT 请求失败：" + e.getMessage());
+        }
+    }
+
 
     /**
      * 向指定 URL 发送GET方法的请求

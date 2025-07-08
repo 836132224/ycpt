@@ -3,6 +3,7 @@ package com.ruoyi.feishu.service.impl;
 import com.alibaba.fastjson2.JSON;
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.gson.JsonParser;
 import com.lark.oapi.Client;
 import com.lark.oapi.core.utils.Jsons;
@@ -53,6 +54,87 @@ public class FeishuApprovalServiceImpl implements FeishuApprovalService {
 
     @Autowired
     private FeishuApprovalService feishuApprovalService;
+
+    @Autowired
+    private ObjectMapper objectMapper;
+
+    private static final String WITHDRAW_URL =
+            "https://open.feishu.cn/open-apis/corehr/v2/process_withdraw/{process_id}";
+
+    /**
+     * 调用飞书API通用方法
+     */
+    @Override
+    public String callFeishuApi(String url, HttpMethod method,
+                                Object body, String accessToken) {
+        try {
+            // 设置请求头
+            HttpHeaders headers = new HttpHeaders();
+            headers.set("Authorization", "Bearer " + accessToken);
+            headers.setContentType(MediaType.APPLICATION_JSON);
+
+            // 发送请求
+            ResponseEntity<String> response = restTemplate.exchange(
+                    url,
+                    method,
+                    new HttpEntity<>(body, headers),
+                    String.class
+            );
+
+            // 处理响应
+            if (response.getStatusCode().is2xxSuccessful()) {
+                return response.getBody();
+            } else {
+                throw new RuntimeException("飞书接口调用失败: " + response.getBody());
+            }
+        } catch (Exception e) {
+            throw new RuntimeException("调用飞书API异常: " + e.getMessage());
+        }
+    }
+
+    @Override
+    public boolean cancelApprovalInstance(String approvalCode, String instanceCode, String userId) {
+        try {
+            String accessToken = getAccessToken();
+            String url = "https://www.feishu.cn/approval/openapi/v2/instance/cancel";
+
+            // 构建请求头
+            HttpHeaders headers = new HttpHeaders();
+            headers.setContentType(MediaType.APPLICATION_JSON);
+            headers.set("Authorization", "Bearer " + accessToken);
+
+            // 构建请求体
+            Map<String, Object> requestBody = new HashMap<>();
+            requestBody.put("approval_code", approvalCode);
+            requestBody.put("instance_code", instanceCode);
+            requestBody.put("user_id", userId);
+
+            // 创建请求实体
+            HttpEntity<Map<String, Object>> requestEntity = new HttpEntity<>(requestBody, headers);
+
+            // 发送POST请求
+            ResponseEntity<String> responseEntity = restTemplate.postForEntity(
+                    url,
+                    requestEntity,
+                    String.class
+            );
+
+            // 处理响应
+            if (responseEntity.getStatusCode().is2xxSuccessful()) {
+                String responseBody = responseEntity.getBody();
+                Map<String, Object> responseMap = objectMapper.readValue(responseBody, Map.class);
+                return "success".equalsIgnoreCase((String) responseMap.get("result"));
+            } else {
+                log.error("飞书审批撤回失败，状态码：{}，响应：{}",
+                        responseEntity.getStatusCodeValue(),
+                        responseEntity.getBody());
+                return false;
+            }
+        } catch (Exception e) {
+            log.error("撤回审批实例失败", e);
+            return false;
+        }
+    }
 
 
     // 缓存令牌及其过期时间
@@ -423,4 +505,35 @@ public class FeishuApprovalServiceImpl implements FeishuApprovalService {
 
         throw new RuntimeException("Failed to get approval instance");
     }
+
+    @Override
+    public String withdrawProcess(String processId, String userId, String accessToken) {
+        // 1. 构建请求体
+        Map<String, Object> body = new HashMap<>();
+        body.put("user_id", userId);
+        body.put("reason", "API撤回操作");
+        body.put("system_user", false);
+
+        // 2. 设置请求头
+        HttpHeaders headers = new HttpHeaders();
+        headers.set("Authorization", "Bearer " + accessToken);
+        headers.setContentType(MediaType.APPLICATION_JSON);
+
+        // 3. 发送请求
+        RestTemplate restTemplate = new RestTemplate();
+        ResponseEntity<String> response = restTemplate.exchange(
+                WITHDRAW_URL.replace("{process_id}", processId),
+                HttpMethod.PUT,
+                new HttpEntity<>(body, headers),
+                String.class
+        );
+
+        // 4. 处理响应
+        if (response.getStatusCode().is2xxSuccessful()) {
+            return response.getBody();
+        } else {
+            throw new RuntimeException("撤回失败: " + response.getBody());
+        }
+    }
+
 }

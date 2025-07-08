@@ -87,7 +87,7 @@ public interface CostEstimationApprovalDetailsMapper
      * @return
      */
     @DataSource(DataSourceType.MASTER)
-    SysUserDetails selectUserDetails(String userId);
+    List<SysUserDetails> selectUserDetails();
 
 
 
@@ -104,6 +104,6 @@ public interface CostEstimationApprovalDetailsMapper
      * @return
      */
     @DataSource(DataSourceType.MASTER)
-    SysUserDetails selectSJUserDetails(String userId);
+    List<SysUserDetails> selectSJUserDetails();
 
 }

@@ -1,15 +1,19 @@
 package com.ruoyi.approval.flow.controller;
 
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import javax.servlet.http.HttpServletResponse;
 
+import com.alibaba.fastjson2.JSON;
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
 import com.ruoyi.approval.flow.domain.CostEstimationApprovalDetailsFlow;
 import com.ruoyi.approval.flow.service.ICostEstimationApprovalDetailsFlowService;
 import com.ruoyi.common.annotation.Anonymous;
 import com.ruoyi.feishu.service.FeishuApprovalService;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
@@ -35,6 +39,9 @@ public class CostEstimationApprovalDetailsFlowController extends BaseController 
     @Autowired
     private FeishuApprovalService approvalService;
 
+
+
+
     @PostMapping("/submit")
     @Anonymous
     public AjaxResult submitApproval() {
@@ -56,6 +63,26 @@ public class CostEstimationApprovalDetailsFlowController extends BaseController 
         JSONObject jsonObject = approvalService.submitCBApproval(feishuUserId, form);
 
         return AjaxResult.success("提交成功，请前往飞书审批流程查看详情", jsonObject);
+    }
+
+    @PostMapping("/cancel")
+    @Anonymous
+    public AjaxResult cancelApproval(@RequestBody Map<String, String> request) {
+        String approvalCode = request.get("approvalCode");
+        String instanceCode = request.get("instanceCode");
+        String userId = request.get("userId");
+
+        if (approvalCode == null || instanceCode == null || userId == null) {
+            return AjaxResult.error("参数不能为空");
+        }
+
+        boolean result = approvalService.cancelApprovalInstance(approvalCode, instanceCode, userId);
+
+        if (result) {
+            return AjaxResult.success("审批撤回成功");
+        } else {
+            return AjaxResult.error("审批撤回失败");
+        }
     }
 
     @GetMapping("/getApprovalData")

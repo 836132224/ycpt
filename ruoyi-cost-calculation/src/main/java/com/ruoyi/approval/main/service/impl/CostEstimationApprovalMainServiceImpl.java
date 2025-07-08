@@ -9,6 +9,7 @@ import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
 import com.ruoyi.approval.detail.domain.CostEstimationApprovalDetails;
 import com.ruoyi.approval.detail.mapper.CostEstimationApprovalDetailsMapper;
+import com.ruoyi.approval.detail.vo.SysUserDetails;
 import com.ruoyi.approval.flow.domain.CostEstimationApprovalDetailsFlow;
 import com.ruoyi.approval.flow.mapper.CostEstimationApprovalDetailsFlowMapper;
 import com.ruoyi.approval.main.domain.CostEstimationApprovalMain;
@@ -22,6 +23,7 @@ import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.common.utils.SecurityUtils;
 import com.ruoyi.common.utils.SnowflakeIdGenerator;
 import com.ruoyi.common.utils.uuid.IdUtils;
+import com.ruoyi.feishu.config.FeishuConfig;
 import com.ruoyi.feishu.service.FeishuApprovalService;
 import com.ruoyi.product.domain.CostEstimationProduct;
 import com.ruoyi.product.mapper.CostEstimationProductMapper;
@@ -32,13 +34,12 @@ import org.springframework.stereotype.Service;
 
 /**
  * 成本测算审批主Service业务层处理
- * 
+ *
  * @author ruoyi
  * @date 2025-07-02
  */
 @Service
-public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApprovalMainService
-{
+public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApprovalMainService {
     @Autowired
     private CostEstimationApprovalMainMapper costEstimationApprovalMainMapper;
 
@@ -54,37 +55,38 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
     @Autowired
     private FeishuApprovalService feishuApprovalService;
 
+    @Autowired
+    private FeishuConfig feishuConfig;
 
     @Autowired
     private SysUserMapper sysUserMapper;
 
+
     /**
      * 查询成本测算审批主
-     * 
+     *
      * @param id 成本测算审批主主键
      * @return 成本测算审批主
      */
     @Override
-    public CostEstimationApprovalMain selectCostEstimationApprovalMainById(Long id)
-    {
+    public CostEstimationApprovalMain selectCostEstimationApprovalMainById(Long id) {
         return costEstimationApprovalMainMapper.selectCostEstimationApprovalMainById(id);
     }
 
     /**
      * 查询成本测算审批主列表
-     * 
+     *
      * @param costEstimationApprovalMain 成本测算审批主
      * @return 成本测算审批主
      */
     @Override
-    public List<CostEstimationApprovalMain> selectCostEstimationApprovalMainList(CostEstimationApprovalMain costEstimationApprovalMain)
-    {
+    public List<CostEstimationApprovalMain> selectCostEstimationApprovalMainList(CostEstimationApprovalMain costEstimationApprovalMain) {
         List<CostEstimationApprovalMain> costEstimationApprovalMains = costEstimationApprovalMainMapper.selectCostEstimationApprovalMainList(costEstimationApprovalMain);
         for (CostEstimationApprovalMain estimationApprovalMain : costEstimationApprovalMains) {
             //获取审批编号
             String approvalNo = estimationApprovalMain.getApprovalNo();
             //根据审批编号查询审批详情数据列表
-            List<CostEstimationApprovalDetails>  costEstimationApprovalDetailsList = costEstimationApprovalDetailsMapper.selectDetailsListByApprovalNo(approvalNo);
+            List<CostEstimationApprovalDetails> costEstimationApprovalDetailsList = costEstimationApprovalDetailsMapper.selectDetailsListByApprovalNo(approvalNo);
             List<CostEstimationProduct> costEstimationProductList = new ArrayList<>();
             for (CostEstimationApprovalDetails costEstimationApprovalDetails : costEstimationApprovalDetailsList) {
                 CostEstimationApprovalDetailsVo costEstimationApprovalDetailsVo = new CostEstimationApprovalDetailsVo();
@@ -103,13 +105,12 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
 
     /**
      * 新增成本测算审批主
-     * 
+     *
      * @param costEstimationApprovalMain 成本测算审批主
      * @return 结果
      */
     @Override
-    public int insertCostEstimationApprovalMain(CostEstimationApprovalMain costEstimationApprovalMain)
-    {
+    public int insertCostEstimationApprovalMain(CostEstimationApprovalMain costEstimationApprovalMain) {
         StringBuilder productNames = new StringBuilder();
         Date tomorrow = DateUtils.addDays(DateUtils.getNowDate(), 1);
         SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
@@ -120,9 +121,9 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
         long id = SnowflakeIdGenerator.nextId();
         System.out.println("雪花id: " + id);
         long approvalNo = IdGenerator.generateTimestampWithRandom(4);
-        if(costEstimationApprovalMain.getHasSecond().equals("1")){
+        if (costEstimationApprovalMain.getHasSecond().equals("1")) {
             costEstimationApprovalMain.setApprovalNo(String.valueOf(approvalNo));
-        }else {
+        } else {
             costEstimationApprovalMain.setApprovalNo(String.valueOf(approvalNo));
         }
         costEstimationApprovalMain.setApprovalStatus("0");
@@ -152,7 +153,7 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
 
             //查询产品的审批人数
             List<CostEstimationApprovalDetailsFlow> flowList = new ArrayList<>();
-            if(subject.equals("0")){
+            if (subject.equals("0")) {
                 int xjNum = costEstimationApprovalDetailsMapper.countNumber();
                 for (int i = 0; i < xjNum; i++) {
                     CostEstimationApprovalDetailsFlow flow = new CostEstimationApprovalDetailsFlow();
@@ -161,15 +162,17 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                     flow.setId(flowId);
                     flow.setCreateTime(DateUtils.getNowDate());
                     flow.setApprovalDetailsId(detailId);
-
-                    flow.setLoginName("");
-                    flow.setCreateBy("admin");
-                    flow.setUpdateBy("admin");
+                    //西巨审批人详细信息
+                    List<SysUserDetails> sysUserDetails = costEstimationApprovalDetailsMapper.selectUserDetails();
+                    String userName = sysUserDetails.get(i).getUserName();
+                    flow.setLoginName(userName);
+                    flow.setCreateBy(SecurityUtils.getUsername());
+                    flow.setUpdateBy(SecurityUtils.getUsername());
                     flow.setUpdateTime(DateUtils.getNowDate());
                     flowList.add(flow);
                 }
                 costEstimationApprovalDetailsFlowMapper.batchInsert(flowList);
-            }else if(subject.equals("1")){
+            } else if (subject.equals("1")) {
                 int sjNum = costEstimationApprovalDetailsMapper.countSJNumber();
                 for (int i = 0; i < sjNum; i++) {
                     CostEstimationApprovalDetailsFlow flow = new CostEstimationApprovalDetailsFlow();
@@ -178,21 +181,24 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                     flow.setId(flowId);
                     flow.setCreateTime(DateUtils.getNowDate());
                     flow.setApprovalDetailsId(detailId);
-                    flow.setCreateBy("admin");
-                    flow.setUpdateBy("admin");
+                    List<SysUserDetails> sysUserDetails = costEstimationApprovalDetailsMapper.selectSJUserDetails();
+                    String userName = sysUserDetails.get(i).getUserName();
+                    flow.setLoginName(userName);
+                    flow.setCreateBy(SecurityUtils.getUsername());
+                    flow.setUpdateBy(SecurityUtils.getUsername());
                     flow.setUpdateTime(DateUtils.getNowDate());
                     flowList.add(flow);
                 }
                 costEstimationApprovalDetailsFlowMapper.batchInsert(flowList);
-            }else {
+            } else {
                 throw new RuntimeException("缺少产品主体，请联系技术人员");
             }
 
         }
         int i = costEstimationApprovalDetailsMapper.addBatch(costEstimationApprovalDetailsList);
-        String userId = "37gadf6e";
-//        String userId = SecurityUtils.getUserId();
-//        SysUser sysUser = sysUserMapper.selectUserById(userId);
+
+        String userId = SecurityUtils.getUserId();
+        SysUser sysUser = sysUserMapper.selectUserById(userId);
 
         JSONArray formData = new JSONArray();
 
@@ -210,16 +216,16 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
         submitTimeObject.put("value", submitTime);
         formData.add(submitTimeObject);
 
-        String[] openIds = {"ou_4fe6aa1cf1a7382e9ebc2c6511b14027", "ou_012e432c174dd7ba874f75d6994350f6",
-                "ou_43fc0f01e452f09ac6bb29ad76d1d826"};
-
-        JSONObject contactObject = new JSONObject();
-        contactObject.put("id", "widget17518697905600001");
-        contactObject.put("name", "联系人");
-        contactObject.put("type", "contact");
-        contactObject.put("value", openIds);
-        contactObject.put("open_ids", openIds);
-        formData.add(contactObject);
+//        String[] openIds = {"ou_4fe6aa1cf1a7382e9ebc2c6511b14027", "ou_012e432c174dd7ba874f75d6994350f6",
+//                "ou_43fc0f01e452f09ac6bb29ad76d1d826"};
+//
+//        JSONObject contactObject = new JSONObject();
+//        contactObject.put("id", "widget17518697905600001");
+//        contactObject.put("name", "联系人");
+//        contactObject.put("type", "contact");
+//        contactObject.put("value", openIds);
+//        contactObject.put("open_ids", openIds);
+//        formData.add(contactObject);
 
         String form = JSONArray.toJSONString(formData);
         JSONObject jsonObject = feishuApprovalService.submitCBApproval(userId, form);
@@ -234,43 +240,57 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
 
     /**
      * 修改成本测算审批主
-     * 
+     *
      * @param costEstimationApprovalMain 成本测算审批主
      * @return 结果
      */
     @Override
-    public int updateCostEstimationApprovalMain(CostEstimationApprovalMain costEstimationApprovalMain)
-    {
+    public int updateCostEstimationApprovalMain(CostEstimationApprovalMain costEstimationApprovalMain) {
         costEstimationApprovalMain.setUpdateTime(DateUtils.getNowDate());
         return costEstimationApprovalMainMapper.updateCostEstimationApprovalMain(costEstimationApprovalMain);
     }
 
     /**
      * 批量删除成本测算审批主
-     * 
+     *
      * @param ids 需要删除的成本测算审批主主键
      * @return 结果
      */
     @Override
-    public int deleteCostEstimationApprovalMainByIds(Long[] ids)
-    {
+    public int deleteCostEstimationApprovalMainByIds(Long[] ids) {
         return costEstimationApprovalMainMapper.deleteCostEstimationApprovalMainByIds(ids);
     }
 
     /**
      * 删除成本测算审批主信息
-     * 
+     *
      * @param id 成本测算审批主主键
      * @return 结果
      */
     @Override
-    public int deleteCostEstimationApprovalMainById(Long id)
-    {
+    public int deleteCostEstimationApprovalMainById(Long id) {
         return costEstimationApprovalMainMapper.deleteCostEstimationApprovalMainById(id);
     }
 
     @Override
     public int updateBatch(List<CostEstimationApprovalMain> costEstimationApprovalMainList) {
+
+        for (int i = 0; i < costEstimationApprovalMainList.size(); i++) {
+            boolean result = costEstimationApprovalMainList.get(i).getApprovalStatus().equals("3");
+            if (result) {
+                String approvalId = costEstimationApprovalMainList.get(i).getApprovalId();
+                String approvalCodeNew = feishuConfig.getApprovalCodeNew();
+                String userName = costEstimationApprovalMainList.get(i).getCreateBy();
+                SysUser sysUser = sysUserMapper.selectUserByUserName(userName);
+                String userId = sysUser.getUserId();
+                boolean approvalResult = feishuApprovalService.cancelApprovalInstance(approvalCodeNew, approvalId, userId);
+                if (approvalResult) {
+                    return i;
+                } else {
+                    return 0;
+                }
+            }
+        }
         return costEstimationApprovalMainMapper.updateBatch(costEstimationApprovalMainList);
     }
 }
