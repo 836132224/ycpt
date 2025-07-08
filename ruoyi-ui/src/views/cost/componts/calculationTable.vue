@@ -1,8 +1,8 @@
 <template>
   <div>
-    <el-switch v-model="isExpandAll" active-text="展开全部" inactive-text="收起全部" @change="changeExpandAll" />
+    <el-switch v-model="isTrue" active-text="全部展开" inactive-text="全部收起" @change="changeExpandAll" />
     <el-table v-loading="loading" v-if="refreshTable" :data="mainList" @selection-change="handleSelectionChange"
-      row-key="id" ref="tableRef" :default-expand-all="isExpandAll">
+      row-key="id" ref="tableRef" :expand-row-keys="isExpandAll">
       <el-table-column type="selection" width="55" align="center" :reserve-selection="true" />
       <el-table-column type="expand">
         <template #default="props">
@@ -36,7 +36,7 @@
           <el-button link type="primary" @click="handleRevoke(scope.row)" v-hasPermi="['cost:main:edit']"
             v-if="scope.row.approvalStatus === '0'">撤销</el-button>
           <el-button link type="primary" @click="handleUpdate(scope.row)" v-hasPermi="['cost:main:edit']"
-            v-if="scope.row.approvalStatus === '3'">修改</el-button>
+            v-if="scope.row.approvalStatus === '3'">复用</el-button>
           <el-button link type="primary" @click="handleDelete(scope.row)" v-hasPermi="['cost:main:remove']"
             v-if="scope.row.approvalStatus === '3'">删除</el-button>
         </template>
@@ -51,13 +51,14 @@
   </div>
 </template>
 <script setup>
+import { watch } from "vue";
 import imgLists from "../componts/imgLists.vue";
 import { listMain, getMain, delMain, addMain, updateMain, updateMainBatch } from "@/api/cost/calculation/main.js";
 const queryParams = defineModel('queryParams', { type: Object, default: () => ({}) });
 const isEdit = defineModel('isEdit', { type: Boolean, default: false });
 const apiName = defineModel('apiName', { type: Function, default: () => { } });
 
-const emit = defineEmits(['selection-change']);
+const emit = defineEmits(['selection-change', 'update', 'delete', 'revoke']);
 const { proxy } = getCurrentInstance();
 const { scene, subject } = proxy.useDict('scene', 'subject');
 
@@ -66,7 +67,8 @@ const prevList = ref([])
 const prevType = ref('view')
 const mainList = ref([]);
 const loading = ref(true);
-const isExpandAll = ref(true)
+const isExpandAll = ref([])
+const isTrue = ref(false)
 const refreshTable = ref(true)
 const total = ref(0)
 const tableRef = ref(null)
@@ -98,8 +100,11 @@ const tableColumn = ref([
   { label: '审批状态', prop: 'approvalStatus', formatter: (v) => approvalStatusList.value.find(item => item.value == v)?.label },
 ])
 
+
 function changeExpandAll () {
   refreshTable.value = false
+  if (isTrue.value) isExpandAll.value = mainList.value.map(res => res.id)
+  else isExpandAll.value = []
   nextTick(() => {
     refreshTable.value = true;
   });
@@ -108,9 +113,8 @@ function changeExpandAll () {
 async function getList () {
   loading.value = true;
   const response = await apiName.value(queryParams.value)
-  console.log(response);
-
   mainList.value = response.rows;
+  isExpandAll.value[0] = mainList.value[0].id
   total.value = response.total;
   loading.value = false;
 }

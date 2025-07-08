@@ -1,7 +1,7 @@
 <template>
   <div>
     <el-table v-loading="loading" :data="productList" @selection-change="handleSelectionChange" row-key="id"
-      ref="tableRef">
+      ref="tableRef" height="54vh">
       <el-table-column type="selection" width="55" align="center" :reserve-selection="true" />
       <el-table-column :label="item.label" align="center" :prop="item.prop" :fixed="item.fixed" show-overflow-tooltip
         v-for="item in columnList" :key="item.prop" :width="item.width">
@@ -18,7 +18,7 @@
         <template #default="scope">
           <div v-if="scope.row.approveStatus == 0">
             <el-button link type="primary" icon="Edit" @click="handleUpdate(scope.row)"
-              v-hasPermi="['cost:product:edit']" v-if="isDelete">修改</el-button>
+              v-hasPermi="['cost:product:edit']">修改</el-button>
             <el-button link type="primary" icon="Delete" @click="handleDelete(scope.row)"
               v-hasPermi="['cost:product:remove']">删除</el-button>
           </div>
@@ -63,13 +63,16 @@ const columnList = ref([
   { label: '测算场景', prop: 'scene', formatter: (v) => scene.value.find(item => item.value == v)?.label },
   { label: '包装结构图', prop: 'costEstimationProductFileList', width: 180, formatter: (v) => v.length > 0 ? '有' : '无' }
 ])
-
+watch(() => [queryParams.value, apiName.value], ([newVal, newApi], oldVal) => {
+  console.log(newVal, 'sss');
+  if (newVal || newApi) {
+    getProductList()
+  }
+}, { deep: true, immediate: true })
 async function getProductList () {
   loading.value = true;
   const response = await apiName.value(queryParams.value)
   productList.value = response.rows || response.data;
-  console.log(productList.value);
-
   total.value = response.total || 0;
   loading.value = false;
 }
@@ -96,7 +99,7 @@ function handleDelete (row) {
     proxy.$modal.msgSuccess("删除成功");
   }).catch(() => { });
 }
-getProductList()
+// getProductList()
 function cleartable () {
   tableRef.value.clearSelection()
 }
