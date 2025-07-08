@@ -2,68 +2,31 @@
   <div class="app-container">
     <el-form :model="queryParams" ref="queryRef" :inline="true" v-show="showSearch" label-width="68px">
       <el-form-item label="创建时间" prop="createTime">
-        <el-date-picker clearable
-          v-model="queryParams.createTime"
-          type="date"
-          value-format="YYYY-MM-DD"
+        <el-date-picker clearable v-model="queryParams.createTime" type="date" value-format="YYYY-MM-DD"
           placeholder="请选择创建时间">
         </el-date-picker>
       </el-form-item>
       <el-form-item label="审批明细表ID" prop="approvalDetailsId">
-        <el-input
-          v-model="queryParams.approvalDetailsId"
-          placeholder="请输入审批明细表ID"
-          clearable
-          @keyup.enter="handleQuery"
-        />
+        <el-input v-model="queryParams.approvalDetailsId" placeholder="请输入审批明细表ID" clearable
+          @keyup.enter="handleQuery" />
       </el-form-item>
       <el-form-item label="包材编码" prop="materialCode">
-        <el-input
-          v-model="queryParams.materialCode"
-          placeholder="请输入包材编码"
-          clearable
-          @keyup.enter="handleQuery"
-        />
+        <el-input v-model="queryParams.materialCode" placeholder="请输入包材编码" clearable @keyup.enter="handleQuery" />
       </el-form-item>
       <el-form-item label="规格" prop="specs">
-        <el-input
-          v-model="queryParams.specs"
-          placeholder="请输入规格"
-          clearable
-          @keyup.enter="handleQuery"
-        />
+        <el-input v-model="queryParams.specs" placeholder="请输入规格" clearable @keyup.enter="handleQuery" />
       </el-form-item>
       <el-form-item label="起订量" prop="minMum">
-        <el-input
-          v-model="queryParams.minMum"
-          placeholder="请输入起订量"
-          clearable
-          @keyup.enter="handleQuery"
-        />
+        <el-input v-model="queryParams.minMum" placeholder="请输入起订量" clearable @keyup.enter="handleQuery" />
       </el-form-item>
       <el-form-item label="采购报价" prop="purchasePrice">
-        <el-input
-          v-model="queryParams.purchasePrice"
-          placeholder="请输入采购报价"
-          clearable
-          @keyup.enter="handleQuery"
-        />
+        <el-input v-model="queryParams.purchasePrice" placeholder="请输入采购报价" clearable @keyup.enter="handleQuery" />
       </el-form-item>
       <el-form-item label="阶梯量" prop="stepQuantity">
-        <el-input
-          v-model="queryParams.stepQuantity"
-          placeholder="请输入阶梯量"
-          clearable
-          @keyup.enter="handleQuery"
-        />
+        <el-input v-model="queryParams.stepQuantity" placeholder="请输入阶梯量" clearable @keyup.enter="handleQuery" />
       </el-form-item>
       <el-form-item label="报价" prop="quotePrice">
-        <el-input
-          v-model="queryParams.quotePrice"
-          placeholder="请输入报价"
-          clearable
-          @keyup.enter="handleQuery"
-        />
+        <el-input v-model="queryParams.quotePrice" placeholder="请输入报价" clearable @keyup.enter="handleQuery" />
       </el-form-item>
       <el-form-item>
         <el-button type="primary" icon="Search" @click="handleQuery">搜索</el-button>
@@ -73,78 +36,55 @@
 
     <el-row :gutter="10" class="mb8">
       <el-col :span="1.5">
-        <el-button
-          type="primary"
-          plain
-          icon="Plus"
-          @click="handleAdd"
-          v-hasPermi="['cost:inpackprice:add']"
-        >新增</el-button>
+        <el-button type="primary" plain icon="Plus" @click="handleAdd"
+          v-hasPermi="['cost:inpackprice:add']">新增</el-button>
       </el-col>
       <el-col :span="1.5">
-        <el-button
-          type="success"
-          plain
-          icon="Edit"
-          :disabled="single"
-          @click="handleUpdate"
-          v-hasPermi="['cost:inpackprice:edit']"
-        >修改</el-button>
+        <el-button type="success" plain icon="Edit" :disabled="single" @click="handleUpdate"
+          v-hasPermi="['cost:inpackprice:edit']">修改</el-button>
       </el-col>
       <el-col :span="1.5">
-        <el-button
-          type="danger"
-          plain
-          icon="Delete"
-          :disabled="multiple"
-          @click="handleDelete"
-          v-hasPermi="['cost:inpackprice:remove']"
-        >删除</el-button>
+        <el-button type="danger" plain icon="Delete" :disabled="multiple" @click="handleDelete"
+          v-hasPermi="['cost:inpackprice:remove']">删除</el-button>
       </el-col>
       <el-col :span="1.5">
-        <el-button
-          type="warning"
-          plain
-          icon="Download"
-          @click="handleExport"
-          v-hasPermi="['cost:inpackprice:export']"
-        >导出</el-button>
+        <el-button type="warning" plain icon="Download" @click="handleExport"
+          v-hasPermi="['cost:inpackprice:export']">导出</el-button>
       </el-col>
       <right-toolbar v-model:showSearch="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
-
-    <el-table v-loading="loading" :data="inpackpriceList" @selection-change="handleSelectionChange">
+    <calculationTable v-model:queryParams="queryParams" v-model:apiName="apiNameTable"
+      @selection-change="handleSelectionChange" ref="tableRef">
+    </calculationTable>
+    <!-- <el-table v-loading="loading" :data="inpackpriceList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
       <el-table-column label="创建时间" align="center" prop="createTime" width="180">
         <template #default="scope">
           <span>{{ parseTime(scope.row.createTime, '{y}-{m}-{d}') }}</span>
         </template>
-      </el-table-column>
-      <el-table-column label="审批明细表ID" align="center" prop="approvalDetailsId" />
-      <el-table-column label="包材编码" align="center" prop="materialCode" />
-      <el-table-column label="包材名称" align="center" prop="materialName" />
-      <el-table-column label="规格" align="center" prop="specs" />
-      <el-table-column label="起订量" align="center" prop="minMum" />
-      <el-table-column label="采购报价" align="center" prop="purchasePrice" />
-      <el-table-column label="阶梯量" align="center" prop="stepQuantity" />
-      <el-table-column label="报价" align="center" prop="quotePrice" />
-      <el-table-column label="报价背景" align="center" prop="quotePriceBackground" />
-      <el-table-column label="备注" align="center" prop="remark" />
-      <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
-        <template #default="scope">
-          <el-button link type="primary" icon="Edit" @click="handleUpdate(scope.row)" v-hasPermi="['cost:inpackprice:edit']">修改</el-button>
-          <el-button link type="primary" icon="Delete" @click="handleDelete(scope.row)" v-hasPermi="['cost:inpackprice:remove']">删除</el-button>
+</el-table-column>
+<el-table-column label="审批明细表ID" align="center" prop="approvalDetailsId" />
+<el-table-column label="包材编码" align="center" prop="materialCode" />
+<el-table-column label="包材名称" align="center" prop="materialName" />
+<el-table-column label="规格" align="center" prop="specs" />
+<el-table-column label="起订量" align="center" prop="minMum" />
+<el-table-column label="采购报价" align="center" prop="purchasePrice" />
+<el-table-column label="阶梯量" align="center" prop="stepQuantity" />
+<el-table-column label="报价" align="center" prop="quotePrice" />
+<el-table-column label="报价背景" align="center" prop="quotePriceBackground" />
+<el-table-column label="备注" align="center" prop="remark" />
+<el-table-column label="操作" align="center" class-name="small-padding fixed-width">
+  <template #default="scope">
+          <el-button link type="primary" icon="Edit" @click="handleUpdate(scope.row)"
+            v-hasPermi="['cost:inpackprice:edit']">修改</el-button>
+          <el-button link type="primary" icon="Delete" @click="handleDelete(scope.row)"
+            v-hasPermi="['cost:inpackprice:remove']">删除</el-button>
         </template>
-      </el-table-column>
-    </el-table>
-    
-    <pagination
-      v-show="total>0"
-      :total="total"
-      v-model:page="queryParams.pageNum"
-      v-model:limit="queryParams.pageSize"
-      @pagination="getList"
-    />
+</el-table-column>
+</el-table>
+
+<pagination v-show="total > 0" :total="total" v-model:page="queryParams.pageNum" v-model:limit="queryParams.pageSize"
+  @pagination="getList" /> -->
 
     <!-- 添加或修改内包材报价对话框 -->
     <el-dialog :title="title" v-model="open" width="500px" append-to-body>
@@ -283,7 +223,7 @@ const data = reactive({
 const { queryParams, form, rules } = toRefs(data);
 
 /** 查询内包材报价列表 */
-function getList() {
+function getList () {
   loading.value = true;
   listInpackprice(queryParams.value).then(response => {
     inpackpriceList.value = response.rows;
@@ -293,13 +233,13 @@ function getList() {
 }
 
 // 取消按钮
-function cancel() {
+function cancel () {
   open.value = false;
   reset();
 }
 
 // 表单重置
-function reset() {
+function reset () {
   form.value = {
     id: null,
     createTime: null,
@@ -327,33 +267,33 @@ function reset() {
 }
 
 /** 搜索按钮操作 */
-function handleQuery() {
+function handleQuery () {
   queryParams.value.pageNum = 1;
   getList();
 }
 
 /** 重置按钮操作 */
-function resetQuery() {
+function resetQuery () {
   proxy.resetForm("queryRef");
   handleQuery();
 }
 
 // 多选框选中数据
-function handleSelectionChange(selection) {
+function handleSelectionChange (selection) {
   ids.value = selection.map(item => item.id);
   single.value = selection.length != 1;
   multiple.value = !selection.length;
 }
 
 /** 新增按钮操作 */
-function handleAdd() {
+function handleAdd () {
   reset();
   open.value = true;
   title.value = "添加内包材报价";
 }
 
 /** 修改按钮操作 */
-function handleUpdate(row) {
+function handleUpdate (row) {
   reset();
   const _id = row.id || ids.value
   getInpackprice(_id).then(response => {
@@ -364,10 +304,10 @@ function handleUpdate(row) {
 }
 
 /** 提交按钮 */
-function submitForm() {
+function submitForm () {
   proxy.$refs["inpackpriceRef"].validate(valid => {
     if (valid) {
-    console.log("提交表单数据：", form.value);
+      console.log("提交表单数据：", form.value);
       if (form.value.id != null) {
         updateInpackprice(form.value).then(response => {
           proxy.$modal.msgSuccess("修改成功");
@@ -375,7 +315,7 @@ function submitForm() {
           getList();
         });
       } else {
-      console.log("进入数据添加方法");
+        console.log("进入数据添加方法");
         addInpackprice(form.value).then(response => {
           proxy.$modal.msgSuccess("新增成功");
           open.value = false;
@@ -387,18 +327,18 @@ function submitForm() {
 }
 
 /** 删除按钮操作 */
-function handleDelete(row) {
+function handleDelete (row) {
   const _ids = row.id || ids.value;
-  proxy.$modal.confirm('是否确认删除内包材报价编号为"' + _ids + '"的数据项？').then(function() {
+  proxy.$modal.confirm('是否确认删除内包材报价编号为"' + _ids + '"的数据项？').then(function () {
     return delInpackprice(_ids);
   }).then(() => {
     getList();
     proxy.$modal.msgSuccess("删除成功");
-  }).catch(() => {});
+  }).catch(() => { });
 }
 
 /** 导出按钮操作 */
-function handleExport() {
+function handleExport () {
   proxy.download('cost/inpackprice/export', {
     ...queryParams.value
   }, `inpackprice_${new Date().getTime()}.xlsx`)

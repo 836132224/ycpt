@@ -86,11 +86,8 @@
       </el-col>
     </el-row>
     <productTable @selection-change="handleSelectionChange" ref="productTableRef" v-model:queryParams="queryParams"
-      @handleUpdate="handleUpdate">
+      @handleUpdate="handleUpdate" v-model:apiName="apiName">
     </productTable>
-
-
-
     <el-dialog :title="title" v-model="open" width="60%" append-to-body draggable destroy-on-close>
       <el-form ref="productRef" :model="form" :rules="rules" label-width="100px"
         style="max-height: 70vh;overflow-y: auto;overflow-x: hidden;">
@@ -109,7 +106,7 @@
 <script setup name="Product">
 import productTable from "../componts/productTable.vue";
 import addProductVue from "../componts/addProduct.vue";
-import { getProduct, delProduct, addProduct, updateProduct, addApprovalDetails } from "@/api/cost/product";
+import { getProduct, delProduct, addProduct, updateProduct, addApprovalDetails, listProduct } from "@/api/cost/product";
 
 const { proxy } = getCurrentInstance();
 const { scene, subject } = proxy.useDict('scene', 'subject');
@@ -121,6 +118,7 @@ const ids = ref([]);
 const single = ref(true);
 const multiple = ref(true);
 const title = ref("");
+const apiName = ref(listProduct)
 
 const validateRoi = (rule, value, callback) => {
   const regex = /^(?:\d+(?:\.\d{1,3})?)?$/; // 正则表达式，匹配整数或两位小数
@@ -200,11 +198,7 @@ const data = reactive({
     isAsc: 'desc'
   },
 });
-
 const { queryParams, form } = toRefs(data);
-
-
-
 // 表单重置
 function reset () {
   form.value = {
@@ -230,9 +224,6 @@ function reset () {
 /** 搜索按钮操作 */
 function handleQuery () {
   queryParams.value.pageNum = 1;
-
-  // createTimeStart: `${year}-${month}-${day} 00:00:00`,
-  // createTimeEnd: `${year}-${month}-${day} 23:59:59`
   productTableRef.value.getProductList();
 }
 
@@ -315,14 +306,13 @@ function handleExport () {
     ...queryParams.value
   }, `product_${new Date().getTime()}.xlsx`)
 }
-
-
-
 function handleCostEstimation () {
-  console.log(ids.value.length, '二次测算');
   addApprovalDetails({ hasSecond: 1, costEstimationApprovalDetailsList: ids.value }).then(res => {
     proxy.$modal.msgSuccess('二次测算提交成功');
     productTableRef.value.getProductList();
+    productTableRef.value?.cleartable();
+  }).catch(() => {
+    productTableRef.value?.cleartable();
   })
 }
 function cancel () {

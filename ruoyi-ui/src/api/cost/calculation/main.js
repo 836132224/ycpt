@@ -42,3 +42,21 @@ export function delMain(id) {
     method: 'delete'
   })
 }
+
+// 批量修改成本测算审批主
+export function updateMainBatch(data) {
+  return request({
+    url: '/approval/main/editBatch',
+    method: 'put',
+    data: data
+  })
+}
+
+// /approval/main/details/{id}
+// 成本测算审批详情列表
+export function listDetails(params) {
+  return request({
+    url: '/approval/main/details/' + params.approvalId,
+    method: 'get'
+  })
+}
