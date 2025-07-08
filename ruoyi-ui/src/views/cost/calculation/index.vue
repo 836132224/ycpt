@@ -353,7 +353,10 @@ function cancelForm () {
   proxy.resetForm("productRef");
 }
 function saveForm () {
-  addApprovalDetails({ hasSecond: 0, costEstimationApprovalDetailsList: prodList.value }).then(res => {
+  let def1 = null
+  if (title.value == '添加产品信息') def1 = 0
+  else def1 = 1
+  addApprovalDetails({ hasSecond: 0, def1, costEstimationApprovalDetailsList: prodList.value }).then(res => {
     proxy.$modal.msgSuccess('测算提交成功');
     productTableRef.value?.getProductList();
     tableRef.value?.getList()
