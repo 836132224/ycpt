@@ -121,9 +121,11 @@ public class FeishuApprovalServiceImpl implements FeishuApprovalService {
 
             // 处理响应
             if (responseEntity.getStatusCode().is2xxSuccessful()) {
-                String responseBody = responseEntity.getBody();
-                Map<String, Object> responseMap = objectMapper.readValue(responseBody, Map.class);
-                return "success".equalsIgnoreCase((String) responseMap.get("result"));
+                return true;
+//                String responseBody = responseEntity.getBody();
+//                Map<String, Object> responseMap = objectMapper.readValue(responseBody, Map.class);
+//                boolean result = "success".equalsIgnoreCase((String) responseMap.get("result"));
+//                return result;
             } else {
                 log.error("飞书审批撤回失败，状态码：{}，响应：{}",
                         responseEntity.getStatusCodeValue(),

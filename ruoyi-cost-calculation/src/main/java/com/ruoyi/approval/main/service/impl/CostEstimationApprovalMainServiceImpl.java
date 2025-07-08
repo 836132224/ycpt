@@ -4,6 +4,7 @@ import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import java.util.Objects;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
@@ -289,25 +290,31 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
 
     @Override
     public int updateBatch(List<CostEstimationApprovalMain> costEstimationApprovalMainList) {
-
         for (int i = 0; i < costEstimationApprovalMainList.size(); i++) {
-            boolean result = costEstimationApprovalMainList.get(i).getApprovalStatus().equals("3");
-            if (result) {
-                String approvalNo = costEstimationApprovalMainList.get(i).getApprovalNo();
-                CostEstimationApprovalMain costEstimationApprovalMain = costEstimationApprovalMainMapper.selectByApprovalNo(approvalNo);
-                String approvalId = costEstimationApprovalMain.getApprovalId();
-                String approvalCodeNew = feishuConfig.getApprovalCodeNew();
-                String userName = costEstimationApprovalMain.getCreateBy();
-                SysUser sysUser = sysUserMapper.selectUserByUserName(userName);
-                String userId = sysUser.getUserId();
-                boolean approvalResult = feishuApprovalService.cancelApprovalInstance(approvalCodeNew, approvalId, userId);
-                if(approvalResult){
-                    continue;
-                }else {
-                    throw new RuntimeException("撤回审批失败");
+            if(Objects.isNull(costEstimationApprovalMainList.get(i).getDelFlag())){
+                boolean result = costEstimationApprovalMainList.get(i).getApprovalStatus().equals("3");
+                if (result) {
+                    String approvalNo = costEstimationApprovalMainList.get(i).getApprovalNo();
+                    CostEstimationApprovalMain costEstimationApprovalMain = costEstimationApprovalMainMapper.selectByApprovalNo(approvalNo);
+                    String approvalId = costEstimationApprovalMain.getApprovalId();
+                    String approvalCodeNew = feishuConfig.getApprovalCodeNew();
+                    String userName = costEstimationApprovalMain.getCreateBy();
+                    SysUser sysUser = sysUserMapper.selectUserByUserName(userName);
+                    String userId = sysUser.getUserId();
+                    boolean approvalResult = feishuApprovalService.cancelApprovalInstance(approvalCodeNew, approvalId, userId);
+                    if(approvalResult){
+                        costEstimationApprovalMain.setApprovalStatus("3");
+                        costEstimationApprovalMainMapper.updateCostEstimationApprovalMain(costEstimationApprovalMain);
+                    }else {
+                        throw new RuntimeException("撤回审批失败");
+                    }
                 }
+            }else if(Objects.isNull(costEstimationApprovalMainList.get(i).getApprovalStatus())){
+                costEstimationApprovalDetailsMapper.deleteBatchByApprovalNo(costEstimationApprovalMainList.get(i).getApprovalNo());
+                return costEstimationApprovalMainMapper.updateBatch(costEstimationApprovalMainList);
             }
+            return costEstimationApprovalMainList.size();
         }
-        return costEstimationApprovalMainMapper.updateBatch(costEstimationApprovalMainList);
+        return -1;
     }
 }

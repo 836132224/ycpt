@@ -106,4 +106,5 @@ public interface CostEstimationApprovalDetailsMapper
     @DataSource(DataSourceType.MASTER)
     List<SysUserDetails> selectSJUserDetails();
 
+    int deleteBatchByApprovalNo(String approvalNo);
 }

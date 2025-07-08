@@ -168,4 +168,9 @@
             #{id}
         </foreach>
     </delete>
+    <update id="deleteBatchByApprovalNo" parameterType="java.lang.String">
+        update cost_estimation_approval_details
+        set del_flag = 1
+        where approval_id = #{approvalId}
+    </update>
 </mapper>

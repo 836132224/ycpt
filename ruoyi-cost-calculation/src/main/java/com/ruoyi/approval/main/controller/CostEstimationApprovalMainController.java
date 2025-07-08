@@ -94,7 +94,12 @@ public class CostEstimationApprovalMainController extends BaseController
     @PutMapping("/editBatch")
     public AjaxResult editBatch(@RequestBody List<CostEstimationApprovalMain> costEstimationApprovalMainList)
     {
-        return toAjax(costEstimationApprovalMainService.updateBatch(costEstimationApprovalMainList));
+        int i = costEstimationApprovalMainService.updateBatch(costEstimationApprovalMainList);
+        if(i == -1){
+            return AjaxResult.error("撤销失败");
+        }else {
+            return AjaxResult.success("撤销成功",i);
+        }
     }
 
 
