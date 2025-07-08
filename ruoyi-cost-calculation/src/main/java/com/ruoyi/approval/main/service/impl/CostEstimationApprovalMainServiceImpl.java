@@ -254,7 +254,6 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
             }
             costEstimationProductMapper.updateBatch(costEstimationProductList);
         }
-
         costEstimationApprovalMain.setApprovalId(instanceCode);
         //根据审批实例获取审批状态
         JSONObject approvalStatus = feishuApprovalService.getApprovalStatus(instanceCode);
