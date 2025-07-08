@@ -52,6 +52,14 @@ public interface CostEstimationProductMapper
     public int updateCostEstimationProduct(CostEstimationProduct costEstimationProduct);
 
     /**
+     * 批量修改产品基本信息
+     *
+     * @param list 产品基本信息
+     * @return 结果
+     */
+    public int updateBatch(List<CostEstimationProduct> list);
+
+    /**
      * 删除产品基本信息
      * 
      * @param id 产品基本信息主键

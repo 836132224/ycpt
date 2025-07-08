@@ -258,6 +258,17 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         set del_flag = '1'
         where product_id = #{productId}
     </update>
+    <update id="updateBatch">
+        <foreach collection="list" item="item" separator=";">
+            UPDATE cost_estimation_product
+            <set>
+                <if test="item.approveStatus != null">approve_status = #{item.approveStatus},</if>
+            </set>
+            WHERE id = #{item.id}
+        </foreach>
+    </update>
+
+
 
     <insert id="batchCostEstimationProductFile">
         insert into cost_estimation_product_file( id, create_time, product_id, file_suffix, file_type, file_path, create_by, update_by, update_time, del_flag) values
