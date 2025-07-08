@@ -7,6 +7,7 @@ import com.ruoyi.approval.main.domain.CostEstimationApprovalMain;
 import com.ruoyi.approval.main.service.ICostEstimationApprovalMainService;
 import com.ruoyi.common.IdGenerator;
 import com.ruoyi.common.annotation.Anonymous;
+import com.ruoyi.product.domain.CostEstimationProduct;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
@@ -64,7 +65,9 @@ public class CostEstimationApprovalMainController extends BaseController
     @Anonymous
     public AjaxResult getInfo(@PathVariable("id") Long id)
     {
-        return success(costEstimationApprovalMainService.selectCostEstimationApprovalMainById(id));
+        CostEstimationApprovalMain costEstimationApprovalMain = costEstimationApprovalMainService.selectCostEstimationApprovalMainById(id);
+        List<CostEstimationProduct> productList = costEstimationApprovalMain.getCostEstimationProductList();
+        return success(productList);
     }
 
     /**
