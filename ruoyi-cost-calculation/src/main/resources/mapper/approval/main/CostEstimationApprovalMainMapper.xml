@@ -41,7 +41,7 @@
         cost_estimation_approval_main.def2,
         cost_estimation_approval_main.def3,
         cost_estimation_approval_main.def4,
-        cost_estimation_approval_main.def5 from cost_estimation_approval_main
+        cost_estimation_approval_main.def5 from cost_estimation_approval_main cost_estimation_approval_main
     </sql>
 
     <select id="selectCostEstimationApprovalMainList" parameterType="CostEstimationApprovalMain" resultMap="CostEstimationApprovalMainResult">
@@ -59,17 +59,33 @@
         <where>
             1=1
             and cost_estimation_approval_main.del_flag = 0
-            <if test="approvalId != null  and approvalId != ''"> and approval_id = #{approvalId}</if>
-            <if test="approvalNo != null  and approvalNo != ''"> and approval_no = #{approvalNo}</if>
-            <if test="subject != null  and subject != ''"> and subject = #{subject}</if>
-            <if test="scene != null  and scene != ''"> and scene = #{scene}</if>
-            <if test="hasSecond != null  and hasSecond != ''"> and has_second = #{hasSecond}</if>
-            <if test="approvalStatus != null  and approvalStatus != ''"> and approval_status = #{approvalStatus}</if>
-            <if test="def1 != null  and def1 != ''"> and def1 = #{def1}</if>
-            <if test="def2 != null  and def2 != ''"> and def2 = #{def2}</if>
-            <if test="def3 != null  and def3 != ''"> and def3 = #{def3}</if>
-            <if test="def4 != null  and def4 != ''"> and def4 = #{def4}</if>
-            <if test="def5 != null  and def5 != ''"> and def5 = #{def5}</if>
+            <if test="approvalId != null  and approvalId != ''"> and cost_estimation_approval_main.approval_id = #{approvalId}</if>
+            <if test="approvalNo != null  and approvalNo != ''"> and cost_estimation_approval_main.approval_no = #{approvalNo}</if>
+            <if test="subject != null  and subject != ''"> and cost_estimation_approval_main.subject = #{subject}</if>
+            <if test="scene != null  and scene != ''"> and cost_estimation_approval_main.scene = #{scene}</if>
+            <if test="hasSecond != null  and hasSecond != ''"> and cost_estimation_approval_main.has_second = #{hasSecond}</if>
+            <if test="approvalStatus != null  and approvalStatus != ''"> and cost_estimation_approval_main.approval_status = #{approvalStatus}</if>
+            <if test="def1 != null  and def1 != ''"> and cost_estimation_approval_main.def1 = #{def1}</if>
+            <if test="def2 != null  and def2 != ''"> and cost_estimation_approval_main.def2 = #{def2}</if>
+            <if test="def3 != null  and def3 != ''"> and cost_estimation_approval_main.def3 = #{def3}</if>
+            <if test="def4 != null  and def4 != ''"> and cost_estimation_approval_main.def4 = #{def4}</if>
+            <if test="def5 != null  and def5 != ''"> and cost_estimation_approval_main.def5 = #{def5}</if>
+            <if test="params.approvalNode != null  and params.approvalNode != ''">
+                or cost_estimation_approval_main.id in (
+                    SELECT
+                    approval_id
+                    from
+                    price_test.cost_estimation_approval_details detail
+                    left join price_test.cost_estimation_approval_details_flow flow
+                    on detail.id = flow.approval_details_id
+                    and detail.del_flag = '0'
+                    and flow.del_flag = '0'
+                    where 1=1
+                    and flow.approval_node = #{params.approvalNode}
+                    and flow.login_name = #{params.loginName}
+                )
+            </if>
+
         </where>
         <!-- 数据范围过滤 -->
         ${params.dataScope}
@@ -78,12 +94,12 @@
 
     <select id="selectCostEstimationApprovalMainById" parameterType="Long" resultMap="CostEstimationApprovalMainResult">
         <include refid="selectCostEstimationApprovalMainVo"/>
-        where id = #{id} and del_flag = 0
-        order by create_time desc
+        where cost_estimation_approval_main.id = #{id} and cost_estimation_approval_main.del_flag = 0
+        order by cost_estimation_approval_main.create_time desc
     </select>
     <select id="selectByApprovalNo" resultMap="CostEstimationApprovalMainResult">
         <include refid="selectCostEstimationApprovalMainVo"/>
-        where approval_no = #{approvalNo} and del_flag = 0
+        where cost_estimation_approval_main.approval_no = #{approvalNo} and cost_estimation_approval_main.del_flag = 0
     </select>
 
     <insert id="insertCostEstimationApprovalMain" parameterType="CostEstimationApprovalMain">

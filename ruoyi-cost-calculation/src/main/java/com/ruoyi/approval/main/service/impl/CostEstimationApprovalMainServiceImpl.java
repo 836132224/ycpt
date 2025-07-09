@@ -1,11 +1,5 @@
 package com.ruoyi.approval.main.service.impl;
 
-import java.text.SimpleDateFormat;
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.List;
-import java.util.Objects;
-
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
 import com.ruoyi.approval.detail.domain.CostEstimationApprovalDetails;
@@ -16,14 +10,11 @@ import com.ruoyi.approval.flow.mapper.CostEstimationApprovalDetailsFlowMapper;
 import com.ruoyi.approval.main.domain.CostEstimationApprovalMain;
 import com.ruoyi.approval.main.mapper.CostEstimationApprovalMainMapper;
 import com.ruoyi.approval.main.service.ICostEstimationApprovalMainService;
-import com.ruoyi.approval.main.vo.CostEstimationApprovalDetailsVo;
 import com.ruoyi.common.IdGenerator;
-import com.ruoyi.common.core.domain.AjaxResult;
 import com.ruoyi.common.core.domain.entity.SysUser;
 import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.common.utils.SecurityUtils;
 import com.ruoyi.common.utils.SnowflakeIdGenerator;
-import com.ruoyi.common.utils.uuid.IdUtils;
 import com.ruoyi.feishu.config.FeishuConfig;
 import com.ruoyi.feishu.domain.messageEntity.TextMessage;
 import com.ruoyi.feishu.service.FeishuApprovalService;
@@ -32,10 +23,15 @@ import com.ruoyi.product.domain.CostEstimationProduct;
 import com.ruoyi.product.mapper.CostEstimationProductMapper;
 import com.ruoyi.system.mapper.SysUserMapper;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
+
+import java.text.SimpleDateFormat;
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.List;
+import java.util.Objects;
 
 /**
  * 成本测算审批主Service业务层处理
@@ -103,28 +99,33 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
      */
     @Override
     public List<CostEstimationApprovalMain> selectCostEstimationApprovalMainList(CostEstimationApprovalMain costEstimationApprovalMain) {
-        List<CostEstimationApprovalMain> costEstimationApprovalMains = costEstimationApprovalMainMapper.selectCostEstimationApprovalMainList(costEstimationApprovalMain);
-        for (CostEstimationApprovalMain estimationApprovalMain : costEstimationApprovalMains) {
-            //获取审批编号
-            Long id = estimationApprovalMain.getId();
-            //根据审批编号查询审批详情数据列表
-            List<CostEstimationApprovalDetails> costEstimationApprovalDetailsList = costEstimationApprovalDetailsMapper.selectDetailsListByApprovalNo(String.valueOf(id));
-            List<CostEstimationProduct> costEstimationProductList = new ArrayList<>();
-            for (CostEstimationApprovalDetails costEstimationApprovalDetails : costEstimationApprovalDetailsList) {
-                CostEstimationApprovalDetailsVo costEstimationApprovalDetailsVo = new CostEstimationApprovalDetailsVo();
-
-                Long productId = costEstimationApprovalDetails.getProductId();
-                CostEstimationProduct costEstimationProduct = costEstimationProductMapper.selectCostEstimationProductById(productId);
-                BeanUtils.copyProperties(costEstimationProduct, costEstimationApprovalDetailsVo);
-                costEstimationProductList.add(costEstimationProduct);
-            }
-            if(costEstimationApprovalDetailsList.size() == 0 || costEstimationApprovalDetailsList == null){
-                throw new RuntimeException("审批产品明细数据为空，请联系财务信息部殷瑜泰！");
-            }
-            //产品数据纳入对应审批主表中
-            estimationApprovalMain.setCostEstimationProductList(costEstimationProductList);
-        }
-        return costEstimationApprovalMains;
+      costEstimationApprovalMain.getParams().put("loginName", SecurityUtils.getUsername());
+      List<CostEstimationApprovalMain> costEstimationApprovalMains = costEstimationApprovalMainMapper.selectCostEstimationApprovalMainList(costEstimationApprovalMain);
+      for (CostEstimationApprovalMain estimationApprovalMain : costEstimationApprovalMains) {
+          Long id = estimationApprovalMain.getId();
+          List<CostEstimationApprovalDetails> costEstimationApprovalDetailsList = costEstimationApprovalDetailsMapper.selectDetailsListByApprovalNo(String.valueOf(id));
+          if (costEstimationApprovalDetailsList == null || costEstimationApprovalDetailsList.isEmpty()) {
+              throw new RuntimeException("审批产品明细数据为空，请联系财务信息部殷瑜泰！");
+          }
+          List<CostEstimationProduct> costEstimationProductList = new ArrayList<>(costEstimationApprovalDetailsList.size());
+          for (CostEstimationApprovalDetails costEstimationApprovalDetails : costEstimationApprovalDetailsList) {
+              Long productId = costEstimationApprovalDetails.getProductId();
+              Long detailsId = costEstimationApprovalDetails.getId();
+              CostEstimationApprovalDetailsFlow queryFlow = new CostEstimationApprovalDetailsFlow();
+              queryFlow.setApprovalDetailsId(detailsId);
+              List<CostEstimationApprovalDetailsFlow> flowList = costEstimationApprovalDetailsFlowMapper.selectCostEstimationApprovalDetailsFlowList(queryFlow);
+              if (flowList == null || flowList.isEmpty()) {
+                  continue; // 若无明细流则跳过
+              }
+              CostEstimationProduct costEstimationProduct = costEstimationProductMapper.selectCostEstimationProductById(productId);
+              if (costEstimationProduct != null) {
+                  costEstimationProduct.setDef3(String.valueOf(flowList.get(0).getId()));
+                  costEstimationProductList.add(costEstimationProduct);
+              }
+          }
+          estimationApprovalMain.setCostEstimationProductList(costEstimationProductList);
+      }
+      return costEstimationApprovalMains;
     }
 
     /**
