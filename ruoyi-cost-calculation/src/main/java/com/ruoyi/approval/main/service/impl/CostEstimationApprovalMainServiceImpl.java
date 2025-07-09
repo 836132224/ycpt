@@ -25,12 +25,16 @@ import com.ruoyi.common.utils.SecurityUtils;
 import com.ruoyi.common.utils.SnowflakeIdGenerator;
 import com.ruoyi.common.utils.uuid.IdUtils;
 import com.ruoyi.feishu.config.FeishuConfig;
+import com.ruoyi.feishu.domain.messageEntity.TextMessage;
 import com.ruoyi.feishu.service.FeishuApprovalService;
+import com.ruoyi.materialarchive.service.IMaterialArchiveService;
 import com.ruoyi.product.domain.CostEstimationProduct;
 import com.ruoyi.product.mapper.CostEstimationProductMapper;
 import com.ruoyi.system.mapper.SysUserMapper;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 
 /**
@@ -40,6 +44,7 @@ import org.springframework.stereotype.Service;
  * @date 2025-07-02
  */
 @Service
+@Slf4j
 public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApprovalMainService {
     @Autowired
     private CostEstimationApprovalMainMapper costEstimationApprovalMainMapper;
@@ -58,6 +63,9 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
 
     @Autowired
     private FeishuConfig feishuConfig;
+
+    @Autowired
+    private IMaterialArchiveService materialArchiveService;
 
     @Autowired
     private SysUserMapper sysUserMapper;
@@ -125,18 +133,35 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
      */
     @Override
     public int insertCostEstimationApprovalMain(CostEstimationApprovalMain costEstimationApprovalMain) {
+        List<CostEstimationApprovalDetails> list = costEstimationApprovalMain.getCostEstimationApprovalDetailsList();
+        if (list == null || list.isEmpty()) {
+            throw new RuntimeException("审批明细为空");
+        }
 
-        StringBuilder productNames = new StringBuilder();
+        String commonSubject = null;
+        for (CostEstimationApprovalDetails detail : list) {
+            CostEstimationProduct product = costEstimationProductMapper.selectCostEstimationProductById(detail.getProductId());
+            if (product == null) {
+                throw new RuntimeException("找不到产品ID：" + detail.getProductId());
+            }
+
+            String subject = product.getSubject();
+            if (commonSubject == null) {
+                commonSubject = subject;
+            } else if (!commonSubject.equals(subject)) {
+                throw new RuntimeException("审批明细的产品主体不一致，请检查数据");
+            }
+        }
+        sendRemindMessageAsync(commonSubject);
+        //1、获取提交需求时间
         Date tomorrow = DateUtils.addDays(DateUtils.getNowDate(), 1);
         SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
-        long newId = IdGenerator.generateTimestampWithRandom(4);
-
         String submitTime = sdf.format(tomorrow);
-        // 1. 设置工作节点ID（单次设置即可）
-        SnowflakeIdGenerator.setWorkerId(1);
-        // 2. 直接生成ID
-        long id = SnowflakeIdGenerator.nextId();
-        System.out.println("雪花id: " + id);
+        //2、生成新的id
+        long newId = IdGenerator.generateTimestampWithRandom(4);
+        //3、初始化产品名称
+        StringBuilder productNames = new StringBuilder();
+        //4、获取自定义审批编号
         long approvalNo = IdGenerator.generateTimestampWithRandom(4);
         if (costEstimationApprovalMain.getHasSecond().equals("1")) {
             costEstimationApprovalMain.setApprovalNo(String.valueOf(approvalNo));
@@ -151,16 +176,15 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
         costEstimationApprovalMain.setCreateTime(DateUtils.getNowDate());
         costEstimationApprovalMainMapper.insertCostEstimationApprovalMain(costEstimationApprovalMain);
         List<CostEstimationApprovalDetails> costEstimationApprovalDetailsList = costEstimationApprovalMain.getCostEstimationApprovalDetailsList();
-        if(costEstimationApprovalDetailsList == null || costEstimationApprovalDetailsList.size() == 0){
+        if (costEstimationApprovalDetailsList == null || costEstimationApprovalDetailsList.size() == 0) {
             throw new RuntimeException("该审批下产品列表为空，请联系财务信息部殷瑜泰！");
-        }else {
+        } else {
             List<CostEstimationProduct> costEstimationProductList = new ArrayList<>();
             for (CostEstimationApprovalDetails costEstimationApprovalDetails : costEstimationApprovalDetailsList) {
                 // 1. 设置工作节点ID（单次设置即可）
                 SnowflakeIdGenerator.setWorkerId(1);
                 // 2. 直接生成ID
                 long detailId = IdGenerator.generateTimestampWithRandom(4);
-                System.out.println("雪花id: " + id);
                 costEstimationApprovalDetails.setId(detailId);
                 costEstimationApprovalDetails.setApprovalId(newId);
                 costEstimationApprovalDetails.setCreateTime(DateUtils.getNowDate());
@@ -168,7 +192,7 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                 costEstimationApprovalDetails.setUpdateTime(DateUtils.getNowDate());
                 costEstimationApprovalDetails.setUpdateBy(SecurityUtils.getUsername());
                 CostEstimationProduct costEstimationProduct = costEstimationProductMapper.selectCostEstimationProductById(costEstimationApprovalDetails.getProductId());
-                if(Objects.isNull(costEstimationProduct)){
+                if (Objects.isNull(costEstimationProduct)) {
                     throw new RuntimeException("审批产品列表数据有误，请联系财务信息部殷瑜泰！");
                 }
                 String subject = costEstimationProduct.getSubject();
@@ -179,7 +203,7 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                 List<CostEstimationApprovalDetailsFlow> flowList = new ArrayList<>();
                 if (subject.equals("0")) {
                     int xjNum = costEstimationApprovalDetailsMapper.countNumber();
-                    if(xjNum <= 0){
+                    if (xjNum <= 0) {
                         throw new RuntimeException("西巨审批人数初始化为0，请联系财务信息部殷瑜泰！");
                     }
                     for (int i = 0; i < xjNum; i++) {
@@ -191,22 +215,24 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                         flow.setApprovalDetailsId(detailId);
                         //西巨审批人详细信息
                         List<SysUserDetails> sysUserDetails = costEstimationApprovalDetailsMapper.selectUserDetails();
-                        if (sysUserDetails == null || sysUserDetails.size() == 0){
+                        if (sysUserDetails == null || sysUserDetails.size() == 0) {
                             throw new RuntimeException("西巨审批人数详情列表初始化为0，请联系财务信息部殷瑜泰！");
                         }
-                        for (int j = 0; j < sysUserDetails.size(); j++) {
-                            String roleKey = sysUserDetails.get(j).getRoleKey();
-                            if (roleKey.equals("cost_formula")) {
-                                flow.setApprovalNode(1L);
-                            } else if (roleKey.equals("in_pack_quotation")) {
-                                flow.setApprovalNode(2L);
-                            } else if (roleKey.equals("cost_out_pack_quotation")) {
-                                flow.setApprovalNode(3L);
-                            } else if (roleKey.equals("cost_production_hours")) {
-                                flow.setApprovalNode(4L);
-                            } else {
-                                flow.setApprovalNode(5L);
-                            }
+
+                        String nickName = sysUserDetails.get(i).getNickName();
+                        String userIds = sysUserDetails.get(i).getUserId();
+                        String msg = "";
+                        String roleKey = sysUserDetails.get(i).getRoleKey();
+                        if (roleKey.equals("cost_formula")) {
+                            flow.setApprovalNode(1L);
+                        } else if (roleKey.equals("in_pack_quotation")) {
+                            flow.setApprovalNode(2L);
+                        } else if (roleKey.equals("cost_out_pack_quotation")) {
+                            flow.setApprovalNode(3L);
+                        } else if (roleKey.equals("cost_production_hours")) {
+                            flow.setApprovalNode(4L);
+                        } else {
+                            flow.setApprovalNode(5L);
                         }
                         String userName = sysUserDetails.get(i).getUserName();
                         flow.setLoginName(userName);
@@ -218,7 +244,7 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                     costEstimationApprovalDetailsFlowMapper.batchInsert(flowList);
                 } else if (subject.equals("1")) {
                     int sjNum = costEstimationApprovalDetailsMapper.countSJNumber();
-                    if(sjNum <= 0){
+                    if (sjNum <= 0) {
                         throw new RuntimeException("陕巨审批人数初始化为0，请联系财务信息部殷瑜泰！");
                     }
                     for (int i = 0; i < sjNum; i++) {
@@ -229,7 +255,7 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                         flow.setCreateTime(DateUtils.getNowDate());
                         flow.setApprovalDetailsId(detailId);
                         List<SysUserDetails> sysUserDetails = costEstimationApprovalDetailsMapper.selectSJUserDetails();
-                        if (sysUserDetails == null || sysUserDetails.size() == 0){
+                        if (sysUserDetails == null || sysUserDetails.size() == 0) {
                             throw new RuntimeException("陕巨审批人数详情列表初始化为0，请联系财务信息部殷瑜泰！");
                         }
                         for (int j = 0; j < sysUserDetails.size(); j++) {
@@ -257,7 +283,6 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                 } else {
                     throw new RuntimeException("缺少产品主体，请联系财务信息部殷瑜泰！");
                 }
-
             }
             int i = costEstimationApprovalDetailsMapper.addBatch(costEstimationApprovalDetailsList);
             costEstimationApprovalMain.setCostEstimationProductList(costEstimationProductList);
@@ -300,7 +325,7 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                     costEstimationProductList.get(k).setApproveStatus(1L);
                 }
                 costEstimationProductMapper.updateBatch(costEstimationProductList);
-            }else {
+            } else {
                 throw new RuntimeException("飞书审批提交失败，请联系财务信息部殷瑜泰！");
             }
             costEstimationApprovalMain.setApprovalId(instanceCode);
@@ -310,6 +335,92 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
             return i;
         }
 
+    }
+
+
+    /**
+     * 发送提醒消息
+     */
+    @Async
+    public void sendRemindMessageAsync(String subject) {
+        try {
+            Date tomorrow = DateUtils.addDays(DateUtils.getNowDate(), 1);
+            SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
+            String submitTime = sdf.format(tomorrow);
+
+            if ("0".equals(subject)) {
+                List<SysUserDetails> sysUserDetailsList = costEstimationApprovalDetailsMapper.selectUserDetails();
+                for (SysUserDetails userDetails : sysUserDetailsList) {
+                    String roleKey = userDetails.getRoleKey();
+                    String nickName = userDetails.getNickName();
+
+                    String msg;
+                    String chatId;
+
+                    switch (roleKey) {
+                        case "cost_formula":
+                            msg = nickName + "小伙伴," + "有新的成本测算待处理，请于" + submitTime + "处理配方确认！";
+                            chatId = "37gadf6e";
+                            break;
+                        case "in_pack_quotation":
+                            msg = nickName + "小伙伴," + "有新的成本测算待处理，请于" + submitTime + "提交内包材报价";
+                            chatId = "3a5aae6d";
+                            break;
+                        case "cost_out_pack_quotation":
+                            msg = nickName + "小伙伴," + "有新的成本测算待处理，请于" + submitTime + "提交外包材报价";
+                            chatId = "87g8gdce";
+                            break;
+                        case "cost_production_hours":
+                            msg = nickName + "小伙伴," + "有新的成本测算待处理，请于" + submitTime + "提交生产工时上报";
+                            chatId = "45138ca1";
+                            break;
+                        default:
+                            continue; // 忽略未知角色
+                    }
+
+                    TextMessage message = new TextMessage(chatId, msg);
+                    materialArchiveService.sendMessage(message);
+                }
+            } else if ("1".equals(subject)) {
+                List<SysUserDetails> sysUserDetailsList = costEstimationApprovalDetailsMapper.selectSJUserDetails();
+                for (SysUserDetails userDetails : sysUserDetailsList) {
+                    String roleKey = userDetails.getRoleKey();
+                    String nickName = userDetails.getNickName();
+
+                    String msg;
+                    String chatId;
+
+                    switch (roleKey) {
+                        case "sj_cost_formula":
+                            msg = nickName + "小伙伴," + "有新的成本测算待处理，请于" + submitTime + "处理配方确认！";
+                            chatId = "37gadf6e";
+                            break;
+                        case "sj_in_pack_quotation":
+                            msg = nickName + "小伙伴," + "有新的成本测算待处理，请于" + submitTime + "提交内包材报价";
+                            chatId = "3a5aae6d";
+                            break;
+                        case "sj_cost_out_pack_quotation":
+                            msg = nickName + "小伙伴," + "有新的成本测算待处理，请于" + submitTime + "提交外包材报价";
+                            chatId = "87g8gdce";
+                            break;
+                        case "sj_cost_production_hours":
+                            msg = nickName + "小伙伴," + "有新的成本测算待处理，请于" + submitTime + "提交生产工时上报";
+                            chatId = "45138ca1";
+                            break;
+                        default:
+                            continue; // 忽略未知角色
+                    }
+
+                    TextMessage message = new TextMessage(chatId, msg);
+                    materialArchiveService.sendMessage(message);
+                }
+            } else {
+                throw new RuntimeException("产品主体有误，请联系财务信息部殷瑜泰！");
+            }
+        } catch (Exception e) {
+            // 日志记录即可，不抛出异常
+            log.error("发送提醒消息失败", e);
+        }
     }
 
     /**
@@ -366,7 +477,7 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                         Long id = costEstimationApprovalMain.getId();
                         String approvalNum = String.valueOf(id);
                         List<CostEstimationApprovalDetails> costEstimationApprovalDetailsList = costEstimationApprovalDetailsMapper.selectDetailsListByApprovalNo(approvalNum);
-                        if(costEstimationApprovalDetailsList == null || costEstimationApprovalDetailsList.size() == 0){
+                        if (costEstimationApprovalDetailsList == null || costEstimationApprovalDetailsList.size() == 0) {
                             throw new RuntimeException("没有找到对应的成本测算审批产品明细信息");
                         }
                         List<CostEstimationProduct> costEstimationProductList = new ArrayList<>();
@@ -383,7 +494,8 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                     }
                 }
             } else if (Objects.isNull(costEstimationApprovalMainList.get(i).getApprovalStatus())) {
-                costEstimationApprovalDetailsMapper.deleteBatchByApprovalNo(costEstimationApprovalMainList.get(i).getApprovalNo());
+                Long id = costEstimationApprovalMainList.get(i).getId();
+                costEstimationApprovalDetailsMapper.deleteBatchByApprovalNo(String.valueOf(id));
                 return costEstimationApprovalMainMapper.updateBatch(costEstimationApprovalMainList);
             }
             return costEstimationApprovalMainList.size();

@@ -1,6 +1,7 @@
 package com.ruoyi.approval.main.mapper;
 
 import com.ruoyi.approval.main.domain.CostEstimationApprovalMain;
+import com.ruoyi.common.annotation.DataScope;
 import com.ruoyi.common.annotation.DataSource;
 import com.ruoyi.common.enums.DataSourceType;
 import org.apache.ibatis.annotations.Mapper;
@@ -32,6 +33,7 @@ public interface CostEstimationApprovalMainMapper
      * @param costEstimationApprovalMain 成本测算审批主
      * @return 成本测算审批主集合
      */
+    @DataScope(deptAlias = "d", userAlias = "u")
     public List<CostEstimationApprovalMain> selectCostEstimationApprovalMainList(CostEstimationApprovalMain costEstimationApprovalMain);
 
     /**
