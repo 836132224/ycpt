@@ -118,7 +118,7 @@
 
 <script setup name="Inpackprice">
 import { listMain, getMain, delMain, addMain, updateMain, updateMainBatch, listDetails } from "@/api/cost/calculation/main.js";
-import { listInpackprice, getInpackprice, delInpackprice, addInpackprice, updateInpackprice, POSTBatchInpackprice } from "@/api/cost/inpackprice";
+import { listInpackprice, getInpackprice, delInpackprice, addInpackprice, updateInpackprice, POSTBatchInpackprice, listNoPageInpackprice } from "@/api/cost/inpackprice";
 import calculationTable from "../componts/calculationTable.vue";
 import packPriceListVue from "../componts/packPriceList.vue";
 const { proxy } = getCurrentInstance();
@@ -133,7 +133,7 @@ const multiple = ref(true);
 const total = ref(0);
 const title = ref("");
 const apiNameTable = ref(listMain)
-const apiName = ref(listInpackprice)
+const apiName = ref(listNoPageInpackprice)
 const packPriceListRef = ref(null)
 const packPriceList = ref({
   open: false,
