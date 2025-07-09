@@ -82,6 +82,10 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="quotePriceBackground != null  and quotePriceBackground != ''"> and ceipp.quote_price_background = #{quotePriceBackground}</if>
             <if test="remark != null  and remark != ''"> and ceipp.remark = #{remark}</if>
         </where>
+        <!--数据范围过滤-->
+            ${params.dataScope}
+        <!--实体字段数据范围过滤-->
+        <!-- ${params.entityDataScope}-->
     </select>
     
     <select id="selectCostEstimationInPackPriceById" parameterType="Long" resultMap="CostEstimationInPackPriceResult">
