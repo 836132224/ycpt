@@ -119,6 +119,9 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                 BeanUtils.copyProperties(costEstimationProduct, costEstimationApprovalDetailsVo);
                 costEstimationProductList.add(costEstimationProduct);
             }
+            if(costEstimationApprovalDetailsList.size() == 0 || costEstimationApprovalDetailsList == null){
+                throw new RuntimeException("审批产品明细数据为空，请联系财务信息部殷瑜泰！");
+            }
             //产品数据纳入对应审批主表中
             estimationApprovalMain.setCostEstimationProductList(costEstimationProductList);
         }
