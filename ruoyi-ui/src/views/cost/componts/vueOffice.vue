@@ -1,6 +1,7 @@
 <template>
   <div>
-    <el-dialog v-model="officePreview.open" title="文件预览" width="80%" :before-close="handleClose">
+    <el-dialog v-model="officePreview.open" title="文件预览" width="80%" :before-close="handleClose" append-to-body
+      draggable destroy-on-close>
       <vue-office-docx :src="officePreview.docxFile" v-if="officePreview.fileType === 'word'" style="height: 80vh;"
         @rendered="renderedHandler" @error="handleError" />
       <vue-office-excel :src="officePreview.docxFile" v-else-if="officePreview.fileType === 'excel'"

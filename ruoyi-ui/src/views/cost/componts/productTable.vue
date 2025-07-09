@@ -27,7 +27,8 @@
     </el-table>
     <pagination v-show="total > 0" :total="total" v-model:page="queryParams.pageNum"
       v-model:limit="queryParams.pageSize" @pagination="getProductList" />
-    <el-dialog v-model="prevListVisible" title="包装结构图缩略图" width="80%" :before-close="handleClose">
+    <el-dialog v-model="prevListVisible" title="包装结构图缩略图" width="80%" :before-close="handleClose" append-to-body
+      draggable destroy-on-close>
       <imgLists v-model:fileList="prevList" v-model:prevType="prevType"></imgLists>
     </el-dialog>
   </div>
@@ -51,6 +52,7 @@ const total = ref(0)
 const tableRef = ref(null)
 const columnList = ref([
   { label: '产品名称', prop: 'productName', fixed: 'left', formatter: (v) => v },
+  { label: '主体', prop: 'subject', formatter: (v) => subject.value.find(item => item.value == v)?.label },
   { label: '产品简称', prop: 'productShotName', formatter: (v) => v },
   { label: '产品编码', prop: 'productCode', formatter: (v) => v },
   { label: '规格', prop: 'specs', formatter: (v) => v },
@@ -59,7 +61,6 @@ const columnList = ref([
   { label: '主控渠道', prop: 'mainControlChannel', formatter: (v) => v },
   { label: '预计上市时间', prop: 'expectedTime', width: 180, formatter: (v) => v },
   { label: '预估成本', prop: 'estimatedCost', formatter: (v) => v?.toFixed(3) },
-  { label: '主体', prop: 'subject', formatter: (v) => subject.value.find(item => item.value == v)?.label },
   { label: '测算场景', prop: 'scene', formatter: (v) => scene.value.find(item => item.value == v)?.label },
   { label: '包装结构图', prop: 'costEstimationProductFileList', width: 180, formatter: (v) => v.length > 0 ? '有' : '无' }
 ])
