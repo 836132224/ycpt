@@ -1,5 +1,7 @@
 package com.ruoyi.packprice.mapper;
 
+import com.ruoyi.common.annotation.DataSource;
+import com.ruoyi.common.enums.DataSourceType;
 import com.ruoyi.packprice.domain.CostEstimationOutPackPrice;
 
 import java.util.List;
@@ -10,6 +12,7 @@ import java.util.List;
  * @author 殷瑜泰
  * @date 2025-07-07
  */
+@DataSource(DataSourceType.SLAVE)
 public interface CostEstimationOutPackPriceMapper 
 {
     /**
@@ -35,6 +38,14 @@ public interface CostEstimationOutPackPriceMapper
      * @return 结果
      */
     public int insertCostEstimationOutPackPrice(CostEstimationOutPackPrice costEstimationOutPackPrice);
+
+    /**
+     * 新增外包材报价
+     *
+     * @param costEstimationOutPackPriceList 外包材报价
+     * @return 结果
+     */
+    public int batchInsertCostEstimationOutPackPrice(List<CostEstimationOutPackPrice> costEstimationOutPackPriceList);
 
     /**
      * 修改外包材报价

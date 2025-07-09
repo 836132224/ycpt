@@ -40,6 +40,13 @@ public interface ICostEstimationOutPackPriceService
     public int insertCostEstimationOutPackPrice(CostEstimationOutPackPrice costEstimationOutPackPrice);
 
     /**
+     * 批量新增外包材报价
+     *
+     * @param costEstimationOutPackPriceList 外包材报价
+     * @return 结果
+     */
+    int batchInsertCostEstimationOutPackPrice(List<CostEstimationOutPackPrice> costEstimationOutPackPriceList);
+    /**
      * 修改外包材报价
      * 
      * @param costEstimationOutPackPrice 外包材报价
