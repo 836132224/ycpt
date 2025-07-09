@@ -84,10 +84,9 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
         List<CostEstimationApprovalDetails> costEstimationApprovalDetailsList = costEstimationApprovalDetailsMapper.selectDetailsListByApprovalNo(String.valueOf(Id));
         List<CostEstimationProduct> costEstimationProductList = new ArrayList<>();
         for (CostEstimationApprovalDetails costEstimationApprovalDetails : costEstimationApprovalDetailsList) {
-            CostEstimationApprovalDetailsVo costEstimationApprovalDetailsVo = new CostEstimationApprovalDetailsVo();
             Long productId = costEstimationApprovalDetails.getProductId();
             CostEstimationProduct costEstimationProduct = costEstimationProductMapper.selectCostEstimationProductById(productId);
-            BeanUtils.copyProperties(costEstimationProduct, costEstimationApprovalDetailsVo);
+            costEstimationProduct.setDef2(String.valueOf(costEstimationApprovalDetails.getId()));
             costEstimationProductList.add(costEstimationProduct);
         }
         //产品数据纳入对应审批主表中
@@ -145,8 +144,12 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
         for (CostEstimationApprovalDetails detail : list) {
             CostEstimationProduct product = costEstimationProductMapper.selectCostEstimationProductById(detail.getProductId());
             if (product == null) {
-                throw new RuntimeException("找不到产品ID：" + detail.getProductId());
+                throw new RuntimeException("找不到产品名称：" + product.getProductName());
             }
+            if (product.getApproveStatus() == 1) {
+                throw new RuntimeException("产品名称：" + product.getProductName() + "已提交测算，请勿重复提交");
+            }
+
 
             String subject = product.getSubject();
             if (commonSubject == null) {
@@ -375,14 +378,14 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                             break;
                         case "cost_production_hours":
                             msg = nickName + "小伙伴," + "有新的成本测算待处理，请于" + submitTime + "提交生产工时上报";
-                            chatId = "45138ca1";
+                            chatId = "37gadf6e";
                             break;
                         default:
                             continue; // 忽略未知角色
                     }
 
                     TextMessage message = new TextMessage(chatId, msg);
-                    materialArchiveService.sendMessage(message);
+//                    materialArchiveService.sendMessage(message);
                 }
             } else if ("1".equals(subject)) {
                 List<SysUserDetails> sysUserDetailsList = costEstimationApprovalDetailsMapper.selectSJUserDetails();
@@ -408,14 +411,14 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                             break;
                         case "sj_cost_production_hours":
                             msg = nickName + "小伙伴," + "有新的成本测算待处理，请于" + submitTime + "提交生产工时上报";
-                            chatId = "45138ca1";
+                            chatId = "37gadf6e";
                             break;
                         default:
                             continue; // 忽略未知角色
                     }
 
                     TextMessage message = new TextMessage(chatId, msg);
-                    materialArchiveService.sendMessage(message);
+//                    materialArchiveService.sendMessage(message);
                 }
             } else {
                 throw new RuntimeException("产品主体有误，请联系财务信息部殷瑜泰！");

@@ -110,9 +110,10 @@ public class CostEstimationApprovalDetailsController extends BaseController
     /**
      * 删除成本测算审批明细
      */
-    @PreAuthorize("@ss.hasPermi('approval:details:remove')")
-    @Log(title = "成本测算审批明细", businessType = BusinessType.DELETE)
+//    @PreAuthorize("@ss.hasPermi('approval:details:remove')")
+//    @Log(title = "成本测算审批明细", businessType = BusinessType.DELETE)
 	@DeleteMapping("/{ids}")
+    @Anonymous
     public AjaxResult remove(@PathVariable Long[] ids)
     {
         return toAjax(costEstimationApprovalDetailsService.deleteCostEstimationApprovalDetailsByIds(ids));
