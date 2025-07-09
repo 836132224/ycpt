@@ -16,7 +16,6 @@ import com.ruoyi.product.mapper.CostEstimationProductMapper;
 import com.ruoyi.product.service.ICostEstimationProductService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
 import java.util.Date;
@@ -171,6 +170,13 @@ public class CostEstimationProductServiceImpl implements ICostEstimationProductS
     @Override
     public int deleteCostEstimationProductByIds(Long[] ids)
     {
+        //根据ids获取产品信息列表，如果产品status为1，则不允许删除//根据ids获取产品信息列表，如果产品status为1，则不允许删除
+        List<CostEstimationProduct> products = costEstimationProductMapper.selectCostEstimationProductByIds(ids);
+        for (CostEstimationProduct product : products) {
+            if (Objects.equals(product.getApproveStatus(), 1L)) {
+                throw new ServiceException("存在状态为已提交的产品，无法删除！");
+            }
+        }
         // 批量删除产品基本信息附件
         costEstimationProductMapper.deleteCostEstimationProductFileByProductIds(ids);
         // 批量删除产品基本信息
@@ -183,10 +189,14 @@ public class CostEstimationProductServiceImpl implements ICostEstimationProductS
      * @param id 产品基本信息主键
      * @return 结果
      */
-    @Transactional
     @Override
     public int deleteCostEstimationProductById(Long id)
     {
+        //根据id获取产品信息，如果产品status为1，则不允许删除
+        CostEstimationProduct product = costEstimationProductMapper.selectCostEstimationProductById(id);
+        if (Objects.equals(product.getApproveStatus(), 1L)) {
+            throw new ServiceException("存在状态为已提交的产品，无法删除！");
+        }
         costEstimationProductMapper.deleteCostEstimationProductFileByProductId(id);
         return costEstimationProductMapper.deleteCostEstimationProductById(id);
     }

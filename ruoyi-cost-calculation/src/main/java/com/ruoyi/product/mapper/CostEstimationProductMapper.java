@@ -25,6 +25,9 @@ public interface CostEstimationProductMapper
      */
     public CostEstimationProduct selectCostEstimationProductById(Long id);
 
+
+    public List<CostEstimationProduct> selectCostEstimationProductByIds(Long[] ids);
+
     /**
      * 查询产品基本信息列表
      * 
