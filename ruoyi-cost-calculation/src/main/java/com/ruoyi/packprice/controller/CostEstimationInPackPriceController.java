@@ -75,6 +75,19 @@ public class CostEstimationInPackPriceController extends BaseController
         return toAjax(costEstimationInPackPriceService.insertCostEstimationInPackPrice(costEstimationInPackPrice));
     }
 
+
+    /**
+     * 批量新增内包材报价
+     */
+    @PreAuthorize("@ss.hasPermi('cost:inpackprice:add')")
+    @Log(title = "内包材报价", businessType = BusinessType.INSERT)
+    @PostMapping("/batch")
+    public AjaxResult batchAdd(@RequestBody List<CostEstimationInPackPrice> costEstimationInPackPriceList)
+    {
+        return toAjax(costEstimationInPackPriceService.batchInsertCostEstimationInPackPrice(costEstimationInPackPriceList));
+    }
+
+
     /**
      * 修改内包材报价
      */
