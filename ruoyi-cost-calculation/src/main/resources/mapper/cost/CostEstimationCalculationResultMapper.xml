@@ -1,0 +1,226 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.resultprice.mapper.CostEstimationCalculationResultMapper">
+    
+    <resultMap type="CostEstimationCalculationResult" id="CostEstimationCalculationResultResult">
+        <result property="id"    column="id"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="approvalDetailsId"    column="approval_details_id"    />
+        <result property="msrp"    column="msrp"    />
+        <result property="rawMaterialCost"    column="raw_material_cost"    />
+        <result property="packMaterialCost"    column="pack_material_cost"    />
+        <result property="inPackMaterialCost"    column="in_pack_material_cost"    />
+        <result property="outPackMaterialCost"    column="out_pack_material_cost"    />
+        <result property="directLabor"    column="direct_labor"    />
+        <result property="manufacturingCost"    column="manufacturing_cost"    />
+        <result property="totalCost"    column="total_cost"    />
+        <result property="rawMaterialPer"    column="raw_material_per"    />
+        <result property="packMaterialPer"    column="pack_material_per"    />
+        <result property="directLaborPer"    column="direct_labor_per"    />
+        <result property="manufacturingPer"    column="manufacturing_per"    />
+        <result property="rawMaterialPricePer"    column="raw_material_price_per"    />
+        <result property="packMaterialPricePer"    column="pack_material_price_per"    />
+        <result property="directLaborPricePer"    column="direct_labor_price_per"    />
+        <result property="remark"    column="remark"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="delFlag"    column="del_flag"    />
+        <result property="def1"    column="def1"    />
+        <result property="def2"    column="def2"    />
+        <result property="def3"    column="def3"    />
+        <result property="def4"    column="def4"    />
+        <result property="def5"    column="def5"    />
+    </resultMap>
+
+    <sql id="selectCostEstimationCalculationResultVo">
+        select
+        cecr.id,
+        cecr.create_time,
+        cecr.approval_details_id,
+        cecr.msrp,
+        cecr.raw_material_cost,
+        cecr.pack_material_cost,
+        cecr.in_pack_material_cost,
+        cecr.out_pack_material_cost,
+        cecr.direct_labor,
+        cecr.manufacturing_cost,
+        cecr.total_cost,
+        cecr.raw_material_per,
+        cecr.pack_material_per,
+        cecr.direct_labor_per,
+        cecr.manufacturing_per,
+        cecr.raw_material_price_per,
+        cecr.pack_material_price_per,
+        cecr.direct_labor_price_per,
+        cecr.remark,
+        cecr.create_by,
+        cecr.update_by,
+        cecr.update_time,
+        cecr.del_flag,
+        cecr.def1,
+        cecr.def2,
+        cecr.def3,
+        cecr.def4,
+        cecr.def5
+        from cost_estimation_calculation_result cecr
+    </sql>
+
+    <select id="selectCostEstimationCalculationResultList" parameterType="CostEstimationCalculationResult" resultMap="CostEstimationCalculationResultResult">
+        <include refid="selectCostEstimationCalculationResultVo"/>
+        LEFT JOIN
+        <if test="params.dataSourceAlias != null and params.dataSourceAlias != ''">
+            ${params.dataSourceAlias}
+        </if>
+        sys_user u ON u.user_name = cecr.create_by AND u.del_flag = '0' and u.user_name != '' and u.user_name is not null
+        LEFT JOIN
+        <if test="params.dataSourceAlias != null and params.dataSourceAlias != ''">
+            ${params.dataSourceAlias}
+        </if>
+        sys_dept d ON u.dept_id = d.dept_id AND d.del_flag = '0'
+        <where>
+            and cecr.del_flag = '0'
+            <if test="createTime != null "> and cecr.create_time = #{createTime}</if>
+            <if test="approvalDetailsId != null "> and cecr.approval_details_id = #{approvalDetailsId}</if>
+            <if test="msrp != null "> and cecr.msrp = #{msrp}</if>
+            <if test="rawMaterialCost != null "> and cecr.raw_material_cost = #{rawMaterialCost}</if>
+            <if test="packMaterialCost != null "> and cecr.pack_material_cost = #{packMaterialCost}</if>
+            <if test="inPackMaterialCost != null "> and cecr.in_pack_material_cost = #{inPackMaterialCost}</if>
+            <if test="outPackMaterialCost != null "> and cecr.out_pack_material_cost = #{outPackMaterialCost}</if>
+            <if test="directLabor != null "> and cecr.direct_labor = #{directLabor}</if>
+            <if test="manufacturingCost != null "> and cecr.manufacturing_cost = #{manufacturingCost}</if>
+            <if test="totalCost != null "> and cecr.total_cost = #{totalCost}</if>
+            <if test="rawMaterialPer != null "> and cecr.raw_material_per = #{rawMaterialPer}</if>
+            <if test="packMaterialPer != null "> and cecr.pack_material_per = #{packMaterialPer}</if>
+            <if test="directLaborPer != null "> and cecr.direct_labor_per = #{directLaborPer}</if>
+            <if test="manufacturingPer != null "> and cecr.manufacturing_per = #{manufacturingPer}</if>
+            <if test="rawMaterialPricePer != null "> and cecr.raw_material_price_per = #{rawMaterialPricePer}</if>
+            <if test="packMaterialPricePer != null "> and cecr.pack_material_price_per = #{packMaterialPricePer}</if>
+            <if test="directLaborPricePer != null "> and cecr.direct_labor_price_per = #{directLaborPricePer}</if>
+            <if test="def1 != null  and def1 != ''"> and cecr.def1 = #{def1}</if>
+            <if test="def2 != null  and def2 != ''"> and cecr.def2 = #{def2}</if>
+            <if test="def3 != null  and def3 != ''"> and cecr.def3 = #{def3}</if>
+            <if test="def4 != null  and def4 != ''"> and cecr.def4 = #{def4}</if>
+            <if test="def5 != null  and def5 != ''"> and cecr.def5 = #{def5}</if>
+        </where>
+    </select>
+    
+    <select id="selectCostEstimationCalculationResultById" parameterType="Long" resultMap="CostEstimationCalculationResultResult">
+        <include refid="selectCostEstimationCalculationResultVo"/>
+        where cecr.id = #{id}
+        and cecr.del_flag = '0'
+    </select>
+
+    <insert id="insertCostEstimationCalculationResult" parameterType="CostEstimationCalculationResult">
+        insert into cost_estimation_calculation_result
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="id != null">id,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="approvalDetailsId != null">approval_details_id,</if>
+            <if test="msrp != null">msrp,</if>
+            <if test="rawMaterialCost != null">raw_material_cost,</if>
+            <if test="packMaterialCost != null">pack_material_cost,</if>
+            <if test="inPackMaterialCost != null">in_pack_material_cost,</if>
+            <if test="outPackMaterialCost != null">out_pack_material_cost,</if>
+            <if test="directLabor != null">direct_labor,</if>
+            <if test="manufacturingCost != null">manufacturing_cost,</if>
+            <if test="totalCost != null">total_cost,</if>
+            <if test="rawMaterialPer != null">raw_material_per,</if>
+            <if test="packMaterialPer != null">pack_material_per,</if>
+            <if test="directLaborPer != null">direct_labor_per,</if>
+            <if test="manufacturingPer != null">manufacturing_per,</if>
+            <if test="rawMaterialPricePer != null">raw_material_price_per,</if>
+            <if test="packMaterialPricePer != null">pack_material_price_per,</if>
+            <if test="directLaborPricePer != null">direct_labor_price_per,</if>
+            <if test="remark != null">remark,</if>
+            <if test="createBy != null and createBy != ''">create_by,</if>
+            <if test="updateBy != null and updateBy != ''">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="delFlag != null">del_flag,</if>
+            <if test="def1 != null and def1 != ''">def1,</if>
+            <if test="def2 != null and def2 != ''">def2,</if>
+            <if test="def3 != null and def3 != ''">def3,</if>
+            <if test="def4 != null and def4 != ''">def4,</if>
+            <if test="def5 != null and def5 != ''">def5,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="id != null">#{id},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="approvalDetailsId != null">#{approvalDetailsId},</if>
+            <if test="msrp != null">#{msrp},</if>
+            <if test="rawMaterialCost != null">#{rawMaterialCost},</if>
+            <if test="packMaterialCost != null">#{packMaterialCost},</if>
+            <if test="inPackMaterialCost != null">#{inPackMaterialCost},</if>
+            <if test="outPackMaterialCost != null">#{outPackMaterialCost},</if>
+            <if test="directLabor != null">#{directLabor},</if>
+            <if test="manufacturingCost != null">#{manufacturingCost},</if>
+            <if test="totalCost != null">#{totalCost},</if>
+            <if test="rawMaterialPer != null">#{rawMaterialPer},</if>
+            <if test="packMaterialPer != null">#{packMaterialPer},</if>
+            <if test="directLaborPer != null">#{directLaborPer},</if>
+            <if test="manufacturingPer != null">#{manufacturingPer},</if>
+            <if test="rawMaterialPricePer != null">#{rawMaterialPricePer},</if>
+            <if test="packMaterialPricePer != null">#{packMaterialPricePer},</if>
+            <if test="directLaborPricePer != null">#{directLaborPricePer},</if>
+            <if test="remark != null">#{remark},</if>
+            <if test="createBy != null and createBy != ''">#{createBy},</if>
+            <if test="updateBy != null and updateBy != ''">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="delFlag != null">#{delFlag},</if>
+            <if test="def1 != null and def1 != ''">#{def1},</if>
+            <if test="def2 != null and def2 != ''">#{def2},</if>
+            <if test="def3 != null and def3 != ''">#{def3},</if>
+            <if test="def4 != null and def4 != ''">#{def4},</if>
+            <if test="def5 != null and def5 != ''">#{def5},</if>
+         </trim>
+    </insert>
+
+    <update id="updateCostEstimationCalculationResult" parameterType="CostEstimationCalculationResult">
+        update cost_estimation_calculation_result
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="approvalDetailsId != null">approval_details_id = #{approvalDetailsId},</if>
+            <if test="msrp != null">msrp = #{msrp},</if>
+            <if test="rawMaterialCost != null">raw_material_cost = #{rawMaterialCost},</if>
+            <if test="packMaterialCost != null">pack_material_cost = #{packMaterialCost},</if>
+            <if test="inPackMaterialCost != null">in_pack_material_cost = #{inPackMaterialCost},</if>
+            <if test="outPackMaterialCost != null">out_pack_material_cost = #{outPackMaterialCost},</if>
+            <if test="directLabor != null">direct_labor = #{directLabor},</if>
+            <if test="manufacturingCost != null">manufacturing_cost = #{manufacturingCost},</if>
+            <if test="totalCost != null">total_cost = #{totalCost},</if>
+            <if test="rawMaterialPer != null">raw_material_per = #{rawMaterialPer},</if>
+            <if test="packMaterialPer != null">pack_material_per = #{packMaterialPer},</if>
+            <if test="directLaborPer != null">direct_labor_per = #{directLaborPer},</if>
+            <if test="manufacturingPer != null">manufacturing_per = #{manufacturingPer},</if>
+            <if test="rawMaterialPricePer != null">raw_material_price_per = #{rawMaterialPricePer},</if>
+            <if test="packMaterialPricePer != null">pack_material_price_per = #{packMaterialPricePer},</if>
+            <if test="directLaborPricePer != null">direct_labor_price_per = #{directLaborPricePer},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            <if test="updateBy != null and updateBy != ''">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="delFlag != null">del_flag = #{delFlag},</if>
+            <if test="def1 != null and def1 != ''">def1 = #{def1},</if>
+            <if test="def2 != null and def2 != ''">def2 = #{def2},</if>
+            <if test="def3 != null and def3 != ''">def3 = #{def3},</if>
+            <if test="def4 != null and def4 != ''">def4 = #{def4},</if>
+            <if test="def5 != null and def5 != ''">def5 = #{def5},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteCostEstimationCalculationResultById" parameterType="Long">
+        update cost_estimation_calculation_result
+        set del_flag = '1'
+        where id = #{id}
+    </delete>
+
+    <delete id="deleteCostEstimationCalculationResultByIds" parameterType="String">
+        update cost_estimation_calculation_result
+        set del_flag = '1'
+        where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

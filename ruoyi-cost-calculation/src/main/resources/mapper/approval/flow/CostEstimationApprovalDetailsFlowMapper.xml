@@ -26,30 +26,50 @@
     </resultMap>
 
     <sql id="selectCostEstimationApprovalDetailsFlowVo">
-        select id, create_time, approval_details_id, approval_node, login_name, has_sure, reason, approval_status, approval_remark, create_by, update_by, update_time, del_flag, def1, def2, def3, def4, def5 from cost_estimation_approval_details_flow
+        SELECT
+        ceadf.id,
+        ceadf.create_time,
+        ceadf.approval_details_id,
+        ceadf.approval_node,
+        ceadf.login_name,
+        ceadf.has_sure,
+        ceadf.reason,
+        ceadf.approval_status,
+        ceadf.approval_remark,
+        ceadf.create_by,
+        ceadf.update_by,
+        ceadf.update_time,
+        ceadf.del_flag,
+        ceadf.def1,
+        ceadf.def2,
+        ceadf.def3,
+        ceadf.def4,
+        ceadf.def5
+        FROM
+        cost_estimation_approval_details_flow ceadf
     </sql>
 
     <select id="selectCostEstimationApprovalDetailsFlowList" parameterType="CostEstimationApprovalDetailsFlow" resultMap="CostEstimationApprovalDetailsFlowResult">
         <include refid="selectCostEstimationApprovalDetailsFlowVo"/>
         <where>
-            <if test="approvalDetailsId != null "> and approval_details_id = #{approvalDetailsId}</if>
-            <if test="approvalNode != null "> and approval_node = #{approvalNode}</if>
-            <if test="loginName != null  and loginName != ''"> and login_name = #{loginName}</if>
-            <if test="hasSure != null "> and has_sure = #{hasSure}</if>
-            <if test="reason != null  and reason != ''"> and reason = #{reason}</if>
-            <if test="approvalStatus != null "> and approval_status = #{approvalStatus}</if>
-            <if test="approvalRemark != null  and approvalRemark != ''"> and approval_remark = #{approvalRemark}</if>
-            <if test="def1 != null  and def1 != ''"> and def1 = #{def1}</if>
-            <if test="def2 != null  and def2 != ''"> and def2 = #{def2}</if>
-            <if test="def3 != null  and def3 != ''"> and def3 = #{def3}</if>
-            <if test="def4 != null  and def4 != ''"> and def4 = #{def4}</if>
-            <if test="def5 != null  and def5 != ''"> and def5 = #{def5}</if>
+            <if test="approvalDetailsId != null "> and ceadf.approval_details_id = #{approvalDetailsId}</if>
+            <if test="approvalNode != null "> and ceadf.approval_node = #{approvalNode}</if>
+            <if test="loginName != null  and loginName != ''"> and ceadf.login_name = #{loginName}</if>
+            <if test="hasSure != null "> and ceadf.has_sure = #{hasSure}</if>
+            <if test="reason != null  and reason != ''"> and rceadf.eason = #{reason}</if>
+            <if test="approvalStatus != null "> and ceadf.approval_status = #{approvalStatus}</if>
+            <if test="approvalRemark != null  and approvalRemark != ''"> and ceadf.approval_remark = #{approvalRemark}</if>
+            <if test="def1 != null  and def1 != ''"> and ceadf.def1 = #{def1}</if>
+            <if test="def2 != null  and def2 != ''"> and ceadf.def2 = #{def2}</if>
+            <if test="def3 != null  and def3 != ''"> and ceadf.def3 = #{def3}</if>
+            <if test="def4 != null  and def4 != ''"> and ceadf.def4 = #{def4}</if>
+            <if test="def5 != null  and def5 != ''"> and ceadf.def5 = #{def5}</if>
         </where>
     </select>
 
     <select id="selectCostEstimationApprovalDetailsFlowById" parameterType="Long" resultMap="CostEstimationApprovalDetailsFlowResult">
         <include refid="selectCostEstimationApprovalDetailsFlowVo"/>
-        where id = #{id}
+        where ceadf.id = #{id}
     </select>
 
     <insert id="insertCostEstimationApprovalDetailsFlow" parameterType="CostEstimationApprovalDetailsFlow">

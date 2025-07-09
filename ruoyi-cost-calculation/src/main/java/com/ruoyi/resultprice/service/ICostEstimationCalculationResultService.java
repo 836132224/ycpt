@@ -1,0 +1,62 @@
+package com.ruoyi.resultprice.service;
+
+import com.ruoyi.resultprice.domain.CostEstimationCalculationResult;
+
+import java.util.List;
+
+/**
+ * 测算结果Service接口
+ * 
+ * @author 殷瑜泰
+ * @date 2025-07-08
+ */
+public interface ICostEstimationCalculationResultService 
+{
+    /**
+     * 查询测算结果
+     * 
+     * @param id 测算结果主键
+     * @return 测算结果
+     */
+    public CostEstimationCalculationResult selectCostEstimationCalculationResultById(Long id);
+
+    /**
+     * 查询测算结果列表
+     * 
+     * @param costEstimationCalculationResult 测算结果
+     * @return 测算结果集合
+     */
+    public List<CostEstimationCalculationResult> selectCostEstimationCalculationResultList(CostEstimationCalculationResult costEstimationCalculationResult);
+
+    /**
+     * 新增测算结果
+     * 
+     * @param costEstimationCalculationResult 测算结果
+     * @return 结果
+     */
+    public int insertCostEstimationCalculationResult(CostEstimationCalculationResult costEstimationCalculationResult);
+
+    /**
+     * 修改测算结果
+     * 
+     * @param costEstimationCalculationResult 测算结果
+     * @return 结果
+     */
+    public int updateCostEstimationCalculationResult(CostEstimationCalculationResult costEstimationCalculationResult);
+
+    /**
+     * 批量删除测算结果
+     * 
+     * @param ids 需要删除的测算结果主键集合
+     * @return 结果
+     */
+    public int deleteCostEstimationCalculationResultByIds(Long[] ids);
+
+    /**
+     * 删除测算结果信息
+     * 
+     * @param id 测算结果主键
+     * @return 结果
+     */
+    public int deleteCostEstimationCalculationResultById(Long id);
+}
