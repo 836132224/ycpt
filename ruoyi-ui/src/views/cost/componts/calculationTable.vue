@@ -79,6 +79,10 @@ const approvalStatusList = ref([
   { label: '已驳回', value: '2' },
   { label: '已撤销', value: '3' },
 ])
+const approvalList = ref([
+  { label: '待提交', value: '0' },
+  { label: '已提交', value: '1' },
+])
 const columnList = ref([
   { label: '产品名称', prop: 'productName', fixed: 'left', formatter: (v) => v },
   { label: '产品简称', prop: 'productShotName', formatter: (v) => v },
