@@ -77,7 +77,7 @@ async function getProductList () {
   total.value = response.total || 0;
   loading.value = false;
 }
-const emit = defineEmits(['selection-change', 'handleUpdate']);
+const emit = defineEmits(['selection-change', 'handleUpdate', 'delete']);
 function handleSelectionChange (selection) {
   emit('selection-change', selection);
 }
@@ -92,13 +92,7 @@ function handleUpdate (row) {
   emit('handleUpdate', row)
 }
 function handleDelete (row) {
-  const _ids = row.id || ids.value;
-  proxy.$modal.confirm('是否确认删除此条产品的数据项？').then(function () {
-    return delProduct(_ids);
-  }).then(() => {
-    getProductList();
-    proxy.$modal.msgSuccess("删除成功");
-  }).catch(() => { });
+  emit('delete', row, productList.value.length)
 }
 // getProductList()
 function cleartable () {

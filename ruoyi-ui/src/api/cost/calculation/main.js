@@ -60,3 +60,12 @@ export function listDetails(params) {
     method: 'get'
   })
 }
+
+// /approval/details/{ids}
+// 成本测算审批详情列表
+export function delDetailsBatch(ids) {
+  return request({
+    url: '/approval/details/' + ids,
+    method: 'delete'
+  })
+}

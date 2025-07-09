@@ -86,7 +86,7 @@
       </el-col>
     </el-row>
     <productTable @selection-change="handleSelectionChange" ref="productTableRef" v-model:queryParams="queryParams"
-      @handleUpdate="handleUpdate" v-model:apiName="apiName">
+      @handleUpdate="handleUpdate" @delete="handleDelete" v-model:apiName="apiName">
     </productTable>
     <el-dialog :title="title" v-model="open" width="60%" append-to-body draggable destroy-on-close>
       <el-form ref="productRef" :model="form" :rules="rules" label-width="100px"
@@ -290,6 +290,11 @@ function submitForm () {
 
 /** 删除按钮操作 */
 function handleDelete (row) {
+  const isDel = ids.value.some(res => res.approveStatus == 1)
+  if (isDel) {
+    proxy.$message.error('数据已提交审批,请勿删除');
+    return
+  }
   const productId = ids.value?.map(item => item.productId)
   console.log(ids.value);
   const _ids = row.id || productId;
@@ -298,6 +303,7 @@ function handleDelete (row) {
   }).then(() => {
     ids.value = []
     productTableRef.value.getProductList();
+    productTableRef.value?.cleartable();
     proxy.$modal.msgSuccess("删除成功");
   }).catch(() => { });
 }

@@ -65,11 +65,11 @@
           <div style="flex: 1;">
             <productTable @selection-change="handleSelectionProd" ref="productTableRef"
               v-model:queryParams="productInfo.queryParams" :isDelete="false" v-model:apiName="apiName"
-              @handleUpdate="handleUpdateProduct">
+              @handleUpdate="handleUpdateProduct" @delete="handleDeleteProduct">
             </productTable>
           </div>
           <div style="align-self: end;margin-top: 10px;">
-            <el-button type="primary" @click="saveForm">提交</el-button>
+            <el-button type="primary" @click="saveForm">提 交</el-button>
             <el-button @click="cancelBtn">取 消</el-button>
           </div>
         </el-col>
@@ -80,7 +80,7 @@
 </template>
 
 <script setup name="Main">
-import { listMain, getMain, delMain, addMain, updateMain, updateMainBatch, listDetails } from "@/api/cost/calculation/main.js";
+import { listMain, getMain, delMain, addMain, updateMain, updateMainBatch, listDetails, delDetailsBatch } from "@/api/cost/calculation/main.js";
 import { listProduct, getProduct, delProduct, addProduct, updateProduct, addApprovalDetails } from "@/api/cost/product";
 import addProductVue from "../componts/addProduct.vue";
 import productTable from "../componts/productTable.vue";
@@ -392,9 +392,28 @@ function handleSelectionProd (selection) {
       productId: item.id,
       productCode: item.productCode,
       subject: item.subject,
+      approveStatus: item.approveStatus
     }
   });
   prodList.value = Array.from(new Set(prodList.value))
+}
+function handleDeleteProduct (row, length) {
+  console.log(row);
+  console.log(length);
+
+  if (length === 1) {
+    proxy.$modal.msgError('请至少选择一条数据项');
+    return
+  }
+  const _ids = row.def2
+  proxy.$modal.confirm('是否确认删除此条产品的数据项？').then(function () {
+    return delDetailsBatch(_ids);
+  }).then(() => {
+    productTableRef.value?.getProductList();
+    prodList.value = []
+    productTableRef.value?.cleartable()
+    proxy.$modal.msgSuccess("删除成功");
+  }).catch(() => { });
 }
 
 function handleUpdateProduct (row) {
