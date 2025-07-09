@@ -47,36 +47,25 @@
         </el-col>
       </el-row>
     </el-form>
-
-    <!--     <el-row :gutter="10" class="mb8">
-  
-           <el-col :span="1.5">
+    <el-row :gutter="10" class="mb8">
+      <el-col :span="1.5">
         <el-button type="primary" plain icon="Plus" @click="handleReport">批量提交</el-button>
-      </el-col> <el-col :span="1.5">
-        <el-button type="primary" plain icon="Plus" @click="handleAdd"
-          v-hasPermi="['cost:inpackprice:add']">新增</el-button>
       </el-col>
-      <el-col :span="1.5">
-        <el-button type="success" plain icon="Edit" :disabled="single" @click="handleUpdate"
-          v-hasPermi="['cost:inpackprice:edit']">修改</el-button>
-      </el-col>
-      <el-col :span="1.5">
-        <el-button type="danger" plain icon="Delete" :disabled="multiple" @click="handleDelete"
-          v-hasPermi="['cost:inpackprice:remove']">删除</el-button>
-      </el-col>
-      <el-col :span="1.5">
-        <el-button type="warning" plain icon="Download" @click="handleExport"
-          v-hasPermi="['cost:inpackprice:export']">导出</el-button>
-      </el-col>
-      <right-toolbar v-model:showSearch="showSearch" @queryTable="getList"></right-toolbar>
-    </el-row>-->
+    </el-row>
     <calculationTable v-model:queryParams="queryParams" v-model:apiName="apiNameTable"
       @selection-change="handleSelectionChange" ref="tableRef">
+      <template #tableColumn>
+        <el-table-column label="操作" align="center" width="120" fixed="right">
+          <template #default="scope">
+            <el-button link type="primary" @click="handleViewQuote(scope.row)">提交报价</el-button>
+          </template>
+        </el-table-column>
+      </template>
       <template #productColumn>
         <el-table-column label="操作" align="center" width="120" fixed="right">
           <template #default="scope">
-            <!-- <el-button link type="primary" @click="handleAddQuote(scope.row)">新增报价</el-button> -->
-            <el-button link type="primary" @click="handleViewQuote(scope.row)">查看</el-button>
+            <el-button link type="primary" @click="handleAddQuote(scope.row)">新增报价</el-button>
+            <el-button link type="primary" @click="handleViewQuote(scope.row)">查看报价</el-button>
           </template>
         </el-table-column>
       </template>
@@ -121,7 +110,7 @@
       </template>
     </el-dialog>
     <packPriceListVue v-model:packPriceList="packPriceList" v-model:apiName="apiName" @update="handleUpdate"
-      @delete="handleDelete" @addQuote="handleAddQuote" ref="packPriceListRef">
+      @delete="handleDelete" @addQuote="handleAddPackPrice" ref="packPriceListRef">
     </packPriceListVue>
   </div>
 </template>
@@ -147,13 +136,16 @@ const apiNameTable = ref(listMain)
 const apiName = ref(listOutpackprice)
 const packPriceListRef = ref(null)
 const packPriceList = ref({
-  open: false
+  open: false,
+  id: null,
+  title: null
 })
 const data = reactive({
   form: {},
   queryParams: {
     pageNum: 1,
     pageSize: 10,
+    approvalNode: 3,
     createTime: null,
     approvalDetailsId: null,
     materialCode: null,
@@ -318,7 +310,7 @@ function handleDelete (row) {
   proxy.$modal.confirm('是否确认删除外包材报价编号为"' + _ids + '"的数据项？').then(function () {
     return delOutpackprice(_ids);
   }).then(() => {
-    getList();
+    packPriceListRef.value.getList();
     proxy.$modal.msgSuccess("删除成功");
   }).catch(() => { });
 }
@@ -332,14 +324,25 @@ function handleExport () {
 function handleReport () {
 
 }
-function handleAddQuote () {
-  reset();
-  open.value = true;
-  title.value = "添加外包材报价";
+function handleAddQuote (row) {
+  packPriceList.value.open = true;
+  packPriceList.value.id = row.def3;
+  packPriceList.value.title = '新增外包材报价'
 }
 function handleViewQuote (row) {
+  console.log(row.def3);
   packPriceList.value.open = true;
-  packPriceList.value.id = row.id;
+  packPriceList.value.id = row.def3;
+  packPriceList.value.title = '查看外包材报价'
+}
+function handleAddPackPrice (list) {
+  console.log(list);
+  POSTBatchInpackprice(list).then(res => {
+    proxy.$modal.msgSuccess("新增成功");
+    packPriceList.value.title = '查看外包材报价'
+    packPriceListRef.value.getList();
+    packPriceList.value.open = true;
+  })
 }
 getList();
 </script>

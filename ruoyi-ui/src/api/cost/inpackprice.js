@@ -42,3 +42,14 @@ export function delInpackprice(id) {
     method: 'delete'
   })
 }
+
+
+// /cost/inpackprice/batch
+// 内包材报价批量删除
+export function POSTBatchInpackprice(data) {
+  return request({
+    url: '/cost/inpackprice/batch',
+    method: 'POST',
+    data: data
+  })
+}

@@ -41,6 +41,7 @@ public interface CostEstimationInPackPriceMapper
      */
     public int insertCostEstimationInPackPrice(CostEstimationInPackPrice costEstimationInPackPrice);
 
+    public int batchInsertCostEstimationInPackPrice(List<CostEstimationInPackPrice> costEstimationInPackPriceList);
     /**
      * 修改内包材报价
      * 

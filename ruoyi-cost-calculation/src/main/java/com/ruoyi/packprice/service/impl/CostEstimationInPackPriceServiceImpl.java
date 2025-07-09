@@ -92,6 +92,27 @@ public class CostEstimationInPackPriceServiceImpl implements ICostEstimationInPa
         return costEstimationInPackPriceMapper.insertCostEstimationInPackPrice(costEstimationInPackPrice);
     }
 
+
+
+    @Override
+    public int batchInsertCostEstimationInPackPrice(List<CostEstimationInPackPrice> costEstimationInPackPriceList) {
+        if (costEstimationInPackPriceList == null || costEstimationInPackPriceList.isEmpty()) {
+            return 0;
+        }
+        String loginUserName = SecurityUtils.getUsername();
+        Date nowDate = DateUtils.getNowDate();
+        costEstimationInPackPriceList.forEach(item -> {
+            item.setId(IdUtil.getSnowflakeNextId());
+            item.setCreateBy(loginUserName);
+            item.setCreateTime(nowDate);
+            item.setUpdateBy(loginUserName);
+            item.setUpdateTime(nowDate);
+        });
+        return costEstimationInPackPriceMapper.batchInsertCostEstimationInPackPrice(costEstimationInPackPriceList);
+    }
+
+
+
     /**
      * 修改内包材报价
      * 

@@ -96,6 +96,25 @@ public class CostEstimationOutPackPriceServiceImpl implements ICostEstimationOut
 
     }
 
+    @Override
+    public int batchInsertCostEstimationOutPackPrice(List<CostEstimationOutPackPrice> costEstimationOutPackPriceList) {
+
+        if (costEstimationOutPackPriceList == null || costEstimationOutPackPriceList.isEmpty()) {
+            return 0;
+        }
+        String loginUserName = SecurityUtils.getUsername();
+        Date nowDate = DateUtils.getNowDate();
+        costEstimationOutPackPriceList.forEach(item -> {
+            item.setId(IdUtil.getSnowflakeNextId());
+            item.setCreateBy(loginUserName);
+            item.setCreateTime(nowDate);
+            item.setUpdateBy(loginUserName);
+            item.setUpdateTime(nowDate);
+        });
+        return costEstimationOutPackPriceMapper.batchInsertCostEstimationOutPackPrice(costEstimationOutPackPriceList);
+
+    }
+
     /**
      * 修改外包材报价
      * 

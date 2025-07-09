@@ -5,6 +5,7 @@ import com.ruoyi.common.core.controller.BaseController;
 import com.ruoyi.common.core.domain.AjaxResult;
 import com.ruoyi.common.core.page.TableDataInfo;
 import com.ruoyi.common.enums.BusinessType;
+import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.common.utils.poi.ExcelUtil;
 import com.ruoyi.packprice.domain.CostEstimationInPackPrice;
 import com.ruoyi.packprice.service.ICostEstimationInPackPriceService;
@@ -14,6 +15,8 @@ import org.springframework.web.bind.annotation.*;
 
 import javax.servlet.http.HttpServletResponse;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 /**
  * 内包材报价Controller
@@ -39,6 +42,20 @@ public class CostEstimationInPackPriceController extends BaseController
         List<CostEstimationInPackPrice> list = costEstimationInPackPriceService.selectCostEstimationInPackPriceList(costEstimationInPackPrice);
         return getDataTable(list);
     }
+
+
+    @PreAuthorize("@ss.hasPermi('cost:inpackprice:list')")
+    @GetMapping("/listNoPage")
+    public AjaxResult listNoPage(CostEstimationInPackPrice costEstimationInPackPrice)
+    {
+        List<CostEstimationInPackPrice> list = costEstimationInPackPriceService.selectCostEstimationInPackPriceList(costEstimationInPackPrice);
+        // 根据def1对数据进行分组展示,如果def1字段为空的，则key为"无"
+        Map<String, List<CostEstimationInPackPrice>> collect = list.stream()
+                .collect(Collectors.groupingBy(item -> StringUtils.isBlank(item.getDef1())?"0":item.getDef1()));
+        return success(collect);
+    }
+
+
 
     /**
      * 导出内包材报价列表
@@ -74,6 +91,19 @@ public class CostEstimationInPackPriceController extends BaseController
     {
         return toAjax(costEstimationInPackPriceService.insertCostEstimationInPackPrice(costEstimationInPackPrice));
     }
+
+
+    /**
+     * 批量新增内包材报价
+     */
+    @PreAuthorize("@ss.hasPermi('cost:inpackprice:add')")
+    @Log(title = "内包材报价", businessType = BusinessType.INSERT)
+    @PostMapping("/batch")
+    public AjaxResult batchAdd(@RequestBody List<CostEstimationInPackPrice> costEstimationInPackPriceList)
+    {
+        return toAjax(costEstimationInPackPriceService.batchInsertCostEstimationInPackPrice(costEstimationInPackPriceList));
+    }
+
 
     /**
      * 修改内包材报价

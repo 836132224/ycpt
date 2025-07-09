@@ -82,6 +82,10 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="quotePriceBackground != null  and quotePriceBackground != ''"> and ceipp.quote_price_background = #{quotePriceBackground}</if>
             <if test="remark != null  and remark != ''"> and ceipp.remark = #{remark}</if>
         </where>
+        <!--数据范围过滤-->
+            ${params.dataScope}
+        <!--实体字段数据范围过滤-->
+        <!-- ${params.entityDataScope}-->
     </select>
     
     <select id="selectCostEstimationInPackPriceById" parameterType="Long" resultMap="CostEstimationInPackPriceResult">
@@ -138,6 +142,61 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="def4 != null and def4 != ''">#{def4},</if>
             <if test="def5 != null and def5 != ''">#{def5},</if>
          </trim>
+    </insert>
+
+
+    <insert id="batchInsertCostEstimationInPackPrice" parameterType="java.util.List">
+        INSERT INTO cost_estimation_in_pack_price
+        (
+        id,
+        create_time,
+        approval_details_id,
+        material_code,
+        material_name,
+        specs,
+        min_mum,
+        purchase_price,
+        step_quantity,
+        quote_price,
+        quote_price_background,
+        remark,
+        create_by,
+        update_by,
+        update_time,
+        del_flag,
+        def1,
+        def2,
+        def3,
+        def4,
+        def5
+        )
+        VALUES
+        <foreach collection="list" item="item" separator=",">
+            (
+            #{item.id},
+            #{item.createTime},
+            ifnull(#{item.approvalDetailsId},''),
+            ifnull(#{item.materialCode},''),
+            ifnull(#{item.materialName},''),
+            ifnull(#{item.specs},''),
+            ifnull(#{item.minMum},'0'),
+            ifnull(#{item.purchasePrice},'0'),
+            ifnull(#{item.stepQuantity},'0'),
+            ifnull(#{item.quotePrice},'0'),
+            ifnull(#{item.quotePriceBackground},''),
+            ifnull(#{item.remark},''),
+            #{item.createBy},
+            #{item.updateBy},
+            #{item.updateTime},
+            ifnull(#{item.delFlag},'0'),
+            ifnull(#{item.def1},''),
+            ifnull(#{item.def2},''),
+            ifnull(#{item.def3},''),
+            ifnull(#{item.def4},''),
+            ifnull(#{item.def5},'')
+            )
+        </foreach>
+
     </insert>
 
     <update id="updateCostEstimationInPackPrice" parameterType="CostEstimationInPackPrice">
