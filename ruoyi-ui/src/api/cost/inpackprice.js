@@ -53,3 +53,13 @@ export function POSTBatchInpackprice(data) {
     data: data
   })
 }
+
+// /cost/inpackprice/listNoPage
+// 内包材报价列表（不包含分页）
+export function listNoPageInpackprice(data) {
+  return request({
+    url: '/cost/inpackprice/listNoPage',
+    method: 'get',
+    params: data
+  })
+}
