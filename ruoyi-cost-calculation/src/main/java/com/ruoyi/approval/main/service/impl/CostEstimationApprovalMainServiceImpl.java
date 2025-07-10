@@ -128,28 +128,6 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
           estimationApprovalMain.setCostEstimationProductList(costEstimationProductList);
       }
       return costEstimationApprovalMains;
-        List<CostEstimationApprovalMain> costEstimationApprovalMains = costEstimationApprovalMainMapper.selectCostEstimationApprovalMainList(costEstimationApprovalMain);
-        for (CostEstimationApprovalMain estimationApprovalMain : costEstimationApprovalMains) {
-            //获取审批编号
-            Long id = estimationApprovalMain.getId();
-            //根据审批编号查询审批详情数据列表
-            List<CostEstimationApprovalDetails> costEstimationApprovalDetailsList = costEstimationApprovalDetailsMapper.selectDetailsListByApprovalNo(String.valueOf(id));
-            List<CostEstimationProduct> costEstimationProductList = new ArrayList<>();
-            for (CostEstimationApprovalDetails costEstimationApprovalDetails : costEstimationApprovalDetailsList) {
-                CostEstimationApprovalDetailsVo costEstimationApprovalDetailsVo = new CostEstimationApprovalDetailsVo();
-
-                Long productId = costEstimationApprovalDetails.getProductId();
-                CostEstimationProduct costEstimationProduct = costEstimationProductMapper.selectCostEstimationProductById(productId);
-                BeanUtils.copyProperties(costEstimationProduct, costEstimationApprovalDetailsVo);
-                costEstimationProductList.add(costEstimationProduct);
-            }
-            if (costEstimationApprovalDetailsList.size() == 0 || costEstimationApprovalDetailsList == null) {
-                return new ArrayList<>();
-            }
-            //产品数据纳入对应审批主表中
-            estimationApprovalMain.setCostEstimationProductList(costEstimationProductList);
-        }
-        return costEstimationApprovalMains;
     }
 
     /**
