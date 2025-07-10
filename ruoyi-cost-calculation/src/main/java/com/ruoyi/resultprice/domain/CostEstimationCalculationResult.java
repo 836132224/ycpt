@@ -24,6 +24,7 @@ public class CostEstimationCalculationResult extends BaseEntity
 
     /** 审批明细表ID */
     @Excel(name = "审批明细表ID")
+    @JsonFormat(shape = JsonFormat.Shape.STRING)
     private Long approvalDetailsId;
 
     /** 零售价 */
