@@ -155,6 +155,7 @@ const rules = ref({
     { required: true, message: "主体不能为空", trigger: "change" }
   ],
   msrp: [
+    { required: true, message: "建议零售价不能为空", trigger: "blur" },
     { validator: validateRoi, trigger: 'blur' }
   ],
   estimatedCost: [

@@ -3,40 +3,18 @@
     <el-form :model="queryParams" ref="queryRef" :inline="true" v-show="showSearch" label-width="68px">
       <el-row :gutter="20" class="mb8">
         <el-col :xs="24" :sm="24" :md="12" :lg="8" :xl="6">
-          <el-form-item label="创建时间" prop="createTime" style="width: 100%;">
-            <el-date-picker clearable v-model="queryParams.createTime" type="date" value-format="YYYY-MM-DD"
-              placeholder="请选择创建时间" style="width: 100%;">
-            </el-date-picker>
+          <el-form-item label="审批编号" prop="approvalNo" style="width: 100%;">
+            <el-input v-model="queryParams.approvalNo" placeholder="请输入审批编号" clearable @keyup.enter="handleQuery" />
           </el-form-item>
         </el-col>
         <el-col :xs="24" :sm="24" :md="12" :lg="8" :xl="6">
-          <el-form-item label="包材编码" prop="materialCode" style="width: 100%;">
-            <el-input v-model="queryParams.materialCode" placeholder="请输入包材编码" clearable @keyup.enter="handleQuery" />
+          <el-form-item label="主体" prop="subject" style="width: 100%;">
+            <el-input v-model="queryParams.subject" placeholder="请输入主体" clearable @keyup.enter="handleQuery" />
           </el-form-item>
         </el-col>
         <el-col :xs="24" :sm="24" :md="12" :lg="8" :xl="6">
-          <el-form-item label="规格" prop="specs" style="width: 100%;">
-            <el-input v-model="queryParams.specs" placeholder="请输入规格" clearable @keyup.enter="handleQuery" />
-          </el-form-item>
-        </el-col>
-        <el-col :xs="24" :sm="24" :md="12" :lg="8" :xl="6">
-          <el-form-item label="起订量" prop="minMum" style="width: 100%;">
-            <el-input v-model="queryParams.minMum" placeholder="请输入起订量" clearable @keyup.enter="handleQuery" />
-          </el-form-item>
-        </el-col>
-        <el-col :xs="24" :sm="24" :md="12" :lg="8" :xl="6">
-          <el-form-item label="采购报价" prop="purchasePrice" style="width: 100%;">
-            <el-input v-model="queryParams.purchasePrice" placeholder="请输入采购报价" clearable @keyup.enter="handleQuery" />
-          </el-form-item>
-        </el-col>
-        <el-col :xs="24" :sm="24" :md="12" :lg="8" :xl="6">
-          <el-form-item label="阶梯量" prop="stepQuantity" style="width: 100%;">
-            <el-input v-model="queryParams.stepQuantity" placeholder="请输入阶梯量" clearable @keyup.enter="handleQuery" />
-          </el-form-item>
-        </el-col>
-        <el-col :xs="24" :sm="24" :md="12" :lg="8" :xl="6">
-          <el-form-item label="报价" prop="quotePrice" style="width: 100%;">
-            <el-input v-model="queryParams.quotePrice" placeholder="请输入报价" clearable @keyup.enter="handleQuery" />
+          <el-form-item label="测算场景" prop="scene" style="width: 100%;">
+            <el-input v-model="queryParams.scene" placeholder="请输入测算场景" clearable @keyup.enter="handleQuery" />
           </el-form-item>
         </el-col>
         <el-col :xs="24" :sm="24" :md="12" :lg="8" :xl="6">
@@ -47,6 +25,7 @@
         </el-col>
       </el-row>
     </el-form>
+
     <el-row :gutter="10" class="mb8">
       <el-col :span="1.5">
         <el-button type="primary" plain icon="Plus" @click="handleReport">批量提交</el-button>
@@ -57,7 +36,7 @@
       <template #tableColumn>
         <el-table-column label="操作" align="center" width="120" fixed="right">
           <template #default="scope">
-            <el-button link type="primary" @click="handleViewQuote(scope.row)">提交报价</el-button>
+            <el-button link type="primary" @click="handleReport(scope.row)">提交报价</el-button>
           </template>
         </el-table-column>
       </template>
@@ -70,8 +49,8 @@
         </el-table-column>
       </template>
     </calculationTable>
-    <packPriceListVue v-model:packPriceList="packPriceList" v-model:apiName="apiName" @update="handleUpdate"
-      @delete="handleDelete" @addQuote="handleAddPackPrice" ref="packPriceListRef">
+    <packPriceListVue v-model:packPriceList="packPriceList" v-model:apiName="apiName" @delete="handleDelete"
+      @addQuote="handleAddPackPrice" ref="packPriceListRef">
     </packPriceListVue>
   </div>
 </template>
@@ -83,29 +62,24 @@ import calculationTable from "../componts/calculationTable.vue";
 import packPriceListVue from "../componts/packPriceList.vue";
 const { proxy } = getCurrentInstance();
 
-const outpackpriceList = ref([]);
-const open = ref(false);
-const loading = ref(true);
 const showSearch = ref(true);
 const ids = ref([]);
 const single = ref(true);
 const multiple = ref(true);
-const total = ref(0);
-const title = ref("");
 const apiNameTable = ref(listMain)
 const apiName = ref(listNoPageOutpackprice)
 const packPriceListRef = ref(null)
+const tableRef = ref(null)
 const packPriceList = ref({
   open: false,
   id: null,
   title: null
 })
 const data = reactive({
-  form: {},
   queryParams: {
     pageNum: 1,
     pageSize: 10,
-    approvalNode: 2,
+    approvalNode: 3,
     createTime: null,
     approvalDetailsId: null,
     materialCode: null,
@@ -118,95 +92,13 @@ const data = reactive({
     quotePriceBackground: null,
     remark: null,
   },
-  rules: {
-    materialName: [
-      { required: true, message: "包材名称不能为空", trigger: "blur" }
-    ],
-    specs: [
-      { required: true, message: "规格不能为空", trigger: "blur" }
-    ],
-    minMum: [
-      { required: true, message: "起订量不能为空", trigger: "blur" },
-      {
-        validator: (rule, value, callback) => {
-          const regex = /^(?:\d+(?:\.\d{1,3})?)?$/; // 正则表达式，匹配整数或两位小数
-          if (!regex.test(value)) {
-            callback(new Error('只能输入数字格式，小数保留三位'));
-          } else {
-            callback()
-          }
-        }
-      }
-    ],
-    purchasePrice: [
-      { required: true, message: "采购报价不能为空", trigger: "blur" },
-      {
-        validator: (rule, value, callback) => {
-          const regex = /^(?:\d+(?:\.\d{1,3})?)?$/; // 正则表达式，匹配整数或两位小数
-          if (!regex.test(value)) {
-            callback(new Error('只能输入数字格式，小数保留三位'));
-          } else {
-            callback()
-          }
-        }
-      }
-    ],
-    quotePriceBackground: [
-      { required: true, message: "报价背景不能为空", trigger: "blur" }
-    ],
-  }
 });
-
-const { queryParams, form, rules } = toRefs(data);
-
-/** 查询内包材报价列表 */
-function getList () {
-  loading.value = true;
-  listOutpackprice(queryParams.value).then(response => {
-    outpackpriceList.value = response.rows;
-    total.value = response.total;
-    loading.value = false;
-  });
-}
-
-// 取消按钮
-function cancel () {
-  open.value = false;
-  reset();
-}
-
-// 表单重置
-function reset () {
-  form.value = {
-    id: null,
-    createTime: null,
-    approvalDetailsId: null,
-    materialCode: null,
-    materialName: null,
-    specs: null,
-    minMum: null,
-    purchasePrice: null,
-    stepQuantity: null,
-    quotePrice: null,
-    quotePriceBackground: null,
-    remark: null,
-    createBy: null,
-    updateBy: null,
-    updateTime: null,
-    delFlag: null,
-    def1: null,
-    def2: null,
-    def3: null,
-    def4: null,
-    def5: null
-  };
-  proxy.resetForm("inpackpriceRef");
-}
+const { queryParams } = toRefs(data);
 
 /** 搜索按钮操作 */
 function handleQuery () {
   queryParams.value.pageNum = 1;
-  getList();
+  tableRef.value.getList();
 }
 
 /** 重置按钮操作 */
@@ -220,48 +112,6 @@ function handleSelectionChange (selection) {
   ids.value = selection.map(item => item.id);
   single.value = selection.length != 1;
   multiple.value = !selection.length;
-}
-
-/** 新增按钮操作 */
-function handleAdd () {
-  reset();
-  open.value = true;
-  title.value = "添加外包材报价";
-}
-
-/** 修改按钮操作 */
-function handleUpdate (row) {
-  reset();
-  const _id = row.id || ids.value
-  getOutpackprice(_id).then(response => {
-    form.value = response.data;
-    open.value = true;
-    title.value = "修改外包材报价";
-  });
-}
-
-/** 提交按钮 */
-function submitForm () {
-  proxy.$refs["OutpackpriceRef"].validate(valid => {
-    if (valid) {
-      console.log("提交表单数据：", form.value);
-      if (form.value.id != null) {
-        updateOutpackprice(form.value).then(response => {
-          proxy.$modal.msgSuccess("修改成功");
-          open.value = false;
-          packPriceListRef.value.getList();
-        });
-      } else {
-        console.log("进入数据添加方法", packPriceList.value.id);
-        form.value.approvalDetailsId = packPriceList.value.id
-        addOutpackprice(form.value).then(response => {
-          proxy.$modal.msgSuccess("新增成功");
-          open.value = false;
-          packPriceListRef.value.getList();
-        });
-      }
-    }
-  });
 }
 
 /** 删除按钮操作 */
@@ -304,5 +154,5 @@ function handleAddPackPrice (list) {
     packPriceList.value.open = true;
   })
 }
-getList();
+
 </script>

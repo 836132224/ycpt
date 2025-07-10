@@ -102,12 +102,6 @@ const columnList = ref([
   { label: '报价背景', prop: 'quotePriceBackground', show: true },
   { label: '备注', prop: 'remark', show: true }
 ])
-const quotationoptions = ref([
-  { label: '全部', value: '0' },
-  { label: '审批通过', value: '1' },
-  { label: '审批拒绝', value: '2' },
-  { label: '审批中', value: '3' },
-])
 
 watch(() => [apiName.value, packPriceList.value], ([newApi, newQuery], oldVal) => {
   console.log(newQuery, 'sssssssssss');
@@ -123,12 +117,7 @@ function handleClose () {
   packPriceList.value.open = false
 }
 
-function handleSelectionChange (selection) {
 
-}
-function handleUpdate (row) {
-  emit('update', row)
-}
 function handleDelete (row) {
   emit('delete', row)
 }
@@ -155,9 +144,7 @@ async function getList (type) {
   }
   loading.value = false;
 }
-function handleQuery () {
 
-}
 function handleAddQuote () {
   quotationList.value["0"].value.push({
     approvalDetailsId: queryParams.value.approvalDetailsId,
@@ -177,9 +164,7 @@ function handleAddQuote () {
 function cancel () {
   packPriceList.value.open = false
 }
-function delDetailsBatch (index) {
-  quotationList.value["0"].value.splice(index, 1);
-}
+
 function saveDetailsBatch (row) {
   if (row.materialName && row.specs && row.minMum && row.purchasePrice && row.quotePriceBackground) {
     const regex = /^(?:\d+(?:\.\d{1,3})?)?$/; // 正则表达式，匹配整数或两位小数
@@ -192,12 +177,7 @@ function saveDetailsBatch (row) {
     proxy.$message.error('请完善报价信息')
   }
 }
-function changeClick (key, status) {
-  console.log(key);
-  // const table = document.getElementById(`table_${key}`)
-  // table.style.display = status
-  quotationList.value[key].visible = !quotationList.value[key].visible
-}
+
 function confirmEvent () {
   const isSubmit = quotationList.value["0"]?.value.every(res => !res.isClick)
   if (!isSubmit || quotationList.value["0"].value.length === 0) {

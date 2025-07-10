@@ -3,8 +3,8 @@
     <el-form :model="queryParams" ref="queryRef" :inline="true" v-show="showSearch" label-width="68px">
       <el-row :gutter="20" class="mb8">
         <el-col :xs="24" :sm="24" :md="12" :lg="8" :xl="6">
-          <el-form-item label="审批单号" prop="approvalNo" style="width: 100%;">
-            <el-input v-model="queryParams.approvalNo" placeholder="请输入审批单号" clearable @keyup.enter="handleQuery" />
+          <el-form-item label="审批编号" prop="approvalNo" style="width: 100%;">
+            <el-input v-model="queryParams.approvalNo" placeholder="请输入审批编号" clearable @keyup.enter="handleQuery" />
           </el-form-item>
         </el-col>
         <el-col :xs="24" :sm="24" :md="12" :lg="8" :xl="6">
