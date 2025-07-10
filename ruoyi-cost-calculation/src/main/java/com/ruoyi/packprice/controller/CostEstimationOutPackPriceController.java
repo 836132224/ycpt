@@ -5,6 +5,7 @@ import com.ruoyi.common.core.controller.BaseController;
 import com.ruoyi.common.core.domain.AjaxResult;
 import com.ruoyi.common.core.page.TableDataInfo;
 import com.ruoyi.common.enums.BusinessType;
+import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.common.utils.poi.ExcelUtil;
 import com.ruoyi.packprice.domain.CostEstimationOutPackPrice;
 import com.ruoyi.packprice.service.ICostEstimationOutPackPriceService;
@@ -14,6 +15,8 @@ import org.springframework.web.bind.annotation.*;
 
 import javax.servlet.http.HttpServletResponse;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 /**
  * 外包材报价Controller
@@ -39,6 +42,24 @@ public class CostEstimationOutPackPriceController extends BaseController
         List<CostEstimationOutPackPrice> list = costEstimationOutPackPriceService.selectCostEstimationOutPackPriceList(costEstimationOutPackPrice);
         return getDataTable(list);
     }
+
+    /**
+     * 查询外包材报价列表(不分页)
+     * @param costEstimationOutPackPrice
+     * @return
+     */
+
+    @PreAuthorize("@ss.hasPermi('cost:outpackprice:list')")
+    @GetMapping("/listNoPage")
+    public AjaxResult listNoPage(CostEstimationOutPackPrice costEstimationOutPackPrice)
+    {
+        List<CostEstimationOutPackPrice> list = costEstimationOutPackPriceService.selectCostEstimationOutPackPriceList(costEstimationOutPackPrice);
+        // 根据def1对数据进行分组展示,如果def1字段为空的，则key为"无"
+        Map<String, List<CostEstimationOutPackPrice>> collect = list.stream()
+                .collect(Collectors.groupingBy(item -> StringUtils.isBlank(item.getDef1())?"0":item.getDef1()));
+        return success(collect);
+    }
+
 
     /**
      * 导出外包材报价列表
