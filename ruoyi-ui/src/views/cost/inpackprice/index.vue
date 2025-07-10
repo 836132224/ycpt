@@ -32,20 +32,14 @@
     </el-row>
     <calculationTable v-model:queryParams="queryParams" v-model:apiName="apiNameTable"
       @selection-change="handleSelectionChange" ref="tableRef">
-      <template #tableColumn>
-        <el-table-column label="操作" align="center" width="120" fixed="right">
-          <template #default="scope">
-            <el-button link type="primary" @click="handleReport(scope.row)">提交报价</el-button>
-          </template>
-        </el-table-column>
+      <template #tableColumn="{ scope }">
+        <el-button link type="primary" @click="handleReport(scope)" v-if="scope.approvalStatus != 3">提交报价</el-button>
       </template>
-      <template #productColumn>
-        <el-table-column label="操作" align="center" width="120" fixed="right">
-          <template #default="scope">
-            <el-button link type="primary" @click="handleAddQuote(scope.row)">新增报价</el-button>
-            <el-button link type="primary" @click="handleViewQuote(scope.row)">查看报价</el-button>
-          </template>
-        </el-table-column>
+      <template #productColumn="{ innerRow, outerRow }">
+        <el-button link type="primary" @click="handleAddQuote(innerRow)"
+          v-if="outerRow.approvalStatus != 3">新增报价</el-button>
+        <el-button link type="primary" @click="handleViewQuote(innerRow)"
+          v-if="outerRow.approvalStatus != 3">查看报价</el-button>
       </template>
     </calculationTable>
     <packPriceListVue v-model:packPriceList="packPriceList" v-model:apiName="apiName" @delete="handleDelete"
@@ -78,7 +72,9 @@ const data = reactive({
   queryParams: {
     pageNum: 1,
     pageSize: 10,
-    approvalNode: 2,
+    params: {
+      approvalNode: 2,
+    },
     createTime: null,
     approvalDetailsId: null,
     materialCode: null,
@@ -136,13 +132,13 @@ function handleReport (row) {
 }
 function handleAddQuote (row) {
   packPriceList.value.open = true;
-  packPriceList.value.id = row.def3;
+  packPriceList.value.id = JSON.parse(row?.def3)?.id
   packPriceList.value.title = '新增内包材报价'
 }
 function handleViewQuote (row) {
   console.log(row.def3);
   packPriceList.value.open = true;
-  packPriceList.value.id = row.def3;
+  packPriceList.value.id = JSON.parse(row?.def3)?.id
   packPriceList.value.title = '查看内包材报价'
 }
 function handleAddPackPrice (list) {

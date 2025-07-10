@@ -20,7 +20,11 @@
                 </span>
               </template>
             </el-table-column>
-            <slot name="productColumn"></slot>
+            <el-table-column v-if="$slots.productColumn" label="操作" align="center" fixed="right" width="120">
+              <template #default="innerScope">
+                <slot name="productColumn" :outerRow="props.row" :innerRow="innerScope.row"></slot>
+              </template>
+            </el-table-column>
           </el-table>
         </template>
       </el-table-column>
@@ -30,7 +34,11 @@
           {{ item.formatter(scope.row[item.prop]) }}
         </template>
       </el-table-column>
-      <slot name="tableColumn"></slot>
+      <el-table-column v-if="$slots.tableColumn" label="操作" align="center" fixed="right" width="120">
+        <template #default="scope">
+          <slot name="tableColumn" :scope="scope.row"></slot>
+        </template>
+      </el-table-column>
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width" v-if="isEdit">
         <template #default="scope">
           <el-button link type="primary" @click="handleRevoke(scope.row)" v-hasPermi="['cost:main:edit']"
