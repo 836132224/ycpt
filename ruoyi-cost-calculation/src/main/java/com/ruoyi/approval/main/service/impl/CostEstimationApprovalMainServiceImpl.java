@@ -1,5 +1,6 @@
 package com.ruoyi.approval.main.service.impl;
 
+import com.alibaba.fastjson2.JSON;
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
 import com.ruoyi.approval.detail.domain.CostEstimationApprovalDetails;
@@ -21,6 +22,8 @@ import com.ruoyi.feishu.service.FeishuApprovalService;
 import com.ruoyi.materialarchive.service.IMaterialArchiveService;
 import com.ruoyi.product.domain.CostEstimationProduct;
 import com.ruoyi.product.mapper.CostEstimationProductMapper;
+import com.ruoyi.resultprice.domain.CostEstimationCalculationResult;
+import com.ruoyi.resultprice.mapper.CostEstimationCalculationResultMapper;
 import com.ruoyi.system.mapper.SysUserMapper;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -53,6 +56,10 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
 
     @Autowired
     private CostEstimationApprovalDetailsFlowMapper costEstimationApprovalDetailsFlowMapper;
+
+
+    @Autowired
+    private CostEstimationCalculationResultMapper costEstimationCalculationResultMapper;
 
     @Autowired
     private FeishuApprovalService feishuApprovalService;
@@ -101,33 +108,50 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
      */
     @Override
     public List<CostEstimationApprovalMain> selectCostEstimationApprovalMainList(CostEstimationApprovalMain costEstimationApprovalMain) {
-      costEstimationApprovalMain.getParams().put("loginName", SecurityUtils.getUsername());
-      List<CostEstimationApprovalMain> costEstimationApprovalMains = costEstimationApprovalMainMapper.selectCostEstimationApprovalMainList(costEstimationApprovalMain);
-      for (CostEstimationApprovalMain estimationApprovalMain : costEstimationApprovalMains) {
-          Long id = estimationApprovalMain.getId();
-          List<CostEstimationApprovalDetails> costEstimationApprovalDetailsList = costEstimationApprovalDetailsMapper.selectDetailsListByApprovalNo(String.valueOf(id));
-          if (costEstimationApprovalDetailsList == null || costEstimationApprovalDetailsList.isEmpty()) {
-              throw new RuntimeException("审批产品明细数据为空，请联系财务信息部殷瑜泰！");
-          }
-          List<CostEstimationProduct> costEstimationProductList = new ArrayList<>(costEstimationApprovalDetailsList.size());
-          for (CostEstimationApprovalDetails costEstimationApprovalDetails : costEstimationApprovalDetailsList) {
-              Long productId = costEstimationApprovalDetails.getProductId();
-              Long detailsId = costEstimationApprovalDetails.getId();
-              CostEstimationApprovalDetailsFlow queryFlow = new CostEstimationApprovalDetailsFlow();
-              queryFlow.setApprovalDetailsId(detailsId);
-              List<CostEstimationApprovalDetailsFlow> flowList = costEstimationApprovalDetailsFlowMapper.selectCostEstimationApprovalDetailsFlowList(queryFlow);
-              if (flowList == null || flowList.isEmpty()) {
-                  continue; // 若无明细流则跳过
-              }
-              CostEstimationProduct costEstimationProduct = costEstimationProductMapper.selectCostEstimationProductById(productId);
-              if (costEstimationProduct != null) {
-                  costEstimationProduct.setDef3(String.valueOf(flowList.get(0).getId()));
-                  costEstimationProductList.add(costEstimationProduct);
-              }
-          }
-          estimationApprovalMain.setCostEstimationProductList(costEstimationProductList);
-      }
-      return costEstimationApprovalMains;
+     costEstimationApprovalMain.getParams().put("loginName", SecurityUtils.getUsername());
+     List<CostEstimationApprovalMain> costEstimationApprovalMains = costEstimationApprovalMainMapper.selectCostEstimationApprovalMainList(costEstimationApprovalMain);
+     for (CostEstimationApprovalMain estimationApprovalMain : costEstimationApprovalMains) {
+         Long id = estimationApprovalMain.getId();
+         List<CostEstimationApprovalDetails> detailsList = costEstimationApprovalDetailsMapper.selectDetailsListByApprovalNo(String.valueOf(id));
+         if (detailsList == null || detailsList.isEmpty()) {
+             throw new RuntimeException("审批产品明细数据为空，请联系财务信息部殷瑜泰！");
+         }
+         List<CostEstimationProduct> productList = new ArrayList<>(detailsList.size());
+         for (CostEstimationApprovalDetails detail : detailsList) {
+             Long productId = detail.getProductId();
+             Long detailsId = detail.getId();
+
+             // 查询流程明细
+             List<CostEstimationApprovalDetailsFlow> flowList =
+                     costEstimationApprovalDetailsFlowMapper.selectCostEstimationApprovalDetailsFlowList(
+                             new CostEstimationApprovalDetailsFlow() {{
+                                 setApprovalDetailsId(detailsId);
+                             }}
+                     );
+
+             // 查询测算结果
+             List<CostEstimationCalculationResult> resultList =
+                     costEstimationCalculationResultMapper.selectCostEstimationCalculationResultList(
+                             new CostEstimationCalculationResult() {{
+                                 setApprovalDetailsId(detailsId);
+                             }}
+                     );
+
+             CostEstimationProduct product = costEstimationProductMapper.selectCostEstimationProductById(productId);
+
+             if (product != null) {
+                 if (flowList != null && !flowList.isEmpty()) {
+                     product.setDef3(String.valueOf(flowList.get(0).getId()));
+                 }
+                 if (resultList != null && !resultList.isEmpty() && costEstimationApprovalMain.getParams().containsKey("approvalNode") && "5".equals(costEstimationApprovalMain.getParams().get("approvalNode"))) {
+                     product.setDef5(JSON.toJSONString(resultList.get(0)));
+                 }
+                 productList.add(product);
+             }
+         }
+         estimationApprovalMain.setCostEstimationProductList(productList);
+     }
+     return costEstimationApprovalMains;
     }
 
     /**
