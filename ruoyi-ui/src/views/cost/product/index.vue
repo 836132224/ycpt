@@ -277,7 +277,6 @@ function submitForm () {
           productTableRef.value.getProductList();
         });
       } else {
-        form.value.scene = '0';
         addProduct(form.value).then(response => {
           proxy.$modal.msgSuccess("新增成功");
           open.value = false;

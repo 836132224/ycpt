@@ -120,7 +120,7 @@ const productInfo = ref({
   queryParams: {
     pageNum: 1,
     pageSize: 10,
-    scene: 1,
+    scene: null,
     createTimeStart: `${year}-${month}-${day} 00:00:00`,
     approvalId: null,
   },
@@ -315,7 +315,6 @@ function submitForm () {
   proxy.$refs["productRef"].validate(valid => {
     if (valid) {
       if (productInfo.value.form.id == null) {
-        productInfo.value.form.scene = '1';
         if (title.value == '添加产品信息') productInfo.value.form.def1 = 0
         else productInfo.value.form.def1 = productInfo.value.queryParams.approvalId
         addProduct(productInfo.value.form).then(response => {

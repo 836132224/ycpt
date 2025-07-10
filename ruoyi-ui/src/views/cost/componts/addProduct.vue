@@ -66,7 +66,7 @@
     </el-row>
     <el-row :gutter="20">
       <el-col :span="12">
-        <el-form-item label="测算场景" prop="scene" v-if="titleModel != '添加产品基本信息'">
+        <el-form-item label="测算场景" prop="scene">
           <el-select v-model.trim="formModel.scene" placeholder="请选择测算场景">
             <el-option v-for="dict in scene" :key="dict.value" :label="dict.label" :value="dict.value"></el-option>
           </el-select>
