@@ -70,55 +70,15 @@
         </el-table-column>
       </template>
     </calculationTable>
-
-    <!-- 添加或修改外包材报价对话框 -->
-    <el-dialog :title="title" v-model="open" width="500px" append-to-body draggable destroy-on-close>
-      <el-form ref="outpackpriceRef" :model="form" :rules="rules" label-width="80px">
-        <el-form-item label="包材编码" prop="materialCode">
-          <el-input v-model="form.materialCode" placeholder="请输入包材编码" />
-        </el-form-item>
-        <el-form-item label="包材名称" prop="materialName">
-          <el-input v-model="form.materialName" type="textarea" placeholder="请输入内容" />
-        </el-form-item>
-        <el-form-item label="规格" prop="specs">
-          <el-input v-model="form.specs" placeholder="请输入规格" />
-        </el-form-item>
-        <el-form-item label="起订量" prop="minMum">
-          <el-input v-model="form.minMum" placeholder="请输入起订量" />
-        </el-form-item>
-        <el-form-item label="采购报价" prop="purchasePrice">
-          <el-input v-model="form.purchasePrice" placeholder="请输入采购报价" />
-        </el-form-item>
-        <el-form-item label="阶梯量" prop="stepQuantity">
-          <el-input v-model="form.stepQuantity" placeholder="请输入阶梯量" />
-        </el-form-item>
-        <el-form-item label="报价" prop="quotePrice">
-          <el-input v-model="form.quotePrice" placeholder="请输入报价" />
-        </el-form-item>
-        <el-form-item label="报价背景" prop="quotePriceBackground">
-          <el-input v-model="form.quotePriceBackground" type="textarea" placeholder="请输入内容" />
-        </el-form-item>
-        <el-form-item label="备注" prop="remark">
-          <el-input v-model="form.remark" type="textarea" placeholder="请输入内容" />
-        </el-form-item>
-      </el-form>
-      <template #footer>
-        <div class="dialog-footer">
-          <el-button type="primary" @click="submitForm">确 定</el-button>
-          <el-button @click="cancel">取 消</el-button>
-        </div>
-      </template>
-    </el-dialog>
     <packPriceListVue v-model:packPriceList="packPriceList" v-model:apiName="apiName" @update="handleUpdate"
       @delete="handleDelete" @addQuote="handleAddPackPrice" ref="packPriceListRef">
     </packPriceListVue>
   </div>
 </template>
 
-<script setup name="Outpackprice">
-
+<script setup name="Inpackprice">
 import { listMain, getMain, delMain, addMain, updateMain, updateMainBatch, listDetails } from "@/api/cost/calculation/main.js";
-import { listOutpackprice, getOutpackprice, delOutpackprice, addOutpackprice, updateOutpackprice } from "@/api/cost/outpackprice";
+import { listOutpackprice, getOutpackprice, delOutpackprice, addOutpackprice, updateOutpackprice, POSTBatchOutpackprice, listNoPageOutpackprice } from "@/api/cost/outpackprice";
 import calculationTable from "../componts/calculationTable.vue";
 import packPriceListVue from "../componts/packPriceList.vue";
 const { proxy } = getCurrentInstance();
@@ -133,7 +93,7 @@ const multiple = ref(true);
 const total = ref(0);
 const title = ref("");
 const apiNameTable = ref(listMain)
-const apiName = ref(listOutpackprice)
+const apiName = ref(listNoPageOutpackprice)
 const packPriceListRef = ref(null)
 const packPriceList = ref({
   open: false,
@@ -145,7 +105,7 @@ const data = reactive({
   queryParams: {
     pageNum: 1,
     pageSize: 10,
-    approvalNode: 3,
+    approvalNode: 2,
     createTime: null,
     approvalDetailsId: null,
     materialCode: null,
@@ -199,7 +159,7 @@ const data = reactive({
 
 const { queryParams, form, rules } = toRefs(data);
 
-/** 查询外包材报价列表 */
+/** 查询内包材报价列表 */
 function getList () {
   loading.value = true;
   listOutpackprice(queryParams.value).then(response => {
@@ -240,7 +200,7 @@ function reset () {
     def4: null,
     def5: null
   };
-  proxy.resetForm("outpackpriceRef");
+  proxy.resetForm("inpackpriceRef");
 }
 
 /** 搜索按钮操作 */
@@ -282,7 +242,7 @@ function handleUpdate (row) {
 
 /** 提交按钮 */
 function submitForm () {
-  proxy.$refs["outpackpriceRef"].validate(valid => {
+  proxy.$refs["OutpackpriceRef"].validate(valid => {
     if (valid) {
       console.log("提交表单数据：", form.value);
       if (form.value.id != null) {
@@ -337,7 +297,7 @@ function handleViewQuote (row) {
 }
 function handleAddPackPrice (list) {
   console.log(list);
-  POSTBatchInpackprice(list).then(res => {
+  POSTBatchOutpackprice(list).then(res => {
     proxy.$modal.msgSuccess("新增成功");
     packPriceList.value.title = '查看外包材报价'
     packPriceListRef.value.getList();

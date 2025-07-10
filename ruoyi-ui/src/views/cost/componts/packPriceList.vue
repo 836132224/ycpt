@@ -11,11 +11,11 @@
         <div v-for="(quotationValue, key) in quotationList" :key="key">
           <div style="margin: 10px 0;" v-if="packPriceList.title !== '新增内包材报价' && packPriceList.title !== '新增外包材报价'">
             <span> 报价次数：{{ key == 0 ? '默认报价' : key }}</span>
-            <span @click="quotationValue.visible = !quotationValue.visible" style="cursor: pointer;">
+            <span @click="quotationValue.visible = !quotationValue.visible" style="cursor: pointer;margin-left: 20px;">
               {{ quotationValue.visible ? '隐藏' : '展开' }}
             </span>
           </div>
-          <div v-if="quotationValue.visible">
+          <div v-show="quotationValue.visible">
             <el-table v-loading="loading" :data="quotationValue.value">
               <el-table-column :label="item.label" align="center" :prop="item.prop" v-for="item in columnList"
                 :key="item.prop" show-overflow-tooltip>
@@ -33,14 +33,18 @@
                   </div>
                   <div v-if="!scope.row.isClick">
                     <el-button link type="primary" icon="Edit" @click="scope.row.isClick = true">编辑</el-button>
-
-                    <!-- <el-button link type="primary" icon="Edit" @click="handleUpdate(scope.row)"
-                        v-hasPermi="['cost:outpackprice:edit']">修改</el-button> -->
-                    <!-- <el-button link type="primary" icon="Delete" @click="handleDelete(scope.row)"
-                        v-hasPermi="['cost:outpackprice:remove']">删除</el-button> -->
                   </div>
                   <el-button link type="primary" icon="Delete"
                     @click="quotationValue.value.splice(scope.$index, 1)">删除</el-button>
+                </template>
+              </el-table-column>
+              <el-table-column label="操作" align="center" class-name="small-padding fixed-width"
+                v-if="key == quotationKeys.length">
+                <template #default="scope">
+                  <!-- <el-button link type="primary" icon="Edit" @click="handleUpdate(scope.row)"
+                    v-hasPermi="['cost:outpackprice:edit']">修改</el-button> -->
+                  <el-button link type="primary" icon="Delete" @click="handleDelete(scope.row)"
+                    v-hasPermi="['cost:inpackprice:remove']">删除</el-button>
                 </template>
               </el-table-column>
             </el-table>
@@ -132,6 +136,13 @@ async function getList (type) {
   loading.value = true;
   const response = await apiName.value(queryParams.value)
   quotationKeys.value = Object.keys(response.data)
+  if (quotationKeys.value.length === 0) {
+    quotationList.value = {
+      "0": { value: [], visible: true }
+    }
+    loading.value = false;
+    return
+  }
   if (type !== '新增内包材报价' && type !== '新增外包材报价') {
     let res = {}
     for (let key in response.data) {

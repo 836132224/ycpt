@@ -42,3 +42,24 @@ export function delOutpackprice(id) {
     method: 'delete'
   })
 }
+
+
+// /cost/inpackprice/batch
+// 外包材报价批量新增
+export function POSTBatchOutpackprice(data) {
+  return request({
+    url: '/cost/outpackprice/batch',
+    method: 'POST',
+    data: data
+  })
+}
+
+// /cost/inpackprice/listNoPage
+// 外包材报价列表（不包含分页）
+export function listNoPageOutpackprice(data) {
+  return request({
+    url: '/cost/outpackprice/listNoPage',
+    method: 'get',
+    params: data
+  })
+}

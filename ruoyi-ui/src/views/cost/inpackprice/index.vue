@@ -71,45 +71,6 @@
         </el-table-column>
       </template>
     </calculationTable>
-
-    <!-- 添加或修改内包材报价对话框 -->
-    <el-dialog :title="title" v-model="open" width="500px" append-to-body draggable destroy-on-close>
-      <el-form ref="inpackpriceRef" :model="form" :rules="rules" label-width="80px">
-        <el-form-item label="包材编码" prop="materialCode">
-          <el-input v-model="form.materialCode" placeholder="请输入包材编码" />
-        </el-form-item>
-        <el-form-item label="包材名称" prop="materialName">
-          <el-input v-model="form.materialName" type="textarea" placeholder="请输入内容" />
-        </el-form-item>
-        <el-form-item label="规格" prop="specs">
-          <el-input v-model="form.specs" placeholder="请输入规格" />
-        </el-form-item>
-        <el-form-item label="起订量" prop="minMum">
-          <el-input v-model="form.minMum" placeholder="请输入起订量" />
-        </el-form-item>
-        <el-form-item label="采购报价" prop="purchasePrice">
-          <el-input v-model="form.purchasePrice" placeholder="请输入采购报价" />
-        </el-form-item>
-        <el-form-item label="阶梯量" prop="stepQuantity">
-          <el-input v-model="form.stepQuantity" placeholder="请输入阶梯量" />
-        </el-form-item>
-        <el-form-item label="报价" prop="quotePrice">
-          <el-input v-model="form.quotePrice" placeholder="请输入报价" />
-        </el-form-item>
-        <el-form-item label="报价背景" prop="quotePriceBackground">
-          <el-input v-model="form.quotePriceBackground" type="textarea" placeholder="请输入内容" />
-        </el-form-item>
-        <el-form-item label="备注" prop="remark">
-          <el-input v-model="form.remark" type="textarea" placeholder="请输入内容" />
-        </el-form-item>
-      </el-form>
-      <template #footer>
-        <div class="dialog-footer">
-          <el-button type="primary" @click="submitForm">确 定</el-button>
-          <el-button @click="cancel">取 消</el-button>
-        </div>
-      </template>
-    </el-dialog>
     <packPriceListVue v-model:packPriceList="packPriceList" v-model:apiName="apiName" @update="handleUpdate"
       @delete="handleDelete" @addQuote="handleAddPackPrice" ref="packPriceListRef">
     </packPriceListVue>
@@ -307,7 +268,7 @@ function submitForm () {
 
 /** 删除按钮操作 */
 function handleDelete (row) {
-  const _ids = row.id || ids.value;
+  const _ids = row.id
   proxy.$modal.confirm('是否确认删除内包材报价编号为"' + _ids + '"的数据项？').then(function () {
     return delInpackprice(_ids);
   }).then(() => {
