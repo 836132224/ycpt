@@ -28,7 +28,6 @@ import com.ruoyi.common.utils.bean.BeanUtils;
 import com.ruoyi.feishu.config.FeishuConfig;
 import com.ruoyi.feishu.domain.messageEntity.TextMessage;
 import com.ruoyi.feishu.service.FeishuApprovalService;
-import com.ruoyi.materialarchive.service.IMaterialArchiveService;
 import com.ruoyi.product.domain.CostEstimationProduct;
 import com.ruoyi.product.mapper.CostEstimationProductMapper;
 import com.ruoyi.resultprice.domain.CostEstimationCalculationResult;
@@ -148,7 +147,6 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
         List<CostEstimationApprovalMain> costEstimationApprovalMains = costEstimationApprovalMainMapper.selectCostEstimationApprovalMainList(costEstimationApprovalMain);
         String approvalNode = String.valueOf(costEstimationApprovalMain.getParams().get("approvalNode"));
         boolean isFinalNode = "5".equals(approvalNode);
-
         for (CostEstimationApprovalMain estimationApprovalMain : costEstimationApprovalMains) {
             Long id = estimationApprovalMain.getId();
             String approvalId = estimationApprovalMain.getApprovalId();
@@ -168,18 +166,6 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                 Long detailsId = detail.getId();
                 CostEstimationProduct product = costEstimationProductMapper.selectCostEstimationProductById(productId);
 
-                if (isFinalNode) {
-                    List<CostEstimationCalculationResult> resultList =
-                            costEstimationCalculationResultMapper.selectCostEstimationCalculationResultList(
-                                    new CostEstimationCalculationResult() {{
-                                        setApprovalDetailsId(detailsId);
-                                    }}
-                            );
-                    if (resultList != null && !resultList.isEmpty()) {
-                        product.setDef5(JSON.toJSONString(resultList.get(0)));
-                    }
-                }
-
                 List<CostEstimationApprovalDetailsFlow> flowList = (StringUtils.isNotBlank(approvalNode)&& !"null".equals(approvalNode))
                         ? costEstimationApprovalDetailsFlowMapper.selectCostEstimationApprovalDetailsFlowList(
                             new CostEstimationApprovalDetailsFlow() {{
@@ -196,9 +182,22 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
 
                 if (flowList != null && !flowList.isEmpty()) {
                     for (CostEstimationApprovalDetailsFlow flow : flowList) {
+
                         CostEstimationProduct productCopy = new CostEstimationProduct();
                         BeanUtils.copyProperties(product, productCopy);
                         productCopy.setDef3(JSON.toJSONString(flow));
+
+                        if (isFinalNode) {
+                            List<CostEstimationCalculationResult> resultList =
+                                    costEstimationCalculationResultMapper.selectCostEstimationCalculationResultList(
+                                            new CostEstimationCalculationResult() {{
+                                                setApprovalDetailsId(flow.getId());
+                                            }}
+                                    );
+                            if (resultList != null && !resultList.isEmpty()) {
+                                productCopy.setDef5(JSON.toJSONString(resultList.get(0)));
+                            }
+                        }
                         productList.add(productCopy);
                     }
                 } else {
