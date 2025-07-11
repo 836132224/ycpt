@@ -1,0 +1,145 @@
+<template>
+  <div class="app-container">
+    <el-form :model="queryParams" ref="queryRef" :inline="true" v-show="showSearch" label-width="68px">
+      <el-row :gutter="20" class="mb8">
+        <el-col :xs="24" :sm="24" :md="12" :lg="8" :xl="6">
+          <el-form-item label="审批编号" prop="approvalNo" style="width: 100%;">
+            <el-input v-model="queryParams.approvalNo" placeholder="请输入审批编号" clearable @keyup.enter="handleQuery" />
+          </el-form-item>
+        </el-col>
+        <el-col :xs="24" :sm="24" :md="12" :lg="8" :xl="6">
+          <el-form-item label="主体" prop="subject" style="width: 100%;">
+            <el-input v-model="queryParams.subject" placeholder="请输入主体" clearable @keyup.enter="handleQuery" />
+          </el-form-item>
+        </el-col>
+        <el-col :xs="24" :sm="24" :md="12" :lg="8" :xl="6">
+          <el-form-item label="测算场景" prop="scene" style="width: 100%;">
+            <el-input v-model="queryParams.scene" placeholder="请输入测算场景" clearable @keyup.enter="handleQuery" />
+          </el-form-item>
+        </el-col>
+        <el-col :xs="24" :sm="24" :md="12" :lg="8" :xl="6">
+          <el-form-item>
+            <el-button type="primary" icon="Search" @click="handleQuery">搜索</el-button>
+            <el-button icon="Refresh" @click="resetQuery">重置</el-button>
+          </el-form-item>
+        </el-col>
+      </el-row>
+    </el-form>
+
+    <el-row :gutter="10" class="mb8">
+      <el-col :span="1.5">
+        <el-button type="primary" plain icon="Plus" @click="handleReport">批量提交</el-button>
+      </el-col>
+    </el-row>
+    <calculationTable v-model:queryParams="queryParams" v-model:apiName="apiNameTable"
+      @selection-change="handleSelectionChange" ref="tableRef">
+      <template #tableColumn="{ scope }">
+        <el-button link type="primary" @click="handleReport(scope)" v-if="scope.approvalStatus != 3">提交</el-button>
+      </template>
+      <template #productColumn="{ innerRow, outerRow }">
+        <el-button link type="primary" @click="handleAddQuote(innerRow)"
+          v-if="outerRow.approvalStatus != 3">工时上报</el-button>
+      </template>
+    </calculationTable>
+
+    <el-dialog v-model="packPriceList.open" title="是否工时上报" width="40%" append-to-body draggable destroy-on-close>
+      <el-radio-group v-model="packPriceList.approvalStatus" class="ml-4">
+        <el-radio label="0" size="large">是</el-radio>
+        <el-radio label="1" size="large">否</el-radio>
+      </el-radio-group>
+      <template #footer>
+        <span class="dialog-footer">
+          <el-button @click="packPriceList.open = false">取消</el-button>
+          <el-button type="primary" @click="confirmFormula">
+            确认
+          </el-button>
+        </span>
+      </template>
+    </el-dialog>
+  </div>
+</template>
+
+<script setup name="Inpackprice">
+import { listMain, getMain, delMain, addMain, updateMain, updateMainBatch, listDetails } from "@/api/cost/calculation/main.js";
+import { updateCostFlow } from "@/api/cost/index.js";
+import calculationTable from "../componts/calculationTable.vue";
+
+const { proxy } = getCurrentInstance();
+
+const showSearch = ref(true);
+const ids = ref([]);
+const single = ref(true);
+const multiple = ref(true);
+const apiNameTable = ref(listMain)
+const tableRef = ref(null)
+const packPriceList = ref({
+  open: false,
+  id: null,
+  approvalStatus: null,
+  reason: null
+})
+const data = reactive({
+  queryParams: {
+    pageNum: 1,
+    pageSize: 10,
+    params: {
+      approvalNode: 4,
+    },
+    createTime: null,
+    approvalDetailsId: null,
+    materialCode: null,
+    materialName: null,
+    specs: null,
+    minMum: null,
+    purchasePrice: null,
+    stepQuantity: null,
+    quotePrice: null,
+    quotePriceBackground: null,
+    remark: null,
+  },
+});
+const { queryParams } = toRefs(data);
+
+/** 搜索按钮操作 */
+function handleQuery () {
+  queryParams.value.pageNum = 1;
+  tableRef.value.getList();
+}
+
+/** 重置按钮操作 */
+function resetQuery () {
+  proxy.resetForm("queryRef");
+  handleQuery();
+}
+
+// 多选框选中数据
+function handleSelectionChange (selection) {
+  ids.value = selection.map(item => item.id);
+  single.value = selection.length != 1;
+  multiple.value = !selection.length;
+}
+
+/** 导出按钮操作 */
+function handleExport () {
+  proxy.download('cost/outpackprice/export', {
+    ...queryParams.value
+  }, `outpackprice_${new Date().getTime()}.xlsx`)
+}
+function handleReport () {
+
+}
+function handleAddQuote (row) {
+  packPriceList.value.open = true;
+  packPriceList.value.id = JSON.parse(row?.def3)?.id
+  packPriceList.value.confirmRadio = null
+}
+function confirmFormula () {
+  updateCostFlow(packPriceList.value).then(res => {
+    proxy.$modal.msgSuccess("操作成功");
+    packPriceList.value.open = false
+    packPriceList.value.confirmRadio = null
+    packPriceList.value.reason = null
+    tableRef.value.getList();
+  })
+}
+</script>

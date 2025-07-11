@@ -14,51 +14,51 @@
 </template>
 <script setup>
 import { onMounted, onUnmounted } from 'vue'
-const steps = defineModel('steps', { type: Array, default: () => [] })
-// const steps = ref([
-//   {
-//     id: 1,
-//     title: '提交测算需求',
-//     status: 1,
-//     description: '202552233'
-//   },
-//   {
-//     id: 2,
-//     title: '配方确认',
-//     status: 2,
-//     description: '进行中'
-//   },
-//   {
-//     id: 3,
-//     title: '内包材报价',
-//     status: 2,
-//     description: '进行中'
-//   },
-//   {
-//     id: 4,
-//     title: '外包材报价',
-//     status: 2,
-//     description: '进行中'
-//   },
-//   {
-//     id: 5,
-//     title: '生产工时上传',
-//     status: 2,
-//     description: '进行中'
-//   },
-//   {
-//     id: 6,
-//     title: '测算结果反馈',
-//     status: 3,
-//     description: '未开始'
-//   },
-//   {
-//     id: 7,
-//     title: '知会相关人',
-//     status: 3,
-//     description: '未开始'
-//   },
-// ])
+// const steps = defineModel('steps', { type: Array, default: () => [] })
+const steps = ref([
+  {
+    id: 1,
+    title: '提交测算需求',
+    status: 1,
+    description: '202552233'
+  },
+  {
+    id: 2,
+    title: '配方确认',
+    status: 2,
+    description: '进行中'
+  },
+  {
+    id: 3,
+    title: '内包材报价',
+    status: 1,
+    description: '进行中'
+  },
+  {
+    id: 4,
+    title: '外包材报价',
+    status: 2,
+    description: '进行中'
+  },
+  {
+    id: 5,
+    title: '生产工时上传',
+    status: 2,
+    description: '进行中'
+  },
+  {
+    id: 6,
+    title: '测算结果反馈',
+    status: 3,
+    description: '未开始'
+  },
+  {
+    id: 7,
+    title: '知会相关人',
+    status: 3,
+    description: '未开始'
+  },
+])
 // 创建响应式变量存储窗口宽度
 const windowWidth = ref(window.innerWidth)
 
