@@ -20,6 +20,7 @@
                 </span>
               </template>
             </el-table-column>
+            <slot name="productItem"></slot>
             <el-table-column v-if="$slots.productColumn" label="操作" align="center" fixed="right" width="120">
               <template #default="innerScope">
                 <slot name="productColumn" :outerRow="props.row" :innerRow="innerScope.row"></slot>

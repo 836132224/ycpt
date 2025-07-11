@@ -40,9 +40,22 @@
         <el-button link type="primary" @click="handleAddQuote(innerRow)"
           v-if="outerRow.approvalStatus != 3">工时上报</el-button>
       </template>
+      <template #productItem>
+        <el-table-column label="负责人" align="center" width="120">
+          <template #default="innerScope">
+            {{ innerScope.row.def3 ? JSON.parse(innerScope.row.def3).def1 : '暂无' }}
+          </template>
+        </el-table-column>
+        <el-table-column label="是否上报工时" align="center" width="120">
+          <template #default="innerScope">
+            {{ innerScope.row.def3 ? (JSON.parse(innerScope.row.def3).approvalStatus == 1 ? '否' :
+              JSON.parse(innerScope.row.def3).approvalStatus == 0 ? '是' : '未确认') : '暂无' }}
+          </template>
+        </el-table-column>
+      </template>
     </calculationTable>
 
-    <el-dialog v-model="packPriceList.open" title="是否工时上报" width="40%" append-to-body draggable destroy-on-close>
+    <el-dialog v-model="packPriceList.open" title="是否上报工时" width="40%" append-to-body draggable destroy-on-close>
       <el-radio-group v-model="packPriceList.approvalStatus" class="ml-4">
         <el-radio label="0" size="large">是</el-radio>
         <el-radio label="1" size="large">否</el-radio>

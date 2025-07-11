@@ -39,7 +39,19 @@
       <template #productColumn="{ innerRow, outerRow }">
         <el-button link type="primary" @click="handleAddQuote(innerRow)"
           v-if="outerRow.approvalStatus != 3">确认配方</el-button>
-
+      </template>
+      <template #productItem>
+        <el-table-column label="负责人" align="center" width="120">
+          <template #default="innerScope">
+            {{ innerScope.row.def3 ? JSON.parse(innerScope.row.def3).def1 : '暂无' }}
+          </template>
+        </el-table-column>
+        <el-table-column label="是否确认配方" align="center" width="120">
+          <template #default="innerScope">
+            {{ innerScope.row.def3 ? (JSON.parse(innerScope.row.def3).approvalStatus == 1 ? '否' :
+              JSON.parse(innerScope.row.def3).approvalStatus == 0 ? '是' : '未确认') : '暂无' }}
+          </template>
+        </el-table-column>
       </template>
     </calculationTable>
 
