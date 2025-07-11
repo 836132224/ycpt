@@ -78,27 +78,24 @@ const packPriceList = ref({
   approvalStatus: null,
   reason: null
 })
-const data = reactive({
-  queryParams: {
-    pageNum: 1,
-    pageSize: 10,
-    params: {
-      approvalNode: 4,
-    },
-    createTime: null,
-    approvalDetailsId: null,
-    materialCode: null,
-    materialName: null,
-    specs: null,
-    minMum: null,
-    purchasePrice: null,
-    stepQuantity: null,
-    quotePrice: null,
-    quotePriceBackground: null,
-    remark: null,
+const queryParams = ref({
+  pageNum: 1,
+  pageSize: 10,
+  params: {
+    approvalNode: 4,
   },
+  createTime: null,
+  approvalDetailsId: null,
+  materialCode: null,
+  materialName: null,
+  specs: null,
+  minMum: null,
+  purchasePrice: null,
+  stepQuantity: null,
+  quotePrice: null,
+  quotePriceBackground: null,
+  remark: null,
 });
-const { queryParams } = toRefs(data);
 
 /** 搜索按钮操作 */
 function handleQuery () {

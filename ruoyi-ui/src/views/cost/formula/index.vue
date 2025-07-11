@@ -82,24 +82,22 @@ const packPriceList = ref({
   reason: null
 })
 const queryParams = ref({
-  queryParams: {
-    pageNum: 1,
-    pageSize: 10,
-    params: {
-      approvalNode: 1,
-    },
-    createTime: null,
-    approvalDetailsId: null,
-    materialCode: null,
-    materialName: null,
-    specs: null,
-    minMum: null,
-    purchasePrice: null,
-    stepQuantity: null,
-    quotePrice: null,
-    quotePriceBackground: null,
-    remark: null,
+  pageNum: 1,
+  pageSize: 10,
+  params: {
+    approvalNode: 1,
   },
+  createTime: null,
+  approvalDetailsId: null,
+  materialCode: null,
+  materialName: null,
+  specs: null,
+  minMum: null,
+  purchasePrice: null,
+  stepQuantity: null,
+  quotePrice: null,
+  quotePriceBackground: null,
+  remark: null,
 });
 
 /** 搜索按钮操作 */
