@@ -15,6 +15,10 @@ PUBLIC "-//mybatis.org//DTD Config 3.0//EN"
         <setting name="logImpl"                  value="SLF4J"  />
         <!-- 使用驼峰命名法转换字段 -->
 		<!-- <setting name="mapUnderscoreToCamelCase" value="true"/> -->
+
+        <!-- 设置返回HashMap，字段值为null时保存key，如果不设置默认是false -->
+        <setting name="callSettersOnNulls" value="true" />
+
 	</settings>
 
 	<!-- 类型处理器 -->

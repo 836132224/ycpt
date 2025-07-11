@@ -12,6 +12,7 @@ import com.ruoyi.approval.main.domain.CostEstimationApprovalMain;
 import com.ruoyi.approval.main.mapper.CostEstimationApprovalMainMapper;
 import com.ruoyi.approval.main.service.ICostEstimationApprovalMainService;
 import com.ruoyi.common.IdGenerator;
+import com.ruoyi.common.core.domain.entity.SysRole;
 import com.ruoyi.common.core.domain.entity.SysUser;
 import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.common.utils.SecurityUtils;
@@ -33,10 +34,7 @@ import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 
 import java.text.SimpleDateFormat;
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.List;
-import java.util.Objects;
+import java.util.*;
 
 /**
  * 成本测算审批主Service业务层处理
@@ -110,7 +108,18 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
      */
     @Override
     public List<CostEstimationApprovalMain> selectCostEstimationApprovalMainList(CostEstimationApprovalMain costEstimationApprovalMain) {
+         String isManagerTmp = "false";
         costEstimationApprovalMain.getParams().put("loginName", SecurityUtils.getUsername());
+        List<SysRole> sysRoleList = SecurityUtils.getLoginUser().getUser().getRoles();
+        for (SysRole sysRole : sysRoleList) {
+            String roleKey = sysRole.getRoleKey();
+            if(roleKey.equals("admin") || roleKey.equals("systemManager")){
+                costEstimationApprovalMain.getParams().put("isManager", "true");
+                isManagerTmp = "true";
+                break;
+            }
+        }
+        final String isManager = isManagerTmp;
         List<CostEstimationApprovalMain> costEstimationApprovalMains = costEstimationApprovalMainMapper.selectCostEstimationApprovalMainList(costEstimationApprovalMain);
         String approvalNode = String.valueOf(costEstimationApprovalMain.getParams().get("approvalNode"));
         boolean isFinalNode = "5".equals(approvalNode);
@@ -145,6 +154,11 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                             new CostEstimationApprovalDetailsFlow() {{
                                 setApprovalDetailsId(detailsId);
                                 setApprovalNode(Long.valueOf(approvalNode));
+                        //        costEstimationApprovalMain.getParams().put("isManager", isManager);
+                        //        setParams(costEstimationApprovalMain.getParams());
+                                if("false".equals(isManager)) {
+                                    setLoginName(SecurityUtils.getUsername());
+                                }
                             }}
                         )
                         : new ArrayList<>();

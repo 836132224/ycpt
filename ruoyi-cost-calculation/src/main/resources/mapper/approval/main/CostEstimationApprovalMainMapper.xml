@@ -50,7 +50,9 @@
         <if test="params.dataSourceAlias != null and params.dataSourceAlias != ''">
             ${params.dataSourceAlias}
         </if>
-        sys_user u ON u.user_name = cost_estimation_approval_main.create_by AND u.del_flag = '0' and u.user_name != '' and u.user_name is not null
+        sys_user u
+        ON u.user_name = cost_estimation_approval_main.create_by
+        AND u.del_flag = '0' and u.user_name != '' and u.user_name is not null
         LEFT JOIN
         <if test="params.dataSourceAlias != null and params.dataSourceAlias != ''">
             ${params.dataSourceAlias}
@@ -70,22 +72,21 @@
             <if test="def3 != null  and def3 != ''"> and cost_estimation_approval_main.def3 = #{def3}</if>
             <if test="def4 != null  and def4 != ''"> and cost_estimation_approval_main.def4 = #{def4}</if>
             <if test="def5 != null  and def5 != ''"> and cost_estimation_approval_main.def5 = #{def5}</if>
-            <if test="params.approvalNode != null  and params.approvalNode != ''">
-                or cost_estimation_approval_main.id in (
-                    SELECT
-                    approval_id
-                    from
-                    price_test.cost_estimation_approval_details detail
-                    left join price_test.cost_estimation_approval_details_flow flow
-                    on detail.id = flow.approval_details_id
-                    and detail.del_flag = '0'
-                    and flow.del_flag = '0'
-                    where 1=1
-                    and flow.approval_node = #{params.approvalNode}
-                    and flow.login_name = #{params.loginName}
+            <if test="params.approvalNode != null  and params.approvalNode != '' and params.isManager != 'true'">
+                and cost_estimation_approval_main.id in (
+                SELECT
+                approval_id
+                from
+                price_test.cost_estimation_approval_details detail
+                left join price_test.cost_estimation_approval_details_flow flow
+                on detail.id = flow.approval_details_id
+                and detail.del_flag = '0'
+                and flow.del_flag = '0'
+                where 1=1
+                and flow.approval_node = #{params.approvalNode}
+                and flow.login_name = #{params.loginName}
                 )
             </if>
-
         </where>
         <!-- 数据范围过滤 -->
         ${params.dataScope}
