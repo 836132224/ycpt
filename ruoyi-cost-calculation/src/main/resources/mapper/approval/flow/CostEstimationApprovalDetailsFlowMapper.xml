@@ -40,13 +40,16 @@
         ceadf.update_by,
         ceadf.update_time,
         ceadf.del_flag,
-        ceadf.def1,
+        -- ceadf.def1,
+        su.nick_name as def1,
         ceadf.def2,
         ceadf.def3,
         ceadf.def4,
         ceadf.def5
         FROM
         cost_estimation_approval_details_flow ceadf
+        LEFT JOIN sys_user su
+            ON ceadf.login_name = su.user_name AND su.del_flag = '0' and su.user_name != '' and su.user_name is not null
     </sql>
 
     <select id="selectCostEstimationApprovalDetailsFlowList" parameterType="CostEstimationApprovalDetailsFlow" resultMap="CostEstimationApprovalDetailsFlowResult">
