@@ -66,7 +66,8 @@ const tableRef = ref(null)
 const resultpriceInfo = ref({
   open: false,
   id: null,
-  title: null
+  title: null,
+  msrp: null
 });
 const data = reactive({
   form: {},
@@ -165,6 +166,7 @@ function handleReport () {
 function handleAddQuote (row) {
   addPriceListRef.value.reset();
   resultpriceInfo.value.id = JSON.parse(row?.def3)?.id
+  resultpriceInfo.value.msrp = row.msrp
   resultpriceInfo.value.open = true;
   resultpriceInfo.value.title = '新增测算结果'
 }

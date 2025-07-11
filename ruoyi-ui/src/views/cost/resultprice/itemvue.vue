@@ -141,6 +141,9 @@ const data = reactive({
 });
 const { formModel, rules } = toRefs(data);
 watch(() => resultpriceInfo.value, (newVal, oldVal) => {
+  if (newVal.title === '新增测算结果') {
+    formModel.value.msrp = newVal.msrp
+  }
   if (newVal.title === '编辑测算结果' && newVal.open) {
     handleUpdate(newVal.id)
   }
