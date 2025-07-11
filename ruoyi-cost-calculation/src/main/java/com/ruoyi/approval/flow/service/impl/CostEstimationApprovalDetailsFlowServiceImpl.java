@@ -1,13 +1,16 @@
 package com.ruoyi.approval.flow.service.impl;
 
-import java.util.List;
-
+import cn.hutool.core.util.IdUtil;
 import com.ruoyi.approval.flow.domain.CostEstimationApprovalDetailsFlow;
 import com.ruoyi.approval.flow.mapper.CostEstimationApprovalDetailsFlowMapper;
 import com.ruoyi.approval.flow.service.ICostEstimationApprovalDetailsFlowService;
 import com.ruoyi.common.utils.DateUtils;
+import com.ruoyi.common.utils.SecurityUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+
+import java.util.Date;
+import java.util.List;
 
 /**
  * 人员确认Service业务层处理
@@ -54,7 +57,20 @@ public class CostEstimationApprovalDetailsFlowServiceImpl implements ICostEstima
     @Override
     public int insertCostEstimationApprovalDetailsFlow(CostEstimationApprovalDetailsFlow costEstimationApprovalDetailsFlow)
     {
-        costEstimationApprovalDetailsFlow.setCreateTime(DateUtils.getNowDate());
+        String loginUserName = SecurityUtils.getUsername();
+        Date nowDate = DateUtils.getNowDate();
+
+        //自动生成id
+        costEstimationApprovalDetailsFlow.setId(IdUtil.getSnowflakeNextId());
+        //设置创建人
+        costEstimationApprovalDetailsFlow.setCreateBy(loginUserName);
+        //设置创建时间
+        costEstimationApprovalDetailsFlow.setCreateTime(nowDate);
+        //设置更新人
+        costEstimationApprovalDetailsFlow.setUpdateBy(loginUserName);
+        //设置更新时间
+        costEstimationApprovalDetailsFlow.setUpdateTime(nowDate);
+
         return costEstimationApprovalDetailsFlowMapper.insertCostEstimationApprovalDetailsFlow(costEstimationApprovalDetailsFlow);
     }
 
@@ -67,7 +83,11 @@ public class CostEstimationApprovalDetailsFlowServiceImpl implements ICostEstima
     @Override
     public int updateCostEstimationApprovalDetailsFlow(CostEstimationApprovalDetailsFlow costEstimationApprovalDetailsFlow)
     {
+        costEstimationApprovalDetailsFlow.setCreateBy(null);
+        costEstimationApprovalDetailsFlow.setCreateTime(null);
+        costEstimationApprovalDetailsFlow.setUpdateBy(SecurityUtils.getUsername());
         costEstimationApprovalDetailsFlow.setUpdateTime(DateUtils.getNowDate());
+
         return costEstimationApprovalDetailsFlowMapper.updateCostEstimationApprovalDetailsFlow(costEstimationApprovalDetailsFlow);
     }
 
