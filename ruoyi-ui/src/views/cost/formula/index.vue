@@ -50,7 +50,7 @@
         <el-radio label="1" size="large">否</el-radio>
       </el-radio-group>
       <el-input v-model="packPriceList.reason" :rows="2" type="textarea" placeholder="请输入原因"
-        v-if="packPriceList.approvalStatus == 2" />
+        v-if="packPriceList.approvalStatus == 1" />
       <template #footer>
         <span class="dialog-footer">
           <el-button @click="packPriceList.open = false">取消</el-button>
