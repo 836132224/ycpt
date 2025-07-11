@@ -5,6 +5,7 @@ import com.alibaba.fastjson2.JSONObject;
 import com.ruoyi.feishu.dto.ApprovalBotMessageDTO;
 import org.springframework.http.HttpMethod;
 
+import java.util.List;
 import java.util.Map;
 
 public interface FeishuApprovalService {
@@ -75,8 +76,6 @@ public interface FeishuApprovalService {
      * 根据审批模板 code 查询所有审批实例
      *
      * @param approvalCode 审批模板唯一标识
-     * @param startTime    查询开始时间，格式：yyyy-MM-dd HH:mm:ss
-     * @param endTime      查询结束时间，格式：yyyy-MM-dd HH:mm:ss
      * @return 分页的审批实例列表
      */
     JSONObject searchApprovalInstancesByCode(String approvalCode);
@@ -91,10 +90,11 @@ public interface FeishuApprovalService {
 
     String withdrawProcess(String processId, String userId, String accessToken);
 
-    public String callFeishuApi(String url, HttpMethod method,
-                                Object body, String accessToken);
+    public String callFeishuApi(String url, HttpMethod method, Object body, String accessToken);
 
 
 
     boolean cancelApprovalInstance(String approvalCode, String instanceCode, String userId);
+
+    public List<JSONObject> getPotentialTasks(String instanceCode);
 }

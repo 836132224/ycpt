@@ -23,4 +23,11 @@ public interface CostEstimationApprovalInstanceDetailMapper {
     int saveAllInstances(@Param("list") List<CostEstimationApprovalInstanceDetail> instances);
     int saveAllTasks(@Param("list") List<CostEstimationApprovalTask> tasks);
     int saveAllTimelines(@Param("list") List<CostEstimationApprovalTimeline> timelines);
+
+    List<CostEstimationApprovalInstanceDetail> findByInstanceId(String instanceId);
+
+    List<CostEstimationApprovalTask> findTaskByInstanceId(String instanceId);
+    List<CostEstimationApprovalTimeline> findTimelinesByInstanceId(String instanceId);
+
+    CostEstimationApprovalTask selectTaskByInstanceIdAndNodeId(String instanceCode, Long nodeId);
 }

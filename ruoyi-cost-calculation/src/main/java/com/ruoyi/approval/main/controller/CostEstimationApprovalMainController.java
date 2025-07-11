@@ -1,13 +1,21 @@
 package com.ruoyi.approval.main.controller;
 
 import java.util.List;
+import java.util.Map;
 import javax.servlet.http.HttpServletResponse;
 
+import com.alibaba.fastjson2.JSONObject;
+import com.ruoyi.approval.detail.domain.CostEstimationApprovalDetails;
+import com.ruoyi.approval.flow.domain.CostEstimationApprovalDetailsFlow;
+import com.ruoyi.approval.instances.service.ICostEstimationApprovalInstanceDetailsService;
 import com.ruoyi.approval.main.domain.CostEstimationApprovalMain;
+import com.ruoyi.approval.main.dto.ApprovalRequestDto;
 import com.ruoyi.approval.main.service.ICostEstimationApprovalMainService;
 import com.ruoyi.common.IdGenerator;
 import com.ruoyi.common.annotation.Anonymous;
+import com.ruoyi.feishu.service.FeishuApprovalService;
 import com.ruoyi.product.domain.CostEstimationProduct;
+import org.checkerframework.checker.units.qual.A;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
@@ -30,6 +38,31 @@ public class CostEstimationApprovalMainController extends BaseController
 {
     @Autowired
     private ICostEstimationApprovalMainService costEstimationApprovalMainService;
+
+
+
+    /**
+     * 审批通过接口
+     * @param dto 包含审批任务ID、操作人等信息
+     */
+    @PostMapping("/approve")
+    @Anonymous
+    public AjaxResult approve(@RequestBody ApprovalRequestDto dto) {
+        try {
+            costEstimationApprovalMainService.approveTask(dto.getTaskId(), dto.getOperatorOpenId(), dto.getApprovalCode(),
+            dto.getInstanceCode());
+            return AjaxResult.success();
+        } catch (Exception e) {
+            return AjaxResult.error("审批失败: " + e.getMessage());
+        }
+    }
+
+    @PostMapping("/approvalTask")
+    @Anonymous
+    public AjaxResult approvalTaskDetail(@RequestBody CostEstimationApprovalDetailsFlow costEstimationApprovalDetailsFlow) {
+        CostEstimationApprovalDetailsFlow detail = costEstimationApprovalMainService.approveTaskDetail(costEstimationApprovalDetailsFlow);
+        return AjaxResult.success(detail);
+    }
 
 
     /**

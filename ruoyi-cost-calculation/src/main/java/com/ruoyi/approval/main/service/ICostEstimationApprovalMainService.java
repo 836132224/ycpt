@@ -1,8 +1,14 @@
 package com.ruoyi.approval.main.service;
 
+import com.alibaba.fastjson2.JSONObject;
+import com.ruoyi.approval.detail.domain.CostEstimationApprovalDetails;
+import com.ruoyi.approval.flow.domain.CostEstimationApprovalDetailsFlow;
 import com.ruoyi.approval.main.domain.CostEstimationApprovalMain;
+import org.springframework.http.HttpMethod;
 
+import javax.validation.constraints.NotBlank;
 import java.util.List;
+import java.util.Map;
 
 /**
  * 成本测算审批主Service接口
@@ -27,6 +33,10 @@ public interface ICostEstimationApprovalMainService
      * @return 成本测算审批主集合
      */
     public List<CostEstimationApprovalMain> selectCostEstimationApprovalMainList(CostEstimationApprovalMain costEstimationApprovalMain);
+
+
+    public JSONObject callFeishuApi(String url, HttpMethod method, Object requestBody, String accessToken);
+
 
 
     /**
@@ -68,4 +78,8 @@ public interface ICostEstimationApprovalMainService
      */
     int updateBatch(List<CostEstimationApprovalMain> costEstimationApprovalMainList);
 
+    public void approveTask(@NotBlank String taskId, @NotBlank String operatorOpenId,
+                            String approvalCode, String instanceCode );
+
+    CostEstimationApprovalDetailsFlow approveTaskDetail(CostEstimationApprovalDetailsFlow costEstimationApprovalDetails);
 }

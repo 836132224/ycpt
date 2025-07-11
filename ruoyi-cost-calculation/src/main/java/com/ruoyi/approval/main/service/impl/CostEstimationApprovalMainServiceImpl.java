@@ -8,12 +8,19 @@ import com.ruoyi.approval.detail.mapper.CostEstimationApprovalDetailsMapper;
 import com.ruoyi.approval.detail.vo.SysUserDetails;
 import com.ruoyi.approval.flow.domain.CostEstimationApprovalDetailsFlow;
 import com.ruoyi.approval.flow.mapper.CostEstimationApprovalDetailsFlowMapper;
+import com.ruoyi.approval.instances.domain.CostEstimationApprovalTask;
+import com.ruoyi.approval.instances.dto.InstanceNode;
+import com.ruoyi.approval.instances.mapper.CostEstimationApprovalInstanceDetailMapper;
+import com.ruoyi.approval.instances.service.ICostEstimationApprovalInstanceDetailsService;
 import com.ruoyi.approval.main.domain.CostEstimationApprovalMain;
+import com.ruoyi.approval.main.domain.NodeMapping;
 import com.ruoyi.approval.main.mapper.CostEstimationApprovalMainMapper;
+import com.ruoyi.approval.main.mapper.NodeMappingMapper;
 import com.ruoyi.approval.main.service.ICostEstimationApprovalMainService;
 import com.ruoyi.common.IdGenerator;
 import com.ruoyi.common.core.domain.entity.SysRole;
 import com.ruoyi.common.core.domain.entity.SysUser;
+import com.ruoyi.common.exception.FeishuApiException;
 import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.common.utils.SecurityUtils;
 import com.ruoyi.common.utils.SnowflakeIdGenerator;
@@ -27,11 +34,15 @@ import com.ruoyi.product.mapper.CostEstimationProductMapper;
 import com.ruoyi.resultprice.domain.CostEstimationCalculationResult;
 import com.ruoyi.resultprice.mapper.CostEstimationCalculationResultMapper;
 import com.ruoyi.system.mapper.SysUserMapper;
+import com.ruoyi.system.mapper.SysUserRoleMapper;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.*;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
+import org.springframework.web.client.HttpClientErrorException;
+import org.springframework.web.client.RestTemplate;
 
 import java.text.SimpleDateFormat;
 import java.util.*;
@@ -68,10 +79,24 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
     private FeishuConfig feishuConfig;
 
     @Autowired
-    private IMaterialArchiveService materialArchiveService;
+    private SysUserRoleMapper sysUserRolesMapper;
 
     @Autowired
     private SysUserMapper sysUserMapper;
+
+    @Autowired
+    private RestTemplate restTemplate;
+
+    @Autowired
+    private ICostEstimationApprovalInstanceDetailsService detailsService;
+
+    private String feishuApiUrl = "https://open.feishu.cn/open-apis";
+
+    @Autowired
+    private NodeMappingMapper nodeMappingMapper;
+
+    @Autowired
+    private CostEstimationApprovalInstanceDetailMapper costEstimationApprovalInstanceDetailMapper;
 
 
     /**
@@ -108,7 +133,7 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
      */
     @Override
     public List<CostEstimationApprovalMain> selectCostEstimationApprovalMainList(CostEstimationApprovalMain costEstimationApprovalMain) {
-         String isManagerTmp = "false";
+        String isManagerTmp = "false";
         costEstimationApprovalMain.getParams().put("loginName", SecurityUtils.getUsername());
         List<SysRole> sysRoleList = SecurityUtils.getLoginUser().getUser().getRoles();
         for (SysRole sysRole : sysRoleList) {
@@ -126,11 +151,17 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
 
         for (CostEstimationApprovalMain estimationApprovalMain : costEstimationApprovalMains) {
             Long id = estimationApprovalMain.getId();
+            String approvalId = estimationApprovalMain.getApprovalId();
+
+            if(Objects.nonNull(approvalId)){
+                List<InstanceNode> instanceDetails = detailsService.findByInstanceCode(approvalId);
+                estimationApprovalMain.setInstanceDetails(instanceDetails);
+            }
+
             List<CostEstimationApprovalDetails> detailsList = costEstimationApprovalDetailsMapper.selectDetailsListByApprovalNo(String.valueOf(id));
             if (detailsList == null || detailsList.isEmpty()) {
                 throw new RuntimeException("审批产品明细数据为空，请联系财务信息部殷瑜泰！");
             }
-
             List<CostEstimationProduct> productList = new ArrayList<>();
             for (CostEstimationApprovalDetails detail : detailsList) {
                 Long productId = detail.getProductId();
@@ -191,6 +222,7 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
         if (list == null || list.isEmpty()) {
             throw new RuntimeException("审批明细为空");
         }
+
         String commonSubject = null;
         for (CostEstimationApprovalDetails detail : list) {
             CostEstimationProduct product = costEstimationProductMapper.selectCostEstimationProductById(detail.getProductId());
@@ -213,6 +245,7 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
         long newId = IdGenerator.generateTimestampWithRandom(4);
 
         if (costEstimationApprovalMain.getHasSecond().equals("0")) {
+            String value = "";
             sendRemindMessageAsync(commonSubject);
             //1、获取提交需求时间
             Date tomorrow = DateUtils.addDays(DateUtils.getNowDate(), 1);
@@ -230,7 +263,7 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
             costEstimationApprovalMain.setId(newId);
             costEstimationApprovalMain.setUpdateTime(DateUtils.getNowDate());
             costEstimationApprovalMain.setCreateTime(DateUtils.getNowDate());
-            costEstimationApprovalMainMapper.insertCostEstimationApprovalMain(costEstimationApprovalMain);
+
             List<CostEstimationApprovalDetails> costEstimationApprovalDetailsList = costEstimationApprovalMain.getCostEstimationApprovalDetailsList();
             if (costEstimationApprovalDetailsList == null || costEstimationApprovalDetailsList.size() == 0) {
                 throw new RuntimeException("该审批下产品列表为空，请联系财务信息部殷瑜泰！");
@@ -252,11 +285,13 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                         throw new RuntimeException("审批产品列表数据有误，请联系财务信息部殷瑜泰！");
                     }
                     String subject = costEstimationProduct.getSubject();
+                    costEstimationApprovalMain.setSubject(subject);
                     String productName = costEstimationProduct.getProductName();
                     productNames = productNames.append(productName);
                     costEstimationProductList.add(costEstimationProduct);
                     //查询产品的审批人数
                     List<CostEstimationApprovalDetailsFlow> flowList = new ArrayList<>();
+                    List<NodeMapping> nodeMappingList = new ArrayList<>();
                     if (subject.equals("0")) {
                         int xjNum = costEstimationApprovalDetailsMapper.countNumber();
                         if (xjNum <= 0) {
@@ -291,6 +326,11 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                             flow.setCreateBy(SecurityUtils.getUsername());
                             flow.setUpdateBy(SecurityUtils.getUsername());
                             flow.setUpdateTime(DateUtils.getNowDate());
+                            NodeMapping nodeMapping =nodeMappingMapper.selectByBusinessNodeIdAndPhone(flow.getApprovalNode(), flow.getLoginName(), subject);
+                            if(Objects.nonNull(nodeMapping)){
+                                String feishuNodeId = nodeMapping.getFeishuNodeId();
+                                flow.setDef2(feishuNodeId);
+                            }
                             flowList.add(flow);
                         }
                         costEstimationApprovalDetailsFlowMapper.batchInsert(flowList);
@@ -329,6 +369,12 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                             flow.setCreateBy(SecurityUtils.getUsername());
                             flow.setUpdateBy(SecurityUtils.getUsername());
                             flow.setUpdateTime(DateUtils.getNowDate());
+                            NodeMapping nodeMapping =nodeMappingMapper.selectByBusinessNodeIdAndPhone(flow.getApprovalNode(), flow.getLoginName(),subject);
+                            if(Objects.nonNull(nodeMapping)){
+                                String feishuNodeId = nodeMapping.getFeishuNodeId();
+                                flow.setDef2(feishuNodeId);
+                            }
+
                             flowList.add(flow);
                         }
                         costEstimationApprovalDetailsFlowMapper.batchInsert(flowList);
@@ -336,6 +382,7 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                         throw new RuntimeException("缺少产品主体，请联系财务信息部殷瑜泰！");
                     }
                 }
+                costEstimationApprovalMainMapper.insertCostEstimationApprovalMain(costEstimationApprovalMain);
                 int i = costEstimationApprovalDetailsMapper.addBatch(costEstimationApprovalDetailsList);
                 costEstimationApprovalMain.setCostEstimationProductList(costEstimationProductList);
                 String userId = SecurityUtils.getUserId();
@@ -347,6 +394,22 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                 typeObject.put("type", "input");
                 typeObject.put("value", productNames);
                 formData.add(typeObject);
+
+                JSONObject sub = new JSONObject();
+
+                if ("0".equals(costEstimationApprovalMain.getSubject())) {
+                    value = "mcwskrzs-rdnohj4qo1-0";
+                } else if ("1".equals(costEstimationApprovalMain.getSubject())) {
+                    value = "mcwskrzs-fzuib1glic5-0";
+                } else {
+                    value = "";
+                }
+                sub.put("id", "widget17521159144240001");
+                sub.put("name", "主体");
+                sub.put("type", "radioV2");
+                sub.put("value", value);
+                System.out.println(sub);
+                formData.add(sub);
 
                 JSONObject submitTimeObject = new JSONObject();
                 submitTimeObject.put("id", "widget17518663346710001");
@@ -591,4 +654,198 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
         }
         return -1;
     }
+
+    /**
+     * 同意审批任务（支持多环节处理）
+     * @param taskId 审批任务ID
+     * @param operatorOpenId 操作人open_id
+     * @param approvalCode 审批意见
+     * @param instanceCode 表单数据（可选）
+     */
+    @Override
+    public void approveTask(String taskId, String operatorOpenId,
+                            String approvalCode, String instanceCode ) {
+        // 1. 获取审批任务详情
+//        JSONObject taskDetail = getTaskDetail(taskId);
+
+        // 2. 构建请求体
+        Map<String, Object> body = new HashMap<>();
+        body.put("approval_code", approvalCode);
+        body.put("instance_code", instanceCode);
+        body.put("user_id", operatorOpenId);
+        body.put("task_id", taskId);
+        body.put("comment", "");
+
+        // 3. 调用飞书同意审批接口
+        HttpHeaders headers = new HttpHeaders();
+        headers.set("Authorization", "Bearer " + feishuApprovalService.getAccessToken());
+        headers.setContentType(MediaType.APPLICATION_JSON);
+
+        String url = "https://open.feishu.cn/open-apis/approval/v4/tasks/approve";
+        ResponseEntity<String> response = restTemplate.exchange(
+                url,
+                HttpMethod.POST,
+                new HttpEntity<>(body, headers),
+                String.class
+        );
+        // 4. 处理响应
+        if (!response.getStatusCode().is2xxSuccessful()) {
+            throw new RuntimeException("审批操作失败: " + response.getBody());
+        }
+    }
+
+    /**
+     * 通过审批任务
+     * @param costEstimationApprovalDetails
+     * @return
+     */
+    @Override
+    public CostEstimationApprovalDetailsFlow approveTaskDetail(CostEstimationApprovalDetailsFlow costEstimationApprovalDetails) {
+        Long id = costEstimationApprovalDetails.getId();
+        CostEstimationApprovalDetailsFlow costEstimationApprovalDetailsFlow = costEstimationApprovalDetailsFlowMapper.selectCostEstimationApprovalDetailsFlowById(id);
+        Long approvalDetailsId = costEstimationApprovalDetailsFlow.getApprovalDetailsId();
+        CostEstimationApprovalDetails details = costEstimationApprovalDetailsMapper.selectCostEstimationApprovalDetailsById(approvalDetailsId);
+        Long approvalId = details.getApprovalId();
+        CostEstimationApprovalMain costEstimationApprovalMain = costEstimationApprovalMainMapper.selectCostEstimationApprovalMainById(approvalId);
+        String instanceCode = costEstimationApprovalMain.getApprovalId();
+        String approvalCode = "3D43E545-7892-4BF4-B9B3-A681F2EA83F4";
+        //查询任务id
+        String loginName = costEstimationApprovalDetailsFlow.getLoginName();
+        SysUser sysUser = sysUserMapper.selectUserByUserName(loginName);
+        String openId = sysUser.getFeishuUserId();
+        String nodeId = costEstimationApprovalDetailsFlow.getDef2();
+        CostEstimationApprovalTask task =costEstimationApprovalInstanceDetailMapper.selectTaskByInstanceIdAndNodeId(instanceCode,Long.valueOf(nodeId));
+        String taskId = task.getTaskId();
+        approveTask(taskId, openId, approvalCode, instanceCode);
+        return costEstimationApprovalDetailsFlow;
+    }
+
+    /**
+     * 获取审批任务详情（内部方法）
+     * @param taskId 审批任务ID
+     * @return 任务详情JSON对象
+     * @throws RuntimeException 当接口调用失败时抛出
+     */
+    private JSONObject getTaskDetail(String taskId) {
+        // 1. 参数校验
+        if (StringUtils.isBlank(taskId)) {
+            throw new IllegalArgumentException("审批任务ID不能为空");
+        }
+
+        // 2. 获取访问凭证
+        String accessToken = feishuApprovalService.getAccessToken();
+        if (StringUtils.isBlank(accessToken)) {
+            throw new RuntimeException("获取accessToken失败");
+        }
+
+        // 3. 构建请求URL和头
+        String url =  "https://open.feishu.cn/open-apis/approval/v4/tasks/get?task_id=" + taskId;
+        HttpHeaders headers = new HttpHeaders();
+        headers.set("Authorization", "Bearer " + accessToken);
+        headers.setContentType(MediaType.APPLICATION_JSON);
+
+        try {
+            // 4. 调用飞书API
+            ResponseEntity<String> response = restTemplate.exchange(
+                    url,
+                    HttpMethod.GET,
+                    new HttpEntity<>(headers),
+                    String.class
+            );
+
+            // 5. 处理响应
+            JSONObject result = JSON.parseObject(response.getBody());
+            if (result.getInteger("code") != 0) {
+                throw new RuntimeException("获取任务详情失败: " + result.getString("msg"));
+            }
+
+            return result.getJSONObject("data");
+
+        } catch (HttpClientErrorException e) {
+            // 处理4xx错误
+            if (e.getStatusCode() == HttpStatus.NOT_FOUND) {
+                throw new RuntimeException("审批任务不存在(task_id=" + taskId + ")");
+            }
+            throw new RuntimeException("调用飞书API异常: " + e.getResponseBodyAsString());
+        } catch (Exception e) {
+            throw new RuntimeException("系统异常: " + e.getMessage());
+        }
+    }
+
+    /**
+     * 调用飞书API通用方法
+     * @param url 完整API地址
+     * @param method HTTP方法
+     * @param requestBody 请求体对象（自动转为JSON）
+     * @param accessToken 访问凭证
+     * @return 飞书API的响应体
+     * @throws FeishuApiException 飞书业务异常
+     */
+    public JSONObject callFeishuApi(String url, HttpMethod method,
+                                    Object requestBody, String accessToken) throws FeishuApiException {
+
+        // 1. 参数校验
+        if (StringUtils.isBlank(url)) {
+            throw new IllegalArgumentException("API地址不能为空");
+        }
+        if (StringUtils.isBlank(accessToken)) {
+            throw new IllegalArgumentException("accessToken不能为空");
+        }
+
+        // 2. 构建请求头
+        HttpHeaders headers = new HttpHeaders();
+        headers.set("Authorization", "Bearer " + accessToken);
+        headers.setContentType(MediaType.APPLICATION_JSON);
+        headers.setAccept(Collections.singletonList(MediaType.APPLICATION_JSON));
+
+        // 3. 创建请求实体
+        HttpEntity<?> requestEntity = requestBody != null ?
+                new HttpEntity<>(JSON.toJSONString(requestBody), headers) :
+                new HttpEntity<>(headers);
+
+        // 4. 记录请求日志
+        log.info("飞书API请求 => URL: {}, Method: {}, Body: {}",
+                url, method, requestBody);
+
+        try {
+            // 5. 发送请求
+            ResponseEntity<String> response = restTemplate.exchange(
+                    url,
+                    method,
+                    requestEntity,
+                    String.class
+            );
+
+            // 6. 处理响应
+            JSONObject result = JSON.parseObject(response.getBody());
+            log.info("飞书API响应 <= Code: {}, Body: {}",
+                    response.getStatusCode(), result);
+
+            // 7. 检查业务错误码
+            if (result.containsKey("code") && result.getInteger("code") != 0) {
+                throw new FeishuApiException(
+                        result.getInteger("code"),
+                        result.getString("msg")
+                );
+            }
+
+            return result;
+
+        } catch (HttpClientErrorException e) {
+            // 8. 处理HTTP错误
+            log.error("飞书API调用异常 => Status: {}, Body: {}",
+                    e.getStatusCode(), e.getResponseBodyAsString());
+
+            if (e.getStatusCode() == HttpStatus.UNAUTHORIZED) {
+                throw new FeishuApiException(99991661, "无效的accessToken");
+            }
+            throw new FeishuApiException(-1, "HTTP请求异常: " + e.getMessage());
+
+        } catch (Exception e) {
+            // 9. 其他异常处理
+            log.error("飞书API调用系统异常", e);
+            throw new FeishuApiException(-1, "系统异常: " + e.getMessage());
+        }
+    }
+
 }

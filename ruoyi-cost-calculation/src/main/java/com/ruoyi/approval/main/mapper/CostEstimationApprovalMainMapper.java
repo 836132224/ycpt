@@ -1,6 +1,7 @@
 package com.ruoyi.approval.main.mapper;
 
 import com.ruoyi.approval.main.domain.CostEstimationApprovalMain;
+import com.ruoyi.approval.main.dto.UserRoleDto;
 import com.ruoyi.common.annotation.DataScope;
 import com.ruoyi.common.annotation.DataSource;
 import com.ruoyi.common.enums.DataSourceType;
@@ -77,5 +78,8 @@ public interface CostEstimationApprovalMainMapper
 
 
     CostEstimationApprovalMain  selectByApprovalNo(String approvalNo);
+
+
+    List<UserRoleDto> selectByRoleKey(String roleKey);
 
 }

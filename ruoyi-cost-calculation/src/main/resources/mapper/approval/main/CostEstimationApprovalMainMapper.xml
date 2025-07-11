@@ -102,6 +102,16 @@
         <include refid="selectCostEstimationApprovalMainVo"/>
         where cost_estimation_approval_main.approval_no = #{approvalNo} and cost_estimation_approval_main.del_flag = 0
     </select>
+    <select id="selectByRoleKey" resultType="com.ruoyi.approval.main.dto.UserRoleDto">
+        SELECT role_id as roleId,
+        role_name as roleName,
+        role_key as roleKey,
+        user_id as userId
+        FROM `sys_role` left join
+        sys_user_role
+        on sys_role.role_id = sys_user_role.role_id
+        where sys_role.role_key = #{roleKey} and sys_role.del_flag = '0'
+    </select>
 
     <insert id="insertCostEstimationApprovalMain" parameterType="CostEstimationApprovalMain">
         insert into cost_estimation_approval_main

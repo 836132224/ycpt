@@ -2,6 +2,7 @@ package com.ruoyi.approval.main.domain;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.ruoyi.approval.detail.domain.CostEstimationApprovalDetails;
+import com.ruoyi.approval.instances.dto.InstanceNode;
 import com.ruoyi.product.domain.CostEstimationProduct;
 import org.apache.commons.lang3.builder.ToStringBuilder;
 import org.apache.commons.lang3.builder.ToStringStyle;
@@ -74,6 +75,16 @@ public class CostEstimationApprovalMain extends BaseEntity
     private List<CostEstimationApprovalDetails>  costEstimationApprovalDetailsList;
 
     private List<CostEstimationProduct> costEstimationProductList;
+
+    private List<InstanceNode> instanceDetails;
+
+    public List<InstanceNode> getInstanceDetails() {
+        return instanceDetails;
+    }
+
+    public void setInstanceDetails(List<InstanceNode> instanceDetails) {
+        this.instanceDetails = instanceDetails;
+    }
 
     public List<CostEstimationProduct> getCostEstimationProductList() {
         return costEstimationProductList;

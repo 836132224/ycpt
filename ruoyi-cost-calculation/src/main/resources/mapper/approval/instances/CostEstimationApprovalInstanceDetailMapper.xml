@@ -86,6 +86,65 @@
             #{code}
         </foreach>
     </select>
+    <select id="findByInstanceId" resultType="com.ruoyi.approval.instances.domain.CostEstimationApprovalInstanceDetail">
+        SELECT
+        approval_code as approvalCode,
+        approval_name as approvalName,
+        department_id as departmentId,
+        end_time as endTime,
+        form as form,
+        instance_code as instanceCode,
+        open_id as openId,
+        reverted as reverted,
+        serial_number as serialNumber,
+        start_time as startTime,
+        status as  status,
+        user_id as userId
+        FROM cost_estimation_approval_instance_detail
+        WHERE instance_code = #{instanceCode}
+    </select>
+
+    <select id="findTaskByInstanceId" resultType="com.ruoyi.approval.instances.domain.CostEstimationApprovalTask">
+        SELECT
+        instance_code AS instanceCode,
+        task_id AS taskId,
+        node_id AS nodeId,
+        node_name AS nodeName,
+        open_id AS openId,
+        start_time AS startTime,
+        end_time  AS endTime,
+        status AS  status,
+        type AS  type
+        FROM cost_estimation_approval_task
+        WHERE instance_code = #{instanceCode}
+    </select>
+
+    <select id="findTimelinesByInstanceId" resultType="com.ruoyi.approval.instances.domain.CostEstimationApprovalTimeline">
+        SELECT
+        instance_code AS instanceCode,
+        create_time AS createTime,
+        type AS  type,
+        node_key AS nodeKey,
+        task_id AS taskId,
+        open_id AS openId,
+        user_id AS userId
+        FROM cost_estimation_approval_timeline
+        WHERE instance_code = #{instanceCode}
+    </select>
+    <select id="selectTaskByInstanceIdAndNodeId" resultType="com.ruoyi.approval.instances.domain.CostEstimationApprovalTask">
+        SELECT
+        instance_code AS instanceCode,
+        task_id AS taskId,
+        node_id AS nodeId,
+        node_name AS nodeName,
+        open_id AS openId,
+        start_time AS startTime,
+        end_time  AS endTime,
+        status AS  status,
+        type AS  type
+        FROM cost_estimation_approval_task
+        WHERE instance_code = #{instanceCode} and node_id = #{nodeId}
+    </select>
 
 
 </mapper>

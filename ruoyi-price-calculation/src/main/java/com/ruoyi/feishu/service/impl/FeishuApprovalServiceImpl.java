@@ -12,6 +12,7 @@ import com.lark.oapi.service.contact.v3.model.BatchGetIdUserReqBody;
 import com.lark.oapi.service.contact.v3.model.BatchGetIdUserResp;
 import com.lark.oapi.service.contact.v3.model.UserContactInfo;
 import com.ruoyi.api.feishu.FeishuApprovalApi;
+import com.ruoyi.common.exception.FeishuApiException;
 import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.common.utils.http.HttpUtils;
 import com.ruoyi.feishu.config.FeishuConfig;
@@ -24,6 +25,7 @@ import org.checkerframework.checker.units.qual.A;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.*;
 import org.springframework.stereotype.Service;
+import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestTemplate;
 
 import java.net.URI;
@@ -60,6 +62,8 @@ public class FeishuApprovalServiceImpl implements FeishuApprovalService {
 
     private static final String WITHDRAW_URL =
             "https://open.feishu.cn/open-apis/corehr/v2/process_withdraw/{process_id}";
+
+    private String feishuApiUrl = "https://open.feishu.cn/open-apis";
 
     /**
      * 调用飞书API通用方法
@@ -259,6 +263,127 @@ public class FeishuApprovalServiceImpl implements FeishuApprovalService {
 
         String response = HttpUtils.sendPostWithHeaders(url, JSON.toJSONString(params), headers);
         return JSONObject.parseObject(response);
+    }
+
+    /**
+     * 调用飞书API通用方法
+     * @param url 完整API地址
+     * @param method HTTP方法
+     * @param requestBody 请求体对象
+     * @param accessToken 访问凭证
+     * @param maxRetries 最大重试次数（默认3次）
+     * @return 飞书API响应数据
+     */
+    public JSONObject callFeishuApi(String url, HttpMethod method,
+                                    Object requestBody, String accessToken,
+                                    int maxRetries) throws FeishuApiException {
+
+        // 1. 参数校验
+        if (StringUtils.isBlank(url)) {
+            throw new IllegalArgumentException("API地址不能为空");
+        }
+        if (StringUtils.isBlank(accessToken)) {
+            throw new IllegalArgumentException("accessToken不能为空");
+        }
+
+        int retryCount = 0;
+        while (true) {
+            try {
+                // 2. 构建请求头
+                HttpHeaders headers = new HttpHeaders();
+                headers.set("Authorization", "Bearer " + accessToken);
+                headers.setContentType(MediaType.APPLICATION_JSON);
+
+                // 3. 序列化请求体
+                String requestBodyStr = requestBody != null ?
+                        JSON.toJSONString(requestBody) : null;
+
+                // 4. 记录请求日志
+                log.info("飞书API请求 => URL: {}, Method: {}, Body: {}",
+                        url, method, requestBodyStr);
+
+                // 5. 发送请求
+                ResponseEntity<String> response = restTemplate.exchange(
+                        url,
+                        method,
+                        new HttpEntity<>(requestBodyStr, headers),
+                        String.class
+                );
+
+                // 6. 处理响应
+                JSONObject result = JSON.parseObject(response.getBody());
+                log.debug("飞书API响应 <= Code: {}, Body: {}",
+                        response.getStatusCode(), result);
+
+                // 7. 检查业务错误码
+                if (result.containsKey("code") && result.getInteger("code") != 0) {
+                    throw new FeishuApiException(
+                            result.getInteger("code"),
+                            result.getString("msg")
+                    );
+                }
+
+                return result;
+
+            } catch (HttpClientErrorException e) {
+                // 8. 处理401错误（token失效）
+                if (e.getStatusCode() == HttpStatus.UNAUTHORIZED && retryCount < maxRetries) {
+                    retryCount++;
+                    accessToken = refreshAccessToken(); // 需实现token刷新逻辑
+                    log.warn("Token失效，尝试第{}次刷新重试", retryCount);
+                    continue;
+                }
+                throw new FeishuApiException(
+                        e.getRawStatusCode(),
+                        "HTTP请求失败: " + e.getResponseBodyAsString()
+                );
+
+            } catch (Exception e) {
+                if (retryCount < maxRetries) {
+                    retryCount++;
+                    log.warn("系统异常，尝试第{}次重试", retryCount);
+                    try {
+                        Thread.sleep(1000 * retryCount); // 指数退避
+                    } catch (InterruptedException ie) {
+                        Thread.currentThread().interrupt();
+                    }
+                    continue;
+                }
+                throw new FeishuApiException(-1, "调用飞书API异常: " + e.getMessage());
+            }
+        }
+    }
+
+    @Override
+    public List<JSONObject> getPotentialTasks(String instanceCode) {
+        String url = String.format("%s/approval/v4/instances/get?instance_code=%s&show_all=true",
+                feishuApiUrl, instanceCode);
+
+        JSONObject response = callFeishuApi(url, HttpMethod.GET, null, getAccessToken(),3);
+        return response.getJSONObject("data")
+                .getJSONArray("task_list") // 包含未激活的潜在任务
+                .toJavaList(JSONObject.class);
+    }
+
+
+    // Token刷新方法
+    private String refreshAccessToken() {
+        String url = feishuApiUrl + "/auth/v3/tenant_access_token/internal";
+
+        Map<String, String> body = new HashMap<>();
+        body.put("app_id", feishuConfig.getAppId());
+        body.put("app_secret", feishuConfig.getAppSecret());
+
+        JSONObject response = restTemplate.postForObject(
+                url,
+                new HttpEntity<>(body),
+                JSONObject.class
+        );
+
+        if (response == null || !response.containsKey("tenant_access_token")) {
+            throw new RuntimeException("刷新accessToken失败");
+        }
+        return response.getString("tenant_access_token");
     }
 
 
