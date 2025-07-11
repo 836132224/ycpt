@@ -51,6 +51,17 @@
 
     <select id="selectCostEstimationApprovalDetailsFlowList" parameterType="CostEstimationApprovalDetailsFlow" resultMap="CostEstimationApprovalDetailsFlowResult">
         <include refid="selectCostEstimationApprovalDetailsFlowVo"/>
+        LEFT JOIN
+        <if test="params.dataSourceAlias != null and params.dataSourceAlias != ''">
+            ${params.dataSourceAlias}
+        </if>
+        sys_user u ON u.user_name = ceadf.create_by AND u.del_flag = '0' and u.user_name != '' and u.user_name is not null
+        LEFT JOIN
+        <if test="params.dataSourceAlias != null and params.dataSourceAlias != ''">
+            ${params.dataSourceAlias}
+        </if>
+        sys_dept d ON u.dept_id = d.dept_id AND d.del_flag = '0'
+
         <where>
             <if test="approvalDetailsId != null "> and ceadf.approval_details_id = #{approvalDetailsId}</if>
             <if test="approvalNode != null "> and ceadf.approval_node = #{approvalNode}</if>
@@ -65,6 +76,9 @@
             <if test="def4 != null  and def4 != ''"> and ceadf.def4 = #{def4}</if>
             <if test="def5 != null  and def5 != ''"> and ceadf.def5 = #{def5}</if>
         </where>
+        <!-- 数据范围过滤 -->
+        ${params.dataScope}
+
     </select>
 
     <select id="selectCostEstimationApprovalDetailsFlowById" parameterType="Long" resultMap="CostEstimationApprovalDetailsFlowResult">

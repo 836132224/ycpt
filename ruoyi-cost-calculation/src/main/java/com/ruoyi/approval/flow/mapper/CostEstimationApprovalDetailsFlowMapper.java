@@ -1,6 +1,7 @@
 package com.ruoyi.approval.flow.mapper;
 
 import com.ruoyi.approval.flow.domain.CostEstimationApprovalDetailsFlow;
+import com.ruoyi.common.annotation.DataScope;
 import com.ruoyi.common.annotation.DataSource;
 import com.ruoyi.common.enums.DataSourceType;
 
@@ -29,6 +30,7 @@ public interface CostEstimationApprovalDetailsFlowMapper
      * @param costEstimationApprovalDetailsFlow 人员确认
      * @return 人员确认集合
      */
+    @DataScope(deptAlias = "d", userAlias = "u")
     public List<CostEstimationApprovalDetailsFlow> selectCostEstimationApprovalDetailsFlowList(CostEstimationApprovalDetailsFlow costEstimationApprovalDetailsFlow);
 
     /**
