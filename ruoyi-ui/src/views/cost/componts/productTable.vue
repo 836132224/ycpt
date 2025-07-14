@@ -1,9 +1,9 @@
 <template>
   <div>
     <el-table v-loading="loading" :data="productList" @selection-change="handleSelectionChange" row-key="id"
-      ref="tableRef" height="54vh">
+      ref="tableRef" :height="height">
       <el-table-column type="selection" width="55" align="center" :reserve-selection="true" />
-      <el-table-column :label="item.label" align="center" :prop="item.prop" :fixed="item.fixed" show-overflow-tooltip
+      <el-table-column :label="item.label" align="center" :prop="item.prop" :fixed="item.fixed"
         v-for="item in columnList" :key="item.prop" :width="item.width">
         <template #default="scope">
           <span v-if="item.prop !== 'costEstimationProductFileList'">{{ item.formatter(scope.row[item.prop]) }}</span>
@@ -27,8 +27,8 @@
     </el-table>
     <pagination v-show="total > 0" :total="total" v-model:page="queryParams.pageNum"
       v-model:limit="queryParams.pageSize" @pagination="getProductList" />
-    <el-dialog v-model="prevListVisible" title="包装结构图缩略图" width="80%" :before-close="handleClose" append-to-body
-      draggable destroy-on-close>
+    <el-dialog v-model="prevListVisible" title="包装结构图缩略图" :before-close="handleClose" append-to-body draggable
+      destroy-on-close>
       <imgLists v-model:fileList="prevList" v-model:prevType="prevType"></imgLists>
     </el-dialog>
   </div>
@@ -42,7 +42,7 @@ const { scene, subject } = proxy.useDict('scene', 'subject');
 const queryParams = defineModel('queryParams', { type: Object, default: () => ({}) });
 const isDelete = defineModel('isDelete', { type: Boolean, default: true });
 const apiName = defineModel('apiName', { type: Function, default: () => { } });
-
+const height = defineModel('height', { type: String, default: '50vh' });
 const loading = ref(true)
 const productList = ref([])
 const prevListVisible = ref(false)
@@ -51,7 +51,7 @@ const prevType = ref('view')
 const total = ref(0)
 const tableRef = ref(null)
 const columnList = ref([
-  { label: '产品名称', prop: 'productName', fixed: 'left', formatter: (v) => v },
+  { label: '产品名称', prop: 'productName', fixed: 'left', formatter: (v) => v, width: 180, },
   { label: '主体', prop: 'subject', formatter: (v) => subject.value.find(item => item.value == v)?.label },
   { label: '产品简称', prop: 'productShotName', formatter: (v) => v },
   { label: '产品编码', prop: 'productCode', formatter: (v) => v },

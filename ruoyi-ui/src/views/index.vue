@@ -1,41 +1,59 @@
 <template>
   <div class="admin-homepage">
-    <el-row :gutter="20">
-      <el-col :xs="24" :sm="24" :md="12" :lg="8" class="user-col">
-        <div class="user-info">
-          <el-avatar :src="userStore.avatar" class="user-avatar" />
-          <div class="user-details">
-            <p class="detail-item">姓名: {{ userStore.userInfo.nickName }}</p>
-            <p class="detail-item">手机: {{ userStore.userInfo.phonenumber }}</p>
-            <p class="detail-item">部门: {{ userStore.userInfo.dept.deptName }}</p>
-          </div>
+    <header class="user-header">
+      <div class="user-info">
+        <el-avatar :src="userStore.avatar" class="user-avatar" />
+        <div class="user-details">
+          <h1 style="font-weight: 600;">欢迎回来， {{ userStore.userInfo.nickName }}</h1>
+          <p class="detail-item">部门：
+            <el-tag class="mx-1" effect="light" round>
+              {{ userStore.userInfo.dept.deptName }}
+            </el-tag>
+          </p>
+          <p class="detail-item">今天是
+            {{ new Date().toLocaleDateString('zh-CN', {
+              year: 'numeric', month: 'long', day: 'numeric', weekday: 'long'
+            }) }}
+          </p>
         </div>
-      </el-col>
+      </div>
+      <div>
+        <el-button icon="Setting" @click="router.push('/user/profile')">个人中心</el-button>
+      </div>
+    </header>
+    <aside>
+      <el-row :gutter="15">
+        <!-- @click="toPage(key)" -->
+        <el-col :xs="12" :sm="8" :md="4" :lg="4" v-for="(key, index) in userStats" :key="index">
+          <div class="stat-item">
+            <div class="stat-label">{{ key.label }}</div>
+            <div class="stat-value">{{ key.value }}</div>
+          </div>
+        </el-col>
+      </el-row>
+    </aside>
+    <!-- <el-col :xs="24" :sm="24" :md="12" :lg="16" class="stats-col" v-loading="loading" v-if="isPrice">
+      <el-row :gutter="15">
+        <el-col :xs="24" :sm="24" :md="24" :lg="8">
+          <div class="stat-item-tall" @click="toPage(totalStatsKeys[0])">
+            <div class="stat-label">机制总数</div>
+            <div class="stat-value">{{ totalStatsKeys[0]?.value }}</div>
+          </div>
+        </el-col>
+        <el-col :xs="24" :sm="24" :md="24" :lg="16" class="stats-group-col">
+          <el-row :gutter="15">
+            <el-col :xs="12" :sm="8" :md="8" :lg="8" v-for="(key, index) in userStats" :key="index">
+              <div class="stat-item" @click="toPage(key)">
+                <div class="stat-label">{{ key.label }}</div>
+                <div class="stat-value">{{ key.value }}</div>
+              </div>
+            </el-col>
+          </el-row>
+        </el-col>
+      </el-row>
+    </el-col> -->
+    <!--   <el-col :xs="24" :sm="24" :md="12" :lg="16" class="stats-col" v-if="!isPrice"></el-col> -->
 
-
-      <el-col :xs="24" :sm="24" :md="12" :lg="16" class="stats-col" v-loading="loading">
-        <el-row :gutter="15">
-          <el-col :xs="24" :sm="24" :md="24" :lg="8">
-            <div class="stat-item-tall" @click="toPage(totalStatsKeys[0])">
-              <div class="stat-label">机制总数</div>
-              <div class="stat-value">{{ totalStatsKeys[0]?.value }}</div>
-            </div>
-          </el-col>
-
-
-          <el-col :xs="24" :sm="24" :md="24" :lg="16" class="stats-group-col">
-            <el-row :gutter="15">
-              <el-col :xs="12" :sm="8" :md="8" :lg="8" v-for="(key, index) in otherStatsKeys" :key="index">
-                <div class="stat-item" @click="toPage(key)">
-                  <div class="stat-label">{{ key.label }}</div>
-                  <div class="stat-value">{{ key.value }}</div>
-                </div>
-              </el-col>
-            </el-row>
-          </el-col>
-        </el-row>
-      </el-col>
-    </el-row>
   </div>
 </template>
 
@@ -43,11 +61,18 @@
 import { ref, computed } from 'vue';
 import { getUserDetail } from "@/api/index.js";
 import useUserStore from '@/store/modules/user'
+import usePermissionStore from '@/store/modules/permission'
 
 const router = useRouter();
 const route = useRoute();
 const loading = ref(false)
 const userStore = useUserStore()
+const permissionStore = usePermissionStore()
+
+
+const routeMap = ref(permissionStore.routes.map(res => res.path))
+const isPrice = routeMap.value.some(item => ["/priceCalculation", "/dataManagement"].includes(item))
+console.log(isPrice);
 // 模拟统计数据
 const userStats = ref([]);
 const labelMap = {
@@ -85,12 +110,12 @@ function getList () {
 }
 getList()
 // 计算除机制总数外的其他统计项的键
-const otherStatsKeys = computed(() => {
-  return userStats.value.filter(item => item.label !== '机制总数')
-});
-const totalStatsKeys = computed(() => {
-  return userStats.value.filter(item => item.label === '机制总数')
-});
+// const otherStatsKeys = computed(() => {
+//   return userStats.value.filter(item => item.label !== '机制总数')
+// });
+// const totalStatsKeys = computed(() => {
+//   return userStats.value.filter(item => item.label === '机制总数')
+// });
 
 function toPage (row) {
   if (row.typeValue === 'total') {
@@ -138,33 +163,42 @@ function toPage (row) {
   }
 }
 
-.user-info {
-  background: #fff;
-  border-radius: 8px;
+.user-header {
   padding: 20px;
+  width: 100%;
   display: flex;
-  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px #eff6ff;
+  border: 1px solid #eff6ff;
+  background: linear-gradient(to right, #eff6ff, #f4f5ff, #f9f5ff);
+
+  @media (max-width: 768px) {
+    flex-direction: column;
+  }
+}
+
+.user-info {
+  display: flex;
   align-items: center;
   height: 100%;
-  box-shadow: 0 2px 8px #40a0ff1f;
-  border: 1px solid #40a0ff49;
 
-  @media (min-width: 992px) {
-    flex-direction: row;
-    align-items: flex-start;
-    gap: 25px;
+  @media (max-width: 768px) {
+    flex-direction: column;
+    gap: 20px;
   }
 }
 
 .user-avatar {
+  margin-right: 20px;
   width: 100px;
   height: 100px;
   border-radius: 50%;
   object-fit: cover;
-  margin-bottom: 15px;
-
 
   @media (min-width: 1200px) {
+    margin-right: 0;
     width: 120px;
     height: 120px;
   }
@@ -172,9 +206,19 @@ function toPage (row) {
 
 .detail-item {
   margin: 8px 0;
+  display: flex;
+  align-items: center;
   font-size: 14px;
   color: #606266;
 
+  .partClass {
+    display: inline-block;
+    margin-left: 10px;
+    padding: 3px 8px;
+    background-color: #fff;
+    box-shadow: 0 2px 8px #6b6b6b1f;
+    border-radius: 10px;
+  }
 
   @media (max-width: 768px) {
     font-size: 13px;

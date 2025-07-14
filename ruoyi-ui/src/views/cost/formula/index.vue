@@ -37,8 +37,8 @@
         <el-button link type="primary" @click="handleReport(scope)" v-if="scope.approvalStatus != 3">提交</el-button>
       </template>
       <template #productColumn="{ innerRow, outerRow }">
-        <el-button link type="primary" @click="handleAddQuote(innerRow)"
-          v-if="outerRow.approvalStatus != 3">确认配方</el-button>
+        <el-button link type="primary" @click="handleAddQuote(innerRow)" v-if="outerRow.approvalStatus != 3"
+          v-hasPermi="['cost:flow:edit']">确认配方</el-button>
       </template>
       <template #productItem>
         <el-table-column label="负责人" align="center" width="120">
@@ -50,6 +50,11 @@
           <template #default="innerScope">
             {{ innerScope.row.def3 ? (JSON.parse(innerScope.row.def3).approvalStatus == 1 ? '否' :
               JSON.parse(innerScope.row.def3).approvalStatus == 0 ? '是' : '未确认') : '暂无' }}
+          </template>
+        </el-table-column>
+        <el-table-column label="未确认配方原因" align="center" width="120">
+          <template #default="innerScope">
+            {{ innerScope.row.def3 ? JSON.parse(innerScope.row.def3).reason : '暂无' }}
           </template>
         </el-table-column>
       </template>
@@ -144,14 +149,22 @@ function handleReport () {
 function handleAddQuote (row) {
   packPriceList.value.open = true;
   packPriceList.value.id = JSON.parse(row?.def3)?.id
-  packPriceList.value.confirmRadio = null
+  packPriceList.value.approvalStatus = null
   packPriceList.value.reason = null
 }
 function confirmFormula () {
+  if (!packPriceList.value.approvalStatus) {
+    proxy.$modal.msgError("请选择是否确认配方");
+    return
+  }
+  if (!packPriceList.value.reason && packPriceList.value.approvalStatus == 1) {
+    proxy.$modal.msgError("请输入原因");
+    return
+  }
   updateCostFlow(packPriceList.value).then(res => {
     proxy.$modal.msgSuccess("操作成功");
     packPriceList.value.open = false
-    packPriceList.value.confirmRadio = null
+    packPriceList.value.approvalStatus = null
     packPriceList.value.reason = null
     tableRef.value.getList();
   })

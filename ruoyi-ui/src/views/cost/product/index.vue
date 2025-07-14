@@ -88,7 +88,7 @@
     <productTable @selection-change="handleSelectionChange" ref="productTableRef" v-model:queryParams="queryParams"
       @handleUpdate="handleUpdate" @delete="handleDelete" v-model:apiName="apiName">
     </productTable>
-    <el-dialog :title="title" v-model="open" width="60%" append-to-body draggable destroy-on-close>
+    <el-dialog :title="title" v-model="open" width="90%" append-to-body draggable destroy-on-close>
       <el-form ref="productRef" :model="form" :rules="rules" label-width="100px"
         style="max-height: 70vh;overflow-y: auto;overflow-x: hidden;">
         <addProductVue v-model:form="form" v-model:title="title"></addProductVue>

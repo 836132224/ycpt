@@ -1,11 +1,11 @@
 <template>
   <div class="steps-demo">
     <div class="steps-container">
-      <div v-for="(step, index) in steps" :key="index" class="step" :class="getStatus(step.status)">
+      <div v-for="(step, index) in stepList" :key="index" class="step" :class="getStatus(step.status)">
         <div class="step-icon"></div>
         <div class="step-content">
-          <div class="step-title">{{ step.title }}</div>
-          <div class="step-description">{{ step.description }}</div>
+          <div class="step-title">{{ step.nodeName }}</div>
+          <div class="step-description">{{ step.finishTime ? step.finishTime : step.status }}</div>
         </div>
       </div>
       <div class="step-line" :style="lineStyle"></div>
@@ -14,51 +14,7 @@
 </template>
 <script setup>
 import { onMounted, onUnmounted } from 'vue'
-// const steps = defineModel('steps', { type: Array, default: () => [] })
-const steps = ref([
-  {
-    id: 1,
-    title: '提交测算需求',
-    status: 1,
-    description: '202552233'
-  },
-  {
-    id: 2,
-    title: '配方确认',
-    status: 2,
-    description: '进行中'
-  },
-  {
-    id: 3,
-    title: '内包材报价',
-    status: 1,
-    description: '进行中'
-  },
-  {
-    id: 4,
-    title: '外包材报价',
-    status: 2,
-    description: '进行中'
-  },
-  {
-    id: 5,
-    title: '生产工时上传',
-    status: 2,
-    description: '进行中'
-  },
-  {
-    id: 6,
-    title: '测算结果反馈',
-    status: 3,
-    description: '未开始'
-  },
-  {
-    id: 7,
-    title: '知会相关人',
-    status: 3,
-    description: '未开始'
-  },
-])
+const stepList = defineModel('stepList', { type: Array, default: () => [] })
 // 创建响应式变量存储窗口宽度
 const windowWidth = ref(window.innerWidth)
 
@@ -78,8 +34,8 @@ onUnmounted(() => {
 })
 // 计算连接线样式
 const lineStyle = computed(() => {
-  const currentStep = steps.value.filter(item => item.status !== 3).length
-  const percentage = (currentStep / (steps.value.length)) * 100
+  const currentStep = stepList.value.filter(item => item.status == '结束').length
+  const percentage = (currentStep / (stepList.value.length)) * 100
   return {
     width: `${percentage}%`,
     height: '2px'
@@ -88,8 +44,8 @@ const lineStyle = computed(() => {
 
 // 获取步骤状态
 const getStatus = (status) => {
-  if (status === 1) return 'finish'
-  if (status === 2) return 'process'
+  if (status === '结束') return 'finish'
+  if (status === '进行中') return 'process'
   return 'wait'
 }
 
@@ -166,7 +122,7 @@ const getStatus = (status) => {
   position: absolute;
   top: 6px;
   height: 2px;
-  background: #409eff;
+  background: #67c23a;
   z-index: 1;
   transition: all 0.4s ease;
 }

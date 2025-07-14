@@ -1,20 +1,19 @@
 <template>
   <div>
-    <el-row :gutter="20" style="margin-top: 10px;">
-      <el-col :xs="24" :sm="24" :md="12" :lg="6" :xl="3" v-for="(picture, index) in fileListFamat" :key="index"
-        class="imgbox">
-        <el-image style="aspect-ratio: 1 / 1;width: 100%;border-radius: 10px;" :src="picture.filePath" fit="cover"
+    <div class="imglist">
+      <div v-for="(picture, index) in fileListFamat" :key="index" class="imgbox">
+        <el-image style="width: 146px;height: 146px;border-radius: 10px;" :src="picture.filePath" fit="cover"
           v-if="isImageFile(picture)" @click="handlePictureCardPreview(picture, index)">
         </el-image>
-        <img style="aspect-ratio: 1 / 1;width: 100%;border-radius: 10px;" :src="getFileIcon(picture.fileType)"
-          fit="cover" v-else @click="handlePreview(picture)" />
+        <img style="width: 146px;height: 146px;border-radius: 10px;" :src="getFileIcon(picture.fileType)" fit="cover"
+          v-else @click="handlePreview(picture)" />
         <div class="delimg" @click="handleRemove(index)" v-if="prevType != 'view'">
           <el-icon color="#409EFC" :size="20">
             <CloseBold />
           </el-icon>
         </div>
-      </el-col>
-    </el-row>
+      </div>
+    </div>
     <vueOffice v-model:officePreview="officePreview"></vueOffice>
   </div>
 </template>
@@ -93,8 +92,14 @@ onUnmounted(() => {
 });
 </script>
 <style scoped lang="scss">
+.imglist {
+  display: flex;
+  flex-wrap: wrap;
+}
+
 .imgbox {
   position: relative;
+  margin: 10px;
 
   &:hover {
     .delimg {

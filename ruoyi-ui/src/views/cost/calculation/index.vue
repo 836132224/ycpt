@@ -38,42 +38,35 @@
         <el-button type="danger" plain icon="Delete" :disabled="multiple" @click="handleDelete"
           v-hasPermi="['cost:main:remove']">批量删除</el-button>
       </el-col>
-      <el-col :span="1.5">
-        <el-button type="warning" plain icon="Download" @click="handleExport"
-          v-hasPermi="['cost:main:export']">导出</el-button>
-      </el-col>
     </el-row>
     <calculationTable v-model:queryParams="queryParams" v-model:isEdit="isEdit" v-model:apiName="apiNameTable"
       @selection-change="handleSelectionChange" @update="handleUpdate" @revoke="handleRevoke" @delete="handleDelete"
       ref="tableRef">
     </calculationTable>
     <!-- 添加或修改成本测算审批主对话框 -->
-    <el-dialog :title="title" v-model="open" width="80%" append-to-body draggable destroy-on-close>
-      <el-row :gutter="20">
-        <el-col :span="12" style="display: flex;flex-direction: column;height:60vh;">
-          <el-form ref="productRef" :model="productInfo.form" :rules="productInfo.rules" label-width="100px"
-            style="flex: 1;overflow-y: auto;overflow-x: hidden;">
-            <addProductVue v-model:title="productInfo.title" v-model:form="productInfo.form">
-            </addProductVue>
-          </el-form>
-          <div style="align-self: end;margin-top: 10px;">
-            <el-button type="primary" @click="submitForm">保存</el-button>
-            <el-button @click="cancelForm">取消</el-button>
-          </div>
-        </el-col>
-        <el-col :span="12" style="display: flex;flex-direction: column;height:60vh;">
-          <div style="flex: 1;">
-            <productTable @selection-change="handleSelectionProd" ref="productTableRef"
-              v-model:queryParams="productInfo.queryParams" :isDelete="false" v-model:apiName="apiName"
-              @handleUpdate="handleUpdateProduct" @delete="handleDeleteProduct">
-            </productTable>
-          </div>
-          <div style="align-self: end;margin-top: 10px;">
-            <el-button type="primary" @click="saveForm">提 交</el-button>
-            <el-button @click="cancelBtn">取 消</el-button>
-          </div>
-        </el-col>
-      </el-row>
+    <el-dialog :title="title" v-model="open" width="90%" append-to-body draggable destroy-on-close>
+      <div style="display: flex;flex-direction: column;max-height: 30vh;">
+        <el-form ref="productRef" :model="productInfo.form" :rules="productInfo.rules" label-width="100px"
+          style="flex: 1;overflow-y: auto;overflow-x: hidden;">
+          <addProductVue v-model:title="productInfo.title" v-model:form="productInfo.form">
+          </addProductVue>
+        </el-form>
+        <div style="align-self: end;margin-top: 10px;">
+          <el-button type="primary" @click="submitForm">保存</el-button>
+          <el-button @click="cancelForm">取消</el-button>
+        </div>
+      </div>
+      <el-divider content-position="center">产品列表</el-divider>
+      <div style="display: flex;flex-direction: column;">
+        <productTable @selection-change="handleSelectionProd" ref="productTableRef"
+          v-model:queryParams="productInfo.queryParams" :isDelete="false" v-model:apiName="apiName"
+          @handleUpdate="handleUpdateProduct" @delete="handleDeleteProduct" v-model:height="height">
+        </productTable>
+        <div style="align-self: end;margin-top: 10px;">
+          <el-button type="primary" @click="saveForm">提 交</el-button>
+          <el-button @click="cancelBtn">取 消</el-button>
+        </div>
+      </div>
     </el-dialog>
 
   </div>
@@ -102,6 +95,7 @@ const validateRoi = (rule, value, callback) => {
 const apiName = ref(listProduct)
 const apiNameTable = ref(listMain)
 const open = ref(false);
+const height = ref('30vh')
 const showSearch = ref(true);
 const ids = ref([]);
 const isEdit = ref(true)
@@ -123,6 +117,8 @@ const productInfo = ref({
     scene: null,
     createTimeStart: `${year}-${month}-${day} 00:00:00`,
     approvalId: null,
+    orderByColumn: 'cost_estimation_product.create_time',
+    isAsc: 'desc'
   },
   title: "添加产品基本信息",
   form: {
@@ -160,6 +156,7 @@ const productInfo = ref({
       { required: true, message: "主体不能为空", trigger: "change" }
     ],
     msrp: [
+      { required: true, message: "建议零售价不能为空", trigger: "blur" },
       { validator: validateRoi, trigger: 'blur' }
     ],
     estimatedCost: [

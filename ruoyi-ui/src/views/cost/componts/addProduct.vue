@@ -1,79 +1,68 @@
 <template>
   <div>
     <el-row :gutter="20">
-      <el-col :span="12">
+      <el-col :span="6">
         <el-form-item label="产品名称" prop="productName">
-          <el-input v-model.trim="formModel.productName" placeholder="请输入内容" />
+          <el-input v-model.trim="formModel.productName" placeholder="请输入内容" clearable />
         </el-form-item>
       </el-col>
-      <el-col :span="12">
+      <el-col :span="6">
         <el-form-item label="产品简称" prop="productShotName">
-          <el-input v-model.trim="formModel.productShotName" placeholder="请输入产品简称" />
+          <el-input v-model.trim="formModel.productShotName" placeholder="请输入产品简称" clearable />
         </el-form-item>
       </el-col>
-    </el-row>
-    <el-row :gutter="20">
-      <el-col :span="12">
+      <el-col :span="6">
         <el-form-item label="产品编码" prop="productCode">
-          <el-input v-model.trim="formModel.productCode" placeholder="请输入产品编码" />
+          <el-input v-model.trim="formModel.productCode" placeholder="请输入产品编码" clearable />
         </el-form-item>
       </el-col>
-      <el-col :span="12">
+      <el-col :span="6">
         <el-form-item label="规格" prop="specs">
-          <el-input v-model.trim="formModel.specs" placeholder="请输入规格" />
+          <el-input v-model.trim="formModel.specs" placeholder="请输入规格" clearable />
         </el-form-item>
       </el-col>
-    </el-row>
-    <el-row :gutter="20">
-      <el-col :span="12">
+      <el-col :span="6">
         <el-form-item label="建议零售价" prop="msrp">
-          <el-input v-model.trim="formModel.msrp" placeholder="请输入建议零售价" />
+          <el-input v-model.trim="formModel.msrp" placeholder="请输入建议零售价" clearable />
         </el-form-item>
       </el-col>
-      <el-col :span="12">
+      <el-col :span="6">
         <el-form-item label="产品等级" prop="productGrade">
-          <el-input v-model.trim="formModel.productGrade" placeholder="请输入产品等级" />
+          <el-input v-model.trim="formModel.productGrade" placeholder="请输入产品等级" clearable />
         </el-form-item>
       </el-col>
-    </el-row>
-    <el-row :gutter="20">
-      <el-col :span="12">
+      <el-col :span="6">
         <el-form-item label="主控渠道" prop="mainControlChannel">
-          <el-input v-model.trim="formModel.mainControlChannel" placeholder="请输入主控渠道" />
+          <el-input v-model.trim="formModel.mainControlChannel" placeholder="请输入主控渠道" clearable />
         </el-form-item>
       </el-col>
-      <el-col :span="12">
+      <el-col :span="6">
         <el-form-item label="预计上市时间" prop="expectedTime">
           <el-date-picker clearable v-model="formModel.expectedTime" type="date" value-format="YYYY-MM-DD"
             placeholder="请选择预计上市时间" style="width: 100%">
           </el-date-picker>
         </el-form-item>
       </el-col>
-    </el-row>
-    <el-row :gutter="20">
-      <el-col :span="12">
+      <el-col :span="6">
         <el-form-item label="预估成本" prop="estimatedCost">
-          <el-input v-model.trim="formModel.estimatedCost" placeholder="请输入预估成本" />
+          <el-input v-model.trim="formModel.estimatedCost" placeholder="请输入预估成本" clearable />
         </el-form-item>
       </el-col>
-      <el-col :span="12">
+      <el-col :span="6">
         <el-form-item label="主体" prop="subject">
-          <el-select v-model.trim="formModel.subject" placeholder="请选择主体">
+          <el-select v-model.trim="formModel.subject" placeholder="请选择主体" clearable>
             <el-option v-for="dict in subject" :key="dict.value" :label="dict.label" :value="dict.value"></el-option>
           </el-select>
         </el-form-item>
       </el-col>
-    </el-row>
-    <el-row :gutter="20">
-      <el-col :span="12">
+      <el-col :span="6">
         <el-form-item label="测算场景" prop="scene">
-          <el-select v-model.trim="formModel.scene" placeholder="请选择测算场景">
+          <el-select v-model.trim="formModel.scene" placeholder="请选择测算场景" clearable>
             <el-option v-for="dict in scene" :key="dict.value" :label="dict.label" :value="dict.value"></el-option>
           </el-select>
         </el-form-item>
       </el-col>
     </el-row>
-    <el-divider content-position="center">产品包装结构图附件信息</el-divider>
     <el-form-item label="包装结构图" prop="costEstimationProductFileList">
       <el-upload :action="upload.url" accept=".doc,.docx,.xlsx,.xls,.jpg,.jpeg,.png,.pdf" :auto-upload="true"
         :on-progress="handleFileUploadProgress" :on-success="handleFileSuccess" ref="uploadRef"

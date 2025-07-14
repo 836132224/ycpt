@@ -1,10 +1,20 @@
 import request from '@/utils/request'
 
 // /cost/flow put 
+// 工时上报、确认配方
 export function updateCostFlow(data) {
   return request({
     url: '/cost/flow',
     method: 'put',
     data: data
+  })
+}
+
+// /approval/main/getProcess
+export function getProcess(data) {
+  return request({
+    url: '/approval/main/getProcess',
+    method: 'get',
+    params: data
   })
 }

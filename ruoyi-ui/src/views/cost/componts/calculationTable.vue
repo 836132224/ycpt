@@ -35,35 +35,44 @@
           {{ item.formatter(scope.row[item.prop]) }}
         </template>
       </el-table-column>
-      <el-table-column v-if="$slots.tableColumn" label="操作" align="center" fixed="right" width="120">
+      <el-table-column label="流程状态" align="center" fixed="right">
         <template #default="scope">
-          <slot name="tableColumn" :scope="scope.row"></slot>
+          <el-button link type="primary" @click="handleReport(scope.row)">查看流程</el-button>
         </template>
       </el-table-column>
-      <el-table-column label="操作" align="center" class-name="small-padding fixed-width" v-if="isEdit">
+      <el-table-column label="操作" align="center" class-name="small-padding fixed-width" fixed="right">
         <template #default="scope">
-          <el-button link type="primary" @click="handleRevoke(scope.row)" v-hasPermi="['cost:main:edit']"
-            v-if="scope.row.approvalStatus === '0'">撤销</el-button>
-          <el-button link type="primary" @click="handleUpdate(scope.row)" v-hasPermi="['cost:main:edit']"
-            v-if="scope.row.approvalStatus === '3'">复用</el-button>
-          <el-button link type="primary" @click="handleDelete(scope.row)" v-hasPermi="['cost:main:remove']"
-            v-if="scope.row.approvalStatus === '3'">删除</el-button>
+          <div v-if="isEdit">
+            <el-button link type="primary" @click="handleRevoke(scope.row)" v-hasPermi="['cost:main:edit']"
+              v-if="scope.row.approvalStatus === '0'">撤销</el-button>
+            <el-button link type="primary" @click="handleUpdate(scope.row)" v-hasPermi="['cost:main:edit']"
+              v-if="scope.row.approvalStatus === '3'">复用</el-button>
+            <el-button link type="primary" @click="handleDelete(scope.row)" v-hasPermi="['cost:main:remove']"
+              v-if="scope.row.approvalStatus === '3'">删除</el-button>
+          </div>
+          <slot name="tableColumn" :scope="scope.row" v-if="$slots.tableColumn"></slot>
         </template>
       </el-table-column>
     </el-table>
 
     <pagination v-show="total > 0" :total="total" v-model:page="queryParams.pageNum"
       v-model:limit="queryParams.pageSize" @pagination="getList" />
-    <el-dialog v-model="prevListVisible" title="包装结构图缩略图" width="80%" :before-close="handleClose" append-to-body
-      draggable destroy-on-close>
+    <el-dialog v-model="prevListVisible" title="包装结构图缩略图" :before-close="handleClose" append-to-body draggable
+      destroy-on-close>
       <imgLists v-model:fileList="prevList" v-model:prevType="prevType"></imgLists>
+    </el-dialog>
+    <el-dialog title="成本测算审批流程" v-model="stepListOpen" width="80%" append-to-body draggable destroy-on-close>
+      <stepItem v-model:stepList="stepList"></stepItem>
     </el-dialog>
   </div>
 </template>
 <script setup>
 import { watch } from "vue";
 import imgLists from "../componts/imgLists.vue";
+import stepItem from "../componts/stepItem.vue";
 import { listMain, getMain, delMain, addMain, updateMain, updateMainBatch } from "@/api/cost/calculation/main.js";
+import { getProcess } from "@/api/cost/index.js";
+
 const queryParams = defineModel('queryParams', { type: Object, default: () => ({}) });
 const isEdit = defineModel('isEdit', { type: Boolean, default: false });
 const apiName = defineModel('apiName', { type: Function, default: () => { } });
@@ -82,6 +91,8 @@ const isTrue = ref(false)
 const refreshTable = ref(true)
 const total = ref(0)
 const tableRef = ref(null)
+const stepList = ref([])
+const stepListOpen = ref(false)
 const approvalStatusList = ref([
   { label: '审批中', value: '0' },
   { label: '已通过', value: '1' },
@@ -126,11 +137,15 @@ function changeExpandAll () {
 
 async function getList () {
   loading.value = true;
-  const response = await apiName.value(queryParams.value)
-  mainList.value = response.rows;
-  isExpandAll.value[0] = mainList.value[0]?.id
-  total.value = response.total;
-  loading.value = false;
+  apiName.value(queryParams.value).then(response => {
+    mainList.value = response.rows;
+    isExpandAll.value[0] = mainList.value[0]?.id
+    total.value = response.total;
+    loading.value = false;
+  }).catch(err => {
+    console.log(err)
+    loading.value = false;
+  })
 }
 function handleSelectionChange (selection) {
   emit('selection-change', selection);
@@ -153,6 +168,13 @@ function handleClick (row) {
 }
 function handleClose () {
   prevListVisible.value = false
+}
+function handleReport (row) {
+  stepListOpen.value = false
+  getProcess({ instanceCode: row.approvalId }).then(res => {
+    stepList.value = res.data
+    stepListOpen.value = true
+  })
 }
 getList()
 defineExpose({
