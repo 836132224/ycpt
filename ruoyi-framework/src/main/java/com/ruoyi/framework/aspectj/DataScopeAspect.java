@@ -90,6 +90,17 @@ public class DataScopeAspect
             {
                 String permission = StringUtils.defaultIfEmpty(controllerDataScope.permission(), PermissionContextHolder.getContext());
                 dataScopeFilter(joinPoint, currentUser, controllerDataScope.deptAlias(), controllerDataScope.userAlias(), controllerDataScope.dataSourceAlias(),permission);
+            } else {
+
+                // 解析数据源别名
+                String dataSourceAlias = resolveDataSourceAlias(controllerDataScope.dataSourceAlias());
+                Object params = joinPoint.getArgs()[0];
+                if (StringUtils.isNotNull(params) && params instanceof BaseEntity) {
+                    BaseEntity baseEntity = (BaseEntity) params;
+                    if (dataSourceAlias != null) {
+                        baseEntity.getParams().put("dataSourceAlias", dataSourceAlias);
+                    }
+                }
             }
         }
     }
