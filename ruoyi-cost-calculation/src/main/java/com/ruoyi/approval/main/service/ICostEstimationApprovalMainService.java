@@ -3,6 +3,8 @@ package com.ruoyi.approval.main.service;
 import com.alibaba.fastjson2.JSONObject;
 import com.ruoyi.approval.detail.domain.CostEstimationApprovalDetails;
 import com.ruoyi.approval.flow.domain.CostEstimationApprovalDetailsFlow;
+import com.ruoyi.approval.instances.domain.CostEstimationApprovalInstanceDetail;
+import com.ruoyi.approval.instances.domain.CostEstimationApprovalTask;
 import com.ruoyi.approval.main.domain.CostEstimationApprovalMain;
 import org.springframework.http.HttpMethod;
 
@@ -82,4 +84,6 @@ public interface ICostEstimationApprovalMainService
                             String approvalCode, String instanceCode );
 
     CostEstimationApprovalDetailsFlow approveTaskDetail(CostEstimationApprovalDetailsFlow costEstimationApprovalDetails);
+
+    List<CostEstimationApprovalTask> getProcess(String instanceCode);
 }

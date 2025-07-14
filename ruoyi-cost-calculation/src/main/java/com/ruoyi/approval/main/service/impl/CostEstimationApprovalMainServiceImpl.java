@@ -8,6 +8,7 @@ import com.ruoyi.approval.detail.mapper.CostEstimationApprovalDetailsMapper;
 import com.ruoyi.approval.detail.vo.SysUserDetails;
 import com.ruoyi.approval.flow.domain.CostEstimationApprovalDetailsFlow;
 import com.ruoyi.approval.flow.mapper.CostEstimationApprovalDetailsFlowMapper;
+import com.ruoyi.approval.instances.domain.CostEstimationApprovalInstanceDetail;
 import com.ruoyi.approval.instances.domain.CostEstimationApprovalTask;
 import com.ruoyi.approval.instances.dto.InstanceNode;
 import com.ruoyi.approval.instances.mapper.CostEstimationApprovalInstanceDetailMapper;
@@ -717,6 +718,14 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
         String taskId = task.getTaskId();
         approveTask(taskId, openId, approvalCode, instanceCode);
         return costEstimationApprovalDetailsFlow;
+    }
+
+    @Override
+    public List<CostEstimationApprovalTask> getProcess(String instanceCode) {
+        //根据审批实例ID查询审批任务
+        List<CostEstimationApprovalTask> tasks = costEstimationApprovalInstanceDetailMapper.findTaskByInstanceId(instanceCode);
+//        List<CostEstimationApprovalInstanceDetail> instances = costEstimationApprovalInstanceDetailMapper.findByInstanceId(instanceCode);
+        return  tasks;
     }
 
     /**

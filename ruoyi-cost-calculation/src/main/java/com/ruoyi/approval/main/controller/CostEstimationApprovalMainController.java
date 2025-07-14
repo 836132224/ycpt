@@ -7,6 +7,8 @@ import javax.servlet.http.HttpServletResponse;
 import com.alibaba.fastjson2.JSONObject;
 import com.ruoyi.approval.detail.domain.CostEstimationApprovalDetails;
 import com.ruoyi.approval.flow.domain.CostEstimationApprovalDetailsFlow;
+import com.ruoyi.approval.instances.domain.CostEstimationApprovalInstanceDetail;
+import com.ruoyi.approval.instances.domain.CostEstimationApprovalTask;
 import com.ruoyi.approval.instances.service.ICostEstimationApprovalInstanceDetailsService;
 import com.ruoyi.approval.main.domain.CostEstimationApprovalMain;
 import com.ruoyi.approval.main.dto.ApprovalRequestDto;
@@ -55,6 +57,13 @@ public class CostEstimationApprovalMainController extends BaseController
         } catch (Exception e) {
             return AjaxResult.error("审批失败: " + e.getMessage());
         }
+    }
+
+    @GetMapping("/getProcess")
+    @Anonymous
+    public AjaxResult getProcess(@RequestParam String instanceCode) {
+        List<CostEstimationApprovalTask> process = costEstimationApprovalMainService.getProcess(instanceCode);
+        return AjaxResult.success(process);
     }
 
     @PostMapping("/approvalTask")

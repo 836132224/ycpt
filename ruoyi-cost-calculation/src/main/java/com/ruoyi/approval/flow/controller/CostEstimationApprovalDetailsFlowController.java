@@ -97,7 +97,6 @@ public class CostEstimationApprovalDetailsFlowController extends BaseController 
     public AjaxResult searchApprovals(@RequestParam String approvalCode) {
         JSONObject result = approvalService.searchApprovalInstancesByCode(approvalCode);
         JSONArray jsonArray = result.getJSONObject("data").getJSONArray("instance_list");
-
         return AjaxResult.success(result);
     }
 
