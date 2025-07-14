@@ -48,12 +48,17 @@
         ceadf.def5
         FROM
         cost_estimation_approval_details_flow ceadf
-        LEFT JOIN sys_user su
-            ON ceadf.login_name = su.user_name AND su.del_flag = '0' and su.user_name != '' and su.user_name is not null
     </sql>
 
     <select id="selectCostEstimationApprovalDetailsFlowList" parameterType="CostEstimationApprovalDetailsFlow" resultMap="CostEstimationApprovalDetailsFlowResult">
         <include refid="selectCostEstimationApprovalDetailsFlowVo"/>
+        LEFT JOIN
+        <if test="params.dataSourceAlias != null and params.dataSourceAlias != ''">
+            ${params.dataSourceAlias}
+        </if>
+        sys_user su
+        ON ceadf.login_name = su.user_name AND su.del_flag = '0' and su.user_name != '' and su.user_name is not null
+
         LEFT JOIN
         <if test="params.dataSourceAlias != null and params.dataSourceAlias != ''">
             ${params.dataSourceAlias}
@@ -86,6 +91,12 @@
 
     <select id="selectCostEstimationApprovalDetailsFlowById" parameterType="Long" resultMap="CostEstimationApprovalDetailsFlowResult">
         <include refid="selectCostEstimationApprovalDetailsFlowVo"/>
+        LEFT JOIN
+        <if test="params.dataSourceAlias != null and params.dataSourceAlias != ''">
+            ${params.dataSourceAlias}
+        </if>
+        sys_user su
+        ON ceadf.login_name = su.user_name AND su.del_flag = '0' and su.user_name != '' and su.user_name is not null
         where ceadf.id = #{id}
     </select>
 

@@ -23,6 +23,7 @@ public interface CostEstimationProductMapper
      * @param id 产品基本信息主键
      * @return 产品基本信息
      */
+    @DataScope(deptAlias = "d", userAlias = "u")
     public CostEstimationProduct selectCostEstimationProductById(Long id);
 
 
