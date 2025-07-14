@@ -5,20 +5,33 @@ import com.alibaba.fastjson2.JSONObject;
 import com.ruoyi.approval.instances.domain.CostEstimationApprovalInstanceDetail;
 import com.ruoyi.approval.instances.domain.CostEstimationApprovalTask;
 import com.ruoyi.approval.instances.domain.CostEstimationApprovalTimeline;
+import com.ruoyi.approval.instances.dto.InstanceNode;
 import com.ruoyi.approval.instances.service.ICostEstimationApprovalInstanceDetailsService;
 import com.ruoyi.common.annotation.Anonymous;
 import com.ruoyi.common.core.controller.BaseController;
 import com.ruoyi.common.core.domain.AjaxResult;
 import com.ruoyi.common.utils.DateUtils;
+import com.ruoyi.common.utils.StringUtils;
+import com.ruoyi.feishu.config.FeishuConfig;
 import com.ruoyi.feishu.service.FeishuApprovalService;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpEntity;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.parameters.P;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.client.RestTemplate;
+
+import java.util.List;
 
 @RestController
 @RequestMapping("/cost/details")
+@Slf4j
 public class CostEstimationApprovalInstanceDetailsController extends BaseController {
 
     @Autowired
@@ -26,6 +39,12 @@ public class CostEstimationApprovalInstanceDetailsController extends BaseControl
 
     @Autowired
     private FeishuApprovalService approvalService;
+
+    @Autowired
+    private RestTemplate restTemplate;
+
+    @Autowired
+    private FeishuConfig feishuConfig;
 
 
     @PostMapping("/saveApprovals")
@@ -99,5 +118,39 @@ public class CostEstimationApprovalInstanceDetailsController extends BaseControl
         }
         return AjaxResult.success("成功保存审批实例及关联数据");
     }
+
+    @PostMapping("/subScribe")
+    @Anonymous
+    public AjaxResult subscribeApproval() {
+        String approvalCode = feishuConfig.getApprovalCodeNew();
+        // 1. 获取token
+        String token = approvalService.getAccessToken();
+        if (StringUtils.isEmpty(token)) {
+            return AjaxResult.error("获取飞书token失败");
+        }
+
+        // 2. 设置请求头和URL
+        String url = "https://open.feishu.cn/open-apis/approval/v4/approvals/" + approvalCode + "/subscribe";
+
+        // 3. 构建请求头
+        HttpHeaders headers = new HttpHeaders();
+        headers.set("Authorization", "Bearer " + token);
+        headers.setContentType(MediaType.APPLICATION_JSON);
+
+        // 4. 发送请求（空body用HttpEntity包装）
+        HttpEntity<String> requestEntity = new HttpEntity<>("{}", headers);
+        ResponseEntity<String> responseEntity = restTemplate.postForEntity(url, requestEntity, String.class);
+
+        // 5. 处理响应
+        String responseBody = responseEntity.getBody();
+        if (responseBody.contains("\"code\":0")) {
+            log.info("审批订阅成功 | approvalCode: {}", approvalCode);
+            return AjaxResult.success("订阅成功");
+        } else {
+            log.error("审批订阅失败 | approvalCode: {}, response: {}", approvalCode, responseBody);
+            return AjaxResult.error("订阅失败: " + responseBody);
+        }
+    }
+
 
 }

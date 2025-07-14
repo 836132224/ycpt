@@ -19,6 +19,7 @@ import com.ruoyi.pricemechanismfillingmain.dto.PriceMechanismFillingRequestDto;
 import com.ruoyi.pricemechanismfillingmain.service.IPriceMechanismActivityMaterialService;
 import com.ruoyi.pricemechanismfillingmain.service.IPriceMechanismActivityService;
 import com.ruoyi.pricemechanismfillingmain.service.IPriceMechanismFillingMainService;
+import com.ruoyi.untils.SequenceGenerator;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
@@ -111,7 +112,7 @@ public class PriceMechanismFillingMainController extends BaseController {
     @GetMapping("/getId")
     public AjaxResult getId() {
         PriceMechanismFillingRequestDto priceMechanismFillingDto = new PriceMechanismFillingRequestDto();
-        priceMechanismFillingDto.setId(generateUUID());
+        priceMechanismFillingDto.setId(SequenceGenerator.getNextSequenceId());
         return AjaxResult.success(priceMechanismFillingDto);
     }
 

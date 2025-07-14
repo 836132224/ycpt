@@ -81,6 +81,8 @@ public interface FeishuApprovalService {
     JSONObject searchApprovalInstancesByCode(String approvalCode);
 
 
+    public JSONObject searchDetail(String approvalCode);
+
     /**
      * 获取审批实例
      * @param instanceId

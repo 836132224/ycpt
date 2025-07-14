@@ -166,7 +166,7 @@ public class Constants
      */
     public static final String[] JOB_WHITELIST_STR = { "com.ruoyi.quartz.task",
             "com.ruoyi.task",
-            "com.ruoyi.untils", "com.ruoyi.feishu.service.impl"};
+            "com.ruoyi.untils", "com.ruoyi.feishu.service.impl","com.ruoyi.approval.main.service.impl"};
 
     /**
      * 定时任务违规的字符

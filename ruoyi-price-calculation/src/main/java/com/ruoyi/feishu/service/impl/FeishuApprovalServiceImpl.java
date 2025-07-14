@@ -573,6 +573,40 @@ public class FeishuApprovalServiceImpl implements FeishuApprovalService {
         }
     }
 
+    @Override
+    public JSONObject searchDetail(String approvalCode) {
+        // 正确构造URL（approval_code作为路径参数）
+        String url = FEISHU_API + "/approval/v4/approvals/" + approvalCode;
+
+        try {
+            // 1. 获取accessToken
+            String accessToken = getAccessToken();
+            if(StringUtils.isEmpty(accessToken)) {
+                throw new RuntimeException("获取accessToken失败");
+            }
+
+            // 2. 设置请求头
+            Map<String, String> headers = new HashMap<>();
+            headers.put("Authorization", "Bearer " + accessToken);
+            headers.put("Content-Type", "application/json; charset=utf-8");
+
+            // 3. 发送GET请求
+            log.info("飞书审批查询请求URL：{}", url);
+            String response = HttpUtils.sendGetWithHeaders(url, headers); // 改为GET方法
+            log.info("飞书审批查询响应：{}", response);
+
+            // 4. 处理响应
+            JSONObject result = JSON.parseObject(response);
+            if(result.getInteger("code") != null && result.getInteger("code") != 0) {
+                handleErrorResponse(result);
+            }
+            return result;
+        } catch (Exception e) {
+            log.error("查询审批实例异常", e);
+            throw new RuntimeException("查询审批实例失败：" + e.getMessage());
+        }
+    }
+
     // 时间转换方法（确保返回13位毫秒时间戳）
     private long parseTimeToMillis(String timeStr) {
         try {

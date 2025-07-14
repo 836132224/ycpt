@@ -10,6 +10,7 @@ import com.ruoyi.approval.flow.domain.CostEstimationApprovalDetailsFlow;
 import com.ruoyi.approval.flow.mapper.CostEstimationApprovalDetailsFlowMapper;
 import com.ruoyi.approval.instances.domain.CostEstimationApprovalInstanceDetail;
 import com.ruoyi.approval.instances.domain.CostEstimationApprovalTask;
+import com.ruoyi.approval.instances.domain.CostEstimationApprovalTimeline;
 import com.ruoyi.approval.instances.dto.InstanceNode;
 import com.ruoyi.approval.instances.mapper.CostEstimationApprovalInstanceDetailMapper;
 import com.ruoyi.approval.instances.service.ICostEstimationApprovalInstanceDetailsService;
@@ -328,6 +329,7 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                             flow.setCreateBy(SecurityUtils.getUsername());
                             flow.setUpdateBy(SecurityUtils.getUsername());
                             flow.setUpdateTime(DateUtils.getNowDate());
+                            flow.setApprovalStatus(0L);
                             NodeMapping nodeMapping =nodeMappingMapper.selectByBusinessNodeIdAndPhone(flow.getApprovalNode(), flow.getLoginName(), subject);
                             if(Objects.nonNull(nodeMapping)){
                                 String feishuNodeId = nodeMapping.getFeishuNodeId();
@@ -370,6 +372,7 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                             flow.setCreateBy(SecurityUtils.getUsername());
                             flow.setUpdateBy(SecurityUtils.getUsername());
                             flow.setUpdateTime(DateUtils.getNowDate());
+                            flow.setApprovalStatus(0L);
                             NodeMapping nodeMapping =nodeMappingMapper.selectByBusinessNodeIdAndPhone(flow.getApprovalNode(), flow.getLoginName(), subject);
                             if(Objects.nonNull(nodeMapping)){
                                 String feishuNodeId = nodeMapping.getFeishuNodeId();
@@ -480,6 +483,7 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                     flow.setCreateTime(DateUtils.getNowDate());
                     flow.setUpdateTime(DateUtils.getNowDate());
                     flow.setUpdateBy(SecurityUtils.getUsername());
+                    flow.setApprovalStatus(0L);
                     flow.setLoginName("");
                     costEstimationApprovalDetailsFlowMapper.insertCostEstimationApprovalDetailsFlow(flow);
                 }
@@ -742,9 +746,8 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
         for (int i = 0; i < taskList.size(); i++) {
             ApprovalProcessVo processVo1 = new ApprovalProcessVo();
             String taskNode = taskList.get(i).getNodeId();
-            if(taskNode.equals("f7eea384098171f7e08a7f349e3ef7ed") || taskNode.equals("9b19785156fe3b701637216dcc7c4b9f") ||
-            taskNode.equals("01ab4f9849997c2627a56cc3959c0ac3") || taskNode.equals("ebb36c30757c7f36a91a48754a832021") ||
-            taskNode.equals("d982065bf06d3198b74f766811b9e137")){
+            if(taskNode.equals("9b19785156fe3b701637216dcc7c4b9f") || taskNode.equals("f7eea384098171f7e08a7f349e3ef7ed")
+                    || taskNode.equals("ebb36c30757c7f36a91a48754a832021") || taskNode.equals("d982065bf06d3198b74f766811b9e137")){
                 List<String> statusList = new ArrayList<>();
 
                 String status1 = taskList.get(i).getStatus();
@@ -820,7 +823,7 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                     processVo1.setStatus("未开始");
                     process.add(processVo1);
                 }
-            }else {
+            }else if (taskNode.equals("6b2227da6427ffa6c487ef8c6664136c")){
                 if(taskNode.equals("6b2227da6427ffa6c487ef8c6664136c")){
                     String status1 = taskList.get(i).getStatus();
                     if(status1.equals("PENDING")){
@@ -841,15 +844,16 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
         List<ApprovalProcessVo> approvalProcessVos = ProcessMerger.mergeDuplicateNodes(process);
         ApprovalProcessVo processVoKJ = new ApprovalProcessVo();
         processVoKJ.setNodeName("测算结果反馈");
-        processVoKJ.setStatus("进行中");
+        processVoKJ.setStatus("未开始");
         processVoKJ.setFinishTime(null);
         approvalProcessVos.add(processVoKJ);
         ApprovalProcessVo processVoZH = new ApprovalProcessVo();
         processVoZH.setNodeName("知会相关人");
-        processVoZH.setStatus("进行中");
+        processVoZH.setStatus("未开始");
         approvalProcessVos.add(processVoZH);
+        List<ApprovalProcessVo> approvalProcessVoList = ProcessMerger.mergeDuplicateNodes(process);
 //        List<CostEstimationApprovalInstanceDetail> instances = costEstimationApprovalInstanceDetailMapper.findByInstanceId(instanceCode);
-        return  approvalProcessVos;
+        return  approvalProcessVoList;
     }
 
 
@@ -992,6 +996,75 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
             // 9. 其他异常处理
             log.error("飞书API调用系统异常", e);
             throw new FeishuApiException(-1, "系统异常: " + e.getMessage());
+        }
+    }
+
+    public void saveApproval(String approvalCode){
+        JSONObject result = feishuApprovalService.searchApprovalInstancesByCode(approvalCode);
+        // 获取 result.getJSONObject("data") 对象
+        JSONObject approval = result.getJSONObject("data");
+
+        // 获取 instance_list 数组
+        JSONArray instanceList = approval.getJSONArray("instance_list");
+
+        // 遍历数组，提取每个 instance 的 code 字段
+        for (int i = 0; i < instanceList.size(); i++) {
+            JSONObject item = instanceList.getJSONObject(i);
+            JSONObject jsonObject = item.getJSONObject("instance");
+            String code = jsonObject.getString("code");
+            JSONObject approvalStatus = feishuApprovalService.getApprovalStatus(code);
+            JSONObject data = approvalStatus.getJSONObject("data");
+            // 提取主表数据
+            CostEstimationApprovalInstanceDetail instance = new CostEstimationApprovalInstanceDetail();
+            instance.setApprovalCode(data.getString("approval_code"));
+            instance.setApprovalName(data.getString("approval_name"));
+            instance.setDepartmentId(data.getString("department_id"));
+            instance.setEndTime(DateUtils.formatTimestamp(data.getLong("end_time")));
+            instance.setForm(data.getString("form"));
+            instance.setInstanceCode(data.getString("instance_code"));
+            instance.setOpenId(data.getString("open_id"));
+            instance.setReverted(data.getBoolean("reverted"));
+            instance.setSerialNumber(data.getString("serial_number"));
+            instance.setStartTime(DateUtils.formatTimestamp(data.getLong("start_time")));
+            instance.setStatus(data.getString("status"));
+            instance.setUserId(data.getString("user_id"));
+
+            // 插入主表
+            detailsService.insertInstance(instance);
+
+            // 插入任务列表
+            JSONArray taskList = data.getJSONArray("task_list");
+            for (int j = 0; j < taskList.size(); j++) {
+                JSONObject taskJson = taskList.getJSONObject(j);
+                CostEstimationApprovalTask task = new CostEstimationApprovalTask();
+                task.setInstanceCode(instance.getInstanceCode());
+                task.setTaskId(taskJson.getString("id"));
+                task.setNodeId(taskJson.getString("node_id"));
+                task.setNodeName(taskJson.getString("node_name"));
+                task.setOpenId(taskJson.getString("open_id"));
+                task.setStartTime(DateUtils.formatTimestamp(taskJson.getLong("start_time")));
+                task.setEndTime(DateUtils.formatTimestamp(taskJson.getLong("end_time")));
+                task.setStatus(taskJson.getString("status"));
+                task.setType(taskJson.getString("type"));
+                detailsService.insertTask(task);
+            }
+
+            // 插入时间线
+            JSONArray timelineList = data.getJSONArray("timeline");
+            for (int k = 0; k < timelineList.size(); k++) {
+                JSONObject timeJson = timelineList.getJSONObject(k);
+                CostEstimationApprovalTimeline timeline = new CostEstimationApprovalTimeline();
+                timeline.setInstanceCode(instance.getInstanceCode());
+                timeline.setCreateTime(DateUtils.formatTimestamp(timeJson.getLong("create_time")));
+                timeline.setType(timeJson.getString("type"));
+                timeline.setNodeKey(timeJson.getString("node_key"));
+                timeline.setTaskId(timeJson.getString("task_id"));
+                timeline.setOpenId(timeJson.getString("open_id"));
+                timeline.setUserId(timeJson.getString("user_id"));
+                detailsService.insertTimeline(timeline);
+            }
+            System.out.println("Instance Code: " + code);
+            System.out.println("审批状态："+approvalStatus);
         }
     }
 

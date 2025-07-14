@@ -1,24 +1,28 @@
 package com.ruoyi.approval.flow.controller;
 
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import javax.servlet.http.HttpServletResponse;
+
+import com.alibaba.fastjson2.JSON;
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
 import com.ruoyi.approval.flow.domain.CostEstimationApprovalDetailsFlow;
 import com.ruoyi.approval.flow.service.ICostEstimationApprovalDetailsFlowService;
 import com.ruoyi.common.annotation.Anonymous;
+import com.ruoyi.feishu.service.FeishuApprovalService;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpMethod;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.*;
 import com.ruoyi.common.annotation.Log;
 import com.ruoyi.common.core.controller.BaseController;
 import com.ruoyi.common.core.domain.AjaxResult;
-import com.ruoyi.common.core.page.TableDataInfo;
 import com.ruoyi.common.enums.BusinessType;
 import com.ruoyi.common.utils.poi.ExcelUtil;
-import com.ruoyi.feishu.service.FeishuApprovalService;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.web.bind.annotation.*;
-
-import javax.servlet.http.HttpServletResponse;
-import java.util.List;
-import java.util.Map;
+import com.ruoyi.common.core.page.TableDataInfo;
 
 /**
  * 人员确认Controller
@@ -97,6 +101,14 @@ public class CostEstimationApprovalDetailsFlowController extends BaseController 
     }
 
 
+    @PostMapping("/searchDetail")
+    @Anonymous
+    public AjaxResult searchDetail(@RequestParam String approvalCode) {
+        JSONObject result = approvalService.searchDetail(approvalCode);
+        return AjaxResult.success(result);
+    }
+
+
     /**
      * 查询人员确认列表
      */
@@ -146,10 +158,6 @@ public class CostEstimationApprovalDetailsFlowController extends BaseController 
     @Log(title = "人员确认", businessType = BusinessType.UPDATE)
     @PutMapping
     public AjaxResult edit(@RequestBody CostEstimationApprovalDetailsFlow costEstimationApprovalDetailsFlow) {
-        // 当approvalStatus为1时， reason 为必填项,填写空白空格也不行
-//        if (costEstimationApprovalDetailsFlow.getApprovalStatus() == 1 && StringUtils.isBlank(costEstimationApprovalDetailsFlow.getReason())) {
-//            return error("当确认配方为否时，原因为必填项");
-//        }
         return toAjax(costEstimationApprovalDetailsFlowService.updateCostEstimationApprovalDetailsFlow(costEstimationApprovalDetailsFlow));
     }
 

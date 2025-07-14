@@ -1,10 +1,14 @@
 package com.ruoyi.approval.detail.domain;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
+import com.ruoyi.approval.flow.controller.CostEstimationApprovalDetailsFlowController;
+import com.ruoyi.approval.flow.domain.CostEstimationApprovalDetailsFlow;
 import org.apache.commons.lang3.builder.ToStringBuilder;
 import org.apache.commons.lang3.builder.ToStringStyle;
 import com.ruoyi.common.annotation.Excel;
 import com.ruoyi.common.core.domain.BaseEntity;
+
+import java.util.List;
 
 /**
  * 成本测算审批明细对象 cost_estimation_approval_details
@@ -55,7 +59,17 @@ public class CostEstimationApprovalDetails extends BaseEntity
     @Excel(name = "预留字段5")
     private String def5;
 
-    public void setId(Long id) 
+    private List<CostEstimationApprovalDetailsFlow> flowList;
+
+    public List<CostEstimationApprovalDetailsFlow> getFlowList() {
+        return flowList;
+    }
+
+    public void setFlowList(List<CostEstimationApprovalDetailsFlow> flowList) {
+        this.flowList = flowList;
+    }
+
+    public void setId(Long id)
     {
         this.id = id;
     }

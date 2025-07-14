@@ -33,8 +33,8 @@ public class ProcessMerger {
                 .collect(Collectors.toSet());
 
         String mergedStatus;
-        if (statuses.contains("审批中")) {
-            mergedStatus = "审批中";
+        if (statuses.contains("进行中")) {
+            mergedStatus = "进行中";
         } else if (statuses.contains("未开始")) {
             mergedStatus = "未开始";
         } else {
