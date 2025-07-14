@@ -133,8 +133,14 @@
     <insert id="addBatch">
         insert into cost_estimation_approval_details (id, create_time, approval_id, product_id, product_code, create_by, update_by, update_time, def1, def2, def3, def4, def5) values
         <foreach collection="list" item="item" separator=",">
-            (#{item.id}, #{item.createTime}, #{item.approvalId}, #{item.productId}, #{item.productCode}, #{item.createBy}, #{item.updateBy}, #{item.updateTime}, #{item.def1},
-            #{item.def2},#{item.def3},#{item.def4},#{item.def5})
+            (
+            #{item.id}, #{item.createTime}, #{item.approvalId}, #{item.productId}, #{item.productCode}, #{item.createBy}, #{item.updateBy}, #{item.updateTime},
+            ifnull(#{item.def1},''),
+            ifnull(#{item.def2},''),
+            ifnull(#{item.def3},''),
+            ifnull(#{item.def4},''),
+            ifnull(#{item.def5},'')
+            )
         </foreach>
     </insert>
 
