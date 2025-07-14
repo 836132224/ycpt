@@ -13,6 +13,7 @@ import com.ruoyi.approval.instances.service.ICostEstimationApprovalInstanceDetai
 import com.ruoyi.approval.main.domain.CostEstimationApprovalMain;
 import com.ruoyi.approval.main.dto.ApprovalRequestDto;
 import com.ruoyi.approval.main.service.ICostEstimationApprovalMainService;
+import com.ruoyi.approval.main.vo.ApprovalProcessVo;
 import com.ruoyi.common.IdGenerator;
 import com.ruoyi.common.annotation.Anonymous;
 import com.ruoyi.feishu.service.FeishuApprovalService;
@@ -62,7 +63,7 @@ public class CostEstimationApprovalMainController extends BaseController
     @GetMapping("/getProcess")
     @Anonymous
     public AjaxResult getProcess(@RequestParam String instanceCode) {
-        List<CostEstimationApprovalTask> process = costEstimationApprovalMainService.getProcess(instanceCode);
+        List<ApprovalProcessVo> process = costEstimationApprovalMainService.getProcess(instanceCode);
         return AjaxResult.success(process);
     }
 

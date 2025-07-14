@@ -18,6 +18,7 @@ import com.ruoyi.approval.main.domain.NodeMapping;
 import com.ruoyi.approval.main.mapper.CostEstimationApprovalMainMapper;
 import com.ruoyi.approval.main.mapper.NodeMappingMapper;
 import com.ruoyi.approval.main.service.ICostEstimationApprovalMainService;
+import com.ruoyi.approval.main.vo.ApprovalProcessVo;
 import com.ruoyi.common.IdGenerator;
 import com.ruoyi.common.core.domain.entity.SysRole;
 import com.ruoyi.common.core.domain.entity.SysUser;
@@ -46,6 +47,7 @@ import org.springframework.web.client.RestTemplate;
 
 import java.text.SimpleDateFormat;
 import java.util.*;
+import java.util.stream.Collectors;
 
 /**
  * 成本测算审批主Service业务层处理
@@ -346,35 +348,33 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                             flow.setId(flowId);
                             flow.setCreateTime(DateUtils.getNowDate());
                             flow.setApprovalDetailsId(detailId);
+                            //西巨审批人详细信息
                             List<SysUserDetails> sysUserDetails = costEstimationApprovalDetailsMapper.selectSJUserDetails();
                             if (sysUserDetails == null || sysUserDetails.size() == 0) {
-                                throw new RuntimeException("陕巨审批人数详情列表初始化为0，请联系财务信息部殷瑜泰！");
+                                throw new RuntimeException("西巨审批人数详情列表初始化为0，请联系财务信息部殷瑜泰！");
                             }
-                            for (int j = 0; j < sysUserDetails.size(); j++) {
-                                String roleKey = sysUserDetails.get(j).getRoleKey();
-                                if (roleKey.equals("sj_cost_formula")) {
-                                    flow.setApprovalNode(1L);
-                                } else if (roleKey.equals("sj_in_pack_quotation")) {
-                                    flow.setApprovalNode(2L);
-                                } else if (roleKey.equals("sj_cost_out_pack_quotation")) {
-                                    flow.setApprovalNode(3L);
-                                } else if (roleKey.equals("sj_cost_production_hours")) {
-                                    flow.setApprovalNode(4L);
-                                } else {
-                                    flow.setApprovalNode(5L);
-                                }
+                            String roleKey = sysUserDetails.get(i).getRoleKey();
+                            if (roleKey.equals("sj_cost_formula")) {
+                                flow.setApprovalNode(1L);
+                            } else if (roleKey.equals("sj_in_pack_quotation")) {
+                                flow.setApprovalNode(2L);
+                            } else if (roleKey.equals("sj_cost_out_pack_quotation")) {
+                                flow.setApprovalNode(3L);
+                            } else if (roleKey.equals("sj_cost_production_hours")) {
+                                flow.setApprovalNode(4L);
+                            } else {
+                                flow.setApprovalNode(5L);
                             }
                             String userName = sysUserDetails.get(i).getUserName();
                             flow.setLoginName(userName);
                             flow.setCreateBy(SecurityUtils.getUsername());
                             flow.setUpdateBy(SecurityUtils.getUsername());
                             flow.setUpdateTime(DateUtils.getNowDate());
-                            NodeMapping nodeMapping =nodeMappingMapper.selectByBusinessNodeIdAndPhone(flow.getApprovalNode(), flow.getLoginName(),subject);
+                            NodeMapping nodeMapping =nodeMappingMapper.selectByBusinessNodeIdAndPhone(flow.getApprovalNode(), flow.getLoginName(), subject);
                             if(Objects.nonNull(nodeMapping)){
                                 String feishuNodeId = nodeMapping.getFeishuNodeId();
                                 flow.setDef2(feishuNodeId);
                             }
-
                             flowList.add(flow);
                         }
                         costEstimationApprovalDetailsFlowMapper.batchInsert(flowList);
@@ -721,12 +721,151 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
     }
 
     @Override
-    public List<CostEstimationApprovalTask> getProcess(String instanceCode) {
+    public List<ApprovalProcessVo> getProcess(String instanceCode) {
+        List<ApprovalProcessVo> process = new ArrayList<>();
+        ApprovalProcessVo processVo = new ApprovalProcessVo();
         //根据审批实例ID查询审批任务
-        List<CostEstimationApprovalTask> tasks = costEstimationApprovalInstanceDetailMapper.findTaskByInstanceId(instanceCode);
+        CostEstimationApprovalInstanceDetail task = costEstimationApprovalInstanceDetailMapper.findByInstance(instanceCode);
+        if(Objects.isNull(task)){
+            throw new RuntimeException("没有找到对应的审批任务");
+        }
+        String status = task.getStatus();
+        processVo.setNodeName("提交测算需求");
+        if(status.equals("PENDING")){
+            processVo.setStatus("已完成");
+            processVo.setFinishTime(task.getStartTime());
+        }else {
+            processVo.setStatus("未开始");
+        }
+        process.add(processVo);
+        List<CostEstimationApprovalTask> taskList = costEstimationApprovalInstanceDetailMapper.findTaskByInstanceId(instanceCode);
+        for (int i = 0; i < taskList.size(); i++) {
+            ApprovalProcessVo processVo1 = new ApprovalProcessVo();
+            String taskNode = taskList.get(i).getNodeId();
+            if(taskNode.equals("f7eea384098171f7e08a7f349e3ef7ed") || taskNode.equals("9b19785156fe3b701637216dcc7c4b9f") ||
+            taskNode.equals("01ab4f9849997c2627a56cc3959c0ac3") || taskNode.equals("ebb36c30757c7f36a91a48754a832021") ||
+            taskNode.equals("d982065bf06d3198b74f766811b9e137")){
+                List<String> statusList = new ArrayList<>();
+
+                String status1 = taskList.get(i).getStatus();
+                statusList.add(status1);
+                if(status1.equals("PENDING")){
+                    processVo1.setStatus("进行中");
+                }else if(status1.equals("APPROVED") || status1.equals("REJECTED") || status1.equals("CANCELED") || status1.equals("DELETED")
+                || status1.equals("DONE")){
+                    processVo1.setStatus("结束");
+                    processVo1.setFinishTime(taskList.get(i).getEndTime());
+                }else {
+                    processVo1.setStatus("未开始");
+                }
+                processVo1.setNodeName("配方确认");
+                process.add(processVo1);
+            }else if(taskNode.equals("6e00898bece93d3e3c435bec4b1be91d") || taskNode.equals("cd1e1af915495b8afa489df6ba6e5cff")){
+                processVo1.setNodeName("内包材报价");
+                String status1 = taskList.get(i).getStatus();
+                if(status1.equals("PENDING")){
+                    processVo1.setStatus("进行中");
+                    process.add(processVo1);
+                }else if(status1.equals("APPROVED") || status1.equals("REJECTED") || status1.equals("CANCELED") || status1.equals("DELETED")
+                        || status1.equals("DONE")) {
+                    processVo1.setStatus("结束");
+                    processVo1.setFinishTime(taskList.get(i).getEndTime());
+                    process.add(processVo1);
+                }else {
+                    processVo1.setStatus("未开始");
+                    process.add(processVo1);
+                }
+            }else if(taskNode.equals("e7e9fee9397b0aa2dbeff982f4e04648") || taskNode.equals("4f9701bb229774464594ad251600e091")){
+                processVo1.setNodeName("外包材确认");
+                String status1 = taskList.get(i).getStatus();
+                if(status1.equals("PENDING")){
+                    processVo1.setStatus("进行中");
+                    process.add(processVo1);
+                }else if(status1.equals("APPROVED") || status1.equals("REJECTED") || status1.equals("CANCELED") || status1.equals("DELETED")
+                        || status1.equals("DONE")) {
+                    processVo1.setStatus("结束");
+                    processVo1.setFinishTime(taskList.get(i).getEndTime());
+                    process.add(processVo1);
+                }else {
+                    processVo1.setStatus("未开始");
+                    process.add(processVo1);
+                }
+            }else if(taskNode.equals("2082ed2d2ed07e13a408987535d8a04b") || taskNode.equals("c1032bd35f6cbc4f8178cd8e35804c26")){
+                processVo1.setNodeName("生产工时上报");
+                String status1 = taskList.get(i).getStatus();
+                if(status1.equals("PENDING")){
+                    processVo1.setStatus("进行中");
+                    process.add(processVo1);
+                }else if(status1.equals("APPROVED") || status1.equals("REJECTED") || status1.equals("CANCELED") || status1.equals("DELETED")
+                        || status1.equals("DONE")){
+                    processVo1.setStatus("结束");
+                    processVo1.setFinishTime(taskList.get(i).getEndTime());
+                    process.add(processVo1);
+                }else {
+                    processVo1.setStatus("未开始");
+                    process.add(processVo1);
+                }
+            }else if(taskNode.equals("6b2227da6427ffa6c487ef8c6664136c")){
+                processVo1.setNodeName("测算结果反馈");
+                String status1 = taskList.get(i).getStatus();
+                if(status1.equals("PENDING")){
+                    processVo1.setStatus("进行中");
+                    process.add(processVo1);
+                }else if(status1.equals("APPROVED") || status1.equals("REJECTED") || status1.equals("CANCELED") || status1.equals("DELETED")
+                        || status1.equals("DONE")){
+                    processVo1.setStatus("结束");
+                    processVo1.setFinishTime(taskList.get(i).getEndTime());
+                    process.add(processVo1);
+                }else {
+                    processVo1.setStatus("未开始");
+                    process.add(processVo1);
+                }
+            }else {
+                if(taskNode.equals("6b2227da6427ffa6c487ef8c6664136c")){
+                    String status1 = taskList.get(i).getStatus();
+                    if(status1.equals("PENDING")){
+                        processVo1.setNodeName("知会相关人");
+                        processVo1.setStatus("未开始");
+                        process.add(processVo1);
+                    }else if(status1.equals("APPROVED") || status1.equals("REJECTED") || status1.equals("CANCELED") || status1.equals("DELETED")
+                            || status1.equals("DONE")){
+                        processVo1.setNodeName("知会相关人");
+                        processVo1.setStatus("结束");
+                        processVo1.setFinishTime(taskList.get(i).getEndTime());
+                        process.add(processVo1);
+                    }
+                }
+            }
+
+        }
+        List<ApprovalProcessVo> approvalProcessVos = ProcessMerger.mergeDuplicateNodes(process);
+        ApprovalProcessVo processVoKJ = new ApprovalProcessVo();
+        processVoKJ.setNodeName("测算结果反馈");
+        processVoKJ.setStatus("进行中");
+        processVoKJ.setFinishTime(null);
+        approvalProcessVos.add(processVoKJ);
+        ApprovalProcessVo processVoZH = new ApprovalProcessVo();
+        processVoZH.setNodeName("知会相关人");
+        processVoZH.setStatus("进行中");
+        approvalProcessVos.add(processVoZH);
 //        List<CostEstimationApprovalInstanceDetail> instances = costEstimationApprovalInstanceDetailMapper.findByInstanceId(instanceCode);
-        return  tasks;
+        return  approvalProcessVos;
     }
+
+
+    private String determineOverallStatus(List<String> statuses) {
+        // 检查是否有任何一个状态为 "审批中"
+        if (statuses.contains("审批中")) {
+            return "进行中";
+        }
+        // 检查是否所有状态都为 "结束"
+        if (statuses.stream().allMatch(status -> "结束".equals(status))) {
+            return "结束";
+        }
+        // 默认返回 "未开始" 或其他适当的状态
+        return "未开始";
+    }
+
 
     /**
      * 获取审批任务详情（内部方法）

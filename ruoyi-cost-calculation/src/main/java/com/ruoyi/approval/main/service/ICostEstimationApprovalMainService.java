@@ -6,6 +6,7 @@ import com.ruoyi.approval.flow.domain.CostEstimationApprovalDetailsFlow;
 import com.ruoyi.approval.instances.domain.CostEstimationApprovalInstanceDetail;
 import com.ruoyi.approval.instances.domain.CostEstimationApprovalTask;
 import com.ruoyi.approval.main.domain.CostEstimationApprovalMain;
+import com.ruoyi.approval.main.vo.ApprovalProcessVo;
 import org.springframework.http.HttpMethod;
 
 import javax.validation.constraints.NotBlank;
@@ -85,5 +86,5 @@ public interface ICostEstimationApprovalMainService
 
     CostEstimationApprovalDetailsFlow approveTaskDetail(CostEstimationApprovalDetailsFlow costEstimationApprovalDetails);
 
-    List<CostEstimationApprovalTask> getProcess(String instanceCode);
+    List<ApprovalProcessVo> getProcess(String instanceCode);
 }

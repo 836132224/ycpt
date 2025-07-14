@@ -146,5 +146,22 @@
         WHERE instance_code = #{instanceCode} and node_id = #{nodeId}
     </select>
 
+    <select id="findByInstance" resultType="com.ruoyi.approval.instances.domain.CostEstimationApprovalInstanceDetail">
+        SELECT
+        approval_code as approvalCode,
+        approval_name as approvalName,
+        department_id as departmentId,
+        end_time as endTime,
+        form as form,
+        instance_code as instanceCode,
+        open_id as openId,
+        reverted as reverted,
+        serial_number as serialNumber,
+        start_time as startTime,
+        status as  status,
+        user_id as userId
+        FROM cost_estimation_approval_instance_detail
+        WHERE instance_code = #{instanceCode}
+    </select>
 
 </mapper>

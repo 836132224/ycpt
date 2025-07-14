@@ -27,7 +27,10 @@ public interface CostEstimationApprovalInstanceDetailMapper {
     List<CostEstimationApprovalInstanceDetail> findByInstanceId(String instanceId);
 
     List<CostEstimationApprovalTask> findTaskByInstanceId(String instanceId);
+
     List<CostEstimationApprovalTimeline> findTimelinesByInstanceId(String instanceId);
 
     CostEstimationApprovalTask selectTaskByInstanceIdAndNodeId(String instanceCode, Long nodeId);
+
+    CostEstimationApprovalInstanceDetail findByInstance(String instanceId);
 }
