@@ -105,7 +105,7 @@
         SELECT
         task_id AS 'taskId',
         open_id AS 'operatorOpenId',
-        instance_code AS 'instanceCode',
+        instance_code AS 'instanceCode'
         from
         cost_estimation_approval_task c
         where 1=1

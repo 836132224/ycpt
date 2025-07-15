@@ -35,6 +35,9 @@ public class CostEstimationApprovalMainController extends BaseController
     @Autowired
     private ICostEstimationApprovalMainService costEstimationApprovalMainService;
 
+    @Autowired
+    private FeishuConfig config;
+
 
 
     /**
@@ -55,13 +58,16 @@ public class CostEstimationApprovalMainController extends BaseController
 
 
 
+    @PreAuthorize("@ss.hasPermi('approval:main:edit')")
     @PostMapping("/approvePass")
-    @Anonymous
+    //@Anonymous
     public AjaxResult approvePass(@RequestBody Map<String, String> map) {
         try {
             //置换成审批所需必要参数
             ApprovalRequestDto  dto= costEstimationApprovalMainService.selectApprovalParams(map);
-            FeishuConfig config = new FeishuConfig();
+            if (dto == null) {
+                return AjaxResult.error("审批参数错误");
+            }
             dto.setApprovalCode(config.getApprovalCodeNew());
             costEstimationApprovalMainService.approveTask(dto.getTaskId(), dto.getOperatorOpenId(), dto.getApprovalCode(),
                     dto.getInstanceCode());
@@ -80,6 +86,7 @@ public class CostEstimationApprovalMainController extends BaseController
         List<ApprovalProcessVo> process = costEstimationApprovalMainService.getProcess(instanceCode);
         return AjaxResult.success(process);
     }
+
 
     @PostMapping("/approvalTask")
     @Anonymous
