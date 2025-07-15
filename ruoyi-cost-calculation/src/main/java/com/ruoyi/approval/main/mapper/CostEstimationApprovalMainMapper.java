@@ -34,7 +34,7 @@ public interface CostEstimationApprovalMainMapper
      * @param costEstimationApprovalMain 成本测算审批主
      * @return 成本测算审批主集合
      */
-    @DataScope(deptAlias = "d", userAlias = "u")
+    @DataScope(deptAlias = "d", userAlias = "u",conditions = "or")
     public List<CostEstimationApprovalMain> selectCostEstimationApprovalMainList(CostEstimationApprovalMain costEstimationApprovalMain);
 
     /**
