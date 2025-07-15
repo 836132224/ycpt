@@ -1,13 +1,9 @@
 <template>
   <div :class="classObj" class="app-wrapper" :style="{ '--current-color': theme }">
-    <!-- <div v-if="device === 'mobile' && sidebar.opened" class="drawer-bg" @click="handleClickOutside" /> -->
-    <!-- class="sidebar-container" -->
-    <!-- && route.path == '/index' -->
-    <sidebar v-if="!sidebar.hide" class="sidebar-box" />
+    <sidebar class="sidebar-box" />
     <div :class="{ hasTagsView: needTagsView, sidebarHide: sidebar.hide }" class="main-container">
       <div :class="{ 'fixed-header': fixedHeader }">
         <navbar @setLayout="setLayout" />
-        <!-- <tags-view v-if="needTagsView" /> -->
       </div>
       <app-main style="flex: 1;overflow-y: auto;" />
       <settings ref="settingRef" />
@@ -20,7 +16,11 @@ import { useWindowSize } from '@vueuse/core'
 import Sidebar from './components/Sidebar/index.vue'
 import { AppMain, Navbar, Settings, TagsView } from './components'
 import defaultSettings from '@/settings'
-
+import useUserStore from '@/store/modules/user'
+import usePermissionStore from '@/store/modules/permission'
+const { proxy } = getCurrentInstance();
+const userStore = useUserStore()
+proxy.createBlobUrl(userStore.avatar)
 import useAppStore from '@/store/modules/app'
 import useSettingsStore from '@/store/modules/settings'
 const route = useRoute()

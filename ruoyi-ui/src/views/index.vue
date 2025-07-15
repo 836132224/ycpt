@@ -21,7 +21,7 @@
         <el-button icon="Setting" @click="router.push('/user/profile')">个人中心</el-button>
       </div>
     </header>
-    <aside>
+    <aside v-if="isPrice">
       <div class="box-header">
         <h2 style="font-weight: 600;" class="model-title">
           <div class="imgbgc">
@@ -48,11 +48,11 @@
         </el-col>
       </el-row>
     </aside>
-    <aside>
+    <aside v-if="isCost">
       <div class="box-header">
         <h2 style="font-weight: 600;" class="model-title">
           <div class="imgbgc">
-            <img src="/public/icon/calc.png" alt="" style="width: 20px;height: 20px;">
+            <img src="/public/icon/cost.png" alt="" style="width: 20px;height: 20px;">
           </div>
           新品成本测算
         </h2>
@@ -83,17 +83,17 @@ import { ref, computed } from 'vue';
 import { getUserDetail } from "@/api/index.js";
 import useUserStore from '@/store/modules/user'
 import usePermissionStore from '@/store/modules/permission'
-
+const { proxy } = getCurrentInstance();
+const userStore = useUserStore()
+proxy.createBlobUrl(userStore.avatar)
 const router = useRouter();
 const route = useRoute();
 const loading = ref(false)
-const userStore = useUserStore()
 const permissionStore = usePermissionStore()
-
-
 const routeMap = ref(permissionStore.routes.map(res => res.path))
 const isPrice = routeMap.value.some(item => ["/priceCalculation", "/dataManagement"].includes(item))
-console.log(isPrice);
+const isCost = routeMap.value.some(item => ["/cost"].includes(item))
+console.log(isPrice, isCost);
 // 模拟统计数据
 const priceStats = ref([
   { title: '机制总数', icon: '/public/icon/total.png', label: '累计提交', column: '机制总数', iconbgc: '#dbeafe', },
