@@ -185,6 +185,8 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                         : new ArrayList<>();
 
                 if (flowList != null && !flowList.isEmpty()) {
+                    //根据flowlist中的def2排序
+                    flowList.sort(Comparator.comparing(CostEstimationApprovalDetailsFlow::getDef2, Comparator.nullsLast(String::compareTo)));
                     for (CostEstimationApprovalDetailsFlow flow : flowList) {
 
                         CostEstimationProduct productCopy = new CostEstimationProduct();
