@@ -27,14 +27,12 @@
     </el-form>
 
     <calculationTable v-model:queryParams="queryParams" v-model:apiName="apiNameTable"
-      @selection-change="handleSelectionChange" ref="tableRef">
+      @selection-change="handleSelectionChange" ref="tableRef" @submission="handleReport">
       <template #productColumn="{ innerRow, outerRow }">
         <el-button link type="primary" @click="handleAddQuote(innerRow)"
           v-if="outerRow.approvalStatus != 3">新增报价</el-button>
         <el-button link type="primary" @click="handleViewQuote(innerRow)"
           v-if="outerRow.approvalStatus != 3">查看报价</el-button>
-        <el-button link type="primary" @click="handleReport(innerRow, outerRow)"
-          v-if="outerRow.approvalStatus != 3">提交报价</el-button>
       </template>
       <template #productItem>
         <el-table-column label="负责人" align="center" width="120">
@@ -53,6 +51,7 @@
 <script setup name="Inpackprice">
 import { listMain, getMain, delMain, addMain, updateMain, updateMainBatch, listDetails } from "@/api/cost/calculation/main.js";
 import { listOutpackprice, getOutpackprice, delOutpackprice, addOutpackprice, updateOutpackprice, POSTBatchOutpackprice, listNoPageOutpackprice } from "@/api/cost/outpackprice";
+import { approvePass } from "@/api/cost/index.js";
 import calculationTable from "../componts/calculationTable.vue";
 import packPriceListVue from "../componts/packPriceList.vue";
 const { proxy } = getCurrentInstance();

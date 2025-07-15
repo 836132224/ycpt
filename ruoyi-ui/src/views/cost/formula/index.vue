@@ -27,12 +27,11 @@
     </el-form>
 
     <calculationTable v-model:queryParams="queryParams" v-model:apiName="apiNameTable"
-      @selection-change="handleSelectionChange" ref="tableRef">
+      @selection-change="handleSelectionChange" ref="tableRef" @submission="handleReport">
       <template #productColumn="{ innerRow, outerRow }">
-        <el-button link type="primary" @click="handleAddQuote(innerRow)" v-if="outerRow.approvalStatus != 3"
+        <el-button link type="primary" @click="handleAddQuote(innerRow)"
+          v-if="outerRow.approvalStatus != 3 && JSON.parse(innerRow.def3).approvalStatus != 1"
           v-hasPermi="['cost:flow:edit']">确认配方</el-button>
-        <el-button link type="primary" @click="handleReport(innerRow, outerRow)"
-          v-if="outerRow.approvalStatus != 3">提交</el-button>
       </template>
       <template #productItem>
         <el-table-column label="负责人" align="center" width="120">
@@ -42,8 +41,8 @@
         </el-table-column>
         <el-table-column label="是否确认配方" align="center" width="120">
           <template #default="innerScope">
-            {{ innerScope.row.def3 ? (JSON.parse(innerScope.row.def3).approvalStatus == 1 ? '否' :
-              JSON.parse(innerScope.row.def3).approvalStatus == 0 ? '是' : '未确认') : '暂无' }}
+            {{ innerScope.row.def3 ? (JSON.parse(innerScope.row.def3).hasSure == 1 ? '否' :
+              JSON.parse(innerScope.row.def3).hasSure == 0 ? '是' : '未确认') : '暂无' }}
           </template>
         </el-table-column>
         <el-table-column label="未确认配方原因" align="center" width="120">
@@ -56,12 +55,12 @@
 
     <el-dialog v-model="packPriceList.open" title="是否确认配方" width="40%" append-to-body draggable destroy-on-close>
       <div>请确认BIP系统的产品BOM是否可用于成本计算</div>
-      <el-radio-group v-model="packPriceList.approvalStatus" class="ml-4">
+      <el-radio-group v-model="packPriceList.hasSure" class="ml-4">
         <el-radio label="0" size="large">是</el-radio>
         <el-radio label="1" size="large">否</el-radio>
       </el-radio-group>
       <el-input v-model="packPriceList.reason" :rows="2" type="textarea" placeholder="请输入原因"
-        v-if="packPriceList.approvalStatus == 1" />
+        v-if="packPriceList.hasSure == 1" />
       <template #footer>
         <span class="dialog-footer">
           <el-button @click="packPriceList.open = false">取消</el-button>
@@ -89,7 +88,7 @@ const tableRef = ref(null)
 const packPriceList = ref({
   open: false,
   id: null,
-  approvalStatus: null,
+  hasSure: null,
   reason: null
 })
 const queryParams = ref({
@@ -151,22 +150,22 @@ function handleReport (row, outerRow) {
 function handleAddQuote (row) {
   packPriceList.value.open = true;
   packPriceList.value.id = JSON.parse(row?.def3)?.id
-  packPriceList.value.approvalStatus = null
-  packPriceList.value.reason = null
+  packPriceList.value.hasSure = String(JSON.parse(row?.def3)?.hasSure) || null
+  packPriceList.value.reason = JSON.parse(row?.def3)?.reason || null
 }
 function confirmFormula () {
-  if (!packPriceList.value.approvalStatus) {
+  if (!packPriceList.value.hasSure) {
     proxy.$modal.msgError("请选择是否确认配方");
     return
   }
-  if (!packPriceList.value.reason && packPriceList.value.approvalStatus == 1) {
+  if (!packPriceList.value.reason && packPriceList.value.hasSure == 1) {
     proxy.$modal.msgError("请输入原因");
     return
   }
   updateCostFlow(packPriceList.value).then(res => {
     proxy.$modal.msgSuccess("操作成功");
     packPriceList.value.open = false
-    packPriceList.value.approvalStatus = null
+    packPriceList.value.hasSure = null
     packPriceList.value.reason = null
     tableRef.value.getList();
   })

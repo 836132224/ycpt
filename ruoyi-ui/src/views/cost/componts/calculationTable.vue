@@ -6,17 +6,28 @@
       <el-table-column type="selection" width="55" align="center" :reserve-selection="true" />
       <el-table-column type="expand">
         <template #default="props">
-          <el-table :data="props.row.costEstimationProductList" :border="true">
+          <el-table :data="props.row.costEstimationProductList" :border="true" :span-method="objectSpanMethod">
             <el-table-column :label="item.label" align="center" :prop="item.prop" :fixed="item.fixed"
               show-overflow-tooltip v-for="item in columnList" :key="item.prop" :width="item.width">
               <template #default="scope">
-                <span v-if="item.prop !== 'costEstimationProductFileList'">
+                <span v-if="item.prop != 'costEstimationProductFileList'">
                   {{ item.formatter(scope.row[item.prop]) }}
                 </span>
                 <span v-else>
                   <el-button link type="primary" @click="handleClick(scope.row)"
                     v-if="scope.row.costEstimationProductFileList?.length > 0"> 查看 </el-button>
                   <span v-else>-</span>
+                </span>
+              </template>
+            </el-table-column>
+            <el-table-column v-if="!isEdit" label="提交状态" prop="def3" align="center" fixed="right" width="120">
+              <template #default="innerScope">
+                <el-button link type="primary" @click="handleSubmission(innerScope.row, props.row)"
+                  v-if="JSON.parse(innerScope.row.def3).approvalStatus == 0">
+                  {{ approvalStatusMap(innerScope.row.def3) }}
+                </el-button>
+                <span v-if="JSON.parse(innerScope.row.def3).approvalStatus == 1">
+                  {{ approvalStatusMap(innerScope.row.def3) }}
                 </span>
               </template>
             </el-table-column>
@@ -77,7 +88,7 @@ const queryParams = defineModel('queryParams', { type: Object, default: () => ({
 const isEdit = defineModel('isEdit', { type: Boolean, default: false });
 const apiName = defineModel('apiName', { type: Function, default: () => { } });
 
-const emit = defineEmits(['selection-change', 'update', 'delete', 'revoke']);
+const emit = defineEmits(['selection-change', 'update', 'delete', 'revoke', 'submission']);
 const { proxy } = getCurrentInstance();
 const { scene, subject } = proxy.useDict('scene', 'subject');
 
@@ -115,7 +126,11 @@ const columnList = ref([
   { label: '预估成本', prop: 'estimatedCost', formatter: (v) => v?.toFixed(3) },
   { label: '主体', prop: 'subject', formatter: (v) => subject.value.find(item => item.value == v)?.label },
   { label: '测算场景', prop: 'scene', formatter: (v) => scene.value.find(item => item.value == v)?.label },
-  { label: '包装结构图', prop: 'costEstimationProductFileList', width: 180, formatter: (v) => v.length > 0 ? '有' : '无' }
+  { label: '包装结构图', prop: 'costEstimationProductFileList', width: 180, formatter: (v) => v.length > 0 ? '查看' : '-' },
+  // {
+  //   label: '提交状态', prop: 'def3', width: 180,
+  //   formatter: (v) =>, fixed: 'right'
+  // },
 ])
 const tableColumn = ref([
   { label: '审批编号', prop: 'approvalNo', formatter: (v) => v },
@@ -124,8 +139,9 @@ const tableColumn = ref([
   { label: '是否二次测算', prop: 'hasSecond', formatter: (v) => v == 1 ? '是' : '否' },
   { label: '审批状态', prop: 'approvalStatus', formatter: (v) => approvalStatusList.value.find(item => item.value == v)?.label },
 ])
-
-
+function approvalStatusMap (val) {
+  return approvalList.value.find(item => item.value == JSON.parse(val).approvalStatus)?.label
+}
 function changeExpandAll () {
   refreshTable.value = false
   if (isTrue.value) isExpandAll.value = mainList.value.map(res => res.id)
@@ -134,11 +150,13 @@ function changeExpandAll () {
     refreshTable.value = true;
   });
 }
-
+const resultByIndex = ref([])
+const spanArr = ref([])
 async function getList () {
   loading.value = true;
   apiName.value(queryParams.value).then(response => {
     mainList.value = response.rows;
+    if (!isEdit.value) calcSpans()
     isExpandAll.value[0] = mainList.value[0]?.id
     total.value = response.total;
     loading.value = false;
@@ -159,6 +177,9 @@ function handleRevoke (row) {
 function handleDelete (row) {
   emit('delete', row);
 }
+function handleSubmission (row, outerRow) {
+  emit('submission', row, outerRow)
+}
 function cleartable () {
   tableRef.value.clearSelection()
 }
@@ -176,6 +197,76 @@ function handleReport (row) {
     stepListOpen.value = true
   })
 }
+
+const objectSpanMethod = ({ row, column, rowIndex, columnIndex }) => {
+  if (column.property === 'def3') {
+    const span = spanArr.value[rowIndex];
+    if (span > 0) {
+      return {
+        rowspan: span,
+        colspan: 1
+      };
+    } else {
+      return {
+        rowspan: 0,
+        colspan: 0
+      };
+    }
+
+  }
+};
+function remixDate () {
+  mainList.value.forEach(row => {
+    row.costEstimationProductList.forEach(product => {
+      let def3Parsed = null;
+      try {
+        def3Parsed = JSON.parse(product.def3);
+      } catch (e) {
+        console.error('解析 def3 失败:', e);
+      }
+      resultByIndex.value.push({
+        ...product,
+        parentRowName: row.name,
+        def3Parsed
+      });
+    });
+  });
+}
+// 计算合并行数
+const calcSpans = () => {
+  remixDate()
+  const arr = [];
+  let currentDef2 = null;
+  let count = 0;
+  let startIndex = 0;
+
+  resultByIndex.value.forEach((item, index) => {
+    const def2Value = item.def3Parsed ? item.def3Parsed.def2 : null;
+
+    if (index === 0) {
+      // 第一行
+      currentDef2 = def2Value;
+      count = 1;
+      arr.push(1);
+      startIndex = 0;
+    } else {
+      if (def2Value === currentDef2) {
+        // 相同值，继续合并
+        count++;
+        arr[startIndex] = count;
+        arr.push(0);
+      } else {
+        // 新值，开始新的合并
+        currentDef2 = def2Value;
+        count = 1;
+        arr.push(1);
+        startIndex = index;
+      }
+    }
+  });
+
+  spanArr.value = arr;
+};
 getList()
 defineExpose({
   getList,

@@ -27,12 +27,11 @@
     </el-form>
 
     <calculationTable v-model:queryParams="queryParams" v-model:apiName="apiNameTable"
-      @selection-change="handleSelectionChange" ref="tableRef">
+      @selection-change="handleSelectionChange" ref="tableRef" @submission="handleReport">
       <template #productColumn="{ innerRow, outerRow }">
-        <el-button link type="primary" @click="handleAddQuote(innerRow)" v-if="outerRow.approvalStatus != 3"
+        <el-button link type="primary" @click="handleAddQuote(innerRow)"
+          v-if="outerRow.approvalStatus != 3 && JSON.parse(innerRow.def3).approvalStatus != 1"
           v-hasPermi="['cost:flow:edit']">工时上报</el-button>
-        <el-button link type="primary" @click="handleReport(innerRow, outerRow)"
-          v-if="outerRow.approvalStatus != 3">提交报价</el-button>
       </template>
       <template #productItem>
         <el-table-column label="负责人" align="center" width="120">
@@ -42,15 +41,15 @@
         </el-table-column>
         <el-table-column label="是否上报工时" align="center" width="120">
           <template #default="innerScope">
-            {{ innerScope.row.def3 ? (JSON.parse(innerScope.row.def3).approvalStatus == 1 ? '否' :
-              JSON.parse(innerScope.row.def3).approvalStatus == 0 ? '是' : '未确认') : '暂无' }}
+            {{ innerScope.row.def3 ? (JSON.parse(innerScope.row.def3).hasSure == 1 ? '否' :
+              JSON.parse(innerScope.row.def3).hasSure == 0 ? '是' : '未确认') : '暂无' }}
           </template>
         </el-table-column>
       </template>
     </calculationTable>
 
     <el-dialog v-model="packPriceList.open" title="是否上报工时" width="40%" append-to-body draggable destroy-on-close>
-      <el-radio-group v-model="packPriceList.approvalStatus" class="ml-4">
+      <el-radio-group v-model="packPriceList.hasSure" class="ml-4">
         <el-radio label="0" size="large">是</el-radio>
         <el-radio label="1" size="large">否</el-radio>
       </el-radio-group>
@@ -68,7 +67,7 @@
 
 <script setup name="Inpackprice">
 import { listMain, getMain, delMain, addMain, updateMain, updateMainBatch, listDetails } from "@/api/cost/calculation/main.js";
-import { updateCostFlow } from "@/api/cost/index.js";
+import { updateCostFlow, approvePass } from "@/api/cost/index.js";
 import calculationTable from "../componts/calculationTable.vue";
 
 const { proxy } = getCurrentInstance();
@@ -82,7 +81,7 @@ const tableRef = ref(null)
 const packPriceList = ref({
   open: false,
   id: null,
-  approvalStatus: null,
+  hasSure: null,
   reason: null
 })
 const queryParams = ref({
@@ -143,11 +142,11 @@ function handleReport (row, outerRow) {
 function handleAddQuote (row) {
   packPriceList.value.open = true;
   packPriceList.value.id = JSON.parse(row?.def3)?.id
-  packPriceList.value.approvalStatus = null
+  packPriceList.value.hasSure = String(JSON.parse(row?.def3)?.hasSure) || null
 }
 function confirmFormula () {
-  if (!packPriceList.value.approvalStatus) {
-    proxy.$modal.msgError("请选择是否确认配方");
+  if (!packPriceList.value.hasSure) {
+    proxy.$modal.msgError("请选择是否上报工时");
     return
   }
   updateCostFlow(packPriceList.value).then(res => {
