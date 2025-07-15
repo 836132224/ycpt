@@ -54,40 +54,6 @@ public class CostEstimationApprovalInstanceController extends BaseController {
             System.out.println("Instance Code: " + code);
             System.out.println("审批状态："+approvalStatus);
         }
-
-//        JSONArray instanceList = result.getJSONObject("data").getJSONArray("instance_list");
-//
-//        List<CostEstimationApprovalInstance> instances = new ArrayList<>();
-//        for (int i = 0; i < instanceList.size(); i++) {
-//            JSONObject item = instanceList.getJSONObject(i);
-//
-//            JSONObject approval = item.getJSONObject("approval");
-//            JSONObject instance = item.getJSONObject("instance");
-//
-//            CostEstimationApprovalInstance entity = new CostEstimationApprovalInstance();
-//            String id = IdUtils.generateSnowflakeId();
-//            entity.setId(id); // 假设你有 ID 生成器
-//            entity.setApprovalId(approval.getString("approval_id"));
-//            entity.setApprovalCode(approval.getString("code"));
-//            entity.setApprovalName(approval.getString("name"));
-//            entity.setGroupName(item.getJSONObject("group").getString("name"));
-//            entity.setInstanceCode(instance.getString("code"));
-//            entity.setSerialId(instance.getString("serial_id"));
-//
-//            // 时间戳转成 yyyy-MM-dd HH:mm:ss 格式
-//            entity.setStartTime(DateUtils.formatTimestamp(instance.getLong("start_time")));
-//            entity.setEndTime(DateUtils.formatTimestamp(instance.getLong("end_time")));
-//
-//            entity.setStatus(instance.getString("status"));
-//            entity.setUserId(instance.getString("user_id"));
-//            entity.setTitle(instance.getString("title"));
-//            entity.setExtra(JSONObject.parseObject(instance.getString("extra")));
-//
-//            instances.add(entity);
-//        }
-//
-//        int count = instanceService.saveAll(instances);
-//        return AjaxResult.success("成功保存 " + count + " 条审批实例");
         return AjaxResult.success("成功保存 " + result.getJSONObject("data").getJSONArray("instance_list").size() + " 条审批实例");
     }
 

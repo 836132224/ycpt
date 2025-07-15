@@ -50,6 +50,14 @@ public class ProcessMerger {
                 .orElse(null);
         merged.setFinishTime(latestFinishTime);
 
+        Integer number = processes.stream()
+                .map(ApprovalProcessVo::getNumber)
+                .filter(Objects::nonNull)
+                .max(Comparator.naturalOrder())
+                .orElse(null);
+        merged.setNumber(number);
+
+
         return merged;
     }
 }

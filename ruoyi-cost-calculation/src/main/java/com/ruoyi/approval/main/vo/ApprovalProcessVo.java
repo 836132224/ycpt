@@ -5,6 +5,8 @@ import lombok.Data;
 @Data
 public class ApprovalProcessVo {
 
+    private Integer number;
+
     //节点名称
     private String nodeName;
 

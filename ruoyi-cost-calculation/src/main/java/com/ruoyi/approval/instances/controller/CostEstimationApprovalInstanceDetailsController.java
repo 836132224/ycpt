@@ -99,20 +99,20 @@ public class CostEstimationApprovalInstanceDetailsController extends BaseControl
                 instanceService.insertTask(task);
             }
 
-            // 插入时间线
-            JSONArray timelineList = data.getJSONArray("timeline");
-            for (int k = 0; k < timelineList.size(); k++) {
-                JSONObject timeJson = timelineList.getJSONObject(k);
-                CostEstimationApprovalTimeline timeline = new CostEstimationApprovalTimeline();
-                timeline.setInstanceCode(instance.getInstanceCode());
-                timeline.setCreateTime(DateUtils.formatTimestamp(timeJson.getLong("create_time")));
-                timeline.setType(timeJson.getString("type"));
-                timeline.setNodeKey(timeJson.getString("node_key"));
-                timeline.setTaskId(timeJson.getString("task_id"));
-                timeline.setOpenId(timeJson.getString("open_id"));
-                timeline.setUserId(timeJson.getString("user_id"));
-                instanceService.insertTimeline(timeline);
-            }
+//            // 插入时间线
+//            JSONArray timelineList = data.getJSONArray("timeline");
+//            for (int k = 0; k < timelineList.size(); k++) {
+//                JSONObject timeJson = timelineList.getJSONObject(k);
+//                CostEstimationApprovalTimeline timeline = new CostEstimationApprovalTimeline();
+//                timeline.setInstanceCode(instance.getInstanceCode());
+//                timeline.setCreateTime(DateUtils.formatTimestamp(timeJson.getLong("create_time")));
+//                timeline.setType(timeJson.getString("type"));
+//                timeline.setNodeKey(timeJson.getString("node_key"));
+//                timeline.setTaskId(timeJson.getString("task_id"));
+//                timeline.setOpenId(timeJson.getString("open_id"));
+//                timeline.setUserId(timeJson.getString("user_id"));
+//                instanceService.insertTimeline(timeline);
+//            }
             System.out.println("Instance Code: " + code);
             System.out.println("审批状态："+approvalStatus);
         }

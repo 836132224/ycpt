@@ -20,6 +20,7 @@ public class FeishuEvent {
 
     @Data
     public static class EventBody {
+        private String approval_code;
         private String instance_code;
         private String status;
         private String operate_time;
