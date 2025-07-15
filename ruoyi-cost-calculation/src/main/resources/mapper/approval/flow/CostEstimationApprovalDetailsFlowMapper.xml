@@ -100,6 +100,23 @@
         where ceadf.id = #{id}
     </select>
 
+
+    <select id="selectApprovalParams" parameterType="java.util.Map" resultType="com.ruoyi.approval.main.dto.ApprovalRequestDto">
+        SELECT
+        task_id AS 'taskId',
+        open_id AS 'operatorOpenId',
+        instance_code AS 'instanceCode',
+        from
+        cost_estimation_approval_task c
+        where 1=1
+        and c.node_id = #{nodeId}
+        and c.instance_code = #{instanceCode}
+        limit 1
+    </select>
+
+
+
+
     <insert id="insertCostEstimationApprovalDetailsFlow" parameterType="CostEstimationApprovalDetailsFlow">
         insert into cost_estimation_approval_details_flow
         <trim prefix="(" suffix=")" suffixOverrides=",">

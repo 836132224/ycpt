@@ -1,11 +1,9 @@
 package com.ruoyi.approval.main.service;
 
 import com.alibaba.fastjson2.JSONObject;
-import com.ruoyi.approval.detail.domain.CostEstimationApprovalDetails;
 import com.ruoyi.approval.flow.domain.CostEstimationApprovalDetailsFlow;
-import com.ruoyi.approval.instances.domain.CostEstimationApprovalInstanceDetail;
-import com.ruoyi.approval.instances.domain.CostEstimationApprovalTask;
 import com.ruoyi.approval.main.domain.CostEstimationApprovalMain;
+import com.ruoyi.approval.main.dto.ApprovalRequestDto;
 import com.ruoyi.approval.main.vo.ApprovalProcessVo;
 import org.springframework.http.HttpMethod;
 
@@ -83,6 +81,9 @@ public interface ICostEstimationApprovalMainService
 
     public void approveTask(@NotBlank String taskId, @NotBlank String operatorOpenId,
                             String approvalCode, String instanceCode );
+
+
+    ApprovalRequestDto selectApprovalParams(Map<String,String> map);
 
     CostEstimationApprovalDetailsFlow approveTaskDetail(CostEstimationApprovalDetailsFlow costEstimationApprovalDetails);
 

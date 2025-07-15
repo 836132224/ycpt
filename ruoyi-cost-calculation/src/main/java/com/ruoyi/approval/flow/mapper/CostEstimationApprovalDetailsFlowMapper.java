@@ -1,11 +1,13 @@
 package com.ruoyi.approval.flow.mapper;
 
 import com.ruoyi.approval.flow.domain.CostEstimationApprovalDetailsFlow;
+import com.ruoyi.approval.main.dto.ApprovalRequestDto;
 import com.ruoyi.common.annotation.DataScope;
 import com.ruoyi.common.annotation.DataSource;
 import com.ruoyi.common.enums.DataSourceType;
 
 import java.util.List;
+import java.util.Map;
 
 /**
  * 人员确认Mapper接口
@@ -66,4 +68,6 @@ public interface CostEstimationApprovalDetailsFlowMapper
     public int deleteCostEstimationApprovalDetailsFlowByIds(Long[] ids);
 
     int batchInsert(List<CostEstimationApprovalDetailsFlow> flowList);
+
+    ApprovalRequestDto selectApprovalParams(Map<String,String> dto);
 }

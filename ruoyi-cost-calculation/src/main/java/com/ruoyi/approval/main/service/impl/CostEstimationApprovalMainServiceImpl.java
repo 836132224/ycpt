@@ -16,6 +16,7 @@ import com.ruoyi.approval.instances.mapper.CostEstimationApprovalInstanceDetailM
 import com.ruoyi.approval.instances.service.ICostEstimationApprovalInstanceDetailsService;
 import com.ruoyi.approval.main.domain.CostEstimationApprovalMain;
 import com.ruoyi.approval.main.domain.NodeMapping;
+import com.ruoyi.approval.main.dto.ApprovalRequestDto;
 import com.ruoyi.approval.main.mapper.CostEstimationApprovalMainMapper;
 import com.ruoyi.approval.main.mapper.NodeMappingMapper;
 import com.ruoyi.approval.main.service.ICostEstimationApprovalMainService;
@@ -48,7 +49,6 @@ import org.springframework.web.client.RestTemplate;
 
 import java.text.SimpleDateFormat;
 import java.util.*;
-import java.util.stream.Collectors;
 
 /**
  * 成本测算审批主Service业务层处理
@@ -696,6 +696,11 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
         if (!response.getStatusCode().is2xxSuccessful()) {
             throw new RuntimeException("审批操作失败: " + response.getBody());
         }
+    }
+
+
+    public ApprovalRequestDto selectApprovalParams(Map<String,String> dto) {
+         return costEstimationApprovalDetailsFlowMapper.selectApprovalParams(dto);
     }
 
     /**
