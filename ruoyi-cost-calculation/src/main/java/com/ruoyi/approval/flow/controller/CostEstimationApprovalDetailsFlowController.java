@@ -1,28 +1,25 @@
 package com.ruoyi.approval.flow.controller;
 
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import javax.servlet.http.HttpServletResponse;
-
-import com.alibaba.fastjson2.JSON;
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
 import com.ruoyi.approval.flow.domain.CostEstimationApprovalDetailsFlow;
 import com.ruoyi.approval.flow.service.ICostEstimationApprovalDetailsFlowService;
 import com.ruoyi.common.annotation.Anonymous;
-import com.ruoyi.feishu.service.FeishuApprovalService;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.http.HttpMethod;
-import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.*;
 import com.ruoyi.common.annotation.Log;
 import com.ruoyi.common.core.controller.BaseController;
 import com.ruoyi.common.core.domain.AjaxResult;
-import com.ruoyi.common.enums.BusinessType;
-import com.ruoyi.common.utils.poi.ExcelUtil;
 import com.ruoyi.common.core.page.TableDataInfo;
+import com.ruoyi.common.enums.BusinessType;
+import com.ruoyi.common.utils.SecurityUtils;
+import com.ruoyi.common.utils.poi.ExcelUtil;
+import com.ruoyi.feishu.service.FeishuApprovalService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.*;
+
+import javax.servlet.http.HttpServletResponse;
+import java.util.List;
+import java.util.Map;
 
 /**
  * 人员确认Controller
@@ -119,6 +116,21 @@ public class CostEstimationApprovalDetailsFlowController extends BaseController 
         List<CostEstimationApprovalDetailsFlow> list = costEstimationApprovalDetailsFlowService.selectCostEstimationApprovalDetailsFlowList(costEstimationApprovalDetailsFlow);
         return getDataTable(list);
     }
+
+
+    @PreAuthorize("@ss.hasPermi('cost:flow:list')")
+    @GetMapping("/getUserApprovalInfo")
+    public TableDataInfo getUserApprovalInfo() {
+        CostEstimationApprovalDetailsFlow costEstimationApprovalDetailsFlow = new CostEstimationApprovalDetailsFlow();
+        // 假设这里是当前登录用户的用户名或其他标识
+        costEstimationApprovalDetailsFlow.setLoginName(SecurityUtils.getUsername());
+        List<CostEstimationApprovalDetailsFlow> list = costEstimationApprovalDetailsFlowService.selectCostEstimationApprovalDetailsFlowList(costEstimationApprovalDetailsFlow);
+
+
+        return null;
+    }
+
+
 
     /**
      * 导出人员确认列表

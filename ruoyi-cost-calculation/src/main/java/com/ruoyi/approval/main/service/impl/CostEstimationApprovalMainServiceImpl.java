@@ -162,7 +162,7 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
 
             List<CostEstimationApprovalDetails> detailsList = costEstimationApprovalDetailsMapper.selectDetailsListByApprovalNo(String.valueOf(id));
             if (detailsList == null || detailsList.isEmpty()) {
-                throw new RuntimeException("审批产品明细数据为空，请联系财务信息部殷瑜泰！");
+                throw new RuntimeException("审批产品明细数据为空！");
             }
             List<CostEstimationProduct> productList = new ArrayList<>();
             for (CostEstimationApprovalDetails detail : detailsList) {

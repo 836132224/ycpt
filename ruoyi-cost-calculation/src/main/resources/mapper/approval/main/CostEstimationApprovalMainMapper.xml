@@ -75,10 +75,8 @@
         </where>
         and (
             1=1
-        <!-- 数据范围过滤 -->
-         ${params.dataScope}
             <if test="params.approvalNode != null  and params.approvalNode != '' and params.isManager != 'true'">
-                or cost_estimation_approval_main.id in (
+                and cost_estimation_approval_main.id in (
                 SELECT
                 approval_id
                 from
@@ -91,10 +89,10 @@
                 and flow.approval_node = #{params.approvalNode}
                 and flow.login_name = #{params.loginName}
                 )
+                <!-- 数据范围过滤 -->
+                ${params.dataScope}
             </if>
         )
-
-
         order by cost_estimation_approval_main.create_time desc
     </select>
 
