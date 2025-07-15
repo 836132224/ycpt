@@ -89,6 +89,21 @@
 
     </select>
 
+    <select id="selectApprovalCountByLoginName" parameterType="String" resultType="java.util.Map">
+        SELECT
+        approval_status,
+        count(1) num
+        from
+        cost_estimation_approval_details_flow a
+        left join
+        cost_estimation_approval_details b
+        on a.approval_details_id = b.id and a.del_flag = '0' and b.del_flag = '0'
+        where 1=1
+        and a.login_name = #{loginName}
+        GROUP BY approval_status
+    </select>
+
+
     <select id="selectCostEstimationApprovalDetailsFlowById" parameterType="Long" resultMap="CostEstimationApprovalDetailsFlowResult">
         <include refid="selectCostEstimationApprovalDetailsFlowVo"/>
         LEFT JOIN

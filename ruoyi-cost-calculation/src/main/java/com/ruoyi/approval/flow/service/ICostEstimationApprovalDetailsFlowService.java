@@ -3,6 +3,7 @@ package com.ruoyi.approval.flow.service;
 import com.ruoyi.approval.flow.domain.CostEstimationApprovalDetailsFlow;
 
 import java.util.List;
+import java.util.Map;
 
 /**
  * 人员确认Service接口
@@ -28,6 +29,9 @@ public interface ICostEstimationApprovalDetailsFlowService
      */
     public List<CostEstimationApprovalDetailsFlow> selectCostEstimationApprovalDetailsFlowList(CostEstimationApprovalDetailsFlow costEstimationApprovalDetailsFlow);
 
+
+
+    public List<Map<String,String>> selectApprovalCountByLoginName(String loginName);
     /**
      * 新增人员确认
      * 

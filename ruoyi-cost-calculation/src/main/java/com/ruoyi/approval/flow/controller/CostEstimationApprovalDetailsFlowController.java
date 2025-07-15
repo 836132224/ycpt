@@ -18,6 +18,7 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import javax.servlet.http.HttpServletResponse;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -35,7 +36,6 @@ public class CostEstimationApprovalDetailsFlowController extends BaseController 
 
     @Autowired
     private FeishuApprovalService approvalService;
-
 
 
 
@@ -118,16 +118,30 @@ public class CostEstimationApprovalDetailsFlowController extends BaseController 
     }
 
 
-    @PreAuthorize("@ss.hasPermi('cost:flow:list')")
+    //@PreAuthorize("@ss.hasPermi('cost:flow:list')")
     @GetMapping("/getUserApprovalInfo")
-    public TableDataInfo getUserApprovalInfo() {
-        CostEstimationApprovalDetailsFlow costEstimationApprovalDetailsFlow = new CostEstimationApprovalDetailsFlow();
-        // 假设这里是当前登录用户的用户名或其他标识
-        costEstimationApprovalDetailsFlow.setLoginName(SecurityUtils.getUsername());
-        List<CostEstimationApprovalDetailsFlow> list = costEstimationApprovalDetailsFlowService.selectCostEstimationApprovalDetailsFlowList(costEstimationApprovalDetailsFlow);
+    public AjaxResult getUserApprovalInfo() {
+        Map<String, Object> result = new HashMap<>();
+        result.put("ing", "0");
+        result.put("done", "0");
+        List<Map<String, String>> list = costEstimationApprovalDetailsFlowService
+                .selectApprovalCountByLoginName(SecurityUtils.getUsername());
 
-
-        return null;
+        for (Map<String, String> map : list) {
+            String status = String.valueOf(map.get("approval_status")) ;
+            String num = String.valueOf(map.get("num"));
+            switch (status) {
+                case "0":
+                    result.put("ing", num);
+                    break;
+                case "1":
+                    result.put("done", num);
+                    break;
+                default:
+                    break;
+            }
+        }
+        return AjaxResult.success(result);
     }
 
 

@@ -11,6 +11,7 @@ import org.springframework.stereotype.Service;
 
 import java.util.Date;
 import java.util.List;
+import java.util.Map;
 
 /**
  * 人员确认Service业务层处理
@@ -46,6 +47,12 @@ public class CostEstimationApprovalDetailsFlowServiceImpl implements ICostEstima
     public List<CostEstimationApprovalDetailsFlow> selectCostEstimationApprovalDetailsFlowList(CostEstimationApprovalDetailsFlow costEstimationApprovalDetailsFlow)
     {
         return costEstimationApprovalDetailsFlowMapper.selectCostEstimationApprovalDetailsFlowList(costEstimationApprovalDetailsFlow);
+    }
+
+
+    @Override
+    public List<Map<String,String>> selectApprovalCountByLoginName(String loginName){
+        return costEstimationApprovalDetailsFlowMapper.selectApprovalCountByLoginName(loginName);
     }
 
     /**

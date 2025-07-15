@@ -35,6 +35,9 @@ public interface CostEstimationApprovalDetailsFlowMapper
     @DataScope(deptAlias = "d", userAlias = "su")
     public List<CostEstimationApprovalDetailsFlow> selectCostEstimationApprovalDetailsFlowList(CostEstimationApprovalDetailsFlow costEstimationApprovalDetailsFlow);
 
+
+     List<Map<String,String>> selectApprovalCountByLoginName(String loginName);
+
     /**
      * 新增人员确认
      * 
