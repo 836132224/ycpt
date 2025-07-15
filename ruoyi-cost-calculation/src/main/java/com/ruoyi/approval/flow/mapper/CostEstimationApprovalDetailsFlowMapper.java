@@ -32,7 +32,7 @@ public interface CostEstimationApprovalDetailsFlowMapper
      * @param costEstimationApprovalDetailsFlow 人员确认
      * @return 人员确认集合
      */
-    @DataScope(deptAlias = "d", userAlias = "u")
+    @DataScope(deptAlias = "d", userAlias = "su")
     public List<CostEstimationApprovalDetailsFlow> selectCostEstimationApprovalDetailsFlowList(CostEstimationApprovalDetailsFlow costEstimationApprovalDetailsFlow);
 
     /**
