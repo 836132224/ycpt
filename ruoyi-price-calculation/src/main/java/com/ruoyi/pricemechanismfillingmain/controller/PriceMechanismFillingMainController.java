@@ -1,5 +1,6 @@
 package com.ruoyi.pricemechanismfillingmain.controller;
 
+import com.ruoyi.common.annotation.Anonymous;
 import com.ruoyi.common.annotation.Log;
 import com.ruoyi.common.annotation.RepeatSubmit;
 import com.ruoyi.common.core.controller.BaseController;
@@ -9,6 +10,7 @@ import com.ruoyi.common.enums.BusinessType;
 import com.ruoyi.common.utils.SecurityUtils;
 import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.common.utils.poi.ExcelUtil;
+import com.ruoyi.common.utils.uuid.IdUtils;
 import com.ruoyi.pricemechanismfillingmain.domain.PriceMechanismActivity;
 import com.ruoyi.pricemechanismfillingmain.domain.PriceMechanismActivityMaterial;
 import com.ruoyi.pricemechanismfillingmain.domain.PriceMechanismFillingMain;
@@ -26,10 +28,8 @@ import org.springframework.web.bind.annotation.*;
 
 import javax.servlet.http.HttpServletResponse;
 import java.text.ParseException;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
-import java.util.UUID;
+import java.util.*;
+import java.util.concurrent.atomic.AtomicInteger;
 
 @RestController
 @RequestMapping("/system/pricemechanismfillingmain")
@@ -45,24 +45,25 @@ public class PriceMechanismFillingMainController extends BaseController {
     private IPriceMechanismActivityMaterialService priceMechanismActivityMaterialService;
 
 
-
     // 最大暂存数量常量
     private static final int MAX_TEMP_SAVE_COUNT = 3;
 
     /**
      * 获取用户详情信息
+     *
      * @return 用户详情信息
      */
     @GetMapping("/getUserDetail")
     public AjaxResult getUserDetail() {
-        Map<String,Object> userDetail =  priceMechanismFillingMainService.getUserDetail();
+        Map<String, Object> userDetail = priceMechanismFillingMainService.getUserDetail();
         return AjaxResult.success(userDetail);
     }
 
     /**
      * 根据名称和直播名称查询价格机制填报信息
+     *
      * @param expertName 名称
-     * @param liveName 直播名称
+     * @param liveName   直播名称
      * @return 价格机制填报信息列表
      */
     @GetMapping("/getExpertNameAndLiveName")
@@ -107,6 +108,7 @@ public class PriceMechanismFillingMainController extends BaseController {
 
     /**
      * 生成新的价格机制ID
+     *
      * @return 包含新ID的价格机制请求DTO
      */
     @GetMapping("/getId")
@@ -116,15 +118,22 @@ public class PriceMechanismFillingMainController extends BaseController {
         return AjaxResult.success(priceMechanismFillingDto);
     }
 
+    @GetMapping("/getMaxId")
+    @Anonymous
+    public AjaxResult getMaxId() {
+        Integer maxId = priceMechanismActivityService.selectMaxIdToday();
+        int result = (maxId != null) ? maxId : 0;
+        return AjaxResult.success(result);
+    }
+
     /**
      * 生成不带横线的UUID
+     *
      * @return 生成的UUID字符串
      */
     private String generateUUID() {
         return UUID.randomUUID().toString().replaceAll("-", "");
     }
-
-
 
 
     /**
@@ -148,6 +157,7 @@ public class PriceMechanismFillingMainController extends BaseController {
 
     /**
      * 判断是否为更新操作
+     *
      * @param dto 价格机制请求DTO
      * @return 是否为更新操作
      */
@@ -157,18 +167,20 @@ public class PriceMechanismFillingMainController extends BaseController {
 
     /**
      * 处理更新操作
+     *
      * @param dto 价格机制请求DTO
      * @return 操作结果
      */
     private AjaxResult handleUpdateOperation(PriceMechanismFillingRequestDto dto) {
         int result = priceMechanismFillingMainService.updateMechanismData(dto);
         return result > 0
-            ? AjaxResult.success("填报数据更新成功")
-            : AjaxResult.error("填报数据更新失败,请联系技术人员处理");
+                ? AjaxResult.success("填报数据更新成功")
+                : AjaxResult.error("填报数据更新失败,请联系技术人员处理");
     }
 
     /**
      * 处理新增操作
+     *
      * @param dto 价格机制请求DTO
      * @return 操作结果
      */
@@ -190,6 +202,7 @@ public class PriceMechanismFillingMainController extends BaseController {
 
     /**
      * 检查是否已达到最大暂存数量
+     *
      * @return 是否已达到最大暂存数量
      */
     private boolean hasReachedMaxTempSaveCount() {
@@ -199,7 +212,6 @@ public class PriceMechanismFillingMainController extends BaseController {
         List<PriceMechanismFillingMain> tempSaves = priceMechanismFillingMainService.selectPriceMechanismFillingMainList(query);
         return tempSaves.size() >= MAX_TEMP_SAVE_COUNT;
     }
-
 
 
     /**
@@ -241,6 +253,7 @@ public class PriceMechanismFillingMainController extends BaseController {
      */
     /**
      * 根据机制ID获取详情数据
+     *
      * @param mechanismId 机制ID
      * @return 价格机制填报详情
      */
@@ -252,6 +265,7 @@ public class PriceMechanismFillingMainController extends BaseController {
 
     /**
      * 获取不包含ID的详情数据
+     *
      * @param mechanismId 机制ID
      * @return 不包含ID的价格机制填报详情
      */
@@ -262,9 +276,9 @@ public class PriceMechanismFillingMainController extends BaseController {
     }
 
 
-
     /**
      * 复制价格机制
+     *
      * @param priceMechanismFillingRequestDto 价格机制请求DTO
      * @return 复制后的价格机制
      */
@@ -286,7 +300,8 @@ public class PriceMechanismFillingMainController extends BaseController {
 
     /**
      * 批量复制活动和物料
-     * @param activities 活动列表
+     *
+     * @param activities     活动列表
      * @param newMechanismId 新机制ID
      */
     private void batchCopyActivitiesAndMaterials(List<PriceMechanismActivity> activities, String newMechanismId) {
@@ -304,7 +319,8 @@ public class PriceMechanismFillingMainController extends BaseController {
 
     /**
      * 批量复制物料
-     * @param materials 物料列表
+     *
+     * @param materials     物料列表
      * @param newActivityId 新活动ID
      */
     private void batchCopyMaterials(List<PriceMechanismActivityMaterial> materials, String newActivityId) {
@@ -314,7 +330,6 @@ public class PriceMechanismFillingMainController extends BaseController {
             priceMechanismActivityMaterialService.add(material);
         }
     }
-
 
 
     // 产品形态常量
@@ -328,6 +343,7 @@ public class PriceMechanismFillingMainController extends BaseController {
 
     /**
      * 校验价格机制规则
+     *
      * @param priceMechanismFillingRequestDto 价格机制请求DTO
      * @throws RuntimeException 校验不通过时抛出异常
      */
@@ -340,6 +356,7 @@ public class PriceMechanismFillingMainController extends BaseController {
 
     /**
      * 校验产品形态规则
+     *
      * @param activityDto 活动DTO
      * @throws RuntimeException 校验不通过时抛出异常
      */
@@ -370,6 +387,7 @@ public class PriceMechanismFillingMainController extends BaseController {
 
     /**
      * 校验单品机制规则
+     *
      * @param mainProductCount 主品数量
      * @throws RuntimeException 校验不通过时抛出异常
      */
@@ -381,6 +399,7 @@ public class PriceMechanismFillingMainController extends BaseController {
 
     /**
      * 校验套组机制规则
+     *
      * @param mainProductCount 主品数量
      * @throws RuntimeException 校验不通过时抛出异常
      */
@@ -392,6 +411,7 @@ public class PriceMechanismFillingMainController extends BaseController {
 
     /**
      * 校验秒杀品机制规则
+     *
      * @param hasGiftProduct 是否包含赠品
      * @throws RuntimeException 校验不通过时抛出异常
      */
@@ -403,8 +423,9 @@ public class PriceMechanismFillingMainController extends BaseController {
 
     /**
      * 统计指定属性的物料数量
+     *
      * @param materials 物料列表
-     * @param property 物料属性
+     * @param property  物料属性
      * @return 数量
      */
     private int countMaterialByProperty(List<PriceMechanismActivityMaterialDto> materials, String property) {
@@ -415,15 +436,15 @@ public class PriceMechanismFillingMainController extends BaseController {
 
     /**
      * 判断是否存在指定属性的物料
+     *
      * @param materials 物料列表
-     * @param property 物料属性
+     * @param property  物料属性
      * @return 是否存在
      */
     private boolean hasMaterialWithProperty(List<PriceMechanismActivityMaterialDto> materials, String property) {
         return materials.stream()
                 .anyMatch(m -> property.equals(m.getMaterialPropertiesKey()));
     }
-
 
 
 }

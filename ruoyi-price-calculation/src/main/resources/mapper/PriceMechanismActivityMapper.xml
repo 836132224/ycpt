@@ -138,6 +138,9 @@
             <if test="updateBy != null and updateBy != ''">
                 and update_by = #{updateBy}
             </if>
+            <if test="createTime != null">
+                and DATE(create_time) = DATE(#{createTime})
+            </if>
             <if test="updateTime != null">
                 and update_time = #{updateTime}
             </if>
@@ -185,6 +188,12 @@
         </foreach>
         ORDER BY create_time DESC
     </select>
+    <select id="selectMaxIdToday" resultType="java.lang.Integer">
+        SELECT IFNULL(MAX(CAST(RIGHT(id, 3) AS INT)), 0) AS maxId
+        FROM price_mechanism_activity
+        WHERE DATE(create_time) = DATE(NOW())
+    </select>
+
 
     <insert id="insertPriceMechanismActivity" useGeneratedKeys="true" keyProperty="id">
         insert into price_mechanism_activity

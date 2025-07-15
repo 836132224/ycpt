@@ -82,4 +82,6 @@ public interface IPriceMechanismActivityService {
      */
     List<PriceMechanismActivityMaterial> selectMaterialByActId(String actId,String promotionLevelName);
 
+    Integer selectMaxIdToday();
+
 }

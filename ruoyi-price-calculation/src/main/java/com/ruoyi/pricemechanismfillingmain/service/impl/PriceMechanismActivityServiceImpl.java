@@ -13,15 +13,18 @@ import com.ruoyi.pricemechanismfillingmain.mapper.PriceMechanismActivityMapper;
 import com.ruoyi.pricemechanismfillingmain.mapper.PriceMechanismActivityMaterialMapper;
 import com.ruoyi.pricemechanismfillingmain.mapper.PriceMechanismFillingMainMapper;
 import com.ruoyi.pricemechanismfillingmain.service.IPriceMechanismActivityService;
+import com.ruoyi.untils.SequenceGenerator;
 import com.ruoyi.untils.service.impl.CalculationServiceUtils;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import javax.annotation.PostConstruct;
 import javax.xml.transform.Source;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.*;
+import java.util.concurrent.atomic.AtomicInteger;
 
 @Service
 public class PriceMechanismActivityServiceImpl implements IPriceMechanismActivityService {
@@ -695,6 +698,19 @@ public class PriceMechanismActivityServiceImpl implements IPriceMechanismActivit
     public List<PriceMechanismActivityMaterial> selectMaterialByActId(String actId,String promotionLevelName) {
         List<PriceMechanismActivityMaterial> materials = priceMechanismActivityMaterialMapper.selectDetail(actId, promotionLevelName);
         return materials;
+    }
+
+
+    @Override
+    public Integer selectMaxIdToday() {
+
+        Integer maxId = priceMechanismActivityMapper.selectMaxIdToday();
+        maxId = maxId + 1;
+
+        SequenceGenerator.getSequence().set(maxId);
+
+        System.err.println(SequenceGenerator.getNextSequenceId());
+        return maxId;
     }
 
     public Map<String, Object> grossMargin(MLLDto dto){

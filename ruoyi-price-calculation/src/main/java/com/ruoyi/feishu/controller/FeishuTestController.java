@@ -121,13 +121,13 @@ public class FeishuTestController {
             String encodedActiveType = URLEncoder.encode(activeType, StandardCharsets.UTF_8.toString());
             String encodedToken = URLEncoder.encode(token, StandardCharsets.UTF_8.toString());
 //            String targetUrl = String.format(
-//                    "https://internalai1.xajuzi.com/priceCalculation/watchView?mechanismId=%s&activeType=%s&token=%s",
+//                    "https://yc.xajuzi.com/priceCalculation/watchView?mechanismId=%s&activeType=%s&token=%s",
 //                    encodedMechanismId, encodedActiveType, encodedToken
 //            );
             String targetUrl = String.format(
                     "https://applink.feishu.cn/client/web_url/open?app_id=cli_a76b450c2fe3100c&url=%s",
                     URLEncoder.encode(
-                            String.format("https://internalai1.xajuzi.com/priceCalculation/watchView?mechanismId=%s&activeType=%s&token=%s",
+                            String.format("https://yc.xajuzi.com/priceCalculation/watchView?mechanismId=%s&activeType=%s&token=%s",
                                     encodedMechanismId, encodedActiveType, encodedToken),
                             StandardCharsets.UTF_8.toString()
                     )

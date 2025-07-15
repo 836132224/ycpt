@@ -71,4 +71,7 @@ public interface PriceMechanismActivityMapper {
 
     // PriceMechanismActivityMapper.java
     List<PriceMechanismActivity> selectByMechanismIds(@Param("mechanismIds") List<String> mechanismIds);
+
+    Integer selectMaxIdToday();
+
 }

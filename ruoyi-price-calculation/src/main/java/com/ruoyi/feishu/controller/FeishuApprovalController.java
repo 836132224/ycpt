@@ -310,7 +310,7 @@ public class FeishuApprovalController {
                     "https://open.feishu.cn/open-apis/authen/v1/authorize?app_id=%s&redirect_uri=%s",
                     appId,
                     URLEncoder.encode(
-                            String.format("https://internalai1.xajuzi.com/prod-api/priceCalculation/watchView?mechanismId=%s&activeType=%s",
+                            String.format("https://yc.xajuzi.com/prod-api/priceCalculation/watchView?mechanismId=%s&activeType=%s",
                                     mechanismId, activeType),
                             "UTF-8"
                     )
