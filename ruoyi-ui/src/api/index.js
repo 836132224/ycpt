@@ -6,3 +6,11 @@ export function getUserDetail() {
     method: 'get'
   })
 }
+
+// /cost/flow/getUserApprovalInfo
+export function getUserApprovalInfo() {
+  return request({
+    url: '/cost/flow/getUserApprovalInfo',
+    method: 'get'
+  })
+}

@@ -4,9 +4,9 @@
       <div class="user-info">
         <el-avatar :src="userStore.avatar" class="user-avatar" />
         <div class="user-details">
-          <h1 style="font-weight: 600;">欢迎回来， {{ userStore.userInfo.nickName }}</h1>
+          <h1 style="font-weight: 600;font-family: '微软雅黑';">欢迎回来， {{ userStore.userInfo.nickName }}</h1>
           <p class="detail-item">部门：
-            <el-tag class="mx-1" effect="light" round>
+            <el-tag class="mx-1" effect="light" type="warning" round>
               {{ userStore.userInfo.dept.deptName }}
             </el-tag>
           </p>
@@ -69,7 +69,7 @@
             <div class="stat-icon" :style="{ background: key.iconbgc }">
               <img :src="key.icon" alt="" style="width: 20px;height: 20px;">
             </div>
-            <div class="stat-value">{{ typeValueMap[key.column] || 0 }}</div>
+            <div class="stat-value">{{ costValueMap[key.column] || 0 }}</div>
             <div class="stat-title">{{ key.label }}</div>
           </div>
         </el-col>
@@ -80,7 +80,7 @@
 
 <script setup>
 import { ref, computed } from 'vue';
-import { getUserDetail } from "@/api/index.js";
+import { getUserDetail, getUserApprovalInfo } from "@/api/index.js";
 import useUserStore from '@/store/modules/user'
 import usePermissionStore from '@/store/modules/permission'
 const { proxy } = getCurrentInstance();
@@ -104,18 +104,24 @@ const priceStats = ref([
   { title: '达播机制', icon: '/public/icon/number.png', label: '达播', column: '达播个数', iconbgc: '#fee2e2', },
 ]);
 const costStats = ref([
-  { title: '待处理任务', icon: '/public/icon/cslist-copy.png', label: '待提交', column: '未提交审批个数', iconbgc: '#ffedd5', },
-  { title: '已完成', icon: '/public/icon/finish.png', label: '已完成', column: '已完成个数', iconbgc: '#dcfce7', },
+  { title: '待处理任务', icon: '/public/icon/cslist-copy.png', label: '待提交', column: 'ing', iconbgc: '#ffedd5', },
+  { title: '已完成', icon: '/public/icon/finish.png', label: '已完成', column: 'done', iconbgc: '#dcfce7', },
 ]);
 // （0:未发起 1:已取消 2:审批中 3:已通过 4:已拒绝）
 const typeValueMap = ref({})
+const costValueMap = ref({})
 function getList () {
   loading.value = true;
   getUserDetail().then(res => {
-    console.log(res.data);
     typeValueMap.value = res.data
   })
 }
+function getDate () {
+  getUserApprovalInfo().then(res => {
+    costValueMap.value = res.data
+  })
+}
+getDate()
 getList()
 // 计算除机制总数外的其他统计项的键
 // const otherStatsKeys = computed(() => {
