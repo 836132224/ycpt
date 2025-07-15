@@ -26,21 +26,15 @@
       </el-row>
     </el-form>
 
-    <el-row :gutter="10" class="mb8">
-      <el-col :span="1.5">
-        <el-button type="primary" plain icon="Plus" @click="handleReport">批量提交</el-button>
-      </el-col>
-    </el-row>
     <calculationTable v-model:queryParams="queryParams" v-model:apiName="apiNameTable"
       @selection-change="handleSelectionChange" ref="tableRef">
-      <template #tableColumn="{ scope }">
-        <el-button link type="primary" @click="handleReport(scope)" v-if="scope.approvalStatus != 3">提交报价</el-button>
-      </template>
       <template #productColumn="{ innerRow, outerRow }">
         <el-button link type="primary" @click="handleAddQuote(innerRow)"
           v-if="outerRow.approvalStatus != 3">新增报价</el-button>
         <el-button link type="primary" @click="handleViewQuote(innerRow)"
           v-if="outerRow.approvalStatus != 3">查看报价</el-button>
+        <el-button link type="primary" @click="handleReport(innerRow, outerRow)"
+          v-if="outerRow.approvalStatus != 3">提交报价</el-button>
       </template>
       <template #productItem>
         <el-table-column label="负责人" align="center" width="120">
@@ -134,8 +128,16 @@ function handleExport () {
     ...queryParams.value
   }, `outpackprice_${new Date().getTime()}.xlsx`)
 }
-function handleReport () {
-
+function handleReport (row, outerRow) {
+  if (row.def3) {
+    approvePass({
+      nodeId: JSON.parse(row.def3).def2,
+      instanceCode: outerRow.approvalId
+    }).then(res => {
+      proxy.$modal.msgSuccess("操作成功");
+      tableRef.value.getList();
+    })
+  }
 }
 function handleAddQuote (row) {
   packPriceList.value.open = true;

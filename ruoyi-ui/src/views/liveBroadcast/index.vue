@@ -6,28 +6,15 @@
     </el-tabs>
     <el-form :model="queryParams" ref="queryRef" class="responsive-form" label-width="96px">
       <el-row :gutter="20">
-        <!-- 达人名称 -->
         <el-col v-if="activeName == '0'" :xs="24" :sm="24" :md="12" :lg="8" :xl="6">
           <el-form-item label="达人名称" prop="expertName" class="form-item-responsive">
             <el-input v-model="queryParams.expertName" placeholder="请输入达人名称" clearable @keyup.enter="handleQuery" />
           </el-form-item>
         </el-col>
-
-        <!-- 审批日期 -->
-        <el-col :xs="24" :sm="24" :md="12" :lg="8" :xl="6" v-if="innerwidth > 992">
+        <el-col :xs="24" :sm="24" :md="12" :lg="8" :xl="6">
           <el-form-item label="审批创建日期" prop="approvalTime" class="form-item-responsive">
             <el-date-picker v-model="queryParams.approvalTime" type="datetimerange" range-separator="-"
               start-placeholder="开始日期" end-placeholder="结束日期" value-format="YYYY-MM-DD HH:mm:ss" style="width: 100%" />
-          </el-form-item>
-        </el-col>
-        <el-col :xs="24" :sm="24" :md="12" :lg="8" :xl="6" v-if="innerwidth <= 992">
-          <el-form-item label="审批创建日期" prop="approvalTime" class="form-item-responsive">
-            <div class="datetimes" v-if="queryParams.approvalTime.length > 0" @click="showPicker = true">
-              {{ queryParams.approvalTime[0] + ' - ' + queryParams.approvalTime[0] }}
-            </div>
-            <div class="datetime" v-if="queryParams.approvalTime.length === 0" @click="showPicker = true">
-              点击选择日期
-            </div>
           </el-form-item>
         </el-col>
         <el-col :xs="24" :sm="24" :md="12" :lg="8" :xl="6">
@@ -56,7 +43,6 @@
             <el-input v-model.trim="queryParams.userName" placeholder="请输入填报人" clearable @keyup.enter="handleQuery" />
           </el-form-item>
         </el-col>
-        <!-- 操作按钮 -->
         <el-col :xs="24" :sm="24" :md="24" :lg="8" :xl="6">
           <el-form-item class="form-item-responsive" label-width="0">
             <el-button type="primary" plain icon="Search" @click="handleQuery"
@@ -102,21 +88,17 @@
     </el-table>
     <pagination v-show="total > 0" :total="total" v-model:page="queryParams.pageNum"
       v-model:limit="queryParams.pageSize" @pagination="getList" />
-    <div>
-      <dialogInfoVis v-model:dialogInfo="dialogInfo" />
-      <watchDetail v-model:itemdetail="itemdetail" />
-      <van-calendar v-model:show="showPicker" type="range" @confirm="onConfirm" color="#1989fa" safe-area-inset-bottom
-        :min-date="mindate" />
-    </div>
+    <dialogInfoVis v-model:dialogInfo="dialogInfo" />
+    <watchDetail v-model:itemdetail="itemdetail" />
   </div>
 </template>
-
-<script setup name="liveBroadcast">
-defineOptions({
-  name: 'liveBroadcast' // 必须与路由中的 name 一致
-})
-
-import { onMounted, onActivated, onDeactivated, shallowRef } from "vue";
+<script>
+export default {
+  name: 'liveBroadcast' // 组件名称
+}
+</script>
+<script setup>
+import { onMounted, onActivated, onDeactivated, shallowRef, onUnmounted } from "vue";
 import { listPriceMechanism, copyMechanism, getMechanismById } from "@/api/calculation/materialarchive/materialarchive.js";
 import dialogInfoVis from "./components/dialogInfo.vue";
 import watchDetail from "./components/watchDetail.vue";
@@ -127,7 +109,6 @@ const route = useRoute();
 const router = useRouter();
 const total = ref(10);
 const activeName = ref('0');
-const innerwidth = ref(window.innerWidth)
 const showPicker = ref(false)
 const mindate = ref(new Date(2022, 0, 1))
 
@@ -199,16 +180,6 @@ const renderCell = (item, row) => {
   }
   return row[item.props];
 };
-const formatVal = (val) => {
-  const obj = {
-    0: '未发起',
-    1: '已取消',
-    2: '审批中',
-    3: '已通过',
-    4: '已拒绝'
-  }
-  return obj[val]
-}
 const mechanismStatusList = ref([
   { label: '未发起', value: '0' },
   { label: '已取消', value: '1' },
@@ -225,15 +196,9 @@ onActivated(() => {
 onDeactivated(() => {
   console.log('deactivated');
 });
-getList()
-watch(() => route.query, async (val) => {
-  if (!!val.activeName) {
-    activeName.value = val.activeName
-    queryParams.value.mechanismStatus = val?.typeValue
-    queryParams.value.mechanismType = activeName.value
-    await getList()
-  }
-}, { immediate: true, deep: true })
+onUnmounted(() => {
+  console.log('unmounted'); // 若每次进入前都打印，说明组件被销毁了
+});
 const handleClick = (tab, event) => {
   activeName.value = tab.props.name
   queryParams.value.pageNum = 1;
@@ -278,13 +243,6 @@ const resetQuery = () => {
   }
   getList()
 };
-
-
-function toWatch (row) {
-  dialogInfo.value.dialogVisible = true;
-  dialogInfo.value.mechanismId = row.id;
-  dialogInfo.value.promotionLevelName = row.promotionLevelName
-}
 function handleExport () {
   proxy.download('system/pricemechanismfillingmain/export', {
     ...queryParams.value
@@ -307,19 +265,7 @@ function handleAdd () {
   }
 }
 function handleCurrentChange (val) {
-  const width = window.innerWidth
-  // if (width < 992) { // 平板
   router.push('/priceCalculation/watchView?mechanismId=' + val.id + '&activeType=' + activeName.value)
-  // } else { // 桌面
-  //   getDetail(val.id)
-  // }
-}
-function getDetail (id) {
-  getMechanismById(id).then(res => {
-    itemdetail.value.detail = res.data
-    itemdetail.value.dialogVisible = true
-    itemdetail.value.activeName = activeName.value
-  })
 }
 // 确认选择
 const onConfirm = (value) => {
@@ -339,7 +285,7 @@ const formatDateTime = (date) => {
     `${pad(datatime.getSeconds())}`;
   return formatted
 };
-
+getList()
 </script>
 
 <style scoped lang="scss">

@@ -22,38 +22,59 @@
       </div>
     </header>
     <aside>
-      <el-row :gutter="15">
-        <!-- @click="toPage(key)" -->
-        <el-col :xs="12" :sm="8" :md="4" :lg="4" v-for="(key, index) in userStats" :key="index">
+      <div class="box-header">
+        <h2 style="font-weight: 600;" class="model-title">
+          <div class="imgbgc">
+            <img src="/public/icon/calc.png" alt="" style="width: 20px;height: 20px;">
+          </div>
+          直播价格测算
+        </h2>
+        <!-- <div class="toView" @click="toPage('priceCalculation')">查看详情
+          <el-icon style="margin-left: 5px;margin-top: 3px;">
+            <ArrowRight />
+          </el-icon>
+        </div> -->
+      </div>
+      <el-row :gutter="30">
+        <el-col :xs="24" :sm="12" :md="8" :lg="4" v-for="(key, index) in priceStats" :key="index">
           <div class="stat-item">
-            <div class="stat-label">{{ key.label }}</div>
-            <div class="stat-value">{{ key.value }}</div>
+            <div class="stat-label">{{ key.title }}</div>
+            <div class="stat-icon" :style="{ background: key.iconbgc }">
+              <img :src="key.icon" alt="" style="width: 20px;height: 20px;">
+            </div>
+            <div class="stat-value">{{ typeValueMap[key.column] }}</div>
+            <div class="stat-title">{{ key.label }}</div>
           </div>
         </el-col>
       </el-row>
     </aside>
-    <!-- <el-col :xs="24" :sm="24" :md="12" :lg="16" class="stats-col" v-loading="loading" v-if="isPrice">
-      <el-row :gutter="15">
-        <el-col :xs="24" :sm="24" :md="24" :lg="8">
-          <div class="stat-item-tall" @click="toPage(totalStatsKeys[0])">
-            <div class="stat-label">机制总数</div>
-            <div class="stat-value">{{ totalStatsKeys[0]?.value }}</div>
+    <aside>
+      <div class="box-header">
+        <h2 style="font-weight: 600;" class="model-title">
+          <div class="imgbgc">
+            <img src="/public/icon/calc.png" alt="" style="width: 20px;height: 20px;">
+          </div>
+          新品成本测算
+        </h2>
+        <!-- <div class="toView" @click="toPage('costCalculation')">查看详情
+          <el-icon style="margin-left: 5px;margin-top: 3px;">
+            <ArrowRight />
+          </el-icon>
+        </div> -->
+      </div>
+      <el-row :gutter="30">
+        <el-col :xs="24" :sm="12" :md="12" :lg="12" v-for="(key, index) in costStats" :key="index">
+          <div class="stat-item">
+            <div class="stat-label">{{ key.title }}</div>
+            <div class="stat-icon" :style="{ background: key.iconbgc }">
+              <img :src="key.icon" alt="" style="width: 20px;height: 20px;">
+            </div>
+            <div class="stat-value">{{ typeValueMap[key.column] || 0 }}</div>
+            <div class="stat-title">{{ key.label }}</div>
           </div>
         </el-col>
-        <el-col :xs="24" :sm="24" :md="24" :lg="16" class="stats-group-col">
-          <el-row :gutter="15">
-            <el-col :xs="12" :sm="8" :md="8" :lg="8" v-for="(key, index) in userStats" :key="index">
-              <div class="stat-item" @click="toPage(key)">
-                <div class="stat-label">{{ key.label }}</div>
-                <div class="stat-value">{{ key.value }}</div>
-              </div>
-            </el-col>
-          </el-row>
-        </el-col>
       </el-row>
-    </el-col> -->
-    <!--   <el-col :xs="24" :sm="24" :md="12" :lg="16" class="stats-col" v-if="!isPrice"></el-col> -->
-
+    </aside>
   </div>
 </template>
 
@@ -74,38 +95,25 @@ const routeMap = ref(permissionStore.routes.map(res => res.path))
 const isPrice = routeMap.value.some(item => ["/priceCalculation", "/dataManagement"].includes(item))
 console.log(isPrice);
 // 模拟统计数据
-const userStats = ref([]);
-const labelMap = {
-  '机制总数': '机制总数',
-  '自播个数': '自播',
-  '达播个数': '达播',
-  '审批中个数': '审批中',
-  '已通过个数': '审批已通过',
-  '未提交审批个数': '审批未提交',
-  '未通过个数': '审批已拒绝'
-}
+const priceStats = ref([
+  { title: '机制总数', icon: '/public/icon/total.png', label: '累计提交', column: '机制总数', iconbgc: '#dbeafe', },
+  { title: '待提交', icon: '/public/icon/cslist-copy.png', label: '待提交', column: '未提交审批个数', iconbgc: '#ffedd5', },
+  { title: '审批中', icon: '/public/icon/cs.png', label: '进行中', column: '审批中个数', iconbgc: '#f3e8ff', },
+  { title: '审批通过', icon: '/public/icon/finish.png', label: '已完成', column: '已通过个数', iconbgc: '#dcfce7', },
+  { title: '自播机制', icon: '/public/icon/group-line.png', label: '自播', column: '自播个数', iconbgc: '#e0e7ff', },
+  { title: '达播机制', icon: '/public/icon/number.png', label: '达播', column: '达播个数', iconbgc: '#fee2e2', },
+]);
+const costStats = ref([
+  { title: '待处理任务', icon: '/public/icon/cslist-copy.png', label: '待提交', column: '未提交审批个数', iconbgc: '#ffedd5', },
+  { title: '已完成', icon: '/public/icon/finish.png', label: '已完成', column: '已完成个数', iconbgc: '#dcfce7', },
+]);
 // （0:未发起 1:已取消 2:审批中 3:已通过 4:已拒绝）
-const typeValueMap = {
-  '机制总数': 'total',
-  '自播': 'self',
-  '达播': 'collab',
-  '审批中': 2,
-  '审批已通过': 3,
-  '审批未提交': 0,
-  '审批已拒绝': 4
-};
+const typeValueMap = ref({})
 function getList () {
   loading.value = true;
   getUserDetail().then(res => {
-    for (const key in res.data) {
-      if (res.data.hasOwnProperty(key)) {
-        const label = labelMap[key];
-        const value = res.data[key];
-        const typeValue = typeValueMap[label]; // 假设根据label获取typeValue
-        userStats.value.push({ label, value, typeValue });
-      }
-      loading.value = false;
-    }
+    console.log(res.data);
+    typeValueMap.value = res.data
   })
 }
 getList()
@@ -117,39 +125,41 @@ getList()
 //   return userStats.value.filter(item => item.label === '机制总数')
 // });
 
-function toPage (row) {
-  if (row.typeValue === 'total') {
-    router.push({ path: '/priceCalculation/liveBroadcast' })
-    return
-  }
-  if (row.typeValue === 'collab') {
-    router.push({ path: '/priceCalculation/liveBroadcast', query: { activeName: '0' } })
-    return
-  }
-  if (row.typeValue === 'self') {
-    router.push({ path: '/priceCalculation/liveBroadcast', query: { activeName: '1' } })
-    return
-  }
-  if (row.typeValue !== 'collab' && row.typeValue !== 'self' && row.typeValue !== 'total') {
-    let hasSelf = false;
-    let hasCollab = false;
-    userStats.value.forEach(item => {
-      if (item.typeValue === 'collab' && item.value > 0) {
-        hasCollab = true;
-      } else if (item.typeValue === 'self' && item.value > 0) {
-        hasSelf = true;
-      }
-    });
-    if (hasCollab) {
-      router.push({ path: '/priceCalculation/liveBroadcast', query: { typeValue: row.typeValue, activeName: '0' } })
-    } else if (hasSelf) {
-      router.push({ path: '/priceCalculation/liveBroadcast', query: { typeValue: row.typeValue, activeName: '1' } })
-    } else if (hasCollab && hasSelf) {
-      router.push({ path: '/priceCalculation/liveBroadcast', query: { typeValue: row.typeValue, activeName: '0' } })
-    } else {
-      router.push({ path: '/priceCalculation/liveBroadcast' })
-    }
-  }
+function toPage (type) {
+  if (type === 'priceCalculation') router.push({ path: '/priceCalculation/liveBroadcast' })
+  if (type === 'costCalculation') router.push({ path: '/cost/product' })
+  // if (row.typeValue === 'total') {
+  //   router.push({ path: '/priceCalculation/liveBroadcast' })
+  //   return
+  // }
+  // if (row.typeValue === 'collab') {
+  //   router.push({ path: '/priceCalculation/liveBroadcast', query: { activeName: '0' } })
+  //   return
+  // }
+  // if (row.typeValue === 'self') {
+  //   router.push({ path: '/priceCalculation/liveBroadcast', query: { activeName: '1' } })
+  //   return
+  // }
+  // if (row.typeValue !== 'collab' && row.typeValue !== 'self' && row.typeValue !== 'total') {
+  //   let hasSelf = false;
+  //   let hasCollab = false;
+  //   userStats.value.forEach(item => {
+  //     if (item.typeValue === 'collab' && item.value > 0) {
+  //       hasCollab = true;
+  //     } else if (item.typeValue === 'self' && item.value > 0) {
+  //       hasSelf = true;
+  //     }
+  //   });
+  //   if (hasCollab) {
+  //     router.push({ path: '/priceCalculation/liveBroadcast', query: { typeValue: row.typeValue, activeName: '0' } })
+  //   } else if (hasSelf) {
+  //     router.push({ path: '/priceCalculation/liveBroadcast', query: { typeValue: row.typeValue, activeName: '1' } })
+  //   } else if (hasCollab && hasSelf) {
+  //     router.push({ path: '/priceCalculation/liveBroadcast', query: { typeValue: row.typeValue, activeName: '0' } })
+  //   } else {
+  //     router.push({ path: '/priceCalculation/liveBroadcast' })
+  //   }
+  // }
 }
 </script>
 
@@ -197,7 +207,7 @@ function toPage (row) {
   border-radius: 50%;
   object-fit: cover;
 
-  @media (min-width: 1200px) {
+  @media (max-width: 750px) {
     margin-right: 0;
     width: 120px;
     height: 120px;
@@ -226,10 +236,39 @@ function toPage (row) {
   }
 }
 
+.box-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  .toView {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    color: #40a0ff;
+  }
+
+  .model-title {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .imgbgc {
+    width: 35px;
+    height: 35px;
+    margin-right: 15px;
+    background-color: #dbeafe;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 5px;
+  }
+}
 
 .stat-item-tall,
 .stat-item {
-  height: 100px;
   display: flex;
   flex-direction: column;
   justify-content: space-evenly;
@@ -238,18 +277,35 @@ function toPage (row) {
   border-radius: 8px;
   padding: 15px;
   box-shadow: 0 2px 8px #40a0ff1f;
-  border: 1px solid #40a0ff49;
+  border: 1px solid #bbbaba49;
+
+  .stat-label {
+    color: #4b5563;
+    font-size: 16px;
+    font-weight: 500;
+  }
+
+  .stat-title {
+    padding-left: 20px;
+    align-self: start;
+    font-size: 14px;
+    color: #6b7280;
+  }
+
+  .stat-icon {
+    width: 35px;
+    height: 35px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 5px;
+  }
 
   &:hover {
     transform: translateY(-2px);
     transition: transform 0.3s;
-    border: 1px solid #40a0ff;
+    /* border: 1px solid #40a0ff; */
     box-shadow: 0 2px 8px #40a0ff91;
-    background-color: #40a0ff38;
-
-    .stat-label {
-      color: #40a0ff;
-    }
   }
 }
 
@@ -276,8 +332,18 @@ function toPage (row) {
   }
 }
 
+aside {
+  margin-top: 30px;
+  background-color: #fff;
+  border: 1px solid #a9a9aa36;
+  border-radius: 10px;
+}
+
 .stat-value {
-  font-size: 24px;
+  margin-top: 20px;
+  padding-left: 20px;
+  align-self: start;
+  font-size: 30px;
   font-weight: 600;
   color: #303133;
 

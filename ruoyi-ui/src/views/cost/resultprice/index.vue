@@ -26,11 +26,6 @@
       </el-row>
     </el-form>
 
-    <el-row :gutter="10" class="mb8">
-      <el-col :span="1.5">
-        <el-button type="primary" plain icon="Plus" @click="handleReport">批量提交</el-button>
-      </el-col>
-    </el-row>
     <calculationTable v-model:queryParams="queryParams" v-model:apiName="apiNameTable"
       @selection-change="handleSelectionChange" ref="tableRef">
       <template #productColumn="{ innerRow, outerRow }">

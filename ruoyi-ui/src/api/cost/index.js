@@ -18,3 +18,12 @@ export function getProcess(data) {
     params: data
   })
 }
+
+// /approval/main/approvePass
+export function approvePass(data) {
+  return request({
+    url: '/approval/main/approvePass',
+    method: 'post',
+    data: data
+  })
+}
