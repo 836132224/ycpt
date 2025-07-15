@@ -185,10 +185,7 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                         : new ArrayList<>();
 
                 if (flowList != null && !flowList.isEmpty()) {
-                    //根据flowlist中的def2排序
-                    flowList.sort(Comparator.comparing(CostEstimationApprovalDetailsFlow::getDef2, Comparator.nullsLast(String::compareTo)));
                     for (CostEstimationApprovalDetailsFlow flow : flowList) {
-
                         CostEstimationProduct productCopy = new CostEstimationProduct();
                         BeanUtils.copyProperties(product, productCopy);
                         productCopy.setDef3(JSON.toJSONString(flow));
@@ -210,6 +207,26 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                     productList.add(product);
                 }
             }
+            //根据产品列表中def3字段的json字符串中的def2字段进行排序
+            productList.sort((p1, p2) -> {
+                try {
+                    String def3_1 = p1.getDef3();
+                    String def3_2 = p2.getDef3();
+                    if (StringUtils.isBlank(def3_1) || StringUtils.isBlank(def3_2)) {
+                        return 0;
+                    }
+                    JSONObject obj1 = JSON.parseObject(def3_1);
+                    JSONObject obj2 = JSON.parseObject(def3_2);
+                    String def2_1 = obj1.getString("def2");
+                    String def2_2 = obj2.getString("def2");
+                    if (StringUtils.isBlank(def2_1) || StringUtils.isBlank(def2_2)) {
+                        return 0;
+                    }
+                    return def2_1.compareTo(def2_2);
+                } catch (Exception e) {
+                    return 0;
+                }
+            });
             estimationApprovalMain.setCostEstimationProductList(productList);
         }
         return costEstimationApprovalMains;
