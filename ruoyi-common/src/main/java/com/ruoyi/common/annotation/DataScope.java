@@ -26,6 +26,8 @@ public @interface DataScope
      */
     public String userAlias() default "";
 
+    public String conditions() default "and";
+
     /**
      * 数据源表的别名
      */
