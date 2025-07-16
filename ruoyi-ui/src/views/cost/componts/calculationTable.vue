@@ -20,10 +20,11 @@
                 </span>
               </template>
             </el-table-column>
-            <el-table-column v-if="!isEdit" label="提交状态" prop="def3" align="center" fixed="right" width="120">
+            <el-table-column v-if="!isEdit && props.row.approvalStatus == 0" label="提交状态" prop="def3" align="center"
+              fixed="right" width="120">
               <template #default="innerScope">
                 <el-button link type="primary" @click="handleSubmission(innerScope.row, props.row)"
-                  v-if="JSON.parse(innerScope.row.def3).approvalStatus == 0">
+                  v-if="JSON.parse(innerScope.row.def3).approvalStatus == 0" v-hasPermi="['approval:main:pass']">
                   {{ approvalStatusMap(innerScope.row.def3) }}
                 </el-button>
                 <span v-if="JSON.parse(innerScope.row.def3).approvalStatus == 1">

@@ -129,6 +129,14 @@ function handleExport () {
   }, `outpackprice_${new Date().getTime()}.xlsx`)
 }
 function handleReport (row, outerRow) {
+  const data = outerRow.costEstimationProductList.map(res => JSON.parse(res.def3).hasSure)
+  console.log(data);
+
+  const isAllSame = data.some(item => item == undefined)
+  if (isAllSame) {
+    proxy.$modal.msgError("请先确认工时是否上报");
+    return
+  }
   if (row.def3) {
     approvePass({
       nodeId: JSON.parse(row.def3).def2,
@@ -145,7 +153,7 @@ function handleAddQuote (row) {
   packPriceList.value.hasSure = String(JSON.parse(row?.def3)?.hasSure) || null
 }
 function confirmFormula () {
-  if (!packPriceList.value.hasSure) {
+  if (packPriceList.value.hasSure != 0 && packPriceList.value.hasSure != 1) {
     proxy.$modal.msgError("请选择是否上报工时");
     return
   }

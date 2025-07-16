@@ -30,7 +30,7 @@
       @selection-change="handleSelectionChange" ref="tableRef" @submission="handleReport">
       <template #productColumn="{ innerRow, outerRow }">
         <el-button link type="primary" @click="handleAddQuote(innerRow)"
-          v-if="outerRow.approvalStatus != 3 && JSON.parse(innerRow.def3).approvalStatus != 1"
+          v-if="outerRow.approvalStatus == 0 && JSON.parse(innerRow.def3).approvalStatus != 1"
           v-hasPermi="['cost:flow:edit']">确认配方</el-button>
       </template>
       <template #productItem>
@@ -137,6 +137,12 @@ function handleExport () {
   }, `outpackprice_${new Date().getTime()}.xlsx`)
 }
 function handleReport (row, outerRow) {
+  const data = outerRow.costEstimationProductList.map(res => JSON.parse(res.def3).hasSure)
+  const isAllSame = data.some(item => item == undefined)
+  if (isAllSame) {
+    proxy.$modal.msgError("请先确认配方");
+    return
+  }
   if (row.def3) {
     approvePass({
       nodeId: JSON.parse(row.def3).def2,
@@ -154,11 +160,11 @@ function handleAddQuote (row) {
   packPriceList.value.reason = JSON.parse(row?.def3)?.reason || null
 }
 function confirmFormula () {
-  if (!packPriceList.value.hasSure) {
+  if (packPriceList.value.hasSure != 0 && packPriceList.value.hasSure != 1) {
     proxy.$modal.msgError("请选择是否确认配方");
     return
   }
-  if (!packPriceList.value.reason && packPriceList.value.hasSure == 1) {
+  if (packPriceList.value.hasSure == 1 && packPriceList.value.reason == undefined) {
     proxy.$modal.msgError("请输入原因");
     return
   }
