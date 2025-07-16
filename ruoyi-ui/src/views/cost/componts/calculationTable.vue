@@ -24,10 +24,11 @@
               fixed="right" width="120">
               <template #default="innerScope">
                 <el-button link type="primary" @click="handleSubmission(innerScope.row, props.row)"
-                  v-if="JSON.parse(innerScope.row.def3).approvalStatus == 0" v-hasPermi="['approval:main:pass']">
+                  v-if="innerScope.row.def3 ? JSON.parse(innerScope.row.def3)?.approvalStatus == 0 : false"
+                  v-hasPermi="['approval:main:pass']">
                   {{ approvalStatusMap(innerScope.row.def3) }}
                 </el-button>
-                <span v-if="JSON.parse(innerScope.row.def3).approvalStatus == 1">
+                <span v-if="innerScope.row.def3 ? JSON.parse(innerScope.row.def3).approvalStatus == 1 : false">
                   {{ approvalStatusMap(innerScope.row.def3) }}
                 </span>
               </template>
@@ -221,7 +222,7 @@ function remixDate () {
     row.costEstimationProductList.forEach(product => {
       let def3Parsed = null;
       try {
-        def3Parsed = JSON.parse(product.def3);
+        def3Parsed = product.def3 ? JSON.parse(product.def3) : null;
       } catch (e) {
         console.error('解析 def3 失败:', e);
       }

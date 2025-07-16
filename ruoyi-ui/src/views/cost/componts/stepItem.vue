@@ -13,39 +13,12 @@
   </div>
 </template>
 <script setup>
-import { onMounted, onUnmounted } from 'vue'
 const stepList = defineModel('stepList', { type: Array, default: () => [] })
-// 创建响应式变量存储窗口宽度
 const windowWidth = ref(window.innerWidth)
-
-// 更新窗口宽度的函数
-const updateWidth = () => {
-  windowWidth.value = window.innerWidth
-}
-
-// 组件挂载时添加事件监听
-onMounted(() => {
-  window.addEventListener('resize', updateWidth)
-})
-
-// 组件卸载时移除事件监听
-onUnmounted(() => {
-  window.removeEventListener('resize', updateWidth)
-})
-// 计算连接线样式
-const lineStyle = computed(() => {
-  const currentStep = stepList.value.filter(item => item.status == '结束').length
-  const percentage = (currentStep / (stepList.value.length)) * 100
-  // return {
-  //   width: `${percentage}%`,
-  //   height: '2px'
-  // }
-})
-
-// 获取步骤状态
 const getStatus = (status) => {
   if (status === '结束') return 'finish'
   if (status === '进行中') return 'process'
+  if (status === '撤销') return 'wait'
   return 'wait'
 }
 
@@ -81,10 +54,6 @@ const getStatus = (status) => {
   position: relative;
   z-index: 2;
   flex: 1;
-}
-
-.step:last-child {
-  flex: none;
 }
 
 .step-icon {
