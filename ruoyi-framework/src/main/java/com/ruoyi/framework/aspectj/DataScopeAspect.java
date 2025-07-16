@@ -89,7 +89,7 @@ public class DataScopeAspect
             if (StringUtils.isNotNull(currentUser) && !currentUser.isAdmin())
             {
                 String permission = StringUtils.defaultIfEmpty(controllerDataScope.permission(), PermissionContextHolder.getContext());
-                dataScopeFilter(joinPoint, currentUser, controllerDataScope.deptAlias(), controllerDataScope.userAlias(), controllerDataScope.dataSourceAlias(),controllerDataScope.conditions(),permission);
+                 dataScopeFilter(joinPoint, currentUser, controllerDataScope.deptAlias(), controllerDataScope.userAlias(), controllerDataScope.dataSourceAlias(),controllerDataScope.conditions(),permission);
             } else {
 
                 // 解析数据源别名
@@ -243,9 +243,14 @@ public class DataScopeAspect
             if (StringUtils.isNotNull(params) && params instanceof BaseEntity) {
                 BaseEntity baseEntity = (BaseEntity) params;
                 baseEntity.getParams().put(DATA_SCOPE, paramConditions + "  (" + sqlString.substring(4) + ")");
-                if (dataSourceAlias != null) {
-                    baseEntity.getParams().put("dataSourceAlias", dataSourceAlias);
-                }
+            }
+        }
+
+        if (dataSourceAlias != null) {
+            Object params = joinPoint.getArgs()[0];
+            if (StringUtils.isNotNull(params) && params instanceof BaseEntity) {
+                BaseEntity baseEntity = (BaseEntity) params;
+                baseEntity.getParams().put("dataSourceAlias", dataSourceAlias);
             }
         }
 
