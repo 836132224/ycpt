@@ -32,6 +32,8 @@ import com.ruoyi.common.utils.bean.BeanUtils;
 import com.ruoyi.feishu.config.FeishuConfig;
 import com.ruoyi.feishu.domain.messageEntity.TextMessage;
 import com.ruoyi.feishu.service.FeishuApprovalService;
+import com.ruoyi.materialarchive.service.IMaterialArchiveService;
+import com.ruoyi.materialarchive.service.impl.MaterialArchiveServiceImpl;
 import com.ruoyi.product.domain.CostEstimationProduct;
 import com.ruoyi.product.mapper.CostEstimationProductMapper;
 import com.ruoyi.resultprice.domain.CostEstimationCalculationResult;
@@ -100,6 +102,9 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
 
     @Autowired
     private CostEstimationApprovalInstanceDetailMapper costEstimationApprovalInstanceDetailMapper;
+
+    @Autowired
+    private IMaterialArchiveService materialArchiveService;
 
 
     /**
@@ -560,7 +565,7 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                     }
 
                     TextMessage message = new TextMessage(chatId, msg);
-//                    materialArchiveService.sendMessage(message);
+                    materialArchiveService.sendMessage(message);
                 }
             } else if ("1".equals(subject)) {
                 List<SysUserDetails> sysUserDetailsList = costEstimationApprovalDetailsMapper.selectSJUserDetails();
@@ -593,7 +598,7 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                     }
 
                     TextMessage message = new TextMessage(chatId, msg);
-//                    materialArchiveService.sendMessage(message);
+                    materialArchiveService.sendMessage(message);
                 }
             } else {
                 throw new RuntimeException("产品主体有误，请联系财务信息部殷瑜泰！");
