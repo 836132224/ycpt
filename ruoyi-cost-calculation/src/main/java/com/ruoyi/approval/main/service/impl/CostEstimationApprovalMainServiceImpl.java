@@ -141,7 +141,7 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
         List<SysRole> sysRoleList = SecurityUtils.getLoginUser().getUser().getRoles();
         for (SysRole sysRole : sysRoleList) {
             String roleKey = sysRole.getRoleKey();
-            if(roleKey.equals("admin") || roleKey.equals("systemManager")){
+            if(roleKey.equals("admin") || roleKey.equals("systemManager") || roleKey.contains("cost_result")){
                 costEstimationApprovalMain.getParams().put("isManager", "true");
                 isManagerTmp = "true";
                 break;
