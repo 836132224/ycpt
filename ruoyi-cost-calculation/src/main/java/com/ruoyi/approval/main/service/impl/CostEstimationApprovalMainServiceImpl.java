@@ -759,10 +759,16 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
         }
         String status = task.getStatus();
         processVo.setNodeName("提交测算需求");
-        if(status.equals("PENDING") || status.equals("APPROVED")){
+        if(status.equals("PENDING") || status.equals("APPROVED") || status.equals("REJECTED")){
             processVo.setStatus("已完成");
             processVo.setFinishTime(task.getStartTime());
-        }else {
+        }else if(status.equals("CANCELED")){
+            processVo.setStatus("已撤回");
+//            processVo.setFinishTime(task.getEndTime());
+        }else if(status.equals("DELETED")){
+            processVo.setStatus("已结束");
+//            processVo.setFinishTime(task.getEndTime());
+        } else {
             processVo.setStatus("未开始");
         }
         processVo.setNumber(1);
@@ -886,6 +892,45 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
         List<ApprovalProcessVo> approvalProcessVoList = ProcessMerger.mergeDuplicateNodes(process);
 //        List<CostEstimationApprovalInstanceDetail> instances = costEstimationApprovalInstanceDetailMapper.findByInstanceId(instanceCode);
         return  approvalProcessVoList;
+    }
+
+    @Override
+    public int updateByInstanceCode(CostEstimationApprovalInstanceDetail instance) {
+//        CostEstimationApprovalMain costEstimationApprovalMain = new CostEstimationApprovalMain();
+        CostEstimationApprovalMain costEstimationApprovalMain = costEstimationApprovalMainMapper.selectByApprovalId(instance.getInstanceCode());
+        if(Objects.nonNull(costEstimationApprovalMain)){
+            String approvalStatu = convertApprovalStatus(instance.getStatus());
+            costEstimationApprovalMain.setApprovalStatus(approvalStatu);
+            costEstimationApprovalMain.setApprovalId(instance.getInstanceCode());
+            return costEstimationApprovalMainMapper.updateByInstanceCode(costEstimationApprovalMain);
+        }else {
+            return 1;
+        }
+
+    }
+
+    public static String convertApprovalStatus(String status) {
+        if (status == null) {
+            return "无状态";
+        }
+
+        switch (status.toUpperCase()) {
+            case "PENDING":     // 待审批
+            case "RUNNING":     // 审批中
+            case "READ":        // 已读
+            case "TRANSFERRED": // 已转交
+                return "0";
+
+            case "APPROVED":    // 已同意
+            case "CANCELED":    // 已撤销
+            case "DELETED":     // 已删除
+            case "HIDDEN":      // 已隐藏
+                return "1";
+            case "REJECTED":    // 已拒绝或者已驳回
+                return "2";
+            default:
+                return "未知状态(" + status + ")";
+        }
     }
 
 

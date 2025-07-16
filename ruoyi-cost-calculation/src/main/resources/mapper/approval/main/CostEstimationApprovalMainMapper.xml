@@ -103,7 +103,25 @@
     </select>
     <select id="selectByApprovalNo" resultMap="CostEstimationApprovalMainResult">
         <include refid="selectCostEstimationApprovalMainVo"/>
-        where cost_estimation_approval_main.approval_no = #{approvalNo} and cost_estimation_approval_main.del_flag = 0
+        <where>
+            cost_estimation_approval_main.del_flag = 0
+            <!-- 单个 approvalNo -->
+            <if test="approvalNo != null and approvalNo != ''">
+                AND cost_estimation_approval_main.approval_no = #{approvalNo}
+            </if>
+        </where>
+    </select>
+
+    <select id="selectByApprovalId" resultMap="CostEstimationApprovalMainResult">
+        <include refid="selectCostEstimationApprovalMainVo"/>
+        <where>
+            cost_estimation_approval_main.del_flag = 0
+            <!-- 单个 approvalNo -->
+            <if test="approvalId != null and approvalId != ''">
+                AND cost_estimation_approval_main.approval_id = #{approvalId}
+            </if>
+
+        </where>
     </select>
     <select id="selectByRoleKey" resultType="com.ruoyi.approval.main.dto.UserRoleDto">
         SELECT role_id as roleId,
@@ -199,6 +217,13 @@
             </trim>
             WHERE approval_no = #{item.approvalNo}
         </foreach>
+    </update>
+    <update id="updateByInstanceCode">
+        update cost_estimation_approval_main
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="approvalStatus != null">approval_status = #{approvalStatus},</if>
+        </trim>
+        where approval_id = #{approvalId}
     </update>
 
 

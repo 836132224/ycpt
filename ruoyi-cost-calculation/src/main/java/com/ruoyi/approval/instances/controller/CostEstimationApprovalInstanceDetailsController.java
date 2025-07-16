@@ -7,6 +7,8 @@ import com.ruoyi.approval.instances.domain.CostEstimationApprovalTask;
 import com.ruoyi.approval.instances.domain.CostEstimationApprovalTimeline;
 import com.ruoyi.approval.instances.dto.InstanceNode;
 import com.ruoyi.approval.instances.service.ICostEstimationApprovalInstanceDetailsService;
+import com.ruoyi.approval.main.domain.CostEstimationApprovalMain;
+import com.ruoyi.approval.main.service.ICostEstimationApprovalMainService;
 import com.ruoyi.common.annotation.Anonymous;
 import com.ruoyi.common.core.controller.BaseController;
 import com.ruoyi.common.core.domain.AjaxResult;
@@ -46,6 +48,9 @@ public class CostEstimationApprovalInstanceDetailsController extends BaseControl
     @Autowired
     private FeishuConfig feishuConfig;
 
+    @Autowired
+    private ICostEstimationApprovalMainService costEstimationApprovalMainService;
+
 
     @PostMapping("/saveApprovals")
     @Anonymous
@@ -81,6 +86,8 @@ public class CostEstimationApprovalInstanceDetailsController extends BaseControl
 
             // 插入主表
             instanceService.insertInstance(instance);
+
+            costEstimationApprovalMainService.updateByInstanceCode(instance);
 
             // 插入任务列表
             JSONArray taskList = data.getJSONArray("task_list");
@@ -118,6 +125,9 @@ public class CostEstimationApprovalInstanceDetailsController extends BaseControl
         }
         return AjaxResult.success("成功保存审批实例及关联数据");
     }
+
+
+
 
     @PostMapping("/subScribe")
     @Anonymous

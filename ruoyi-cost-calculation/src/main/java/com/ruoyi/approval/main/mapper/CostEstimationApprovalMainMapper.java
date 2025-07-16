@@ -79,7 +79,10 @@ public interface CostEstimationApprovalMainMapper
 
     CostEstimationApprovalMain  selectByApprovalNo(String approvalNo);
 
+    CostEstimationApprovalMain  selectByApprovalId(String approvalId);
+
 
     List<UserRoleDto> selectByRoleKey(String roleKey);
 
+    int updateByInstanceCode(CostEstimationApprovalMain costEstimationApprovalMain);
 }
