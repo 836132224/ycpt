@@ -38,15 +38,15 @@
                     @click="quotationValue.value.splice(scope.$index, 1)">删除</el-button>
                 </template>
               </el-table-column>
-              <el-table-column label="操作" align="center" class-name="small-padding fixed-width"
+              <!-- <el-table-column label="操作" align="center" class-name="small-padding fixed-width"
                 v-if="key == quotationKeys.length">
                 <template #default="scope">
-                  <!-- <el-button link type="primary" icon="Edit" @click="handleUpdate(scope.row)"
-                    v-hasPermi="['cost:outpackprice:edit']">修改</el-button> -->
+                  <el-button link type="primary" icon="Edit" @click="handleUpdate(scope.row)"
+                    v-hasPermi="['cost:outpackprice:edit']">修改</el-button>
                   <el-button link type="primary" icon="Delete" @click="handleDelete(scope.row)"
                     v-hasPermi="['cost:inpackprice:remove']">删除</el-button>
                 </template>
-              </el-table-column>
+              </el-table-column> -->
             </el-table>
           </div>
         </div>

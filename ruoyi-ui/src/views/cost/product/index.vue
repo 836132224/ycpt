@@ -82,7 +82,8 @@
           v-hasPermi="['cost:product:export']">导出</el-button>
       </el-col>
       <el-col :span="1.5">
-        <el-button type="info" plain @click="handleCostEstimation" :disabled="multiple">二次测算</el-button>
+        <el-button type="info" plain @click="handleCostEstimation" :disabled="multiple"
+          v-hasPermi="['approval:main:add']">二次测算</el-button>
       </el-col>
     </el-row>
     <productTable @selection-change="handleSelectionChange" ref="productTableRef" v-model:queryParams="queryParams"

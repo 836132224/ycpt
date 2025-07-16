@@ -352,6 +352,7 @@ function cancelForm () {
 function saveForm () {
   console.log(productInfo.value.queryParams.approvalId);
   if (prodList.value.length == 0) {
+    productTableRef.value?.cleartable()
     proxy.$message.error('请选择产品');
     return
   }
@@ -360,12 +361,14 @@ function saveForm () {
   else def1 = productInfo.value.queryParams.approvalId
   const isStatusTrue = prodList.value.some(res => res.approveStatus == 1)
   if (isStatusTrue) {
+    productTableRef.value?.cleartable()
     proxy.$message.error('数据已提交审批,请勿重复提交');
     return
   }
   const firstSubject = prodList.value[0]?.subject
   const result = prodList.value.every(item => item.subject == firstSubject);
   if (!result) {
+    productTableRef.value?.cleartable()
     proxy.$message.error('主体不一致,请重新选择');
     return
   }
@@ -401,9 +404,9 @@ function handleDeleteProduct (row, length) {
     proxy.$modal.msgError('请至少选择一条数据项');
     return
   }
-  const _ids = row.def2
   proxy.$modal.confirm('是否确认删除此条产品的数据项？').then(function () {
-    return delDetailsBatch(_ids);
+    if (title.value = '添加产品信息') return delProduct(row.id);
+    else return delDetailsBatch(row.def2);
   }).then(() => {
     productTableRef.value?.getProductList();
     prodList.value = []

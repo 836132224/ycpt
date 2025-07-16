@@ -128,6 +128,12 @@ function handleExport () {
   }, `inpackprice_${new Date().getTime()}.xlsx`)
 }
 function handleReport (row, outerRow) {
+  const data = outerRow.costEstimationProductList.map(res => JSON.parse(res.def3).hasSure)
+  const isAllSame = data.some(item => item == undefined)
+  if (isAllSame) {
+    proxy.$modal.msgError("请先添加内包材报价");
+    return
+  }
   if (row.def3) {
     approvePass({
       nodeId: JSON.parse(row.def3).def2,
