@@ -7,8 +7,8 @@
           <div class="step-title">{{ step.nodeName }}</div>
           <div class="step-description">{{ step.finishTime ? step.finishTime : step.status }}</div>
         </div>
+        <div class="step-line" :style="{ width: step.status === '结束' ? '100%' : 0 }"></div>
       </div>
-      <div class="step-line" :style="lineStyle"></div>
     </div>
   </div>
 </template>
@@ -36,10 +36,10 @@ onUnmounted(() => {
 const lineStyle = computed(() => {
   const currentStep = stepList.value.filter(item => item.status == '结束').length
   const percentage = (currentStep / (stepList.value.length)) * 100
-  return {
-    width: `${percentage}%`,
-    height: '2px'
-  }
+  // return {
+  //   width: `${percentage}%`,
+  //   height: '2px'
+  // }
 })
 
 // 获取步骤状态
@@ -123,7 +123,7 @@ const getStatus = (status) => {
   top: 6px;
   height: 2px;
   background: #67c23a;
-  z-index: 1;
+  z-index: -1;
   transition: all 0.4s ease;
 }
 
