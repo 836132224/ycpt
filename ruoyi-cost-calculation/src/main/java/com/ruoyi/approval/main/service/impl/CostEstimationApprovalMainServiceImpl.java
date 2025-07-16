@@ -442,6 +442,12 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
 
                 String form = JSONArray.toJSONString(formData);
                 JSONObject jsonObject = feishuApprovalService.submitCBApproval(userId, form);
+
+                if(costEstimationApprovalMain.getSubject().equals("0")){
+                    sendRemindMessageAsync("0");
+                }else if(costEstimationApprovalMain.getSubject().equals("1")){
+                    sendRemindMessageAsync("1");
+                }
                 //获取飞书审批id
                 String instanceCode = jsonObject.getJSONObject("data").getString("instance_code");
                 if (Objects.nonNull(instanceCode)) {
@@ -754,8 +760,8 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
         ApprovalProcessVo processVo = new ApprovalProcessVo();
         //根据审批实例ID查询审批任务
         CostEstimationApprovalInstanceDetail task = costEstimationApprovalInstanceDetailMapper.findByInstance(instanceCode);
-        if(Objects.isNull(task)){
-            throw new RuntimeException("没有找到对应的审批任务");
+        if (Objects.isNull(task)){
+            throw new RuntimeException("飞书审批流程未生成，请1分钟后查看");
         }
         String status = task.getStatus();
         processVo.setNodeName("提交测算需求");
@@ -785,10 +791,11 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                 statusList.add(status1);
                 if(status1.equals("PENDING")){
                     processVo1.setStatus("进行中");
-                }else if(status1.equals("APPROVED") || status1.equals("REJECTED") || status1.equals("CANCELED") || status1.equals("DELETED")
-                || status1.equals("DONE")){
+                }else if(status1.equals("APPROVED") || status1.equals("REJECTED") || status1.equals("DONE")){
                     processVo1.setStatus("结束");
                     processVo1.setFinishTime(taskList.get(i).getEndTime());
+                }else if(status1.equals("CANCELED") || status1.equals("DELETED")){
+                    processVo1.setStatus("已撤销");
                 }else {
                     processVo1.setStatus("未开始");
                 }
@@ -802,11 +809,12 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                 if(status1.equals("PENDING")){
                     processVo1.setStatus("进行中");
                     process.add(processVo1);
-                }else if(status1.equals("APPROVED") || status1.equals("REJECTED") || status1.equals("CANCELED") || status1.equals("DELETED")
-                        || status1.equals("DONE")) {
+                }else if(status1.equals("APPROVED") || status1.equals("REJECTED") || status1.equals("DONE")) {
                     processVo1.setStatus("结束");
                     processVo1.setFinishTime(taskList.get(i).getEndTime());
                     process.add(processVo1);
+                }else if(status1.equals("CANCELED") || status1.equals("DELETED")){
+                    processVo1.setStatus("已撤销");
                 }else {
                     processVo1.setStatus("未开始");
                     process.add(processVo1);
@@ -818,11 +826,12 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                 if(status1.equals("PENDING")){
                     processVo1.setStatus("进行中");
                     process.add(processVo1);
-                }else if(status1.equals("APPROVED") || status1.equals("REJECTED") || status1.equals("CANCELED") || status1.equals("DELETED")
-                        || status1.equals("DONE")) {
+                }else if(status1.equals("APPROVED") || status1.equals("REJECTED") || status1.equals("DONE")) {
                     processVo1.setStatus("结束");
                     processVo1.setFinishTime(taskList.get(i).getEndTime());
                     process.add(processVo1);
+                }else if(status1.equals("CANCELED") || status1.equals("DELETED")){
+                    processVo1.setStatus("已撤销");
                 }else {
                     processVo1.setStatus("未开始");
                     process.add(processVo1);
@@ -834,11 +843,12 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                 if(status1.equals("PENDING")){
                     processVo1.setStatus("进行中");
                     process.add(processVo1);
-                }else if(status1.equals("APPROVED") || status1.equals("REJECTED") || status1.equals("CANCELED") || status1.equals("DELETED")
-                        || status1.equals("DONE")){
+                }else if(status1.equals("APPROVED") || status1.equals("REJECTED") || status1.equals("DONE")){
                     processVo1.setStatus("结束");
                     processVo1.setFinishTime(taskList.get(i).getEndTime());
                     process.add(processVo1);
+                }else if(status1.equals("CANCELED") || status1.equals("DELETED")){
+                    processVo1.setStatus("已撤销");
                 }else {
                     processVo1.setStatus("未开始");
                     process.add(processVo1);
@@ -850,11 +860,12 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                 if(status1.equals("PENDING")){
                     processVo1.setStatus("进行中");
                     process.add(processVo1);
-                }else if(status1.equals("APPROVED") || status1.equals("REJECTED") || status1.equals("CANCELED") || status1.equals("DELETED")
-                        || status1.equals("DONE")){
+                }else if(status1.equals("APPROVED") || status1.equals("REJECTED") || status1.equals("DONE")){
                     processVo1.setStatus("结束");
                     processVo1.setFinishTime(taskList.get(i).getEndTime());
                     process.add(processVo1);
+                }else if(status1.equals("CANCELED") || status1.equals("DELETED")){
+                    processVo1.setStatus("已撤销");
                 }else {
                     processVo1.setStatus("未开始");
                     process.add(processVo1);
@@ -922,12 +933,13 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                 return "0";
 
             case "APPROVED":    // 已同意
-            case "CANCELED":    // 已撤销
-            case "DELETED":     // 已删除
             case "HIDDEN":      // 已隐藏
                 return "1";
             case "REJECTED":    // 已拒绝或者已驳回
                 return "2";
+            case "CANCELED":    // 已撤销
+            case "DELETED":     // 已删除
+                return "3";
             default:
                 return "未知状态(" + status + ")";
         }
