@@ -1,29 +1,36 @@
 package com.ruoyi.approval.main.controller;
 
-import com.ruoyi.approval.flow.domain.CostEstimationApprovalDetailsFlow;
-import com.ruoyi.approval.flow.service.ICostEstimationApprovalDetailsFlowService;
-import com.ruoyi.approval.main.domain.CostEstimationApprovalMain;
-import com.ruoyi.approval.main.dto.ApprovalRequestDto;
-import com.ruoyi.approval.main.service.ICostEstimationApprovalMainService;
-import com.ruoyi.approval.main.vo.ApprovalProcessVo;
-import com.ruoyi.common.annotation.Anonymous;
-import com.ruoyi.common.annotation.Log;
-import com.ruoyi.common.core.controller.BaseController;
-import com.ruoyi.common.core.domain.AjaxResult;
-import com.ruoyi.common.core.page.TableDataInfo;
-import com.ruoyi.common.enums.BusinessType;
-import com.ruoyi.common.utils.poi.ExcelUtil;
-import com.ruoyi.feishu.config.FeishuConfig;
-import com.ruoyi.product.domain.CostEstimationProduct;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.web.bind.annotation.*;
-
-import javax.servlet.http.HttpServletResponse;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
+import javax.servlet.http.HttpServletResponse;
+
+import com.alibaba.fastjson2.JSONObject;
+import com.ruoyi.approval.detail.domain.CostEstimationApprovalDetails;
+import com.ruoyi.approval.flow.domain.CostEstimationApprovalDetailsFlow;
+import com.ruoyi.approval.instances.domain.CostEstimationApprovalInstanceDetail;
+import com.ruoyi.approval.instances.domain.CostEstimationApprovalTask;
+import com.ruoyi.approval.instances.service.ICostEstimationApprovalInstanceDetailsService;
+import com.ruoyi.approval.main.domain.CostEstimationApprovalMain;
+import com.ruoyi.approval.main.dto.ApprovalRequestDto;
+import com.ruoyi.approval.main.service.ICostEstimationApprovalMainService;
+import com.ruoyi.approval.main.vo.ApprovalProcessVo;
+import com.ruoyi.common.IdGenerator;
+import com.ruoyi.common.annotation.Anonymous;
+import com.ruoyi.feishu.config.FeishuConfig;
+import com.ruoyi.feishu.service.FeishuApprovalService;
+import com.ruoyi.product.domain.CostEstimationProduct;
+import org.checkerframework.checker.units.qual.A;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.*;
+import com.ruoyi.common.annotation.Log;
+import com.ruoyi.common.core.controller.BaseController;
+import com.ruoyi.common.core.domain.AjaxResult;
+import com.ruoyi.common.enums.BusinessType;
+import com.ruoyi.common.utils.poi.ExcelUtil;
+import com.ruoyi.common.core.page.TableDataInfo;
 
 /**
  * 成本测算审批主Controller
@@ -37,11 +44,9 @@ public class CostEstimationApprovalMainController extends BaseController
 {
     @Autowired
     private ICostEstimationApprovalMainService costEstimationApprovalMainService;
-    @Autowired
-    private FeishuConfig config;
 
     @Autowired
-    private ICostEstimationApprovalDetailsFlowService costEstimationApprovalDetailsFlowService;
+    private FeishuConfig config;
 
 
 
@@ -63,7 +68,7 @@ public class CostEstimationApprovalMainController extends BaseController
 
 
 
-    @PreAuthorize("@ss.hasPermi('approval:main:list')")
+    @PreAuthorize("@ss.hasPermi('approval:main:pass')")
     @PostMapping("/approvePass")
     //@Anonymous
     public AjaxResult approvePass(@RequestBody Map<String, String> map) {
@@ -76,16 +81,6 @@ public class CostEstimationApprovalMainController extends BaseController
             dto.setApprovalCode(config.getApprovalCodeNew());
             costEstimationApprovalMainService.approveTask(dto.getTaskId(), dto.getOperatorOpenId(), dto.getApprovalCode(),
                     dto.getInstanceCode());
-
-            //更新审批状态
-            CostEstimationApprovalDetailsFlow costEstimationApprovalDetailsFlow = new CostEstimationApprovalDetailsFlow();
-            costEstimationApprovalDetailsFlow.setDef2(map.get("nodeId"));
-            List<CostEstimationApprovalDetailsFlow> costEstimationApprovalDetailsFlows = costEstimationApprovalDetailsFlowService.selectCostEstimationApprovalDetailsFlowList(costEstimationApprovalDetailsFlow);
-            for (CostEstimationApprovalDetailsFlow flow : costEstimationApprovalDetailsFlows) {
-                // 1表示通过
-                flow.setApprovalStatus(1L);
-                costEstimationApprovalDetailsFlowService.updateCostEstimationApprovalDetailsFlow(flow);
-            }
             return AjaxResult.success();
         } catch (Exception e) {
             return AjaxResult.error("审批失败: " + e.getMessage());
