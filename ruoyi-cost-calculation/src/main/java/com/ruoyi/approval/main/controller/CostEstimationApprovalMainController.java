@@ -9,6 +9,8 @@ import javax.servlet.http.HttpServletResponse;
 import com.alibaba.fastjson2.JSONObject;
 import com.ruoyi.approval.detail.domain.CostEstimationApprovalDetails;
 import com.ruoyi.approval.flow.domain.CostEstimationApprovalDetailsFlow;
+import com.ruoyi.approval.flow.service.ICostEstimationApprovalDetailsFlowService;
+import com.ruoyi.approval.flow.service.impl.CostEstimationApprovalDetailsFlowServiceImpl;
 import com.ruoyi.approval.instances.domain.CostEstimationApprovalInstanceDetail;
 import com.ruoyi.approval.instances.domain.CostEstimationApprovalTask;
 import com.ruoyi.approval.instances.service.ICostEstimationApprovalInstanceDetailsService;
@@ -48,6 +50,9 @@ public class CostEstimationApprovalMainController extends BaseController
     @Autowired
     private FeishuConfig config;
 
+    @Autowired
+    private ICostEstimationApprovalDetailsFlowService costEstimationApprovalDetailsFlowService;
+
 
 
     /**
@@ -74,13 +79,23 @@ public class CostEstimationApprovalMainController extends BaseController
     public AjaxResult approvePass(@RequestBody Map<String, String> map) {
         try {
             //置换成审批所需必要参数
-            ApprovalRequestDto  dto= costEstimationApprovalMainService.selectApprovalParams(map);
+            ApprovalRequestDto dto = costEstimationApprovalMainService.selectApprovalParams(map);
             if (dto == null) {
                 return AjaxResult.error("审批参数错误");
             }
             dto.setApprovalCode(config.getApprovalCodeNew());
             costEstimationApprovalMainService.approveTask(dto.getTaskId(), dto.getOperatorOpenId(), dto.getApprovalCode(),
                     dto.getInstanceCode());
+
+            //更新审批状态
+            CostEstimationApprovalDetailsFlow costEstimationApprovalDetailsFlow = new CostEstimationApprovalDetailsFlow();
+            costEstimationApprovalDetailsFlow.setDef2(map.get("nodeId"));
+            List<CostEstimationApprovalDetailsFlow> costEstimationApprovalDetailsFlows = costEstimationApprovalDetailsFlowService.selectCostEstimationApprovalDetailsFlowList(costEstimationApprovalDetailsFlow);
+            for (CostEstimationApprovalDetailsFlow flow : costEstimationApprovalDetailsFlows) {
+                // 1表示通过
+                flow.setApprovalStatus(1L);
+                costEstimationApprovalDetailsFlowService.updateCostEstimationApprovalDetailsFlow(flow);
+            }
             return AjaxResult.success();
         } catch (Exception e) {
             return AjaxResult.error("审批失败: " + e.getMessage());
