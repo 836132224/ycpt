@@ -57,7 +57,7 @@ public class CostEstimationApprovalInstanceController extends BaseController {
         return AjaxResult.success("成功保存 " + result.getJSONObject("data").getJSONArray("instance_list").size() + " 条审批实例");
     }
 
-    @Scheduled(cron = "0 0/5 * * * ?") // 每5分钟执行一次
+//    @Scheduled(cron = "0 0/5 * * * ?") // 每5分钟执行一次
     public void syncApprovalInstances() {
         String approvalCode = "3D43E545-7892-4BF4-B9B3-A681F2EA83F4";
         JSONObject result = approvalService.searchApprovalInstancesByCode(approvalCode);

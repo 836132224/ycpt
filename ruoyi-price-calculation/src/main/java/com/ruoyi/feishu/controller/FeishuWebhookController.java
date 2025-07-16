@@ -8,6 +8,7 @@ import com.ruoyi.feishu.dto.ApprovalBotMessageDTO;
 import com.ruoyi.feishu.dto.FeishuEvent;
 import com.ruoyi.feishu.service.FeishuApprovalService;
 import com.ruoyi.feishu.service.FeishuNewApprovalService;
+import com.ruoyi.feishu.service.impl.ApprovalAsyncService;
 import com.ruoyi.pricemechanismfillingmain.domain.PriceMechanismFillingMain;
 import com.ruoyi.pricemechanismfillingmain.service.IPriceMechanismFillingMainService;
 import lombok.extern.slf4j.Slf4j;
@@ -40,6 +41,10 @@ public class FeishuWebhookController {
 
     @Autowired
     private RestTemplate restTemplate;
+
+    @Autowired
+    private ApprovalAsyncService approvalAsyncService; // 注入异步服务
+
 
 
     @PostMapping("/send-bot-message")
@@ -236,21 +241,19 @@ public class FeishuWebhookController {
                 // 构造请求参数
                 MultiValueMap<String, String> params = new LinkedMultiValueMap<>();
                 params.add("approvalCode", approvalCodeNew);
-                log.info("调用接口之前");
-                // 使用 RestTemplate 转发请求
                 String url = "http://172.16.13.142:8080/cost/details/saveApprovals";
-                ResponseEntity<String> result = restTemplate.postForEntity(url, params, String.class);
-                log.info("调用接口之后的返回参数 {}", result);
-                // 根据转发结果返回响应
-                if (result.getStatusCode().is2xxSuccessful()) {
-                    response.put("code", 200);
-                    response.put("msg", "success");
-                } else {
-                    response.put("code", 500);
-                    response.put("msg", "转发请求失败");
-                }
+
+                log.info("延迟调用 saveApprovals 接口，将在10秒后执行");
+
+                // 异步延迟执行
+                approvalAsyncService.delayCallSaveApprovals(url, params);
+
+                // 立即返回成功，避免飞书 webhook 超时
+                response.put("code", 200);
+                response.put("msg", "success");
                 return response;
             }
+
 
             // 默认返回成功（HTTP 200）
             response.put("code", 200);
