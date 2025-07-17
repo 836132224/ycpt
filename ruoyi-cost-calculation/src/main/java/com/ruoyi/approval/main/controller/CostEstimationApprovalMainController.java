@@ -8,6 +8,7 @@ import com.ruoyi.approval.main.service.ICostEstimationApprovalMainService;
 import com.ruoyi.approval.main.vo.ApprovalProcessVo;
 import com.ruoyi.common.annotation.Anonymous;
 import com.ruoyi.common.annotation.Log;
+import com.ruoyi.common.annotation.RepeatSubmit;
 import com.ruoyi.common.core.controller.BaseController;
 import com.ruoyi.common.core.domain.AjaxResult;
 import com.ruoyi.common.core.page.TableDataInfo;
@@ -160,6 +161,7 @@ public class CostEstimationApprovalMainController extends BaseController
     @PreAuthorize("@ss.hasPermi('approval:main:add')")
     @Log(title = "成本测算审批主", businessType = BusinessType.INSERT)
     @PostMapping
+    @RepeatSubmit(interval = 2000, message = "请求过于频繁,请勿重复提交")
     public AjaxResult add(@RequestBody CostEstimationApprovalMain costEstimationApprovalMain)
     {
         return toAjax(costEstimationApprovalMainService.insertCostEstimationApprovalMain(costEstimationApprovalMain));
