@@ -244,8 +244,14 @@ const resetQuery = () => {
   getList()
 };
 function handleExport () {
+  const params = { ...queryParams.value }
+  if (queryParams.value.approvalTime.length > 0) {
+    params.approvalTime = undefined
+    params.startTime = queryParams.value.approvalTime[0]
+    params.endTime = queryParams.value.approvalTime[1]
+  }
   proxy.download('system/pricemechanismfillingmain/export', {
-    ...queryParams.value
+    ...params
   }, `${activeName.value == 0 ? "达播" : "自播"}价格测算机制_${new Date().getTime()}.xlsx`)
 }
 
