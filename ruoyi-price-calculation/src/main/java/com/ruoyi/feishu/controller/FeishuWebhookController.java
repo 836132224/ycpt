@@ -238,15 +238,19 @@ public class FeishuWebhookController {
                 return response;
             } else if (approvalCode.equals(feishuConfig.getApprovalCodeNew())) {
                 String approvalCodeNew = feishuConfig.getApprovalCodeNew();
+                String instanceId = request.getEvent().getInstance_code();
                 // 构造请求参数
                 MultiValueMap<String, String> params = new LinkedMultiValueMap<>();
-                params.add("approvalCode", approvalCodeNew);
-                String url = "http://172.16.13.142:8080/cost/details/saveApprovals";
+                params.add("instanceCode", instanceId);
+                String url = "http://172.16.13.142:8080/cost/details/getInstance";
 
                 log.info("延迟调用 saveApprovals 接口，将在10秒后执行");
 
+                ResponseEntity<String> result = restTemplate.postForEntity(url, params, String.class);
+                System.out.println("调用 saveApprovals 接口返回：" + result.getBody());
+
                 // 异步延迟执行
-                approvalAsyncService.delayCallSaveApprovals(url, params);
+//                approvalAsyncService.delayCallSaveApprovals(url, params);
 
                 // 立即返回成功，避免飞书 webhook 超时
                 response.put("code", 200);

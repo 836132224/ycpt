@@ -17,16 +17,14 @@ import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.feishu.config.FeishuConfig;
 import com.ruoyi.feishu.service.FeishuApprovalService;
 import lombok.extern.slf4j.Slf4j;
+import org.checkerframework.checker.units.qual.A;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.parameters.P;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 import org.springframework.web.client.RestTemplate;
 
 import java.util.List;
@@ -50,6 +48,53 @@ public class CostEstimationApprovalInstanceDetailsController extends BaseControl
 
     @Autowired
     private ICostEstimationApprovalMainService costEstimationApprovalMainService;
+
+
+    @GetMapping("/getInstance")
+    @Anonymous
+    public AjaxResult getInstance(@RequestParam String instanceCode){
+        JSONObject jsonObject = approvalService.searchApprovalInstances(instanceCode);
+        JSONObject approval = jsonObject.getJSONObject("data");
+        CostEstimationApprovalInstanceDetail instance = new CostEstimationApprovalInstanceDetail();
+        instance.setApprovalCode(approval.getString("approval_code"));
+        instance.setApprovalName(approval.getString("approval_name"));
+        instance.setDepartmentId(approval.getString("department_id"));
+        instance.setEndTime(DateUtils.formatTimestamp(approval.getLong("end_time")));
+        instance.setForm(approval.getString("form"));
+        instance.setInstanceCode(approval.getString("instance_code"));
+        instance.setOpenId(approval.getString("open_id"));
+        instance.setReverted(approval.getBoolean("reverted"));
+        instance.setSerialNumber(approval.getString("serial_number"));
+        instance.setStartTime(DateUtils.formatTimestamp(approval.getLong("start_time")));
+        instance.setStatus(approval.getString("status"));
+
+        // 插入主表
+        instanceService.insertInstance(instance);
+        costEstimationApprovalMainService.updateByInstanceCode(instance);
+
+        // 获取 instance_list 数组
+        JSONArray taskList = approval.getJSONArray("task_list");
+        for (int i = 0; i < taskList.size(); i++) {
+
+            CostEstimationApprovalTask task = new CostEstimationApprovalTask();
+            task.setInstanceCode(instanceCode);
+            task.setTaskId(taskList.getJSONObject(i).getString("id"));
+            task.setNodeId(taskList.getJSONObject(i).getString("node_id"));
+            task.setNodeName(taskList.getJSONObject(i).getString("node_name"));
+            task.setOpenId(taskList.getJSONObject(i).getString("open_id"));
+            task.setStartTime(taskList.getJSONObject(i).getString("start_time"));
+            task.setEndTime(taskList.getJSONObject(i).getString("end_time"));
+            task.setStatus(taskList.getJSONObject(i).getString("status"));
+            task.setType(taskList.getJSONObject(i).getString("type"));
+
+            instanceService.insertTask(task);
+
+            System.out.println("Instance Code: " + instanceCode);
+            System.out.println("审批实例数据："+ instance);
+        }
+        return AjaxResult.success(jsonObject);
+    }
+
 
 
     @PostMapping("/saveApprovals")

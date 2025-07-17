@@ -1,6 +1,8 @@
 package com.ruoyi.feishu.config;
 
+import com.lark.oapi.Client;
 import org.springframework.boot.context.properties.ConfigurationProperties;
+import org.springframework.context.annotation.Bean;
 import org.springframework.stereotype.Component;
 
 /**
@@ -96,5 +98,12 @@ public class FeishuConfig {
 
     public void setUserInfoUrl(String userInfoUrl) {
         this.userInfoUrl = userInfoUrl;
+    }
+
+
+    @Bean
+    public Client feishuClient() {
+        return Client.newBuilder(appId, appSecret)
+                .build();
     }
 }

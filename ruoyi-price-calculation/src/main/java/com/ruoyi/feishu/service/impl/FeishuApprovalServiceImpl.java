@@ -513,6 +513,13 @@ public class FeishuApprovalServiceImpl implements FeishuApprovalService {
     }
 
     @Override
+    public JSONObject searchApprovalInstances(String instanceCode) {
+        JSONObject approvalInstance = getApprovalStatus(instanceCode);
+        return approvalInstance;
+
+    }
+
+    @Override
     public void syncAllPendingApprovals() {
         PriceMechanismFillingMain priceMechanismFillingMain = new PriceMechanismFillingMain();
         List<PriceMechanismFillingMain> priceMechanismFillingMains = priceMechanismFillingMainMapper.selectPriceMechanismFillingMainList(priceMechanismFillingMain);

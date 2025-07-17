@@ -72,6 +72,8 @@ public interface FeishuApprovalService {
      */
     public void syncAllPendingApprovals();
 
+    public JSONObject searchApprovalInstances(String instanceCode);
+
     /**
      * 根据审批模板 code 查询所有审批实例
      *
