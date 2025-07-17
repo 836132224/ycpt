@@ -38,7 +38,7 @@ public class MechanismExportDto extends BaseEntity {
 
     /** 平台name */
     @Excel(name = "平台")
-    private String plaformName;
+    private String platformName;
 
     /** 大促等级name */
     @Excel(name = "大促等级")

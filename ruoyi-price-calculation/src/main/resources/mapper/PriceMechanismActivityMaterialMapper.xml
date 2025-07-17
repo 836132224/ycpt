@@ -153,7 +153,7 @@
         pmfm.dept_id as deptId,
         pmfm.user_phone as userPhone,
         pmfm.user_name as userName,
-        pmfm.platform_name as plaformName,
+        pmfm.platform_name as platformName,
         pmfm.promotion_level_name as promotionLevelName,
         pmfm.expert_name as expertName,
         pmfm.expert_level_name as expertLevelName,
@@ -222,7 +222,7 @@
             <if test="expertName != null">and pmfm.expert_name = #{expertName}</if>
             <if test="userPhone != null">and pmfm.user_phone = #{userPhone}</if>
             <if test="userName != null">and pmfm.user_name = #{userName}</if>
-            <if test="plaformName != null">and pmfm.platform_name = #{plaformName}</if>
+            <if test="platformName != null">and pmfm.platform_name = #{platformName}</if>
             <if test="startTime != null and endTime != null">
                 and pmfm.approval_creation_time between #{startTime} and #{endTime}
             </if>
