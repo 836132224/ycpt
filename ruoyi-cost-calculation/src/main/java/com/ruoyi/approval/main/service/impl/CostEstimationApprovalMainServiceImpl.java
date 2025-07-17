@@ -255,7 +255,7 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
             log.info("唯一登录名数量:"+uniqueLoginNameCount);
             System.out.println("唯一登录名数量:"+uniqueLoginNameCount);
             for (int i = 0; i < productList.size(); i++) {
-                productList.get(i).setDef3(String.valueOf(uniqueIdCount));
+                productList.get(i).setDef4(String.valueOf(uniqueIdCount));
                 productList.get(i).setDef5(String.valueOf(uniqueLoginNameCount));
             }
             estimationApprovalMain.setCostEstimationProductList(productList);
