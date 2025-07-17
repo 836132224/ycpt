@@ -4,6 +4,7 @@ import com.ruoyi.approval.flow.domain.CostEstimationApprovalDetailsFlow;
 import com.ruoyi.approval.main.dto.ApprovalRequestDto;
 import com.ruoyi.common.annotation.DataScope;
 import com.ruoyi.common.annotation.DataSource;
+import com.ruoyi.common.core.domain.BaseEntity;
 import com.ruoyi.common.enums.DataSourceType;
 
 import java.util.List;
@@ -34,6 +35,8 @@ public interface CostEstimationApprovalDetailsFlowMapper
      */
     @DataScope(deptAlias = "d", userAlias = "su")
     public List<CostEstimationApprovalDetailsFlow> selectCostEstimationApprovalDetailsFlowList(CostEstimationApprovalDetailsFlow costEstimationApprovalDetailsFlow);
+    @DataScope()
+    public List<CostEstimationApprovalDetailsFlow> selectCostEstimationApprovalDetailsFlowListFor1(BaseEntity map);
 
 
      List<Map<String,String>> selectApprovalCountByLoginName(String loginName);
@@ -72,5 +75,6 @@ public interface CostEstimationApprovalDetailsFlowMapper
 
     int batchInsert(List<CostEstimationApprovalDetailsFlow> flowList);
 
-    ApprovalRequestDto selectApprovalParams(Map<String,String> dto);
+    @DataScope()
+    ApprovalRequestDto selectApprovalParams(BaseEntity map);
 }

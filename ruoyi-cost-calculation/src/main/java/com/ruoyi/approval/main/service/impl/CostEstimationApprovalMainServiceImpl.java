@@ -22,6 +22,7 @@ import com.ruoyi.approval.main.mapper.NodeMappingMapper;
 import com.ruoyi.approval.main.service.ICostEstimationApprovalMainService;
 import com.ruoyi.approval.main.vo.ApprovalProcessVo;
 import com.ruoyi.common.IdGenerator;
+import com.ruoyi.common.core.domain.BaseEntity;
 import com.ruoyi.common.core.domain.entity.SysRole;
 import com.ruoyi.common.core.domain.entity.SysUser;
 import com.ruoyi.common.exception.FeishuApiException;
@@ -33,7 +34,6 @@ import com.ruoyi.feishu.config.FeishuConfig;
 import com.ruoyi.feishu.domain.messageEntity.TextMessage;
 import com.ruoyi.feishu.service.FeishuApprovalService;
 import com.ruoyi.materialarchive.service.IMaterialArchiveService;
-import com.ruoyi.materialarchive.service.impl.MaterialArchiveServiceImpl;
 import com.ruoyi.product.domain.CostEstimationProduct;
 import com.ruoyi.product.mapper.CostEstimationProductMapper;
 import com.ruoyi.resultprice.domain.CostEstimationCalculationResult;
@@ -757,8 +757,8 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
     }
 
 
-    public ApprovalRequestDto selectApprovalParams(Map<String,String> dto) {
-         return costEstimationApprovalDetailsFlowMapper.selectApprovalParams(dto);
+    public ApprovalRequestDto selectApprovalParams(BaseEntity map) {
+         return costEstimationApprovalDetailsFlowMapper.selectApprovalParams(map);
     }
 
     /**

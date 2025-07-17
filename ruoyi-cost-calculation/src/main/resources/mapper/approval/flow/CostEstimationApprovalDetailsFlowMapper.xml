@@ -89,6 +89,42 @@
 
     </select>
 
+
+    <select id="selectCostEstimationApprovalDetailsFlowListFor1" parameterType="com.ruoyi.common.core.domain.BaseEntity" resultMap="CostEstimationApprovalDetailsFlowResult">
+        SELECT
+        ceadf.id,
+        ceadf.create_time,
+        ceadf.approval_details_id,
+        ceadf.approval_node,
+        ceadf.login_name,
+        ceadf.has_sure,
+        ceadf.reason,
+        ceadf.approval_status,
+        ceadf.approval_remark,
+        ceadf.create_by,
+        ceadf.update_by,
+        ceadf.update_time,
+        ceadf.del_flag,
+        ceadf.def1,
+        ceadf.def2,
+        ceadf.def3,
+        ceadf.def4,
+        ceadf.def5
+        FROM
+        cost_estimation_approval_details_flow ceadf
+        where 1=1
+        and ceadf.def2 = #{params.nodeId}
+        and ceadf.approval_details_id in (
+        SELECT
+        b.id
+        from cost_estimation_approval_main a
+        left join cost_estimation_approval_details b
+        on a.id = b.approval_id
+        where a.approval_id = #{params.instanceCode}
+        )
+    </select>
+
+
     <select id="selectApprovalCountByLoginName" parameterType="String" resultType="java.util.Map">
         SELECT
         approval_status,
@@ -116,16 +152,21 @@
     </select>
 
 
-    <select id="selectApprovalParams" parameterType="java.util.Map" resultType="com.ruoyi.approval.main.dto.ApprovalRequestDto">
+    <select id="selectApprovalParams" parameterType="com.ruoyi.common.core.domain.BaseEntity" resultType="com.ruoyi.approval.main.dto.ApprovalRequestDto">
         SELECT
         task_id AS 'taskId',
         open_id AS 'operatorOpenId',
         instance_code AS 'instanceCode'
         from
         cost_estimation_approval_task c
+        left join
+        <if test="params.dataSourceAlias != null and params.dataSourceAlias != ''">
+            ${params.dataSourceAlias}
+        </if>
+        sys_user s ON c.open_id = s.feishu_user_id AND s.del_flag = '0'
         where 1=1
-        and c.node_id = #{nodeId}
-        and c.instance_code = #{instanceCode}
+        and c.node_id = #{params.nodeId}
+        and c.instance_code = #{params.instanceCode}
         limit 1
     </select>
 

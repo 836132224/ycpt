@@ -1,5 +1,6 @@
 package com.ruoyi.approval.main.controller;
 
+import com.ruoyi.approval.detail.service.ICostEstimationApprovalDetailsService;
 import com.ruoyi.approval.flow.domain.CostEstimationApprovalDetailsFlow;
 import com.ruoyi.approval.flow.service.ICostEstimationApprovalDetailsFlowService;
 import com.ruoyi.approval.main.domain.CostEstimationApprovalMain;
@@ -11,6 +12,7 @@ import com.ruoyi.common.annotation.Log;
 import com.ruoyi.common.annotation.RepeatSubmit;
 import com.ruoyi.common.core.controller.BaseController;
 import com.ruoyi.common.core.domain.AjaxResult;
+import com.ruoyi.common.core.domain.BaseEntity;
 import com.ruoyi.common.core.page.TableDataInfo;
 import com.ruoyi.common.enums.BusinessType;
 import com.ruoyi.common.utils.poi.ExcelUtil;
@@ -23,7 +25,6 @@ import org.springframework.web.bind.annotation.*;
 import javax.servlet.http.HttpServletResponse;
 import java.util.Comparator;
 import java.util.List;
-import java.util.Map;
 import java.util.stream.Collectors;
 
 /**
@@ -44,6 +45,9 @@ public class CostEstimationApprovalMainController extends BaseController
 
     @Autowired
     private ICostEstimationApprovalDetailsFlowService costEstimationApprovalDetailsFlowService;
+
+    @Autowired
+    private ICostEstimationApprovalDetailsService costEstimationApprovalDetailsService;
 
 
 
@@ -68,26 +72,33 @@ public class CostEstimationApprovalMainController extends BaseController
     @PreAuthorize("@ss.hasPermi('approval:main:pass')")
     @PostMapping("/approvePass")
     //@Anonymous
-    public AjaxResult approvePass(@RequestBody Map<String, String> map) {
+    public AjaxResult approvePass(@RequestBody BaseEntity entity) {
         try {
             //置换成审批所需必要参数
-            ApprovalRequestDto dto = costEstimationApprovalMainService.selectApprovalParams(map);
+            ApprovalRequestDto dto = costEstimationApprovalMainService.selectApprovalParams(entity);
             if (dto == null) {
                 return AjaxResult.error("审批参数错误");
             }
             dto.setApprovalCode(config.getApprovalCodeNew());
             costEstimationApprovalMainService.approveTask(dto.getTaskId(), dto.getOperatorOpenId(), dto.getApprovalCode(),
                     dto.getInstanceCode());
-
             //更新审批状态
-            CostEstimationApprovalDetailsFlow costEstimationApprovalDetailsFlow = new CostEstimationApprovalDetailsFlow();
-            costEstimationApprovalDetailsFlow.setDef2(map.get("nodeId"));
-            List<CostEstimationApprovalDetailsFlow> costEstimationApprovalDetailsFlows = costEstimationApprovalDetailsFlowService.selectCostEstimationApprovalDetailsFlowList(costEstimationApprovalDetailsFlow);
+            List<CostEstimationApprovalDetailsFlow> costEstimationApprovalDetailsFlows = costEstimationApprovalDetailsFlowService.selectCostEstimationApprovalDetailsFlowListFor1(entity);
             for (CostEstimationApprovalDetailsFlow flow : costEstimationApprovalDetailsFlows) {
                 // 1表示通过
                 flow.setApprovalStatus(1L);
                 costEstimationApprovalDetailsFlowService.updateCostEstimationApprovalDetailsFlow(flow);
             }
+            CostEstimationApprovalMain costEstimationApprovalMain = new CostEstimationApprovalMain();
+            costEstimationApprovalMain.setApprovalId(entity.getParams().get("instanceCode").toString());
+            List<CostEstimationApprovalMain> costEstimationApprovalMains = costEstimationApprovalMainService.selectCostEstimationApprovalMainList(costEstimationApprovalMain);
+            for (CostEstimationApprovalMain main : costEstimationApprovalMains) {
+                //更新主表状态
+                //审批进行中
+                main.setApprovalStatus("4");
+                costEstimationApprovalMainService.updateCostEstimationApprovalMain(main);
+            }
+
             return AjaxResult.success();
         } catch (Exception e) {
             return AjaxResult.error("审批失败: " + e.getMessage());

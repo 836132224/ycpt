@@ -1,6 +1,7 @@
 package com.ruoyi.approval.flow.service;
 
 import com.ruoyi.approval.flow.domain.CostEstimationApprovalDetailsFlow;
+import com.ruoyi.common.core.domain.BaseEntity;
 
 import java.util.List;
 import java.util.Map;
@@ -28,6 +29,8 @@ public interface ICostEstimationApprovalDetailsFlowService
      * @return 人员确认集合
      */
     public List<CostEstimationApprovalDetailsFlow> selectCostEstimationApprovalDetailsFlowList(CostEstimationApprovalDetailsFlow costEstimationApprovalDetailsFlow);
+
+    public List<CostEstimationApprovalDetailsFlow> selectCostEstimationApprovalDetailsFlowListFor1(BaseEntity entity);
 
 
 

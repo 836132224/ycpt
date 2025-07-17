@@ -6,12 +6,11 @@ import com.ruoyi.approval.instances.domain.CostEstimationApprovalInstanceDetail;
 import com.ruoyi.approval.main.domain.CostEstimationApprovalMain;
 import com.ruoyi.approval.main.dto.ApprovalRequestDto;
 import com.ruoyi.approval.main.vo.ApprovalProcessVo;
+import com.ruoyi.common.core.domain.BaseEntity;
 import org.springframework.http.HttpMethod;
 
 import javax.validation.constraints.NotBlank;
 import java.util.List;
-import java.util.Map;
-import java.util.Set;
 
 /**
  * 成本测算审批主Service接口
@@ -85,7 +84,7 @@ public interface ICostEstimationApprovalMainService
                             String approvalCode, String instanceCode );
 
 
-    ApprovalRequestDto selectApprovalParams(Map<String,String> map);
+    ApprovalRequestDto selectApprovalParams(BaseEntity map);
 
     CostEstimationApprovalDetailsFlow approveTaskDetail(CostEstimationApprovalDetailsFlow costEstimationApprovalDetails);
 

@@ -4,6 +4,7 @@ import cn.hutool.core.util.IdUtil;
 import com.ruoyi.approval.flow.domain.CostEstimationApprovalDetailsFlow;
 import com.ruoyi.approval.flow.mapper.CostEstimationApprovalDetailsFlowMapper;
 import com.ruoyi.approval.flow.service.ICostEstimationApprovalDetailsFlowService;
+import com.ruoyi.common.core.domain.BaseEntity;
 import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.common.utils.SecurityUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -48,6 +49,14 @@ public class CostEstimationApprovalDetailsFlowServiceImpl implements ICostEstima
     {
         return costEstimationApprovalDetailsFlowMapper.selectCostEstimationApprovalDetailsFlowList(costEstimationApprovalDetailsFlow);
     }
+
+    @Override
+    public List<CostEstimationApprovalDetailsFlow> selectCostEstimationApprovalDetailsFlowListFor1(BaseEntity entity)
+    {
+        return costEstimationApprovalDetailsFlowMapper.selectCostEstimationApprovalDetailsFlowListFor1(entity);
+    }
+
+
 
 
     @Override
