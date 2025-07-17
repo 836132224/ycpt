@@ -27,7 +27,7 @@
     </el-form>
 
     <calculationTable v-model:queryParams="queryParams" v-model:apiName="apiNameTable"
-      @selection-change="handleSelectionChange" ref="tableRef" @submission="handleReport">
+      @selection-change="handleSelectionChange" ref="tableRef" @submission="handleReportOPen">
       <template #productColumn="{ innerRow, outerRow }">
         <el-button link type="primary" @click="handleAddQuote(innerRow)"
           v-if="outerRow.approvalStatus == 0 && JSON.parse(innerRow.def3).approvalStatus != 1"
@@ -70,6 +70,17 @@
         </span>
       </template>
     </el-dialog>
+    <el-dialog v-model="dialogVisible" title="提交" width="30%">
+      <span>是否确认提交?</span>
+      <template #footer>
+        <span class="dialog-footer">
+          <el-button @click="dialogVisible = false">取消</el-button>
+          <el-button type="primary" @click="handleReport" :loading="submitBtnLoad">
+            确认
+          </el-button>
+        </span>
+      </template>
+    </el-dialog>
   </div>
 </template>
 
@@ -77,7 +88,7 @@
 import { listMain, getMain, delMain, addMain, updateMain, updateMainBatch, listDetails } from "@/api/cost/calculation/main.js";
 import { updateCostFlow, approvePass } from "@/api/cost/index.js";
 import calculationTable from "../componts/calculationTable.vue";
-
+import { ElMessageBox } from 'element-plus'
 const { proxy } = getCurrentInstance();
 
 const ids = ref([]);
@@ -85,6 +96,9 @@ const single = ref(true);
 const multiple = ref(true);
 const apiNameTable = ref(listMain)
 const tableRef = ref(null)
+const submitBtnLoad = ref(false)
+const dialogVisible = ref(false)
+const info = ref({})
 const packPriceList = ref({
   open: false,
   id: null,
@@ -136,7 +150,8 @@ function handleExport () {
     ...queryParams.value
   }, `outpackprice_${new Date().getTime()}.xlsx`)
 }
-function handleReport (row, outerRow) {
+
+async function handleReportOPen (row, outerRow) {
   const data = outerRow.costEstimationProductList.map(res => JSON.parse(res.def3).hasSure)
   const isAllSame = data.some(item => item == undefined)
   if (isAllSame) {
@@ -144,14 +159,21 @@ function handleReport (row, outerRow) {
     return
   }
   if (row.def3) {
-    approvePass({
+    dialogVisible.value = true
+    info.value = {
       nodeId: JSON.parse(row.def3).def2,
-      instanceCode: outerRow.approvalId
-    }).then(res => {
-      proxy.$modal.msgSuccess("操作成功");
-      tableRef.value.getList();
-    })
+      instanceCode: outerRow.approvalId,
+      loginName: JSON.parse(row.def3).loginName
+    }
   }
+}
+async function handleReport () {
+  submitBtnLoad.value = true
+  await approvePass(info.value)
+  proxy.$modal.msgSuccess("操作成功");
+  submitBtnLoad.value = false
+  dialogVisible.value = false
+  await tableRef.value.getList();
 }
 function handleAddQuote (row) {
   packPriceList.value.open = true;

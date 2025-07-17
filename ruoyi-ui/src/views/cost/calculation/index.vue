@@ -63,7 +63,7 @@
           @handleUpdate="handleUpdateProduct" @delete="handleDeleteProduct" v-model:height="height">
         </productTable>
         <div style="align-self: end;margin-top: 10px;">
-          <el-button type="primary" @click="saveForm">提 交</el-button>
+          <el-button type="primary" @click="saveForm" :loading="submitLoading">提 交</el-button>
           <el-button @click="cancelBtn">取 消</el-button>
         </div>
       </div>
@@ -94,6 +94,7 @@ const validateRoi = (rule, value, callback) => {
 }
 const apiName = ref(listProduct)
 const apiNameTable = ref(listMain)
+const submitLoading = ref(false)
 const open = ref(false);
 const height = ref('30vh')
 const showSearch = ref(true);
@@ -372,10 +373,12 @@ function saveForm () {
     proxy.$message.error('主体不一致,请重新选择');
     return
   }
+  submitLoading.value = true
   addApprovalDetails({ hasSecond: 0, def1, costEstimationApprovalDetailsList: prodList.value }).then(res => {
     proxy.$modal.msgSuccess('测算提交成功');
     productTableRef.value?.getProductList();
     tableRef.value?.getList()
+    submitLoading.value = false
     cancelBtn()
   })
 }

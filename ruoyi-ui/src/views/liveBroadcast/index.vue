@@ -245,7 +245,9 @@ const resetQuery = () => {
 };
 function handleExport () {
   const params = { ...queryParams.value }
-  if (queryParams.value.approvalTime.length > 0) {
+  console.log(queryParams.value.approvalTime);
+
+  if (queryParams.value.approvalTime?.length > 0) {
     params.approvalTime = undefined
     params.startTime = queryParams.value.approvalTime[0]
     params.endTime = queryParams.value.approvalTime[1]

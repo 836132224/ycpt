@@ -243,7 +243,7 @@ const calcSpans = () => {
   let startIndex = 0;
 
   resultByIndex.value.forEach((item, index) => {
-    const def2Value = item.def3Parsed ? item.def3Parsed.def2 : null;
+    const def2Value = item.def3Parsed ? item.def3Parsed.loginName : null;
 
     if (index === 0) {
       // 第一行
