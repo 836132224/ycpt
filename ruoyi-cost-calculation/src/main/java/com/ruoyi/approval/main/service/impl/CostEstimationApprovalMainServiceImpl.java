@@ -51,6 +51,7 @@ import org.springframework.web.client.RestTemplate;
 
 import java.text.SimpleDateFormat;
 import java.util.*;
+import java.util.stream.Collectors;
 
 /**
  * 成本测算审批主Service业务层处理
@@ -232,6 +233,31 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                     return 0;
                 }
             });
+            Set<Long> uniqueIds = productList.stream()
+                    .map(CostEstimationProduct::getId)
+                    .filter(Objects::nonNull)
+                    .collect(Collectors.toSet());
+
+            Set<String> uniqueLoginNames = productList.stream()
+                    .map(product -> {
+                        if (StringUtils.isNotBlank(product.getDef3())) {
+                            JSONObject def3Json = JSON.parseObject(product.getDef3());
+                            return def3Json.getString("loginName");
+                        }
+                        return null;
+                    })
+                    .filter(StringUtils::isNotBlank)
+                    .collect(Collectors.toSet());
+
+            int uniqueIdCount = uniqueIds.size();
+            log.info("唯一产品ID数量:"+uniqueIdCount);
+            int uniqueLoginNameCount = uniqueLoginNames.size();
+            log.info("唯一登录名数量:"+uniqueLoginNameCount);
+            System.out.println("唯一登录名数量:"+uniqueLoginNameCount);
+            for (int i = 0; i < productList.size(); i++) {
+                productList.get(i).setDef3(String.valueOf(uniqueIdCount));
+                productList.get(i).setDef5(String.valueOf(uniqueLoginNameCount));
+            }
             estimationApprovalMain.setCostEstimationProductList(productList);
         }
         return costEstimationApprovalMains;
