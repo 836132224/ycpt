@@ -50,7 +50,7 @@ public class CostEstimationApprovalInstanceDetailsController extends BaseControl
     private ICostEstimationApprovalMainService costEstimationApprovalMainService;
 
 
-    @GetMapping("/getInstance")
+    @PostMapping("/getInstance")
     @Anonymous
     public AjaxResult getInstance(@RequestParam String instanceCode){
         JSONObject jsonObject = approvalService.searchApprovalInstances(instanceCode);

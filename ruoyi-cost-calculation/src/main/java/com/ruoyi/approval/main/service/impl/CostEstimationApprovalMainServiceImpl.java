@@ -446,27 +446,29 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                 formData.add(submitTimeObject);
 
                 String form = JSONArray.toJSONString(formData);
-                JSONObject jsonObject = feishuApprovalService.submitCBApproval(userId, form);
+                asyncSubmitApproval(userId, form, costEstimationApprovalMain);
 
-                if(costEstimationApprovalMain.getSubject().equals("0")){
-                    sendRemindMessageAsync("0");
-                }else if(costEstimationApprovalMain.getSubject().equals("1")){
-                    sendRemindMessageAsync("1");
-                }
-                //获取飞书审批id
-                String instanceCode = jsonObject.getJSONObject("data").getString("instance_code");
-                if (Objects.nonNull(instanceCode)) {
-                    for (int k = 0; k < costEstimationProductList.size(); k++) {
-                        costEstimationProductList.get(k).setApproveStatus(1L);
-                    }
-                    costEstimationProductMapper.updateBatch(costEstimationProductList);
-                } else {
-                    throw new RuntimeException("飞书审批提交失败，请联系财务信息部殷瑜泰！");
-                }
-                costEstimationApprovalMain.setApprovalId(instanceCode);
-                //根据审批实例获取审批状态
-                JSONObject approvalStatus = feishuApprovalService.getApprovalStatus(instanceCode);
-                costEstimationApprovalMainMapper.updateCostEstimationApprovalMain(costEstimationApprovalMain);
+//                JSONObject jsonObject = feishuApprovalService.submitCBApproval(userId, form);
+//
+//                if(costEstimationApprovalMain.getSubject().equals("0")){
+//                    sendRemindMessageAsync("0");
+//                }else if(costEstimationApprovalMain.getSubject().equals("1")){
+//                    sendRemindMessageAsync("1");
+//                }
+//                //获取飞书审批id
+//                String instanceCode = jsonObject.getJSONObject("data").getString("instance_code");
+//                if (Objects.nonNull(instanceCode)) {
+//                    for (int k = 0; k < costEstimationProductList.size(); k++) {
+//                        costEstimationProductList.get(k).setApproveStatus(1L);
+//                    }
+//                    costEstimationProductMapper.updateBatch(costEstimationProductList);
+//                } else {
+//                    throw new RuntimeException("飞书审批提交失败，请联系财务信息部李旗！");
+//                }
+//                costEstimationApprovalMain.setApprovalId(instanceCode);
+//                //根据审批实例获取审批状态
+//                JSONObject approvalStatus = feishuApprovalService.getApprovalStatus(instanceCode);
+//                costEstimationApprovalMainMapper.updateCostEstimationApprovalMain(costEstimationApprovalMain);
                 return i;
             }
         } else if (costEstimationApprovalMain.getHasSecond().equals("1")) {
@@ -482,7 +484,7 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
             costEstimationApprovalMainMapper.insertCostEstimationApprovalMain(costEstimationApprovalMain);
             List<CostEstimationApprovalDetails> costEstimationApprovalDetailsList = costEstimationApprovalMain.getCostEstimationApprovalDetailsList();
             if (costEstimationApprovalDetailsList == null || costEstimationApprovalDetailsList.size() == 0) {
-                throw new RuntimeException("该审批下产品列表为空，请联系财务信息部殷瑜泰！");
+                throw new RuntimeException("该审批下产品列表为空，请联系财务信息部李旗！");
             } else {
                 List<CostEstimationProduct> costEstimationProductList = new ArrayList<>();
                 for (CostEstimationApprovalDetails costEstimationApprovalDetails : costEstimationApprovalDetailsList) {
@@ -523,6 +525,32 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
         }
         return 1;
     }
+
+
+    @Async
+    public void asyncSubmitApproval(String userId, String form, CostEstimationApprovalMain costEstimationApprovalMain) {
+        try {
+            JSONObject jsonObject = feishuApprovalService.submitCBApproval(userId, form);
+
+            String instanceCode = jsonObject.getJSONObject("data").getString("instance_code");
+            if (Objects.nonNull(instanceCode)) {
+                List<CostEstimationProduct> costEstimationProductList = costEstimationApprovalMain.getCostEstimationProductList();
+                for (int k = 0; k < costEstimationProductList.size(); k++) {
+                    costEstimationProductList.get(k).setApproveStatus(1L);
+                }
+                costEstimationProductMapper.updateBatch(costEstimationProductList);
+            } else {
+                throw new RuntimeException("飞书审批提交失败，请联系财务信息部李旗！");
+            }
+
+            costEstimationApprovalMain.setApprovalId(instanceCode);
+            JSONObject approvalStatus = feishuApprovalService.getApprovalStatus(instanceCode);
+            costEstimationApprovalMainMapper.updateCostEstimationApprovalMain(costEstimationApprovalMain);
+        } catch (Exception e) {
+            log.error("异步提交审批失败", e);
+        }
+    }
+
 
     /**
      * 发送提醒消息
