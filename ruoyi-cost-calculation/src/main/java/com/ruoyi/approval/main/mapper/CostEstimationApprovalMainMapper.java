@@ -1,5 +1,6 @@
 package com.ruoyi.approval.main.mapper;
 
+import com.ruoyi.approval.instances.domain.CostEstimationApprovalTask;
 import com.ruoyi.approval.main.domain.CostEstimationApprovalMain;
 import com.ruoyi.approval.main.dto.UserRoleDto;
 import com.ruoyi.common.annotation.DataScope;

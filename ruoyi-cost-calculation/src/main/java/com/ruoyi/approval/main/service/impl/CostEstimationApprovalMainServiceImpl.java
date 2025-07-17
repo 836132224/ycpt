@@ -273,7 +273,6 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
 
         if (costEstimationApprovalMain.getHasSecond().equals("0")) {
             String value = "";
-            sendRemindMessageAsync(commonSubject);
             //1、获取提交需求时间
             Date tomorrow = DateUtils.addDays(DateUtils.getNowDate(), 1);
             SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
@@ -293,7 +292,7 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
 
             List<CostEstimationApprovalDetails> costEstimationApprovalDetailsList = costEstimationApprovalMain.getCostEstimationApprovalDetailsList();
             if (costEstimationApprovalDetailsList == null || costEstimationApprovalDetailsList.size() == 0) {
-                throw new RuntimeException("该审批下产品列表为空，请联系财务信息部殷瑜泰！");
+                throw new RuntimeException("该审批下产品列表为空，请联系财务信息部李旗！");
             } else {
                 List<CostEstimationProduct> costEstimationProductList = new ArrayList<>();
                 for (CostEstimationApprovalDetails costEstimationApprovalDetails : costEstimationApprovalDetailsList) {
@@ -309,7 +308,7 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                     costEstimationApprovalDetails.setUpdateBy(SecurityUtils.getUsername());
                     CostEstimationProduct costEstimationProduct = costEstimationProductMapper.selectCostEstimationProductById(costEstimationApprovalDetails.getProductId());
                     if (Objects.isNull(costEstimationProduct)) {
-                        throw new RuntimeException("审批产品列表数据有误，请联系财务信息部殷瑜泰！");
+                        throw new RuntimeException("审批产品列表数据有误，请联系财务信息部李旗！");
                     }
                     String subject = costEstimationProduct.getSubject();
                     costEstimationApprovalMain.setSubject(subject);
@@ -322,7 +321,7 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                     if (subject.equals("0")) {
                         int xjNum = costEstimationApprovalDetailsMapper.countNumber();
                         if (xjNum <= 0) {
-                            throw new RuntimeException("西巨审批人数初始化为0，请联系财务信息部殷瑜泰！");
+                            throw new RuntimeException("西巨审批人数初始化为0，请联系财务信息部李旗！");
                         }
                         for (int i = 0; i < xjNum; i++) {
                             CostEstimationApprovalDetailsFlow flow = new CostEstimationApprovalDetailsFlow();
@@ -334,7 +333,7 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                             //西巨审批人详细信息
                             List<SysUserDetails> sysUserDetails = costEstimationApprovalDetailsMapper.selectUserDetails();
                             if (sysUserDetails == null || sysUserDetails.size() == 0) {
-                                throw new RuntimeException("西巨审批人数详情列表初始化为0，请联系财务信息部殷瑜泰！");
+                                throw new RuntimeException("西巨审批人数详情列表初始化为0，请联系财务信息部李旗！");
                             }
                             String roleKey = sysUserDetails.get(i).getRoleKey();
                             if (roleKey.equals("cost_formula")) {
@@ -365,7 +364,7 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                     } else if (subject.equals("1")) {
                         int sjNum = costEstimationApprovalDetailsMapper.countSJNumber();
                         if (sjNum <= 0) {
-                            throw new RuntimeException("陕巨审批人数初始化为0，请联系财务信息部殷瑜泰！");
+                            throw new RuntimeException("陕巨审批人数初始化为0，请联系财务信息部李旗！");
                         }
                         for (int i = 0; i < sjNum; i++) {
                             CostEstimationApprovalDetailsFlow flow = new CostEstimationApprovalDetailsFlow();
@@ -377,7 +376,7 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                             //西巨审批人详细信息
                             List<SysUserDetails> sysUserDetails = costEstimationApprovalDetailsMapper.selectSJUserDetails();
                             if (sysUserDetails == null || sysUserDetails.size() == 0) {
-                                throw new RuntimeException("西巨审批人数详情列表初始化为0，请联系财务信息部殷瑜泰！");
+                                throw new RuntimeException("西巨审批人数详情列表初始化为0，请联系财务信息部李旗！");
                             }
                             String roleKey = sysUserDetails.get(i).getRoleKey();
                             if (roleKey.equals("sj_cost_formula")) {
@@ -406,7 +405,7 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                         }
                         costEstimationApprovalDetailsFlowMapper.batchInsert(flowList);
                     } else {
-                        throw new RuntimeException("缺少产品主体，请联系财务信息部殷瑜泰！");
+                        throw new RuntimeException("缺少产品主体，请联系财务信息部李旗！");
                     }
                 }
                 costEstimationApprovalMainMapper.insertCostEstimationApprovalMain(costEstimationApprovalMain);
@@ -447,6 +446,7 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
 
                 String form = JSONArray.toJSONString(formData);
                 asyncSubmitApproval(userId, form, costEstimationApprovalMain);
+                sendRemindMessageAsync(costEstimationApprovalMain.getSubject());
 
 //                JSONObject jsonObject = feishuApprovalService.submitCBApproval(userId, form);
 //
@@ -569,23 +569,33 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                     String nickName = userDetails.getNickName();
 
                     String msg;
-                    String chatId;
+                    String chatId = "";
 
                     switch (roleKey) {
                         case "cost_formula":
+                            switch (nickName) {
+                                case "张婧":
+                                    chatId = "37gadf6e";
+                                    break;
+                                case "张瑞凡":
+                                    chatId = "37gadf6e";
+                                    break;
+                                case "彭丹":
+                                    chatId = "37gadf6e";
+                                    break;
+                            }
                             msg = nickName + "小伙伴," + "有新的成本测算待处理，请于" + submitTime + "处理配方确认！";
-                            chatId = "37gadf6e";
                             break;
                         case "in_pack_quotation":
-                            msg = nickName + "小伙伴," + "有新的成本测算待处理，请于" + submitTime + "提交内包材报价";
+                            msg = nickName + "小伙伴," + "有新的成本测算待处理，请于" + submitTime + "提交内包材报价！";
                             chatId = "3a5aae6d";
                             break;
                         case "cost_out_pack_quotation":
-                            msg = nickName + "小伙伴," + "有新的成本测算待处理，请于" + submitTime + "提交外包材报价";
+                            msg = nickName + "小伙伴," + "有新的成本测算待处理，请于" + submitTime + "提交外包材报价！";
                             chatId = "87g8gdce";
                             break;
                         case "cost_production_hours":
-                            msg = nickName + "小伙伴," + "有新的成本测算待处理，请于" + submitTime + "提交生产工时上报";
+                            msg = nickName + "小伙伴," + "有新的成本测算待处理，请于" + submitTime + "提交生产工时上报！";
                             chatId = "37gadf6e";
                             break;
                         default:
@@ -602,23 +612,30 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                     String nickName = userDetails.getNickName();
 
                     String msg;
-                    String chatId;
+                    String chatId = "";
 
                     switch (roleKey) {
                         case "sj_cost_formula":
+                            switch (nickName) {
+                                case "李伟萌":
+                                    chatId = "37gadf6e";
+                                    break;
+                                case "张艳艳":
+                                    chatId = "37gadf6e";
+                                    break;
+                            }
                             msg = nickName + "小伙伴," + "有新的成本测算待处理，请于" + submitTime + "处理配方确认！";
-                            chatId = "37gadf6e";
                             break;
                         case "sj_in_pack_quotation":
-                            msg = nickName + "小伙伴," + "有新的成本测算待处理，请于" + submitTime + "提交内包材报价";
+                            msg = nickName + "小伙伴," + "有新的成本测算待处理，请于" + submitTime + "提交内包材报价！";
                             chatId = "3a5aae6d";
                             break;
                         case "sj_cost_out_pack_quotation":
-                            msg = nickName + "小伙伴," + "有新的成本测算待处理，请于" + submitTime + "提交外包材报价";
+                            msg = nickName + "小伙伴," + "有新的成本测算待处理，请于" + submitTime + "提交外包材报价！";
                             chatId = "87g8gdce";
                             break;
                         case "sj_cost_production_hours":
-                            msg = nickName + "小伙伴," + "有新的成本测算待处理，请于" + submitTime + "提交生产工时上报";
+                            msg = nickName + "小伙伴," + "有新的成本测算待处理，请于" + submitTime + "提交生产工时上报！";
                             chatId = "37gadf6e";
                             break;
                         default:
