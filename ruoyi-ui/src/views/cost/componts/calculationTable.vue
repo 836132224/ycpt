@@ -57,11 +57,11 @@
         <template #default="scope">
           <div v-if="isEdit">
             <el-button link type="primary" @click="handleRevoke(scope.row)" v-hasPermi="['approval:main:edit']"
-              v-if="scope.row.approvalStatus === '0'">撤销</el-button>
+              v-if="scope.row.approvalStatus == '0' && scope.row.def5 < 1">撤销</el-button>
             <el-button link type="primary" @click="handleUpdate(scope.row)" v-hasPermi="['approval:main:edit']"
-              v-if="scope.row.approvalStatus === '3'">复用</el-button>
+              v-if="scope.row.approvalStatus == '3'">复用</el-button>
             <el-button link type="primary" @click="handleDelete(scope.row)" v-hasPermi="['approval:main:remove']"
-              v-if="scope.row.approvalStatus === '3'">删除</el-button>
+              v-if="scope.row.approvalStatus == '3'">删除</el-button>
           </div>
           <slot name="tableColumn" :scope="scope.row" v-if="$slots.tableColumn"></slot>
         </template>
@@ -158,7 +158,7 @@ async function getList () {
   loading.value = true;
   apiName.value(queryParams.value).then(response => {
     mainList.value = response.rows;
-    if (!isEdit.value) calcSpans()
+    // if (!isEdit.value) calcSpans()
     isExpandAll.value[0] = mainList.value[0]?.id
     total.value = response.total;
     loading.value = false;
@@ -201,74 +201,16 @@ function handleReport (row) {
 }
 
 const objectSpanMethod = ({ row, column, rowIndex, columnIndex }) => {
-  if (column.property === 'def3') {
-    const span = spanArr.value[rowIndex];
-    if (span > 0) {
-      return {
-        rowspan: span,
-        colspan: 1
-      };
+  if (column.label === '提交状态') {
+    if (rowIndex % row.def4 === 0) {
+      return { rowspan: Number(row.def4), colspan: 1 };
     } else {
-      return {
-        rowspan: 0,
-        colspan: 0
-      };
+      return { rowspan: 0, colspan: 0 };
     }
-
   }
-};
-function remixDate () {
-  mainList.value.forEach(row => {
-    row.costEstimationProductList.forEach(product => {
-      let def3Parsed = null;
-      try {
-        def3Parsed = product.def3 ? JSON.parse(product.def3) : null;
-      } catch (e) {
-        console.error('解析 def3 失败:', e);
-      }
-      resultByIndex.value.push({
-        ...product,
-        parentRowName: row.name,
-        def3Parsed
-      });
-    });
-  });
+  // 其他列保持正常
+  return { rowspan: 1, colspan: 1 };
 }
-// 计算合并行数
-const calcSpans = () => {
-  remixDate()
-  const arr = [];
-  let currentDef2 = null;
-  let count = 0;
-  let startIndex = 0;
-
-  resultByIndex.value.forEach((item, index) => {
-    const def2Value = item.def3Parsed ? item.def3Parsed.loginName : null;
-
-    if (index === 0) {
-      // 第一行
-      currentDef2 = def2Value;
-      count = 1;
-      arr.push(1);
-      startIndex = 0;
-    } else {
-      if (def2Value === currentDef2) {
-        // 相同值，继续合并
-        count++;
-        arr[startIndex] = count;
-        arr.push(0);
-      } else {
-        // 新值，开始新的合并
-        currentDef2 = def2Value;
-        count = 1;
-        arr.push(1);
-        startIndex = index;
-      }
-    }
-  });
-
-  spanArr.value = arr;
-};
 getList()
 defineExpose({
   getList,

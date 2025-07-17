@@ -25,7 +25,7 @@
       <div class="box-header">
         <h2 style="font-weight: 600;" class="model-title">
           <div class="imgbgc">
-            <img src="/public/icon/calc.png" alt="" style="width: 20px;height: 20px;">
+            <img src="/icon/calc.png" alt="" style="width: 20px;height: 20px;">
           </div>
           直播价格测算
         </h2>
@@ -52,7 +52,7 @@
       <div class="box-header">
         <h2 style="font-weight: 600;" class="model-title">
           <div class="imgbgc">
-            <img src="/public/icon/cost.png" alt="" style="width: 20px;height: 20px;">
+            <img src="/icon/cost.png" alt="" style="width: 20px;height: 20px;">
           </div>
           新品成本测算
         </h2>
@@ -96,16 +96,16 @@ const isCost = routeMap.value.some(item => ["/cost"].includes(item))
 console.log(isPrice, isCost);
 // 模拟统计数据
 const priceStats = ref([
-  { title: '机制总数', icon: '/public/icon/total.png', label: '累计提交', column: '机制总数', iconbgc: '#dbeafe', },
-  { title: '待提交', icon: '/public/icon/cslist-copy.png', label: '待提交', column: '未提交审批个数', iconbgc: '#ffedd5', },
-  { title: '审批中', icon: '/public/icon/cs.png', label: '进行中', column: '审批中个数', iconbgc: '#f3e8ff', },
-  { title: '审批通过', icon: '/public/icon/finish.png', label: '已完成', column: '已通过个数', iconbgc: '#dcfce7', },
-  { title: '自播机制', icon: '/public/icon/group-line.png', label: '自播', column: '自播个数', iconbgc: '#e0e7ff', },
-  { title: '达播机制', icon: '/public/icon/number.png', label: '达播', column: '达播个数', iconbgc: '#fee2e2', },
+  { title: '机制总数', icon: '/icon/total.png', label: '累计提交', column: '机制总数', iconbgc: '#dbeafe', },
+  { title: '待提交', icon: '/icon/cslist-copy.png', label: '待提交', column: '未提交审批个数', iconbgc: '#ffedd5', },
+  { title: '审批中', icon: '/icon/cs.png', label: '进行中', column: '审批中个数', iconbgc: '#f3e8ff', },
+  { title: '审批通过', icon: '/icon/finish.png', label: '已完成', column: '已通过个数', iconbgc: '#dcfce7', },
+  { title: '自播机制', icon: '/icon/group-line.png', label: '自播', column: '自播个数', iconbgc: '#e0e7ff', },
+  { title: '达播机制', icon: '/icon/number.png', label: '达播', column: '达播个数', iconbgc: '#fee2e2', },
 ]);
 const costStats = ref([
-  { title: '待处理任务', icon: '/public/icon/cslist-copy.png', label: '待提交', column: 'ing', iconbgc: '#ffedd5', },
-  { title: '已完成', icon: '/public/icon/finish.png', label: '已完成', column: 'done', iconbgc: '#dcfce7', },
+  { title: '待处理任务', icon: '/icon/cslist-copy.png', label: '待提交', column: 'ing', iconbgc: '#ffedd5', },
+  { title: '已完成', icon: '/icon/finish.png', label: '已完成', column: 'done', iconbgc: '#dcfce7', },
 ]);
 // （0:未发起 1:已取消 2:审批中 3:已通过 4:已拒绝）
 const typeValueMap = ref({})
