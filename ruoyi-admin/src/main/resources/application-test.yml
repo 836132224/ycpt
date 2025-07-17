@@ -130,3 +130,7 @@ datasource:
     aliases:
         priceCalculation: mysql_38.price_calculation_test.
 
+custom:
+    db-config:
+        schema-name: price_test  # 替换为你的数据库名
+
