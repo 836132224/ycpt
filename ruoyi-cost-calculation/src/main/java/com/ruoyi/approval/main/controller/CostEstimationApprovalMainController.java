@@ -95,7 +95,7 @@ public class CostEstimationApprovalMainController extends BaseController
             for (CostEstimationApprovalMain main : costEstimationApprovalMains) {
                 //更新主表状态
                 //审批进行中
-                main.setApprovalStatus("4");
+                main.setDef5("1");
                 costEstimationApprovalMainService.updateCostEstimationApprovalMain(main);
             }
 

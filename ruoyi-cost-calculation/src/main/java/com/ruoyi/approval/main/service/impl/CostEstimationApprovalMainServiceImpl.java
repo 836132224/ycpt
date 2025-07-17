@@ -222,8 +222,8 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                     }
                     JSONObject obj1 = JSON.parseObject(def3_1);
                     JSONObject obj2 = JSON.parseObject(def3_2);
-                    String def2_1 = obj1.getString("def2");
-                    String def2_2 = obj2.getString("def2");
+                    String def2_1 = obj1.getString("loginName");
+                    String def2_2 = obj2.getString("loginName");
                     if (StringUtils.isBlank(def2_1) || StringUtils.isBlank(def2_2)) {
                         return 0;
                     }
