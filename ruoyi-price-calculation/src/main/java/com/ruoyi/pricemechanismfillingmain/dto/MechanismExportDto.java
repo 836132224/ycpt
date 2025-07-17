@@ -17,33 +17,12 @@ import java.util.Date;
 public class MechanismExportDto extends BaseEntity {
 
     /** 主键ID */
-    @Excel(name = "审批ID")
+    @Excel(name = "机制ID")
     private String id;
 
     /** 机制活动表-主键ID */
-    @Excel(name = "机制ID")
+    @Excel(name = "机制活动ID")
     private String activityId;
-
-    @Excel(name = "机制名称")
-    private String activityName;
-
-    /** 货品编号 */
-    @Excel(name = "货品编号")
-    private String materialCode;
-
-//    /** 机制活动商品表-主键ID */
-//    @Excel(name = "机制活动商品主键ID")
-//    private String materialId;
-
-    /** 填报人ID */
-//    @Excel(name = "填报人ID")
-    private String userId;
-
-    /**
-     * 部门ID
-     */
-//    @Excel(name = "部门ID")
-    private String deptId;
 
     /** 电话号码 */
     @Excel(name = "手机号")
@@ -59,7 +38,7 @@ public class MechanismExportDto extends BaseEntity {
 
     /** 平台name */
     @Excel(name = "平台")
-    private String platformName;
+    private String plaformName;
 
     /** 大促等级name */
     @Excel(name = "大促等级")
@@ -75,8 +54,6 @@ public class MechanismExportDto extends BaseEntity {
 
     @Excel(name = "合作频次")
     private String cooperationFrequencyName;
-
-
 
     /** 品牌name */
     @Excel(name = "品牌")
@@ -111,9 +88,6 @@ public class MechanismExportDto extends BaseEntity {
     @Excel(name = "机制类型",readConverterExp = "0=达播,1=自营")
     private Integer mechanismType;
 
-    /** 审批流ID */
-//    @Excel(name = "审批流ID")
-    private String approvalProcessId;
 
     /** 机制状态（0:未发起 1:已取消 2:审批中 3:已通过 4:已拒绝） */
     @Excel(name = "机制状态",readConverterExp = "0=未发起,1=已取消,2=审批中,3=已通过,4=已拒绝")
@@ -132,32 +106,12 @@ public class MechanismExportDto extends BaseEntity {
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private Date approvalCreationTime;
 
-    /** 创建人 */
-//    @Excel(name = "创建人")
-    private String createBy;
 
-    /** 更新人 */
-//    @Excel(name = "更新人")
-    private String updateBy;
-
-    /** 更新时间 */
-//    @Excel(name = "更新时间", width = 30, dateFormat = "yyyy-MM-dd HH:mm:ss")
-    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
-    private Date updateTime;
-
-//    @Excel(name = "开始时间", width = 30, dateFormat = "yyyy-MM-dd HH:mm:ss")
-    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
-    private Date startTime;
-
-//    @Excel(name = "结束时间", width = 30, dateFormat = "yyyy-MM-dd HH:mm:ss")
-    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
-    private Date endTime;
-
-
+    @Excel(name = "机制名称")
+    private String activityName;
 
     @Excel(name = "机制直播价")
     private BigDecimal livePrice;
-
 
     /** 机制有效期状态（0:长期 1:定期） */
     @Excel(name = "机制有效期状态（0:长期 1:定期）",readConverterExp = "0=长期,1=定期")
@@ -200,14 +154,6 @@ public class MechanismExportDto extends BaseEntity {
     /** 最低价最终评定结果 */
     @Excel(name = "最低价最终评定结果")
     private String lowestFinalEvaluationResult;
-
-    /** 市场均价 */
-//    @Excel(name = "市场均价")
-    private BigDecimal marketAveragePrice;
-
-    /** 平均均价 */
-//    @Excel(name = "平均均价")
-    private BigDecimal averageAveragePrice;
 
     /** 活动：跨店满 */
     @Excel(name = "活动：跨店满")
@@ -270,7 +216,9 @@ public class MechanismExportDto extends BaseEntity {
     @Excel(name = "单支核算")
     private String singlePriceStatus;
 
-
+    /** 货品编号 */
+    @Excel(name = "货品编号")
+    private String materialCode;
 
     /** 货品名称 */
     @Excel(name = "货品名称")
@@ -296,8 +244,62 @@ public class MechanismExportDto extends BaseEntity {
     @Excel(name = "产品性质key（0:主品 1:赠品 2:秒杀品）",readConverterExp = "0=主品,1=赠品,2=秒杀品")
     private String materialPropertiesKey;
 
+
+//    /** 机制活动商品表-主键ID */
+//    @Excel(name = "机制活动商品主键ID")
+//    private String materialId;
+
+    /** 填报人ID */
+//    @Excel(name = "填报人ID")
+    private String userId;
+
+    /**
+     * 部门ID
+     */
+//    @Excel(name = "部门ID")
+    private String deptId;
+
+
+    /** 审批流ID */
+//    @Excel(name = "审批流ID")
+    private String approvalProcessId;
+
+
+
+    /** 创建人 */
+//    @Excel(name = "创建人")
+    private String createBy;
+
+    /** 更新人 */
+//    @Excel(name = "更新人")
+    private String updateBy;
+
+    /** 更新时间 */
+//    @Excel(name = "更新时间", width = 30, dateFormat = "yyyy-MM-dd HH:mm:ss")
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    private Date updateTime;
+
+//    @Excel(name = "开始时间", width = 30, dateFormat = "yyyy-MM-dd HH:mm:ss")
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    private Date startTime;
+
+//    @Excel(name = "结束时间", width = 30, dateFormat = "yyyy-MM-dd HH:mm:ss")
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    private Date endTime;
+
+
+    /** 市场均价 */
+//    @Excel(name = "市场均价")
+    private BigDecimal marketAveragePrice;
+
+    /** 平均均价 */
+//    @Excel(name = "平均均价")
+    private BigDecimal averageAveragePrice;
+
+
+
 //    /** 零售总价 */
 //    @Excel(name = "零售总价")
 //    private BigDecimal retailTotalPrice;
-
+//    private BigDecimal retailTotalPrice;
 }

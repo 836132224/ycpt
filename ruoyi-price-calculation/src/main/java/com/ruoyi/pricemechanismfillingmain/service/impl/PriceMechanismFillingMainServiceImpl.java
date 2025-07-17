@@ -579,6 +579,7 @@ public class PriceMechanismFillingMainServiceImpl implements IPriceMechanismFill
     @Override
     public List<MechanismExportDto> selectPriceMechanismFillingMain(PriceMechanismFillingMain priceMechanismFillingMain) {
         MechanismExportDto mechanismExportDto = new MechanismExportDto();
+        BeanUtils.copyProperties(priceMechanismFillingMain, mechanismExportDto);
         List<MechanismExportDto> mechanismExportDtoList = priceMechanismActivityMaterialMapper.selectExportList(mechanismExportDto);
         return mechanismExportDtoList;
     }

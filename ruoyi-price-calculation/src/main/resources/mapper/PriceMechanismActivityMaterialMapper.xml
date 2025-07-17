@@ -153,7 +153,7 @@
         pmfm.dept_id as deptId,
         pmfm.user_phone as userPhone,
         pmfm.user_name as userName,
-        pmfm.platform_name as platformName,
+        pmfm.platform_name as plaformName,
         pmfm.promotion_level_name as promotionLevelName,
         pmfm.expert_name as expertName,
         pmfm.expert_level_name as expertLevelName,
@@ -217,9 +217,17 @@
         ON u.dept_id = d.dept_id AND d.del_flag = '0'
         <where>
             1=1
+            <if test="mechanismStatus != null">and pmfm.mechanism_status = #{mechanismStatus}</if>
+            <if test="mechanismType != null">and pmfm.mechanism_type = #{mechanismType}</if>
+            <if test="expertName != null">and pmfm.expert_name = #{expertName}</if>
+            <if test="userPhone != null">and pmfm.user_phone = #{userPhone}</if>
+            <if test="userName != null">and pmfm.user_name = #{userName}</if>
+            <if test="plaformName != null">and pmfm.platform_name = #{plaformName}</if>
+            <if test="startTime != null and endTime != null">
+                and pmfm.approval_creation_time between #{startTime} and #{endTime}
+            </if>
             <!--部门数据范围过滤-->
             ${params.dataScope}
-
         </where>
     </select>
 
