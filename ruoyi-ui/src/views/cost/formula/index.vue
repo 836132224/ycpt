@@ -27,7 +27,7 @@
     </el-form>
 
     <calculationTable v-model:queryParams="queryParams" v-model:apiName="apiNameTable"
-      @selection-change="handleSelectionChange" ref="tableRef" @submission="handleReportOPen">
+      @selection-change="handleSelectionChange" ref="tableRef" @submission="handleReportOpen">
       <template #productColumn="{ innerRow, outerRow }">
         <el-button link type="primary" @click="handleAddQuote(innerRow)"
           v-if="outerRow.approvalStatus == 0 && JSON.parse(innerRow.def3).approvalStatus != 1"
@@ -70,7 +70,7 @@
         </span>
       </template>
     </el-dialog>
-    <el-dialog v-model="dialogVisible" title="提交" width="30%">
+    <el-dialog v-model="dialogVisible" title="提交" width="30%" append-to-body draggable destroy-on-close>
       <span>是否确认提交?</span>
       <template #footer>
         <span class="dialog-footer">
@@ -151,7 +151,7 @@ function handleExport () {
   }, `outpackprice_${new Date().getTime()}.xlsx`)
 }
 
-async function handleReportOPen (row, outerRow) {
+async function handleReportOpen (row, outerRow) {
   const data = outerRow.costEstimationProductList.map(res => JSON.parse(res.def3).hasSure)
   const isAllSame = data.some(item => item == undefined)
   if (isAllSame) {
@@ -161,9 +161,11 @@ async function handleReportOPen (row, outerRow) {
   if (row.def3) {
     dialogVisible.value = true
     info.value = {
-      nodeId: JSON.parse(row.def3).def2,
-      instanceCode: outerRow.approvalId,
-      loginName: JSON.parse(row.def3).loginName
+      params: {
+        nodeId: JSON.parse(row.def3).def2,
+        instanceCode: outerRow.approvalId,
+        loginName: JSON.parse(row.def3).loginName
+      }
     }
   }
 }
