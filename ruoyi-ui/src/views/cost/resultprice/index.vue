@@ -27,10 +27,10 @@
     </el-form>
 
     <calculationTable v-model:queryParams="queryParams" v-model:apiName="apiNameTable"
-      @selection-change="handleSelectionChange" ref="tableRef" v-model:isEdit="isEdit">
+      @selection-change="handleSelectionChange" ref="tableRef" v-model:isApproval="isApproval">
       <template #productColumn="{ innerRow, outerRow }">
         <el-button link type="primary" @click="handleAddQuote(innerRow)"
-          v-if="outerRow.approvalStatus != 3">新增测算</el-button>
+          v-if="outerRow.approvalStatus != 3 && !innerRow.def5">新增测算</el-button>
         <el-button link type="primary" @click="handleEditQuote(innerRow)"
           v-if="outerRow.approvalStatus != 3">编辑测算</el-button>
       </template>
@@ -133,7 +133,7 @@ const ids = ref([]);
 const single = ref(true);
 const multiple = ref(true);
 const total = ref(0);
-const isEdit = ref(true)
+const isApproval = ref(true)
 const title = ref("");
 const apiNameTable = ref(listMain)
 const addPriceListRef = ref(null)
@@ -240,7 +240,7 @@ function handleReport () {
 }
 function handleAddQuote (row) {
   addPriceListRef.value.reset();
-  resultpriceInfo.value.id = JSON.parse(row?.def3)?.id
+  resultpriceInfo.value.id = row?.def3 ? JSON.parse(row?.def3)?.id : null
   resultpriceInfo.value.msrp = row.msrp
   resultpriceInfo.value.open = true;
   resultpriceInfo.value.title = '新增测算结果'
@@ -251,7 +251,7 @@ function handleEditQuote (row) {
     proxy.$modal.msgError("请先新增测算结果");
     return
   }
-  resultpriceInfo.value.id = JSON.parse(row?.def5)?.id
+  resultpriceInfo.value.id = row?.def5 ? JSON.parse(row?.def5)?.id : null
   resultpriceInfo.value.open = true;
   resultpriceInfo.value.title = '编辑测算结果'
 }

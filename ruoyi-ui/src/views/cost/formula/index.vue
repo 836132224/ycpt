@@ -171,11 +171,15 @@ async function handleReportOpen (row, outerRow) {
 }
 async function handleReport () {
   submitBtnLoad.value = true
-  await approvePass(info.value)
-  proxy.$modal.msgSuccess("操作成功");
-  submitBtnLoad.value = false
-  dialogVisible.value = false
-  await tableRef.value.getList();
+  await approvePass(info.value).then(res => {
+    proxy.$modal.msgSuccess("操作成功");
+    submitBtnLoad.value = false
+    dialogVisible.value = false
+    tableRef.value.getList();
+  }).catch(err => {
+    submitBtnLoad.value = false
+  })
+
 }
 function handleAddQuote (row) {
   packPriceList.value.open = true;
