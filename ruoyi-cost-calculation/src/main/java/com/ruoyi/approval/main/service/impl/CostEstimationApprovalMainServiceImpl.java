@@ -500,7 +500,7 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
             //4、获取自定义审批编号
             long approvalNo = IdGenerator.generateTimestampWithRandom(4);
             costEstimationApprovalMain.setApprovalNo(String.valueOf(approvalNo));
-            costEstimationApprovalMain.setApprovalStatus("0");
+            costEstimationApprovalMain.setApprovalStatus("1");
             costEstimationApprovalMain.setCreateBy(SecurityUtils.getUsername());
             costEstimationApprovalMain.setUpdateBy(SecurityUtils.getUsername());
             costEstimationApprovalMain.setId(newId);
@@ -545,7 +545,7 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                         flow.setCreateTime(DateUtils.getNowDate());
                         flow.setUpdateTime(DateUtils.getNowDate());
                         flow.setUpdateBy(SecurityUtils.getUsername());
-                        flow.setApprovalStatus(0L);
+                        flow.setApprovalStatus(1L);
 
                         String userName = sysUserList.get(i).getUserName();
                         flow.setLoginName(userName);
