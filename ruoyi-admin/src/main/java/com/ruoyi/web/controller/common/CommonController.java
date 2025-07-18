@@ -88,6 +88,7 @@ public class CommonController
             // 上传并返回新文件名称
             String fileName = FileUploadUtils.upload(filePath, file);
             String url = serverConfig.getUrl() + fileName;
+            String uploadUrl = ensureHttpsForDomain(url);
             AjaxResult ajax = AjaxResult.success();
             // 提取文件后缀
             String fileSuffix = "";
@@ -98,7 +99,7 @@ public class CommonController
             // 使用 MIME 类型作为文件类型
             String fileType = mimeType != null && !mimeType.isEmpty() ? mimeType : "unknown";
 
-            ajax.put("url", url);
+            ajax.put("url", uploadUrl);
             ajax.put("fileName", fileName);
             ajax.put("newFileName", FileUtils.getName(fileName));
             ajax.put("originalFilename", originalFilename);
@@ -113,6 +114,33 @@ public class CommonController
         } catch (Exception e) {
             log.error("未知错误: {}", e.getMessage(), e);
             return AjaxResult.error(e.getMessage());
+        }
+    }
+
+    public static String ensureHttpsForDomain(String url) {
+        try {
+            // 判断是否是本地地址（包含 127.0.0.1 或 localhost）
+            if (url.contains("127.0.0.1") || url.contains("localhost")) {
+                return url; // 本地地址不处理
+            }
+
+            // 提取域名部分（去掉协议头）
+            String hostPart = url.contains("://") ? url.split("://")[1] : url;
+
+            // 获取冒号后第一个字符
+            int colonIndex = hostPart.indexOf(':');
+            String host = (colonIndex == -1) ? hostPart : hostPart.substring(0, colonIndex);
+
+            // 判断 host 是否为 IP 地址
+            if (host.matches("\\d+\\.\\d+\\.\\d+\\.\\d+")) {
+                return url; // IP 地址不处理
+            }
+
+            // 域名，强制替换为 HTTPS
+            return url.startsWith("http://") ? "https://" + url.substring(7) : url;
+        } catch (Exception e) {
+            // 异常情况下保持原样
+            return url;
         }
     }
 
