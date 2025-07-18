@@ -91,8 +91,11 @@
             ${params.dataScopeSelf}
         </if>
         <if test="params.approvalNode == null  or params.approvalNode == ''">
-            <!-- 数据范围过滤 -->
-            ${params.dataScope}
+            <if test="params.useDataScope == '' or params.useDataScope == null">
+                <!-- 数据范围过滤 -->
+                ${params.dataScope}
+            </if>
+
         </if>
 
         order by cost_estimation_approval_main.create_time desc
