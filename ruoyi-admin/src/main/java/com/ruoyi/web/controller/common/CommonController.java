@@ -87,9 +87,8 @@ public class CommonController
 
             // 上传并返回新文件名称
             String fileName = FileUploadUtils.upload(filePath, file);
-//            String url = serverConfig.getUrl() + fileName;
-
-            String url = "http://pricetest.xajuzi.com";
+            String url = serverConfig.getUrl() + fileName;
+            
 
             String uploadUrl = ensureHttpsForDomain(url);
             AjaxResult ajax = AjaxResult.success();
