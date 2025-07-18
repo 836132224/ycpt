@@ -27,7 +27,7 @@
     </el-form>
 
     <calculationTable v-model:queryParams="queryParams" v-model:apiName="apiNameTable"
-      @selection-change="handleSelectionChange" ref="tableRef">
+      @selection-change="handleSelectionChange" ref="tableRef" v-model:isEdit="isEdit">
       <template #productColumn="{ innerRow, outerRow }">
         <el-button link type="primary" @click="handleAddQuote(innerRow)"
           v-if="outerRow.approvalStatus != 3">新增测算</el-button>
@@ -133,6 +133,7 @@ const ids = ref([]);
 const single = ref(true);
 const multiple = ref(true);
 const total = ref(0);
+const isEdit = ref(true)
 const title = ref("");
 const apiNameTable = ref(listMain)
 const addPriceListRef = ref(null)

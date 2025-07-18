@@ -185,6 +185,7 @@ function handleAddPackPrice (list) {
     packPriceList.value.title = '查看外包材报价'
     packPriceListRef.value.getList();
     packPriceList.value.open = true;
+    tableRef.value.getList();
   })
 }
 
