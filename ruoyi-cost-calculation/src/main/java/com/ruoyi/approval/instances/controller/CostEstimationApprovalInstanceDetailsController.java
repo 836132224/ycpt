@@ -82,8 +82,10 @@ public class CostEstimationApprovalInstanceDetailsController extends BaseControl
             task.setNodeId(taskList.getJSONObject(i).getString("node_id"));
             task.setNodeName(taskList.getJSONObject(i).getString("node_name"));
             task.setOpenId(taskList.getJSONObject(i).getString("open_id"));
-            task.setStartTime(taskList.getJSONObject(i).getString("start_time"));
-            task.setEndTime(taskList.getJSONObject(i).getString("end_time"));
+            String startTime = DateUtils.formatTimestamp(Long.valueOf(taskList.getJSONObject(i).getString("start_time")));
+            task.setStartTime(startTime);
+            String endTime = DateUtils.formatTimestamp(Long.valueOf(taskList.getJSONObject(i).getString("end_time")));
+            task.setEndTime(endTime);
             task.setStatus(taskList.getJSONObject(i).getString("status"));
             task.setType(taskList.getJSONObject(i).getString("type"));
 

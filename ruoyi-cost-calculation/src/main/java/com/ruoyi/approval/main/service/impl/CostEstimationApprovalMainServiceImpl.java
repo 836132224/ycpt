@@ -842,7 +842,8 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
         processVo.setNodeName("提交测算需求");
         if(status.equals("PENDING") || status.equals("APPROVED") || status.equals("REJECTED")){
             processVo.setStatus("已完成");
-            processVo.setFinishTime(task.getStartTime());
+            String s = DateUtils.formatTimestamp(Long.valueOf(task.getStartTime()));
+            processVo.setFinishTime(s);
         }else if(status.equals("CANCELED")){
             processVo.setStatus("已撤回");
 //            processVo.setFinishTime(task.getEndTime());
@@ -861,7 +862,6 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
             if(taskNode.equals("9b19785156fe3b701637216dcc7c4b9f") || taskNode.equals("f7eea384098171f7e08a7f349e3ef7ed")
                     || taskNode.equals("ebb36c30757c7f36a91a48754a832021") || taskNode.equals("d982065bf06d3198b74f766811b9e137")){
                 List<String> statusList = new ArrayList<>();
-
                 String status1 = taskList.get(i).getStatus();
                 statusList.add(status1);
                 if(status1.equals("PENDING")){
