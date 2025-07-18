@@ -50,7 +50,8 @@
       </el-table-column>
       <el-table-column label="流程状态" align="center" fixed="right">
         <template #default="scope">
-          <el-button link type="primary" @click="handleReport(scope.row)">查看流程</el-button>
+          <el-button link type="primary" @click="handleReport(scope.row)"
+            v-if="scope.row.hasSecond != 1">查看流程</el-button>
         </template>
       </el-table-column>
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width" fixed="right">

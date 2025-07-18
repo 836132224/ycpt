@@ -19,8 +19,8 @@
           <div v-if="scope.row.approveStatus == 0">
             <el-button link type="primary" icon="Edit" @click="handleUpdate(scope.row)"
               v-hasPermi="['cost:product:edit']">修改</el-button>
-            <el-button link type="primary" icon="Delete" @click="handleDelete(scope.row)"
-              v-hasPermi="['cost:product:remove']">删除</el-button>
+            <!-- <el-button link type="primary" icon="Delete" @click="handleDelete(scope.row)"
+              v-hasPermi="['cost:product:remove']">删除</el-button> -->
           </div>
         </template>
       </el-table-column>
