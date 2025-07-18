@@ -88,7 +88,7 @@ public class CommonController
             // 上传并返回新文件名称
             String fileName = FileUploadUtils.upload(filePath, file);
             String url = serverConfig.getUrl() + fileName;
-            
+
 
             String uploadUrl = ensureHttpsForDomain(url);
             AjaxResult ajax = AjaxResult.success();
@@ -122,6 +122,9 @@ public class CommonController
     /**
      * 强制将 HTTP 替换为 HTTPS，仅保留本地地址不变
      */
+    /**
+     * 强制将 HTTP 替换为 HTTPS，并添加 /prod-api 前缀
+     */
     public static String ensureHttpsForDomain(String url) {
         try {
             // 本地地址不处理
@@ -129,7 +132,28 @@ public class CommonController
                 return url;
             }
 
-            // 只要是 http:// 开头，不管后面是域名还是 IP，都替换为 https://
+            // 如果是目标域名 pricetest.xajuzi.com
+            if (url.contains("pricetest.xajuzi.com")) {
+                // 先确保是 HTTPS
+                if (url.startsWith("http://")) {
+                    url = "https://" + url.substring(7);
+                }
+
+                // 再添加 /prod-api 路径
+                if (!url.contains("/prod-api")) {
+                    // 找到域名部分的结束位置
+                    int domainEndIndex = url.indexOf("pricetest.xajuzi.com") + "pricetest.xajuzi.com".length();
+                    if (domainEndIndex > 0) {
+                        String beforePath = url.substring(0, domainEndIndex);
+                        String afterPath = url.substring(domainEndIndex);
+                        url = beforePath + "/prod-api" + afterPath;
+                    }
+                }
+
+                return url;
+            }
+
+            // 其他域名只做 HTTPS 替换
             if (url.startsWith("http://")) {
                 return "https://" + url.substring(7);
             }
