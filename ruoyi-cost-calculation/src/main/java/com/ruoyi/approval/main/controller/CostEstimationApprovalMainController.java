@@ -91,6 +91,7 @@ public class CostEstimationApprovalMainController extends BaseController
             }
             CostEstimationApprovalMain costEstimationApprovalMain = new CostEstimationApprovalMain();
             costEstimationApprovalMain.setApprovalId(entity.getParams().get("instanceCode").toString());
+            costEstimationApprovalMain.getParams().put("useDataScope", "false");
             List<CostEstimationApprovalMain> costEstimationApprovalMains = costEstimationApprovalMainService.selectCostEstimationApprovalMainList(costEstimationApprovalMain);
             for (CostEstimationApprovalMain main : costEstimationApprovalMains) {
                 //更新主表状态
