@@ -73,26 +73,28 @@
             <if test="def4 != null  and def4 != ''"> and cost_estimation_approval_main.def4 = #{def4}</if>
             <if test="def5 != null  and def5 != ''"> and cost_estimation_approval_main.def5 = #{def5}</if>
         </where>
-        and (
-            1=1
-            <if test="params.approvalNode != null  and params.approvalNode != '' and params.isManager != 'true'">
-                and cost_estimation_approval_main.id in (
-                SELECT
-                approval_id
-                from
-                price_test.cost_estimation_approval_details detail
-                left join price_test.cost_estimation_approval_details_flow flow
-                on detail.id = flow.approval_details_id
-                and detail.del_flag = '0'
-                and flow.del_flag = '0'
-                where 1=1
-                and flow.approval_node = #{params.approvalNode}
-                and flow.login_name = #{params.loginName}
-                )
-                <!-- 数据范围过滤 -->
-                ${params.dataScope}
-            </if>
-        )
+        <if test="params.approvalNode != null  and params.approvalNode != '' and params.isManager != 'true'">
+            and cost_estimation_approval_main.id in (
+            SELECT
+            approval_id
+            from
+            price_test.cost_estimation_approval_details detail
+            left join price_test.cost_estimation_approval_details_flow flow
+            on detail.id = flow.approval_details_id
+            and detail.del_flag = '0'
+            and flow.del_flag = '0'
+            where 1=1
+            and flow.approval_node = #{params.approvalNode}
+            and flow.login_name = #{params.loginName}
+            )
+            <!-- 数据范围过滤 -->
+            ${params.dataScopeSelf}
+        </if>
+        <if test="params.approvalNode == null  or params.approvalNode == ''">
+            <!-- 数据范围过滤 -->
+            ${params.dataScope}
+        </if>
+
         order by cost_estimation_approval_main.create_time desc
     </select>
 

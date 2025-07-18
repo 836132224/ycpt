@@ -65,6 +65,8 @@ public class DataScopeAspect
      * 数据权限过滤关键字
      */
     public static final String DATA_SCOPE = "dataScope";
+    public static final String DATA_SCOPE_SELF_PARAM = "dataScopeSelf";
+
     private static final Logger log = LoggerFactory.getLogger(DataScopeAspect.class);
 
     @Autowired
@@ -242,7 +244,8 @@ public class DataScopeAspect
             Object params = joinPoint.getArgs()[0];
             if (StringUtils.isNotNull(params) && params instanceof BaseEntity) {
                 BaseEntity baseEntity = (BaseEntity) params;
-                baseEntity.getParams().put(DATA_SCOPE, paramConditions + "  (" + sqlString.substring(4) + ")");
+                baseEntity.getParams().put(DATA_SCOPE,  " AND (" + sqlString.substring(4) + ")");
+                baseEntity.getParams().put(DATA_SCOPE_SELF_PARAM, paramConditions + "  (" + sqlString.substring(4) + ")");
             }
         }
 
