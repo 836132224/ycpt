@@ -987,6 +987,17 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
         CostEstimationApprovalMain costEstimationApprovalMain = costEstimationApprovalMainMapper.selectByApprovalId(instance.getInstanceCode());
         if(Objects.nonNull(costEstimationApprovalMain)){
             String approvalStatu = convertApprovalStatus(instance.getStatus());
+            if(approvalStatu.equals("1") || approvalStatu.equals("2") || approvalStatu.equals("3")){
+                Long approvalNo = costEstimationApprovalMain.getId();
+                List<CostEstimationApprovalDetails> costEstimationApprovalDetailsList = costEstimationApprovalDetailsMapper.selectDetailsListByApprovalNo(String.valueOf(approvalNo));
+                for (CostEstimationApprovalDetails costEstimationApprovalDetails : costEstimationApprovalDetailsList) {
+                    CostEstimationProduct costEstimationProduct = new CostEstimationProduct();
+                    Long productId = costEstimationApprovalDetails.getProductId();
+                    costEstimationProduct.setId(productId);
+                    costEstimationProduct.setApproveStatus(0L);
+                    costEstimationProductMapper.updateCostEstimationProduct(costEstimationProduct);
+                }
+            }
             costEstimationApprovalMain.setApprovalStatus(approvalStatu);
             costEstimationApprovalMain.setApprovalId(instance.getInstanceCode());
             return costEstimationApprovalMainMapper.updateByInstanceCode(costEstimationApprovalMain);
