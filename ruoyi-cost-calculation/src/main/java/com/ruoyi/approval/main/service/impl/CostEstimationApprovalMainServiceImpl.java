@@ -256,7 +256,6 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
             System.out.println("唯一登录名数量:"+uniqueLoginNameCount);
             for (int i = 0; i < productList.size(); i++) {
                 productList.get(i).setDef4(String.valueOf(uniqueIdCount));
-                productList.get(i).setDef5(String.valueOf(uniqueLoginNameCount));
             }
             estimationApprovalMain.setCostEstimationProductList(productList);
         }
@@ -868,8 +867,9 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                 if(status1.equals("PENDING")){
                     processVo1.setStatus("进行中");
                 }else if(status1.equals("APPROVED") || status1.equals("REJECTED") || status1.equals("DONE")){
-                    processVo1.setStatus("结束");
-                    processVo1.setFinishTime(taskList.get(i).getEndTime());
+                    processVo1.setStatus("已通过");
+                    String endTime = taskList.get(i).getEndTime();
+                    processVo1.setFinishTime(endTime);
                 }else if(status1.equals("CANCELED") || status1.equals("DELETED")){
                     processVo1.setStatus("已撤销");
                 }else {

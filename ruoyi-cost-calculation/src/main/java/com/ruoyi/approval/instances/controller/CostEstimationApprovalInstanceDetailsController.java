@@ -59,13 +59,13 @@ public class CostEstimationApprovalInstanceDetailsController extends BaseControl
         instance.setApprovalCode(approval.getString("approval_code"));
         instance.setApprovalName(approval.getString("approval_name"));
         instance.setDepartmentId(approval.getString("department_id"));
-        instance.setEndTime(DateUtils.formatTimestamp(approval.getLong("end_time")));
+        instance.setEndTime(approval.getString("end_time"));
         instance.setForm(approval.getString("form"));
         instance.setInstanceCode(approval.getString("instance_code"));
         instance.setOpenId(approval.getString("open_id"));
         instance.setReverted(approval.getBoolean("reverted"));
         instance.setSerialNumber(approval.getString("serial_number"));
-        instance.setStartTime(DateUtils.formatTimestamp(approval.getLong("start_time")));
+        instance.setStartTime(approval.getString("start_time"));
         instance.setStatus(approval.getString("status"));
 
         // 插入主表
