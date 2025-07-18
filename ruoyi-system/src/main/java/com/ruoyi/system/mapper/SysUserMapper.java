@@ -134,4 +134,5 @@ public interface SysUserMapper
      */
     SysUser selectUserByFeishuUserId(String unionId);
 
+    List<SysUser> selectByRoleKey(String roleKey);
 }

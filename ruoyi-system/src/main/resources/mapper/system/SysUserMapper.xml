@@ -200,6 +200,13 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
 		       login_ip, login_date, create_by, create_time, remark, feishu_union_id, feishu_user_id, feishu_global_userid
 		from sys_user where feishu_user_id = #{feishuUserId} and del_flag = '0'  limit 1
 	</select>
+    <select id="selectByRoleKey" resultType="com.ruoyi.common.core.domain.entity.SysUser">
+		select su.user_id as userId,  su.user_name as userName, su.nick_name as nickName
+		from sys_user su
+		left join sys_user_role sur on sur.user_id = su.user_id
+		left join sys_role sr on sur.role_id = sr.role_id
+		where sr.role_key = #{roleKey} and su.del_flag = '0'
+	</select>
 
     <insert id="insertUser" parameterType="SysUser" useGeneratedKeys="true" keyProperty="userId">
  		insert into sys_user(

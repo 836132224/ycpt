@@ -88,4 +88,11 @@ public interface PriceMechanismFillingMainMapper  {
      * @return
      */
     int updatePriceMechanismStatus(PriceMechanismFillingMain priceMechanismFillingMain);
+
+    /**
+     * 根据实例id更新审批结束时间
+     * @param priceMechanismFillingMain
+     * @return
+     */
+    int updateEndTimeByInstanceId(PriceMechanismFillingMain priceMechanismFillingMain);
 }

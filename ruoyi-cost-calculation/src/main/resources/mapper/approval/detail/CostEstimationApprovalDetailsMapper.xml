@@ -75,7 +75,7 @@
         on sys_role.role_id = sys_user_role.role_id
         left join sys_user
         on sys_user_role.user_id = sys_user.user_id
-        where sys_role.role_id IN (121, 122, 123, 124, 125);
+        where sys_role.role_key IN ('cost_formula', 'in_pack_quotation', 'cost_out_pack_quotation', 'cost_production_hours', 'cost_result');
     </select>
     <select id="selectSJUserDetails" resultType="com.ruoyi.approval.detail.vo.SysUserDetails">
         select
@@ -92,7 +92,7 @@
         on sys_role.role_id = sys_user_role.role_id
         left join sys_user
         on sys_user_role.user_id = sys_user.user_id
-        where sys_role.role_id IN (126, 127, 128, 129, 130);
+        where sys_role.role_key IN ('sj_cost_result', 'sj_cost_production_hours', 'sj_cost_out_pack_quotation', 'sj_in_pack_quotation', 'sj_cost_formula');
     </select>
 
     <insert id="insertCostEstimationApprovalDetails" parameterType="CostEstimationApprovalDetails">

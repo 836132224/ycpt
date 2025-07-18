@@ -527,22 +527,30 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                     if (Objects.isNull(costEstimationProduct)) {
                         throw new RuntimeException("审批产品列表数据有误，请联系财务信息部殷瑜泰！");
                     }
+                    String subject = costEstimationProduct.getSubject();
+                    costEstimationApprovalMain.setSubject(subject);
                     costEstimationProductList.add(costEstimationProduct);
                     //查询产品的审批人数
-                    CostEstimationApprovalDetailsFlow flow = new CostEstimationApprovalDetailsFlow();
-                    flow.setApprovalDetailsId(detailId);
-                    long flowId = SnowflakeIdGenerator.nextId();
-                    flow.setId(flowId);
-                    flow.setCreateTime(DateUtils.getNowDate());
-                    flow.setApprovalDetailsId(detailId);
-                    flow.setApprovalNode(5L);
-                    flow.setCreateBy(SecurityUtils.getUsername());
-                    flow.setCreateTime(DateUtils.getNowDate());
-                    flow.setUpdateTime(DateUtils.getNowDate());
-                    flow.setUpdateBy(SecurityUtils.getUsername());
-                    flow.setApprovalStatus(0L);
-                    flow.setLoginName("");
-                    costEstimationApprovalDetailsFlowMapper.insertCostEstimationApprovalDetailsFlow(flow);
+                    String roleKey = "sj_cost_result";
+                    List<SysUser> sysUserList = sysUserMapper.selectByRoleKey(roleKey);
+                    for (int i = 0; i < sysUserList.size(); i++) {
+                        CostEstimationApprovalDetailsFlow flow = new CostEstimationApprovalDetailsFlow();
+                        flow.setApprovalDetailsId(detailId);
+                        long flowId = SnowflakeIdGenerator.nextId();
+                        flow.setId(flowId);
+                        flow.setCreateTime(DateUtils.getNowDate());
+                        flow.setApprovalDetailsId(detailId);
+                        flow.setApprovalNode(5L);
+                        flow.setCreateBy(SecurityUtils.getUsername());
+                        flow.setCreateTime(DateUtils.getNowDate());
+                        flow.setUpdateTime(DateUtils.getNowDate());
+                        flow.setUpdateBy(SecurityUtils.getUsername());
+                        flow.setApprovalStatus(0L);
+
+                        String userName = sysUserList.get(i).getUserName();
+                        flow.setLoginName(userName);
+                        costEstimationApprovalDetailsFlowMapper.insertCostEstimationApprovalDetailsFlow(flow);
+                    }
                 }
                 int i = costEstimationApprovalDetailsMapper.addBatch(costEstimationApprovalDetailsList);
                 costEstimationApprovalMain.setCostEstimationProductList(costEstimationProductList);

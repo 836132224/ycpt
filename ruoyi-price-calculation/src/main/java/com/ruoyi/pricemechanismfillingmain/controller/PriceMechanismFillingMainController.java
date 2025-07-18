@@ -1,5 +1,6 @@
 package com.ruoyi.pricemechanismfillingmain.controller;
 
+import com.alibaba.fastjson2.JSONObject;
 import com.ruoyi.common.annotation.Anonymous;
 import com.ruoyi.common.annotation.Log;
 import com.ruoyi.common.annotation.RepeatSubmit;
@@ -7,10 +8,12 @@ import com.ruoyi.common.core.controller.BaseController;
 import com.ruoyi.common.core.domain.AjaxResult;
 import com.ruoyi.common.core.page.TableDataInfo;
 import com.ruoyi.common.enums.BusinessType;
+import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.common.utils.SecurityUtils;
 import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.common.utils.poi.ExcelUtil;
 import com.ruoyi.common.utils.uuid.IdUtils;
+import com.ruoyi.feishu.service.FeishuApprovalService;
 import com.ruoyi.pricemechanismfillingmain.domain.PriceMechanismActivity;
 import com.ruoyi.pricemechanismfillingmain.domain.PriceMechanismActivityMaterial;
 import com.ruoyi.pricemechanismfillingmain.domain.PriceMechanismFillingMain;
@@ -22,6 +25,7 @@ import com.ruoyi.pricemechanismfillingmain.service.IPriceMechanismActivityMateri
 import com.ruoyi.pricemechanismfillingmain.service.IPriceMechanismActivityService;
 import com.ruoyi.pricemechanismfillingmain.service.IPriceMechanismFillingMainService;
 import com.ruoyi.untils.SequenceGenerator;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
@@ -33,6 +37,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 @RestController
 @RequestMapping("/system/pricemechanismfillingmain")
+@Slf4j
 public class PriceMechanismFillingMainController extends BaseController {
 
     @Autowired
@@ -43,6 +48,9 @@ public class PriceMechanismFillingMainController extends BaseController {
 
     @Autowired
     private IPriceMechanismActivityMaterialService priceMechanismActivityMaterialService;
+
+    @Autowired
+    private FeishuApprovalService feishuApprovalService;
 
 
     // 最大暂存数量常量
@@ -57,6 +65,20 @@ public class PriceMechanismFillingMainController extends BaseController {
     public AjaxResult getUserDetail() {
         Map<String, Object> userDetail = priceMechanismFillingMainService.getUserDetail();
         return AjaxResult.success(userDetail);
+    }
+
+    @GetMapping("/getInstanceDetail")
+    @Anonymous
+    public AjaxResult getInstanceDetail(String instanceCode) {
+        JSONObject jsonObject = feishuApprovalService.searchApprovalInstances(instanceCode);
+        String endTime = jsonObject.getJSONObject("data").getString("end_time");
+        String finalTime = DateUtils.formatTimestamp(Long.parseLong(endTime));
+        log.info("审批结束时间{}", finalTime);
+        PriceMechanismFillingMain priceMechanismFillingMain = new PriceMechanismFillingMain();
+        priceMechanismFillingMain.setApprovalProcessId(instanceCode);
+        priceMechanismFillingMain.setDef2(finalTime);
+        priceMechanismFillingMainService.updateEndTimeByInstanceId(priceMechanismFillingMain);
+        return AjaxResult.success(jsonObject);
     }
 
     /**

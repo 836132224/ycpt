@@ -93,4 +93,6 @@ public interface IPriceMechanismFillingMainService {
     List<MechanismExportDto> selectPriceMechanismFillingMain(PriceMechanismFillingMain priceMechanismFillingMain);
 
     PriceMechanismFillingMain insertApprovalPriceMechanism(PriceMechanismFillingRequestDto priceMechanismFillingMain);
+
+    int updateEndTimeByInstanceId(PriceMechanismFillingMain priceMechanismFillingMain);
 }

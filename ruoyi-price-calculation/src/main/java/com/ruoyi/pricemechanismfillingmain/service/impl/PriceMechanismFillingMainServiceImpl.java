@@ -607,6 +607,11 @@ public class PriceMechanismFillingMainServiceImpl implements IPriceMechanismFill
         }
     }
 
+    @Override
+    public int updateEndTimeByInstanceId(PriceMechanismFillingMain priceMechanismFillingMain) {
+        return priceMechanismFillingMainMapper.updateEndTimeByInstanceId(priceMechanismFillingMain);
+    }
+
     private PriceMechanismFillingMain handleApprovalSelfBroadcast(PriceMechanismFillingRequestDto requestDto,
                                                           PriceMechanismFillingMain mainEntity) {
 

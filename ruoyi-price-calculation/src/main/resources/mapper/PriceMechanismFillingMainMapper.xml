@@ -604,6 +604,12 @@
             approval_result = #{approvalResult}
         where approval_process_id = #{approvalProcessId}
     </update>
+    <update id="updateEndTimeByInstanceId">
+        update price_mechanism_filling_main
+        set
+            def2 = #{def2}
+        where approval_process_id = #{approvalProcessId}
+    </update>
 
     <delete id="deletePriceMechanismFillingMainById">
         delete from price_mechanism_filling_main
