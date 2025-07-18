@@ -183,7 +183,7 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                                 setApprovalNode(Long.valueOf(approvalNode));
                         //        costEstimationApprovalMain.getParams().put("isManager", isManager);
                         //        setParams(costEstimationApprovalMain.getParams());
-                                if("false".equals(isManager)) {
+                                if("false".equals(isManager) || "5".equals(approvalNode)) {
                                     setLoginName(SecurityUtils.getUsername());
                                 }
                             }}

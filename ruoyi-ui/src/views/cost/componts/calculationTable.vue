@@ -20,8 +20,8 @@
                 </span>
               </template>
             </el-table-column>
-            <el-table-column v-if="!isEdit && props.row.approvalStatus == 0" label="提交状态" prop="def3" align="center"
-              fixed="right" width="120">
+            <el-table-column v-if="!isApproval && (props.row.approvalStatus == 0)" label="提交状态" prop="def3"
+              align="center" fixed="right" width="120">
               <template #default="innerScope">
                 <el-button link type="primary" @click="handleSubmission(innerScope.row, props.row)"
                   v-if="innerScope.row.def3 ? JSON.parse(innerScope.row.def3)?.approvalStatus == 0 : false"
@@ -88,6 +88,7 @@ import { getProcess } from "@/api/cost/index.js";
 
 const queryParams = defineModel('queryParams', { type: Object, default: () => ({}) });
 const isEdit = defineModel('isEdit', { type: Boolean, default: false });
+const isApproval = defineModel('isApproval', { type: Boolean, default: false });
 const apiName = defineModel('apiName', { type: Function, default: () => { } });
 
 const emit = defineEmits(['selection-change', 'update', 'delete', 'revoke', 'submission']);

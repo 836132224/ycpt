@@ -39,9 +39,9 @@
           v-hasPermi="['cost:main:remove']">批量删除</el-button>
       </el-col>
     </el-row>
-    <calculationTable v-model:queryParams="queryParams" v-model:isEdit="isEdit" v-model:apiName="apiNameTable"
-      @selection-change="handleSelectionChange" @update="handleUpdate" @revoke="handleRevoke" @delete="handleDelete"
-      ref="tableRef">
+    <calculationTable v-model:queryParams="queryParams" v-model:isEdit="isEdit" v-model:isApproval="isEdit"
+      v-model:apiName="apiNameTable" @selection-change="handleSelectionChange" @update="handleUpdate"
+      @revoke="handleRevoke" @delete="handleDelete" ref="tableRef">
     </calculationTable>
     <!-- 添加或修改成本测算审批主对话框 -->
     <el-dialog :title="title" v-model="open" width="90%" append-to-body draggable destroy-on-close>
