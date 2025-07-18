@@ -87,7 +87,10 @@ public class CommonController
 
             // 上传并返回新文件名称
             String fileName = FileUploadUtils.upload(filePath, file);
-            String url = serverConfig.getUrl() + fileName;
+//            String url = serverConfig.getUrl() + fileName;
+
+            String url = "http://pricetest.xajuzi.com";
+
             String uploadUrl = ensureHttpsForDomain(url);
             AjaxResult ajax = AjaxResult.success();
             // 提取文件后缀
@@ -117,32 +120,41 @@ public class CommonController
         }
     }
 
+    /**
+     * 强制将 HTTP 替换为 HTTPS，仅保留本地地址不变
+     */
     public static String ensureHttpsForDomain(String url) {
         try {
-            // 判断是否是本地地址（包含 127.0.0.1 或 localhost）
-            if (url.contains("127.0.0.1") || url.contains("localhost")) {
-                return url; // 本地地址不处理
+            // 本地地址不处理
+            if (isLocalAddress(url)) {
+                return url;
             }
 
-            // 提取域名部分（去掉协议头）
-            String hostPart = url.contains("://") ? url.split("://")[1] : url;
-
-            // 获取冒号后第一个字符
-            int colonIndex = hostPart.indexOf(':');
-            String host = (colonIndex == -1) ? hostPart : hostPart.substring(0, colonIndex);
-
-            // 判断 host 是否为 IP 地址
-            if (host.matches("\\d+\\.\\d+\\.\\d+\\.\\d+")) {
-                return url; // IP 地址不处理
+            // 只要是 http:// 开头，不管后面是域名还是 IP，都替换为 https://
+            if (url.startsWith("http://")) {
+                return "https://" + url.substring(7);
             }
 
-            // 域名，强制替换为 HTTPS
-            return url.startsWith("http://") ? "https://" + url.substring(7) : url;
-        } catch (Exception e) {
-            // 异常情况下保持原样
             return url;
+        } catch (Exception e) {
+            return url; // 出错保持原样
         }
     }
+
+    /**
+     * 判断是否是本地地址
+     */
+    private static boolean isLocalAddress(String url) {
+        if (url == null) return false;
+
+        // 去掉协议部分，提取主机名
+        String hostPart = url.contains("://") ? url.split("://")[1] : url;
+        int colonIndex = hostPart.indexOf(':');
+        String host = (colonIndex == -1) ? hostPart : hostPart.substring(0, colonIndex);
+
+        return host.equals("localhost") || host.matches("127\\.0\\.0\\.1") || host.matches("\\[::1\\]");
+    }
+
 
 
     /**
