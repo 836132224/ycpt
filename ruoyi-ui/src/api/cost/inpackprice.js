@@ -63,3 +63,20 @@ export function listNoPageInpackprice(data) {
     params: data
   })
 }
+
+
+//模版下载
+// /cost/inpackprice/importTemplate
+
+//数据导入
+// /cost/inpackprice/importData
+
+
+
+export function getMaxdef1(data) {
+  return request({
+    url: '/cost/inpackprice/getMaxdef1',
+    method: 'get',
+    params: data
+  })
+}

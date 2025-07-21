@@ -26,7 +26,7 @@
                 <el-button link type="primary" @click="handleSubmission(innerScope.row, props.row)"
                   v-if="innerScope.row.def3 ? JSON.parse(innerScope.row.def3)?.approvalStatus == 0 : false"
                   v-hasPermi="['approval:main:pass']">
-                  {{ approvalStatusMap(innerScope.row.def3) }}
+                  提交
                 </el-button>
                 <span v-if="innerScope.row.def3 ? JSON.parse(innerScope.row.def3).approvalStatus == 1 : false">
                   {{ approvalStatusMap(innerScope.row.def3) }}
@@ -71,10 +71,10 @@
 
     <pagination v-show="total > 0" :total="total" v-model:page="queryParams.pageNum"
       v-model:limit="queryParams.pageSize" @pagination="getList" />
-    <el-dialog v-model="prevListVisible" title="包装结构图缩略图" :before-close="handleClose" append-to-body draggable
+    <el- dialog v-model="prevListVisible" title="包装结构图缩略图" :before-close="handleClose" append-to-body draggable
       destroy-on-close>
       <imgLists v-model:fileList="prevList" v-model:prevType="prevType"></imgLists>
-    </el-dialog>
+    </el->
     <el-dialog title="成本测算审批流程" v-model="stepListOpen" width="80%" append-to-body draggable destroy-on-close>
       <stepItem v-model:stepList="stepList"></stepItem>
     </el-dialog>
@@ -119,24 +119,25 @@ const approvalList = ref([
   { label: '已提交', value: '1' },
 ])
 const columnList = ref([
-  { label: '产品名称', prop: 'productName', fixed: 'left', formatter: (v) => v },
-  { label: '产品简称', prop: 'productShotName', formatter: (v) => v },
-  { label: '产品编码', prop: 'productCode', formatter: (v) => v },
+  { label: '产品名称', prop: 'productName', fixed: 'left', formatter: (v) => v, width: 200 },
+  { label: '产品简称', prop: 'productShotName', formatter: (v) => v, width: 200 },
+  { label: '产品编码', prop: 'productCode', formatter: (v) => v, width: 200 },
   { label: '规格', prop: 'specs', formatter: (v) => v },
-  { label: '建议零售价', prop: 'msrp', width: 180, formatter: (v) => v?.toFixed(3) },
+  { label: '建议零售价', prop: 'msrp', width: 120, formatter: (v) => proxy.$formatNumber(v?.toFixed(2)) },
   { label: '产品等级', prop: 'productGrade', formatter: (v) => v },
   { label: '主控渠道', prop: 'mainControlChannel', formatter: (v) => v },
-  { label: '预计上市时间', prop: 'expectedTime', width: 180, formatter: (v) => v },
-  { label: '预估成本', prop: 'estimatedCost', formatter: (v) => v?.toFixed(3) },
+  { label: '预计上市时间', prop: 'expectedTime', width: 120, formatter: (v) => v },
+  { label: '预估成本', prop: 'estimatedCost', formatter: (v) => proxy.$formatNumber(v?.toFixed(2)) },
   { label: '主体', prop: 'subject', formatter: (v) => subject.value.find(item => item.value == v)?.label },
-  { label: '测算场景', prop: 'scene', formatter: (v) => scene.value.find(item => item.value == v)?.label },
-  { label: '包装结构图', prop: 'costEstimationProductFileList', width: 180, formatter: (v) => v.length > 0 ? '查看' : '-' },
+  { label: '测算场景', prop: 'scene', formatter: (v) => scene.value.find(item => item.value == v)?.label, width: 120 },
+  // { label: '包装结构图', prop: 'costEstimationProductFileList', width: 180, formatter: (v) => v.length > 0 ? '查看' : '-' },
   // {
   //   label: '提交状态', prop: 'def3', width: 180,
   //   formatter: (v) =>, fixed: 'right'
   // },
 ])
 const tableColumn = ref([
+  { label: '测算时间', prop: 'updateTime', formatter: (v) => v },
   { label: '审批编号', prop: 'approvalNo', formatter: (v) => v },
   // { label: '主体', prop: 'subject', formatter: (v) => subject.value.find(item => item.value == v)?.label },
   // { label: '测算场景', prop: 'scene', formatter: (v) => scene.value.find(item => item.value == v)?.label },

@@ -27,3 +27,12 @@ export function approvePass(data) {
     data: data
   })
 }
+
+// /approval/main/listOfProduct
+export function listOfProduct(data) {
+  return request({
+    url: '/approval/main/listOfProduct',
+    method: 'get',
+    params: data
+  })
+}

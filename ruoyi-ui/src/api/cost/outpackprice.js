@@ -63,3 +63,20 @@ export function listNoPageOutpackprice(data) {
     params: data
   })
 }
+
+//模版下载
+// /cost/outpackprice/importTemplate
+// 外包材报价模版下载
+
+//数据导入
+// /cost/outpackprice/importData
+
+
+
+export function getMaxdef1(data) {
+  return request({
+    url: '/cost/outpackprice/getMaxdef1',
+    method: 'get',
+    params: data
+  })
+}

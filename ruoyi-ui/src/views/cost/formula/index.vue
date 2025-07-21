@@ -55,6 +55,11 @@
 
     <el-dialog v-model="packPriceList.open" title="是否确认配方" width="40%" append-to-body draggable destroy-on-close>
       <div>请确认BIP系统的产品BOM是否可用于成本计算</div>
+      <!-- <el-row :gutter="20">
+        <el-col>主体：
+
+        </el-col>
+      </el-row> -->
       <el-radio-group v-model="packPriceList.hasSure" class="ml-4">
         <el-radio label="0" size="large">是</el-radio>
         <el-radio label="1" size="large">否</el-radio>

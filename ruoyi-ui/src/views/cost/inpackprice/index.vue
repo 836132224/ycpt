@@ -25,7 +25,7 @@
         </el-col>
       </el-row>
     </el-form>
-    <calculationTable v-model:queryParams="queryParams" v-model:apiName="apiNameTable"
+    <calculationTable v-model:queryParams="queryParams" v-model:apiName="apiNameTable" v-model:queryMaxApi="maxdef1"
       @selection-change="handleSelectionChange" ref="tableRef" @submission="handleReportOpen">
       <template #productColumn="{ innerRow, outerRow }">
         <el-button link type="primary" @click="handleAddQuote(innerRow)"
@@ -60,7 +60,7 @@
 
 <script setup name="Inpackprice">
 import { listMain, getMain, delMain, addMain, updateMain, updateMainBatch, listDetails } from "@/api/cost/calculation/main.js";
-import { listInpackprice, getInpackprice, delInpackprice, addInpackprice, updateInpackprice, POSTBatchInpackprice, listNoPageInpackprice } from "@/api/cost/inpackprice";
+import { getMaxdef1, POSTBatchInpackprice, listNoPageInpackprice } from "@/api/cost/inpackprice";
 import { approvePass } from "@/api/cost/index.js";
 import calculationTable from "../componts/calculationTable.vue";
 import packPriceListVue from "../componts/packPriceList.vue";
@@ -71,6 +71,7 @@ const ids = ref([]);
 const single = ref(true);
 const multiple = ref(true);
 const apiNameTable = ref(listMain)
+const maxdef1 = ref(getMaxdef1)
 const apiName = ref(listNoPageInpackprice)
 const packPriceListRef = ref(null)
 const tableRef = ref(null)
