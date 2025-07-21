@@ -90,4 +90,7 @@ public interface CostEstimationApprovalMainMapper
     List<UserRoleDto> selectByRoleKey(String roleKey);
 
     int updateByInstanceCode(CostEstimationApprovalMain costEstimationApprovalMain);
+
+    Integer selectMaxIdOnMonth();
+
 }

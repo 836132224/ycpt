@@ -173,6 +173,7 @@
         pmfm.remark as remark,
         pmfm.approval_creation_time as approvalCreationTime,
         pmfm.create_by as createBy,
+        pmfm.def2 as approvalEndTime,
         pma.activity_name as activityName,
         pma.live_price as livePrice,
         pma.activity_type as activityType,

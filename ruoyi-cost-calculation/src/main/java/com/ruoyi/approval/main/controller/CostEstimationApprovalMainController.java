@@ -13,19 +13,32 @@ import com.ruoyi.common.annotation.RepeatSubmit;
 import com.ruoyi.common.core.controller.BaseController;
 import com.ruoyi.common.core.domain.AjaxResult;
 import com.ruoyi.common.core.domain.BaseEntity;
+import com.ruoyi.common.core.domain.entity.SysUser;
+import com.ruoyi.common.core.domain.model.LoginUser;
 import com.ruoyi.common.core.page.TableDataInfo;
 import com.ruoyi.common.enums.BusinessType;
 import com.ruoyi.common.utils.poi.ExcelUtil;
 import com.ruoyi.feishu.config.FeishuConfig;
+import com.ruoyi.feishu.domain.UserBasicInfo;
+import com.ruoyi.feishu.service.FeishuAuthService;
+import com.ruoyi.framework.web.service.SysPermissionService;
+import com.ruoyi.framework.web.service.TokenService;
 import com.ruoyi.product.domain.CostEstimationProduct;
+import com.ruoyi.system.service.ISysUserService;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
+import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
+import java.io.IOException;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.stream.Collectors;
 
 /**
@@ -36,6 +49,7 @@ import java.util.stream.Collectors;
  */
 @RestController
 @RequestMapping("/approval/main")
+@Slf4j
 public class CostEstimationApprovalMainController extends BaseController
 {
     @Autowired
@@ -49,6 +63,64 @@ public class CostEstimationApprovalMainController extends BaseController
 
     @Autowired
     private ICostEstimationApprovalDetailsService costEstimationApprovalDetailsService;
+
+    @Autowired
+    private FeishuAuthService feishuAuthService;
+
+    @Autowired
+    private SysPermissionService permissionService;
+
+    @Autowired
+    private TokenService tokenService;
+
+    @Autowired
+    private ISysUserService sysUserService;
+
+    @GetMapping("/watchView")
+    @Anonymous
+    public void handleFeishuCallback(@RequestParam("code") String code,
+                                     HttpServletResponse response,
+                                     HttpServletRequest request) throws IOException {
+        try {
+            // 1. 使用 code 获取 access_token
+            String tenantAccessToken = feishuAuthService.getAccessToken(code);
+
+            // 2. 使用 access_token 获取当前用户 openId
+            UserBasicInfo userInfo = feishuAuthService.getUserBasicInfo(tenantAccessToken);
+            String openId = userInfo.getOpen_id();
+
+            // 3. 查询用户信息
+            SysUser user = sysUserService.selectUserByFeishuUserId(openId);
+            LoginUser loginUser = new LoginUser();
+            if(Objects.nonNull(user)){
+                // 4. 将token返回给前端
+                loginUser.setUser(user);
+                loginUser.setDeptId(user.getDeptId());
+                loginUser.setUserId(user.getUserId());
+                loginUser.setPermissions(permissionService.getMenuPermission(user));
+                SysUser u = loginUser.getUser();
+                System.out.println("登录用户信息：" + u);
+            }
+            String token = tokenService.createToken(loginUser);
+
+            // 对每个参数单独编码
+            String encodedToken = URLEncoder.encode(token, StandardCharsets.UTF_8.toString());
+            String targetUrl = String.format(
+                    "https://applink.feishu.cn/client/web_url/open?app_id=cli_a76b450c2fe3100c&url=%s",
+                    URLEncoder.encode(
+                            String.format("https://pricetest.xajuzi.com/index?token=%s",
+                                    encodedToken),
+                            StandardCharsets.UTF_8.toString()
+                    )
+            );
+            System.out.println("飞书回调处理成功，跳转到飞书审批详情页：" + targetUrl);
+            // 6. 重定向到飞书审批详情页
+            response.sendRedirect(targetUrl);
+        } catch (Exception e) {
+            log.error("处理飞书回调失败", e);
+            response.sendRedirect("/error");
+        }
+    }
 
 
 

@@ -33,60 +33,13 @@ public class FeishuTestController {
     private FeishuAuthService feishuAuthService;
 
     @Autowired
-    private FeishuApprovalService feishuApprovalService;
-
-    @Autowired
-    private ISysUserService userService;
-
-    @Autowired
     private SysPermissionService permissionService;
 
     @Autowired
     private TokenService tokenService;
 
     @Autowired
-    private RedisTemplate<String, String> redisTemplate;
-
-    @Autowired
     private ISysUserService sysUserService;
-
-    @Autowired
-    private FeishuConfig feishuConfig;
-
-
-//    @GetMapping("/watchView")
-//    public String handleOAuthCallback(
-//            @RequestParam("code") String code,
-//            @RequestParam("mechanismId") String mechanismId,
-//            @RequestParam("activeType") String activeType) {
-//
-//        try {
-//            // 1. 使用code获取access_token
-//            String accessToken = feishuAuthService.getAccessToken(code);
-//
-//
-//            // 2. 获取用户信息
-//            UserBasicInfo userBasicInfo = feishuAuthService.getUserBasicInfo(accessToken);
-//            String feishuUserId = userBasicInfo.getUnion_id();
-//            // 3. 自动登录逻辑
-//            SysUser user = userService.selectUserByFeishuUserId(feishuUserId);
-
-    /// /            request.getSession().setAttribute("currentUser", user);
-//
-//            // 4.生成token
-//            LoginUser loginUser = new LoginUser();
-//            loginUser.setUser(user);
-//            loginUser.setDeptId(user.getDeptId());
-//            loginUser.setUserId(user.getUserId());
-//            loginUser.setPermissions(permissionService.getMenuPermission(user));
-//            String token = tokenService.createToken(loginUser);
-//            // 4. 跳转到详情页
-//            return "redirect:/priceCalculation/watchView?mechanismId="+mechanismId+"&activeType="+activeType+"&token="+token;
-//        } catch (Exception e) {
-//            log.error("OAuth回调处理失败", e);
-//            return "error";
-//        }
-//    }
 
     @GetMapping("/watchView")
     public void handleFeishuCallback(@RequestParam("mechanismId") String mechanismId,

@@ -197,6 +197,15 @@
         <if test="username != null  and username != ''">
             and a.login_name = #{username}
         </if>
+        <if test="productCode != null  and productCode != ''">
+            AND b.product_code = #{productCode}
+        </if>
+        <if test="subject != null  and subject != ''">
+            and b.subject = #{subject}
+        </if>
+        <if test="updateTime != null  and updateTime != ''">
+            AND a.update_time BETWEEN #{startTime} AND #{endTime}
+        </if>
     </select>
 
 
@@ -237,6 +246,12 @@
         on sys_role.role_id = sys_user_role.role_id
         where sys_role.role_key = #{roleKey} and sys_role.del_flag = '0'
     </select>
+    <select id="selectMaxIdOnMonth" resultType="java.lang.Integer">
+        SELECT IFNULL(MAX(CAST(RIGHT(id, 3) AS INT)), 0) AS maxId
+        FROM cost_estimation_approval_main
+        WHERE DATE_FORMAT(create_time, '%Y%m') = DATE_FORMAT(NOW(), '%Y%m')
+    </select>
+
 
     <insert id="insertCostEstimationApprovalMain" parameterType="CostEstimationApprovalMain">
         insert into cost_estimation_approval_main
@@ -326,6 +341,7 @@
         update cost_estimation_approval_main
         <trim prefix="SET" suffixOverrides=",">
             <if test="approvalStatus != null">approval_status = #{approvalStatus},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
         </trim>
         where approval_id = #{approvalId}
     </update>

@@ -16,13 +16,16 @@ import java.util.Date;
 @NoArgsConstructor
 public class MechanismExportDto extends BaseEntity {
 
-    /** 主键ID */
-    @Excel(name = "机制ID")
-    private String id;
-
     /** 机制活动表-主键ID */
-    @Excel(name = "机制活动ID")
+    @Excel(name = "机制ID")
     private String activityId;
+
+    @Excel(name = "机制名称")
+    private String activityName;
+
+    /** 主键ID */
+    @Excel(name = "机制审批ID")
+    private String id;
 
     /** 电话号码 */
     @Excel(name = "手机号")
@@ -31,6 +34,16 @@ public class MechanismExportDto extends BaseEntity {
     /** 填报人姓名 */
     @Excel(name = "填报人姓名")
     private String userName;
+
+    /** 审批创建时间 */
+    @Excel(name = "审批创建日期", width = 30, dateFormat = "yyyy-MM-dd")
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    private Date approvalCreationTime;
+
+    /** 审批结束时间 */
+    @Excel(name = "审批结束日期", width = 30, dateFormat = "yyyy-MM-dd")
+    @JsonFormat(pattern = "yyyy-MM-dd")
+    private Date approvalEndTime;
 
     /** 优惠方式name */
     @Excel(name = "优惠方式")
@@ -100,15 +113,6 @@ public class MechanismExportDto extends BaseEntity {
     /** 备注 */
     @Excel(name = "备注")
     private String remark;
-
-    /** 审批创建时间 */
-    @Excel(name = "审批创建时间", width = 30, dateFormat = "yyyy-MM-dd HH:mm:ss")
-    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
-    private Date approvalCreationTime;
-
-
-    @Excel(name = "机制名称")
-    private String activityName;
 
     @Excel(name = "机制直播价")
     private BigDecimal livePrice;

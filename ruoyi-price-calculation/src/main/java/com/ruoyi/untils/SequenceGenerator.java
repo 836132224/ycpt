@@ -1,6 +1,5 @@
 package com.ruoyi.untils;
 
-import com.ruoyi.pricemechanismfillingmain.mapper.PriceMechanismActivityMapper;
 import org.springframework.stereotype.Component;
 
 import java.text.SimpleDateFormat;

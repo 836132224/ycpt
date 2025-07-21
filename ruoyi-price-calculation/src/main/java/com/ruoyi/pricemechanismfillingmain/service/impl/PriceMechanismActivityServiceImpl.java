@@ -709,7 +709,7 @@ public class PriceMechanismActivityServiceImpl implements IPriceMechanismActivit
 
         SequenceGenerator.getSequence().set(maxId);
 
-        System.err.println(SequenceGenerator.getNextSequenceId());
+//        System.err.println(SequenceGenerator.getNextSequenceId());
         return maxId;
     }
 

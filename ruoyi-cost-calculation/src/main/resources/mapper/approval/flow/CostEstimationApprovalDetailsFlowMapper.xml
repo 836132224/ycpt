@@ -268,9 +268,9 @@
         where id = #{id}
     </update>
 
-    <delete id="deleteCostEstimationApprovalDetailsFlowById" parameterType="Long">
-        delete from cost_estimation_approval_details_flow where id = #{id}
-    </delete>
+<!--    <delete id="deleteCostEstimationApprovalDetailsFlowById" parameterType="Long">-->
+<!--        delete from cost_estimation_approval_details_flow where id = #{id}-->
+<!--    </delete>-->
 
     <delete id="deleteCostEstimationApprovalDetailsFlowByIds" parameterType="String">
         delete from cost_estimation_approval_details_flow where id in
@@ -278,4 +278,8 @@
             #{id}
         </foreach>
     </delete>
+    <update id="deleteCostEstimationApprovalDetailsFlowById">
+        update cost_estimation_approval_details_flow set del_flag = 1
+        where approval_details_id = #{approvalDetailsId}
+    </update>
 </mapper>

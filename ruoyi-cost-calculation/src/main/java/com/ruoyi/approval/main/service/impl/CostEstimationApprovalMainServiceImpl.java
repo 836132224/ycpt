@@ -25,6 +25,7 @@ import com.ruoyi.common.IdGenerator;
 import com.ruoyi.common.core.domain.BaseEntity;
 import com.ruoyi.common.core.domain.entity.SysRole;
 import com.ruoyi.common.core.domain.entity.SysUser;
+import com.ruoyi.common.core.domain.model.LoginUser;
 import com.ruoyi.common.exception.FeishuApiException;
 import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.common.utils.SecurityUtils;
@@ -33,6 +34,8 @@ import com.ruoyi.common.utils.bean.BeanUtils;
 import com.ruoyi.feishu.config.FeishuConfig;
 import com.ruoyi.feishu.domain.messageEntity.TextMessage;
 import com.ruoyi.feishu.service.FeishuApprovalService;
+import com.ruoyi.framework.web.service.SysPermissionService;
+import com.ruoyi.framework.web.service.TokenService;
 import com.ruoyi.materialarchive.service.IMaterialArchiveService;
 import com.ruoyi.product.domain.CostEstimationProduct;
 import com.ruoyi.product.mapper.CostEstimationProductMapper;
@@ -40,6 +43,7 @@ import com.ruoyi.resultprice.domain.CostEstimationCalculationResult;
 import com.ruoyi.resultprice.mapper.CostEstimationCalculationResultMapper;
 import com.ruoyi.system.mapper.SysUserMapper;
 import com.ruoyi.system.mapper.SysUserRoleMapper;
+import com.ruoyi.utils.PersistentSequenceGenerator;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -49,6 +53,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestTemplate;
 
+import java.net.URLEncoder;
 import java.text.SimpleDateFormat;
 import java.util.*;
 import java.util.stream.Collectors;
@@ -106,6 +111,12 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
 
     @Autowired
     private IMaterialArchiveService materialArchiveService;
+
+    @Autowired
+    private SysPermissionService permissionService;
+
+    @Autowired
+    private TokenService tokenService;
 
 
     /**
@@ -325,8 +336,11 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
             //3、初始化产品名称
             StringBuilder productNames = new StringBuilder();
             //4、获取自定义审批编号
-            long approvalNo = IdGenerator.generateTimestampWithRandom(4);
-            costEstimationApprovalMain.setApprovalNo(String.valueOf(approvalNo));
+
+//            long approvalNo = IdGenerator.generateTimestampWithRandom(4);
+            PersistentSequenceGenerator persistentSequenceGenerator = new PersistentSequenceGenerator();
+            String approvalNo = persistentSequenceGenerator.generateId();
+            costEstimationApprovalMain.setApprovalNo(approvalNo);
             costEstimationApprovalMain.setApprovalStatus("0");
             costEstimationApprovalMain.setCreateBy(SecurityUtils.getUsername());
             costEstimationApprovalMain.setUpdateBy(SecurityUtils.getUsername());
@@ -605,6 +619,21 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
 
 
     /**
+     * 定时发送提醒消息
+     */
+    public void sendMsgByTime(){
+        CostEstimationApprovalDetailsFlow costEstimationApprovalDetailsFlow = new CostEstimationApprovalDetailsFlow();
+        costEstimationApprovalDetailsFlow.setDelFlag(0L);
+        costEstimationApprovalDetailsFlow.setApprovalStatus(0L);
+        List<CostEstimationApprovalDetailsFlow> costEstimationApprovalDetailsFlows = costEstimationApprovalDetailsFlowMapper.selectCostEstimationApprovalDetailsFlowList(costEstimationApprovalDetailsFlow);
+        for (int i = 0; i < costEstimationApprovalDetailsFlows.size(); i++) {
+
+        }
+
+    }
+
+
+    /**
      * 发送提醒消息
      */
     @Async
@@ -614,6 +643,7 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
             SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
             String submitTime = sdf.format(tomorrow);
 
+            String url = generateFeishuOAuthUrl(subject);
             if ("0".equals(subject)) {
                 List<SysUserDetails> sysUserDetailsList = costEstimationApprovalDetailsMapper.selectUserDetails();
                 for (SysUserDetails userDetails : sysUserDetailsList) {
@@ -636,18 +666,18 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                                     chatId = "37gadf6e";
                                     break;
                             }
-                            msg = nickName + "小伙伴," + "有新的成本测算待处理，请于" + submitTime + "处理配方确认！";
+                            msg = nickName + "小伙伴," + "有新的成本测算待处理，请于" + submitTime + "处理配方确认！点击链接："+url+"进行跳转";
                             break;
                         case "in_pack_quotation":
-                            msg = nickName + "小伙伴," + "有新的成本测算待处理，请于" + submitTime + "提交内包材报价！";
+                            msg = nickName + "小伙伴," + "有新的成本测算待处理，请于" + submitTime + "提交内包材报价！点击链接："+url+"进行跳转";
                             chatId = "3a5aae6d";
                             break;
                         case "cost_out_pack_quotation":
-                            msg = nickName + "小伙伴," + "有新的成本测算待处理，请于" + submitTime + "提交外包材报价！";
+                            msg = nickName + "小伙伴," + "有新的成本测算待处理，请于" + submitTime + "提交外包材报价！点击链接："+url+"进行跳转";
                             chatId = "87g8gdce";
                             break;
                         case "cost_production_hours":
-                            msg = nickName + "小伙伴," + "有新的成本测算待处理，请于" + submitTime + "提交生产工时上报！";
+                            msg = nickName + "小伙伴," + "有新的成本测算待处理，请于" + submitTime + "提交生产工时上报！点击链接："+url+"进行跳转";
                             chatId = "37gadf6e";
                             break;
                         default:
@@ -676,18 +706,18 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                                     chatId = "37gadf6e";
                                     break;
                             }
-                            msg = nickName + "小伙伴," + "有新的成本测算待处理，请于" + submitTime + "处理配方确认！";
+                            msg = nickName + "小伙伴," + "有新的成本测算待处理，请于" + submitTime + "处理配方确认！点击链接："+url+"进行跳转";
                             break;
                         case "sj_in_pack_quotation":
-                            msg = nickName + "小伙伴," + "有新的成本测算待处理，请于" + submitTime + "提交内包材报价！";
+                            msg = nickName + "小伙伴," + "有新的成本测算待处理，请于" + submitTime + "提交内包材报价！点击链接："+url+"进行跳转";
                             chatId = "3a5aae6d";
                             break;
                         case "sj_cost_out_pack_quotation":
-                            msg = nickName + "小伙伴," + "有新的成本测算待处理，请于" + submitTime + "提交外包材报价！";
+                            msg = nickName + "小伙伴," + "有新的成本测算待处理，请于" + submitTime + "提交外包材报价！点击链接："+url+"进行跳转";
                             chatId = "87g8gdce";
                             break;
                         case "sj_cost_production_hours":
-                            msg = nickName + "小伙伴," + "有新的成本测算待处理，请于" + submitTime + "提交生产工时上报！";
+                            msg = nickName + "小伙伴," + "有新的成本测算待处理，请于" + submitTime + "提交生产工时上报！点击链接："+url+"进行跳转";
                             chatId = "37gadf6e";
                             break;
                         default:
@@ -705,6 +735,103 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
             log.error("发送提醒消息失败", e);
         }
     }
+
+
+
+    /**
+     * 生成飞书 OAuth 授权链接（修改为跳转到后端接口）
+     */
+    public String generateFeishuOAuthUrl(String subject) {
+        try {
+            String userId = SecurityUtils.getUserId();
+            SysUser user = sysUserMapper.selectUserById(userId);
+            LoginUser loginUser = new LoginUser();
+            loginUser.setUser(user);
+            loginUser.setDeptId(user.getDeptId());
+            loginUser.setUserId(user.getUserId());
+            loginUser.setPermissions(permissionService.getMenuPermission(user));
+
+            String appId = feishuConfig.getAppId();
+            String token = tokenService.createToken(loginUser); // 生成 Token
+
+            if (subject.equals("0")) {
+                List<SysUserDetails> sysUserDetails = costEstimationApprovalDetailsMapper.selectUserDetails();
+                List<SysUserDetails> sysXjUserDetails = costEstimationApprovalDetailsMapper.selectSJUserDetails();
+                sysUserDetails.addAll(sysXjUserDetails);
+
+                for (SysUserDetails userDetail : sysUserDetails) {
+                    String roleKey = userDetail.getRoleKey();
+                    String redirectUrlWithToken = String.format(
+                            "https://pricetest.xajuzi.com/prod-api/approval/main/watchView",
+                            URLEncoder.encode(token, "UTF-8")
+                    );
+
+                    if (roleKey.contains("sj_cost_formula") || roleKey.contains("cost_formula")) {
+                        // 1. 配方确认 OAuth URL（带 Token）
+                        String baseOAuthUrl = String.format(
+                                "https://open.feishu.cn/open-apis/authen/v1/authorize?app_id=%s&redirect_uri=%s",
+                                appId,
+                                URLEncoder.encode(redirectUrlWithToken, "UTF-8")
+                        );
+
+                        String appLinkUrl = String.format(
+                                "https://applink.feishu.cn/client/web_url/open?app_id=%s&url=%s",
+                                appId,
+                                URLEncoder.encode(baseOAuthUrl, "UTF-8")
+                        );
+                        return appLinkUrl;
+                    } else if (roleKey.contains("in_pack_quotation") || roleKey.contains("sj_in_pack_quotation")) {
+                        // 2. 内包材报价 OAuth URL（带 Token）
+                        String baseOAuthUrl = String.format(
+                                "https://open.feishu.cn/open-apis/authen/v1/authorize?app_id=%s&redirect_uri=%s",
+                                appId,
+                                URLEncoder.encode(redirectUrlWithToken, "UTF-8")
+                        );
+
+                        String appLinkUrl = String.format(
+                                "https://applink.feishu.cn/client/web_url/open?app_id=%s&url=%s",
+                                appId,
+                                URLEncoder.encode(baseOAuthUrl, "UTF-8")
+                        );
+                        return appLinkUrl;
+                    } else if (roleKey.contains("cost_out_pack_quotation") || roleKey.contains("sj_cost_out_pack_quotation")) {
+                        // 3. 外包材报价 OAuth URL（带 Token）
+                        String baseOAuthUrl = String.format(
+                                "https://open.feishu.cn/open-apis/authen/v1/authorize?app_id=%s&redirect_uri=%s",
+                                appId,
+                                URLEncoder.encode(redirectUrlWithToken, "UTF-8")
+                        );
+
+                        String appLinkUrl = String.format(
+                                "https://applink.feishu.cn/client/web_url/open?app_id=%s&url=%s",
+                                appId,
+                                URLEncoder.encode(baseOAuthUrl, "UTF-8")
+                        );
+                        return appLinkUrl;
+                    } else if (roleKey.contains("sj_cost_production_hours") || roleKey.contains("cost_production_hours")) {
+                        // 4. 生产工时上报 OAuth URL（带 Token）
+                        String baseOAuthUrl = String.format(
+                                "https://open.feishu.cn/open-apis/authen/v1/authorize?app_id=%s&redirect_uri=%s",
+                                appId,
+                                URLEncoder.encode(redirectUrlWithToken, "UTF-8")
+                        );
+
+                        String appLinkUrl = String.format(
+                                "https://applink.feishu.cn/client/web_url/open?app_id=%s&url=%s",
+                                appId,
+                                URLEncoder.encode(baseOAuthUrl, "UTF-8")
+                        );
+                        return appLinkUrl;
+                    }
+                }
+            }
+        } catch (Exception e) {
+            log.error("生成飞书授权链接失败", e);
+            return null;
+        }
+        return null;
+    }
+
 
     /**
      * 修改成本测算审批主
@@ -771,6 +898,16 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                             costEstimationProduct.setApproveStatus(0L);
                             costEstimationProductList.add(costEstimationProduct);
                         }
+                        //根据审批产品明细数据查询审批明细id
+                        CostEstimationApprovalDetails costEstimationApprovalDetails = new CostEstimationApprovalDetails();
+                        costEstimationApprovalDetails.setApprovalId(costEstimationApprovalMain.getId());
+                        List<CostEstimationApprovalDetails> detailsList = costEstimationApprovalDetailsMapper.selectCostEstimationApprovalDetailsList(costEstimationApprovalDetails);
+                        for (int j = 0; j < detailsList.size(); j++) {
+                            Long detailId = detailsList.get(j).getId();
+                            //删除人员确认表的审批撤回数据
+                            costEstimationApprovalDetailsFlowMapper.deleteCostEstimationApprovalDetailsFlowById(detailId);
+                        }
+
                         int updateResult = costEstimationProductMapper.updateBatch(costEstimationProductList);
                     } else {
                         throw new RuntimeException("撤回审批失败");
@@ -1027,6 +1164,7 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
             }
             costEstimationApprovalMain.setApprovalStatus(approvalStatu);
             costEstimationApprovalMain.setApprovalId(instance.getInstanceCode());
+            costEstimationApprovalMain.setUpdateTime(new Date());
             return costEstimationApprovalMainMapper.updateByInstanceCode(costEstimationApprovalMain);
         }else {
             return 1;

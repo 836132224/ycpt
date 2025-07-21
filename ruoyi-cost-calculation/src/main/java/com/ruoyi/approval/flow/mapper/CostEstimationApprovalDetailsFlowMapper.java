@@ -63,7 +63,7 @@ public interface CostEstimationApprovalDetailsFlowMapper
      * @param id 人员确认主键
      * @return 结果
      */
-    public int deleteCostEstimationApprovalDetailsFlowById(Long id);
+    public int deleteCostEstimationApprovalDetailsFlowById(Long approvalDetailsId);
 
     /**
      * 批量删除人员确认
