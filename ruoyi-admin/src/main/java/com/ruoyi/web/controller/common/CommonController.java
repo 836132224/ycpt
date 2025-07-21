@@ -88,6 +88,8 @@ public class CommonController
             // 上传并返回新文件名称
             String fileName = FileUploadUtils.upload(filePath, file);
             String url = serverConfig.getUrl() + fileName;
+
+
             String uploadUrl = ensureHttpsForDomain(url);
             AjaxResult ajax = AjaxResult.success();
             // 提取文件后缀
@@ -117,32 +119,65 @@ public class CommonController
         }
     }
 
+    /**
+     * 强制将 HTTP 替换为 HTTPS，仅保留本地地址不变
+     */
+    /**
+     * 强制将 HTTP 替换为 HTTPS，并添加 /prod-api 前缀
+     */
     public static String ensureHttpsForDomain(String url) {
         try {
-            // 判断是否是本地地址（包含 127.0.0.1 或 localhost）
-            if (url.contains("127.0.0.1") || url.contains("localhost")) {
-                return url; // 本地地址不处理
+            // 本地地址不处理
+            if (isLocalAddress(url)) {
+                return url;
             }
 
-            // 提取域名部分（去掉协议头）
-            String hostPart = url.contains("://") ? url.split("://")[1] : url;
+            // 如果是目标域名 pricetest.xajuzi.com
+            if (url.contains("pricetest.xajuzi.com")) {
+                // 先确保是 HTTPS
+                if (url.startsWith("http://")) {
+                    url = "https://" + url.substring(7);
+                }
 
-            // 获取冒号后第一个字符
-            int colonIndex = hostPart.indexOf(':');
-            String host = (colonIndex == -1) ? hostPart : hostPart.substring(0, colonIndex);
+                // 再添加 /prod-api 路径
+                if (!url.contains("/prod-api")) {
+                    // 找到域名部分的结束位置
+                    int domainEndIndex = url.indexOf("pricetest.xajuzi.com") + "pricetest.xajuzi.com".length();
+                    if (domainEndIndex > 0) {
+                        String beforePath = url.substring(0, domainEndIndex);
+                        String afterPath = url.substring(domainEndIndex);
+                        url = beforePath + "/prod-api" + afterPath;
+                    }
+                }
 
-            // 判断 host 是否为 IP 地址
-            if (host.matches("\\d+\\.\\d+\\.\\d+\\.\\d+")) {
-                return url; // IP 地址不处理
+                return url;
             }
 
-            // 域名，强制替换为 HTTPS
-            return url.startsWith("http://") ? "https://" + url.substring(7) : url;
-        } catch (Exception e) {
-            // 异常情况下保持原样
+            // 其他域名只做 HTTPS 替换
+            if (url.startsWith("http://")) {
+                return "https://" + url.substring(7);
+            }
+
             return url;
+        } catch (Exception e) {
+            return url; // 出错保持原样
         }
     }
+
+    /**
+     * 判断是否是本地地址
+     */
+    private static boolean isLocalAddress(String url) {
+        if (url == null) return false;
+
+        // 去掉协议部分，提取主机名
+        String hostPart = url.contains("://") ? url.split("://")[1] : url;
+        int colonIndex = hostPart.indexOf(':');
+        String host = (colonIndex == -1) ? hostPart : hostPart.substring(0, colonIndex);
+
+        return host.equals("localhost") || host.matches("127\\.0\\.0\\.1") || host.matches("\\[::1\\]");
+    }
+
 
 
     /**

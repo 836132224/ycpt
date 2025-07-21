@@ -1,6 +1,7 @@
 package com.ruoyi.product.controller;
 
 import com.ruoyi.common.annotation.Log;
+import com.ruoyi.common.annotation.RepeatSubmit;
 import com.ruoyi.common.core.controller.BaseController;
 import com.ruoyi.common.core.domain.AjaxResult;
 import com.ruoyi.common.core.page.TableDataInfo;
@@ -70,6 +71,7 @@ public class CostEstimationProductController extends BaseController
     @PreAuthorize("@ss.hasPermi('cost:product:add')")
     @Log(title = "产品基本信息", businessType = BusinessType.INSERT)
     @PostMapping
+    @RepeatSubmit(interval = 2000, message = "请求过于频繁,请勿重复提交")
     public AjaxResult add(@RequestBody CostEstimationProduct costEstimationProduct)
     {
         return toAjax(costEstimationProductService.insertCostEstimationProduct(costEstimationProduct));
