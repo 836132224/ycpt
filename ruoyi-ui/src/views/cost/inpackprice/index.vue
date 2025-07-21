@@ -12,11 +12,11 @@
             <el-input v-model="queryParams.subject" placeholder="请输入主体" clearable @keyup.enter="handleQuery" />
           </el-form-item>
         </el-col>
-        <el-col :xs="24" :sm="24" :md="12" :lg="8" :xl="6">
+        <!-- <el-col :xs="24" :sm="24" :md="12" :lg="8" :xl="6">
           <el-form-item label="测算场景" prop="scene" style="width: 100%;">
             <el-input v-model="queryParams.scene" placeholder="请输入测算场景" clearable @keyup.enter="handleQuery" />
           </el-form-item>
-        </el-col>
+        </el-col> -->
         <el-col :xs="24" :sm="24" :md="12" :lg="8" :xl="6">
           <el-form-item>
             <el-button type="primary" icon="Search" @click="handleQuery">搜索</el-button>
@@ -25,7 +25,7 @@
         </el-col>
       </el-row>
     </el-form>
-    <calculationTable v-model:queryParams="queryParams" v-model:apiName="apiNameTable" v-model:queryMaxApi="maxdef1"
+    <calculationTable v-model:queryParams="queryParams" v-model:apiName="apiNameTable"
       @selection-change="handleSelectionChange" ref="tableRef" @submission="handleReportOpen">
       <template #productColumn="{ innerRow, outerRow }">
         <el-button link type="primary" @click="handleAddQuote(innerRow)"
@@ -41,8 +41,8 @@
         </el-table-column>
       </template>
     </calculationTable>
-    <packPriceListVue v-model:packPriceList="packPriceList" v-model:apiName="apiName" @delete="handleDelete"
-      @addQuote="handleAddPackPrice" ref="packPriceListRef">
+    <packPriceListVue v-model:packPriceList="packPriceList" v-model:apiName="apiName" v-model:queryMaxApi="maxdef1"
+      @delete="handleDelete" @addQuote="handleAddPackPrice" ref="packPriceListRef" @export="handleExportQuote">
     </packPriceListVue>
     <el-dialog v-model="dialogVisible" title="提交" width="30%" append-to-body draggable destroy-on-close>
       <span>是否确认提交?</span>
@@ -55,6 +55,30 @@
         </span>
       </template>
     </el-dialog>
+    <el-dialog :title="upload.title" v-model="upload.open" width="400px" append-to-body draggable destroy-on-close>
+      <el-upload ref="uploadRef" :limit="1" accept=".xlsx, .xls" :headers="upload.headers"
+        :action="upload.url + '?updateSupport=' + upload.updateSupport + '&approvalDetailsId=' + packPriceList.id"
+        :disabled="upload.isUploading" :on-progress="handleFileUploadProgress" :on-success="handleFileSuccess"
+        :auto-upload="false" drag>
+        <el-icon class="el-icon--upload"><upload-filled /></el-icon>
+        <div class="el-upload__text">将文件拖到此处，或<em>点击上传</em></div>
+        <template #tip>
+          <div class="el-upload__tip text-center">
+            <span>仅允许导入xls、xlsx格式文件。</span>
+
+            <el-link type="primary" :underline="false" style="font-size: 12px; vertical-align: baseline"
+              @click="importTemplate">下载模板</el-link>
+
+          </div>
+        </template>
+      </el-upload>
+      <template #footer>
+        <div class="dialog-footer">
+          <el-button type="primary" @click="submitFileForm" :loading="uploadLoading">确 定</el-button>
+          <el-button @click="upload.open = false" :loading="uploadLoading">取 消</el-button>
+        </div>
+      </template>
+    </el-dialog>
   </div>
 </template>
 
@@ -64,6 +88,7 @@ import { getMaxdef1, POSTBatchInpackprice, listNoPageInpackprice } from "@/api/c
 import { approvePass } from "@/api/cost/index.js";
 import calculationTable from "../componts/calculationTable.vue";
 import packPriceListVue from "../componts/packPriceList.vue";
+import { getToken } from "@/utils/auth";
 const { proxy } = getCurrentInstance();
 
 const showSearch = ref(true);
@@ -72,6 +97,23 @@ const single = ref(true);
 const multiple = ref(true);
 const apiNameTable = ref(listMain)
 const maxdef1 = ref(getMaxdef1)
+console.log(maxdef1.value);
+const uploadRef = ref(null)
+const upload = reactive({
+  // 是否显示弹出层（用户导入）
+  open: false,
+  // 弹出层标题（用户导入）
+  title: "",
+  // 是否禁用上传
+  isUploading: false,
+  // 是否更新已经存在的用户数据
+  updateSupport: 0,
+  // 设置上传的请求头部
+  headers: { Authorization: "Bearer " + getToken() },
+  // 上传的地址
+  url: import.meta.env.VITE_APP_BASE_API + "/cost/inpackprice/importData"
+});
+const uploadLoading = ref(false)
 const apiName = ref(listNoPageInpackprice)
 const packPriceListRef = ref(null)
 const tableRef = ref(null)
@@ -188,5 +230,35 @@ function handleAddPackPrice (list) {
     packPriceList.value.open = true;
     tableRef.value.getList();
   })
+}
+function handleExportQuote () {
+  upload.title = "导入内包材报价";
+  upload.open = true;
+}
+/** 提交上传文件 */
+function submitFileForm () {
+  proxy.$refs["uploadRef"].submit();
+};
+
+/**文件上传中处理 */
+const handleFileUploadProgress = (event, file, fileList) => {
+  upload.isUploading = true;
+  uploadLoading.value = true;
+};
+
+/** 文件上传成功处理 */
+const handleFileSuccess = (response, file, fileList) => {
+  upload.open = false;
+  upload.isUploading = false;
+  uploadLoading.value = false;
+  proxy.$refs["uploadRef"].handleRemove(file);
+  proxy.$alert("<div style='overflow: auto;overflow-x: hidden;max-height: 70vh;padding: 10px 20px 0;'>" + response.msg + "</div>", "导入结果", { dangerouslyUseHTMLString: true });
+  packPriceListRef.value.getList();
+};
+/** 模版下载 */
+function importTemplate () {
+  proxy.download('cost/inpackprice/importTemplate', {
+    ...queryParams.value
+  }, `内包材报价信息模版_${new Date().getTime()}.xlsx`)
 }
 </script>

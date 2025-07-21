@@ -8,16 +8,14 @@
           </el-form-item>
         </el-col>
         <el-col :xs="24" :sm="24" :md="12" :lg="8" :xl="6">
-          <el-form-item label="产品名称" prop="productShotName" style="width: 100%;">
-            <el-input v-model="queryParams.productShotName" placeholder="请输入产品名称" clearable
-              @keyup.enter="handleQuery" />
+          <el-form-item label="产品名称" prop="productName" style="width: 100%;">
+            <el-input v-model="queryParams.productName" placeholder="请输入产品名称" clearable @keyup.enter="handleQuery" />
           </el-form-item>
         </el-col>
         <el-col :xs="24" :sm="24" :md="12" :lg="8" :xl="6">
-          <el-form-item label="预计上市时间" prop="expectedTime" style="width: 100%;">
-            <el-date-picker clearable v-model="queryParams.expectedTime" type="date" value-format="YYYY-MM-DD"
-              placeholder="请选择预计上市时间" style="width: 100%;">
-            </el-date-picker>
+          <el-form-item label="测算时间" prop="expectedTime" style="width: 100%;">
+            <el-date-picker v-model="queryParams.expectedTime" type="daterange" range-separator="-"
+              start-placeholder="开始日期" end-placeholder="结束日期" value-format="YYYY-MM-DD" style="width: 100%" />
           </el-form-item>
         </el-col>
         <el-col :xs="24" :sm="24" :md="12" :lg="8" :xl="6">
@@ -95,6 +93,7 @@ const columnList = ref([
 const queryParams = ref({
   pageNum: 1,
   pageSize: 10,
+  expectedTime: []
 })
 function handleReport (row) {
   stepListOpen.value = false
@@ -105,10 +104,15 @@ function handleReport (row) {
 }
 
 function getList () {
-  listOfProduct(queryParams.value).then(res => {
+
+  const params = { ...queryParams.value }
+  if (queryParams.value.expectedTime.length > 0) {
+    params.startTime = queryParams.value.expectedTime[0]
+    params.endTime = queryParams.value.expectedTime[1]
+  }
+  listOfProduct(params).then(res => {
     productList.value = res.rows
     total.value = res.total
-
   })
 }
 

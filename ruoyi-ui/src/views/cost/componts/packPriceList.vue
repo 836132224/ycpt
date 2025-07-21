@@ -7,7 +7,12 @@
           <el-col :span="4" v-if="packPriceList.title === '新增内包材报价' || packPriceList.title === '新增外包材报价'">
             <el-button @click="handleAddQuote" type="primary" icon="Plus" style="margin-bottom: 10px;">新增报价</el-button>
           </el-col>
-          <p style="font-weight: 600;">报价背景填写内容：包材工艺或材质等是否最终确认，否则哪项目前未确定</p>
+          <p style="font-weight: 600;" v-if="packPriceList.title === '新增内包材报价' || packPriceList.title === '新增外包材报价'">
+            报价背景填写内容：包材工艺或材质等是否最终确认，否则哪项目前未确定</p>
+          <el-col :span="4" v-if="packPriceList.title === '新增内包材报价' || packPriceList.title === '新增外包材报价'">
+            <el-button @click="handleExportQuote" type="primary" icon="Plus"
+              style="margin-bottom: 10px;">导入报价</el-button>
+          </el-col>
         </el-row>
         <div v-for="(quotationValue, key) in quotationList" :key="key">
           <div style="margin: 10px 0;" v-if="packPriceList.title !== '新增内包材报价' && packPriceList.title !== '新增外包材报价'">
@@ -58,7 +63,7 @@
 </template>
 <script setup>
 const { proxy } = getCurrentInstance();
-const emit = defineEmits(['selection-change', 'update', 'delete', 'addQuote'])
+const emit = defineEmits(['selection-change', 'update', 'delete', 'addQuote', 'export'])
 const packPriceList = defineModel('packPriceList', { type: Object, default: () => ({}) });
 const apiName = defineModel('apiName', { type: Function, default: () => { } });
 const queryMaxApi = defineModel('queryMaxApi', { type: Function, default: () => { } });
@@ -94,53 +99,38 @@ const columnList = ref([
   { label: '报价背景 *', prop: 'quotePriceBackground', show: true },
   { label: '备注', prop: 'remark', show: true }
 ])
-watch(() => [apiName.value, packPriceList.value], ([newApi, newQuery], oldVal) => {
-  console.log(newQuery, 'sssssssssss');
-  if (newApi && newQuery.id) {
+watch(() => [apiName.value, packPriceList.value, queryMaxApi.value], ([newApi, newQuery, newQueryMaxApi], oldVal) => {
+  console.log(newQuery);
+  if (newApi && newQuery.id && newQueryMaxApi) {
     queryParams.value.approvalDetailsId = newQuery?.id
-    if (newQuery.title === '新增内包材报价') {
-      queryParams.value.def2 = 1
+    quotationList.value = {
+      "0": { value: [], visible: true }
     }
-    // quotationList.value = {
-    //   "0": { value: [], visible: true }
-    // }
+    if (newQuery.title == "新增内包材报价") queryParams.value.def2 = 1
     getList(newQuery.title)
+    getQuery(newQuery.id)
   }
 }, { deep: true, immediate: true })
 function handleClose () {
   packPriceList.value.open = false
 }
 
-
-function handleDelete (row) {
-  emit('delete', row)
-}
 async function getList (type) {
   loading.value = true;
   const response = await apiName.value(queryParams.value)
-  quotationKeys.value = Object.keys(response.data)
-  if (quotationKeys.value.length === 0) {
-    quotationList.value = {
-      "0": { value: [], visible: true }
+  let res = {}
+  for (let key in response.data) {
+    res[key] = {
+      value: response.data[key],
+      visible: key == Object.keys(response.data).length ? true : false,
     }
-    loading.value = false;
-    return
   }
-  if (type !== '新增内包材报价' && type !== '新增外包材报价') {
-    let res = {}
-    for (let key in response.data) {
-      res[key] = {
-        value: response.data[key],
-        visible: key == Object.keys(response.data).length ? true : false,
-      }
-    }
-    quotationList.value = res
-  }
+  quotationList.value = res
   loading.value = false;
 }
 
 function handleAddQuote () {
-  quotationList.value["0"].value.push({
+  quotationList.value[currKey.value == 0 ? 1 : currKey.value].value.push({
     approvalDetailsId: queryParams.value.approvalDetailsId,
     materialCode: null,
     materialName: null,
@@ -154,7 +144,11 @@ function handleAddQuote () {
     isClick: true,
   });
 }
-
+async function getQuery (approvalDetailsId) {
+  const response = await queryMaxApi.value({ approvalDetailsId, })
+  currKey.value = response.data
+  console.log(currKey.value);
+}
 function cancel () {
   packPriceList.value.open = false
 }
@@ -189,71 +183,34 @@ function saveDetailsBatch (row) {
     proxy.$message.error('报价背景未填写')
     return
   }
-  // const regex = /^(?:\d+(?:\.\d{1,3})?)?$/; // 正则表达式，匹配整数或两位小数
-  // if (!regex.test(row.minMum) || !regex.test(row.purchasePrice) || !regex.test(row.quotePrice) || !regex.test(row.stepQuantity)) {
-  //   proxy.$message.error('起订量、报价、阶梯量起、阶梯量止只能输入数字格式，小数保留三位')
-  //   return
-  // }
+  const regex = /^(?:\d+(?:\.\d{1,3})?)?$/; // 正则表达式，匹配整数或两位小数
+  if (!regex.test(row.minMum) || !regex.test(row.purchasePrice) || !regex.test(row.quotePrice) || !regex.test(row.stepQuantity)) {
+    proxy.$message.error('起订量、报价、阶梯量起、阶梯量止只能输入数字格式，小数保留三位')
+    return
+  }
   row.isClick = false;
 
 }
 
 function confirmEvent (type) {
-  type === 1 ? 1 : 0
-  // const isSubmit = quotationList.value["0"]?.value.every(res => !res.isClick)
-  // if (!isSubmit || quotationList.value["0"].value.length === 0) {
-  //   proxy.$message.error('请添加并保存所有报价信息')
-  //   return
-  // }
-  // let list = []
-  // if (quotationKeys.value.length === 0) {
-  //   list = quotationList.value["0"].value.map(res => {
-  //     return {
-  //       ...res,
-  //       def1: 1,
-  //     }
-  //   })
-  //   emit('addQuote', list)
-  //   return
-  // }
-  // currKey.value = quotationKeys.value.length + 1
-  // list = quotationList.value["0"].value.map(res => {
-  //   return {
-  //     ...res,
-  //     def1: currKey.value,
-  //   }
-  // })
-  // emit('addQuote', list)
-}
-function cancelEvent () {
-  const isSubmit = quotationList.value["0"]?.value.every(res => !res.isClick)
-  if (!isSubmit || quotationList.value["0"].value.length === 0) {
+  console.log(type);
+  const isSubmit = quotationList.value[currKey.value == 0 ? 1 : currKey.value]?.value.every(res => !res.isClick)
+  if (!isSubmit || quotationList.value[currKey.value == 0 ? 1 : currKey.value].value.length === 0) {
     proxy.$message.error('请添加并保存所有报价信息')
     return
   }
   let list = []
-  if (quotationKeys.value.length === 0) {
-    list = quotationList.value["0"].value.map(res => {
-      return {
-        ...res,
-        def1: 1,
-      }
-    })
-    emit('addQuote', list)
-    return
-  }
-  currKey.value = quotationKeys.value.length
-  list = quotationList.value["0"].value.map(res => {
+  list = quotationList.value[currKey.value == 0 ? 1 : currKey.value].value.map(res => {
     return {
       ...res,
-      def1: currKey.value,
+      def1: currKey.value == 0 ? 1 : currKey.value,
+      def2: type == 1 ? 1 : null
     }
   })
   emit('addQuote', list)
 }
 function copyItem (row) {
-  console.log(row);
-  quotationList.value["0"].value.push({
+  quotationList.value[currKey.value == 0 ? 1 : currKey.value].value.push({
     approvalDetailsId: queryParams.value.approvalDetailsId,
     materialCode: row.materialCode,
     materialName: row.materialName,
@@ -270,5 +227,8 @@ function copyItem (row) {
 defineExpose({
   getList
 })
+function handleExportQuote () {
+  emit('export')
+}
 </script>
 <style></style>

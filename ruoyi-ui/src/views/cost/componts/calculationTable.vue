@@ -141,7 +141,7 @@ const tableColumn = ref([
   { label: '审批编号', prop: 'approvalNo', formatter: (v) => v },
   // { label: '主体', prop: 'subject', formatter: (v) => subject.value.find(item => item.value == v)?.label },
   // { label: '测算场景', prop: 'scene', formatter: (v) => scene.value.find(item => item.value == v)?.label },
-  { label: '是否二次测算', prop: 'hasSecond', formatter: (v) => v == 1 ? '是' : '否' },
+  { label: '是否首次测算', prop: 'hasSecond', formatter: (v) => v == 1 ? '是' : '否' },
   { label: '审批状态', prop: 'approvalStatus', formatter: (v) => approvalStatusList.value.find(item => item.value == v)?.label },
 ])
 function approvalStatusMap (val) {
