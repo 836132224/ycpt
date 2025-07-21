@@ -99,6 +99,9 @@ public class CostEstimationOutPackPriceServiceImpl implements ICostEstimationOut
     @Override
     public int batchInsertCostEstimationOutPackPrice(List<CostEstimationOutPackPrice> costEstimationOutPackPriceList) {
 
+        // 批量删除
+        costEstimationOutPackPriceMapper.deleteCostEstimationOutPackPriceOfdef2NotNull();
+
         if (costEstimationOutPackPriceList == null || costEstimationOutPackPriceList.isEmpty()) {
             return 0;
         }

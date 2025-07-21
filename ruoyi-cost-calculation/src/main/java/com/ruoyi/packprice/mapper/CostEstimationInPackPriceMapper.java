@@ -41,6 +41,13 @@ public interface CostEstimationInPackPriceMapper
      */
     public int insertCostEstimationInPackPrice(CostEstimationInPackPrice costEstimationInPackPrice);
 
+    /**
+     * 删除内包材报价
+     *
+     * @return 删除结果
+     */
+    int deleteCostEstimationInPackOfdef2NotNull();
+
     public int batchInsertCostEstimationInPackPrice(List<CostEstimationInPackPrice> costEstimationInPackPriceList);
     /**
      * 修改内包材报价

@@ -83,6 +83,14 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         and ceopp.del_flag = '0'
     </select>
 
+
+
+    <delete id="deleteCostEstimationOutPackPriceOfdef2NotNull" >
+        SET delete_without_partition = true;
+        DELETE FROM cost_estimation_out_pack_price
+        where def2 = '1';
+    </delete>
+
     <insert id="insertCostEstimationOutPackPrice" parameterType="CostEstimationOutPackPrice">
         insert into cost_estimation_out_pack_price
         <trim prefix="(" suffix=")" suffixOverrides=",">

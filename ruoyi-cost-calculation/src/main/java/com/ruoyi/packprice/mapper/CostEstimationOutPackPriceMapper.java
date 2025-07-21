@@ -39,6 +39,8 @@ public interface CostEstimationOutPackPriceMapper
      */
     public int insertCostEstimationOutPackPrice(CostEstimationOutPackPrice costEstimationOutPackPrice);
 
+    public int deleteCostEstimationOutPackPriceOfdef2NotNull();
+
     /**
      * 新增外包材报价
      *

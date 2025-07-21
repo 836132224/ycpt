@@ -144,6 +144,12 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
          </trim>
     </insert>
 
+    <delete id="deleteCostEstimationInPackOfdef2NotNull">
+        SET delete_without_partition = true;
+        DELETE FROM cost_estimation_in_pack_price
+        where def2 = '1';
+    </delete>
+
 
     <insert id="batchInsertCostEstimationInPackPrice" parameterType="java.util.List">
         INSERT INTO cost_estimation_in_pack_price
