@@ -216,9 +216,10 @@ public class CostEstimationApprovalMainController extends BaseController
 
     @PreAuthorize("@ss.hasPermi('approval:main:listOfProduct')")
     @GetMapping("/listOfProduct")
-    public TableDataInfo listOfProduct(Map<String, String> map)
+    public TableDataInfo listOfProduct(@RequestParam Map<String, Object> map)
     {
         startPage();
+        log.info("listOfProduct:{}", map);
         List<Map<String,Object>> list = costEstimationApprovalMainService.selectCostEstimationApprovallistOfProduct(map);
         return getDataTable(list);
     }

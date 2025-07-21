@@ -40,7 +40,7 @@ public interface CostEstimationApprovalMainMapper
 
 
 
-    public List<Map<String,Object>> selectCostEstimationApprovallistOfProduct(Map<String,String> map);
+    public List<Map<String,Object>> selectCostEstimationApprovallistOfProduct(Map<String,Object> map);
 
     /**
      * 新增成本测算审批主

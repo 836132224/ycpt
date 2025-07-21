@@ -278,7 +278,7 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
 
 
     @Override
-    public List<Map<String,Object>> selectCostEstimationApprovallistOfProduct(Map<String, String> map){
+    public List<Map<String,Object>> selectCostEstimationApprovallistOfProduct(Map<String, Object> map){
 
         List<SysRole> sysRoleList = SecurityUtils.getLoginUser().getUser().getRoles();
         for (SysRole sysRole : sysRoleList) {

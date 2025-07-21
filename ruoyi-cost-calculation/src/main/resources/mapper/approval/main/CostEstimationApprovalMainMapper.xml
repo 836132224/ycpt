@@ -200,7 +200,7 @@
         <if test="productCode != null  and productCode != ''">
             AND b.product_code = #{productCode}
         </if>
-        <if test="subject != null  and subject != ''">
+        <if test="subject != null and (subject != '' or subject == '0')">
             and b.subject = #{subject}
         </if>
         <if test="updateTime != null  and updateTime != ''">
