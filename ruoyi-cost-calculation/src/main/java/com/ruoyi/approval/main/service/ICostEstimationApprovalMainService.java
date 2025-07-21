@@ -11,6 +11,7 @@ import org.springframework.http.HttpMethod;
 
 import javax.validation.constraints.NotBlank;
 import java.util.List;
+import java.util.Map;
 
 /**
  * 成本测算审批主Service接口
@@ -35,6 +36,8 @@ public interface ICostEstimationApprovalMainService
      * @return 成本测算审批主集合
      */
     public List<CostEstimationApprovalMain> selectCostEstimationApprovalMainList(CostEstimationApprovalMain costEstimationApprovalMain);
+
+    List<Map<String,Object>> selectCostEstimationApprovallistOfProduct(Map<String,String> map);
 
 
     public JSONObject callFeishuApi(String url, HttpMethod method, Object requestBody, String accessToken);

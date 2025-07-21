@@ -9,6 +9,7 @@ import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
 import java.util.List;
+import java.util.Map;
 
 /**
  * 成本测算审批主Mapper接口
@@ -36,6 +37,10 @@ public interface CostEstimationApprovalMainMapper
      */
     @DataScope(deptAlias = "d", userAlias = "u",conditions = "or")
     public List<CostEstimationApprovalMain> selectCostEstimationApprovalMainList(CostEstimationApprovalMain costEstimationApprovalMain);
+
+
+
+    public List<Map<String,Object>> selectCostEstimationApprovallistOfProduct(Map<String,String> map);
 
     /**
      * 新增成本测算审批主

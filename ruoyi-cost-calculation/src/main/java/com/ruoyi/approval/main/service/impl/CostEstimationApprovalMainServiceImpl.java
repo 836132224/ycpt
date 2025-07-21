@@ -153,6 +153,7 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                 break;
             }
         }
+
         final String isManager = isManagerTmp;
         List<CostEstimationApprovalMain> costEstimationApprovalMains = costEstimationApprovalMainMapper.selectCostEstimationApprovalMainList(costEstimationApprovalMain);
         String approvalNode = String.valueOf(costEstimationApprovalMain.getParams().get("approvalNode"));
@@ -260,6 +261,24 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
             estimationApprovalMain.setCostEstimationProductList(productList);
         }
         return costEstimationApprovalMains;
+    }
+
+
+
+
+    @Override
+    public List<Map<String,Object>> selectCostEstimationApprovallistOfProduct(Map<String, String> map){
+
+        List<SysRole> sysRoleList = SecurityUtils.getLoginUser().getUser().getRoles();
+        for (SysRole sysRole : sysRoleList) {
+            String roleKey = sysRole.getRoleKey();
+             if(roleKey.equals("admin") || roleKey.equals("systemManager") || roleKey.contains("cost_result")){
+            } else {
+                map.put("username", SecurityUtils.getUsername());
+            }
+        }
+        return costEstimationApprovalMainMapper.selectCostEstimationApprovallistOfProduct(map);
+
     }
 
     /**

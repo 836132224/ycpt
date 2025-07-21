@@ -25,6 +25,7 @@ import org.springframework.web.bind.annotation.*;
 import javax.servlet.http.HttpServletResponse;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 /**
@@ -138,6 +139,15 @@ public class CostEstimationApprovalMainController extends BaseController
     {
         startPage();
         List<CostEstimationApprovalMain> list = costEstimationApprovalMainService.selectCostEstimationApprovalMainList(costEstimationApprovalMain);
+        return getDataTable(list);
+    }
+
+    @PreAuthorize("@ss.hasPermi('approval:main:listOfProduct')")
+    @GetMapping("/listOfProduct")
+    public TableDataInfo listOfProduct(Map<String, String> map)
+    {
+        startPage();
+        List<Map<String,Object>> list = costEstimationApprovalMainService.selectCostEstimationApprovallistOfProduct(map);
         return getDataTable(list);
     }
 
