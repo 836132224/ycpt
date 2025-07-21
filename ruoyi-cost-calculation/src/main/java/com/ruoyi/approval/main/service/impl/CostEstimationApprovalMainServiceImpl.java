@@ -639,8 +639,8 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
     @Async
     public void sendRemindMessageAsync(String subject) {
         try {
-            Date tomorrow = DateUtils.addDays(DateUtils.getNowDate(), 1);
-            SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
+            Date tomorrow = DateUtils.addDays(DateUtils.getNowDate(), 2);
+            SimpleDateFormat sdf = new  SimpleDateFormat("yyyy-MM-dd hh:mm:ss");
             String submitTime = sdf.format(tomorrow);
 
             String url = generateFeishuOAuthUrl(subject);

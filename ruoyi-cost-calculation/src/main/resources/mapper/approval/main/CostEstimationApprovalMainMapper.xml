@@ -206,6 +206,9 @@
         <if test="updateTime != null  and updateTime != ''">
             AND a.update_time BETWEEN #{startTime} AND #{endTime}
         </if>
+        <if test="productName != null  and productName != ''">
+            AND b.product_name = #{productName}
+        </if>
     </select>
 
 
