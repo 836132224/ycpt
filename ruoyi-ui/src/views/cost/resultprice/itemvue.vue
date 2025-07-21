@@ -189,7 +189,7 @@ const rawMaterialPer = computed(() => {
   return (formModel.value.rawMaterialCost / totalCost.value).toFixed(5)
 })
 const packMaterialPer = computed(() => {
-  return (formModel.value.packMaterialCost / totalCost.value).toFixed(5)
+  return (packMaterialCost.value / totalCost.value).toFixed(5)
 })
 const directLaborPer = computed(() => {
   return (formModel.value.directLabor / totalCost.value).toFixed(5)
@@ -201,7 +201,7 @@ const rawMaterialPricePer = computed(() => {
   return (formModel.value.rawMaterialCost / formModel.value.msrp).toFixed(5)
 })
 const packMaterialPricePer = computed(() => {
-  return (formModel.value.packMaterialCost / formModel.value.msrp).toFixed(5)
+  return (packMaterialCost.value / formModel.value.msrp).toFixed(5)
 })
 const directLaborPricePer = computed(() => {
   return ((Number(packMaterialCost.value) + Number(formModel.value.rawMaterialCost)) / Number(formModel.value.msrp)).toFixed(5)

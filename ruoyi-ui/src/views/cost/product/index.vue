@@ -96,7 +96,7 @@
       </el-form>
       <template #footer>
         <div class="dialog-footer">
-          <el-button type="primary" @click="submitForm">确 定</el-button>
+          <el-button type="primary" @click="submitForm" :loading="submitLoad">确 定</el-button>
           <el-button @click="cancel">取 消</el-button>
         </div>
       </template>
@@ -120,7 +120,7 @@ const single = ref(true);
 const multiple = ref(true);
 const title = ref("");
 const apiName = ref(listProduct)
-
+const submitLoad = ref(false)
 const validateRoi = (rule, value, callback) => {
   const regex = /^(?:\d+(?:\.\d{1,3})?)?$/; // 正则表达式，匹配整数或两位小数
   if (value) {
@@ -270,6 +270,7 @@ function handleUpdate (row) {
 
 /** 提交按钮 */
 function submitForm () {
+  submitLoad.value = true
   proxy.$refs["productRef"].validate(valid => {
     if (valid) {
       if (form.value.id != null) {
@@ -277,13 +278,17 @@ function submitForm () {
           proxy.$modal.msgSuccess("修改成功");
           open.value = false;
           productTableRef.value.getProductList();
-        });
+        }).finally(() => {
+          submitLoad.value = false
+        })
       } else {
         addProduct(form.value).then(response => {
           proxy.$modal.msgSuccess("新增成功");
           open.value = false;
           productTableRef.value.getProductList();
-        });
+        }).finally(() => {
+          submitLoad.value = false
+        })
       }
     }
   });
