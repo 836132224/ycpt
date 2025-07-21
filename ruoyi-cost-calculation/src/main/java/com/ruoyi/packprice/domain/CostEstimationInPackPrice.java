@@ -23,41 +23,45 @@ public class CostEstimationInPackPrice extends BaseEntity
     private Long id;
 
     /** 审批明细表ID */
-    @Excel(name = "审批明细表ID")
+    @Excel(name = "审批明细表ID" ,type = Excel.Type.EXPORT)
     @JsonFormat(shape = JsonFormat.Shape.STRING)
     private Long approvalDetailsId;
 
     /** 包材编码 */
-    @Excel(name = "包材编码")
+    @Excel(name = "包材编码 *",type = Excel.Type.IMPORT)
     private String materialCode;
 
     /** 包材名称 */
-    @Excel(name = "包材名称")
+    @Excel(name = "包材名称 *",type = Excel.Type.IMPORT)
     private String materialName;
 
     /** 规格 */
-    @Excel(name = "规格")
+    @Excel(name = "规格 *",type = Excel.Type.IMPORT)
     private String specs;
 
     /** 起订量 */
-    @Excel(name = "起订量")
+    @Excel(name = "起订量 *",type = Excel.Type.IMPORT)
     private BigDecimal minMum;
 
     /** 采购报价 */
-    @Excel(name = "采购报价")
+    @Excel(name = "阶梯量起 *",type = Excel.Type.IMPORT)
     private BigDecimal purchasePrice;
 
     /** 阶梯量 */
-    @Excel(name = "阶梯量")
+    @Excel(name = "阶梯量止 *",type = Excel.Type.IMPORT)
     private BigDecimal stepQuantity;
 
     /** 报价 */
-    @Excel(name = "报价")
+    @Excel(name = "报价 *",type = Excel.Type.IMPORT)
     private BigDecimal quotePrice;
 
     /** 报价背景 */
-    @Excel(name = "报价背景")
+    @Excel(name = "报价背景 *",type = Excel.Type.IMPORT)
     private String quotePriceBackground;
+
+
+    @Excel(name = "备注",type = Excel.Type.IMPORT)
+    private String remark;
 
     /** 删除标识（0:正常 1：删除） */
     private Long delFlag;
@@ -235,6 +239,17 @@ public class CostEstimationInPackPrice extends BaseEntity
     public String getDef5() 
     {
         return def5;
+    }
+
+
+    @Override
+    public String getRemark() {
+        return remark;
+    }
+
+    @Override
+    public void setRemark(String remark) {
+        this.remark = remark;
     }
 
     @Override

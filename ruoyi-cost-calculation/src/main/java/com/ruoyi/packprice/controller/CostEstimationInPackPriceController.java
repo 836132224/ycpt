@@ -3,7 +3,6 @@ package com.ruoyi.packprice.controller;
 import com.ruoyi.common.annotation.Log;
 import com.ruoyi.common.core.controller.BaseController;
 import com.ruoyi.common.core.domain.AjaxResult;
-import com.ruoyi.common.core.domain.entity.SysUser;
 import com.ruoyi.common.core.page.TableDataInfo;
 import com.ruoyi.common.enums.BusinessType;
 import com.ruoyi.common.utils.StringUtils;
@@ -133,20 +132,37 @@ public class CostEstimationInPackPriceController extends BaseController
 
     @Log(title = "内包材报价", businessType = BusinessType.IMPORT)
     @PostMapping("/importData")
-    public AjaxResult importData(MultipartFile file, boolean updateSupport) throws Exception
+    public AjaxResult importData(MultipartFile file, String approvalDetailsId) throws Exception
     {
+        // 获取最大值
+        int i = costEstimationInPackPriceService.selectMaxDef1(approvalDetailsId);
+        int maxDef1 = i+1;
+
         ExcelUtil<CostEstimationInPackPrice> util = new ExcelUtil<CostEstimationInPackPrice>(CostEstimationInPackPrice.class);
         List<CostEstimationInPackPrice> costEstimationInPackPriceList = util.importExcel(file.getInputStream());
-        String operName = getUsername();
-        String message = costEstimationInPackPriceService.importCostEstimationInPackPrice(costEstimationInPackPriceList, updateSupport, operName);
-        return success(message);
+        costEstimationInPackPriceList.forEach(item -> {
+            item.setApprovalDetailsId(Long.valueOf(approvalDetailsId));
+            item.setDef1(String.valueOf(maxDef1));
+            item.setDef2("0"); // 默认设置为0
+        });
+        costEstimationInPackPriceService.batchInsertCostEstimationInPackPrice(costEstimationInPackPriceList);
+        return success("导入成功");
     }
+
+    @Log(title = "内包材报价")
+    @GetMapping("/getMaxdef1")
+    public AjaxResult getMaxdef1(String approvalDetailsId) throws Exception
+    {
+        int i = costEstimationInPackPriceService.selectMaxDef1(approvalDetailsId);
+        return success(i);
+    }
+
 
     @PostMapping("/importTemplate")
     public void importTemplate(HttpServletResponse response)
     {
-        ExcelUtil<SysUser> util = new ExcelUtil<SysUser>(SysUser.class);
-        util.importTemplateExcel(response, "用户数据");
+        ExcelUtil<CostEstimationInPackPrice> util = new ExcelUtil<CostEstimationInPackPrice>(CostEstimationInPackPrice.class);
+        util.importTemplateExcel(response, "内包材报价数据");
     }
 
 

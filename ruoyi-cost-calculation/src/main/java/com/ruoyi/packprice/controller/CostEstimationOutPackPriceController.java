@@ -7,11 +7,13 @@ import com.ruoyi.common.core.page.TableDataInfo;
 import com.ruoyi.common.enums.BusinessType;
 import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.common.utils.poi.ExcelUtil;
+import com.ruoyi.packprice.domain.CostEstimationInPackPrice;
 import com.ruoyi.packprice.domain.CostEstimationOutPackPrice;
 import com.ruoyi.packprice.service.ICostEstimationOutPackPriceService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import javax.servlet.http.HttpServletResponse;
 import java.util.List;
@@ -128,4 +130,27 @@ public class CostEstimationOutPackPriceController extends BaseController
     {
         return toAjax(costEstimationOutPackPriceService.deleteCostEstimationOutPackPriceByIds(ids));
     }
+
+
+
+
+    @Log(title = "外包材报价", businessType = BusinessType.IMPORT)
+    @PostMapping("/importData")
+    public AjaxResult importData(MultipartFile file, boolean updateSupport) throws Exception
+    {
+//        ExcelUtil<CostEstimationOutPackPrice> util = new ExcelUtil<CostEstimationOutPackPrice>(CostEstimationOutPackPrice.class);
+//        List<CostEstimationOutPackPrice> list = util.importExcel(file.getInputStream());
+//        String operName = getUsername();
+//        String message = costEstimationOutPackPriceService.importCostEstimationInPackPrice(list, updateSupport, operName);
+//        return success(message);
+        return null;
+    }
+
+    @PostMapping("/importTemplate")
+    public void importTemplate(HttpServletResponse response)
+    {
+        ExcelUtil<CostEstimationInPackPrice> util = new ExcelUtil<CostEstimationInPackPrice>(CostEstimationInPackPrice.class);
+        util.importTemplateExcel(response, "外包材报价数据");
+    }
+
 }

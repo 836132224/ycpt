@@ -81,6 +81,11 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="quotePrice != null "> and ceipp.quote_price = #{quotePrice}</if>
             <if test="quotePriceBackground != null  and quotePriceBackground != ''"> and ceipp.quote_price_background = #{quotePriceBackground}</if>
             <if test="remark != null  and remark != ''"> and ceipp.remark = #{remark}</if>
+            <if test="def1 != null  and def1 != ''"> and ceipp.def1 = #{def1}</if>
+            <if test="def2 != null  and def2 != ''"> and ceipp.def2 = #{def2}</if>
+            <if test="def3 != null  and def3 != ''"> and ceipp.def3 = #{def3}</if>
+            <if test="def4 != null  and def4 != ''"> and ceipp.def4 = #{def4}</if>
+            <if test="def5 != null  and def5 != ''"> and ceipp.def5 = #{def5}</if>
         </where>
         <!--数据范围过滤-->
             ${params.dataScope}
@@ -244,5 +249,13 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             #{id}
         </foreach>
     </update>
+
+    <select id="selectMaxDef1" resultType="Integer" parameterType="String">
+        SELECT ifnull(max(def1),0) AS 'maxDef1' from
+        cost_estimation_in_pack_price
+        where 1=1
+        and def2 != '1'
+        and approval_details_id = #{approvalDetailsId}
+    </select>
 
 </mapper>

@@ -72,4 +72,6 @@ public interface CostEstimationInPackPriceMapper
      * @return 结果
      */
     public int deleteCostEstimationInPackPriceByIds(Long[] ids);
+
+    public int selectMaxDef1(String approvalDetailsId);
 }

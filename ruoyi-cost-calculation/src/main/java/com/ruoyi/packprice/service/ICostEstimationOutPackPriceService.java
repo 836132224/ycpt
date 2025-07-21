@@ -62,6 +62,8 @@ public interface ICostEstimationOutPackPriceService
      */
     public int deleteCostEstimationOutPackPriceByIds(Long[] ids);
 
+
+
     /**
      * 删除外包材报价信息
      * 
