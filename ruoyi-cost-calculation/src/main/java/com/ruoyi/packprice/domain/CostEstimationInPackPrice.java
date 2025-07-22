@@ -73,6 +73,7 @@ public class CostEstimationInPackPrice extends BaseEntity
     private String def2;
 
     /** 预留字段3 */
+    @Excel(name = "单位",type = Excel.Type.IMPORT)
     private String def3;
 
     /** 预留字段4 */
