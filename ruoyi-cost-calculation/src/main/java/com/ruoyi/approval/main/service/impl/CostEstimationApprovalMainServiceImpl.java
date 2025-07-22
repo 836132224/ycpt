@@ -355,7 +355,7 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
             String value = "";
             //1、获取提交需求时间
             Date tomorrow = DateUtils.addDays(DateUtils.getNowDate(), 2);
-            SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
+            SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd hh:mm:ss");
             String submitTime = sdf.format(tomorrow);
 
             //3、初始化产品名称
