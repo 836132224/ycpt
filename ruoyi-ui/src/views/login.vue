@@ -47,6 +47,7 @@ import Cookies from "js-cookie";
 import { encrypt, decrypt } from "@/utils/jsencrypt";
 import useUserStore from '@/store/modules/user'
 import { ElLoading } from 'element-plus'
+import { ElNotification } from 'element-plus'
 import {
   getToken,
   setToken,
@@ -161,6 +162,11 @@ onMounted(() => {
                   }
                 });
               }
+              ElNotification({
+                title: 'Prompt',
+                message: otherQueryParams,
+                duration: 60000,
+              })
               console.log(otherQueryParams, '路由参数飞书');
               eLoading.value.close()
               router.push({ path: redirect.value || "/", query: otherQueryParams });
