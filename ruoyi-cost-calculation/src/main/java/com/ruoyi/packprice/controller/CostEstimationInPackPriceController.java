@@ -102,6 +102,7 @@ public class CostEstimationInPackPriceController extends BaseController
     @PostMapping("/batch")
     public AjaxResult batchAdd(@RequestBody List<CostEstimationInPackPrice> costEstimationInPackPriceList)
     {
+        costEstimationInPackPriceService.deleteCostEstimationInPackOfdef2NotNull();
         return toAjax(costEstimationInPackPriceService.batchInsertCostEstimationInPackPrice(costEstimationInPackPriceList));
     }
 
@@ -146,7 +147,7 @@ public class CostEstimationInPackPriceController extends BaseController
             item.setDef2("1"); // 默认设置为0
         });
         // 删除所有def2不为"1"的数据
-        costEstimationInPackPriceService.deleteCostEstimationInPackOfdef2NotNull();
+        //costEstimationInPackPriceService.deleteCostEstimationInPackOfdef2NotNull();
         costEstimationInPackPriceService.batchInsertCostEstimationInPackPrice(costEstimationInPackPriceList);
 
         return success("导入成功");
