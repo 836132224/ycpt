@@ -124,9 +124,14 @@ public class CostEstimationApprovalMainController extends BaseController {
 //    }
     @GetMapping("/watchView")
     @Anonymous
-    public void handleFeishuCallback(@RequestParam("code") String code,
+    public String handleFeishuCallback(@RequestParam("code") String code,
                                      HttpServletResponse response,
                                      HttpServletRequest request) throws IOException {
+        // 1. 禁用浏览器缓存
+        response.setHeader("Cache-Control", "no-store");
+        response.setHeader("Pragma", "no-cache");
+        response.setDateHeader("Expires", 0);
+
         try {
             // 1. 使用 code 获取 access_token
             String tenantAccessToken = feishuAuthService.getAccessToken(code);
@@ -149,23 +154,25 @@ public class CostEstimationApprovalMainController extends BaseController {
 
             String token = tokenService.createToken(loginUser);
 
-            // 对每个参数单独编码
             String encodedToken = URLEncoder.encode(token, StandardCharsets.UTF_8.toString());
+            // 4. 构建重定向URL（双层编码确保飞书URL安全）
             String targetUrl = String.format(
                     "https://applink.feishu.cn/client/web_url/open?app_id=cli_a76b450c2fe3100c&url=%s",
                     URLEncoder.encode(
-                            String.format("https://pricetest.xajuzi.com/index?token=%s", encodedToken),
+                            String.format("https://pricetest.xajuzi.com/index?token=%s",
+                                    encodedToken),
                             StandardCharsets.UTF_8.toString()
-                    ));
-            log.info("飞书回调处理成功，跳转到飞书审批详情页：" + targetUrl);
-
-            // 返回 HTML 页面自动跳转
+                    )
+            );
+            // 5. 执行重定向
+            log.debug("准备重定向到: {}", targetUrl);
             response.sendRedirect(targetUrl);
-
+            return "success";
         } catch (Exception e) {
             log.error("处理飞书回调失败", e);
             response.sendRedirect("/error");
         }
+        return "fail";
     }
 
 
@@ -243,6 +250,7 @@ public class CostEstimationApprovalMainController extends BaseController {
         CostEstimationApprovalDetailsFlow detail = costEstimationApprovalMainService.approveTaskDetail(costEstimationApprovalDetailsFlow);
         return AjaxResult.success(detail);
     }
+
 
 
     /**
