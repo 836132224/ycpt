@@ -97,7 +97,7 @@ public class CostEstimationInPackPriceServiceImpl implements ICostEstimationInPa
     @Override
     public int batchInsertCostEstimationInPackPrice(List<CostEstimationInPackPrice> costEstimationInPackPriceList) {
         // 批量删除
-        costEstimationInPackPriceMapper.deleteCostEstimationInPackOfdef2NotNull();
+        //costEstimationInPackPriceMapper.deleteCostEstimationInPackOfdef2NotNull();
         if (costEstimationInPackPriceList == null || costEstimationInPackPriceList.isEmpty()) {
             return 0;
         }
