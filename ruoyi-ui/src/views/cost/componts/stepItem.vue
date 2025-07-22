@@ -1,19 +1,28 @@
 <template>
-  <div class="steps-demo">
-    <div class="steps-container">
-      <div v-for="(step, index) in stepList" :key="index" class="step" :class="getStatus(step.status)">
-        <div class="step-icon"></div>
-        <div class="step-content">
-          <div class="step-title">{{ step.nodeName }}</div>
-          <div class="step-description">{{ step.finishTime ? step.finishTime : step.status }}</div>
+  <div>
+    <el-dialog title="成本测算审批流程" v-model="stepListOpen" width="80%" append-to-body draggable destroy-on-close>
+      <div class="steps-demo">
+        <div class="steps-container">
+          <div v-for="(step, index) in stepList" :key="index" class="step" :class="getStatus(step.status)"
+            @click="handleClick(step)">
+            <div class="step-icon"></div>
+            <div class="step-content">
+              <div class="step-title">{{ step.nodeName }}</div>
+              <div class="step-description">{{ step.finishTime ? step.finishTime : step.status }}</div>
+            </div>
+            <div class="step-line" :style="{ width: step.status === '结束' ? '100%' : 0 }"></div>
+          </div>
         </div>
-        <div class="step-line" :style="{ width: step.status === '结束' ? '100%' : 0 }"></div>
       </div>
-    </div>
+    </el-dialog>
   </div>
+
 </template>
 <script setup>
+const route = useRoute();
+const router = useRouter();
 const stepList = defineModel('stepList', { type: Array, default: () => [] })
+const stepListOpen = defineModel('stepListOpen', { type: Boolean, default: () => false })
 const windowWidth = ref(window.innerWidth)
 const getStatus = (status) => {
   if (status === '结束') return 'finish'
@@ -21,7 +30,21 @@ const getStatus = (status) => {
   if (status === '撤销') return 'wait'
   return 'wait'
 }
-
+const routerMpa = {
+  "提交测算需求": '/cost/calculation',
+  "配方确认": '/cost/formula',
+  "内包材报价": '/cost/inpackprice',
+  "外包材确认": '/cost/outpackprice',
+  "生产工时上报": '/cost/productionHours',
+}
+function handleClick (step) {
+  console.log(step, routerMpa[step.nodeName]);
+  if (step.permissionPage == 0) {
+    // routerMpa[step.nodeName]
+    stepListOpen.value = false
+    router.push(routerMpa[step.nodeName])
+  }
+}
 </script>
 <style scoped lang="scss">
 .steps-demo {

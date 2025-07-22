@@ -7,16 +7,16 @@
             <el-input v-model="queryParams.approvalNo" placeholder="请输入审批编号" clearable @keyup.enter="handleQuery" />
           </el-form-item>
         </el-col>
-        <el-col :xs="24" :sm="24" :md="12" :lg="8" :xl="6">
+        <!-- <el-col :xs="24" :sm="24" :md="12" :lg="8" :xl="6">
           <el-form-item label="主体" prop="subject" style="width: 100%;">
             <el-input v-model="queryParams.subject" placeholder="请输入主体" clearable @keyup.enter="handleQuery" />
           </el-form-item>
         </el-col>
         <el-col :xs="24" :sm="24" :md="12" :lg="8" :xl="6">
-          <el-form-item label="测算场景" prop="scene" style="width: 100%;">
-            <el-input v-model="queryParams.scene" placeholder="请输入测算场景" clearable @keyup.enter="handleQuery" />
+          <el-form-item label="需求场景" prop="scene" style="width: 100%;">
+            <el-input v-model="queryParams.scene" placeholder="请输入需求场景" clearable @keyup.enter="handleQuery" />
           </el-form-item>
-        </el-col>
+        </el-col> -->
         <el-col :xs="24" :sm="24" :md="12" :lg="8" :xl="6">
           <el-form-item>
             <el-button type="primary" icon="Search" @click="handleQuery">搜索</el-button>
@@ -154,7 +154,7 @@ const productInfo = ref({
       { required: true, message: "主控渠道不能为空", trigger: "blur" }
     ],
     subject: [
-      { required: true, message: "主体不能为空", trigger: "change" }
+      { required: true, message: "生产企业不能为空", trigger: "change" }
     ],
     msrp: [
       { required: true, message: "建议零售价不能为空", trigger: "blur" },
@@ -370,7 +370,7 @@ function saveForm () {
   const result = prodList.value.every(item => item.subject == firstSubject);
   if (!result) {
     productTableRef.value?.cleartable()
-    proxy.$message.error('主体不一致,请重新选择');
+    proxy.$message.error('生产企业不一致,请重新选择');
     return
   }
   submitLoading.value = true

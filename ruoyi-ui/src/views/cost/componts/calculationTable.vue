@@ -71,13 +71,11 @@
 
     <pagination v-show="total > 0" :total="total" v-model:page="queryParams.pageNum"
       v-model:limit="queryParams.pageSize" @pagination="getList" />
-    <el- dialog v-model="prevListVisible" title="包装结构图缩略图" :before-close="handleClose" append-to-body draggable
+    <el-dialog v-model="prevListVisible" title="包装结构图缩略图" :before-close="handleClose" append-to-body draggable
       destroy-on-close>
       <imgLists v-model:fileList="prevList" v-model:prevType="prevType"></imgLists>
-    </el->
-    <el-dialog title="成本测算审批流程" v-model="stepListOpen" width="80%" append-to-body draggable destroy-on-close>
-      <stepItem v-model:stepList="stepList"></stepItem>
     </el-dialog>
+    <stepItem v-model:stepList="stepList" v-model:stepListOpen="stepListOpen"></stepItem>
   </div>
 </template>
 <script setup>
@@ -86,7 +84,7 @@ import imgLists from "../componts/imgLists.vue";
 import stepItem from "../componts/stepItem.vue";
 import { listMain, getMain, delMain, addMain, updateMain, updateMainBatch } from "@/api/cost/calculation/main.js";
 import { getProcess } from "@/api/cost/index.js";
-
+import { parseTime } from "@/utils/ruoyi.js";
 const queryParams = defineModel('queryParams', { type: Object, default: () => ({}) });
 const isEdit = defineModel('isEdit', { type: Boolean, default: false });
 const isApproval = defineModel('isApproval', { type: Boolean, default: false });
@@ -119,28 +117,25 @@ const approvalList = ref([
   { label: '已提交', value: '1' },
 ])
 const columnList = ref([
+  { label: '测算时间', prop: 'createTime', formatter: (v) => parseTime(v, '{y}-{m}-{d}'), width: 120 },
+  { label: '生产企业', prop: 'subject', formatter: (v) => subject.value.find(item => item.value == v)?.label },
+  { label: '产品编码', prop: 'productCode', formatter: (v) => v, width: 200 },
   { label: '产品名称', prop: 'productName', fixed: 'left', formatter: (v) => v, width: 200 },
   { label: '产品简称', prop: 'productShotName', formatter: (v) => v, width: 200 },
-  { label: '产品编码', prop: 'productCode', formatter: (v) => v, width: 200 },
   { label: '规格', prop: 'specs', formatter: (v) => v },
+  { label: '计量单位', prop: 'baseUnit', formatter: (v) => v },
   { label: '建议零售价', prop: 'msrp', width: 120, formatter: (v) => proxy.$formatNumber(v?.toFixed(2)) },
-  { label: '产品等级', prop: 'productGrade', formatter: (v) => v },
+  { label: '产品级别', prop: 'productGrade', formatter: (v) => v },
   { label: '主控渠道', prop: 'mainControlChannel', formatter: (v) => v },
-  { label: '预计上市时间', prop: 'expectedTime', width: 120, formatter: (v) => v },
-  { label: '预估成本', prop: 'estimatedCost', formatter: (v) => proxy.$formatNumber(v?.toFixed(2)) },
-  { label: '主体', prop: 'subject', formatter: (v) => subject.value.find(item => item.value == v)?.label },
-  { label: '测算场景', prop: 'scene', formatter: (v) => scene.value.find(item => item.value == v)?.label, width: 120 },
-  // { label: '包装结构图', prop: 'costEstimationProductFileList', width: 180, formatter: (v) => v.length > 0 ? '查看' : '-' },
-  // {
-  //   label: '提交状态', prop: 'def3', width: 180,
-  //   formatter: (v) =>, fixed: 'right'
-  // },
+  { label: '预计上市时间', prop: 'expectedTime', width: 120, formatter: (v) => parseTime(v, '{y}-{m}-{d}'), },
+  { label: '预估成本', prop: 'estimatedCost', formatter: (v) => proxy.$formatNumber(v?.toFixed(2)), width: 120 },
+  { label: '包装结构图', prop: 'costEstimationProductFileList', width: 100, formatter: (v) => v.length > 0 ? '查看' : '-' },
+  { label: '需求场景', prop: 'scene', formatter: (v) => scene.value.find(item => item.value == v)?.label, width: 120 },
+  { label: '产品PM', prop: 'scene', formatter: (v) => v, },
 ])
 const tableColumn = ref([
-  { label: '测算时间', prop: 'updateTime', formatter: (v) => v },
+  { label: '测算时间', prop: 'updateTime', formatter: (v) => parseTime(v, '{y}-{m}-{d}') },
   { label: '审批编号', prop: 'approvalNo', formatter: (v) => v },
-  // { label: '主体', prop: 'subject', formatter: (v) => subject.value.find(item => item.value == v)?.label },
-  // { label: '测算场景', prop: 'scene', formatter: (v) => scene.value.find(item => item.value == v)?.label },
   { label: '是否首次测算', prop: 'hasSecond', formatter: (v) => v == 1 ? '是' : '否' },
   { label: '审批状态', prop: 'approvalStatus', formatter: (v) => approvalStatusList.value.find(item => item.value == v)?.label },
 ])
@@ -155,8 +150,43 @@ function changeExpandAll () {
     refreshTable.value = true;
   });
 }
-const resultByIndex = ref([])
-const spanArr = ref([])
+watch(() => queryParams.value, (newVal) => {
+  if (newVal?.params && newVal?.params?.approvalNode != 5) {
+    console.log();
+    if (newVal?.params?.approvalNode == 1) {
+      columnList.value = [
+        { label: '测算时间', prop: 'createTime', formatter: (v) => parseTime(v, '{y}-{m}-{d}'), width: 120 },
+        { label: '生产企业', prop: 'subject', formatter: (v) => subject.value.find(item => item.value == v)?.label },
+        { label: '产品编码', prop: 'productCode', formatter: (v) => v, width: 200 },
+        { label: '产品名称', prop: 'productName', fixed: 'left', formatter: (v) => v, width: 200 },
+        { label: '产品简称', prop: 'productShotName', formatter: (v) => v, width: 200 },
+        { label: '规格', prop: 'specs', formatter: (v) => v },
+        { label: '计量单位', prop: 'baseUnit', formatter: (v) => v },
+        { label: '产品级别', prop: 'productGrade', formatter: (v) => v },
+        { label: '主控渠道', prop: 'mainControlChannel', formatter: (v) => v },
+        { label: '预计上市时间', prop: 'expectedTime', width: 120, formatter: (v) => parseTime(v, '{y}-{m}-{d}'), },
+        { label: '需求场景', prop: 'scene', formatter: (v) => scene.value.find(item => item.value == v)?.label, width: 120 },
+        { label: '产品PM', prop: 'scene', formatter: (v) => v, },
+      ]
+      return
+    }
+    columnList.value = [
+      { label: '测算时间', prop: 'createTime', formatter: (v) => parseTime(v, '{y}-{m}-{d}'), width: 120 },
+      { label: '生产企业', prop: 'subject', formatter: (v) => subject.value.find(item => item.value == v)?.label },
+      { label: '产品编码', prop: 'productCode', formatter: (v) => v, width: 200 },
+      { label: '产品名称', prop: 'productName', fixed: 'left', formatter: (v) => v, width: 200 },
+      { label: '产品简称', prop: 'productShotName', formatter: (v) => v, width: 200 },
+      { label: '规格', prop: 'specs', formatter: (v) => v },
+      { label: '计量单位', prop: 'baseUnit', formatter: (v) => v },
+      { label: '产品级别', prop: 'productGrade', formatter: (v) => v },
+      { label: '主控渠道', prop: 'mainControlChannel', formatter: (v) => v },
+      { label: '预计上市时间', prop: 'expectedTime', width: 120, formatter: (v) => parseTime(v, '{y}-{m}-{d}'), },
+      { label: '包装结构图', prop: 'costEstimationProductFileList', width: 100, formatter: (v) => v.length > 0 ? '查看' : '-' },
+      { label: '需求场景', prop: 'scene', formatter: (v) => scene.value.find(item => item.value == v)?.label, width: 120 },
+      { label: '产品PM', prop: 'scene', formatter: (v) => v, },
+    ]
+  }
+}, { immediate: true, deep: true })
 async function getList () {
   loading.value = true;
   apiName.value(queryParams.value).then(response => {

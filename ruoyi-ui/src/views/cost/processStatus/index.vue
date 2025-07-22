@@ -19,8 +19,8 @@
           </el-form-item>
         </el-col>
         <el-col :xs="24" :sm="24" :md="12" :lg="8" :xl="6">
-          <el-form-item label="主体" prop="subject" style="width: 100%;">
-            <el-select v-model="queryParams.subject" placeholder="请选择主体" clearable>
+          <el-form-item label="生产企业" prop="subject" style="width: 100%;">
+            <el-select v-model="queryParams.subject" placeholder="请选择生产企业" clearable>
               <el-option v-for="dict in subject" :key="dict.value" :label="dict.label" :value="dict.value" />
             </el-select>
           </el-form-item>
@@ -38,10 +38,10 @@
       <el-table-column :label="item.label" align="center" :prop="item.prop" :fixed="item.fixed"
         v-for="item in columnList" :key="item.prop" :width="item.width">
         <template #default="scope">
-          <span v-if="item.prop !== 'costEstimationProductFileList'">{{ item.formatter(scope.row[item.prop]) }}</span>
+          <span v-if="item.prop !== 'fileList'">{{ item.formatter(scope.row[item.prop]) }}</span>
           <span v-else>
-            <el-button link type="primary" @click="handleClick(scope.row)"
-              v-if="scope.row.costEstimationProductFileList?.length > 0"> 查看 </el-button>
+            <el-button link type="primary" @click="handleClick(scope.row)" v-if="scope.row.fileList?.length > 0"> 查看
+            </el-button>
             <span v-else>-</span>
           </span>
         </template>
@@ -53,13 +53,17 @@
     <el-dialog title="查看流程状态" v-model="stepListOpen" width="90%" append-to-body draggable destroy-on-close>
       <stepItem v-model:stepList="stepList"></stepItem>
     </el-dialog>
+    <el-dialog v-model="prevListVisible" title="包装结构图缩略图" :before-close="handleClose" append-to-body draggable
+      destroy-on-close>
+      <imgLists v-model:fileList="prevList" v-model:prevType="prevType"></imgLists>
+    </el-dialog>
   </div>
 </template>
 
 <script setup name="ProcessStatus">
 import stepItem from "../componts/stepItem.vue";
 import productTable from "../componts/productTable.vue";
-import addProductVue from "../componts/addProduct.vue";
+import imgLists from "../componts/imgLists.vue";
 import { getProduct, delProduct, addProduct, updateProduct, addApprovalDetails, listProduct } from "@/api/cost/product";
 import { getProcess, listOfProduct } from "@/api/cost/index.js";
 import { parseTime } from "@/utils/ruoyi.js";
@@ -68,27 +72,40 @@ const { proxy } = getCurrentInstance();
 const { scene, subject } = proxy.useDict('scene', 'subject');
 
 const stepList = ref([])
+const prevListVisible = ref(false)
+const prevList = ref([])
+const prevType = ref('view')
 const productList = ref([])
 const stepListOpen = ref(false)
 const loading = ref(false)
 const total = ref(0)
 const tableRef = ref(null)
 const columnList = ref([
-  { label: '主体', prop: 'subject', formatter: (v) => subject.value.find(item => item.value == v)?.label },
   { label: '测算时间', prop: 'update_time', formatter: (v) => parseTime(v, '{y}-{m}-{d}'), width: 120, },
-  { label: '测算场景', prop: 'scene', formatter: (v) => scene.value.find(item => item.value == v)?.label },
-  { label: '产品简称', prop: 'product_shot_name', formatter: (v) => v, width: 180, },
-  { label: '产品PM', prop: 'createBy', formatter: (v) => v, width: 120, },
+  { label: '生产企业', prop: 'subject', formatter: (v) => subject.value.find(item => item.value == v)?.label },
   { label: '产品编码', prop: 'product_code', formatter: (v) => v, width: 180, },
   { label: '产品名称', prop: 'product_name', fixed: 'left', formatter: (v) => v, width: 180, },
+  { label: '产品简称', prop: 'product_shot_name', formatter: (v) => v, width: 180, },
   { label: '规格', prop: 'specs', formatter: (v) => v },
-  { label: '计量单位', prop: 'specs', formatter: (v) => v },
+  { label: '计量单位', prop: 'baseUnit', formatter: (v) => v },
   { label: '建议零售价', prop: 'msrp', width: 120, formatter: (v) => proxy.$formatNumber(v?.toFixed(2)) },
-  { label: '产品等级', prop: 'product_grade', formatter: (v) => v },
+  { label: '产品级别', prop: 'product_grade', formatter: (v) => v },
   { label: '主控渠道', prop: 'main_control_channel', formatter: (v) => v },
   { label: '预计上市时间', prop: 'expected_time', width: 120, formatter: (v) => parseTime(v, '{y}-{m}-{d}'), },
-  { label: '预估成本', prop: 'estimated_cost', formatter: (v) => proxy.$formatNumber(v?.toFixed(2)) },
-  { label: '包装结构图', prop: 'costEstimationProductFileList', width: 180, formatter: (v) => v.length > 0 ? '查看' : '-' }
+  { label: '包装结构图', prop: 'fileList', width: 100, formatter: (v) => v.length > 0 ? '查看' : '-' },
+  { label: '需求场景', prop: 'scene', formatter: (v) => scene.value.find(item => item.value == v)?.label },
+  { label: '产品PM', prop: 'createBy', formatter: (v) => v, },
+  { label: '包材分类', prop: 'createBy', formatter: (v) => v, },
+  { label: '包材编码', prop: 'createBy', formatter: (v) => v, width: 120, },
+  { label: '包材名称', prop: 'createBy', formatter: (v) => v, width: 120, },
+  { label: '包材规格', prop: 'createBy', formatter: (v) => v, },
+  { label: '包材计量单位', prop: 'createBy', formatter: (v) => v },
+  { label: '起订量', prop: 'createBy', formatter: (v) => v, },
+  { label: '阶梯量起', prop: 'createBy', formatter: (v) => v, },
+  { label: '阶梯量止', prop: 'createBy', formatter: (v) => v, },
+  { label: '报价', prop: 'createBy', formatter: (v) => proxy.$formatNumber(v?.toFixed(2)), },
+  { label: '报价背景', prop: 'createBy', formatter: (v) => v, width: 120, },
+  { label: '报价时间', prop: 'createBy', formatter: (v) => parseTime(v, '{y}-{m}-{d}'), width: 120, },
 ])
 const queryParams = ref({
   pageNum: 1,
@@ -126,6 +143,13 @@ function handleQuery () {
 function resetQuery () {
   proxy.resetForm("queryRef");
   handleQuery();
+}
+function handleClick (row) {
+  prevListVisible.value = true
+  prevList.value = row.fileList
+}
+function handleClose () {
+  prevListVisible.value = false
 }
 
 getList()

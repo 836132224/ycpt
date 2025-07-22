@@ -22,6 +22,11 @@
         </el-form-item>
       </el-col>
       <el-col :span="6">
+        <el-form-item label="计量单位" prop="baseUnit">
+          <el-input v-model.trim="formModel.baseUnit" placeholder="请输入计量单位" clearable />
+        </el-form-item>
+      </el-col>
+      <el-col :span="6">
         <el-form-item label="建议零售价" prop="msrp">
           <el-input v-model.trim="formModel.msrp" placeholder="请输入建议零售价" clearable />
         </el-form-item>
@@ -49,15 +54,15 @@
         </el-form-item>
       </el-col>
       <el-col :span="6">
-        <el-form-item label="主体" prop="subject">
-          <el-select v-model.trim="formModel.subject" placeholder="请选择主体" clearable>
+        <el-form-item label="生产企业" prop="subject">
+          <el-select v-model.trim="formModel.subject" placeholder="请选择生产企业" clearable>
             <el-option v-for="dict in subject" :key="dict.value" :label="dict.label" :value="dict.value"></el-option>
           </el-select>
         </el-form-item>
       </el-col>
       <el-col :span="6">
-        <el-form-item label="测算场景" prop="scene">
-          <el-select v-model.trim="formModel.scene" placeholder="请选择测算场景" clearable>
+        <el-form-item label="需求场景" prop="scene">
+          <el-select v-model.trim="formModel.scene" placeholder="请选择需求场景" clearable>
             <el-option v-for="dict in scene" :key="dict.value" :label="dict.label" :value="dict.value"></el-option>
           </el-select>
         </el-form-item>

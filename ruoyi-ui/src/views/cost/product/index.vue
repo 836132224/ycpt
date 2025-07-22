@@ -8,9 +8,8 @@
           </el-form-item>
         </el-col>
         <el-col :xs="24" :sm="24" :md="12" :lg="8" :xl="6">
-          <el-form-item label="产品简称" prop="productShotName" style="width: 100%;">
-            <el-input v-model="queryParams.productShotName" placeholder="请输入产品简称" clearable
-              @keyup.enter="handleQuery" />
+          <el-form-item label="产品名称" prop="productName" style="width: 100%;">
+            <el-input v-model="queryParams.productName" placeholder="请输入产品名称" clearable @keyup.enter="handleQuery" />
           </el-form-item>
         </el-col>
         <el-col :xs="24" :sm="24" :md="12" :lg="8" :xl="6">
@@ -19,44 +18,9 @@
           </el-form-item>
         </el-col>
         <el-col :xs="24" :sm="24" :md="12" :lg="8" :xl="6">
-          <el-form-item label="建议零售价" prop="msrp" style="width: 100%;">
-            <el-input v-model="queryParams.msrp" placeholder="请输入建议零售价" clearable @keyup.enter="handleQuery" />
-          </el-form-item>
-        </el-col>
-        <el-col :xs="24" :sm="24" :md="12" :lg="8" :xl="6">
-          <el-form-item label="产品等级" prop="productGrade" style="width: 100%;">
-            <el-input v-model="queryParams.productGrade" placeholder="请输入产品等级" clearable @keyup.enter="handleQuery" />
-          </el-form-item>
-        </el-col>
-        <el-col :xs="24" :sm="24" :md="12" :lg="8" :xl="6">
-          <el-form-item label="主控渠道" prop="mainControlChannel" style="width: 100%;">
-            <el-input v-model="queryParams.mainControlChannel" placeholder="请输入主控渠道" clearable
-              @keyup.enter="handleQuery" />
-          </el-form-item>
-        </el-col>
-        <el-col :xs="24" :sm="24" :md="12" :lg="8" :xl="6">
-          <el-form-item label="预计上市时间" prop="expectedTime" style="width: 100%;">
-            <el-date-picker clearable v-model="queryParams.expectedTime" type="date" value-format="YYYY-MM-DD"
-              placeholder="请选择预计上市时间" style="width: 100%;">
-            </el-date-picker>
-          </el-form-item>
-        </el-col>
-        <el-col :xs="24" :sm="24" :md="12" :lg="8" :xl="6">
-          <el-form-item label="预估成本" prop="estimatedCost" style="width: 100%;">
-            <el-input v-model="queryParams.estimatedCost" placeholder="请输入预估成本" clearable @keyup.enter="handleQuery" />
-          </el-form-item>
-        </el-col>
-        <el-col :xs="24" :sm="24" :md="12" :lg="8" :xl="6">
-          <el-form-item label="主体" prop="subject" style="width: 100%;">
-            <el-select v-model="queryParams.subject" placeholder="请选择主体" clearable>
+          <el-form-item label="生产企业" prop="subject" style="width: 100%;">
+            <el-select v-model="queryParams.subject" placeholder="请选择生产企业" clearable>
               <el-option v-for="dict in subject" :key="dict.value" :label="dict.label" :value="dict.value" />
-            </el-select>
-          </el-form-item>
-        </el-col>
-        <el-col :xs="24" :sm="24" :md="12" :lg="8" :xl="6">
-          <el-form-item label="测算场景" prop="scene" style="width: 100%;">
-            <el-select v-model="queryParams.scene" placeholder="请选择测算场景" clearable>
-              <el-option v-for="dict in scene" :key="dict.value" :label="dict.label" :value="dict.value" />
             </el-select>
           </el-form-item>
         </el-col>
@@ -149,11 +113,14 @@ const rules = ref({
   specs: [
     { required: true, message: "规格不能为空", trigger: "blur" }
   ],
+  baseUnit: [
+    { required: true, message: "计量单位不能为空", trigger: "blur" }
+  ],
   mainControlChannel: [
     { required: true, message: "主控渠道不能为空", trigger: "blur" }
   ],
   subject: [
-    { required: true, message: "主体不能为空", trigger: "change" }
+    { required: true, message: "生产企业不能为空", trigger: "change" }
   ],
   msrp: [
     { required: true, message: "建议零售价不能为空", trigger: "blur" },
@@ -328,7 +295,7 @@ function handleCostEstimation () {
   const firstSubject = ids.value[0].subject
   const result = ids.value.every(item => item.subject == firstSubject);
   if (!result) {
-    proxy.$message.error('主体不一致,请重新选择');
+    proxy.$message.error('生产企业不一致,请重新选择');
     return
   }
   addApprovalDetails({ hasSecond: 1, costEstimationApprovalDetailsList: ids.value }).then(res => {

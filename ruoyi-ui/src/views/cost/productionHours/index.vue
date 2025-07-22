@@ -7,16 +7,16 @@
             <el-input v-model="queryParams.approvalNo" placeholder="请输入审批编号" clearable @keyup.enter="handleQuery" />
           </el-form-item>
         </el-col>
-        <el-col :xs="24" :sm="24" :md="12" :lg="8" :xl="6">
+        <!-- <el-col :xs="24" :sm="24" :md="12" :lg="8" :xl="6">
           <el-form-item label="主体" prop="subject" style="width: 100%;">
             <el-input v-model="queryParams.subject" placeholder="请输入主体" clearable @keyup.enter="handleQuery" />
           </el-form-item>
         </el-col>
         <el-col :xs="24" :sm="24" :md="12" :lg="8" :xl="6">
-          <el-form-item label="测算场景" prop="scene" style="width: 100%;">
-            <el-input v-model="queryParams.scene" placeholder="请输入测算场景" clearable @keyup.enter="handleQuery" />
+          <el-form-item label="需求场景" prop="scene" style="width: 100%;">
+            <el-input v-model="queryParams.scene" placeholder="请输入需求场景" clearable @keyup.enter="handleQuery" />
           </el-form-item>
-        </el-col>
+        </el-col> -->
         <el-col :xs="24" :sm="24" :md="12" :lg="8" :xl="6">
           <el-form-item>
             <el-button type="primary" icon="Search" @click="handleQuery">搜索</el-button>
@@ -49,6 +49,13 @@
     </calculationTable>
 
     <el-dialog v-model="packPriceList.open" title="是否上报工时" width="40%" append-to-body draggable destroy-on-close>
+      <el-row :gutter="20" style="margin: 10px 0;">
+        <el-col :span="12">生产企业&nbsp;&nbsp;&nbsp;&nbsp;{{ packPriceList.subject == 0 ? '西巨' : '陕巨' }}</el-col>
+        <el-col :span="12">产品编码&nbsp;&nbsp;&nbsp;&nbsp;{{ packPriceList.productCode }}</el-col>
+        <el-col :span="12">产品名称&nbsp;&nbsp;&nbsp;&nbsp;{{ packPriceList.productName }}</el-col>
+        <el-col :span="12">规格&nbsp;&nbsp;&nbsp;&nbsp;{{ packPriceList.specs }}</el-col>
+        <el-col :span="12">计量单位&nbsp;&nbsp;&nbsp;&nbsp;{{ packPriceList.baseUnit }}</el-col>
+      </el-row>
       <el-radio-group v-model="packPriceList.hasSure" class="ml-4">
         <el-radio label="0" size="large">是</el-radio>
         <el-radio label="1" size="large">否</el-radio>
@@ -173,6 +180,11 @@ function handleAddQuote (row) {
   packPriceList.value.open = true;
   packPriceList.value.id = JSON.parse(row?.def3)?.id
   packPriceList.value.hasSure = String(JSON.parse(row?.def3)?.hasSure) || null
+  packPriceList.value.subject = row.subject || null
+  packPriceList.value.productCode = row.productCode || null
+  packPriceList.value.productName = row.productName || null
+  packPriceList.value.specs = row.specs || null
+  packPriceList.value.specs = row.specs || null
 }
 function confirmFormula () {
   if (packPriceList.value.hasSure != 0 && packPriceList.value.hasSure != 1) {
