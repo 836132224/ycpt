@@ -179,6 +179,11 @@ onMounted(() => {
           fail: (error) => {
             console.log('fail===========>', error);
             console.log(`requestAccess fail: ${error.errMsg}`);
+            ElNotification({
+              title: 'Prompt',
+              message: `requestAccess fail: ${error.errMsg}`,
+              duration: 60000,
+            })
             proxy.$message.error(error.errMsg)
             eLoading.value.close()
           },
