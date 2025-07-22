@@ -167,6 +167,15 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
 
         final String isManager = isManagerTmp;
         List<CostEstimationApprovalMain> costEstimationApprovalMains = costEstimationApprovalMainMapper.selectCostEstimationApprovalMainList(costEstimationApprovalMain);
+        //根据用户账号置换出用户名
+        for (CostEstimationApprovalMain estimationApprovalMain : costEstimationApprovalMains) {
+            String loginName = estimationApprovalMain.getCreateBy();
+            SysUser sysUser = sysUserMapper.selectUserByUserName(loginName);
+            if (Objects.nonNull(sysUser)) {
+                estimationApprovalMain.getParams().put("userName", sysUser.getNickName());
+            }
+        }
+
         String approvalNode = String.valueOf(costEstimationApprovalMain.getParams().get("approvalNode"));
         boolean isFinalNode = "5".equals(approvalNode);
         for (CostEstimationApprovalMain estimationApprovalMain : costEstimationApprovalMains) {
@@ -281,7 +290,6 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
     public List<Map<String,Object>> selectCostEstimationApprovallistOfProduct(Map<String, Object> map){
 
         BaseEntity baseEntity = new BaseEntity();
-
 
         List<SysRole> sysRoleList = SecurityUtils.getLoginUser().getUser().getRoles();
         for (SysRole sysRole : sysRoleList) {

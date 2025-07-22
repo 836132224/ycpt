@@ -41,7 +41,9 @@
         cost_estimation_approval_main.def2,
         cost_estimation_approval_main.def3,
         cost_estimation_approval_main.def4,
-        cost_estimation_approval_main.def5 from cost_estimation_approval_main cost_estimation_approval_main
+        cost_estimation_approval_main.def5
+        from
+        cost_estimation_approval_main cost_estimation_approval_main
     </sql>
 
     <select id="selectCostEstimationApprovalMainList" parameterType="CostEstimationApprovalMain" resultMap="CostEstimationApprovalMainResult">
