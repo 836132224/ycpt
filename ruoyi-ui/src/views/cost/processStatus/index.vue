@@ -14,8 +14,8 @@
         </el-col>
         <el-col :xs="24" :sm="24" :md="12" :lg="8" :xl="6">
           <el-form-item label="测算时间" prop="expectedTime" style="width: 100%;">
-            <el-date-picker v-model="queryParams.expectedTime" type="daterange" range-separator="-"
-              start-placeholder="开始日期" end-placeholder="结束日期" value-format="YYYY-MM-DD" style="width: 100%" />
+            <el-date-picker v-model="queryParams.expectedTime" type="datetimerange" range-separator="-"
+              start-placeholder="开始日期" end-placeholder="结束日期" value-format="YYYY-MM-DD HH:mm:ss" style="width: 100%" />
           </el-form-item>
         </el-col>
         <el-col :xs="24" :sm="24" :md="12" :lg="8" :xl="6">
