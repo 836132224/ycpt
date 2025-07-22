@@ -222,7 +222,6 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                         productList.add(productCopy);
                     }
                 } else {
-                    productList.add(product);
                 }
             }
             //根据产品列表中def3字段的json字符串中的def2字段进行排序
