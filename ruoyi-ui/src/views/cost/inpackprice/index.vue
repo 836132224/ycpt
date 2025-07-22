@@ -42,7 +42,7 @@
       </template>
     </calculationTable>
     <packPriceListVue v-model:packPriceList="packPriceList" v-model:apiName="apiName" v-model:queryMaxApi="maxdef1"
-      @delete="handleDelete" @addQuote="handleAddPackPrice" ref="packPriceListRef" @export="handleExportQuote">
+      @addQuote="handleAddPackPrice" ref="packPriceListRef" @export="handleExportQuote" @toadd="toadd">
     </packPriceListVue>
     <el-dialog v-model="dialogVisible" title="提交" width="30%" append-to-body draggable destroy-on-close>
       <span>是否确认提交?</span>
@@ -97,7 +97,12 @@ const single = ref(true);
 const multiple = ref(true);
 const apiNameTable = ref(listMain)
 const maxdef1 = ref(getMaxdef1)
-console.log(maxdef1.value);
+const apiName = ref(listNoPageInpackprice)
+const packPriceListRef = ref(null)
+const tableRef = ref(null)
+const submitBtnLoad = ref(false)
+const dialogVisible = ref(false)
+const info = ref({})
 const uploadRef = ref(null)
 const upload = reactive({
   // 是否显示弹出层（用户导入）
@@ -114,12 +119,6 @@ const upload = reactive({
   url: import.meta.env.VITE_APP_BASE_API + "/cost/inpackprice/importData"
 });
 const uploadLoading = ref(false)
-const apiName = ref(listNoPageInpackprice)
-const packPriceListRef = ref(null)
-const tableRef = ref(null)
-const submitBtnLoad = ref(false)
-const dialogVisible = ref(false)
-const info = ref({})
 const packPriceList = ref({
   open: false,
   id: null,
@@ -230,6 +229,11 @@ function handleAddPackPrice (list) {
     packPriceList.value.open = true;
     tableRef.value.getList();
   })
+}
+function toadd () {
+  packPriceList.value.open = true;
+  packPriceList.value.id = packPriceList.value.id
+  packPriceList.value.title = '新增内包材报价'
 }
 function handleExportQuote () {
   upload.title = "导入内包材报价";

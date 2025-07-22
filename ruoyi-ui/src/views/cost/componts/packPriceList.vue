@@ -57,21 +57,24 @@
           <el-button @click="cancel">取消报价</el-button>
         </div>
       </template>
+      <template #footer v-else>
+        <div class="dialog-footer">
+          <el-button type="primary" @click="toadd">新增报价</el-button>
+        </div>
+      </template>
     </el-dialog>
 
   </div>
 </template>
 <script setup>
 const { proxy } = getCurrentInstance();
-const emit = defineEmits(['selection-change', 'update', 'delete', 'addQuote', 'export'])
+const emit = defineEmits(['selection-change', 'update', 'delete', 'addQuote', 'export', 'toadd'])
 const packPriceList = defineModel('packPriceList', { type: Object, default: () => ({}) });
 const apiName = defineModel('apiName', { type: Function, default: () => { } });
 const queryMaxApi = defineModel('queryMaxApi', { type: Function, default: () => { } });
 const loading = ref(false)
 const quotationList = ref({})
-const quotationKeys = ref([])
 const currKey = ref(null)
-const total = ref(0)
 
 const queryParams = ref({
   createTime: null,
@@ -92,6 +95,7 @@ const columnList = ref([
   { label: '包材编码 *', prop: 'materialCode', show: true },
   { label: '包材名称 *', prop: 'materialName', show: true },
   { label: '规格 *', prop: 'specs', show: true },
+  { label: '计量单位 *', prop: 'def3', show: true },
   { label: '起订量 *', prop: 'minMum', show: true },
   { label: '阶梯量起 *', prop: 'purchasePrice', show: true },
   { label: '阶梯量止 *', prop: 'stepQuantity', show: true },
@@ -100,29 +104,36 @@ const columnList = ref([
   { label: '备注', prop: 'remark', show: true }
 ])
 watch(() => [apiName.value, packPriceList.value, queryMaxApi.value], ([newApi, newQuery, newQueryMaxApi], oldVal) => {
-  console.log(newQuery);
   if (newApi && newQuery.id && newQueryMaxApi) {
     queryParams.value.approvalDetailsId = newQuery?.id
     quotationList.value = {
-      "0": { value: [], visible: true }
+      "1": { value: [], visible: true }
     }
-    if (newQuery.title == "新增内包材报价") queryParams.value.def2 = 1
-    getList(newQuery.title)
+    if (newQuery.title == "新增内包材报价" || newQuery.title == "新增外包材报价") queryParams.value.def2 = 1
+
     getQuery(newQuery.id)
+    getList()
   }
 }, { deep: true, immediate: true })
 function handleClose () {
   packPriceList.value.open = false
 }
 
-async function getList (type) {
+async function getList () {
   loading.value = true;
   const response = await apiName.value(queryParams.value)
+  if (currKey.value == 0 && !response.data["1"]) {
+    quotationList.value = {
+      "1": { value: [], visible: true }
+    }
+    loading.value = false;
+    return
+  }
   let res = {}
   for (let key in response.data) {
     res[key] = {
       value: response.data[key],
-      visible: key == Object.keys(response.data).length ? true : false,
+      visible: true,
     }
   }
   quotationList.value = res
@@ -147,7 +158,6 @@ function handleAddQuote () {
 async function getQuery (approvalDetailsId) {
   const response = await queryMaxApi.value({ approvalDetailsId, })
   currKey.value = response.data
-  console.log(currKey.value);
 }
 function cancel () {
   packPriceList.value.open = false
@@ -163,37 +173,23 @@ function saveDetailsBatch (row) {
     proxy.$message.error('规格未填写')
     return
   }
-  if (Number(row.minMum) === null || Number(row.minMum) === "") {
-    proxy.$message.error('起订量未填写')
-    return
-  }
-  if (Number(row.purchasePrice) === null || Number(row.purchasePrice) === "") {
-    proxy.$message.error('阶梯量起未填写')
-    return
-  }
-  if (Number(row.stepQuantity) === null || Number(row.stepQuantity) === "") {
-    proxy.$message.error('阶梯量止未填写')
-    return
-  }
-  if (Number(row.quotePrice) === null || Number(row.quotePrice) === "") {
-    proxy.$message.error('报价未填写')
+  if (row.def3 == null || row.def3 == "") {
+    proxy.$message.error('计量单位未填写')
     return
   }
   if (row.quotePriceBackground == null || row.quotePriceBackground == "") {
     proxy.$message.error('报价背景未填写')
     return
   }
-  const regex = /^(?:\d+(?:\.\d{1,3})?)?$/; // 正则表达式，匹配整数或两位小数
+  const regex = /^(?:\d+(?:\.\d{1,2})?)$/; // 正则表达式，匹配整数或两位小数
   if (!regex.test(row.minMum) || !regex.test(row.purchasePrice) || !regex.test(row.quotePrice) || !regex.test(row.stepQuantity)) {
-    proxy.$message.error('起订量、报价、阶梯量起、阶梯量止只能输入数字格式，小数保留三位')
+    proxy.$message.error('起订量、报价、阶梯量起、阶梯量止只能输入正整数或两位非负小数')
     return
   }
   row.isClick = false;
-
 }
 
 function confirmEvent (type) {
-  console.log(type);
   const isSubmit = quotationList.value[currKey.value == 0 ? 1 : currKey.value]?.value.every(res => !res.isClick)
   if (!isSubmit || quotationList.value[currKey.value == 0 ? 1 : currKey.value].value.length === 0) {
     proxy.$message.error('请添加并保存所有报价信息')
@@ -229,6 +225,9 @@ defineExpose({
 })
 function handleExportQuote () {
   emit('export')
+}
+function toadd () {
+  emit('toadd')
 }
 </script>
 <style></style>
