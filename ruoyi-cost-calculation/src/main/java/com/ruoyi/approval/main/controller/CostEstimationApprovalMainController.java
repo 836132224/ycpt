@@ -157,13 +157,14 @@ public class CostEstimationApprovalMainController extends BaseController {
             String encodedToken = URLEncoder.encode(token, StandardCharsets.UTF_8.toString());
             // 4. 构建重定向URL（双层编码确保飞书URL安全）
             String targetUrl = String.format(
-                    "https://applink.feishu.cn/client/web_url/open?app_id=cli_a76b450c2fe3100c&url=%s",
+                    "https://applink.feishu.cn/client/web_url/open?app_id="+config.getAppId()+"&url=%s",
                     URLEncoder.encode(
                             String.format("https://pricetest.xajuzi.com/index?token=%s",
                                     encodedToken),
                             StandardCharsets.UTF_8.toString()
                     )
             );
+//            String targetUrl = String.format("https://pricetest.xajuzi.com/index?token=%s", encodedToken);
             // 5. 执行重定向
             log.debug("准备重定向到: {}", targetUrl);
             response.sendRedirect(targetUrl);
