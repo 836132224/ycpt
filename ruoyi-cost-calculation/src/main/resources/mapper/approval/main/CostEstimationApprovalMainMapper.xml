@@ -25,6 +25,7 @@
     </resultMap>
 
     <sql id="selectCostEstimationApprovalMainVo">
+
         select cost_estimation_approval_main.id,
         cost_estimation_approval_main.create_time,
         cost_estimation_approval_main.approval_id,
@@ -273,7 +274,7 @@
         and su.del_flag = '0'
         where 1=1
         <if test="params.username != null  and params.username != ''">
-            and a1.login_name = #{params.username}
+            and a1.flowLogin = #{params.username}
         </if>
         <if test="params.productCode != null  and params.productCode != ''">
             AND a1.productCode LIKE CONCAT('%', #{params.productCode}, '%')
@@ -290,7 +291,7 @@
         <if test="params.endTime != null  and params.endTime != ''">
             AND a1.flowUpdateTime &lt;= #{params.endTime}
         </if>
-        ORDER BY a1.mainId,a1.approvalNode,a1.productId
+        ORDER BY a1.createTimeMain desc,a1.mainId,a1.approvalNode,a1.productId
     </select>
 
 
