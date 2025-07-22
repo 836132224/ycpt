@@ -143,7 +143,7 @@ public class CostEstimationInPackPriceController extends BaseController
         costEstimationInPackPriceList.forEach(item -> {
             item.setApprovalDetailsId(Long.valueOf(approvalDetailsId));
             item.setDef1(String.valueOf(maxDef1));
-            item.setDef2("0"); // 默认设置为0
+            item.setDef2("1"); // 默认设置为0
         });
         costEstimationInPackPriceService.batchInsertCostEstimationInPackPrice(costEstimationInPackPriceList);
         return success("导入成功");
