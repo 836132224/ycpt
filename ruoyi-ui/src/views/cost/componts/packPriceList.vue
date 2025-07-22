@@ -224,6 +224,7 @@ function copyItem (row) {
     materialCode: row.materialCode,
     materialName: row.materialName,
     specs: row.specs,
+    def3: row.def3,
     minMum: row.minMum,
     purchasePrice: 0,
     stepQuantity: 0,
