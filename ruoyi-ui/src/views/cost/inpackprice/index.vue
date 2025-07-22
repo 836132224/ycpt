@@ -142,6 +142,7 @@ const data = reactive({
     quotePrice: null,
     quotePriceBackground: null,
     remark: null,
+    approvalStatus: '0,1,2,4'
   },
 });
 

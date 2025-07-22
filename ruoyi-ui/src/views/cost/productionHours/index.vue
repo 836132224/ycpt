@@ -122,6 +122,7 @@ const queryParams = ref({
   quotePrice: null,
   quotePriceBackground: null,
   remark: null,
+  approvalStatus: '0,1,2,4'
 });
 
 /** 搜索按钮操作 */
