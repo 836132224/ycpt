@@ -110,8 +110,10 @@ watch(() => [apiName.value, packPriceList.value, queryMaxApi.value], ([newApi, n
       "1": { value: [], visible: true }
     }
     if (newQuery.title == "新增内包材报价" || newQuery.title == "新增外包材报价") {
+      console.log('add');
       queryParams.value.def2 = 1
     } else {
+      console.log('view');
       queryParams.value.def2 = null
     }
     getQuery(newQuery.id)
@@ -141,7 +143,7 @@ async function getList () {
     response.data[key].forEach(item => item.isClick = false)
     res[key] = {
       value: response.data[key],
-      visible: true,
+      visible: key === Object.keys(response.data)[Object.keys(response.data).length - 1] ? true : false,
     }
   }
   quotationList.value = res
