@@ -71,4 +71,10 @@ public interface ICostEstimationInPackPriceService
      * @return 结果
      */
     public int deleteCostEstimationInPackPriceById(Long id);
+
+    /**
+     * 删除暂存的数据
+     * @return
+     */
+    public int deleteCostEstimationInPackOfdef2NotNull();
 }

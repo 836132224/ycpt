@@ -145,7 +145,10 @@ public class CostEstimationInPackPriceController extends BaseController
             item.setDef1(String.valueOf(maxDef1));
             item.setDef2("1"); // 默认设置为0
         });
+        // 删除所有def2不为"1"的数据
+        costEstimationInPackPriceService.deleteCostEstimationInPackOfdef2NotNull();
         costEstimationInPackPriceService.batchInsertCostEstimationInPackPrice(costEstimationInPackPriceList);
+
         return success("导入成功");
     }
 
