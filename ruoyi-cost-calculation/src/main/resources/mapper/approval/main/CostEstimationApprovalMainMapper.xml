@@ -142,7 +142,7 @@
         d.remark AS 'remarkIn',
         d.def3 AS 'def3',
         a.id AS 'flowId',
-        a.update_time AS 'flowUpdateTime',
+        if(d.id is null, null,a.update_time) AS 'flowUpdateTime',
         a.update_by AS 'flowUpdateBy',
         a.login_name AS 'flowLogin',
         a.approval_node AS 'approvalNode',
@@ -214,7 +214,7 @@
         d.def3 AS 'def3',
 
         a.id AS 'flowId',
-        a.update_time,
+        if(d.id is null, null,a.update_time),
         a.update_by,
         a.login_name,
         a.approval_node,
