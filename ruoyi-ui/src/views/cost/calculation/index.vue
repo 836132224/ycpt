@@ -150,6 +150,9 @@ const productInfo = ref({
     specs: [
       { required: true, message: "规格不能为空", trigger: "blur" }
     ],
+    baseUnit: [
+      { required: true, message: "计量单位不能为空", trigger: "blur" }
+    ],
     mainControlChannel: [
       { required: true, message: "主控渠道不能为空", trigger: "blur" }
     ],
