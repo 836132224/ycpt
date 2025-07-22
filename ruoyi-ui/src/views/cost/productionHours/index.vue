@@ -184,7 +184,7 @@ function handleAddQuote (row) {
   packPriceList.value.productCode = row.productCode || null
   packPriceList.value.productName = row.productName || null
   packPriceList.value.specs = row.specs || null
-  packPriceList.value.specs = row.specs || null
+  packPriceList.value.baseUnit = row.baseUnit || null
 }
 function confirmFormula () {
   if (packPriceList.value.hasSure != 0 && packPriceList.value.hasSure != 1) {
