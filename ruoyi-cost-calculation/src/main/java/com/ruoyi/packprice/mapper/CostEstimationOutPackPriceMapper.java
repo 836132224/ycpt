@@ -65,6 +65,10 @@ public interface CostEstimationOutPackPriceMapper
      */
     public int deleteCostEstimationOutPackPriceById(Long id);
 
+
+    public int selectMaxDef1(String approvalDetailsId);
+
+
     /**
      * 批量删除外包材报价
      * 

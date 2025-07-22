@@ -52,6 +52,14 @@ public class CostEstimationOutPackPriceServiceImpl implements ICostEstimationOut
         return costEstimationOutPackPriceMapper.selectCostEstimationOutPackPriceList(costEstimationOutPackPrice);
     }
 
+    @Override
+    public int selectMaxDef1(String approvalDetailsId){
+
+        return costEstimationOutPackPriceMapper.selectMaxDef1(approvalDetailsId);
+    }
+
+
+
 
     @Override
     public void checkUserDataScope(Long id) {
@@ -96,12 +104,10 @@ public class CostEstimationOutPackPriceServiceImpl implements ICostEstimationOut
 
     }
 
+
+
     @Override
     public int batchInsertCostEstimationOutPackPrice(List<CostEstimationOutPackPrice> costEstimationOutPackPriceList) {
-
-        // 批量删除
-        costEstimationOutPackPriceMapper.deleteCostEstimationOutPackPriceOfdef2NotNull();
-
         if (costEstimationOutPackPriceList == null || costEstimationOutPackPriceList.isEmpty()) {
             return 0;
         }
@@ -157,4 +163,11 @@ public class CostEstimationOutPackPriceServiceImpl implements ICostEstimationOut
     {
         return costEstimationOutPackPriceMapper.deleteCostEstimationOutPackPriceById(id);
     }
+
+
+    // 批量删除
+    public int deleteCostEstimationOutPackPriceOfdef2NotNull() {
+         return costEstimationOutPackPriceMapper.deleteCostEstimationOutPackPriceOfdef2NotNull();
+    }
+
 }

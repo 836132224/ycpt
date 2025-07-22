@@ -23,63 +23,65 @@ public class CostEstimationOutPackPrice extends BaseEntity
     private Long id;
 
     /** 审批明细表ID */
-    @Excel(name = "审批明细表ID")
+    @Excel(name = "审批明细表ID",type = Excel.Type.EXPORT )
     @JsonFormat(shape = JsonFormat.Shape.STRING)
     private Long approvalDetailsId;
 
     /** 包材编码 */
-    @Excel(name = "包材编码")
+    @Excel(name = "包材编码 *",sort=10)
     private String materialCode;
 
     /** 包材名称 */
-    @Excel(name = "包材名称")
+    @Excel(name = "包材名称 *",sort=20)
     private String materialName;
 
     /** 规格 */
-    @Excel(name = "规格")
+    @Excel(name = "规格 *",sort=30)
     private String specs;
 
     /** 起订量 */
-    @Excel(name = "起订量")
+    @Excel(name = "起订量 *",sort=50)
     private BigDecimal minMum;
 
     /** 采购报价 */
-    @Excel(name = "采购报价")
+    @Excel(name = "阶梯量起 *",sort=60)
     private BigDecimal purchasePrice;
 
     /** 阶梯量 */
-    @Excel(name = "阶梯量")
+    @Excel(name = "阶梯量止 *",sort=70)
     private BigDecimal stepQuantity;
 
     /** 报价 */
-    @Excel(name = "报价")
+    @Excel(name = "报价 *",sort=80)
     private BigDecimal quotePrice;
 
     /** 报价背景 */
-    @Excel(name = "报价背景")
+    @Excel(name = "报价背景 *",sort=90)
     private String quotePriceBackground;
 
+    @Excel(name = "备注",sort=100)
+    private String remark;
     /** 删除标识（0:正常 1：删除） */
     private Long delFlag;
 
     /** 预留字段1 */
-    @Excel(name = "预留字段1")
+
     private String def1;
 
     /** 预留字段2 */
-    @Excel(name = "预留字段2")
+
     private String def2;
 
     /** 预留字段3 */
-    @Excel(name = "预留字段3")
+    @Excel(name = "计量单位 *",sort=40)
     private String def3;
 
     /** 预留字段4 */
-    @Excel(name = "预留字段4")
+
     private String def4;
 
     /** 预留字段5 */
-    @Excel(name = "预留字段5")
+
     private String def5;
 
     public void setId(Long id) 
@@ -240,6 +242,16 @@ public class CostEstimationOutPackPrice extends BaseEntity
     public String getDef5() 
     {
         return def5;
+    }
+
+    @Override
+    public String getRemark() {
+        return remark;
+    }
+
+    @Override
+    public void setRemark(String remark) {
+        this.remark = remark;
     }
 
     @Override

@@ -158,7 +158,7 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
         List<SysRole> sysRoleList = SecurityUtils.getLoginUser().getUser().getRoles();
         for (SysRole sysRole : sysRoleList) {
             String roleKey = sysRole.getRoleKey();
-            if (roleKey.equals("admin") || roleKey.equals("systemManager") || roleKey.contains("cost_result")) {
+            if(roleKey.equals("admin") || roleKey.equals("systemManager") || roleKey.contains("cost_result")){
                 costEstimationApprovalMain.getParams().put("isManager", "true");
                 isManagerTmp = "true";
                 break;
@@ -173,7 +173,7 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
             Long id = estimationApprovalMain.getId();
             String approvalId = estimationApprovalMain.getApprovalId();
 
-            if (Objects.nonNull(approvalId)) {
+            if(Objects.nonNull(approvalId)){
                 List<InstanceNode> instanceDetails = detailsService.findByInstanceCode(approvalId);
                 estimationApprovalMain.setInstanceDetails(instanceDetails);
             }
@@ -188,18 +188,18 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                 Long detailsId = detail.getId();
                 CostEstimationProduct product = costEstimationProductMapper.selectCostEstimationProductById(productId);
 
-                List<CostEstimationApprovalDetailsFlow> flowList = (StringUtils.isNotBlank(approvalNode) && !"null".equals(approvalNode))
+                List<CostEstimationApprovalDetailsFlow> flowList = (StringUtils.isNotBlank(approvalNode)&& !"null".equals(approvalNode))
                         ? costEstimationApprovalDetailsFlowMapper.selectCostEstimationApprovalDetailsFlowList(
-                        new CostEstimationApprovalDetailsFlow() {{
-                            setApprovalDetailsId(detailsId);
-                            setApprovalNode(Long.valueOf(approvalNode));
-                            //        costEstimationApprovalMain.getParams().put("isManager", isManager);
-                            //        setParams(costEstimationApprovalMain.getParams());
-                            if ("false".equals(isManager) || "5".equals(approvalNode)) {
-                                setLoginName(SecurityUtils.getUsername());
-                            }
-                        }}
-                )
+                            new CostEstimationApprovalDetailsFlow() {{
+                                setApprovalDetailsId(detailsId);
+                                setApprovalNode(Long.valueOf(approvalNode));
+                        //        costEstimationApprovalMain.getParams().put("isManager", isManager);
+                        //        setParams(costEstimationApprovalMain.getParams());
+                                if("false".equals(isManager) || "5".equals(approvalNode)) {
+                                    setLoginName(SecurityUtils.getUsername());
+                                }
+                            }}
+                        )
                         : new ArrayList<>();
 
                 if (flowList != null && !flowList.isEmpty()) {
@@ -262,10 +262,10 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                     .collect(Collectors.toSet());
 
             int uniqueIdCount = uniqueIds.size();
-            log.info("唯一产品ID数量:" + uniqueIdCount);
+            log.info("唯一产品ID数量:"+uniqueIdCount);
             int uniqueLoginNameCount = uniqueLoginNames.size();
-            log.info("唯一登录名数量:" + uniqueLoginNameCount);
-            System.out.println("唯一登录名数量:" + uniqueLoginNameCount);
+            log.info("唯一登录名数量:"+uniqueLoginNameCount);
+            System.out.println("唯一登录名数量:"+uniqueLoginNameCount);
             for (int i = 0; i < productList.size(); i++) {
                 productList.get(i).setDef4(String.valueOf(uniqueIdCount));
             }
@@ -275,19 +275,30 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
     }
 
 
-    @Override
-    public List<Map<String, Object>> selectCostEstimationApprovallistOfProduct(Map<String, Object> map) {
 
+
+    @Override
+    public List<Map<String,Object>> selectCostEstimationApprovallistOfProduct(Map<String, Object> map){
         List<SysRole> sysRoleList = SecurityUtils.getLoginUser().getUser().getRoles();
         for (SysRole sysRole : sysRoleList) {
             String roleKey = sysRole.getRoleKey();
-            if (roleKey.equals("admin") || roleKey.equals("systemManager") || roleKey.contains("cost_result")) {
+             if(roleKey.equals("admin") || roleKey.equals("systemManager") || roleKey.contains("cost_result")){
             } else {
                 map.put("username", SecurityUtils.getUsername());
             }
         }
-        return costEstimationApprovalMainMapper.selectCostEstimationApprovallistOfProduct(map);
-
+        List<Map<String, Object>> list = costEstimationApprovalMainMapper.selectCostEstimationApprovallistOfProduct(map);
+        //循环查询出产品对应的附件图片
+        for (Map<String, Object> map1 : list) {
+            Long productId = Long.parseLong(map1.get("product_id").toString());
+            List<Map<String,Object>> costEstimationProduct = costEstimationProductMapper.selectCostEstimationProductFileById(productId);
+            if (costEstimationProduct != null) {
+                map1.put("fileList", costEstimationProduct);
+            } else {
+                map1.put("fileList", new ApprovalProcessVo());
+            }
+        }
+        return list;
     }
 
     /**
@@ -409,8 +420,8 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                             flow.setUpdateBy(SecurityUtils.getUsername());
                             flow.setUpdateTime(DateUtils.getNowDate());
                             flow.setApprovalStatus(0L);
-                            NodeMapping nodeMapping = nodeMappingMapper.selectByBusinessNodeIdAndPhone(flow.getApprovalNode(), flow.getLoginName(), subject);
-                            if (Objects.nonNull(nodeMapping)) {
+                            NodeMapping nodeMapping =nodeMappingMapper.selectByBusinessNodeIdAndPhone(flow.getApprovalNode(), flow.getLoginName(), subject);
+                            if(Objects.nonNull(nodeMapping)){
                                 String feishuNodeId = nodeMapping.getFeishuNodeId();
                                 flow.setDef2(feishuNodeId);
                             }
@@ -452,8 +463,8 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                             flow.setUpdateBy(SecurityUtils.getUsername());
                             flow.setUpdateTime(DateUtils.getNowDate());
                             flow.setApprovalStatus(0L);
-                            NodeMapping nodeMapping = nodeMappingMapper.selectByBusinessNodeIdAndPhone(flow.getApprovalNode(), flow.getLoginName(), subject);
-                            if (Objects.nonNull(nodeMapping)) {
+                            NodeMapping nodeMapping =nodeMappingMapper.selectByBusinessNodeIdAndPhone(flow.getApprovalNode(), flow.getLoginName(), subject);
+                            if(Objects.nonNull(nodeMapping)){
                                 String feishuNodeId = nodeMapping.getFeishuNodeId();
                                 flow.setDef2(feishuNodeId);
                             }
@@ -679,8 +690,8 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
             TextMessage message = new TextMessage(chatId, msg);
             materialArchiveService.sendMessage(message);
         }
-    }
 
+    }
 
 
     /**
@@ -690,10 +701,10 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
     public void sendRemindMessageAsync(String subject) {
         try {
             Date tomorrow = DateUtils.addDays(DateUtils.getNowDate(), 2);
-            SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
+            SimpleDateFormat sdf = new  SimpleDateFormat("yyyy-MM-dd hh:mm:ss");
             String submitTime = sdf.format(tomorrow);
 
-            String url = generateFeishuOAuthUrl();
+            String url = generateFeishuOAuthUrl(subject);
             if ("0".equals(subject)) {
                 List<SysUserDetails> sysUserDetailsList = costEstimationApprovalDetailsMapper.selectUserDetails();
                 for (SysUserDetails userDetails : sysUserDetailsList) {
@@ -785,6 +796,7 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
             log.error("发送提醒消息失败", e);
         }
     }
+
 
 
     /**
@@ -1129,7 +1141,7 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
         SysUser sysUser = sysUserMapper.selectUserByUserName(loginName);
         String openId = sysUser.getFeishuUserId();
         String nodeId = costEstimationApprovalDetailsFlow.getDef2();
-        CostEstimationApprovalTask task = costEstimationApprovalInstanceDetailMapper.selectTaskByInstanceIdAndNodeId(instanceCode, Long.valueOf(nodeId));
+        CostEstimationApprovalTask task =costEstimationApprovalInstanceDetailMapper.selectTaskByInstanceIdAndNodeId(instanceCode,Long.valueOf(nodeId));
         String taskId = task.getTaskId();
         approveTask(taskId, openId, approvalCode, instanceCode);
         return costEstimationApprovalDetailsFlow;

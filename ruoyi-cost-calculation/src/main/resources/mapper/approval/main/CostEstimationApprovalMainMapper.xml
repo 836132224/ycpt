@@ -195,7 +195,7 @@
         where 1=1
         and approval_node = '5'
         <if test="username != null  and username != ''">
-            and a.login_name LIKE CONCAT('%', #{username}, '%')
+            and a.login_name = #{username}
         </if>
         <if test="productCode != null  and productCode != ''">
             AND b.product_code LIKE CONCAT('%', #{productCode}, '%')

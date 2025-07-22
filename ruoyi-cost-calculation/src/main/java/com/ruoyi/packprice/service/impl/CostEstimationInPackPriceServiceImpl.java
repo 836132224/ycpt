@@ -96,8 +96,6 @@ public class CostEstimationInPackPriceServiceImpl implements ICostEstimationInPa
 
     @Override
     public int batchInsertCostEstimationInPackPrice(List<CostEstimationInPackPrice> costEstimationInPackPriceList) {
-        // 批量删除
-        //costEstimationInPackPriceMapper.deleteCostEstimationInPackOfdef2NotNull();
         if (costEstimationInPackPriceList == null || costEstimationInPackPriceList.isEmpty()) {
             return 0;
         }
@@ -161,4 +159,14 @@ public class CostEstimationInPackPriceServiceImpl implements ICostEstimationInPa
     {
         return costEstimationInPackPriceMapper.deleteCostEstimationInPackPriceById(id);
     }
+
+    /**
+     * 批量删除内包材报价信息,删除暂存的数据
+     */
+    public int deleteCostEstimationInPackOfdef2NotNull() {
+        // 批量删除
+        return costEstimationInPackPriceMapper.deleteCostEstimationInPackOfdef2NotNull();
+    }
+
+
 }
