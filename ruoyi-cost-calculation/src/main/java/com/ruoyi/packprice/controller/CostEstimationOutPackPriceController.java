@@ -104,6 +104,7 @@ public class CostEstimationOutPackPriceController extends BaseController
     @PostMapping("/batch")
     public AjaxResult batchAdd(@RequestBody List<CostEstimationOutPackPrice> costEstimationOutPackPriceList)
     {
+        costEstimationOutPackPriceService.deleteCostEstimationOutPackPriceOfdef2NotNull();
         return toAjax(costEstimationOutPackPriceService.batchInsertCostEstimationOutPackPrice(costEstimationOutPackPriceList));
     }
 
@@ -133,18 +134,36 @@ public class CostEstimationOutPackPriceController extends BaseController
 
 
 
-
     @Log(title = "外包材报价", businessType = BusinessType.IMPORT)
     @PostMapping("/importData")
-    public AjaxResult importData(MultipartFile file, boolean updateSupport) throws Exception
+    public AjaxResult importData(MultipartFile file, String approvalDetailsId) throws Exception
     {
-//        ExcelUtil<CostEstimationOutPackPrice> util = new ExcelUtil<CostEstimationOutPackPrice>(CostEstimationOutPackPrice.class);
-//        List<CostEstimationOutPackPrice> list = util.importExcel(file.getInputStream());
-//        String operName = getUsername();
-//        String message = costEstimationOutPackPriceService.importCostEstimationInPackPrice(list, updateSupport, operName);
-//        return success(message);
-        return null;
+        // 获取最大值
+        int i = costEstimationOutPackPriceService.selectMaxDef1(approvalDetailsId);
+        int maxDef1 = i+1;
+        ExcelUtil<CostEstimationOutPackPrice> util = new ExcelUtil<CostEstimationOutPackPrice>(CostEstimationOutPackPrice.class);
+        List<CostEstimationOutPackPrice> costEstimationOutPackPriceList = util.importExcel(file.getInputStream());
+
+        costEstimationOutPackPriceList.forEach(item -> {
+            item.setApprovalDetailsId(Long.valueOf(approvalDetailsId));
+            item.setDef1(String.valueOf(maxDef1));
+            item.setDef2("1"); // 默认设置为1
+        });
+
+        //costEstimationOutPackPriceService.deleteCostEstimationOutPackPriceOfdef2NotNull();
+        costEstimationOutPackPriceService.batchInsertCostEstimationOutPackPrice(costEstimationOutPackPriceList);
+        return success("导入成功");
     }
+
+    @Log(title = "外包材报价")
+    @GetMapping("/getMaxdef1")
+    public AjaxResult getMaxdef1(String approvalDetailsId) throws Exception
+    {
+        int i = costEstimationOutPackPriceService.selectMaxDef1(approvalDetailsId);
+        return success(i);
+    }
+
+
 
     @PostMapping("/importTemplate")
     public void importTemplate(HttpServletResponse response)
@@ -152,5 +171,6 @@ public class CostEstimationOutPackPriceController extends BaseController
         ExcelUtil<CostEstimationInPackPrice> util = new ExcelUtil<CostEstimationInPackPrice>(CostEstimationInPackPrice.class);
         util.importTemplateExcel(response, "外包材报价数据");
     }
+
 
 }

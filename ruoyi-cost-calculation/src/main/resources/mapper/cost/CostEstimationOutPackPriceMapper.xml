@@ -234,4 +234,14 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             #{id}
         </foreach>
     </delete>
+
+
+    <select id="selectMaxDef1" resultType="Integer" parameterType="String">
+        SELECT ifnull(max(def1),0) AS 'maxDef1' from
+        cost_estimation_out_pack_price
+        where 1=1
+        and def2 != '1'
+        and approval_details_id = #{approvalDetailsId}
+    </select>
+
 </mapper>

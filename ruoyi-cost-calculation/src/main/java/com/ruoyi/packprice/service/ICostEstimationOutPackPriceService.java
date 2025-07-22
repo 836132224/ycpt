@@ -62,6 +62,7 @@ public interface ICostEstimationOutPackPriceService
      */
     public int deleteCostEstimationOutPackPriceByIds(Long[] ids);
 
+    int selectMaxDef1(String approvalDetailsId);
 
 
     /**
@@ -71,4 +72,9 @@ public interface ICostEstimationOutPackPriceService
      * @return 结果
      */
     public int deleteCostEstimationOutPackPriceById(Long id);
+
+    public int deleteCostEstimationOutPackPriceOfdef2NotNull();
+
+
+
 }
