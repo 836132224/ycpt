@@ -279,18 +279,26 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
 
     @Override
     public List<Map<String,Object>> selectCostEstimationApprovallistOfProduct(Map<String, Object> map){
+
+        BaseEntity baseEntity = new BaseEntity();
+
+
         List<SysRole> sysRoleList = SecurityUtils.getLoginUser().getUser().getRoles();
         for (SysRole sysRole : sysRoleList) {
             String roleKey = sysRole.getRoleKey();
              if(roleKey.equals("admin") || roleKey.equals("systemManager") || roleKey.contains("cost_result")){
+
             } else {
                 map.put("username", SecurityUtils.getUsername());
             }
         }
-        List<Map<String, Object>> list = costEstimationApprovalMainMapper.selectCostEstimationApprovallistOfProduct(map);
+
+        baseEntity.getParams().putAll(map);
+
+        List<Map<String, Object>> list = costEstimationApprovalMainMapper.selectCostEstimationApprovallistOfProduct(baseEntity);
         //循环查询出产品对应的附件图片
         for (Map<String, Object> map1 : list) {
-            Long productId = Long.parseLong(map1.get("product_id").toString());
+            Long productId = Long.parseLong(map1.get("productId").toString());
             List<Map<String,Object>> costEstimationProduct = costEstimationProductMapper.selectCostEstimationProductFileById(productId);
             if (costEstimationProduct != null) {
                 map1.put("fileList", costEstimationProduct);

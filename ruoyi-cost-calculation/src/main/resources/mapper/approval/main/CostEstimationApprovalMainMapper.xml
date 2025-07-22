@@ -101,16 +101,90 @@
     </select>
 
 
-    <select id="selectCostEstimationApprovallistOfProduct" parameterType="java.util.Map" resultType="java.util.Map">
+    <select id="selectCostEstimationApprovallistOfProduct" parameterType="com.ruoyi.common.core.domain.BaseEntity" resultType="java.util.Map">
         SELECT
-        a.id,
-        a.update_time,
-        a.update_by,
-        a.login_name,
-        a.approval_node,
-        a.has_sure,
-        a.approval_status,
-        a.def2,
+        su.nick_name As 'createByMainName',
+        a1.*
+        from
+        (
+        SELECT
+        '内包材' AS 'type',
+        c.id AS 'mainId',
+        c.approval_id As 'approvalId',
+        c.approval_no AS 'main_approval_no',
+        c.has_second As 'hasSecond',
+        c.approval_status AS 'main_approval_status',
+        c.create_by AS 'createByMain',
+        c.create_time AS 'createTimeMain',
+        b.id AS 'productId',
+        b.product_code AS 'productCode',
+        b.product_shot_name As 'productShotName',
+        b.product_name As 'product_name',
+        b.specs AS 'specs',
+        b.msrp AS 'msrp',
+        b.product_grade As 'productGrade',
+        b.main_control_channel As 'mainControlChannel',
+        b.expected_time AS 'expectedTime',
+        b.estimated_cost AS 'estimatedCost',
+        b.SUBJECT AS 'SUBJECT',
+        b.scene AS 'scene',
+        d.id AS 'id',
+        d.material_code AS 'materialCode',
+        d.min_mum AS 'materialName',
+        d.specs AS 'materialSpecs',
+        d.material_code AS 'minMum',
+        d.purchase_price AS 'purchasePrice',
+        d.step_quantity AS 'stepQuantity',
+        d.quote_price AS 'quotePrice',
+        d.quote_price_background AS 'quotePriceBackground',
+        d.remark AS 'remarkIn',
+        d.def3 AS 'def3',
+        a.id AS 'flowId',
+        a.update_time AS 'flowUpdateTime',
+        a.update_by AS 'flowUpdateBy',
+        a.login_name AS 'flowLogin',
+        a.approval_node AS 'approvalNode',
+        a.has_sure As 'hasSure',
+        a.approval_status AS 'approvalStatus',
+        a.def2
+        FROM
+        (SELECT * FROM cost_estimation_approval_details_flow c WHERE 1 = 1 AND c.del_flag = '0') a
+        LEFT JOIN (
+        SELECT
+        cead.approval_id,
+        cead.id AS 'detail_id',
+        cep.*
+        FROM
+        cost_estimation_approval_details cead
+        LEFT JOIN cost_estimation_product cep ON cead.product_id = cep.id
+        AND cead.del_flag = '0'
+        AND cep.del_flag = '0'
+        WHERE
+        1 = 1
+        AND cead.del_flag = '0'
+        AND cep.del_flag = '0'
+        ) b ON a.approval_details_id = b.detail_id
+        LEFT JOIN (SELECT * FROM cost_estimation_approval_main c WHERE 1 = 1 AND c.del_flag = '0') c ON c.id = b.approval_id
+        LEFT JOIN (SELECT * FROM cost_estimation_in_pack_price a WHERE 1 = 1 AND del_flag = '0' AND def2 != '1') d ON d.approval_details_id = a.id
+        WHERE
+        1 = 1
+        AND a.approval_node = '2'
+
+        UNION ALL
+
+
+        SELECT
+
+        '外包材' AS 'type',
+        c.id as 'main_id',
+        c.approval_id,
+        c.approval_no AS 'main_approval_no',
+        c.has_second,
+        c.approval_status AS 'main_approval_status',
+        c.create_by As 'createByMain',
+        c.create_time As 'createTimeMain',
+
+
 
         b.id As 'product_id',
         b.product_code,
@@ -125,90 +199,96 @@
         b.subject,
         b.scene,
 
-        c.id as 'main_id',
-        c.approval_id,
-        c.approval_no AS 'main_approval_no',
-        c.has_second,
-        c.approval_status AS 'main_approval_status',
+        d.id AS 'id',
+        d.material_code AS 'materialCode',
+        d.min_mum AS 'materialName',
+        d.specs AS 'materialSpecs',
+        d.material_code As 'minMum',
+        d.purchase_price As 'purchasePrice',
+        d.step_quantity As 'stepQuantity',
+        d.quote_price As 'quotePrice',
+        d.quote_price_background As 'quotePriceBackground',
+        d.remark As 'remarkIn',
+        d.def3 AS 'def3',
 
-        d.msrp,
-        d.raw_material_cost,
-        d.pack_material_cost,
-        d.in_pack_material_cost,
-        d.out_pack_material_cost,
-        d.direct_labor,
-        d.manufacturing_cost,
-        d.total_cost,
-        d.raw_material_per,
-        d.pack_material_per,
-        d.direct_labor_per,
-        d.manufacturing_per,
-        d.raw_material_price_per,
-        d.pack_material_price_per,
-        d.direct_labor_price_per,
-        d.remark
+        a.id AS 'flowId',
+        a.update_time,
+        a.update_by,
+        a.login_name,
+        a.approval_node,
+        a.has_sure,
+        a.approval_status,
+        a.def2
 
         from
         (
-
-            SELECT * from
-            cost_estimation_approval_details_flow c
-            where 1=1
-            and c.del_flag = '0'
-
+        SELECT * from
+        cost_estimation_approval_details_flow c
+        where 1=1
+        and c.del_flag = '0'
         ) a
         left join
         (
-
-            SELECT
-            cead.approval_id,
-            cead.id AS 'detail_id',
-            cep.*
-            from cost_estimation_approval_details cead
-            left join cost_estimation_product cep
-            on cead.product_id = cep.id
-            and cead.del_flag = '0'
-            and cep.del_flag = '0'
-            where 1=1
-            and cead.del_flag = '0'
-            and cep.del_flag = '0'
+        SELECT
+        cead.approval_id,
+        cead.id AS 'detail_id',
+        cep.*
+        from cost_estimation_approval_details cead
+        left join cost_estimation_product cep
+        on cead.product_id = cep.id
+        and cead.del_flag = '0'
+        and cep.del_flag = '0'
+        where 1=1
+        and cead.del_flag = '0'
+        and cep.del_flag = '0'
 
         ) b on a.approval_details_id = b.detail_id
-
         left join
         (
-            SELECT * from
-            cost_estimation_approval_main c
-            where 1=1
-            and c.del_flag = '0'
+        SELECT * from
+        cost_estimation_approval_main c
+        where 1=1
+        and c.del_flag = '0'
         ) c on c.id = b.approval_id
 
-        left join
-        (
-            SELECT
-            *
-            from
-            cost_estimation_calculation_result
-            where 1=1
-            and del_flag = '0'
-        ) d on a.id = d.approval_details_id
+        left join (
+        SELECT * from
+        cost_estimation_in_pack_price a
         where 1=1
-        and approval_node = '5'
-        <if test="username != null  and username != ''">
-            and a.login_name = #{username}
+        and del_flag = '0'
+        and def2 != '1'
+        ) d
+        on d.approval_details_id = a.id
+        where 1=1
+        and a.approval_node  = '3'
+        ) a1
+        left join
+        <if test="params.dataSourceAlias != null and params.dataSourceAlias != ''">
+            ${params.dataSourceAlias}
         </if>
-        <if test="productCode != null  and productCode != ''">
-            AND b.product_code LIKE CONCAT('%', #{productCode}, '%')
+        sys_user  su
+        on a1.createByMain = su.user_name
+        and su.del_flag = '0'
+        where 1=1
+        <if test="params.username != null  and params.username != ''">
+            and a1.login_name = #{username}
         </if>
-        <if test="subject != null and (subject != '' or subject == '0')">
-            and b.subject LIKE CONCAT('%', #{subject}, '%')
+        <if test="params.productCode != null  and params.productCode != ''">
+            AND a1.product_code LIKE CONCAT('%', #{productCode}, '%')
         </if>
-        <if test="productName != null  and productName != ''">
-            AND b.product_name LIKE CONCAT('%', #{productName}, '%')
+        <if test="params.subject != null and (params.subject != '' or params.subject == '0')">
+            and a1.subject =  #{subject}
         </if>
-        <if test="updateTime != null  and updateTime != ''">
-            AND a.update_time BETWEEN #{startTime} AND #{endTime}
+        <if test="params.productName != null  and params.productName != ''">
+            AND a1.product_name LIKE CONCAT('%', #{productName}, '%')
         </if>
+        <if test="params.startTime != null  and params.startTime != ''">
+            AND a1.update_time >= #{startTime}
+        </if>
+        <if test="params.endTime != null  and params.endTime != ''">
+            AND a1.update_time &lt;= #{endTime}
+        </if>
+        ORDER BY a1.mainId,a1.approvalNode,a1.productId
     </select>
 
 
