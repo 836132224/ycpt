@@ -181,7 +181,7 @@ onMounted(() => {
             console.log(`requestAccess fail: ${error.errMsg}`);
             ElNotification({
               title: 'Prompt',
-              message: `requestAccess fail: ${error.errMsg}`,
+              message: `errno: ${error.errno}, 错误详情: ${JSON.stringify(error)}`,
               duration: 60000,
             })
             proxy.$message.error(error.errMsg)

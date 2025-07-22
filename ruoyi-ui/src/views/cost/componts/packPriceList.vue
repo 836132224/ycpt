@@ -74,6 +74,7 @@ const queryMaxApi = defineModel('queryMaxApi', { type: Function, default: () => 
 const loading = ref(false)
 const quotationList = ref({})
 const currKey = ref(null)
+const queryKey = ref(null)
 
 const queryParams = ref({
   createTime: null,
@@ -108,8 +109,11 @@ watch(() => [apiName.value, packPriceList.value, queryMaxApi.value], ([newApi, n
     quotationList.value = {
       "1": { value: [], visible: true }
     }
-    if (newQuery.title == "新增内包材报价" || newQuery.title == "新增外包材报价") queryParams.value.def2 = 1
-
+    if (newQuery.title == "新增内包材报价" || newQuery.title == "新增外包材报价") {
+      queryParams.value.def2 = 1
+    } else {
+      queryParams.value.def2 = null
+    }
     getQuery(newQuery.id)
     getList()
   }
@@ -121,15 +125,20 @@ function handleClose () {
 async function getList () {
   loading.value = true;
   const response = await apiName.value(queryParams.value)
-  if (currKey.value == 0 && !response.data["1"]) {
+  if (Object.keys(response.data).length == 0) {
+    queryKey.value = 1
     quotationList.value = {
       "1": { value: [], visible: true }
     }
     loading.value = false;
     return
   }
+  if (Object.keys(response.data).length == 1) {
+    queryKey.value = Object.keys(response.data)[0]
+  }
   let res = {}
   for (let key in response.data) {
+    response.data[key].forEach(item => item.isClick = false)
     res[key] = {
       value: response.data[key],
       visible: true,
@@ -140,7 +149,7 @@ async function getList () {
 }
 
 function handleAddQuote () {
-  quotationList.value[currKey.value == 0 ? 1 : currKey.value].value.push({
+  quotationList.value[queryKey.value].value.push({
     approvalDetailsId: queryParams.value.approvalDetailsId,
     materialCode: null,
     materialName: null,
@@ -163,7 +172,6 @@ function cancel () {
 }
 
 function saveDetailsBatch (row) {
-  console.log(row);
   if (row.materialName == null || row.materialName == "") {
     proxy.$message.error('包材名称未填写')
     return
@@ -189,23 +197,29 @@ function saveDetailsBatch (row) {
 }
 
 function confirmEvent (type) {
-  const isSubmit = quotationList.value[currKey.value == 0 ? 1 : currKey.value]?.value.every(res => !res.isClick)
-  if (!isSubmit || quotationList.value[currKey.value == 0 ? 1 : currKey.value].value.length === 0) {
-    proxy.$message.error('请添加并保存所有报价信息')
-    return
-  }
-  let list = []
-  list = quotationList.value[currKey.value == 0 ? 1 : currKey.value].value.map(res => {
-    return {
-      ...res,
-      def1: currKey.value == 0 ? 1 : currKey.value,
-      def2: type == 1 ? 1 : null
+
+  try {
+    console.log(quotationList.value, currKey.value == 0 ? 1 : currKey.value);
+    const isSubmit = quotationList.value[queryKey.value]?.value.every(res => res.isClick)
+    if (isSubmit || quotationList.value[queryKey.value].value.length === 0) {
+      proxy.$message.error('请添加并保存所有报价信息')
+      return
     }
-  })
-  emit('addQuote', list)
+    let list = []
+    list = quotationList.value[queryKey.value].value.map(res => {
+      return {
+        ...res,
+        def1: currKey.value + 1,
+        def2: type == 1 ? 1 : null
+      }
+    })
+    emit('addQuote', list)
+  } catch (error) {
+    console.log(error);
+  }
 }
 function copyItem (row) {
-  quotationList.value[currKey.value == 0 ? 1 : currKey.value].value.push({
+  quotationList.value[queryKey.value].value.push({
     approvalDetailsId: queryParams.value.approvalDetailsId,
     materialCode: row.materialCode,
     materialName: row.materialName,
