@@ -68,7 +68,7 @@
             <if test="subject != null  and subject != ''"> and cost_estimation_approval_main.subject = #{subject}</if>
             <if test="scene != null  and scene != ''"> and cost_estimation_approval_main.scene = #{scene}</if>
             <if test="hasSecond != null  and hasSecond != ''"> and cost_estimation_approval_main.has_second = #{hasSecond}</if>
-            <if test="approvalStatus != null  and approvalStatus != ''"> and cost_estimation_approval_main.approval_status = #{approvalStatus}</if>
+            <if test="approvalStatus != null  and approvalStatus != ''"> and find_in_set(cost_estimation_approval_main.approval_status,#{approvalStatus}) </if>
             <if test="def1 != null  and def1 != ''"> and cost_estimation_approval_main.def1 = #{def1}</if>
             <if test="def2 != null  and def2 != ''"> and cost_estimation_approval_main.def2 = #{def2}</if>
             <if test="def3 != null  and def3 != ''"> and cost_estimation_approval_main.def3 = #{def3}</if>
