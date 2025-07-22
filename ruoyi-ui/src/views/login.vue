@@ -139,7 +139,7 @@ onMounted(() => {
 
         window.tt.requestAccess({
           scopeList: ["contact:user.base:readonly"],
-          appID: "cli_a76b450c2fe3100c", // 正式
+          // appID: "cli_a76b450c2fe3100c", // 正式
           appID: 'cli_a8f5db7e64bfd00d', // 测试
           success: (res) => {
             console.log(res, '飞书测试success');
