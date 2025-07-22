@@ -40,6 +40,10 @@ public class CostEstimationProduct extends BaseEntity
     @Excel(name = "规格")
     private String specs;
 
+    /** 单位 */
+    @Excel(name = "计量单位")
+    private String baseUnit;
+
     /** 建议零售价 */
     @Excel(name = "建议零售价")
     private BigDecimal msrp;
@@ -93,7 +97,16 @@ public class CostEstimationProduct extends BaseEntity
     /** 产品基本信息附件信息 */
     private List<CostEstimationProductFile> costEstimationProductFileList;
 
-    public void setId(Long id) 
+
+    public String getBaseUnit() {
+        return baseUnit;
+    }
+
+    public void setBaseUnit(String baseUnit) {
+        this.baseUnit = baseUnit;
+    }
+
+    public void setId(Long id)
     {
         this.id = id;
     }

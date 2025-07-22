@@ -12,6 +12,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <result property="productShotName" column="product_shot_name"/>
         <result property="productName" column="product_name"/>
         <result property="specs" column="specs"/>
+        <result property="baseUnit" column="base_unit"/>
         <result property="msrp" column="msrp"/>
         <result property="productGrade" column="product_grade"/>
         <result property="mainControlChannel" column="main_control_channel"/>
@@ -74,6 +75,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         cost_estimation_product.product_shot_name,
         cost_estimation_product.product_name,
         cost_estimation_product.specs,
+        cost_estimation_product.base_unit,
         cost_estimation_product.msrp,
         cost_estimation_product.product_grade,
         cost_estimation_product.main_control_channel,
@@ -130,7 +132,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     </select>
     
     <select id="selectCostEstimationProductById" parameterType="Long" resultMap="CostEstimationProductCostEstimationProductFileResult">
-        select id, create_time, product_code, product_shot_name, product_name, specs, msrp, product_grade, main_control_channel, expected_time, estimated_cost, subject, scene, approve_status, create_by, update_by, update_time, del_flag, def1, def2, def3, def4, def5
+        select id, create_time, product_code, product_shot_name, product_name, specs, base_unit, msrp, product_grade, main_control_channel, expected_time, estimated_cost, subject, scene, approve_status, create_by, update_by, update_time, del_flag, def1, def2, def3, def4, def5
         from cost_estimation_product
         where 1=1
         and del_flag = '0'
@@ -159,7 +161,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
 
     <select id="selectCostEstimationProductByIds" parameterType="String" resultMap="CostEstimationProductCostEstimationProductFileResult">
         select id, create_time, product_code, product_shot_name,
-        product_name, specs, msrp, product_grade, main_control_channel,
+        product_name, specs, base_unit, msrp, product_grade, main_control_channel,
         expected_time, estimated_cost, subject, scene, approve_status, create_by,
         update_by, update_time, del_flag, def1, def2, def3, def4, def5
         from cost_estimation_product
@@ -190,6 +192,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="productShotName != null and productShotName != ''">product_shot_name,</if>
             <if test="productName != null and productName != ''">product_name,</if>
             <if test="specs != null and specs != ''">specs,</if>
+            <if test="baseUnit != null and baseUnit != ''">base_unit,</if>
             <if test="msrp != null">msrp,</if>
             <if test="productGrade != null">product_grade,</if>
             <if test="mainControlChannel != null and mainControlChannel != ''">main_control_channel,</if>
@@ -215,6 +218,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="productShotName != null and productShotName != ''">#{productShotName},</if>
             <if test="productName != null and productName != ''">#{productName},</if>
             <if test="specs != null and specs != ''">#{specs},</if>
+            <if test="baseUnit != null and baseUnit != ''">#{baseUnit},</if>
             <if test="msrp != null">#{msrp},</if>
             <if test="productGrade != null">#{productGrade},</if>
             <if test="mainControlChannel != null and mainControlChannel != ''">#{mainControlChannel},</if>
@@ -243,6 +247,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="productShotName != null and productShotName != ''">product_shot_name = #{productShotName},</if>
             <if test="productName != null and productName != ''">product_name = #{productName},</if>
             <if test="specs != null and specs != ''">specs = #{specs},</if>
+            <if test="baseUnit != null and baseUnit != ''">base_unit = #{baseUnit},</if>
             <if test="msrp != null">msrp = #{msrp},</if>
             <if test="productGrade != null">product_grade = #{productGrade},</if>
             <if test="mainControlChannel != null and mainControlChannel != ''">main_control_channel = #{mainControlChannel},</if>
