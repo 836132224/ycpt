@@ -15,4 +15,7 @@ public class ApprovalProcessVo {
 
     //完成时间
     private String finishTime;
+
+    //权限页面
+    private String permissionPage;
 }

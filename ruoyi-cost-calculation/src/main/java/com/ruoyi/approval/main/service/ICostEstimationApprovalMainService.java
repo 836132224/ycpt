@@ -53,6 +53,11 @@ public interface ICostEstimationApprovalMainService
     public int insertCostEstimationApprovalMain(CostEstimationApprovalMain costEstimationApprovalMain);
 
     /**
+     * 定时发送推送消息
+     */
+    public void sendMsgByTime();
+
+    /**
      * 修改成本测算审批主
      * 
      * @param costEstimationApprovalMain 成本测算审批主

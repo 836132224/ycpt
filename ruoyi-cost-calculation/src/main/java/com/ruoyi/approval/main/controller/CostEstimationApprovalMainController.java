@@ -17,6 +17,7 @@ import com.ruoyi.common.core.domain.entity.SysUser;
 import com.ruoyi.common.core.domain.model.LoginUser;
 import com.ruoyi.common.core.page.TableDataInfo;
 import com.ruoyi.common.enums.BusinessType;
+import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.common.utils.poi.ExcelUtil;
 import com.ruoyi.feishu.config.FeishuConfig;
 import com.ruoyi.feishu.domain.UserBasicInfo;
@@ -27,12 +28,14 @@ import com.ruoyi.product.domain.CostEstimationProduct;
 import com.ruoyi.system.service.ISysUserService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
+import java.io.UnsupportedEncodingException;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.util.Comparator;
@@ -50,8 +53,7 @@ import java.util.stream.Collectors;
 @RestController
 @RequestMapping("/approval/main")
 @Slf4j
-public class CostEstimationApprovalMainController extends BaseController
-{
+public class CostEstimationApprovalMainController extends BaseController {
     @Autowired
     private ICostEstimationApprovalMainService costEstimationApprovalMainService;
 
@@ -76,6 +78,53 @@ public class CostEstimationApprovalMainController extends BaseController
     @Autowired
     private ISysUserService sysUserService;
 
+//    @GetMapping("/watchView")
+//    @Anonymous
+//    public void handleFeishuCallback(@RequestParam("code") String code,
+//                                     HttpServletResponse response,
+//                                     HttpServletRequest request) throws IOException {
+//        try {
+//            // 1. 使用 code 获取 access_token
+//            String tenantAccessToken = feishuAuthService.getAccessToken(code);
+//
+//            // 2. 使用 access_token 获取当前用户 openId
+//            UserBasicInfo userInfo = feishuAuthService.getUserBasicInfo(tenantAccessToken);
+//            String openId = userInfo.getOpen_id();
+//            log.info("用户openId" + openId);
+//
+//            // 3. 查询用户信息
+//            SysUser user = sysUserService.selectUserByFeishuUserId(openId);
+//            LoginUser loginUser = new LoginUser();
+//            if(Objects.nonNull(user)){
+//                // 4. 将token返回给前端
+//                loginUser.setUser(user);
+//                loginUser.setDeptId(user.getDeptId());
+//                loginUser.setUserId(user.getUserId());
+//                loginUser.setPermissions(permissionService.getMenuPermission(user));
+//                SysUser u = loginUser.getUser();
+//                log.info("用户信息：{}",u);
+//            }
+//            String token = tokenService.createToken(loginUser);
+//
+//            // 对每个参数单独编码
+//            String encodedToken = URLEncoder.encode(token, StandardCharsets.UTF_8.toString());
+
+    /// /            String targetUrl = String.format(
+    /// /                    "https://applink.feishu.cn/client/web_url/open?app_id=cli_a76b450c2fe3100c&url=%s",
+    /// /                    URLEncoder.encode(
+    /// /                            String.format("https://pricetest.xajuzi.com/index?token=%s", encodedToken),
+    /// /                            StandardCharsets.UTF_8.toString()
+    /// /                    )
+    /// /            );
+//            String targetUrl = String.format("https://pricetest.xajuzi.com/index?token=%s", encodedToken);
+//            log.info("飞书回调处理成功，跳转到飞书审批详情页：" + targetUrl);
+//            // 6. 重定向到飞书审批详情页
+//            response.sendRedirect(targetUrl);
+//        } catch (Exception e) {
+//            log.error("处理飞书回调失败", e);
+//            response.sendRedirect("/error");
+//        }
+//    }
     @GetMapping("/watchView")
     @Anonymous
     public void handleFeishuCallback(@RequestParam("code") String code,
@@ -88,19 +137,19 @@ public class CostEstimationApprovalMainController extends BaseController
             // 2. 使用 access_token 获取当前用户 openId
             UserBasicInfo userInfo = feishuAuthService.getUserBasicInfo(tenantAccessToken);
             String openId = userInfo.getOpen_id();
+            log.info("用户openId: {}", openId);
 
             // 3. 查询用户信息
             SysUser user = sysUserService.selectUserByFeishuUserId(openId);
             LoginUser loginUser = new LoginUser();
-            if(Objects.nonNull(user)){
+            if (Objects.nonNull(user)) {
                 // 4. 将token返回给前端
                 loginUser.setUser(user);
                 loginUser.setDeptId(user.getDeptId());
                 loginUser.setUserId(user.getUserId());
                 loginUser.setPermissions(permissionService.getMenuPermission(user));
-                SysUser u = loginUser.getUser();
-                System.out.println("登录用户信息：" + u);
             }
+
             String token = tokenService.createToken(loginUser);
 
             // 对每个参数单独编码
@@ -108,14 +157,14 @@ public class CostEstimationApprovalMainController extends BaseController
             String targetUrl = String.format(
                     "https://applink.feishu.cn/client/web_url/open?app_id=cli_a76b450c2fe3100c&url=%s",
                     URLEncoder.encode(
-                            String.format("https://pricetest.xajuzi.com/index?token=%s",
-                                    encodedToken),
+                            String.format("https://pricetest.xajuzi.com/index?token=%s", encodedToken),
                             StandardCharsets.UTF_8.toString()
-                    )
-            );
-            System.out.println("飞书回调处理成功，跳转到飞书审批详情页：" + targetUrl);
-            // 6. 重定向到飞书审批详情页
+                    ));
+            log.info("飞书回调处理成功，跳转到飞书审批详情页：" + targetUrl);
+
+            // 返回 HTML 页面自动跳转
             response.sendRedirect(targetUrl);
+
         } catch (Exception e) {
             log.error("处理飞书回调失败", e);
             response.sendRedirect("/error");
@@ -123,9 +172,9 @@ public class CostEstimationApprovalMainController extends BaseController
     }
 
 
-
     /**
      * 审批通过接口
+     *
      * @param dto 包含审批任务ID、操作人等信息
      */
     @PostMapping("/approve")
@@ -133,13 +182,12 @@ public class CostEstimationApprovalMainController extends BaseController
     public AjaxResult approve(@RequestBody ApprovalRequestDto dto) {
         try {
             costEstimationApprovalMainService.approveTask(dto.getTaskId(), dto.getOperatorOpenId(), dto.getApprovalCode(),
-            dto.getInstanceCode());
+                    dto.getInstanceCode());
             return AjaxResult.success();
         } catch (Exception e) {
             return AjaxResult.error("审批失败: " + e.getMessage());
         }
     }
-
 
 
     @PreAuthorize("@ss.hasPermi('approval:main:pass')")
@@ -180,8 +228,6 @@ public class CostEstimationApprovalMainController extends BaseController
     }
 
 
-
-
     @GetMapping("/getProcess")
     @Anonymous
     public AjaxResult getProcess(@RequestParam String instanceCode) {
@@ -207,8 +253,7 @@ public class CostEstimationApprovalMainController extends BaseController
      */
     @PreAuthorize("@ss.hasPermi('approval:main:list')")
     @GetMapping("/list")
-    public TableDataInfo list(CostEstimationApprovalMain costEstimationApprovalMain)
-    {
+    public TableDataInfo list(CostEstimationApprovalMain costEstimationApprovalMain) {
         startPage();
         List<CostEstimationApprovalMain> list = costEstimationApprovalMainService.selectCostEstimationApprovalMainList(costEstimationApprovalMain);
         return getDataTable(list);
@@ -216,11 +261,10 @@ public class CostEstimationApprovalMainController extends BaseController
 
     @PreAuthorize("@ss.hasPermi('approval:main:listOfProduct')")
     @GetMapping("/listOfProduct")
-    public TableDataInfo listOfProduct(@RequestParam Map<String, Object> map)
-    {
+    public TableDataInfo listOfProduct(@RequestParam Map<String, Object> map) {
         startPage();
         log.info("listOfProduct:{}", map);
-        List<Map<String,Object>> list = costEstimationApprovalMainService.selectCostEstimationApprovallistOfProduct(map);
+        List<Map<String, Object>> list = costEstimationApprovalMainService.selectCostEstimationApprovallistOfProduct(map);
         return getDataTable(list);
     }
 
@@ -230,8 +274,7 @@ public class CostEstimationApprovalMainController extends BaseController
     @PreAuthorize("@ss.hasPermi('approval:main:export')")
     @Log(title = "成本测算审批主", businessType = BusinessType.EXPORT)
     @PostMapping("/export")
-    public void export(HttpServletResponse response, CostEstimationApprovalMain costEstimationApprovalMain)
-    {
+    public void export(HttpServletResponse response, CostEstimationApprovalMain costEstimationApprovalMain) {
         List<CostEstimationApprovalMain> list = costEstimationApprovalMainService.selectCostEstimationApprovalMainList(costEstimationApprovalMain);
         ExcelUtil<CostEstimationApprovalMain> util = new ExcelUtil<CostEstimationApprovalMain>(CostEstimationApprovalMain.class);
         util.exportExcel(response, list, "成本测算审批主数据");
@@ -243,8 +286,7 @@ public class CostEstimationApprovalMainController extends BaseController
 //    @PreAuthorize("@ss.hasPermi('approval:main:query')")
     @GetMapping(value = "/details/{id}")
     @Anonymous
-    public AjaxResult getInfo(@PathVariable("id") Long id)
-    {
+    public AjaxResult getInfo(@PathVariable("id") Long id) {
         CostEstimationApprovalMain costEstimationApprovalMain = costEstimationApprovalMainService.selectCostEstimationApprovalMainById(id);
         List<CostEstimationProduct> productList = costEstimationApprovalMain.getCostEstimationProductList();
         return success(productList);
@@ -257,8 +299,7 @@ public class CostEstimationApprovalMainController extends BaseController
     @Log(title = "成本测算审批主", businessType = BusinessType.INSERT)
     @PostMapping
     @RepeatSubmit(interval = 2000, message = "请求过于频繁,请勿重复提交")
-    public AjaxResult add(@RequestBody CostEstimationApprovalMain costEstimationApprovalMain)
-    {
+    public AjaxResult add(@RequestBody CostEstimationApprovalMain costEstimationApprovalMain) {
         return toAjax(costEstimationApprovalMainService.insertCostEstimationApprovalMain(costEstimationApprovalMain));
     }
 
@@ -268,24 +309,27 @@ public class CostEstimationApprovalMainController extends BaseController
     @PreAuthorize("@ss.hasPermi('approval:main:edit')")
     @Log(title = "成本测算审批主", businessType = BusinessType.UPDATE)
     @PutMapping
-    public AjaxResult edit(@RequestBody CostEstimationApprovalMain costEstimationApprovalMain)
-    {
+    public AjaxResult edit(@RequestBody CostEstimationApprovalMain costEstimationApprovalMain) {
         return toAjax(costEstimationApprovalMainService.updateCostEstimationApprovalMain(costEstimationApprovalMain));
     }
 
 
-
     @PutMapping("/editBatch")
-    public AjaxResult editBatch(@RequestBody List<CostEstimationApprovalMain> costEstimationApprovalMainList)
-    {
+    public AjaxResult editBatch(@RequestBody List<CostEstimationApprovalMain> costEstimationApprovalMainList) {
         int i = costEstimationApprovalMainService.updateBatch(costEstimationApprovalMainList);
-        if(i == -1){
+        if (i == -1) {
             return AjaxResult.error("撤销失败");
-        }else {
-            return AjaxResult.success("撤销成功",i);
+        } else {
+            return AjaxResult.success("撤销成功", i);
         }
     }
 
+    @PostMapping("/sendMsg")
+    @Anonymous
+    public AjaxResult sendMsg() {
+        costEstimationApprovalMainService.sendMsgByTime();
+        return AjaxResult.success("发送成功");
+    }
 
 
     /**
@@ -293,9 +337,8 @@ public class CostEstimationApprovalMainController extends BaseController
      */
     @PreAuthorize("@ss.hasPermi('approval:main:remove')")
     @Log(title = "成本测算审批主", businessType = BusinessType.DELETE)
-	@DeleteMapping("/{ids}")
-    public AjaxResult remove(@PathVariable Long[] ids)
-    {
+    @DeleteMapping("/{ids}")
+    public AjaxResult remove(@PathVariable Long[] ids) {
         return toAjax(costEstimationApprovalMainService.deleteCostEstimationApprovalMainByIds(ids));
     }
 

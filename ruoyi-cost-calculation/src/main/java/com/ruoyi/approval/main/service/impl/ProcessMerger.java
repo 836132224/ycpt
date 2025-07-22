@@ -57,6 +57,12 @@ public class ProcessMerger {
                 .orElse(null);
         merged.setNumber(number);
 
+        String permissionPage = processes.stream().map(ApprovalProcessVo::getPermissionPage)
+                .filter(Objects::nonNull)
+                .max(Comparator.naturalOrder())
+                .orElse(null);
+        merged.setPermissionPage(permissionPage);
+
 
         return merged;
     }

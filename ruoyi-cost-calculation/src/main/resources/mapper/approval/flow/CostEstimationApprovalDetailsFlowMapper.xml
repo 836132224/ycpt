@@ -69,7 +69,6 @@
             ${params.dataSourceAlias}
         </if>
         sys_dept d ON u.dept_id = d.dept_id AND d.del_flag = '0'
-
         <where>
             <if test="approvalDetailsId != null "> and ceadf.approval_details_id = #{approvalDetailsId}</if>
             <if test="approvalNode != null "> and ceadf.approval_node = #{approvalNode}</if>
@@ -83,6 +82,7 @@
             <if test="def3 != null  and def3 != ''"> and ceadf.def3 = #{def3}</if>
             <if test="def4 != null  and def4 != ''"> and ceadf.def4 = #{def4}</if>
             <if test="def5 != null  and def5 != ''"> and ceadf.def5 = #{def5}</if>
+            <if test="delFlag != null  and delFlag != ''"> and ceadf.del_flag = #{delFlag}</if>
         </where>
         <!-- 数据范围过滤 -->
         ${params.dataScope}
@@ -169,8 +169,26 @@
         and c.instance_code = #{params.instanceCode}
         limit 1
     </select>
-
-
+    <select id="selectFlowList" resultType="com.ruoyi.approval.flow.domain.CostEstimationApprovalDetailsFlow">
+        select
+        id as id,
+        create_time as createTime,
+        approval_details_id as approvalDetailsId,
+        approval_node as approvalNode,
+        login_name as loginName,
+        has_sure as hasSure,
+        reason as reason,
+        approval_status as approvalStatus,
+        approval_remark as approvalRemark,
+        create_by as createBy,
+        update_by as updateBy,
+        update_time as updateTime,
+        del_flag as delFlag,
+        def1 as def1,
+        def2 as def2
+        from cost_estimation_approval_details_flow
+        where 1=1 and del_flag = '0' and approval_status = '0'
+    </select>
 
 
     <insert id="insertCostEstimationApprovalDetailsFlow" parameterType="CostEstimationApprovalDetailsFlow">

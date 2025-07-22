@@ -77,4 +77,7 @@ public interface CostEstimationApprovalDetailsFlowMapper
 
     @DataScope()
     ApprovalRequestDto selectApprovalParams(BaseEntity map);
+
+    List<CostEstimationApprovalDetailsFlow> selectFlowList(CostEstimationApprovalDetailsFlow costEstimationApprovalDetailsFlow);
+
 }
