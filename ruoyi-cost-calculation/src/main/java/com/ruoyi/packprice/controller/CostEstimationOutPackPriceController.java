@@ -7,7 +7,6 @@ import com.ruoyi.common.core.page.TableDataInfo;
 import com.ruoyi.common.enums.BusinessType;
 import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.common.utils.poi.ExcelUtil;
-import com.ruoyi.packprice.domain.CostEstimationInPackPrice;
 import com.ruoyi.packprice.domain.CostEstimationOutPackPrice;
 import com.ruoyi.packprice.service.ICostEstimationOutPackPriceService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -168,7 +167,7 @@ public class CostEstimationOutPackPriceController extends BaseController
     @PostMapping("/importTemplate")
     public void importTemplate(HttpServletResponse response)
     {
-        ExcelUtil<CostEstimationInPackPrice> util = new ExcelUtil<CostEstimationInPackPrice>(CostEstimationInPackPrice.class);
+        ExcelUtil<CostEstimationOutPackPrice> util = new ExcelUtil<CostEstimationOutPackPrice>(CostEstimationOutPackPrice.class);
         util.importTemplateExcel(response, "外包材报价数据");
     }
 
