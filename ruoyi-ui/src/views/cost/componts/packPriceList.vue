@@ -4,16 +4,15 @@
       append-to-body draggable destroy-on-close>
       <div style="max-height: 60vh; overflow-y: auto;overflow-x: hidden;">
         <el-row :gutter="20">
-          <el-col :span="4" v-if="packPriceList.title === '新增内包材报价' || packPriceList.title === '新增外包材报价'">
-            <el-button @click="handleAddQuote" type="primary" icon="Plus" style="margin-bottom: 10px;">新增报价</el-button>
+          <el-col :span="1.5" v-if="packPriceList.title === '新增内包材报价' || packPriceList.title === '新增外包材报价'">
+            <el-button @click="handleAddQuote" type="primary" icon="Plus">新增报价</el-button>
           </el-col>
-          <p style="font-weight: 600;" v-if="packPriceList.title === '新增内包材报价' || packPriceList.title === '新增外包材报价'">
-            报价背景填写内容：包材工艺或材质等是否最终确认，否则哪项目前未确定</p>
-          <el-col :span="4" v-if="packPriceList.title === '新增内包材报价' || packPriceList.title === '新增外包材报价'">
-            <el-button @click="handleExportQuote" type="primary" icon="Plus"
-              style="margin-bottom: 10px;">导入报价</el-button>
+          <el-col :span="1.5" v-if="packPriceList.title === '新增内包材报价' || packPriceList.title === '新增外包材报价'">
+            <el-button @click="handleExportQuote" type="primary" icon="Plus">导入报价</el-button>
           </el-col>
         </el-row>
+        <p style="font-weight: 600;" v-if="packPriceList.title === '新增内包材报价' || packPriceList.title === '新增外包材报价'">
+          报价背景填写内容：包材工艺或材质等是否最终确认，否则哪项目前未确定</p>
         <div v-for="(quotationValue, key) in quotationList" :key="key">
           <div style="margin: 10px 0;" v-if="packPriceList.title !== '新增内包材报价' && packPriceList.title !== '新增外包材报价'">
             <span> 报价次数：{{ key == 0 ? '默认报价' : key }}</span>
@@ -92,7 +91,7 @@ const queryParams = ref({
 })
 
 const columnList = ref([
-  { label: '包材编码 *', prop: 'materialCode', show: true },
+  { label: '包材编码', prop: 'materialCode', show: true },
   { label: '包材名称 *', prop: 'materialName', show: true },
   { label: '规格 *', prop: 'specs', show: true },
   { label: '计量单位 *', prop: 'def3', show: true },
@@ -101,7 +100,7 @@ const columnList = ref([
   { label: '阶梯量止 *', prop: 'stepQuantity', show: true },
   { label: '报价 *', prop: 'quotePrice', show: true },
   { label: '报价背景 *', prop: 'quotePriceBackground', show: true },
-  { label: '备注', prop: 'remark', show: true }
+  // { label: '备注', prop: 'remark', show: true }
 ])
 watch(() => [apiName.value, packPriceList.value, queryMaxApi.value], ([newApi, newQuery, newQueryMaxApi], oldVal) => {
   if (newApi && newQuery.id && newQueryMaxApi) {

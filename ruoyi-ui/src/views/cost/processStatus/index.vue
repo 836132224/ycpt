@@ -46,13 +46,16 @@
           </span>
         </template>
       </el-table-column>
+      <el-table-column label="操作" align="center" fixed="right">
+        <template #default="scope">
+          <el-button link type="primary" @click="handleStep(scope.row)">查看流程</el-button>
+        </template>
+      </el-table-column>
     </el-table>
     <pagination v-show="total > 0" :total="total" v-model:page="queryParams.pageNum"
       v-model:limit="queryParams.pageSize" @pagination="getList" />
 
-    <el-dialog title="查看流程状态" v-model="stepListOpen" width="90%" append-to-body draggable destroy-on-close>
-      <stepItem v-model:stepList="stepList"></stepItem>
-    </el-dialog>
+    <stepItem v-model:stepList="stepList" v-model:stepListOpen="stepListOpen"></stepItem>
     <el-dialog v-model="prevListVisible" title="包装结构图缩略图" :before-close="handleClose" append-to-body draggable
       destroy-on-close>
       <imgLists v-model:fileList="prevList" v-model:prevType="prevType"></imgLists>
@@ -81,38 +84,38 @@ const loading = ref(false)
 const total = ref(0)
 const tableRef = ref(null)
 const columnList = ref([
-  { label: '测算时间', prop: 'update_time', formatter: (v) => parseTime(v, '{y}-{m}-{d}'), width: 120, },
-  { label: '生产企业', prop: 'subject', formatter: (v) => subject.value.find(item => item.value == v)?.label },
-  { label: '产品编码', prop: 'product_code', formatter: (v) => v, width: 180, },
-  { label: '产品名称', prop: 'product_name', fixed: 'left', formatter: (v) => v, width: 180, },
-  { label: '产品简称', prop: 'product_shot_name', formatter: (v) => v, width: 180, },
+  { label: '测算时间', prop: 'createTimeMain', formatter: (v) => parseTime(v, '{y}-{m}-{d}'), width: 120, },
+  { label: '生产企业', prop: 'SUBJECT', formatter: (v) => subject.value.find(item => item.value == v)?.label },
+  { label: '产品编码', prop: 'productCode', formatter: (v) => v, width: 180, },
+  { label: '产品名称', prop: 'productName', fixed: 'left', formatter: (v) => v, width: 180, },
+  { label: '产品简称', prop: 'productShotName', formatter: (v) => v, width: 180, },
   { label: '规格', prop: 'specs', formatter: (v) => v },
   { label: '计量单位', prop: 'baseUnit', formatter: (v) => v },
   { label: '建议零售价', prop: 'msrp', width: 120, formatter: (v) => proxy.$formatNumber(v?.toFixed(2)) },
-  { label: '产品级别', prop: 'product_grade', formatter: (v) => v },
-  { label: '主控渠道', prop: 'main_control_channel', formatter: (v) => v },
-  { label: '预计上市时间', prop: 'expected_time', width: 120, formatter: (v) => parseTime(v, '{y}-{m}-{d}'), },
+  { label: '产品级别', prop: 'productGrade', formatter: (v) => v },
+  { label: '主控渠道', prop: 'mainControlChannel', formatter: (v) => v },
+  { label: '预计上市时间', prop: 'expectedTime', width: 120, formatter: (v) => parseTime(v, '{y}-{m}-{d}'), },
   { label: '包装结构图', prop: 'fileList', width: 100, formatter: (v) => v.length > 0 ? '查看' : '-' },
   { label: '需求场景', prop: 'scene', formatter: (v) => scene.value.find(item => item.value == v)?.label },
-  { label: '产品PM', prop: 'createBy', formatter: (v) => v, },
-  { label: '包材分类', prop: 'createBy', formatter: (v) => v, },
-  { label: '包材编码', prop: 'createBy', formatter: (v) => v, width: 120, },
-  { label: '包材名称', prop: 'createBy', formatter: (v) => v, width: 120, },
-  { label: '包材规格', prop: 'createBy', formatter: (v) => v, },
-  { label: '包材计量单位', prop: 'createBy', formatter: (v) => v },
-  { label: '起订量', prop: 'createBy', formatter: (v) => v, },
-  { label: '阶梯量起', prop: 'createBy', formatter: (v) => v, },
-  { label: '阶梯量止', prop: 'createBy', formatter: (v) => v, },
-  { label: '报价', prop: 'createBy', formatter: (v) => proxy.$formatNumber(v?.toFixed(2)), },
-  { label: '报价背景', prop: 'createBy', formatter: (v) => v, width: 120, },
-  { label: '报价时间', prop: 'createBy', formatter: (v) => parseTime(v, '{y}-{m}-{d}'), width: 120, },
+  { label: '产品PM', prop: 'createByMainName', formatter: (v) => v, },
+  { label: '包材分类', prop: 'type', formatter: (v) => v, },
+  { label: '包材编码', prop: 'materialCode', formatter: (v) => v, width: 120, },
+  { label: '包材名称', prop: 'materialName', formatter: (v) => v, width: 120, },
+  { label: '包材规格', prop: 'materialSpecs', formatter: (v) => v, },
+  { label: '包材计量单位', prop: 'def3', formatter: (v) => v },
+  { label: '起订量', prop: 'minMum', formatter: (v) => v, },
+  { label: '阶梯量起', prop: 'purchasePrice', formatter: (v) => v, },
+  { label: '阶梯量止', prop: 'stepQuantity', formatter: (v) => v, },
+  { label: '报价', prop: 'quotePrice', formatter: (v) => proxy.$formatNumber(v?.toFixed(2)), },
+  { label: '报价背景', prop: 'quotePriceBackground', formatter: (v) => v, width: 120, },
+  { label: '报价时间', prop: 'flowUpdateTime', formatter: (v) => parseTime(v, '{y}-{m}-{d}'), width: 120, },
 ])
 const queryParams = ref({
   pageNum: 1,
   pageSize: 10,
   expectedTime: []
 })
-function handleReport (row) {
+function handleStep (row) {
   stepListOpen.value = false
   getProcess({ instanceCode: row.approvalId }).then(res => {
     stepList.value = res.data
@@ -121,7 +124,7 @@ function handleReport (row) {
 }
 
 function getList () {
-
+  loading.value = true
   const params = { ...queryParams.value }
   if (queryParams.value.expectedTime.length > 0) {
     params.startTime = queryParams.value.expectedTime[0]
@@ -130,6 +133,7 @@ function getList () {
   listOfProduct(params).then(res => {
     productList.value = res.rows
     total.value = res.total
+    loading.value = false
   })
 }
 
