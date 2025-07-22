@@ -279,7 +279,6 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
 
     @Override
     public List<Map<String,Object>> selectCostEstimationApprovallistOfProduct(Map<String, Object> map){
-
         List<SysRole> sysRoleList = SecurityUtils.getLoginUser().getUser().getRoles();
         for (SysRole sysRole : sysRoleList) {
             String roleKey = sysRole.getRoleKey();
@@ -288,8 +287,18 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                 map.put("username", SecurityUtils.getUsername());
             }
         }
-        return costEstimationApprovalMainMapper.selectCostEstimationApprovallistOfProduct(map);
-
+        List<Map<String, Object>> list = costEstimationApprovalMainMapper.selectCostEstimationApprovallistOfProduct(map);
+        //循环查询出产品对应的附件图片
+        for (Map<String, Object> map1 : list) {
+            Long productId = Long.parseLong(map1.get("product_id").toString());
+            List<Map<String,Object>> costEstimationProduct = costEstimationProductMapper.selectCostEstimationProductFileById(productId);
+            if (costEstimationProduct != null) {
+                map1.put("fileList", costEstimationProduct);
+            } else {
+                map1.put("fileList", new ApprovalProcessVo());
+            }
+        }
+        return list;
     }
 
     /**

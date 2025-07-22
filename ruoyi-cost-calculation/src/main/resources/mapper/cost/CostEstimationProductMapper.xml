@@ -137,6 +137,11 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         and id = #{id}
     </select>
 
+    <select id="selectCostEstimationProductFileById" parameterType="Long">
+        SELECT * from
+        cost_estimation_product_file
+        where product_id = #{id}
+    </select>
 
 
     <select id="selectCostEstimationProductByIds" parameterType="String" resultMap="CostEstimationProductCostEstimationProductFileResult">

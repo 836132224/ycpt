@@ -7,6 +7,7 @@ import com.ruoyi.product.domain.CostEstimationProduct;
 import com.ruoyi.product.domain.CostEstimationProductFile;
 
 import java.util.List;
+import java.util.Map;
 
 /**
  * 产品基本信息Mapper接口
@@ -25,6 +26,14 @@ public interface CostEstimationProductMapper
      */
     @DataScope(deptAlias = "d", userAlias = "u")
     public CostEstimationProduct selectCostEstimationProductById(Long id);
+
+
+    /**
+     * 根据产品ID查询出附件列表
+     * @param id
+     * @return
+     */
+    public List<Map<String,Object>> selectCostEstimationProductFileById(Long id);
 
 
 
