@@ -121,7 +121,7 @@
         b.id AS 'productId',
         b.product_code AS 'productCode',
         b.product_shot_name As 'productShotName',
-        b.product_name As 'product_name',
+        b.product_name As 'productName',
         b.specs AS 'specs',
         b.msrp AS 'msrp',
         b.product_grade As 'productGrade',
@@ -273,22 +273,22 @@
         and su.del_flag = '0'
         where 1=1
         <if test="params.username != null  and params.username != ''">
-            and a1.login_name = #{username}
+            and a1.login_name = #{params.username}
         </if>
         <if test="params.productCode != null  and params.productCode != ''">
-            AND a1.product_code LIKE CONCAT('%', #{productCode}, '%')
+            AND a1.productCode LIKE CONCAT('%', #{params.productCode}, '%')
         </if>
         <if test="params.subject != null and (params.subject != '' or params.subject == '0')">
-            and a1.subject =  #{subject}
+            and a1.subject =  #{params.subject}
         </if>
         <if test="params.productName != null  and params.productName != ''">
-            AND a1.product_name LIKE CONCAT('%', #{productName}, '%')
+            AND a1.productName LIKE CONCAT('%', #{params.productName}, '%')
         </if>
         <if test="params.startTime != null  and params.startTime != ''">
-            AND a1.update_time >= #{startTime}
+            AND a1.flowUpdateTime >= #{params.startTime}
         </if>
         <if test="params.endTime != null  and params.endTime != ''">
-            AND a1.update_time &lt;= #{endTime}
+            AND a1.flowUpdateTime &lt;= #{params.endTime}
         </if>
         ORDER BY a1.mainId,a1.approvalNode,a1.productId
     </select>
