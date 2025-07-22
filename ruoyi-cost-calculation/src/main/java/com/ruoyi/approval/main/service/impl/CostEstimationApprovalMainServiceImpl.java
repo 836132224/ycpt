@@ -354,8 +354,8 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
         if (costEstimationApprovalMain.getHasSecond().equals("0")) {
             String value = "";
             //1、获取提交需求时间
-            Date tomorrow = DateUtils.addDays(DateUtils.getNowDate(), 1);
-            SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
+            Date tomorrow = DateUtils.addDays(DateUtils.getNowDate(), 2);
+            SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
             String submitTime = sdf.format(tomorrow);
 
             //3、初始化产品名称
@@ -396,7 +396,7 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                     String subject = costEstimationProduct.getSubject();
                     costEstimationApprovalMain.setSubject(subject);
                     String productName = costEstimationProduct.getProductName();
-                    productNames = productNames.append(productName);
+                    productNames = productNames.append(productName).append(",");
                     costEstimationProductList.add(costEstimationProduct);
                     //查询产品的审批人数
                     List<CostEstimationApprovalDetailsFlow> flowList = new ArrayList<>();
@@ -514,11 +514,13 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                     value = "";
                 }
                 sub.put("id", "widget17521159144240001");
-                sub.put("name", "主体");
+                sub.put("name", "生产公司");
                 sub.put("type", "radioV2");
                 sub.put("value", value);
                 System.out.println(sub);
                 formData.add(sub);
+
+
 
                 JSONObject submitTimeObject = new JSONObject();
                 submitTimeObject.put("id", "widget17518663346710001");
@@ -526,6 +528,15 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                 submitTimeObject.put("type", "input");
                 submitTimeObject.put("value", submitTime);
                 formData.add(submitTimeObject);
+
+
+                JSONObject detail = new JSONObject();
+                String url = generateFeishuOAuthUrl();
+                detail.put("id", "widget17531773591830001");
+                detail.put("name", "审批详情");
+                detail.put("type", "input");
+                detail.put("value", url);
+                formData.add(detail);
 
                 String form = JSONArray.toJSONString(formData);
                 asyncSubmitApproval(userId, form, costEstimationApprovalMain);
@@ -852,12 +863,12 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                             URLEncoder.encode(url, "UTF-8")
                     );
 
-                    String appLinkUrl = String.format(
-                            "https://applink.feishu.cn/client/web_url/open?app_id=%s&url=%s",
-                            appId,
-                            URLEncoder.encode(baseOAuthUrl, "UTF-8")
-                    );
-                    return appLinkUrl;
+//                    String appLinkUrl = String.format(
+//                            "https://applink.feishu.cn/client/web_url/open?app_id=%s&url=%s",
+//                            appId,
+//                            URLEncoder.encode(baseOAuthUrl, "UTF-8")
+//                    );
+                    return baseOAuthUrl;
                 } else if (roleKey.contains("in_pack_quotation") || roleKey.contains("sj_in_pack_quotation")) {
                     // 2. 内包材报价 OAuth URL（带 Token）
                     String baseOAuthUrl = String.format(
@@ -866,12 +877,12 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                             URLEncoder.encode(url, "UTF-8")
                     );
 
-                    String appLinkUrl = String.format(
-                            "https://applink.feishu.cn/client/web_url/open?app_id=%s&url=%s",
-                            appId,
-                            URLEncoder.encode(baseOAuthUrl, "UTF-8")
-                    );
-                    return appLinkUrl;
+//                    String appLinkUrl = String.format(
+//                            "https://applink.feishu.cn/client/web_url/open?app_id=%s&url=%s",
+//                            appId,
+//                            URLEncoder.encode(baseOAuthUrl, "UTF-8")
+//                    );
+                    return baseOAuthUrl;
                 } else if (roleKey.contains("cost_out_pack_quotation") || roleKey.contains("sj_cost_out_pack_quotation")) {
                     // 3. 外包材报价 OAuth URL（带 Token）
                     String baseOAuthUrl = String.format(
@@ -880,12 +891,12 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                             URLEncoder.encode(url, "UTF-8")
                     );
 
-                    String appLinkUrl = String.format(
-                            "https://applink.feishu.cn/client/web_url/open?app_id=%s&url=%s",
-                            appId,
-                            URLEncoder.encode(baseOAuthUrl, "UTF-8")
-                    );
-                    return appLinkUrl;
+//                    String appLinkUrl = String.format(
+//                            "https://applink.feishu.cn/client/web_url/open?app_id=%s&url=%s",
+//                            appId,
+//                            URLEncoder.encode(baseOAuthUrl, "UTF-8")
+//                    );
+                    return baseOAuthUrl;
                 } else if (roleKey.contains("sj_cost_production_hours") || roleKey.contains("cost_production_hours")) {
                     // 4. 生产工时上报 OAuth URL（带 Token）
                     String baseOAuthUrl = String.format(
@@ -894,12 +905,12 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                             URLEncoder.encode(url, "UTF-8")
                     );
 
-                    String appLinkUrl = String.format(
-                            "https://applink.feishu.cn/client/web_url/open?app_id=%s&url=%s",
-                            appId,
-                            URLEncoder.encode(baseOAuthUrl, "UTF-8")
-                    );
-                    return appLinkUrl;
+//                    String appLinkUrl = String.format(
+//                            "https://applink.feishu.cn/client/web_url/open?app_id=%s&url=%s",
+//                            appId,
+//                            URLEncoder.encode(baseOAuthUrl, "UTF-8")
+//                    );
+                    return baseOAuthUrl;
                 }
             }
 
