@@ -163,11 +163,11 @@ onMounted(() => {
                   }
                 });
               }
-              ElNotification({
-                title: 'Prompt',
-                message: otherQueryParams,
-                duration: 60000,
-              })
+              // ElNotification({
+              //   title: 'Prompt',
+              //   message: otherQueryParams,
+              //   duration: 60000,
+              // })
               console.log(otherQueryParams, '路由参数飞书');
               eLoading.value.close()
               router.push({ path: redirect.value || "/", query: otherQueryParams });
