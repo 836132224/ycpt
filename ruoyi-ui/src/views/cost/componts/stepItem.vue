@@ -28,6 +28,7 @@ const getStatus = (status) => {
   if (status === '进行中') return 'process'
   if (status === '撤销') return 'wait'
   if (status === '已驳回') return 'reject'
+  if (status === '待审批') return 'waring'
   return 'wait'
 }
 const routerMpa = {
@@ -148,5 +149,15 @@ function handleClick (step) {
 .step.reject .step-title,
 .step.reject .step-description {
   color: #f56c6c;
+}
+
+.step.waring .step-icon {
+  border-color: #e6a23c;
+  background: #e6a23c;
+}
+
+.step.waring .step-title,
+.step.waring .step-description {
+  color: #e6a23c;
 }
 </style>
