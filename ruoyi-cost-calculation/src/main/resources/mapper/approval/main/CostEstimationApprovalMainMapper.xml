@@ -114,9 +114,9 @@
         '内包材' AS 'type',
         c.id AS 'mainId',
         c.approval_id As 'approvalId',
-        c.approval_no AS 'main_approval_no',
+        c.approval_no AS 'mainApprovalNo',
         c.has_second As 'hasSecond',
-        c.approval_status AS 'main_approval_status',
+        c.approval_status AS 'mainApprovalStatus',
         c.create_by AS 'createByMain',
         c.create_time AS 'createTimeMain',
         b.id AS 'productId',
@@ -291,7 +291,7 @@
         <if test="params.endTime != null  and params.endTime != ''">
             AND a1.flowUpdateTime &lt;= #{params.endTime}
         </if>
-        ORDER BY a1.createTimeMain desc,a1.mainId,a1.approvalNode,a1.productId
+        ORDER BY a1.main_approval_no desc,a1.productId,a1.approvalNode,a1.createTimeMain desc,materialCode,a1.purchasePrice,a1.stepQuantity
     </select>
 
 
