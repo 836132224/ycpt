@@ -47,37 +47,51 @@
           </el-col>
           <el-col :span="12">
             <el-form-item label="原料占比" prop="rawMaterialPer">
-              <el-input v-model="rawMaterialPer" placeholder="请输入原料占比" disabled />
+              <el-input v-model="rawMaterialPer" placeholder="请输入原料占比" disabled>
+                <template #append>%</template>
+              </el-input>
             </el-form-item>
           </el-col>
           <el-col :span="12">
             <el-form-item label="包材成本占比" prop="packMaterialPer">
-              <el-input v-model="packMaterialPer" placeholder="请输入包材成本占比" disabled />
+              <el-input v-model="packMaterialPer" placeholder="请输入包材成本占比" disabled>
+                <template #append>%</template>
+              </el-input>
             </el-form-item>
           </el-col>
           <el-col :span="12">
             <el-form-item label="直接人工占比" prop="directLaborPer">
-              <el-input v-model="directLaborPer" placeholder="请输入直接人工占比" disabled />
+              <el-input v-model="directLaborPer" placeholder="请输入直接人工占比" disabled>
+                <template #append>%</template>
+              </el-input>
             </el-form-item>
           </el-col>
           <el-col :span="12">
             <el-form-item label="制造费用占比" prop="manufacturingPer">
-              <el-input v-model="manufacturingPer" placeholder="请输入制造费用占比" disabled />
+              <el-input v-model="manufacturingPer" placeholder="请输入制造费用占比" disabled>
+                <template #append>%</template>
+              </el-input>
             </el-form-item>
           </el-col>
           <el-col :span="12">
             <el-form-item label="原料占零售价比例" prop="rawMaterialPricePer">
-              <el-input v-model="rawMaterialPricePer" placeholder="请输入原料占零售价比例" disabled />
+              <el-input v-model="rawMaterialPricePer" placeholder="请输入原料占零售价比例" disabled>
+                <template #append>%</template>
+              </el-input>
             </el-form-item>
           </el-col>
           <el-col :span="12">
             <el-form-item label="包材占零售价比例" prop="packMaterialPricePer">
-              <el-input v-model="packMaterialPricePer" placeholder="请输入包材占零售价比例" disabled />
+              <el-input v-model="packMaterialPricePer" placeholder="请输入包材占零售价比例" disabled>
+                <template #append>%</template>
+              </el-input>
             </el-form-item>
           </el-col>
           <el-col :span="12">
             <el-form-item label="直接材料占零售价比例" prop="directLaborPricePer">
-              <el-input v-model="directLaborPricePer" placeholder="请输入直接材料占零售价比例" disabled />
+              <el-input v-model="directLaborPricePer" placeholder="请输入直接材料占零售价比例" disabled>
+                <template #append>%</template>
+              </el-input>
             </el-form-item>
           </el-col>
           <el-col :span="12">
@@ -186,25 +200,25 @@ const totalCost = computed(() => {
   return Number(formModel.value.rawMaterialCost) + Number(formModel.value.manufacturingCost) + Number(formModel.value.directLabor) + Number(packMaterialCost.value)
 })
 const rawMaterialPer = computed(() => {
-  return (formModel.value.rawMaterialCost / totalCost.value).toFixed(5)
+  return ((formModel.value.rawMaterialCost / totalCost.value) * 100).toFixed(1)
 })
 const packMaterialPer = computed(() => {
-  return (packMaterialCost.value / totalCost.value).toFixed(5)
+  return ((packMaterialCost.value / totalCost.value) * 100).toFixed(1)
 })
 const directLaborPer = computed(() => {
-  return (formModel.value.directLabor / totalCost.value).toFixed(5)
+  return ((formModel.value.directLabor / totalCost.value) * 100).toFixed(1)
 })
 const manufacturingPer = computed(() => {
-  return (formModel.value.manufacturingCost / totalCost.value).toFixed(5)
+  return ((formModel.value.manufacturingCost / totalCost.value) * 100).toFixed(1)
 })
 const rawMaterialPricePer = computed(() => {
-  return (formModel.value.rawMaterialCost / formModel.value.msrp).toFixed(5)
+  return ((formModel.value.rawMaterialCost / formModel.value.msrp) * 100).toFixed(1)
 })
 const packMaterialPricePer = computed(() => {
-  return (packMaterialCost.value / formModel.value.msrp).toFixed(5)
+  return ((packMaterialCost.value / formModel.value.msrp) * 100).toFixed(1)
 })
 const directLaborPricePer = computed(() => {
-  return ((Number(packMaterialCost.value) + Number(formModel.value.rawMaterialCost)) / Number(formModel.value.msrp)).toFixed(5)
+  return (((Number(packMaterialCost.value) + Number(formModel.value.rawMaterialCost)) / Number(formModel.value.msrp)) * 100).toFixed(1)
 })
 
 

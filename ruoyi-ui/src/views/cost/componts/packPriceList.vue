@@ -11,7 +11,8 @@
             <el-button @click="handleExportQuote" type="primary" icon="Plus">导入报价</el-button>
           </el-col>
         </el-row>
-        <p style="font-weight: 600;" v-if="packPriceList.title === '新增内包材报价' || packPriceList.title === '新增外包材报价'">
+        <p style="font-weight: 600;text-align: right;"
+          v-if="packPriceList.title === '新增内包材报价' || packPriceList.title === '新增外包材报价'">
           报价背景填写内容：包材工艺或材质等是否最终确认，否则哪项目前未确定</p>
         <div v-for="(quotationValue, key) in quotationList" :key="key">
           <div style="margin: 10px 0;" v-if="packPriceList.title !== '新增内包材报价' && packPriceList.title !== '新增外包材报价'">
@@ -33,12 +34,7 @@
               <el-table-column label="操作" align="center" class-name="small-padding fixed-width"
                 v-if="packPriceList.title === '新增内包材报价' || packPriceList.title === '新增外包材报价'">
                 <template #default="scope">
-                  <div v-if="scope.row.isClick">
-                    <el-button link type="primary" icon="Plus" @click="saveDetailsBatch(scope.row)">保存</el-button>
-                  </div>
-                  <div v-if="!scope.row.isClick">
-                    <el-button link type="primary" icon="Edit" @click="scope.row.isClick = true">编辑</el-button>
-                  </div>
+                  <el-button link type="primary" icon="Edit" @click="scope.row.isClick = true">编辑</el-button>
                   <el-button link type="primary" icon="Edit" @click="copyItem(scope.row)">复制</el-button>
                   <el-button link type="primary" icon="Delete"
                     @click="quotationValue.value.splice(scope.$index, 1)">删除</el-button>
@@ -75,6 +71,7 @@ const loading = ref(false)
 const quotationList = ref({})
 const currKey = ref(null)
 const queryKey = ref(null)
+const regex = /^(?:\d+(?:\.\d{1,2})?)$/
 
 const queryParams = ref({
   createTime: null,
@@ -123,7 +120,12 @@ watch(() => [apiName.value, packPriceList.value, queryMaxApi.value], ([newApi, n
 function handleClose () {
   packPriceList.value.open = false
 }
-
+const validateRege = (val) => {
+  return regex.test(val)
+}
+const validateVal = (val) => {
+  return val === null || val === ""
+}
 async function getList () {
   loading.value = true;
   const response = await apiName.value(queryParams.value)
@@ -162,6 +164,7 @@ function handleAddQuote () {
     quotePrice: 0,
     quotePriceBackground: null,
     remark: null,
+    def3: null,
     isClick: true,
   });
 }
@@ -173,39 +176,59 @@ function cancel () {
   packPriceList.value.open = false
 }
 
-function saveDetailsBatch (row) {
-  if (row.materialName == null || row.materialName == "") {
-    proxy.$message.error('包材名称未填写')
-    return
-  }
-  if (row.specs == null || row.specs == "") {
-    proxy.$message.error('规格未填写')
-    return
-  }
-  if (row.def3 == null || row.def3 == "") {
-    proxy.$message.error('计量单位未填写')
-    return
-  }
-  if (row.quotePriceBackground == null || row.quotePriceBackground == "") {
-    proxy.$message.error('报价背景未填写')
-    return
-  }
-  const regex = /^(?:\d+(?:\.\d{1,2})?)$/; // 正则表达式，匹配整数或两位小数
-  if (!regex.test(row.minMum) || !regex.test(row.purchasePrice) || !regex.test(row.quotePrice) || !regex.test(row.stepQuantity)) {
-    proxy.$message.error('起订量、报价、阶梯量起、阶梯量止只能输入正整数或两位非负小数')
-    return
-  }
-  row.isClick = false;
+async function saveDetailsBatch (row) {
+  const res = validateRow(row)
+  if (res) row.isClick = false;
 }
 
+function validateRow (row) {
+  if (validateVal(row.materialName)) {
+    proxy.$message.error('包材名称未填写')
+    return false
+  }
+  if (validateVal(row.specs)) {
+    proxy.$message.error('规格未填写')
+    return false
+  }
+  if (validateVal(row.def3)) {
+    proxy.$message.error('计量单位未填写')
+    return false
+  }
+  if (validateVal(row.quotePriceBackground)) {
+    proxy.$message.error('报价背景未填写')
+    return false
+  }
+  if (!validateRege(row.minMum)) {
+    proxy.$message.error('起订量只能填写数字，小数保留两位')
+    return false
+  }
+  if (!validateRege(row.purchasePrice)) {
+    proxy.$message.error('阶梯量起只能填写数字，小数保留两位')
+    return false
+  }
+  if (!validateRege(row.stepQuantity)) {
+    proxy.$message.error('阶梯量止只能填写数字，小数保留两位')
+    return false
+  }
+  if (!validateRege(row.quotePrice)) {
+    proxy.$message.error('报价只能填写数字，小数保留两位')
+    return false
+  }
+  return true
+}
 function confirmEvent (type) {
-
   try {
     console.log(quotationList.value, currKey.value == 0 ? 1 : currKey.value);
-    const isSubmit = quotationList.value[queryKey.value]?.value.every(res => res.isClick)
-    if (isSubmit || quotationList.value[queryKey.value].value.length === 0) {
-      proxy.$message.error('请添加并保存所有报价信息')
+    if (quotationList.value[queryKey.value].value.length === 0) {
+      proxy.$message.error('请添加报价信息')
       return
+    }
+    const isSubmit = quotationList.value[queryKey.value]?.value.every(res => !res.isClick)
+    if (!isSubmit) {
+      const data = quotationList.value[queryKey.value]?.value.every(row => validateRow(row))
+      if (!data) {
+        return
+      }
     }
     let list = []
     list = quotationList.value[queryKey.value].value.map(res => {
@@ -231,7 +254,7 @@ function copyItem (row) {
     purchasePrice: 0,
     stepQuantity: 0,
     quotePrice: 0,
-    quotePriceBackground: null,
+    quotePriceBackground: row.quotePriceBackground,
     remark: null,
     isClick: true,
   });

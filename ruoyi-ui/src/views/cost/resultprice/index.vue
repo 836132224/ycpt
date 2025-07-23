@@ -32,7 +32,7 @@
         <el-button link type="primary" @click="handleAddQuote(innerRow)"
           v-if="outerRow.approvalStatus != 3 && !innerRow.def5">新增测算</el-button>
         <el-button link type="primary" @click="handleEditQuote(innerRow)"
-          v-if="outerRow.approvalStatus != 3">编辑测算</el-button>
+          v-if="outerRow.approvalStatus != 3 && innerRow.def5">编辑测算</el-button>
       </template>
       <template #productItem>
         <el-table-column label="原料成本" align="center" width="120">
@@ -73,38 +73,40 @@
 
         <el-table-column label="原料占比" align="center" width="120">
           <template #default="innerScope">
-            {{ innerScope.row.def5 ? JSON.parse(innerScope.row.def5).rawMaterialPer : '暂无' }}
+            {{ innerScope.row.def5 ? (JSON.parse(innerScope.row.def5).rawMaterialPer).toFixed(1) + '%' : '暂无' }}
           </template>
         </el-table-column>
         <el-table-column label="包材成本占比" align="center" width="120">
           <template #default="innerScope">
-            {{ innerScope.row.def5 ? JSON.parse(innerScope.row.def5).packMaterialPer : '暂无' }}
+            {{ innerScope.row.def5 ? (JSON.parse(innerScope.row.def5).packMaterialPer).toFixed(1) + '%' : '暂无' }}
           </template>
         </el-table-column>
 
         <el-table-column label="直接人工占比" align="center" width="120">
           <template #default="innerScope">
-            {{ innerScope.row.def5 ? JSON.parse(innerScope.row.def5).directLaborPer : '暂无' }}
+            {{ innerScope.row.def5 ? (JSON.parse(innerScope.row.def5).directLaborPer).toFixed(1) + '%' : '暂无' }}
           </template>
         </el-table-column>
         <el-table-column label="制造费用占比" align="center" width="120">
           <template #default="innerScope">
-            {{ innerScope.row.def5 ? JSON.parse(innerScope.row.def5).manufacturingPer : '暂无' }}
+            {{ innerScope.row.def5 ? (JSON.parse(innerScope.row.def5).manufacturingPer).toFixed(1) + '%' : '暂无' }}
           </template>
         </el-table-column>
         <el-table-column label="原料占零售价比例" align="center" width="120">
           <template #default="innerScope">
-            {{ innerScope.row.def5 ? JSON.parse(innerScope.row.def5).rawMaterialPricePer : '暂无' }}
+            {{ innerScope.row.def5 ? (JSON.parse(innerScope.row.def5).rawMaterialPricePer).toFixed(1) + '%' : '暂无' }}
           </template>
         </el-table-column>
         <el-table-column label="包材占零售价比例" align="center" width="120">
           <template #default="innerScope">
-            {{ innerScope.row.def5 ? JSON.parse(innerScope.row.def5).packMaterialPricePer : '暂无' }}
+            {{ innerScope.row.def5 ? (JSON.parse(innerScope.row.def5).packMaterialPricePer).toFixed(1) + '%' : '暂无' }}
           </template>
         </el-table-column>
         <el-table-column label="直接材料占零售价比例" align="center" width="120">
           <template #default="innerScope">
-            {{ innerScope.row.def5 ? JSON.parse(innerScope.row.def5).directLaborPricePer : '暂无' }}
+            <div :style="{ color: fixNanhai(innerScope.row.def5) }">
+              {{ innerScope.row.def5 ? (JSON.parse(innerScope.row.def5).directLaborPricePer).toFixed(1) + '%' : '暂无' }}
+            </div>
           </template>
         </el-table-column>
         <el-table-column label="备注" align="center" width="120">
@@ -256,5 +258,9 @@ function handleEditQuote (row) {
   resultpriceInfo.value.open = true;
   resultpriceInfo.value.title = '编辑测算结果'
 }
-
+function fixNanhai (val) {
+  if (val) {
+    return JSON.parse(val).directLaborPricePer > 5 ? '#f56c6c' : ''
+  }
+}
 </script>
