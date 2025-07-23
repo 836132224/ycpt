@@ -291,7 +291,7 @@
         <if test="params.endTime != null  and params.endTime != ''">
             AND a1.flowUpdateTime &lt;= #{params.endTime}
         </if>
-        ORDER BY a1.mainApprovalNo desc,a1.productId,a1.approvalNode,a1.createTimeMain desc,materialCode,a1.purchasePrice,a1.stepQuantity
+        ORDER BY a1.mainApprovalNo desc,a1.productId,a1.approvalNode,a1.materialCode,a1.purchasePrice,a1.stepQuantity
     </select>
 
 
