@@ -8,6 +8,11 @@
           </el-form-item>
         </el-col>
         <el-col :xs="24" :sm="24" :md="12" :lg="8" :xl="6">
+          <el-form-item label="商品名称" prop="materialName" style="width: 100%;">
+            <el-input v-model="queryParams.materialName" placeholder="请输入商品名称" clearable @keyup.enter="handleQuery" />
+          </el-form-item>
+        </el-col>
+        <el-col :xs="24" :sm="24" :md="12" :lg="8" :xl="6">
           <el-form-item label="品牌" prop="brandName" style="width: 100%;">
             <el-select v-model="queryParams.brandName" placeholder="请选择品牌" clearable>
               <el-option v-for="item in brand_choice" :key="item.value" :label="item.label" :value="item.label" />
