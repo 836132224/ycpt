@@ -67,7 +67,9 @@
         </el-table-column>
         <el-table-column label="成本合计" align="center" width="120">
           <template #default="innerScope">
-            {{ innerScope.row.def5 ? JSON.parse(innerScope.row.def5).totalCost : '暂无' }}
+            <span style="font-weight: 700;">
+              {{ innerScope.row.def5 ? JSON.parse(innerScope.row.def5).totalCost : '暂无' }}
+            </span>
           </template>
         </el-table-column>
 
