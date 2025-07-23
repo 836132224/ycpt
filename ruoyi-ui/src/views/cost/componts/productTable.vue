@@ -53,16 +53,17 @@ const tableRef = ref(null)
 const columnList = ref([
   { label: '产品名称', prop: 'productName', fixed: 'left', formatter: (v) => v, width: 180, },
   { label: '生产企业', prop: 'subject', formatter: (v) => subject.value.find(item => item.value == v)?.label },
-  { label: '产品简称', prop: 'productShotName', formatter: (v) => v },
   { label: '产品编码', prop: 'productCode', formatter: (v) => v },
+  { label: '产品简称', prop: 'productShotName', formatter: (v) => v },
   { label: '规格', prop: 'specs', formatter: (v) => v },
+  { label: '计量单位', prop: 'baseUnit', formatter: (v) => v },
   { label: '建议零售价', prop: 'msrp', width: 180, formatter: (v) => v?.toFixed(3) },
   { label: '产品等级', prop: 'productGrade', formatter: (v) => v },
   { label: '主控渠道', prop: 'mainControlChannel', formatter: (v) => v },
   { label: '预计上市时间', prop: 'expectedTime', width: 180, formatter: (v) => v },
-  { label: '预估成本', prop: 'estimatedCost', formatter: (v) => v?.toFixed(3) },
+  { label: '预估成本', prop: 'estimatedCost', formatter: (v) => proxy.$formatNumber(v?.toFixed(2)) },
+  { label: '包装结构图', prop: 'costEstimationProductFileList', width: 180, formatter: (v) => v.length > 0 ? '有' : '无' },
   { label: '需求场景', prop: 'scene', formatter: (v) => scene.value.find(item => item.value == v)?.label },
-  { label: '包装结构图', prop: 'costEstimationProductFileList', width: 180, formatter: (v) => v.length > 0 ? '有' : '无' }
 ])
 watch(() => [queryParams.value, apiName.value], ([newVal, newApi], oldVal) => {
   console.log(newVal, 'sss');
