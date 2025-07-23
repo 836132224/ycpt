@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 import javax.servlet.http.HttpServletResponse;
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -103,6 +104,93 @@ public class CostEstimationOutPackPriceController extends BaseController
     @PostMapping("/batch")
     public AjaxResult batchAdd(@RequestBody List<CostEstimationOutPackPrice> costEstimationOutPackPriceList)
     {
+
+        //验证提交的数据合法性
+        for (CostEstimationOutPackPrice costEstimationOutPackPrice : costEstimationOutPackPriceList) {
+            //包材编码
+            String materialCode = costEstimationOutPackPrice.getMaterialCode();
+            //包材名称
+            String materialName = costEstimationOutPackPrice.getMaterialName();
+            //规格
+            String specs = costEstimationOutPackPrice.getSpecs();
+            //计量单位
+            String def3 = costEstimationOutPackPrice.getDef3();
+
+            //起订量
+            BigDecimal minMum = costEstimationOutPackPrice.getMinMum();
+            //阶梯量起
+            BigDecimal purchasePrice = costEstimationOutPackPrice.getPurchasePrice();
+            //阶梯量止
+            BigDecimal stepQuantity = costEstimationOutPackPrice.getStepQuantity();
+            //报价
+            BigDecimal quotePrice = costEstimationOutPackPrice.getQuotePrice();
+            //报价背景
+            String quotePriceBackground = costEstimationOutPackPrice.getQuotePriceBackground();
+            //备注
+            String remark = costEstimationOutPackPrice.getRemark();
+
+            //每个字段增加校验,避免数据错误,如果为空则返回错误信息,数值增加校验必须为数值，且不能过大
+            if (minMum.compareTo(BigDecimal.valueOf(9999999999999999L)) > 0) {
+                return error("起订量不能大于9999999999999999");
+            }
+            if (purchasePrice.compareTo(BigDecimal.valueOf(9999999999999999L)) > 0) {
+                return error("阶梯量起不能大于9999999999999999");
+            }
+            if (stepQuantity.compareTo(BigDecimal.valueOf(9999999999999999L)) > 0) {
+                return error("阶梯量止不能大于9999999999999999");
+            }
+            if (quotePrice.compareTo(BigDecimal.valueOf(9999999999999999L)) > 0) {
+                return error("报价不能大于9999999999999999");
+            }
+
+            if (minMum.compareTo(BigDecimal.ZERO) < 0) {
+                return error("起订量必须为正数");
+            }
+            if (purchasePrice.compareTo(BigDecimal.ZERO) < 0) {
+                return error("阶梯量起必须为正数");
+            }
+            if (stepQuantity.compareTo(BigDecimal.ZERO) < 0) {
+                return error("阶梯量止必须为正数");
+            }
+            if (quotePrice.compareTo(BigDecimal.ZERO) < 0) {
+                return error("报价必须为正数");
+            }
+
+//            if (minMum.compareTo(purchasePrice) > 0) {
+//                return error("起订量必须小于阶梯量起");
+//            }
+//            if (purchasePrice.compareTo(stepQuantity) > 0) {
+//                return error("阶梯量起必须小于阶梯量止");
+//            }
+
+            if (StringUtils.isBlank(materialCode)) {
+                return error("包材编码不能为空");
+            }
+            if (StringUtils.isBlank(materialName)) {
+                return error("包材名称不能为空");
+            }
+            if (StringUtils.isBlank(specs)) {
+                return error("规格不能为空");
+            }
+            if (StringUtils.isBlank(def3)) {
+                return error("计量单位不能为空");
+            }
+            if (minMum == null) {
+                return error("起订量不能为空");
+            }
+            if (purchasePrice == null) {
+                return error("阶梯量起不能为空");
+            }
+            if (stepQuantity == null) {
+                return error("阶梯量止不能为空");
+            }
+            if (quotePrice == null) {
+                return error("报价不能为空");
+            }
+            if (StringUtils.isBlank(quotePriceBackground)) {
+                return error("报价背景不能为空");
+            }
+        }
         costEstimationOutPackPriceService.deleteCostEstimationOutPackPriceOfdef2NotNull();
         return toAjax(costEstimationOutPackPriceService.batchInsertCostEstimationOutPackPrice(costEstimationOutPackPriceList));
     }
