@@ -1,5 +1,6 @@
 package com.ruoyi.materialarchive.mapper;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 import com.ruoyi.common.annotation.DataSource;
@@ -122,4 +123,6 @@ public interface MaterialArchiveMapper
      * @return
      */
     int updateMaterialArchiveBatch(List<MaterialArchive> updateMaterialArchives);
+
+    BigDecimal selectUnitPrice(String inventoryCode);
 }

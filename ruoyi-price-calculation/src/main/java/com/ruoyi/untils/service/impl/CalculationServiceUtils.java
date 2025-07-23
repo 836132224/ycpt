@@ -349,6 +349,7 @@ public class CalculationServiceUtils
             return resultMap;
 
         } catch (Exception e) {
+            e.printStackTrace();
             log.error("测算规则计算异常: {}", e.getMessage(), e);
             Map<String, Object> errorResult = new HashMap<>();
             errorResult.put("status", "error");

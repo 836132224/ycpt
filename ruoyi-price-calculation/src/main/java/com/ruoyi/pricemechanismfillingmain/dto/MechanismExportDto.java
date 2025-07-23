@@ -45,6 +45,33 @@ public class MechanismExportDto extends BaseEntity {
     @JsonFormat(pattern = "yyyy-MM-dd")
     private Date approvalEndTime;
 
+    /** 机制状态（0:未发起 1:已取消 2:审批中 3:已通过 4:已拒绝） */
+    @Excel(name = "机制状态",readConverterExp = "0=未发起,1=已取消,2=审批中,3=已通过,4=已拒绝")
+    private Integer mechanismStatus;
+
+    /** 审批结果 */
+    @Excel(name = "审批结果")
+    private String approvalResult;
+
+
+    /** 机制开始时间 */
+    @Excel(name = "机制开始时间", width = 30, dateFormat = "yyyy-MM-dd HH:mm:ss")
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    private Date activityStartTime;
+
+    /** 机制结束时间 */
+    @Excel(name = "机制结束时间", width = 30, dateFormat = "yyyy-MM-dd HH:mm:ss")
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    private Date activityEndTime;
+
+    /** 机制有效期状态（0:长期 1:定期） */
+    @Excel(name = "机制有效期状态（0:长期 1:定期）",readConverterExp = "0=长期,1=定期")
+    private Integer activityType;
+
+    /** 机制类型(0：达播；1：自营) */
+    @Excel(name = "机制类型",readConverterExp = "0=达播,1=自营")
+    private Integer mechanismType;
+
     /** 优惠方式name */
     @Excel(name = "优惠方式")
     private String discountMethodsName;
@@ -72,92 +99,41 @@ public class MechanismExportDto extends BaseEntity {
     @Excel(name = "品牌")
     private String brandDictionaryName;
 
-    /** 坑位费 */
-    @Excel(name = "坑位费")
-    private BigDecimal pitFee;
+    /** 直播间名称 */
+    @Excel(name = "直播间名称")
+    private String liveRoomName;
 
     /** 直播时间 */
     @Excel(name = "直播时间", width = 30, dateFormat = "yyyy-MM-dd HH:mm:ss")
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private Date liveTime;
 
-    /** 佣金比例(%) */
-    @Excel(name = "佣金比例(%)")
-    private BigDecimal commissionRate;
-
-    /** 直播间名称 */
-    @Excel(name = "直播间名称")
-    private String liveRoomName;
-
     /** 坑产预估 */
     @Excel(name = "坑产预估")
     private BigDecimal pitProductionEstimation;
+
+    /** 坑位费 */
+    @Excel(name = "坑位费")
+    private BigDecimal pitFee;
+
+    /** 佣金比例(%) */
+    @Excel(name = "佣金比例(%)")
+    private BigDecimal commissionRate;
 
     /** Roi */
     @Excel(name = "Roi")
     private BigDecimal roi;
 
-    /** 机制类型(0：达播；1：自营) */
-    @Excel(name = "机制类型",readConverterExp = "0=达播,1=自营")
-    private Integer mechanismType;
-
-
-    /** 机制状态（0:未发起 1:已取消 2:审批中 3:已通过 4:已拒绝） */
-    @Excel(name = "机制状态",readConverterExp = "0=未发起,1=已取消,2=审批中,3=已通过,4=已拒绝")
-    private Integer mechanismStatus;
-
-    /** 审批结果 */
-    @Excel(name = "审批结果")
-    private String approvalResult;
-
-    /** 备注 */
-    @Excel(name = "备注")
-    private String remark;
-
-    @Excel(name = "机制直播价")
-    private BigDecimal livePrice;
-
-    /** 机制有效期状态（0:长期 1:定期） */
-    @Excel(name = "机制有效期状态（0:长期 1:定期）",readConverterExp = "0=长期,1=定期")
-    private Integer activityType;
-
-    /** 机制开始时间 */
-    @Excel(name = "机制开始时间", width = 30, dateFormat = "yyyy-MM-dd HH:mm:ss")
-    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
-    private Date activityStartTime;
-
-    /** 机制结束时间 */
-    @Excel(name = "机制结束时间", width = 30, dateFormat = "yyyy-MM-dd HH:mm:ss")
-    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
-    private Date activityEndTime;
-
     /** 页面标价 */
     @Excel(name = "页面标价")
     private BigDecimal pagePrice;
 
+    @Excel(name = "机制直播价")
+    private BigDecimal livePrice;
+
     /** 套装折扣率 */
     @Excel(name = "套装折扣率")
     private BigDecimal packageDiscountRate;
-
-    /** 顾客最低到手价 */
-    @Excel(name = "顾客最低到手价")
-    private BigDecimal minPurchasePrice;
-
-    /** 直播价税后收入 */
-    @Excel(name = "直播价税后收入")
-    private BigDecimal liveStreamingRevenueAfterTax;
-
-    /** 直播价最终评定结果 */
-    @Excel(name = "直播价最终评定结果")
-    private String liveFinalEvaluationResult;
-
-    /** 最低价税后收入 */
-    @Excel(name = "最低价税后收入")
-    private BigDecimal lowestPostTaxIncome;
-
-    /** 最低价最终评定结果 */
-    @Excel(name = "最低价最终评定结果")
-    private String lowestFinalEvaluationResult;
 
     /** 活动：跨店满 */
     @Excel(name = "活动：跨店满")
@@ -183,24 +159,29 @@ public class MechanismExportDto extends BaseEntity {
     @Excel(name = "活动：购物金得")
     private BigDecimal activityShoppingGoldEarned;
 
-    @Excel(name = "零售总价")
-    private BigDecimal retailTotalPrice;
-
     /** 是88vip（0: 是 1:否） */
     @Excel(name = "是88vip（0: 是 1:否）",readConverterExp = "0=是,1=否")
     private Integer has88vip;
+
+    /** 顾客最低到手价 */
+    @Excel(name = "顾客最低到手价")
+    private BigDecimal minPurchasePrice;
 
     /** 活动详情(来源实际活动拼接) */
     @Excel(name = "活动详情(来源实际活动拼接)")
     private String activityDetails;
 
-    /** 直播价毛利率 */
-    @Excel(name = "直播价毛利率")
-    private String def1;
+    /** 备注 */
+    @Excel(name = "备注")
+    private String remark;
 
-    /** 最低价毛利率 */
-    @Excel(name = "最低价毛利率")
-    private String def2;
+    /** 直播价最终评定结果 */
+    @Excel(name = "直播价最终评定结果")
+    private String liveFinalEvaluationResult;
+
+    /** 最低价最终评定结果 */
+    @Excel(name = "最低价最终评定结果")
+    private String lowestFinalEvaluationResult;
 
     /**
      * 二手价控制
@@ -219,6 +200,25 @@ public class MechanismExportDto extends BaseEntity {
      */
     @Excel(name = "单支核算")
     private String singlePriceStatus;
+
+    @Excel(name = "零售总价")
+    private BigDecimal retailTotalPrice;
+
+    /** 直播价税后收入 */
+    @Excel(name = "直播价税后收入")
+    private BigDecimal liveStreamingRevenueAfterTax;
+
+    /** 最低价税后收入 */
+    @Excel(name = "最低价税后收入")
+    private BigDecimal lowestPostTaxIncome;
+
+    /** 直播价毛利率 */
+    @Excel(name = "直播价毛利率")
+    private String def1;
+
+    /** 最低价毛利率 */
+    @Excel(name = "最低价毛利率")
+    private String def2;
 
     /** 货品编号 */
     @Excel(name = "货品编号")

@@ -167,7 +167,7 @@ public class MaterialArchiveController extends BaseController
         if(result > 0){
             String inventoryName = materialArchive.getInventoryName();
             String inventoryCode = materialArchive.getInventoryCode();
-            String msg = "您收到了一条来自飞书物料管理档案维护的推送消息,存货编码为"+inventoryCode+",请及时前往测算平台进行档案维护，系统链接:http://yc.xajuzi.com/dataManagement/materialarchive";
+            String msg = "您收到了一条来自飞书物料管理档案维护的推送消息,存货编码为"+inventoryCode+",请及时前往测算平台进行档案维护(产品、成本、税率字段)，系统链接:http://yc.xajuzi.com/dataManagement/materialarchive";
             //赵永霞维护成本价
             TextMessage message = new TextMessage("27agc1f9",msg);
 

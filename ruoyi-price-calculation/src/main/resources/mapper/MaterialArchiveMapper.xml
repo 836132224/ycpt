@@ -199,6 +199,12 @@
             #{inventoryCode}
         </foreach>
     </select>
+    <select id="selectUnitPrice" resultType="java.math.BigDecimal">
+        SELECT
+        ojpr.零售价 AS unit_price
+        FROM ods.ods_jzsw_product_rpa ojpr
+        WHERE ojpr.货品编号 = #{inventoryCode}
+    </select>
 
     <insert id="insertMaterialArchive" parameterType="MaterialArchive" useGeneratedKeys="true" keyProperty="id">
         insert into material_archive
