@@ -34,7 +34,7 @@
           v-hasPermi="['cost:flow:edit']">确认配方</el-button>
       </template>
       <template #productItem>
-        <el-table-column label="负责人" align="center" width="120">
+        <el-table-column label="配方维护员" align="center" fixed="right">
           <template #default="innerScope">
             {{ innerScope.row.def3 ? JSON.parse(innerScope.row.def3).def1 : '暂无' }}
           </template>

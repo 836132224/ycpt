@@ -34,7 +34,7 @@
           v-if="outerRow.approvalStatus != 3">查看报价</el-button>
       </template>
       <template #productItem>
-        <el-table-column label="负责人" align="center" width="120">
+        <el-table-column label="内包材采购员" align="center" fixed="right">
           <template #default="innerScope">
             {{ innerScope.row.def3 ? JSON.parse(innerScope.row.def3).def1 : '暂无' }}
           </template>

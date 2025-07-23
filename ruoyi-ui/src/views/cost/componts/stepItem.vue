@@ -23,11 +23,11 @@ const route = useRoute();
 const router = useRouter();
 const stepList = defineModel('stepList', { type: Array, default: () => [] })
 const stepListOpen = defineModel('stepListOpen', { type: Boolean, default: () => false })
-const windowWidth = ref(window.innerWidth)
 const getStatus = (status) => {
   if (status === '结束') return 'finish'
   if (status === '进行中') return 'process'
   if (status === '撤销') return 'wait'
+  if (status === '已驳回') return 'reject'
   return 'wait'
 }
 const routerMpa = {
@@ -36,11 +36,10 @@ const routerMpa = {
   "内包材报价": '/cost/inpackprice',
   "外包材确认": '/cost/outpackprice',
   "生产工时上报": '/cost/productionHours',
+  "测算结果反馈": '/cost/resultprice',
 }
 function handleClick (step) {
-  console.log(step, routerMpa[step.nodeName]);
   if (step.permissionPage == 0) {
-    // routerMpa[step.nodeName]
     stepListOpen.value = false
     router.push(routerMpa[step.nodeName])
   }
@@ -139,5 +138,15 @@ function handleClick (step) {
 .step.finish .step-title,
 .step.finish .step-description {
   color: #67c23a;
+}
+
+.step.reject .step-icon {
+  border-color: #f56c6c;
+  background: #f56c6c;
+}
+
+.step.reject .step-title,
+.step.reject .step-description {
+  color: #f56c6c;
 }
 </style>

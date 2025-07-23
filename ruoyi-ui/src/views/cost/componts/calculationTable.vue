@@ -20,8 +20,14 @@
                 </span>
               </template>
             </el-table-column>
+            <el-table-column label="产品PM" align="center">
+              <template #default="scope">
+                {{ props.row?.params?.userName }}
+              </template>
+            </el-table-column>
+            <slot name="productItem"></slot>
             <el-table-column v-if="!isApproval && (props.row.approvalStatus == 0)" label="提交状态" prop="def3"
-              align="center" fixed="right" width="120">
+              align="center" fixed="right">
               <template #default="innerScope">
                 <el-button link type="primary" @click="handleSubmission(innerScope.row, props.row)"
                   v-if="innerScope.row.def3 ? JSON.parse(innerScope.row.def3)?.approvalStatus == 0 : false"
@@ -33,7 +39,6 @@
                 </span>
               </template>
             </el-table-column>
-            <slot name="productItem"></slot>
             <el-table-column v-if="$slots.productColumn" label="操作" align="center" fixed="right" width="120">
               <template #default="innerScope">
                 <slot name="productColumn" :outerRow="props.row" :innerRow="innerScope.row"></slot>
@@ -45,7 +50,9 @@
       <el-table-column :label="item.label" :prop="item.prop" align="center" show-overflow-tooltip
         v-for="item in tableColumn" :key="item.prop">
         <template #default="scope">
-          {{ item.formatter(scope.row[item.prop]) }}
+          <span :style="{ color: item.fontCol ? item.fontCol(scope.row[item.prop]) : '' }">
+            {{ item.formatter(scope.row[item.prop]) }}
+          </span>
         </template>
       </el-table-column>
       <el-table-column label="流程状态" align="center" fixed="right">
@@ -107,10 +114,10 @@ const tableRef = ref(null)
 const stepList = ref([])
 const stepListOpen = ref(false)
 const approvalStatusList = ref([
-  { label: '审批中', value: '0' },
-  { label: '已通过', value: '1' },
-  { label: '已驳回', value: '2' },
-  { label: '已撤销', value: '3' },
+  { label: '审批中', value: '0', color: '#409EFF' },
+  { label: '已通过', value: '1', color: '#67c23a' },
+  { label: '已驳回', value: '2', color: '#f56c6c' },
+  { label: '已撤销', value: '3', color: '#909399' },
 ])
 const approvalList = ref([
   { label: '待提交', value: '0' },
@@ -131,13 +138,12 @@ const columnList = ref([
   { label: '预估成本', prop: 'estimatedCost', formatter: (v) => proxy.$formatNumber(v?.toFixed(2)), width: 120 },
   { label: '包装结构图', prop: 'costEstimationProductFileList', width: 100, formatter: (v) => v.length > 0 ? '查看' : '-' },
   { label: '需求场景', prop: 'scene', formatter: (v) => scene.value.find(item => item.value == v)?.label, width: 120 },
-  { label: '产品PM', prop: 'scene', formatter: (v) => v, },
 ])
 const tableColumn = ref([
   { label: '测算时间', prop: 'updateTime', formatter: (v) => parseTime(v, '{y}-{m}-{d}') },
   { label: '审批编号', prop: 'approvalNo', formatter: (v) => v },
   { label: '是否首次测算', prop: 'hasSecond', formatter: (v) => v == 1 ? '是' : '否' },
-  { label: '审批状态', prop: 'approvalStatus', formatter: (v) => approvalStatusList.value.find(item => item.value == v)?.label },
+  { label: '审批状态', prop: 'approvalStatus', formatter: (v) => approvalStatusList.value.find(item => item.value == v)?.label, fontCol: (v) => approvalStatusList.value.find(item => item.value == v)?.color },
 ])
 function approvalStatusMap (val) {
   return approvalList.value.find(item => item.value == JSON.parse(val).approvalStatus)?.label
@@ -152,13 +158,12 @@ function changeExpandAll () {
 }
 watch(() => queryParams.value, (newVal) => {
   if (newVal?.params && newVal?.params?.approvalNode != 5) {
-    console.log();
     if (newVal?.params?.approvalNode == 1) {
       columnList.value = [
         { label: '测算时间', prop: 'createTime', formatter: (v) => parseTime(v, '{y}-{m}-{d}'), width: 120 },
         { label: '生产企业', prop: 'subject', formatter: (v) => subject.value.find(item => item.value == v)?.label },
         { label: '产品编码', prop: 'productCode', formatter: (v) => v, width: 200 },
-        { label: '产品名称', prop: 'productName', fixed: 'left', formatter: (v) => v, width: 200 },
+        { label: '产品名称', prop: 'productName', formatter: (v) => v, width: 200 },
         { label: '产品简称', prop: 'productShotName', formatter: (v) => v, width: 200 },
         { label: '规格', prop: 'specs', formatter: (v) => v },
         { label: '计量单位', prop: 'baseUnit', formatter: (v) => v },
@@ -166,7 +171,6 @@ watch(() => queryParams.value, (newVal) => {
         { label: '主控渠道', prop: 'mainControlChannel', formatter: (v) => v },
         { label: '预计上市时间', prop: 'expectedTime', width: 120, formatter: (v) => parseTime(v, '{y}-{m}-{d}'), },
         { label: '需求场景', prop: 'scene', formatter: (v) => scene.value.find(item => item.value == v)?.label, width: 120 },
-        { label: '产品PM', prop: 'scene', formatter: (v) => v, },
       ]
       return
     }
@@ -174,7 +178,7 @@ watch(() => queryParams.value, (newVal) => {
       { label: '测算时间', prop: 'createTime', formatter: (v) => parseTime(v, '{y}-{m}-{d}'), width: 120 },
       { label: '生产企业', prop: 'subject', formatter: (v) => subject.value.find(item => item.value == v)?.label },
       { label: '产品编码', prop: 'productCode', formatter: (v) => v, width: 200 },
-      { label: '产品名称', prop: 'productName', fixed: 'left', formatter: (v) => v, width: 200 },
+      { label: '产品名称', prop: 'productName', formatter: (v) => v, width: 200 },
       { label: '产品简称', prop: 'productShotName', formatter: (v) => v, width: 200 },
       { label: '规格', prop: 'specs', formatter: (v) => v },
       { label: '计量单位', prop: 'baseUnit', formatter: (v) => v },
@@ -183,7 +187,6 @@ watch(() => queryParams.value, (newVal) => {
       { label: '预计上市时间', prop: 'expectedTime', width: 120, formatter: (v) => parseTime(v, '{y}-{m}-{d}'), },
       { label: '包装结构图', prop: 'costEstimationProductFileList', width: 100, formatter: (v) => v.length > 0 ? '查看' : '-' },
       { label: '需求场景', prop: 'scene', formatter: (v) => scene.value.find(item => item.value == v)?.label, width: 120 },
-      { label: '产品PM', prop: 'scene', formatter: (v) => v, },
     ]
   }
 }, { immediate: true, deep: true })
