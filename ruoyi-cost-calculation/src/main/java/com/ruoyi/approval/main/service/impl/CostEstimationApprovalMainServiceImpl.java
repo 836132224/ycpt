@@ -154,8 +154,16 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
     @Override
     public List<CostEstimationApprovalMain> selectCostEstimationApprovalMainList(CostEstimationApprovalMain costEstimationApprovalMain) {
         String isManagerTmp = "false";
+        String pmcaiwuStr = "";
         costEstimationApprovalMain.getParams().put("loginName", SecurityUtils.getUsername());
         List<SysRole> sysRoleList = SecurityUtils.getLoginUser().getUser().getRoles();
+        for (SysRole sysRole : sysRoleList) {
+            String roleKey = sysRole.getRoleKey();
+            if (roleKey.contains("approval")) {
+                pmcaiwuStr += roleKey;
+            }
+        }
+
         for (SysRole sysRole : sysRoleList) {
             String roleKey = sysRole.getRoleKey();
             if(roleKey.equals("admin") || roleKey.equals("systemManager") || roleKey.contains("cost_result")){
@@ -164,6 +172,7 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                 break;
             }
         }
+
 
         final String isManager = isManagerTmp;
         List<CostEstimationApprovalMain> costEstimationApprovalMains = costEstimationApprovalMainMapper.selectCostEstimationApprovalMainList(costEstimationApprovalMain);
@@ -197,6 +206,11 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                 Long detailsId = detail.getId();
                 CostEstimationProduct product = costEstimationProductMapper.selectCostEstimationProductById(productId);
 
+                if(!pmcaiwuStr.contains("PM") && "false".equals(isManager)){
+                    product.setMsrp(null); //不显示产品的建议零售价
+                    product.setEstimatedCost(null); //不显示产品的估算成本
+                }
+
                 List<CostEstimationApprovalDetailsFlow> flowList = (StringUtils.isNotBlank(approvalNode)&& !"null".equals(approvalNode))
                         ? costEstimationApprovalDetailsFlowMapper.selectCostEstimationApprovalDetailsFlowList(
                             new CostEstimationApprovalDetailsFlow() {{
@@ -211,7 +225,13 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                         )
                         : new ArrayList<>();
 
-                if (flowList != null && !flowList.isEmpty()) {
+
+
+
+
+
+                if (flowList != null && !flowList.isEmpty()
+                        && (pmcaiwuStr.contains("PM") || pmcaiwuStr.contains("pack_quotation") ||pmcaiwuStr.contains("cost_production_hours")   || "true".equals(isManager))) {
                     for (CostEstimationApprovalDetailsFlow flow : flowList) {
                         CostEstimationProduct productCopy = new CostEstimationProduct();
                         BeanUtils.copyProperties(product, productCopy);
@@ -295,7 +315,8 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
         for (SysRole sysRole : sysRoleList) {
             String roleKey = sysRole.getRoleKey();
              if(roleKey.equals("admin") || roleKey.equals("systemManager") || roleKey.contains("cost_result")){
-
+                 map.put("username", "");
+                break;
             } else {
                 map.put("username", SecurityUtils.getUsername());
             }
