@@ -211,6 +211,15 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                     product.setEstimatedCost(null); //不显示产品的估算成本
                 }
 
+                if(!pmcaiwuStr.contains("PM")
+                        && !pmcaiwuStr.contains("pack_quotation")
+                        && !pmcaiwuStr.contains("cost_result")
+                        && !pmcaiwuStr.contains("production_hours")
+                        && "false".equals(isManager)){
+                    product.setCostEstimationProductFileList(new ArrayList<>());
+                }
+
+
                 List<CostEstimationApprovalDetailsFlow> flowList = (StringUtils.isNotBlank(approvalNode)&& !"null".equals(approvalNode))
                         ? costEstimationApprovalDetailsFlowMapper.selectCostEstimationApprovalDetailsFlowList(
                             new CostEstimationApprovalDetailsFlow() {{
@@ -225,13 +234,7 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                         )
                         : new ArrayList<>();
 
-
-
-
-
-
-                if (flowList != null && !flowList.isEmpty()
-                        && (pmcaiwuStr.contains("PM") || pmcaiwuStr.contains("pack_quotation") ||pmcaiwuStr.contains("cost_production_hours")   || "true".equals(isManager))) {
+                if (flowList != null && !flowList.isEmpty()) {
                     for (CostEstimationApprovalDetailsFlow flow : flowList) {
                         CostEstimationProduct productCopy = new CostEstimationProduct();
                         BeanUtils.copyProperties(product, productCopy);
@@ -787,7 +790,7 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                             break;
                         case "cost_production_hours":
                             msg = nickName + "小伙伴," + "有新的成本测算待处理，请于" + submitTime + "提交生产工时上报！点击链接：" + url + "进行跳转";
-                            chatId = "37gadf6e";
+                            chatId = "d1fa3cea";
                             break;
                         default:
                             continue; // 忽略未知角色
@@ -827,7 +830,7 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                             break;
                         case "sj_cost_production_hours":
                             msg = nickName + "小伙伴," + "有新的成本测算待处理，请于" + submitTime + "提交生产工时上报！点击链接：" + url + "进行跳转";
-                            chatId = "37gadf6e";
+                            chatId = "d1fa3cea";
                             break;
                         default:
                             continue; // 忽略未知角色
