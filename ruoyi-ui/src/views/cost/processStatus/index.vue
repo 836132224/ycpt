@@ -84,6 +84,7 @@ const loading = ref(false)
 const total = ref(0)
 const tableRef = ref(null)
 const columnList = ref([
+  { label: '审批编号', prop: 'mainApprovalNo', formatter: (v) => v, width: 120, fixed: 'left' },
   { label: '测算时间', prop: 'createTimeMain', formatter: (v) => parseTime(v, '{y}-{m}-{d}'), width: 120, },
   { label: '生产企业', prop: 'SUBJECT', formatter: (v) => subject.value.find(item => item.value == v)?.label },
   { label: '产品编码', prop: 'productCode', formatter: (v) => v, width: 180, },

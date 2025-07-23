@@ -34,9 +34,7 @@
   </div>
 </template>
 <script setup>
-import { delProduct } from "@/api/cost/product";
 import imgLists from "./imgLists.vue";
-const ids = ref([])
 const { proxy } = getCurrentInstance();
 const { scene, subject } = proxy.useDict('scene', 'subject');
 const queryParams = defineModel('queryParams', { type: Object, default: () => ({}) });
