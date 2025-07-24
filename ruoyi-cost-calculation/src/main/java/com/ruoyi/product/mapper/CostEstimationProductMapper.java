@@ -54,7 +54,6 @@ public interface CostEstimationProductMapper
     public List<CostEstimationProduct> selectCostEstimationProductList(CostEstimationProduct costEstimationProduct);
 
 
-    List<Map<String,Object>> selectCostEstimationApprovalcbReport(Map<String,Object> map);
 
     /**
      * 新增产品基本信息
