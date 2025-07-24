@@ -341,6 +341,13 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
         return list;
     }
 
+
+
+    public List<Map<String,Object>>  selectCostEstimationApprovalcbReport(Map<String,Object> map) {
+        return  costEstimationApprovalMainMapper.selectCostEstimationApprovalcbReport(map);
+    }
+
+
     /**
      * 新增成本测算审批主
      *

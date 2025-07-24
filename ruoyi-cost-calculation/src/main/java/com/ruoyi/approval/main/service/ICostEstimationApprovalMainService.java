@@ -37,7 +37,17 @@ public interface ICostEstimationApprovalMainService
      */
     public List<CostEstimationApprovalMain> selectCostEstimationApprovalMainList(CostEstimationApprovalMain costEstimationApprovalMain);
 
+
     List<Map<String,Object>> selectCostEstimationApprovallistOfProduct(Map<String,Object> map);
+
+    /**
+     *
+     * @param map
+     * @return
+     *
+     */
+    List<Map<String,Object>> selectCostEstimationApprovalcbReport(Map<String,Object> map);
+
 
 
     public JSONObject callFeishuApi(String url, HttpMethod method, Object requestBody, String accessToken);

@@ -285,6 +285,17 @@ public class CostEstimationApprovalMainController extends BaseController {
         return getDataTable(list);
     }
 
+
+    @PreAuthorize("@ss.hasPermi('approval:main:cbReport')")
+    @GetMapping("/cbReport")
+    public TableDataInfo cbReport(@RequestParam Map<String, Object> map) {
+        startPage();
+        log.info("cbReport:{}", map);
+        List<Map<String, Object>> list = costEstimationApprovalMainService.selectCostEstimationApprovalcbReport(map);
+        return getDataTable(list);
+    }
+
+
     /**
      * 导出成本测算审批主列表
      */

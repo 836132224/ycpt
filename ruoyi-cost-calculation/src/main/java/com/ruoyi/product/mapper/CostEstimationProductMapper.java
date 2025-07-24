@@ -53,6 +53,9 @@ public interface CostEstimationProductMapper
     @DataScope(deptAlias = "d", userAlias = "u")
     public List<CostEstimationProduct> selectCostEstimationProductList(CostEstimationProduct costEstimationProduct);
 
+
+    List<Map<String,Object>> selectCostEstimationApprovalcbReport(Map<String,Object> map);
+
     /**
      * 新增产品基本信息
      * 
