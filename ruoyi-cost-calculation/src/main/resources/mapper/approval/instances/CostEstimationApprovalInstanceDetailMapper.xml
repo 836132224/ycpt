@@ -163,5 +163,19 @@
         FROM cost_estimation_approval_instance_detail
         WHERE instance_code = #{instanceCode}
     </select>
+    <select id="selectTimeLineDetail"
+            resultType="com.ruoyi.approval.instances.domain.CostEstimationApprovalTimeline">
+        SELECT
+        instance_code AS instanceCode,
+        create_time AS createTime,
+        type AS  type,
+        node_key AS nodeKey,
+        task_id AS taskId,
+        open_id AS openId,
+        user_id AS userId
+        FROM cost_estimation_approval_timeline
+        WHERE instance_code = #{instanceCode} and task_id = #{taskId}
+        ORDER BY create_time ASC
+    </select>
 
 </mapper>

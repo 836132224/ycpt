@@ -492,7 +492,7 @@ public class PriceMechanismFillingMainServiceImpl implements IPriceMechanismFill
             priceMechanismActivity.setActivityRedEnvelope(null);
             priceMechanismActivity.setActivityShoppingGoldRecharge(null);
             priceMechanismActivity.setActivityShoppingGoldEarned(null);
-            priceMechanismActivity.setHas88vip(0);
+            priceMechanismActivity.setHas88vip(1);
             priceMechanismActivity.setActivityDetails("");
             priceMechanismActivity.setPackageDiscountRate(null);
             priceMechanismActivity.setSecondHandStatus(null);

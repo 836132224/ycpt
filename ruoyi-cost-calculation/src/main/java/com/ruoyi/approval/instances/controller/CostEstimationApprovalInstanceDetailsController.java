@@ -94,6 +94,21 @@ public class CostEstimationApprovalInstanceDetailsController extends BaseControl
             System.out.println("Instance Code: " + instanceCode);
             System.out.println("审批实例数据："+ instance);
         }
+
+        // 插入时间线
+        JSONArray timelineList = approval.getJSONArray("timeline");
+        for (int k = 0; k < timelineList.size(); k++) {
+            JSONObject timeJson = timelineList.getJSONObject(k);
+            CostEstimationApprovalTimeline timeline = new CostEstimationApprovalTimeline();
+            timeline.setInstanceCode(instance.getInstanceCode());
+            timeline.setCreateTime(DateUtils.formatTimestamp(timeJson.getLong("create_time")));
+            timeline.setType(timeJson.getString("type"));
+            timeline.setNodeKey(timeJson.getString("node_key"));
+            timeline.setTaskId(timeJson.getString("task_id"));
+            timeline.setOpenId(timeJson.getString("open_id"));
+            timeline.setUserId(timeJson.getString("user_id"));
+            instanceService.insertTimeline(timeline);
+        }
         return AjaxResult.success(jsonObject);
     }
 

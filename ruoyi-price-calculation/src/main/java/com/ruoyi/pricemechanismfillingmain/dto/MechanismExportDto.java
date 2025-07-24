@@ -43,7 +43,7 @@ public class MechanismExportDto extends BaseEntity {
     /** 审批结束时间 */
     @Excel(name = "审批结束日期", width = 30, dateFormat = "yyyy-MM-dd")
     @JsonFormat(pattern = "yyyy-MM-dd")
-    private Date approvalEndTime;
+    private String approvalEndTime;
 
     /** 机制状态（0:未发起 1:已取消 2:审批中 3:已通过 4:已拒绝） */
     @Excel(name = "机制状态",readConverterExp = "0=未发起,1=已取消,2=审批中,3=已通过,4=已拒绝")

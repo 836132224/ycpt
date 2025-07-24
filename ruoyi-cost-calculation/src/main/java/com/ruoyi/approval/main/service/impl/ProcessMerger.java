@@ -35,9 +35,9 @@ public class ProcessMerger {
         String mergedStatus;
         if (statuses.contains("进行中")) {
             mergedStatus = "进行中";
-        } else if (statuses.contains("未开始")) {
-            mergedStatus = "未开始";
-        } else {
+        } else if (statuses.contains("未开始") || statuses.contains("待审批")) {
+            mergedStatus = "待审批";
+        } else  {
             mergedStatus = "结束";
         }
         merged.setStatus(mergedStatus);

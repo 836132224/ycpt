@@ -48,6 +48,10 @@ public class CostEstimationProduct extends BaseEntity
     @Excel(name = "建议零售价")
     private BigDecimal msrp;
 
+    /** 零售价区间 */
+    @Excel(name = "零售价区间")
+    private String msrpRange;
+
     /** 产品等级 */
     @Excel(name = "产品等级")
     private String productGrade;
@@ -97,6 +101,13 @@ public class CostEstimationProduct extends BaseEntity
     /** 产品基本信息附件信息 */
     private List<CostEstimationProductFile> costEstimationProductFileList;
 
+    public String getMsrpRange() {
+        return msrpRange;
+    }
+
+    public void setMsrpRange(String msrpRange) {
+        this.msrpRange = msrpRange;
+    }
 
     public String getBaseUnit() {
         return baseUnit;
