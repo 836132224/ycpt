@@ -157,7 +157,6 @@
 </template>
 
 <script setup>
-import dayjs from 'dayjs'
 import tableItem from "./tableItem.vue";
 import calculationDialog from "./calculation.vue";
 import useUserStore from "@/store/modules/user";

@@ -7,7 +7,12 @@
         <el-row :gutter="10">
           <el-col :span="12">
             <el-form-item label="零售价" prop="msrp">
-              <el-input v-model="formModel.msrp" placeholder="请输入零售价" disabled />
+              <el-input v-model="formModel.msrp" placeholder="请输入零售价" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="建议零售价区间" prop="msrpRange">
+              <el-input v-model="formModel.msrpRange" placeholder="请输入零售价区间" disabled />
             </el-form-item>
           </el-col>
           <el-col :span="12">
@@ -120,9 +125,9 @@ const resultpriceInfo = defineModel('resultpriceInfo', { type: Object, default: 
 // const formModel = defineModel('form', { type: Object, default: () => ({}) });
 const emit = defineEmits(['submit']);
 const validateRoi = (rule, value, callback) => {
-  const regex = /^(?:\d+(?:\.\d{1,3})?)?$/; // 正则表达式，匹配整数或两位小数
+  const regex = /^(?:\d+(?:\.\d{1,2})?)?$/; // 正则表达式，匹配整数或两位小数
   if (!regex.test(value)) {
-    callback(new Error('只能输入数字格式，小数保留三位'));
+    callback(new Error('只能输入数字格式，小数保留2位'));
   } else {
     callback()
   }
@@ -157,6 +162,7 @@ const { formModel, rules } = toRefs(data);
 watch(() => resultpriceInfo.value, (newVal, oldVal) => {
   if (newVal.title === '新增测算结果') {
     formModel.value.msrp = newVal.msrp
+    formModel.value.msrpRange = newVal.msrpRange
   }
   if (newVal.title === '编辑测算结果' && newVal.open) {
     handleUpdate(newVal.id)

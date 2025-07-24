@@ -62,6 +62,7 @@ const columnList = ref([
   { label: '预估成本', prop: 'estimatedCost', formatter: (v) => proxy.$formatNumber(v?.toFixed(2)) },
   { label: '包装结构图', prop: 'costEstimationProductFileList', width: 180, formatter: (v) => v.length > 0 ? '有' : '无' },
   { label: '需求场景', prop: 'scene', formatter: (v) => scene.value.find(item => item.value == v)?.label },
+  { label: '创建时间', prop: 'createTime', formatter: (v) => v },
 ])
 watch(() => [queryParams.value, apiName.value], ([newVal, newApi], oldVal) => {
   console.log(newVal, 'sss');

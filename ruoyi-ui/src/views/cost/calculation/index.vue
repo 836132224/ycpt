@@ -53,7 +53,7 @@
         </el-form>
         <div style="align-self: end;margin-top: 10px;">
           <el-button type="primary" @click="submitForm">保存</el-button>
-          <el-button @click="cancelForm">取消</el-button>
+          <el-button @click="cancelForm">清空</el-button>
         </div>
       </div>
       <el-divider content-position="center">产品列表</el-divider>
@@ -81,13 +81,38 @@ import calculationTable from "../componts/calculationTable.vue";
 
 const { proxy } = getCurrentInstance();
 const validateRoi = (rule, value, callback) => {
-  const regex = /^(?:\d+(?:\.\d{1,3})?)?$/; // 正则表达式，匹配整数或两位小数
+  const regex = /^(?:\d+(?:\.\d{1,2})?)?$/; // 正则表达式，匹配整数或两位小数
   if (value) {
     if (!regex.test(value)) {
-      callback(new Error('只能输入数字格式，小数保留三位'));
+      callback(new Error('只能输入数字格式，小数保留2位'));
     } else {
       callback()
     }
+  } else {
+    callback()
+  }
+}
+const validateMsrpVal = (rule, value, callback) => {
+  console.log(value, productInfo.value.form.msrpRange);
+  if (!productInfo.value.form.msrpRange && !value) {
+    callback(new Error('建议零售价不能为空'))
+  } else {
+    const regex = /^(?:\d+(?:\.\d{1,2})?)?$/
+    if (!regex.test(value)) {
+      if (productInfo.value.form.msrpRange) {
+        callback()
+      } else {
+        callback(new Error('只能输入数字格式，小数保留2位'));
+      }
+    } else {
+      callback()
+    }
+  }
+}
+const validateVal = (rule, value, callback) => {
+  console.log(value, productInfo.value.form.msrp);
+  if (!productInfo.value.form.msrp && !value) {
+    callback(new Error('建议零售价区间不能为空'));
   } else {
     callback()
   }
@@ -160,8 +185,10 @@ const productInfo = ref({
       { required: true, message: "生产企业不能为空", trigger: "change" }
     ],
     msrp: [
-      { required: true, message: "建议零售价不能为空", trigger: "blur" },
-      { validator: validateRoi, trigger: 'blur' }
+      { validator: validateMsrpVal, trigger: 'blur' }
+    ],
+    msrpRange: [
+      { validator: validateVal, trigger: 'blur' }
     ],
     estimatedCost: [
       { validator: validateRoi, trigger: 'blur' }

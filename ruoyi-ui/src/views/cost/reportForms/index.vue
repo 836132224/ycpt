@@ -1,0 +1,194 @@
+<template>
+  <div class="app-container">
+    <el-form :model="queryParams" ref="queryRef" :inline="true" label-width="108px">
+      <el-row :gutter="20" class="mb8">
+        <el-col :xs="24" :sm="24" :md="12" :lg="8" :xl="6">
+          <el-form-item label="产品编码" prop="productCode" style="width: 100%;">
+            <el-input v-model="queryParams.productCode" placeholder="请输入产品编码" clearable @keyup.enter="handleQuery" />
+          </el-form-item>
+        </el-col>
+        <el-col :xs="24" :sm="24" :md="12" :lg="8" :xl="6">
+          <el-form-item label="产品名称" prop="productName" style="width: 100%;">
+            <el-input v-model="queryParams.productName" placeholder="请输入产品名称" clearable @keyup.enter="handleQuery" />
+          </el-form-item>
+        </el-col>
+        <el-col :xs="24" :sm="24" :md="12" :lg="8" :xl="6">
+          <el-form-item label="测算时间" prop="expectedTime" style="width: 100%;">
+            <el-date-picker v-model="queryParams.expectedTime" type="datetimerange" range-separator="-"
+              start-placeholder="开始日期" end-placeholder="结束日期" value-format="YYYY-MM-DD HH:mm:ss" style="width: 100%" />
+          </el-form-item>
+        </el-col>
+        <el-col :xs="24" :sm="24" :md="12" :lg="8" :xl="6">
+          <el-form-item label="生产企业" prop="subject" style="width: 100%;">
+            <el-select v-model="queryParams.subject" placeholder="请选择生产企业" clearable>
+              <el-option v-for="dict in subject" :key="dict.value" :label="dict.label" :value="dict.value" />
+            </el-select>
+          </el-form-item>
+        </el-col>
+        <el-col :xs="24" :sm="24" :md="12" :lg="8" :xl="6">
+          <el-form-item>
+            <el-button type="primary" icon="Search" @click="handleQuery">搜索</el-button>
+            <el-button icon="Refresh" @click="resetQuery">重置</el-button>
+          </el-form-item>
+        </el-col>
+      </el-row>
+    </el-form>
+    <el-table v-loading="loading" :data="productList" row-key="id" ref="tableRef" height="60vh" max-height="60vh">
+      <el-table-column :label="item.label" align="center" :props="item.props" :fixed="item.fixed"
+        v-for="item in columnList" :key="item.id" :width="item.width">
+        <template #default="scope">
+          <span v-if="item.props === 'def14'">
+            <el-button link type="primary" @click="handleClick(scope.row, item.props)"
+              v-if="scope.row.def14?.length > 0"> 查看
+            </el-button>
+            <span v-else>-</span>
+          </span>
+          <span v-else-if="item.props === 'def19' || item.props === 'def21'">
+            <el-button link type="primary" @click="handleClick(scope.row, item.props)"
+              v-if="scope.row.def19 !== '是' || scope.row.def21 !== '是'">
+              是
+            </el-button>
+            <!-- <span v-else>否</span> -->
+          </span>
+          <span v-else :style="{ color: fixNanhai(scope.row[item.props], item.props) }">{{
+            item.formatter(scope.row[item.props])
+          }}</span>
+        </template>
+      </el-table-column>
+    </el-table>
+    <pagination v-show="total > 0" :total="total" v-model:page="queryParams.pageNum"
+      v-model:limit="queryParams.pageSize" @pagination="getList" />
+
+    <el-dialog v-model="prevListVisible" title="包装结构图缩略图" :before-close="handleClose" append-to-body draggable
+      destroy-on-close>
+      <imgLists v-model:fileList="prevList" v-model:prevType="prevType"></imgLists>
+    </el-dialog>
+    <packPriceListVue v-model:packPriceList="packPriceList" v-model:apiName="packPriceList.apiName"
+      ref="packPriceListRef" v-model:isTrue="packPriceList.isTrue">
+    </packPriceListVue>
+  </div>
+</template>
+
+<script setup name="ProcessStatus">
+import packPriceListVue from "../componts/packPriceList.vue";
+import imgLists from "../componts/imgLists.vue";
+import { getProcess, listOfProduct } from "@/api/cost/index.js";
+import { parseTime } from "@/utils/ruoyi.js";
+
+const { proxy } = getCurrentInstance();
+const { scene, subject } = proxy.useDict('scene', 'subject');
+
+const stepList = ref([])
+const prevListVisible = ref(false)
+const prevList = ref([])
+const prevType = ref('view')
+const productList = ref([])
+const stepListOpen = ref(false)
+const loading = ref(false)
+const total = ref(0)
+const tableRef = ref(null)
+const packPriceList = ref({
+  apiName: null,
+  isTrue: false,
+  open: false,
+  id: null,
+  title: null
+})
+const columnList = ref([
+  { id: 1, label: '测算时间', props: 'def1', formatter: (v) => parseTime(v, '{y}-{m}-{d}'), width: 120, fixed: 'left' },
+  { id: 2, label: '生产企业', props: 'def2', formatter: (v) => subject.value.find(item => item.value == v)?.label },
+  { id: 3, label: '审批编号', props: 'def3', formatter: (v) => v, width: 120, },
+  { id: 4, label: '产品编码', props: 'def4', formatter: (v) => v, width: 180, },
+  { id: 5, label: '产品名称', props: 'def5', formatter: (v) => v, width: 180, },
+  { id: 6, label: '产品简称', props: 'def6', formatter: (v) => v, width: 180, },
+  { id: 7, label: '规格', props: 'def7', formatter: (v) => v },
+  { id: 8, label: '计量单位', props: 'def8', formatter: (v) => v },
+  { id: 9, label: '建议零售价', props: 'def9', width: 120, formatter: (v) => proxy.$formatNumber(v?.toFixed(2)) },
+  { id: 10, label: '产品级别', props: 'def10', formatter: (v) => v },
+  { id: 11, label: '主控渠道', props: 'def11', formatter: (v) => v },
+  { id: 12, label: '预计上市时间', props: 'def12', width: 120, formatter: (v) => parseTime(v, '{y}-{m}-{d}'), },
+  { id: 13, label: '预估成本', props: 'def13', width: 120, formatter: (v) => proxy.$formatNumber(v?.toFixed(2)), },
+  { id: 14, label: '包装结构图', props: 'def14', width: 100, formatter: (v) => v.length > 0 ? '查看' : '-' },
+  { id: 15, label: '需求场景', props: 'def15', formatter: (v) => scene.value.find(item => item.value == v)?.label },
+  { id: 16, label: '产品PM', props: 'def16', formatter: (v) => v, },
+  { id: 17, label: '配方确认结果', props: 'def17', formatter: (v) => v, },
+  { id: 18, label: '配方维护员', props: 'def18', formatter: (v) => v, },
+  { id: 19, label: '内包材是否报价', props: 'def19', formatter: (v) => v, },
+  { id: 20, label: '内包材采购员', props: 'def20', formatter: (v) => v, },
+  { id: 21, label: '外包材是否报价', props: 'def21', formatter: (v) => v, },
+  { id: 22, label: '外包材采购员', props: 'def22', formatter: (v) => v, },
+  { id: 23, label: '生产工时是否上报', props: 'def23', formatter: (v) => v, },
+  { id: 24, label: '工时上报员', props: 'def24', formatter: (v) => v, },
+  { id: 25, label: '原料成本', props: 'def25', formatter: (v) => v, },
+  { id: 26, label: '包材成本', props: 'def26', formatter: (v) => v, },
+  { id: 27, label: '内包材成本', props: 'def27', formatter: (v) => v, },
+  { id: 28, label: '外包材成本', props: 'def28', formatter: (v) => v, },
+  { id: 29, label: '直接人工', props: 'def29', formatter: (v) => v, },
+  { id: 30, label: '制造费用', props: 'def30', formatter: (v) => v, },
+  { id: 31, label: '成本合计', props: 'def31', formatter: (v) => v, },
+  { id: 32, label: '原料占比', props: 'def32', formatter: (v) => (v?.toFixed(2)) + '%', },
+  { id: 33, label: '包材成本占比', props: 'def33', formatter: (v) => (v?.toFixed(2)) + '%', },
+  { id: 34, label: '直接人工占比', props: 'def34', formatter: (v) => (v?.toFixed(2)) + '%', },
+  { id: 35, label: '制造费用占比', props: 'def35', formatter: (v) => (v?.toFixed(2)) + '%', },
+  { id: 36, label: '原料占零售价比例', props: 'def36', formatter: (v) => (v?.toFixed(2)) + '%', },
+  { id: 37, label: '包材占零售价比例', props: 'def37', formatter: (v) => (v?.toFixed(2)) + '%', },
+  { id: 38, label: '直接材料占零售价比例', props: 'def38', formatter: (v) => (v?.toFixed(2)) + '%', },
+  { id: 39, label: '备注', props: 'def39', formatter: (v) => v, },
+])
+const queryParams = ref({
+  pageNum: 1,
+  pageSize: 10,
+  expectedTime: []
+})
+function handleStep (row) {
+  stepListOpen.value = false
+  getProcess({ instanceCode: row.approvalId }).then(res => {
+    stepList.value = res.data
+    stepListOpen.value = true
+  })
+}
+
+function getList () {
+  loading.value = true
+  const params = { ...queryParams.value }
+  if (queryParams.value.expectedTime.length > 0) {
+    params.startTime = queryParams.value.expectedTime[0]
+    params.endTime = queryParams.value.expectedTime[1]
+  }
+  listOfProduct(params).then(res => {
+    productList.value = res.rows
+    total.value = res.total
+    loading.value = false
+  })
+}
+
+/** 搜索按钮操作 */
+function handleQuery () {
+  queryParams.value.pageNum = 1;
+  getList()
+}
+
+/** 重置按钮操作 */
+function resetQuery () {
+  proxy.resetForm("queryRef");
+  handleQuery();
+}
+function handleClick (row, prop) {
+  if (prop === 'def14') {
+    prevListVisible.value = true
+    prevList.value = row.fileList
+  } else {
+    packPriceList.value.open = true
+    packPriceList.value.title = '查看包材报价'
+  }
+}
+function handleClose () {
+  prevListVisible.value = false
+}
+function fixNanhai (val, props) {
+  if (props === 'def38') {
+    return val ? (val > 5 ? '#f56c6c' : '') : ''
+  }
+}
+getList()
+</script>

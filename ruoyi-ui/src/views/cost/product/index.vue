@@ -86,10 +86,10 @@ const title = ref("");
 const apiName = ref(listProduct)
 const submitLoad = ref(false)
 const validateRoi = (rule, value, callback) => {
-  const regex = /^(?:\d+(?:\.\d{1,3})?)?$/; // 正则表达式，匹配整数或两位小数
+  const regex = /^(?:\d+(?:\.\d{1,2})?)?$/; // 正则表达式，匹配整数或两位小数
   if (value) {
     if (!regex.test(value)) {
-      callback(new Error('只能输入数字格式，小数保留三位'));
+      callback(new Error('只能输入数字格式，小数保留2位'));
     } else {
       callback()
     }
@@ -97,6 +97,32 @@ const validateRoi = (rule, value, callback) => {
     callback()
   }
 }
+const validateMsrpVal = (rule, value, callback) => {
+  console.log(value, form.value.msrpRange);
+  if (!form.value.msrpRange && !value) {
+    callback(new Error('建议零售价不能为空'))
+  } else {
+    const regex = /^(?:\d+(?:\.\d{1,2})?)?$/
+    if (!regex.test(value)) {
+      if (form.value.msrpRange) {
+        callback()
+      } else {
+        callback(new Error('只能输入数字格式，小数保留2位'));
+      }
+    } else {
+      callback()
+    }
+  }
+}
+const validateVal = (rule, value, callback) => {
+  console.log(value, form.value.msrp);
+  if (!form.value.msrp && !value) {
+    callback(new Error('建议零售价区间不能为空'));
+  } else {
+    callback()
+  }
+}
+
 const rules = ref({
   createTime: [
     { required: true, message: "创建时间不能为空", trigger: "blur" }
@@ -123,8 +149,10 @@ const rules = ref({
     { required: true, message: "生产企业不能为空", trigger: "change" }
   ],
   msrp: [
-    { required: true, message: "建议零售价不能为空", trigger: "blur" },
-    { validator: validateRoi, trigger: 'blur' }
+    { validator: validateMsrpVal, trigger: 'blur' }
+  ],
+  msrpRange: [
+    { validator: validateVal, trigger: 'blur' }
   ],
   estimatedCost: [
     { validator: validateRoi, trigger: 'blur' }
@@ -237,9 +265,9 @@ function handleUpdate (row) {
 
 /** 提交按钮 */
 function submitForm () {
-  submitLoad.value = true
   proxy.$refs["productRef"].validate(valid => {
     if (valid) {
+      submitLoad.value = true
       if (form.value.id != null) {
         updateProduct(form.value).then(response => {
           proxy.$modal.msgSuccess("修改成功");

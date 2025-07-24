@@ -247,6 +247,7 @@ function handleAddQuote (row) {
   addPriceListRef.value.reset();
   resultpriceInfo.value.id = row?.def3 ? JSON.parse(row?.def3)?.id : null
   resultpriceInfo.value.msrp = row.msrp
+  resultpriceInfo.value.msrpRange = row.msrpRange
   resultpriceInfo.value.open = true;
   resultpriceInfo.value.title = '新增测算结果'
 }

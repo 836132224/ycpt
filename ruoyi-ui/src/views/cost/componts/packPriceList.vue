@@ -52,7 +52,7 @@
           <el-button @click="cancel">取消报价</el-button>
         </div>
       </template>
-      <template #footer v-else>
+      <template #footer v-else v-if="isTrue">
         <div class="dialog-footer">
           <el-button type="primary" @click="toadd">新增报价</el-button>
         </div>
@@ -67,6 +67,8 @@ const emit = defineEmits(['selection-change', 'update', 'delete', 'addQuote', 'e
 const packPriceList = defineModel('packPriceList', { type: Object, default: () => ({}) });
 const apiName = defineModel('apiName', { type: Function, default: () => { } });
 const queryMaxApi = defineModel('queryMaxApi', { type: Function, default: () => { } });
+const isTrue = defineModel('isTrue', { type: Boolean, default: true });
+
 const loading = ref(false)
 const quotationList = ref({})
 const currKey = ref(null)

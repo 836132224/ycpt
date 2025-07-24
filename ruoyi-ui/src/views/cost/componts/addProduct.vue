@@ -32,6 +32,11 @@
         </el-form-item>
       </el-col>
       <el-col :span="6">
+        <el-form-item label="零售价区间" prop="msrpRange">
+          <el-input v-model.trim="formModel.msrpRange" placeholder="请输入建议零售价区间" clearable />
+        </el-form-item>
+      </el-col>
+      <el-col :span="6">
         <el-form-item label="产品等级" prop="productGrade">
           <el-input v-model.trim="formModel.productGrade" placeholder="请输入产品等级" clearable />
         </el-form-item>
