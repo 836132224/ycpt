@@ -26,8 +26,15 @@
               <el-table-column :label="item.label" align="center" :prop="item.prop" v-for="item in columnList"
                 :key="item.prop" show-overflow-tooltip>
                 <template #default="scope">
-                  <el-input v-model.trim="scope.row[item.prop]" :placeholder="`请输入${item.label}`"
-                    v-if="scope.row.isClick" clearable />
+                  <div v-if="scope.row.isClick">
+                    <el-input v-model.trim="scope.row[item.prop]" :placeholder="`请输入${item.label}`" clearable
+                      v-if="item.prop !== 'def3'" />
+                    <el-select v-model.trim="scope.row[item.prop]" placeholder="请选择计量单位" clearable
+                      v-if="item.prop === 'def3'">
+                      <el-option v-for="dict in baseUnitList" :key="dict.value" :label="dict.label"
+                        :value="dict.value"></el-option>
+                    </el-select>
+                  </div>
                   <span v-else>{{ scope.row[item.prop] }}</span>
                 </template>
               </el-table-column>
@@ -47,12 +54,12 @@
       </div>
       <template #footer v-if="packPriceList.title === '新增内包材报价' || packPriceList.title === '新增外包材报价'">
         <div class="dialog-footer">
-          <el-button type="primary" @click="confirmEvent(1)">暂存报价</el-button>
-          <el-button type="primary" @click="confirmEvent(2)">提交报价</el-button>
+          <el-button type="primary" @click="confirmEvent(1)">提交报价</el-button>
+          <el-button type="primary" @click="confirmEvent(2)">确认报价</el-button>
           <el-button @click="cancel">取消报价</el-button>
         </div>
       </template>
-      <template #footer v-else v-if="isTrue">
+      <template #footer v-else>
         <div class="dialog-footer">
           <el-button type="primary" @click="toadd">新增报价</el-button>
         </div>
@@ -62,6 +69,7 @@
   </div>
 </template>
 <script setup>
+import { getBipDW } from '@/api/cost/index'
 const { proxy } = getCurrentInstance();
 const emit = defineEmits(['selection-change', 'update', 'delete', 'addQuote', 'export', 'toadd'])
 const packPriceList = defineModel('packPriceList', { type: Object, default: () => ({}) });
@@ -74,7 +82,7 @@ const quotationList = ref({})
 const currKey = ref(null)
 const queryKey = ref(null)
 const regex = /^(?:\d+(?:\.\d{1,2})?)$/
-
+const baseUnitList = ref([])
 const queryParams = ref({
   createTime: null,
   approvalDetailsId: null,
@@ -270,5 +278,15 @@ function handleExportQuote () {
 function toadd () {
   emit('toadd')
 }
+async function getBipDWList () {
+  const res = await getBipDW()
+  baseUnitList.value = res.data.map(res => {
+    return {
+      label: res.name,
+      value: res.name
+    }
+  })
+}
+getBipDWList()
 </script>
 <style></style>

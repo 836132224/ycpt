@@ -23,7 +23,11 @@
       </el-col>
       <el-col :span="6">
         <el-form-item label="计量单位" prop="baseUnit">
-          <el-input v-model.trim="formModel.baseUnit" placeholder="请输入计量单位" clearable />
+          <el-select v-model.trim="formModel.baseUnit" placeholder="请选择计量单位" clearable>
+            <el-option v-for="dict in baseUnitList" :key="dict.value" :label="dict.label"
+              :value="dict.value"></el-option>
+          </el-select>
+          <!-- <el-input v-model.trim="formModel.baseUnit" placeholder="请输入计量单位" clearable /> -->
         </el-form-item>
       </el-col>
       <el-col :span="6">
@@ -91,6 +95,7 @@
 </template>
 <script setup>
 import imgLists from "./imgLists.vue";
+import { getBipDW } from "@/api/cost/index";
 import { getToken } from "@/utils/auth";
 
 const { proxy } = getCurrentInstance();
@@ -102,7 +107,7 @@ const titleModel = defineModel('title', { type: String, default: '' });
 const formModel = defineModel('form', { type: Object, default: () => ({}) });
 console.log(formModel.value, 'formModel');
 const uploadLoading = ref(false)
-
+const baseUnitList = ref([])
 const upload = reactive({
   // 是否显示弹出层（用户导入）
   open: false,
@@ -143,4 +148,14 @@ function handleFileError (error, uploadFile, uploadFiles) {
   upload.isUploading = false;
   uploadLoading.value = false;
 }
+async function getBipDWList () {
+  const res = await getBipDW()
+  baseUnitList.value = res.data.map(res => {
+    return {
+      label: res.name,
+      value: res.name
+    }
+  })
+}
+getBipDWList()
 </script>
