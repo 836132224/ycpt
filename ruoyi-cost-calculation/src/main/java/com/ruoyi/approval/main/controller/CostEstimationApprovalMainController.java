@@ -189,6 +189,12 @@ public class CostEstimationApprovalMainController extends BaseController {
             return AjaxResult.error("审批失败: " + e.getMessage());
         }
     }
+    @GetMapping("/resetPackDef2")
+    public AjaxResult resetPackDef2(@RequestParam Map<String, Object> params) {
+        costEstimationApprovalMainService.resetPackDef2(params);
+        return AjaxResult.success();
+    }
+
 
 
     /**

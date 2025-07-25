@@ -657,6 +657,21 @@
         </trim>
         where id = #{id}
     </update>
+
+
+    <update id="resetPackDef2" parameterType="java.util.Map">
+        UPDATE
+        cost_estimation_in_pack_price
+        set def2 = ''
+        where id =#{id};
+
+        UPDATE
+        cost_estimation_out_pack_price
+        set def2 = ''
+        where id =#{id};
+
+    </update>
+
     <update id="updateBatch">
         <foreach collection="list" item="item" separator=";">
             UPDATE cost_estimation_approval_main
