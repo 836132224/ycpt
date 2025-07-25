@@ -64,7 +64,7 @@
       <imgLists v-model:fileList="prevList" v-model:prevType="prevType"></imgLists>
     </el-dialog>
     <packPriceListVue v-model:packPriceList="packPriceList" v-model:apiName="packPriceList.apiName"
-      ref="packPriceListRef" v-model:isTrue="packPriceList.isTrue">
+      ref="packPriceListRef">
     </packPriceListVue>
   </div>
 </template>
@@ -74,7 +74,8 @@ import packPriceListVue from "../componts/packPriceList.vue";
 import imgLists from "../componts/imgLists.vue";
 import { cbReport } from "@/api/cost/index.js";
 import { parseTime } from "@/utils/ruoyi.js";
-
+import { listNoPageInpackprice } from "@/api/cost/inpackprice";
+import { listNoPageOutpackprice } from "@/api/cost/outpackprice";
 const { proxy } = getCurrentInstance();
 const { scene, subject } = proxy.useDict('scene', 'subject');
 
@@ -89,7 +90,6 @@ const total = ref(0)
 const tableRef = ref(null)
 const packPriceList = ref({
   apiName: null,
-  isTrue: false,
   open: false,
   id: null,
   title: null
@@ -169,9 +169,11 @@ function resetQuery () {
 function handleClick (row, prop) {
   if (prop === 'def14') {
     prevListVisible.value = true
-    prevList.value = row.fileList
+    prevList.value = row.def14
   } else {
+    packPriceList.value.apiName = prop == 'def19' ? listNoPageInpackprice : listNoPageOutpackprice
     packPriceList.value.open = true
+    packPriceList.value.id = prop == 'def19' ? row.def19_id : row.def21_id
     packPriceList.value.title = '查看包材报价'
   }
 }
