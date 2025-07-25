@@ -107,4 +107,12 @@ public interface CostEstimationApprovalDetailsMapper
     List<SysUserDetails> selectSJUserDetails();
 
     int deleteBatchByApprovalNo(String approvalNo);
+
+    /**
+     * 根据主表ID查询子表数据
+     *
+     * @param id 主表ID
+     * @return List<CostEstimationApprovalDetails>
+     */
+    List<CostEstimationApprovalDetails> selectByMainId(Long approvalId);
 }

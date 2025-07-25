@@ -62,4 +62,10 @@ public interface ICostEstimationApprovalDetailsService
 
     int insertBatch(List<CostEstimationApprovalDetails> costEstimationApprovalDetailsList);
 
+    /**
+     * 根据主表id获取明细数据
+     * @param id
+     * @return
+     */
+    List<CostEstimationApprovalDetails> selectByMainId(Long id);
 }

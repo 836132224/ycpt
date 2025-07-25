@@ -3,6 +3,7 @@ package com.ruoyi.feishu.service.impl;
 import com.alibaba.fastjson2.JSON;
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.gson.JsonParser;
 import com.lark.oapi.Client;
@@ -62,6 +63,10 @@ public class FeishuApprovalServiceImpl implements FeishuApprovalService {
 
     private static final String WITHDRAW_URL =
             "https://open.feishu.cn/open-apis/corehr/v2/process_withdraw/{process_id}";
+
+    //退回审批
+    private static final String SPECIFIED_ROLLBACK_URL =
+            "https://open.feishu.cn/open-apis/approval/v4/instances/specified_rollback";
 
     private String feishuApiUrl = "https://open.feishu.cn/open-apis";
 
@@ -138,6 +143,57 @@ public class FeishuApprovalServiceImpl implements FeishuApprovalService {
             }
         } catch (Exception e) {
             log.error("撤回审批实例失败", e);
+            return false;
+        }
+    }
+
+
+    /**
+     * 退回审批实例
+     * @param instanceCode 审批实例ID
+     * @param userId 操作人ID
+     * @param reason 退回原因
+     * @return 是否退回成功
+     */
+    @Override
+    public boolean rollbackApprovalInstance(String instanceCode,
+                                            String taskId,
+                                            String userId,
+                                            String[] nodeKey) {
+        try {
+            // 1. 获取访问令牌
+            String accessToken = getAccessToken();
+
+            // 2. 获取审批实例详情（用于获取taskId和taskDefKey）
+
+            // 3. 构建请求体
+            Map<String, Object> requestBody = new HashMap<>();
+            requestBody.put("user_id", userId);
+            requestBody.put("task_id", taskId); // 取第一个任务
+            requestBody.put("reason", "系统退回");
+            requestBody.put("task_def_key_list", nodeKey); // 退回至当前节点
+
+            // 4. 构建请求头
+            HttpHeaders headers = new HttpHeaders();
+            headers.setContentType(MediaType.APPLICATION_JSON);
+            headers.set("Authorization", "Bearer " + accessToken);
+
+            // 5. 发送请求
+            HttpEntity<Map<String, Object>> requestEntity = new HttpEntity<>(requestBody, headers);
+            ResponseEntity<String> response = restTemplate.postForEntity(
+                    SPECIFIED_ROLLBACK_URL, requestEntity, String.class);
+
+            // 6. 处理响应
+            if (response.getStatusCode().is2xxSuccessful()) {
+                JsonNode rootNode = objectMapper.readTree(response.getBody());
+                return rootNode.path("code").asInt() == 0;
+            } else {
+                log.error("退回审批失败，状态码：{}，响应：{}",
+                        response.getStatusCodeValue(), response.getBody());
+                return false;
+            }
+        } catch (Exception e) {
+            log.error("退回审批实例异常", e);
             return false;
         }
     }

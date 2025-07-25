@@ -131,4 +131,14 @@ public class CostEstimationApprovalDetailsFlowServiceImpl implements ICostEstima
     {
         return costEstimationApprovalDetailsFlowMapper.deleteCostEstimationApprovalDetailsFlowById(id);
     }
+
+    @Override
+    public CostEstimationApprovalDetailsFlow selectDetailsFlow(CostEstimationApprovalDetailsFlow flow) {
+        return costEstimationApprovalDetailsFlowMapper.selectDetailsFlow(flow);
+    }
+
+    @Override
+    public int updateStatus(CostEstimationApprovalDetailsFlow flow) {
+        return costEstimationApprovalDetailsFlowMapper.updateStatus(flow);
+    }
 }

@@ -69,4 +69,8 @@ public interface ICostEstimationApprovalDetailsFlowService
      * @return 结果
      */
     public int deleteCostEstimationApprovalDetailsFlowById(Long id);
+
+    CostEstimationApprovalDetailsFlow selectDetailsFlow(CostEstimationApprovalDetailsFlow flow);
+
+    int updateStatus(CostEstimationApprovalDetailsFlow flow);
 }

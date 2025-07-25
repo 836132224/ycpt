@@ -45,6 +45,30 @@ public class DateUtils extends org.apache.commons.lang3.time.DateUtils
         }
     }
 
+    /**
+     * 将 Date 转换为 LocalDateTime
+     * @param date Date对象
+     * @return LocalDateTime对象
+     */
+    public static LocalDateTime toLocalDateTime(Date date) {
+        if (date == null) {
+            return null;
+        }
+        return date.toInstant().atZone(ZoneId.systemDefault()).toLocalDateTime();
+    }
+
+    /**
+     * 将 LocalDateTime 转换为 Date
+     * @param localDateTime LocalDateTime对象
+     * @return Date对象
+     */
+    public static Date LocalDateTimetoDate(LocalDateTime localDateTime) {
+        if (localDateTime == null) {
+            return null;
+        }
+        return Date.from(localDateTime.atZone(ZoneId.systemDefault()).toInstant());
+    }
+
     public static String formatTimestamp(Long timestamp) {
         return formatTimestamp(timestamp, DEFAULT_PATTERN);
     }

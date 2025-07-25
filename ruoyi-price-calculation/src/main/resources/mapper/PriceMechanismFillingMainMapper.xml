@@ -601,7 +601,8 @@
         update price_mechanism_filling_main
         set
             mechanism_status = #{mechanismStatus},
-            approval_result = #{approvalResult}
+            approval_result = #{approvalResult},
+            def2 = #{def2}
         where approval_process_id = #{approvalProcessId}
     </update>
     <update id="updateEndTimeByInstanceId">

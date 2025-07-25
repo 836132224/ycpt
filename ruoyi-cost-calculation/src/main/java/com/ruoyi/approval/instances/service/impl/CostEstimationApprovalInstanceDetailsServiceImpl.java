@@ -73,9 +73,11 @@ public class CostEstimationApprovalInstanceDetailsServiceImpl implements ICostEs
             InstanceNode instanceNode = new InstanceNode();
             String taskId = instanceId.get(i).getTaskId();
             String openId = instanceId.get(i).getOpenId();
+            String nodeId = instanceId.get(i).getNodeId();
             instanceNode.setTaskId(taskId);
             instanceNode.setOpenId(openId);
             instanceNode.setInstanceCode(instanceCode);
+            instanceNode.setNodeId(nodeId);
             instanceNodes.add(instanceNode);
         }
         List<CostEstimationApprovalTimeline> timelinesList = instanceDetailsMapper.findTimelinesByInstanceId(instanceCode);
@@ -89,6 +91,16 @@ public class CostEstimationApprovalInstanceDetailsServiceImpl implements ICostEs
           instanceNodes.add(instanceNode);
         }
         return instanceNodes;
+    }
+
+    @Override
+    public CostEstimationApprovalInstanceDetail selectApprovalData(String instanceId) {
+        CostEstimationApprovalInstanceDetail detail = instanceDetailsMapper.findByInstance(instanceId);
+        List<CostEstimationApprovalTask> task = instanceDetailsMapper.findTaskByInstanceId(instanceId);
+        List<CostEstimationApprovalTimeline> timelineList = instanceDetailsMapper.findTimelinesByInstanceId(instanceId);
+        detail.setTaskList(task);
+        detail.setTimelineList(timelineList);
+        return detail;
     }
 
     public String saveApprovalData(String approvalCode){

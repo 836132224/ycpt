@@ -80,4 +80,7 @@ public interface CostEstimationApprovalDetailsFlowMapper
 
     List<CostEstimationApprovalDetailsFlow> selectFlowList(CostEstimationApprovalDetailsFlow costEstimationApprovalDetailsFlow);
 
+    CostEstimationApprovalDetailsFlow selectDetailsFlow(CostEstimationApprovalDetailsFlow flow);
+
+    int updateStatus(CostEstimationApprovalDetailsFlow flow);
 }

@@ -100,5 +100,7 @@ public interface FeishuApprovalService {
 
     boolean cancelApprovalInstance(String approvalCode, String instanceCode, String userId);
 
+    public boolean rollbackApprovalInstance(String instanceCode, String taskId, String userId, String[] nodeKey);
+
     public List<JSONObject> getPotentialTasks(String instanceCode);
 }

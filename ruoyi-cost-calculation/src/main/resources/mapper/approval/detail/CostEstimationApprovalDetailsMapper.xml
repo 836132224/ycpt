@@ -94,6 +94,10 @@
         on sys_user_role.user_id = sys_user.user_id
         where sys_role.role_key IN ('sj_cost_result', 'sj_cost_production_hours', 'sj_cost_out_pack_quotation', 'sj_in_pack_quotation', 'sj_cost_formula');
     </select>
+    <select id="selectByMainId" resultMap="CostEstimationApprovalDetailsResult">
+        <include refid="selectCostEstimationApprovalDetailsVo"/>
+        where 1 = 1 and del_flag = 0 and approval_id = #{approvalId}
+    </select>
 
     <insert id="insertCostEstimationApprovalDetails" parameterType="CostEstimationApprovalDetails">
         insert into cost_estimation_approval_details

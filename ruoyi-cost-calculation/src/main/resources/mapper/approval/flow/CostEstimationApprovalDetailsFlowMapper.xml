@@ -189,6 +189,12 @@
         from cost_estimation_approval_details_flow
         where 1=1 and del_flag = '0' and approval_status = '0'
     </select>
+    <select id="selectDetailsFlow" resultMap="CostEstimationApprovalDetailsFlowResult">
+        <include refid="selectCostEstimationApprovalDetailsFlowVo"/>
+        where 1=1 and del_flag = '0'
+        and approval_details_id = #{approvalDetailsId}
+        and login_name = #{loginName}
+    </select>
 
 
     <insert id="insertCostEstimationApprovalDetailsFlow" parameterType="CostEstimationApprovalDetailsFlow">
@@ -299,5 +305,11 @@
     <update id="deleteCostEstimationApprovalDetailsFlowById">
         update cost_estimation_approval_details_flow set del_flag = 1
         where approval_details_id = #{approvalDetailsId}
+    </update>
+    <update id="updateStatus">
+        update cost_estimation_approval_details_flow
+        set approval_status = #{approvalStatus}
+        where approval_details_id = #{approvalDetailsId}
+        and login_name = #{loginName}
     </update>
 </mapper>

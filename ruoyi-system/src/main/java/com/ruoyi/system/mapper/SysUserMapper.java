@@ -132,7 +132,7 @@ public interface SysUserMapper
      * @param userName 用户名
      * @return 结果
      */
-    SysUser selectUserByFeishuUserId(String unionId);
+    SysUser selectUserByFeishuUserId(String openId);
 
     List<SysUser> selectByRoleKey(String roleKey);
 }

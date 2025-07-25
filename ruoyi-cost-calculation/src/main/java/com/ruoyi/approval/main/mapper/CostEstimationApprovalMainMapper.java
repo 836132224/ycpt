@@ -97,4 +97,12 @@ public interface CostEstimationApprovalMainMapper
 
     Integer selectMaxIdOnMonth();
 
+    /**
+     * 查询BIP计量单位
+     * @return
+     */
+    List<Map<String, Object>> selectBipDW();
+
+    CostEstimationApprovalMain selectByInstanceCode(String approvalId);
+
 }

@@ -20,9 +20,13 @@ import com.ruoyi.common.enums.BusinessType;
 import com.ruoyi.common.utils.poi.ExcelUtil;
 import com.ruoyi.feishu.config.FeishuConfig;
 import com.ruoyi.feishu.domain.UserBasicInfo;
+import com.ruoyi.feishu.domain.messageEntity.BaseFeishuMessage;
+import com.ruoyi.feishu.domain.messageEntity.TextMessage;
+import com.ruoyi.feishu.enums.FeishuMsgType;
 import com.ruoyi.feishu.service.FeishuAuthService;
 import com.ruoyi.framework.web.service.SysPermissionService;
 import com.ruoyi.framework.web.service.TokenService;
+import com.ruoyi.materialarchive.service.IMaterialArchiveService;
 import com.ruoyi.product.domain.CostEstimationProduct;
 import com.ruoyi.system.service.ISysUserService;
 import lombok.extern.slf4j.Slf4j;
@@ -75,53 +79,9 @@ public class CostEstimationApprovalMainController extends BaseController {
     @Autowired
     private ISysUserService sysUserService;
 
-//    @GetMapping("/watchView")
-//    @Anonymous
-//    public void handleFeishuCallback(@RequestParam("code") String code,
-//                                     HttpServletResponse response,
-//                                     HttpServletRequest request) throws IOException {
-//        try {
-//            // 1. 使用 code 获取 access_token
-//            String tenantAccessToken = feishuAuthService.getAccessToken(code);
-//
-//            // 2. 使用 access_token 获取当前用户 openId
-//            UserBasicInfo userInfo = feishuAuthService.getUserBasicInfo(tenantAccessToken);
-//            String openId = userInfo.getOpen_id();
-//            log.info("用户openId" + openId);
-//
-//            // 3. 查询用户信息
-//            SysUser user = sysUserService.selectUserByFeishuUserId(openId);
-//            LoginUser loginUser = new LoginUser();
-//            if(Objects.nonNull(user)){
-//                // 4. 将token返回给前端
-//                loginUser.setUser(user);
-//                loginUser.setDeptId(user.getDeptId());
-//                loginUser.setUserId(user.getUserId());
-//                loginUser.setPermissions(permissionService.getMenuPermission(user));
-//                SysUser u = loginUser.getUser();
-//                log.info("用户信息：{}",u);
-//            }
-//            String token = tokenService.createToken(loginUser);
-//
-//            // 对每个参数单独编码
-//            String encodedToken = URLEncoder.encode(token, StandardCharsets.UTF_8.toString());
+    @Autowired
+    private IMaterialArchiveService materialArchiveService;
 
-    /// /            String targetUrl = String.format(
-    /// /                    "https://applink.feishu.cn/client/web_url/open?app_id=cli_a76b450c2fe3100c&url=%s",
-    /// /                    URLEncoder.encode(
-    /// /                            String.format("https://pricetest.xajuzi.com/index?token=%s", encodedToken),
-    /// /                            StandardCharsets.UTF_8.toString()
-    /// /                    )
-    /// /            );
-//            String targetUrl = String.format("https://pricetest.xajuzi.com/index?token=%s", encodedToken);
-//            log.info("飞书回调处理成功，跳转到飞书审批详情页：" + targetUrl);
-//            // 6. 重定向到飞书审批详情页
-//            response.sendRedirect(targetUrl);
-//        } catch (Exception e) {
-//            log.error("处理飞书回调失败", e);
-//            response.sendRedirect("/error");
-//        }
-//    }
     @GetMapping("/watchView")
     @Anonymous
     public String handleFeishuCallback(@RequestParam("code") String code,
@@ -233,17 +193,11 @@ public class CostEstimationApprovalMainController extends BaseController {
     }
 
 
-//    @GetMapping("/getProcess")
-//    @Anonymous
-//    public AjaxResult getProcess(@RequestParam String instanceCode) {
-//        List<ApprovalProcessVo> process = costEstimationApprovalMainService.getProcess(instanceCode);
-//        // 使用 Java 8 Stream API 进行排序
-//        List<ApprovalProcessVo> sortedProcess = process.stream()
-//                .sorted(Comparator.comparingInt(ApprovalProcessVo::getNumber))
-//                .collect(Collectors.toList());
-//        return AjaxResult.success(sortedProcess);
-//    }
-
+    /**
+     * 根据审批实例编号查询进度条
+     * @param instanceCode
+     * @return
+     */
     @GetMapping("/getProcess")
     @Anonymous
     public AjaxResult getProcess(@RequestParam String instanceCode) {
@@ -255,7 +209,6 @@ public class CostEstimationApprovalMainController extends BaseController {
         return AjaxResult.success(sortedProcess);
     }
 
-
     @PostMapping("/approvalTask")
     @Anonymous
     public AjaxResult approvalTaskDetail(@RequestBody CostEstimationApprovalDetailsFlow costEstimationApprovalDetailsFlow) {
@@ -263,7 +216,17 @@ public class CostEstimationApprovalMainController extends BaseController {
         return AjaxResult.success(detail);
     }
 
-
+    /**
+     * 快捷提交接口
+     * @param approvalNo 审批编号
+     */
+    @PostMapping("/kjSubmit")
+    @Anonymous
+    public AjaxResult kjSubmit(@RequestParam String approvalNo) {
+        TextMessage message = new TextMessage("37gadf6e", "赵永霞小伙伴，您收到了一条刘欢提交的成本测算结果通知，审批编号：" + approvalNo);
+        materialArchiveService.sendMessage(message);
+        return AjaxResult.success(message);
+    }
 
     /**
      * 查询成本测算审批主列表
@@ -293,6 +256,17 @@ public class CostEstimationApprovalMainController extends BaseController {
         log.info("cbReport:{}", map);
         List<Map<String, Object>> list = costEstimationApprovalMainService.selectCostEstimationApprovalcbReport(map);
         return getDataTable(list);
+    }
+
+    /**
+     * 查询BIP计量单位数据
+     * @return
+     */
+    @GetMapping("/getBipDW")
+    @Anonymous
+    public AjaxResult getBipDW() {
+        List<Map<String, Object>> list = costEstimationApprovalMainService.selectBipDW();
+        return AjaxResult.success(list);
     }
 
 

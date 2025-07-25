@@ -2,6 +2,10 @@ package com.ruoyi.approval.instances.controller;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
+import com.ruoyi.approval.detail.domain.CostEstimationApprovalDetails;
+import com.ruoyi.approval.detail.service.ICostEstimationApprovalDetailsService;
+import com.ruoyi.approval.flow.domain.CostEstimationApprovalDetailsFlow;
+import com.ruoyi.approval.flow.service.ICostEstimationApprovalDetailsFlowService;
 import com.ruoyi.approval.instances.domain.CostEstimationApprovalInstanceDetail;
 import com.ruoyi.approval.instances.domain.CostEstimationApprovalTask;
 import com.ruoyi.approval.instances.domain.CostEstimationApprovalTimeline;
@@ -12,10 +16,12 @@ import com.ruoyi.approval.main.service.ICostEstimationApprovalMainService;
 import com.ruoyi.common.annotation.Anonymous;
 import com.ruoyi.common.core.controller.BaseController;
 import com.ruoyi.common.core.domain.AjaxResult;
+import com.ruoyi.common.core.domain.entity.SysUser;
 import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.feishu.config.FeishuConfig;
 import com.ruoyi.feishu.service.FeishuApprovalService;
+import com.ruoyi.system.mapper.SysUserMapper;
 import lombok.extern.slf4j.Slf4j;
 import org.checkerframework.checker.units.qual.A;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -49,6 +55,15 @@ public class CostEstimationApprovalInstanceDetailsController extends BaseControl
     @Autowired
     private ICostEstimationApprovalMainService costEstimationApprovalMainService;
 
+    @Autowired
+    private SysUserMapper sysUserMapper;
+
+    @Autowired
+    private ICostEstimationApprovalDetailsService costEstimationApprovalDetailsService;
+
+    @Autowired
+    private ICostEstimationApprovalDetailsFlowService flowService;
+
 
     @PostMapping("/getInstance")
     @Anonymous
@@ -75,7 +90,9 @@ public class CostEstimationApprovalInstanceDetailsController extends BaseControl
         // 获取 instance_list 数组
         JSONArray taskList = approval.getJSONArray("task_list");
         for (int i = 0; i < taskList.size(); i++) {
-
+            String openId = taskList.getJSONObject(i).getString("open_id");
+            String nodeId = taskList.getJSONObject(i).getString("node_id");
+            String status = taskList.getJSONObject(i).getString("status");
             CostEstimationApprovalTask task = new CostEstimationApprovalTask();
             task.setInstanceCode(instanceCode);
             task.setTaskId(taskList.getJSONObject(i).getString("id"));
@@ -99,6 +116,8 @@ public class CostEstimationApprovalInstanceDetailsController extends BaseControl
         JSONArray timelineList = approval.getJSONArray("timeline");
         for (int k = 0; k < timelineList.size(); k++) {
             JSONObject timeJson = timelineList.getJSONObject(k);
+            String openId = timeJson.getString("open_id");
+            String type = timeJson.getString("type");
             CostEstimationApprovalTimeline timeline = new CostEstimationApprovalTimeline();
             timeline.setInstanceCode(instance.getInstanceCode());
             timeline.setCreateTime(DateUtils.formatTimestamp(timeJson.getLong("create_time")));
@@ -107,6 +126,28 @@ public class CostEstimationApprovalInstanceDetailsController extends BaseControl
             timeline.setTaskId(timeJson.getString("task_id"));
             timeline.setOpenId(timeJson.getString("open_id"));
             timeline.setUserId(timeJson.getString("user_id"));
+            if(type.equals("ROLLBACK_SELECTED")){
+                SysUser sysUser = sysUserMapper.selectUserByFeishuUserId(openId);
+                String loginName = sysUser.getUserName();
+
+                //查询审批所对应的明细数据
+                CostEstimationApprovalMain main = costEstimationApprovalMainService.selectByInstanceCode(instanceCode);
+                Long id = main.getId();
+                List<CostEstimationApprovalDetails> details = costEstimationApprovalDetailsService.selectByMainId(id);
+                for (int j = 0; j < details.size(); j++) {
+                    Long approvalId = details.get(j).getApprovalId();
+                    CostEstimationApprovalDetailsFlow flow = new CostEstimationApprovalDetailsFlow();
+                    flow.setApprovalDetailsId(approvalId);
+                    flow.setLoginName(loginName);
+                    CostEstimationApprovalDetailsFlow detailsFlow = flowService.selectDetailsFlow(flow);
+                    flow.setApprovalStatus(0L);
+                    int result = flowService.updateStatus(flow);
+                    if (result <= 0) {
+                        throw new RuntimeException("审批人节点撤回状态更新失败,请联系财务信息部李旗！");
+                    }
+                }
+            }
+
             instanceService.insertTimeline(timeline);
         }
         return AjaxResult.success(jsonObject);

@@ -10,4 +10,6 @@ public class InstanceNode {
     private String openId;
 
     private String taskId;
+
+    private String nodeId;
 }

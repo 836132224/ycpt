@@ -110,4 +110,13 @@ public interface ICostEstimationApprovalMainService
     List<ApprovalProcessVo> getNewProcess(String instanceCode);
 
     int updateByInstanceCode(CostEstimationApprovalInstanceDetail instance);
+
+    /**
+     * 获取BIP计量单位字段
+     * @return
+     */
+    List<Map<String, Object>> selectBipDW();
+
+    CostEstimationApprovalMain selectByInstanceCode(String instanceCode);
+
 }

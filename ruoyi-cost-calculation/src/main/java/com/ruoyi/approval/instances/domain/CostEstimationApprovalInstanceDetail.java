@@ -2,6 +2,8 @@ package com.ruoyi.approval.instances.domain;
 
 import lombok.Data;
 
+import java.util.List;
+
 @Data
 public class CostEstimationApprovalInstanceDetail {
     private String approvalCode;
@@ -16,4 +18,8 @@ public class CostEstimationApprovalInstanceDetail {
     private String startTime;
     private String status;
     private String userId;
+
+    private List<CostEstimationApprovalTask> taskList;
+
+    private List<CostEstimationApprovalTimeline> timelineList;
 }

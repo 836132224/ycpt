@@ -20,4 +20,6 @@ public interface ICostEstimationApprovalInstanceDetailsService {
     int saveAllTimelines(List<CostEstimationApprovalTimeline> timelines);
 
     List<InstanceNode> findByInstanceCode(String instanceCode);
+
+    CostEstimationApprovalInstanceDetail selectApprovalData(String instanceId);
 }

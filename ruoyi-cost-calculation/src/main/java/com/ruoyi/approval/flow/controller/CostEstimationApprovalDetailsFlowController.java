@@ -4,6 +4,9 @@ import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
 import com.ruoyi.approval.flow.domain.CostEstimationApprovalDetailsFlow;
 import com.ruoyi.approval.flow.service.ICostEstimationApprovalDetailsFlowService;
+import com.ruoyi.approval.instance.domain.CostEstimationApprovalInstance;
+import com.ruoyi.approval.instances.domain.CostEstimationApprovalInstanceDetail;
+import com.ruoyi.approval.instances.service.ICostEstimationApprovalInstanceDetailsService;
 import com.ruoyi.common.annotation.Anonymous;
 import com.ruoyi.common.annotation.Log;
 import com.ruoyi.common.core.controller.BaseController;
@@ -36,6 +39,9 @@ public class CostEstimationApprovalDetailsFlowController extends BaseController 
 
     @Autowired
     private FeishuApprovalService approvalService;
+
+    @Autowired
+    private ICostEstimationApprovalInstanceDetailsService costEstimationApprovalInstanceDetailsService;
 
 
 
@@ -80,6 +86,13 @@ public class CostEstimationApprovalDetailsFlowController extends BaseController 
         } else {
             return AjaxResult.error("审批撤回失败");
         }
+    }
+
+    @PostMapping("/backApproval")
+    public AjaxResult backApproval(String instanceId) {
+        CostEstimationApprovalInstanceDetail detail = costEstimationApprovalInstanceDetailsService.selectApprovalData(instanceId);
+        //获取要退回人的taskId和OpenId
+        return AjaxResult.success();
     }
 
     @GetMapping("/getApprovalData")

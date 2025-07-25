@@ -1,5 +1,6 @@
 package com.ruoyi.approval.detail.service.impl;
 
+import java.util.Collections;
 import java.util.List;
 
 import com.ruoyi.approval.detail.domain.CostEstimationApprovalDetails;
@@ -113,5 +114,15 @@ public class CostEstimationApprovalDetailsServiceImpl implements ICostEstimation
             costEstimationApprovalDetails.setUpdateBy("admin");
         }
         return costEstimationApprovalDetailsMapper.addBatch(costEstimationApprovalDetailsList);
+    }
+
+    /**
+     * 根据主表id查询子表数据
+     * @param id
+     * @return
+     */
+    @Override
+    public List<CostEstimationApprovalDetails> selectByMainId(Long id) {
+        return costEstimationApprovalDetailsMapper.selectByMainId(id);
     }
 }
