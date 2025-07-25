@@ -663,12 +663,12 @@
         UPDATE
         cost_estimation_in_pack_price
         set def2 = ''
-        where id =#{id};
+        where approval_details_id =#{id};
 
         UPDATE
         cost_estimation_out_pack_price
         set def2 = ''
-        where id =#{id};
+        where approval_details_id =#{id};
 
     </update>
 
