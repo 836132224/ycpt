@@ -155,6 +155,7 @@ public class CostEstimationApprovalMainController extends BaseController {
 
     @PreAuthorize("@ss.hasPermi('approval:main:pass')")
     @PostMapping("/approvePass")
+    @RepeatSubmit(interval = 2000, message = "请求过于频繁,请勿重复提交")
     //@Anonymous
     public AjaxResult approvePass(@RequestBody BaseEntity entity) {
         try {
