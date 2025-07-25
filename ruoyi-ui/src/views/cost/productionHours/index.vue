@@ -171,7 +171,9 @@ function handleReportOpen (row, outerRow) {
 }
 async function handleReport () {
   submitBtnLoad.value = true
-  await approvePass(info.value)
+  await approvePass(info.value).finally(() => {
+    submitBtnLoad.value = false
+  })
   proxy.$modal.msgSuccess("操作成功");
   submitBtnLoad.value = false
   dialogVisible.value = false

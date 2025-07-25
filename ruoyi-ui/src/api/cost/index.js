@@ -72,3 +72,12 @@ export function getMaterialList(data) {
     params: data
   })
 }
+
+// /approval/main/resetPackDef2
+export function resetPackDef2(data) {
+  return request({
+    url: '/approval/main/resetPackDef2',
+    method: 'get',
+    params: data
+  })
+}

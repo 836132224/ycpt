@@ -76,8 +76,9 @@
       </div>
       <template #footer v-if="packPriceList.title?.includes('新增')">
         <div class="dialog-footer">
+          {{ currKey }}
           <el-button type="primary" @click="confirmEvent(1)">提交报价</el-button>
-          <el-button type="primary" @click="confirmEvent(2)" v-if="currKey == 0">确认报价</el-button>
+          <el-button type="primary" @click="confirmEvent(2)" v-if="currKey != 0">确认报价</el-button>
           <el-button @click="cancel">取消报价</el-button>
         </div>
       </template>
@@ -318,7 +319,7 @@ function handleSelectionChange (selection, key) {
 }
 const codeLoading = ref(false)
 function remoteMethod (val) {
-  if (val != '') {
+  if (val != '' && val.length > 3) {
     codeLoading.value = true
     getMaterialList({ materialCode: val }).then(res => {
       codeList.value = res.data

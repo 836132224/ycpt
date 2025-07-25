@@ -86,7 +86,7 @@
 <script setup>
 import { listMain, getMain, delMain, addMain, updateMain, updateMainBatch, listDetails } from "@/api/cost/calculation/main.js";
 import { getOutMaxdef1, POSTBatchOutpackprice, listNoPageOutpackprice } from "@/api/cost/outpackprice";
-import { approvePass } from "@/api/cost/index.js";
+import { approvePass, resetPackDef2 } from "@/api/cost/index.js";
 import calculationTable from "../componts/calculationTable.vue";
 import packPriceListVue from "../componts/packPriceList.vue";
 import { getToken } from "@/utils/auth";
@@ -194,7 +194,10 @@ function handleReportOpen (row, outerRow) {
 }
 async function handleReport () {
   submitBtnLoad.value = true
-  await approvePass(info.value)
+  await approvePass(info.value).finally(() => {
+    submitBtnLoad.value = false
+  })
+  await resetPackDef2({ id: packPriceList.value.id })
   proxy.$modal.msgSuccess("操作成功");
   submitBtnLoad.value = false
   dialogVisible.value = false

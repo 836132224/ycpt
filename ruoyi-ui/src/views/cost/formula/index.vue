@@ -181,13 +181,11 @@ async function handleReport () {
   submitBtnLoad.value = true
   await approvePass(info.value).then(res => {
     proxy.$modal.msgSuccess("操作成功");
-    submitBtnLoad.value = false
     dialogVisible.value = false
     tableRef.value.getList();
-  }).catch(err => {
+  }).finally(() => {
     submitBtnLoad.value = false
   })
-
 }
 function handleAddQuote (row) {
   packPriceList.value.open = true;

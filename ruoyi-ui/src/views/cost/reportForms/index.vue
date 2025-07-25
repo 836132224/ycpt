@@ -43,12 +43,17 @@
             </el-button>
             <span v-else>-</span>
           </span>
-          <span v-else-if="item.props === 'def19' || item.props === 'def21'">
-            <el-button link type="primary" @click="handleClick(scope.row, item.props)"
-              v-if="scope.row.def19 == '是' || scope.row.def21 == '是'">
+          <span v-else-if="item.props === 'def19'">
+            <el-button link type="primary" @click="handleClick(scope.row, item.props)" v-if="scope.row.def19 == '是'">
               是
             </el-button>
-            <span v-else></span>
+            <span v-else>否</span>
+          </span>
+          <span v-else-if="item.props === 'def21'">
+            <el-button link type="primary" @click="handleClick(scope.row, item.props)" v-if="scope.row.def21 == '是'">
+              是
+            </el-button>
+            <span v-else>否</span>
           </span>
           <span v-else :style="{ color: fixNanhai(scope.row[item.props], item.props) }">{{
             item.formatter(scope.row[item.props])
