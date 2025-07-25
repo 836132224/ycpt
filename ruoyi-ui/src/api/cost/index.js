@@ -54,3 +54,12 @@ export function getBipDW() {
     method: 'get',
   })
 }
+
+// /approval/main/kjSubmit
+export function kjSubmit(data) {
+  return request({
+    url: '/approval/main/kjSubmit',
+    method: 'post',
+    data: data
+  })
+}

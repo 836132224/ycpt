@@ -29,9 +29,9 @@
     <calculationTable v-model:queryParams="queryParams" v-model:apiName="apiNameTable"
       @selection-change="handleSelectionChange" ref="tableRef" v-model:isApproval="isApproval">
       <template #productColumn="{ innerRow, outerRow }">
-        <el-button link type="primary" @click="handleAddQuote(innerRow)"
+        <el-button link type="primary" @click="handleAddQuote(innerRow, outerRow)"
           v-if="outerRow.approvalStatus != 3 && !innerRow.def5">新增测算</el-button>
-        <el-button link type="primary" @click="handleEditQuote(innerRow)"
+        <el-button link type="primary" @click="handleEditQuote(innerRow, outerRow)"
           v-if="outerRow.approvalStatus != 3 && innerRow.def5">编辑测算</el-button>
       </template>
       <template #productItem>
@@ -125,6 +125,7 @@
 <script setup name="Resultprice">
 import { listMain, getMain, delMain, addMain, updateMain, updateMainBatch, listDetails } from "@/api/cost/calculation/main.js";
 import { listResultprice, getResultprice, delResultprice, addResultprice, updateResultprice } from "@/api/cost/resultprice";
+import { kjSubmit } from "@/api/cost/index";
 import calculationTable from "../componts/calculationTable.vue";
 import addPrice from "./itemvue.vue";
 const { proxy } = getCurrentInstance();
@@ -146,7 +147,9 @@ const resultpriceInfo = ref({
   open: false,
   id: null,
   title: null,
-  msrp: null
+  msrp: null,
+  msrpRange: null,
+  approvalNo: null,
 });
 const data = reactive({
   form: {},
@@ -208,17 +211,19 @@ function handleUpdate (row) {
 /** 提交按钮 */
 function submitForm (form) {
   if (form.id != null) {
-    updateResultprice(form).then(response => {
+    updateResultprice(form).then(async response => {
       proxy.$modal.msgSuccess("修改成功");
       resultpriceInfo.value.open = false;
       tableRef.value.getList();
+      await kjSubmit({ approvalNo: resultpriceInfo.value.approvalNo })
     });
   } else {
     form.approvalDetailsId = resultpriceInfo.value.id
-    addResultprice(form).then(response => {
+    addResultprice(form).then(async response => {
       proxy.$modal.msgSuccess("新增成功");
       resultpriceInfo.value.open = false;
       tableRef.value.getList();
+      await kjSubmit({ approvalNo: resultpriceInfo.value.approvalNo })
     });
   }
 }
@@ -243,21 +248,23 @@ function handleExport () {
 function handleReport () {
 
 }
-function handleAddQuote (row) {
+function handleAddQuote (row, outerRow) {
   addPriceListRef.value.reset();
   resultpriceInfo.value.id = row?.def3 ? JSON.parse(row?.def3)?.id : null
   resultpriceInfo.value.msrp = row.msrp
   resultpriceInfo.value.msrpRange = row.msrpRange
+  resultpriceInfo.value.approvalNo = outerRow.approvalNo
   resultpriceInfo.value.open = true;
   resultpriceInfo.value.title = '新增测算结果'
 }
-function handleEditQuote (row) {
+function handleEditQuote (row, outerRow) {
   addPriceListRef.value.reset();
   if (!row?.def5) {
     proxy.$modal.msgError("请先新增测算结果");
     return
   }
   resultpriceInfo.value.id = row?.def5 ? JSON.parse(row?.def5)?.id : null
+  resultpriceInfo.value.approvalNo = outerRow.approvalNo
   resultpriceInfo.value.open = true;
   resultpriceInfo.value.title = '编辑测算结果'
 }
