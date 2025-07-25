@@ -222,7 +222,8 @@ public class CostEstimationApprovalMainController extends BaseController {
      */
     @PostMapping("/kjSubmit")
     @Anonymous
-    public AjaxResult kjSubmit(@RequestParam String approvalNo) {
+    public AjaxResult kjSubmit(@RequestBody CostEstimationApprovalMain main) {
+        String approvalNo = main.getApprovalNo();
         TextMessage message = new TextMessage("37gadf6e", "赵永霞小伙伴，您收到了一条刘欢提交的成本测算结果通知，审批编号：" + approvalNo);
         materialArchiveService.sendMessage(message);
         return AjaxResult.success(message);
