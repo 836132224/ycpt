@@ -36,3 +36,13 @@ export function listOfProduct(data) {
     params: data
   })
 }
+
+
+// /approval/main/cbReport
+export function cbReport(data) {
+  return request({
+    url: '/approval/main/cbReport',
+    method: 'get',
+    params: data
+  })
+}

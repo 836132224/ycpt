@@ -37,83 +37,83 @@
       <template #productItem>
         <el-table-column label="原料成本" align="center" width="120">
           <template #default="innerScope">
-            {{ innerScope.row.def5 ? JSON.parse(innerScope.row.def5).rawMaterialCost : '暂无' }}
+            {{ innerScope.row.def5 ? JSON.parse(innerScope.row.def5).rawMaterialCost : '' }}
           </template>
         </el-table-column>
         <el-table-column label="包材成本" align="center" width="120">
           <template #default="innerScope">
-            {{ innerScope.row.def5 ? JSON.parse(innerScope.row.def5).packMaterialCost : '暂无' }}
+            {{ innerScope.row.def5 ? JSON.parse(innerScope.row.def5).packMaterialCost : '' }}
           </template>
         </el-table-column>
         <el-table-column label="内包材成本" align="center" width="120">
           <template #default="innerScope">
-            {{ innerScope.row.def5 ? JSON.parse(innerScope.row.def5).inPackMaterialCost : '暂无' }}
+            {{ innerScope.row.def5 ? JSON.parse(innerScope.row.def5).inPackMaterialCost : '' }}
           </template>
         </el-table-column>
         <el-table-column label="外包材成本" align="center" width="120">
           <template #default="innerScope">
-            {{ innerScope.row.def5 ? JSON.parse(innerScope.row.def5).outPackMaterialCost : '暂无' }}
+            {{ innerScope.row.def5 ? JSON.parse(innerScope.row.def5).outPackMaterialCost : '' }}
           </template>
         </el-table-column>
         <el-table-column label="直接人工" align="center" width="120">
           <template #default="innerScope">
-            {{ innerScope.row.def5 ? JSON.parse(innerScope.row.def5).directLabor : '暂无' }}
+            {{ innerScope.row.def5 ? JSON.parse(innerScope.row.def5).directLabor : '' }}
           </template>
         </el-table-column>
         <el-table-column label="制造费用" align="center" width="120">
           <template #default="innerScope">
-            {{ innerScope.row.def5 ? JSON.parse(innerScope.row.def5).manufacturingCost : '暂无' }}
+            {{ innerScope.row.def5 ? JSON.parse(innerScope.row.def5).manufacturingCost : '' }}
           </template>
         </el-table-column>
         <el-table-column label="成本合计" align="center" width="120">
           <template #default="innerScope">
             <span style="font-weight: 700;">
-              {{ innerScope.row.def5 ? JSON.parse(innerScope.row.def5).totalCost : '暂无' }}
+              {{ innerScope.row.def5 ? JSON.parse(innerScope.row.def5).totalCost : '' }}
             </span>
           </template>
         </el-table-column>
 
         <el-table-column label="原料占比" align="center" width="120">
           <template #default="innerScope">
-            {{ innerScope.row.def5 ? (JSON.parse(innerScope.row.def5).rawMaterialPer).toFixed(1) + '%' : '暂无' }}
+            {{ innerScope.row.def5 ? (JSON.parse(innerScope.row.def5).rawMaterialPer).toFixed(1) + '%' : '' }}
           </template>
         </el-table-column>
         <el-table-column label="包材成本占比" align="center" width="120">
           <template #default="innerScope">
-            {{ innerScope.row.def5 ? (JSON.parse(innerScope.row.def5).packMaterialPer).toFixed(1) + '%' : '暂无' }}
+            {{ innerScope.row.def5 ? (JSON.parse(innerScope.row.def5).packMaterialPer).toFixed(1) + '%' : '' }}
           </template>
         </el-table-column>
 
         <el-table-column label="直接人工占比" align="center" width="120">
           <template #default="innerScope">
-            {{ innerScope.row.def5 ? (JSON.parse(innerScope.row.def5).directLaborPer).toFixed(1) + '%' : '暂无' }}
+            {{ innerScope.row.def5 ? (JSON.parse(innerScope.row.def5).directLaborPer).toFixed(1) + '%' : '' }}
           </template>
         </el-table-column>
         <el-table-column label="制造费用占比" align="center" width="120">
           <template #default="innerScope">
-            {{ innerScope.row.def5 ? (JSON.parse(innerScope.row.def5).manufacturingPer).toFixed(1) + '%' : '暂无' }}
+            {{ innerScope.row.def5 ? (JSON.parse(innerScope.row.def5).manufacturingPer).toFixed(1) + '%' : '' }}
           </template>
         </el-table-column>
         <el-table-column label="原料占零售价比例" align="center" width="120">
           <template #default="innerScope">
-            {{ innerScope.row.def5 ? (JSON.parse(innerScope.row.def5).rawMaterialPricePer).toFixed(1) + '%' : '暂无' }}
+            {{ innerScope.row.def5 ? (JSON.parse(innerScope.row.def5).rawMaterialPricePer).toFixed(1) + '%' : '' }}
           </template>
         </el-table-column>
         <el-table-column label="包材占零售价比例" align="center" width="120">
           <template #default="innerScope">
-            {{ innerScope.row.def5 ? (JSON.parse(innerScope.row.def5).packMaterialPricePer).toFixed(1) + '%' : '暂无' }}
+            {{ innerScope.row.def5 ? (JSON.parse(innerScope.row.def5).packMaterialPricePer).toFixed(1) + '%' : '' }}
           </template>
         </el-table-column>
         <el-table-column label="直接材料占零售价比例" align="center" width="120">
           <template #default="innerScope">
             <div :style="{ color: fixNanhai(innerScope.row.def5) }">
-              {{ innerScope.row.def5 ? (JSON.parse(innerScope.row.def5).directLaborPricePer).toFixed(1) + '%' : '暂无' }}
+              {{ innerScope.row.def5 ? (JSON.parse(innerScope.row.def5).directLaborPricePer).toFixed(1) + '%' : '' }}
             </div>
           </template>
         </el-table-column>
         <el-table-column label="备注" align="center" width="120">
           <template #default="innerScope">
-            {{ innerScope.row.def5 ? JSON.parse(innerScope.row.def5).remark : '暂无' }}
+            {{ innerScope.row.def5 ? JSON.parse(innerScope.row.def5).remark : '' }}
           </template>
         </el-table-column>
       </template>

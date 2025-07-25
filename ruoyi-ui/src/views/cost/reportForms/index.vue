@@ -45,10 +45,10 @@
           </span>
           <span v-else-if="item.props === 'def19' || item.props === 'def21'">
             <el-button link type="primary" @click="handleClick(scope.row, item.props)"
-              v-if="scope.row.def19 !== '是' || scope.row.def21 !== '是'">
+              v-if="scope.row.def19 == '是' || scope.row.def21 == '是'">
               是
             </el-button>
-            <!-- <span v-else>否</span> -->
+            <span v-else></span>
           </span>
           <span v-else :style="{ color: fixNanhai(scope.row[item.props], item.props) }">{{
             item.formatter(scope.row[item.props])
@@ -72,7 +72,7 @@
 <script setup name="ProcessStatus">
 import packPriceListVue from "../componts/packPriceList.vue";
 import imgLists from "../componts/imgLists.vue";
-import { getProcess, listOfProduct } from "@/api/cost/index.js";
+import { cbReport } from "@/api/cost/index.js";
 import { parseTime } from "@/utils/ruoyi.js";
 
 const { proxy } = getCurrentInstance();
@@ -126,13 +126,13 @@ const columnList = ref([
   { id: 29, label: '直接人工', props: 'def29', formatter: (v) => v, },
   { id: 30, label: '制造费用', props: 'def30', formatter: (v) => v, },
   { id: 31, label: '成本合计', props: 'def31', formatter: (v) => v, },
-  { id: 32, label: '原料占比', props: 'def32', formatter: (v) => (v?.toFixed(2)) + '%', },
-  { id: 33, label: '包材成本占比', props: 'def33', formatter: (v) => (v?.toFixed(2)) + '%', },
-  { id: 34, label: '直接人工占比', props: 'def34', formatter: (v) => (v?.toFixed(2)) + '%', },
-  { id: 35, label: '制造费用占比', props: 'def35', formatter: (v) => (v?.toFixed(2)) + '%', },
-  { id: 36, label: '原料占零售价比例', props: 'def36', formatter: (v) => (v?.toFixed(2)) + '%', },
-  { id: 37, label: '包材占零售价比例', props: 'def37', formatter: (v) => (v?.toFixed(2)) + '%', },
-  { id: 38, label: '直接材料占零售价比例', props: 'def38', formatter: (v) => (v?.toFixed(2)) + '%', },
+  { id: 32, label: '原料占比', props: 'def32', formatter: (v) => v ? (v?.toFixed(2)) + '%' : '', },
+  { id: 33, label: '包材成本占比', props: 'def33', formatter: (v) => v ? (v?.toFixed(2)) + '%' : '', },
+  { id: 34, label: '直接人工占比', props: 'def34', formatter: (v) => v ? (v?.toFixed(2)) + '%' : '', },
+  { id: 35, label: '制造费用占比', props: 'def35', formatter: (v) => v ? (v?.toFixed(2)) + '%' : '', },
+  { id: 36, label: '原料占零售价比例', props: 'def36', formatter: (v) => v ? (v?.toFixed(2)) + '%' : '', },
+  { id: 37, label: '包材占零售价比例', props: 'def37', formatter: (v) => v ? (v?.toFixed(2)) + '%' : '', },
+  { id: 38, label: '直接材料占零售价比例', props: 'def38', formatter: (v) => v ? (v?.toFixed(2)) + '%' : '', },
   { id: 39, label: '备注', props: 'def39', formatter: (v) => v, },
 ])
 const queryParams = ref({
@@ -140,13 +140,6 @@ const queryParams = ref({
   pageSize: 10,
   expectedTime: []
 })
-function handleStep (row) {
-  stepListOpen.value = false
-  getProcess({ instanceCode: row.approvalId }).then(res => {
-    stepList.value = res.data
-    stepListOpen.value = true
-  })
-}
 
 function getList () {
   loading.value = true
@@ -155,7 +148,7 @@ function getList () {
     params.startTime = queryParams.value.expectedTime[0]
     params.endTime = queryParams.value.expectedTime[1]
   }
-  listOfProduct(params).then(res => {
+  cbReport(params).then(res => {
     productList.value = res.rows
     total.value = res.total
     loading.value = false

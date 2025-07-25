@@ -143,7 +143,10 @@ const tableColumn = ref([
   { label: '测算时间', prop: 'updateTime', formatter: (v) => parseTime(v, '{y}-{m}-{d}') },
   { label: '审批编号', prop: 'approvalNo', formatter: (v) => v },
   { label: '是否首次测算', prop: 'hasSecond', formatter: (v) => v == 1 ? '否' : '是' },
-  { label: '审批状态', prop: 'approvalStatus', formatter: (v) => approvalStatusList.value.find(item => item.value == v)?.label, fontCol: (v) => approvalStatusList.value.find(item => item.value == v)?.color },
+  {
+    label: '审批状态', prop: 'approvalStatus', formatter: (v) => approvalStatusList.value.find(item => item.value == v)?.label,
+    fontCol: (v) => approvalStatusList.value.find(item => item.value == v)?.color
+  },
 ])
 function approvalStatusMap (val) {
   return approvalList.value.find(item => item.value == JSON.parse(val).approvalStatus)?.label
