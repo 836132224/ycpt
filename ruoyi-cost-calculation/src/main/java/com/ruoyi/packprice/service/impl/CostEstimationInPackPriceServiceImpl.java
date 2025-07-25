@@ -15,6 +15,7 @@ import org.springframework.stereotype.Service;
 
 import java.util.Date;
 import java.util.List;
+import java.util.Map;
 
 /**
  * 内包材报价Service业务层处理
@@ -163,9 +164,9 @@ public class CostEstimationInPackPriceServiceImpl implements ICostEstimationInPa
     /**
      * 批量删除内包材报价信息,删除暂存的数据
      */
-    public int deleteCostEstimationInPackOfdef2NotNull() {
+    public int deleteCostEstimationInPackOfdef2NotNull(Map<String,Object> map) {
         // 批量删除
-        return costEstimationInPackPriceMapper.deleteCostEstimationInPackOfdef2NotNull();
+        return costEstimationInPackPriceMapper.deleteCostEstimationInPackOfdef2NotNull(map);
     }
 
 

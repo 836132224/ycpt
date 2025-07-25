@@ -16,6 +16,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import javax.servlet.http.HttpServletResponse;
 import java.math.BigDecimal;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -209,8 +210,9 @@ public class CostEstimationInPackPriceController extends BaseController
                 return error("报价背景不能为空");
             }
         }
-
-        costEstimationInPackPriceService.deleteCostEstimationInPackOfdef2NotNull();
+        Map paramsMap  =  new HashMap<>();
+        paramsMap.put("approvalDetailsId", costEstimationInPackPriceList.get(0).getApprovalDetailsId());
+        costEstimationInPackPriceService.deleteCostEstimationInPackOfdef2NotNull(paramsMap);
         return toAjax(costEstimationInPackPriceService.batchInsertCostEstimationInPackPrice(costEstimationInPackPriceList));
     }
 

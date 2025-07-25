@@ -3,6 +3,7 @@ package com.ruoyi.packprice.service;
 import com.ruoyi.packprice.domain.CostEstimationOutPackPrice;
 
 import java.util.List;
+import java.util.Map;
 
 /**
  * 外包材报价Service接口
@@ -73,7 +74,7 @@ public interface ICostEstimationOutPackPriceService
      */
     public int deleteCostEstimationOutPackPriceById(Long id);
 
-    public int deleteCostEstimationOutPackPriceOfdef2NotNull();
+    public int deleteCostEstimationOutPackPriceOfdef2NotNull(Map<String,Object> map);
 
 
 

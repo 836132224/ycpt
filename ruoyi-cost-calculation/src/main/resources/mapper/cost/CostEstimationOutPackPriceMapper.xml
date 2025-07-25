@@ -85,10 +85,11 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
 
 
 
-    <delete id="deleteCostEstimationOutPackPriceOfdef2NotNull" >
+    <delete id="deleteCostEstimationOutPackPriceOfdef2NotNull"  parameterType="java.util.Map">
         SET delete_without_partition = true;
         DELETE FROM cost_estimation_out_pack_price
-        where def2 = '1';
+        where def2 = '1'
+        and approval_details_id = #{approvalDetailsId}
     </delete>
 
     <insert id="insertCostEstimationOutPackPrice" parameterType="CostEstimationOutPackPrice">
