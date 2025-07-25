@@ -73,7 +73,7 @@ export function listNoPageOutpackprice(data) {
 
 
 
-export function getMaxdef1(data) {
+export function getOutMaxdef1(data) {
   return request({
     url: '/cost/outpackprice/getMaxdef1',
     method: 'get',

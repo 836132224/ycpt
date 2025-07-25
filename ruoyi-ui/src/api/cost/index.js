@@ -63,3 +63,12 @@ export function kjSubmit(data) {
     data: data
   })
 }
+
+// /cost/product/getMaterialList
+export function getMaterialList(data) {
+  return request({
+    url: '/cost/product/getMaterialList',
+    method: 'get',
+    params: data
+  })
+}

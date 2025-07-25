@@ -85,7 +85,7 @@
 
 <script setup>
 import { listMain, getMain, delMain, addMain, updateMain, updateMainBatch, listDetails } from "@/api/cost/calculation/main.js";
-import { getMaxdef1, POSTBatchOutpackprice, listNoPageOutpackprice } from "@/api/cost/outpackprice";
+import { getOutMaxdef1, POSTBatchOutpackprice, listNoPageOutpackprice } from "@/api/cost/outpackprice";
 import { approvePass } from "@/api/cost/index.js";
 import calculationTable from "../componts/calculationTable.vue";
 import packPriceListVue from "../componts/packPriceList.vue";
@@ -98,7 +98,7 @@ const single = ref(true);
 const multiple = ref(true);
 const apiNameTable = ref(listMain)
 const apiName = ref(listNoPageOutpackprice)
-const maxdef1 = ref(getMaxdef1)
+const maxdef1 = ref(getOutMaxdef1)
 const packPriceListRef = ref(null)
 const tableRef = ref(null)
 const submitBtnLoad = ref(false)
