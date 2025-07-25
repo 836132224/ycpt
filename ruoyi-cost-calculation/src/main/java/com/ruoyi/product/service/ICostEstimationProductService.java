@@ -3,6 +3,7 @@ package com.ruoyi.product.service;
 import com.ruoyi.product.domain.CostEstimationProduct;
 
 import java.util.List;
+import java.util.Map;
 
 /**
  * 产品基本信息Service接口
@@ -27,6 +28,9 @@ public interface ICostEstimationProductService
      * @return 产品基本信息集合
      */
     public List<CostEstimationProduct> selectCostEstimationProductList(CostEstimationProduct costEstimationProduct);
+
+
+    List<Map<String,Object>> getMaterialList(Map<String,Object> map);
 
 
     /**

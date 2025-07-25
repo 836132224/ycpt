@@ -20,6 +20,8 @@ public interface SysUserMapper
      */
     public List<SysUser> selectUserList(SysUser sysUser);
 
+    public List<SysUser> selectFeishuSonListByUserId(String userId);
+
     /**
      * 根据条件分页查询已配用户角色列表
      * 

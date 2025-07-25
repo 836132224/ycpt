@@ -20,9 +20,7 @@ import com.ruoyi.common.enums.BusinessType;
 import com.ruoyi.common.utils.poi.ExcelUtil;
 import com.ruoyi.feishu.config.FeishuConfig;
 import com.ruoyi.feishu.domain.UserBasicInfo;
-import com.ruoyi.feishu.domain.messageEntity.BaseFeishuMessage;
 import com.ruoyi.feishu.domain.messageEntity.TextMessage;
-import com.ruoyi.feishu.enums.FeishuMsgType;
 import com.ruoyi.feishu.service.FeishuAuthService;
 import com.ruoyi.framework.web.service.SysPermissionService;
 import com.ruoyi.framework.web.service.TokenService;
@@ -253,7 +251,7 @@ public class CostEstimationApprovalMainController extends BaseController {
     @PreAuthorize("@ss.hasPermi('approval:main:cbReport')")
     @GetMapping("/cbReport")
     public TableDataInfo cbReport(@RequestParam Map<String, Object> map) {
-        startPage();
+
         log.info("cbReport:{}", map);
         List<Map<String, Object>> list = costEstimationApprovalMainService.selectCostEstimationApprovalcbReport(map);
         return getDataTable(list);

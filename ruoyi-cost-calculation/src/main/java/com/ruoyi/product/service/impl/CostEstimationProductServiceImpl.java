@@ -17,10 +17,7 @@ import com.ruoyi.product.service.ICostEstimationProductService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.List;
-import java.util.Objects;
+import java.util.*;
 
 /**
  * 产品基本信息Service业务层处理
@@ -60,6 +57,14 @@ public class CostEstimationProductServiceImpl implements ICostEstimationProductS
     {
         return costEstimationProductMapper.selectCostEstimationProductList(costEstimationProduct);
     }
+
+    @Override
+    public List<Map<String,Object>> getMaterialList(Map<String,Object> map){
+
+        return costEstimationProductMapper.getMaterialList(map);
+
+    }
+
 
     @Override
     public void checkUserDataScope(Long id) {

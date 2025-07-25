@@ -28,6 +28,9 @@ public interface CostEstimationProductMapper
     public CostEstimationProduct selectCostEstimationProductById(Long id);
 
 
+
+    public List<Map<String,Object>> getMaterialList(Map<String,Object> map);
+
     /**
      * 根据产品ID查询出附件列表
      * @param id

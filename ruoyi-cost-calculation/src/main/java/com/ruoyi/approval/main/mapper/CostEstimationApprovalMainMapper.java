@@ -43,7 +43,10 @@ public interface CostEstimationApprovalMainMapper
     @DataScope(deptAlias = "d", userAlias = "u")
     public List<Map<String,Object>> selectCostEstimationApprovallistOfProduct(BaseEntity baseEntity);
 
-    public List<Map<String,Object>> selectCostEstimationApprovalcbReport(Map<String,Object> map);
+
+    @DataScope()
+    public List<Map<String,Object>> selectCostEstimationApprovalcbReport(BaseEntity baseEntity);
+
 
 
     /**

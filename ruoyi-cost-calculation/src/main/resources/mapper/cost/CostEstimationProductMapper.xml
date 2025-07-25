@@ -143,6 +143,18 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         and id = #{id}
     </select>
 
+
+    <select id="getMaterialList" parameterType="java.util.Map" resultType="java.util.Map">
+        SELECT
+        material_code AS materialCode,
+        material_name AS materialName,
+        material_unit AS materialUnit,
+        material_spec AS materialSpec
+        from
+        price_bip_bd_material
+        where material_code like concat('%',#{materialCode},'%')
+    </select>
+
     <select id="selectCostEstimationProductFileById" parameterType="Long">
         SELECT
         id,

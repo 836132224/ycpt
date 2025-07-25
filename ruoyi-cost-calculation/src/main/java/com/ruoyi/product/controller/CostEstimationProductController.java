@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.*;
 
 import javax.servlet.http.HttpServletResponse;
 import java.util.List;
+import java.util.Map;
 
 /**
  * 产品基本信息Controller
@@ -39,6 +40,19 @@ public class CostEstimationProductController extends BaseController
         startPage();
         List<CostEstimationProduct> list = costEstimationProductService.selectCostEstimationProductList(costEstimationProduct);
         return getDataTable(list);
+    }
+
+
+     // @PreAuthorize("@ss.hasPermi('cost:product:getMaterialList')")
+    @GetMapping("/getMaterialList")
+    public AjaxResult list(@RequestParam Map<String,Object> map)
+    {
+        // materialCode参数必填
+        if (map == null || !map.containsKey("materialCode") || map.get("materialCode") == null) {
+            return AjaxResult.error("参数materialCode为必填项");
+        }
+        List<Map<String,Object>> list = costEstimationProductService.getMaterialList(map);
+        return AjaxResult.success(list);
     }
 
     /**

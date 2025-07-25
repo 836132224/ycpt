@@ -60,6 +60,8 @@ import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
 
+import static com.ruoyi.common.utils.PageUtils.startPage;
+
 /**
  * 成本测算审批主Service业务层处理
  *
@@ -346,7 +348,59 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
 
 
     public List<Map<String,Object>>  selectCostEstimationApprovalcbReport(Map<String,Object> map) {
-        return  costEstimationApprovalMainMapper.selectCostEstimationApprovalcbReport(map);
+
+        BaseEntity baseEntity = new BaseEntity();
+        List<SysUser> sysUsers = new ArrayList<>();
+        String sqlStr ="";
+
+        List<SysRole> sysRoleList = SecurityUtils.getLoginUser().getUser().getRoles();
+        for (SysRole sysRole : sysRoleList) {
+            String roleKey = sysRole.getRoleKey();
+            if(roleKey.equals("admin") || roleKey.equals("systemManager") || roleKey.contains("cost_result")||roleKey.contains("product_leader")){
+                map.put("username", "");
+                break;
+            } else {
+                map.put("username", SecurityUtils.getUsername());
+            }
+        }
+
+        for (SysRole sysRole : sysRoleList) {
+            String roleKey = sysRole.getRoleKey();
+            if(roleKey.equals("pm_leader")){
+                //权限SQL拼接
+                map.put("isPmLeader","true");
+                //获取当前登录用户下的飞书下级列表
+                 sysUsers = sysUserMapper.selectFeishuSonListByUserId(SecurityUtils.getUserId());
+                break;
+            }
+        }
+
+        //拼接权限SQL
+        for (SysUser sysUser : sysUsers) {
+            sqlStr = sqlStr + " OR FIND_IN_SET('"+ sysUser.getUserName() +"', concat(b1.def16Name,',',b1.def18LoginName,',',b1.def20LoginName,',',b1.def22LoginName,',',b1.def24LoginName)) ";
+        }
+        map.put("sqlStr", sqlStr);
+
+
+        baseEntity.getParams().putAll(map);
+
+        startPage();
+        List<Map<String, Object>> list = costEstimationApprovalMainMapper.selectCostEstimationApprovalcbReport(baseEntity);
+
+
+        //循环查询出产品对应的附件图片
+        for (Map<String, Object> map1 : list) {
+            Long productId = Long.parseLong(map1.get("productId").toString());
+            List<Map<String,Object>> costEstimationProduct = costEstimationProductMapper.selectCostEstimationProductFileById(productId);
+            if (costEstimationProduct != null) {
+                map1.put("def14", costEstimationProduct);
+            } else {
+                map1.put("def14", new ApprovalProcessVo());
+            }
+        }
+
+
+        return list;
     }
 
 
