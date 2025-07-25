@@ -132,6 +132,7 @@ const columnList = ref([
   { label: '规格', prop: 'specs', formatter: (v) => v },
   { label: '计量单位', prop: 'baseUnit', formatter: (v) => v },
   { label: '建议零售价', prop: 'msrp', width: 120, formatter: (v) => proxy.$formatNumber(v?.toFixed(2)) },
+  { label: '建议零售价区间', prop: 'msrpRange', width: 120, formatter: (v) => v },
   { label: '产品级别', prop: 'productGrade', formatter: (v) => v },
   { label: '主控渠道', prop: 'mainControlChannel', formatter: (v) => v },
   { label: '预计上市时间', prop: 'expectedTime', width: 120, formatter: (v) => parseTime(v, '{y}-{m}-{d}'), },
