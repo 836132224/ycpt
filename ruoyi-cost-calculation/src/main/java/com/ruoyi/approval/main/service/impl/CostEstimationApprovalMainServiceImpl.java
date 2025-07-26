@@ -414,7 +414,6 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
         if (list == null || list.isEmpty()) {
             throw new RuntimeException("审批明细为空");
         }
-
         String commonSubject = null;
         for (CostEstimationApprovalDetails detail : list) {
             CostEstimationProduct product = costEstimationProductMapper.selectCostEstimationProductById(detail.getProductId());
@@ -424,8 +423,6 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
             if (product.getApproveStatus() == 1) {
                 throw new RuntimeException("产品名称：" + product.getProductName() + "已提交测算，请勿重复提交");
             }
-
-
             String subject = product.getSubject();
             if (commonSubject == null) {
                 commonSubject = subject;
@@ -435,7 +432,6 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
         }
         //2、生成新的id
         long newId = IdGenerator.generateTimestampWithRandom(4);
-
         if (costEstimationApprovalMain.getHasSecond().equals("0")) {
             String value = "";
             //1、获取提交需求时间
@@ -449,8 +445,6 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
             //3、初始化产品名称
             StringBuilder productNames = new StringBuilder();
             //4、获取自定义审批编号
-
-//            long approvalNo = IdGenerator.generateTimestampWithRandom(4);
             PersistentSequenceGenerator persistentSequenceGenerator = new PersistentSequenceGenerator();
             String approvalNo = persistentSequenceGenerator.generateId();
             costEstimationApprovalMain.setApprovalNo(approvalNo);
@@ -484,7 +478,10 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                     String subject = costEstimationProduct.getSubject();
                     costEstimationApprovalMain.setSubject(subject);
                     String productName = costEstimationProduct.getProductName();
-                    productNames = productNames.append(productName).append(",");
+                    if (productNames.length() > 0) {
+                        productNames.append(",");
+                    }
+                    productNames.append(productName);
                     costEstimationProductList.add(costEstimationProduct);
                     //查询产品的审批人数
                     List<CostEstimationApprovalDetailsFlow> flowList = new ArrayList<>();
@@ -583,16 +580,14 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                 int i = costEstimationApprovalDetailsMapper.addBatch(costEstimationApprovalDetailsList);
                 costEstimationApprovalMain.setCostEstimationProductList(costEstimationProductList);
                 String userId = SecurityUtils.getUserId();
-
+                //构建飞书审批流表单数据
                 JSONArray formData = new JSONArray();
-
                 JSONObject num = new JSONObject();
                 num.put("id", "widget17533414498590001");
                 num.put("name", "审批编号");
                 num.put("type", "input");
                 num.put("value", approvalNo);
                 formData.add(num);
-
 
                 JSONObject typeObject = new JSONObject();
                 typeObject.put("id", "widget17516075573900001");
@@ -617,8 +612,6 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                 System.out.println(sub);
                 formData.add(sub);
 
-
-
                 JSONObject submitTimeObject = new JSONObject();
                 submitTimeObject.put("id", "widget17518663346710001");
                 submitTimeObject.put("name", "需提交时间");
@@ -628,7 +621,7 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
 
 
                 JSONObject detail = new JSONObject();
-                String url = generateFeishuOAuthUrl(approvalNo);
+                String url = generateFeishuOAuthUrl();
                 detail.put("id", "widget17531773591830001");
                 detail.put("name", "审批详情");
                 detail.put("type", "input");
@@ -638,28 +631,6 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                 String form = JSONArray.toJSONString(formData);
                 asyncSubmitApproval(userId, form, costEstimationApprovalMain);
                 sendRemindMessageAsync(costEstimationApprovalMain.getSubject(),approvalNo);
-
-//                JSONObject jsonObject = feishuApprovalService.submitCBApproval(userId, form);
-//
-//                if(costEstimationApprovalMain.getSubject().equals("0")){
-//                    sendRemindMessageAsync("0");
-//                }else if(costEstimationApprovalMain.getSubject().equals("1")){
-//                    sendRemindMessageAsync("1");
-//                }
-//                //获取飞书审批id
-//                String instanceCode = jsonObject.getJSONObject("data").getString("instance_code");
-//                if (Objects.nonNull(instanceCode)) {
-//                    for (int k = 0; k < costEstimationProductList.size(); k++) {
-//                        costEstimationProductList.get(k).setApproveStatus(1L);
-//                    }
-//                    costEstimationProductMapper.updateBatch(costEstimationProductList);
-//                } else {
-//                    throw new RuntimeException("飞书审批提交失败，请联系财务信息部李旗！");
-//                }
-//                costEstimationApprovalMain.setApprovalId(instanceCode);
-//                //根据审批实例获取审批状态
-//                JSONObject approvalStatus = feishuApprovalService.getApprovalStatus(instanceCode);
-//                costEstimationApprovalMainMapper.updateCostEstimationApprovalMain(costEstimationApprovalMain);
                 return i;
             }
         } else if (costEstimationApprovalMain.getHasSecond().equals("1")) {
@@ -828,9 +799,8 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
         try {
             // 计算截止时间（T+1工作日）
             String submitTime = calculateDeadlineTime();
-
-            String url = generateFeishuOAuthUrl(approvalNo);
-
+            //生成消息推送的链接
+            String url = generateMsgUrl(approvalNo);
             // 根据subject获取对应的用户列表
             List<SysUserDetails> sysUserDetailsList = getUserDetailsBySubject(subject);
 
@@ -845,6 +815,44 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
             }
         } catch (Exception e) {
             log.error("发送提醒消息失败, subject={}", subject, e);
+        }
+    }
+
+    public String generateMsgUrl(String approvalNo) {
+        try {
+            String userId = SecurityUtils.getUserId();
+            SysUser user = sysUserMapper.selectUserById(userId);
+            LoginUser loginUser = new LoginUser();
+            loginUser.setUser(user);
+            loginUser.setDeptId(user.getDeptId());
+            loginUser.setUserId(user.getUserId());
+            loginUser.setPermissions(permissionService.getMenuPermission(user));
+            String token = tokenService.createToken(loginUser);
+
+            String appId = feishuConfig.getAppId();
+
+            // 1. 首先构建基础的OAuth URL
+            String baseOAuthUrl = String.format(
+                    "https://open.feishu.cn/open-apis/authen/v1/authorize?app_id=%s&redirect_uri=%s",
+                    appId,
+                    URLEncoder.encode(
+                            String.format("https://yc.xajuzi.com/prod-api/approval/main/messageView?token=%s",
+                                    token),
+                            "UTF-8"
+                    )
+            );
+
+            // 2. 使用applink包装OAuth URL
+            String appLinkUrl = String.format(
+                    "https://applink.feishu.cn/client/web_url/open?app_id=%s&url=%s",
+                    appId,
+                    URLEncoder.encode(baseOAuthUrl, "UTF-8")
+            );
+
+            return appLinkUrl;
+        } catch (Exception e) {
+            log.error("生成飞书授权链接失败", e);
+            return null;
         }
     }
 
@@ -905,12 +913,12 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                 break;
             case "in_pack_quotation":
             case "sj_in_pack_quotation":
-                config.setChatId("3a5aae6d");
+                config.setChatId("37gadf6e");
                 config.setNodeName("提交内包材报价");
                 break;
             case "cost_out_pack_quotation":
             case "sj_cost_out_pack_quotation":
-                config.setChatId("87g8gdce");
+                config.setChatId("37gadf6e");
                 config.setNodeName("提交外包材报价");
                 break;
             case "cost_production_hours":
@@ -953,7 +961,7 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
      * 构建消息内容
      */
     private String buildMessageContent(String nickName, String submitTime, String action, String url) {
-        return String.format("%s小伙伴，有新的成本测算待处理，请于%s前%s！点击链接：%s进行跳转",
+        return String.format("%s小伙伴，有新的成本测算需求待处理，请于%s前%s！点击链接：%s进行跳转",
                 nickName, submitTime, action, url);
     }
 
@@ -1079,7 +1087,7 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
 //        return null;
 //    }
 
-    public String generateFeishuOAuthUrl(String approvalNo) {
+    public String generateFeishuOAuthUrl() {
         try {
             String userId = SecurityUtils.getUserId();
             SysUser user = sysUserMapper.selectUserById(userId);

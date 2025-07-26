@@ -210,4 +210,11 @@ public interface ISysUserService
      */
     SysUser selectUserByFeishuUserId(String openId);
 
+    /**
+     * 通过用户ID查询用户角色权限
+     *
+     * @param userId 用户ID
+     * @return 权限列表
+     */
+    List<String> selectRoleKeyByUserId(String userId);
 }

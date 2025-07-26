@@ -13,6 +13,7 @@ import com.ruoyi.common.annotation.RepeatSubmit;
 import com.ruoyi.common.core.controller.BaseController;
 import com.ruoyi.common.core.domain.AjaxResult;
 import com.ruoyi.common.core.domain.BaseEntity;
+import com.ruoyi.common.core.domain.entity.SysRole;
 import com.ruoyi.common.core.domain.entity.SysUser;
 import com.ruoyi.common.core.domain.model.LoginUser;
 import com.ruoyi.common.core.page.TableDataInfo;
@@ -26,6 +27,7 @@ import com.ruoyi.framework.web.service.SysPermissionService;
 import com.ruoyi.framework.web.service.TokenService;
 import com.ruoyi.materialarchive.service.IMaterialArchiveService;
 import com.ruoyi.product.domain.CostEstimationProduct;
+import com.ruoyi.system.domain.SysUserRole;
 import com.ruoyi.system.service.ISysUserService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -117,12 +119,78 @@ public class CostEstimationApprovalMainController extends BaseController {
             String targetUrl = String.format(
                     "https://applink.feishu.cn/client/web_url/open?app_id="+config.getAppId()+"&url=%s",
                     URLEncoder.encode(
-                            String.format("https://pricetest.xajuzi.com/index?token=%s",
+                            String.format("https://yc.xajuzi.com/index?token=%s",
                                     encodedToken),
                             StandardCharsets.UTF_8.toString()
                     )
             );
 //            String targetUrl = String.format("https://pricetest.xajuzi.com/index?token=%s", encodedToken);
+            // 5. 执行重定向
+            log.debug("准备重定向到: {}", targetUrl);
+            response.sendRedirect(targetUrl);
+            return "success";
+        } catch (Exception e) {
+            log.error("处理飞书回调失败", e);
+            response.sendRedirect("/error");
+        }
+        return "fail";
+    }
+
+
+    @GetMapping("/messageView")
+    @Anonymous
+    public String jumpMessageView(@RequestParam("code") String code,
+                                       HttpServletResponse response,
+                                       HttpServletRequest request) throws IOException {
+        // 1. 禁用浏览器缓存
+        response.setHeader("Cache-Control", "no-store");
+        response.setHeader("Pragma", "no-cache");
+        response.setDateHeader("Expires", 0);
+
+        try {
+            // 1. 使用 code 获取 access_token
+            String tenantAccessToken = feishuAuthService.getAccessToken(code);
+            log.info("tenantAccessToken: {}", tenantAccessToken);
+            // 2. 使用 access_token 获取当前用户 openId
+            UserBasicInfo userInfo = feishuAuthService.getUserBasicInfo(tenantAccessToken);
+            String openId = userInfo.getOpen_id();
+            log.info("用户openId: {}", openId);
+
+            // 3. 查询用户信息
+            SysUser user = sysUserService.selectUserByFeishuUserId(openId);
+            LoginUser loginUser = new LoginUser();
+            if (Objects.nonNull(user)) {
+                // 4. 将token返回给前端
+                loginUser.setUser(user);
+                loginUser.setDeptId(user.getDeptId());
+                loginUser.setUserId(user.getUserId());
+                loginUser.setPermissions(permissionService.getMenuPermission(user));
+            }
+            log.info("登录用户信息：{}", user);
+            String token = tokenService.createToken(loginUser);
+            String url = "";
+            List<String> roleKeys = sysUserService.selectRoleKeyByUserId(user.getUserId());
+            log.debug("用户角色权限：{}", roleKeys);
+            if(roleKeys.contains("sj_cost_formula") || roleKeys.contains("cost_formula")){
+                url = "https://yc.xajuzi.com/cost/formula";
+            }else if(roleKeys.contains("sj_in_pack_quotation") || roleKeys.contains("in_pack_quotation")){
+                url = "https://yc.xajuzi.com/cost/inpackprice";
+            }else if(roleKeys.contains("sj_out_pack_quotation") || roleKeys.contains("out_pack_quotation")){
+                url = "https://yc.xajuzi.com/cost/outpackprice";
+            }else if(roleKeys.contains("sj_cost_production_hours") || roleKeys.contains("cost_production_hours")){
+                url = "https://yc.xajuzi.com/cost/productionHours";
+            }
+            log.info("跳转地址：{}",url);
+            String encodedToken = URLEncoder.encode(token, StandardCharsets.UTF_8.toString());
+            // 4. 构建重定向URL（双层编码确保飞书URL安全）
+            String targetUrl = String.format(
+                    "https://applink.feishu.cn/client/web_url/open?app_id="+config.getAppId()+"&url=%s",
+                    URLEncoder.encode(
+                            String.format(url+"?token=%s",
+                                    encodedToken),
+                            StandardCharsets.UTF_8.toString()
+                    )
+            );
             // 5. 执行重定向
             log.debug("准备重定向到: {}", targetUrl);
             response.sendRedirect(targetUrl);
@@ -223,13 +291,14 @@ public class CostEstimationApprovalMainController extends BaseController {
 
     /**
      * 快捷提交接口
-     * @param approvalNo 审批编号
+     * @param main 审批编号
      */
     @PostMapping("/kjSubmit")
     @Anonymous
     public AjaxResult kjSubmit(@RequestBody CostEstimationApprovalMain main) {
         String approvalNo = main.getApprovalNo();
-        TextMessage message = new TextMessage("37gadf6e", "赵永霞小伙伴，您收到了一条刘欢提交的成本测算结果通知，审批编号：" + approvalNo);
+        String url = "http://www.baidu.com";
+        TextMessage message = new TextMessage("37gadf6e", "赵永霞小伙伴，您收到了一条刘欢提交的成本测算结果通知，审批编号：" + approvalNo+",点击链接进行跳转"+url);
         materialArchiveService.sendMessage(message);
         return AjaxResult.success(message);
     }
