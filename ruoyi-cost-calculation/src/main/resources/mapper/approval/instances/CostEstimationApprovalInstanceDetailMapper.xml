@@ -177,5 +177,11 @@
         WHERE instance_code = #{instanceCode} and task_id = #{taskId}
         ORDER BY create_time ASC
     </select>
+    <select id="getWorkhorseByLeader" resultType="com.ruoyi.approval.instances.dto.ApprovalNode">
+        select leader as leader,
+        workhorse_node as workhorseNode
+        from cost_estimation_approval_nodes
+        where leader = #{leader}
+    </select>
 
 </mapper>

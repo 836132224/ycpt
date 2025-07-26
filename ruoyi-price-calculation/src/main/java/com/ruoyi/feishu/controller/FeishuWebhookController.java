@@ -148,15 +148,15 @@ public class FeishuWebhookController {
                 // 构造请求参数
                 MultiValueMap<String, String> params = new LinkedMultiValueMap<>();
                 params.add("instanceCode", instanceId);
-                String url = "https://pricetest.xajuzi.com/prod-api/cost/details/getInstance";
+//                String url = "https://pricetest.xajuzi.com/prod-api/cost/details/getInstance";
+                String url = "https://172.16.13.142:8080/cost/details/getInstance";
 
-//                log.info("延迟调用 saveApprovals 接口，将在10秒后执行");
+//              log.info("延迟调用 saveApprovals 接口，将在10秒后执行");
 
                 ResponseEntity<String> result = restTemplate.postForEntity(url, params, String.class);
                 System.out.println("调用 saveApprovals 接口返回：" + result.getBody());
 
                 // 异步延迟执行
-//                approvalAsyncService.delayCallSaveApprovals(url, params);
 
                 // 立即返回成功，避免飞书 webhook 超时
                 response.put("code", 200);

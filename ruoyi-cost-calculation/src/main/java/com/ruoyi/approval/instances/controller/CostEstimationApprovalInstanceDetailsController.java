@@ -9,6 +9,7 @@ import com.ruoyi.approval.flow.service.ICostEstimationApprovalDetailsFlowService
 import com.ruoyi.approval.instances.domain.CostEstimationApprovalInstanceDetail;
 import com.ruoyi.approval.instances.domain.CostEstimationApprovalTask;
 import com.ruoyi.approval.instances.domain.CostEstimationApprovalTimeline;
+import com.ruoyi.approval.instances.dto.ApprovalNode;
 import com.ruoyi.approval.instances.dto.InstanceNode;
 import com.ruoyi.approval.instances.service.ICostEstimationApprovalInstanceDetailsService;
 import com.ruoyi.approval.main.domain.CostEstimationApprovalMain;
@@ -105,7 +106,31 @@ public class CostEstimationApprovalInstanceDetailsController extends BaseControl
             task.setEndTime(endTime);
             task.setStatus(taskList.getJSONObject(i).getString("status"));
             task.setType(taskList.getJSONObject(i).getString("type"));
+            if(status.equals("DONE") &&(nodeId.equals("35271bfe3d60add6afa196b684643248")|| nodeId.equals("2d22f3ce1f10d7e872ddef0135db8c8d")
+            || nodeId.equals("642da83a24acf6fd8fcbdf3b3f85d053") || nodeId.equals("b01dda645e3d5c1c576af4b3ff2605e8")
+            || nodeId.equals("27105dc3bbdfe564c6aba773b4742b6a"))){
+                //查询审批所对应的明细数据
+                CostEstimationApprovalMain main = costEstimationApprovalMainService.selectByInstanceCode(instanceCode);
+                Long id = main.getId();
+                List<CostEstimationApprovalDetails> details = costEstimationApprovalDetailsService.selectByMainId(id);
+                for (int j = 0; j < details.size(); j++) {
+                    Long detailId = details.get(j).getId();
+                    //通过会计节点获取审批业务节点node
+                    ApprovalNode node = costEstimationApprovalDetailsService.selectWorkhorseByLeader(nodeId);
+                    CostEstimationApprovalDetailsFlow flow = new CostEstimationApprovalDetailsFlow();
+                    flow.setApprovalDetailsId(detailId);
 
+//                    CostEstimationApprovalDetailsFlow detailsFlow = flowService.selectDetailsFlow(flow);
+                    String workhorseNode = node.getWorkhorseNode();
+                    flow.setDef2(workhorseNode);
+                    flow.setApprovalStatus(0L);
+                    log.info("flow:{}", flow);
+                    int result = flowService.updateStatus(flow);
+                    if (result <= 0) {
+                        throw new RuntimeException("审批人节点撤回状态更新失败,请联系财务信息部李旗！");
+                    }
+                }
+            }
             instanceService.insertTask(task);
 
             System.out.println("Instance Code: " + instanceCode);
@@ -126,28 +151,6 @@ public class CostEstimationApprovalInstanceDetailsController extends BaseControl
             timeline.setTaskId(timeJson.getString("task_id"));
             timeline.setOpenId(timeJson.getString("open_id"));
             timeline.setUserId(timeJson.getString("user_id"));
-            if(type.equals("ROLLBACK_SELECTED")){
-                SysUser sysUser = sysUserMapper.selectUserByFeishuUserId(openId);
-                String loginName = sysUser.getUserName();
-
-                //查询审批所对应的明细数据
-                CostEstimationApprovalMain main = costEstimationApprovalMainService.selectByInstanceCode(instanceCode);
-                Long id = main.getId();
-                List<CostEstimationApprovalDetails> details = costEstimationApprovalDetailsService.selectByMainId(id);
-                for (int j = 0; j < details.size(); j++) {
-                    Long approvalId = details.get(j).getApprovalId();
-                    CostEstimationApprovalDetailsFlow flow = new CostEstimationApprovalDetailsFlow();
-                    flow.setApprovalDetailsId(approvalId);
-                    flow.setLoginName(loginName);
-                    CostEstimationApprovalDetailsFlow detailsFlow = flowService.selectDetailsFlow(flow);
-                    flow.setApprovalStatus(0L);
-                    int result = flowService.updateStatus(flow);
-                    if (result <= 0) {
-                        throw new RuntimeException("审批人节点撤回状态更新失败,请联系财务信息部李旗！");
-                    }
-                }
-            }
-
             instanceService.insertTimeline(timeline);
         }
         return AjaxResult.success(jsonObject);

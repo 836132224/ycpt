@@ -4,6 +4,7 @@ package com.ruoyi.approval.instances.mapper;
 import com.ruoyi.approval.instances.domain.CostEstimationApprovalInstanceDetail;
 import com.ruoyi.approval.instances.domain.CostEstimationApprovalTask;
 import com.ruoyi.approval.instances.domain.CostEstimationApprovalTimeline;
+import com.ruoyi.approval.instances.dto.ApprovalNode;
 import com.ruoyi.common.annotation.DataSource;
 import com.ruoyi.common.enums.DataSourceType;
 import org.apache.ibatis.annotations.Mapper;
@@ -14,6 +15,8 @@ import java.util.List;
 @Mapper
 @DataSource(DataSourceType.SLAVE)
 public interface CostEstimationApprovalInstanceDetailMapper {
+
+    ApprovalNode getWorkhorseByLeader(String leader);
 
     int insertInstance(CostEstimationApprovalInstanceDetail instance);
     int insertTask(CostEstimationApprovalTask task);

@@ -163,9 +163,7 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
         List<SysRole> sysRoleList = SecurityUtils.getLoginUser().getUser().getRoles();
         for (SysRole sysRole : sysRoleList) {
             String roleKey = sysRole.getRoleKey();
-            if (roleKey.contains("approval")) {
-                pmcaiwuStr += roleKey;
-            }
+            pmcaiwuStr += roleKey;
         }
 
         for (SysRole sysRole : sysRoleList) {
@@ -210,12 +208,12 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                 Long detailsId = detail.getId();
                 CostEstimationProduct product = costEstimationProductMapper.selectCostEstimationProductById(productId);
 
-                if(!pmcaiwuStr.contains("PM") && "false".equals(isManager)){
+                if(!pmcaiwuStr.contains("pm") && "false".equals(isManager)){
                     product.setMsrp(null); //不显示产品的建议零售价
                     product.setEstimatedCost(null); //不显示产品的估算成本
                 }
 
-                if(!pmcaiwuStr.contains("PM")
+                if(!pmcaiwuStr.contains("pm")
                         && !pmcaiwuStr.contains("pack_quotation")
                         && !pmcaiwuStr.contains("cost_result")
                         && !pmcaiwuStr.contains("production_hours")
@@ -1543,12 +1541,12 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                 } else if (taskNode.equals("6b2227da6427ffa6c487ef8c6664136c")) {
                     processVo1.setNodeName("测算结果反馈");
                     processVo1.setNumber(6);
-                    processVo1.setPermissionPage("0");
+                    processVo1.setPermissionPage("1");
                     String status1 = taskList.get(i).getStatus();
                     if (status1.equals("PENDING")) {
                         processVo1.setStatus("进行中");
                         process.add(processVo1);
-                    } else if (status1.equals("APPROVED")) {
+                    } else if (status1.equals("APPROVED") || status1.equals("DONE")) {
                         processVo1.setStatus("已通过");
                         processVo1.setFinishTime(taskList.get(i).getEndTime());
                         process.add(processVo1);
@@ -1556,25 +1554,12 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                         processVo1.setStatus("已驳回");
                         processVo1.setFinishTime(taskList.get(i).getEndTime());
                         process.add(processVo1);
-                    } else if (status1.equals("DONE")) {
-                        CostEstimationApprovalTask costEstimationApprovalTask = costEstimationApprovalInstanceDetailMapper.selectTaskByInstanceIdAndNodeId(instanceCode, Long.valueOf(taskNode));
-                        String type = costEstimationApprovalTask.getType();
-                        if (type.equals("ROLLBACK_SELECTED")){
-                            processVo1.setStatus("已驳回");
-                        }else {
-                            processVo1.setStatus("已通过");
-                        }
-                        String endTime = taskList.get(i).getEndTime();
-                        processVo1.setFinishTime(endTime);
                     } else if (status1.equals("CANCELED") || status1.equals("DELETED")) {
                         processVo1.setStatus("已撤销");
-                    } else {
-                        processVo1.setStatus("未开始");
-                        process.add(processVo1);
                     }
                     ApprovalProcessVo processVo2 = new ApprovalProcessVo();
                     processVo2.setNumber(7);
-                    processVo2.setPermissionPage("0");
+                    processVo2.setPermissionPage("1");
                     String statusZH = taskList.get(i).getStatus();
                     if (statusZH.equals("PENDING")) {
                         processVo2.setNodeName("知会相关人");
@@ -1776,7 +1761,7 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                     if (status1.equals("PENDING")) {
                         processVo1.setStatus("进行中");
                         process.add(processVo1);
-                    } else if (status1.equals("APPROVED")) {
+                    } else if (status1.equals("APPROVED") || status1.equals("DONE")) {
                         processVo1.setStatus("已通过");
                         processVo1.setFinishTime(taskList.get(i).getEndTime());
                         process.add(processVo1);
@@ -1784,21 +1769,8 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                         processVo1.setStatus("已驳回");
                         processVo1.setFinishTime(taskList.get(i).getEndTime());
                         process.add(processVo1);
-                    }else if (status1.equals("DONE")) {
-                        CostEstimationApprovalTask costEstimationApprovalTask = costEstimationApprovalInstanceDetailMapper.selectTaskByInstanceIdAndNodeId(instanceCode, Long.valueOf(taskNode));
-                        String type = costEstimationApprovalTask.getType();
-                        if (type.equals("ROLLBACK_SELECTED")){
-                            processVo1.setStatus("已驳回");
-                        }else {
-                            processVo1.setStatus("已通过");
-                        }
-                        String endTime = taskList.get(i).getEndTime();
-                        processVo1.setFinishTime(endTime);
                     } else if (status1.equals("CANCELED") || status1.equals("DELETED")) {
                         processVo1.setStatus("已撤销");
-                    } else {
-                        processVo1.setStatus("未开始");
-                        process.add(processVo1);
                     }
                     ApprovalProcessVo processVo2 = new ApprovalProcessVo();
                     processVo2.setNumber(7);
@@ -1990,7 +1962,7 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                     if (status1.equals("PENDING")) {
                         processVo1.setStatus("进行中");
                         process.add(processVo1);
-                    } else if (status1.equals("APPROVED")) {
+                    } else if (status1.equals("APPROVED") || status1.equals("DONE")) {
                         processVo1.setStatus("已通过");
                         processVo1.setFinishTime(taskList.get(i).getEndTime());
                         process.add(processVo1);
@@ -1998,21 +1970,8 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                         processVo1.setStatus("已驳回");
                         processVo1.setFinishTime(taskList.get(i).getEndTime());
                         process.add(processVo1);
-                    } else if (status1.equals("DONE")) {
-                        CostEstimationApprovalTask costEstimationApprovalTask = costEstimationApprovalInstanceDetailMapper.selectTaskByInstanceIdAndNodeId(instanceCode, Long.valueOf(taskNode));
-                        String type = costEstimationApprovalTask.getType();
-                        if (type.equals("ROLLBACK_SELECTED")){
-                            processVo1.setStatus("已驳回");
-                        }else {
-                            processVo1.setStatus("已通过");
-                        }
-                        String endTime = taskList.get(i).getEndTime();
-                        processVo1.setFinishTime(endTime);
                     } else if (status1.equals("CANCELED") || status1.equals("DELETED")) {
                         processVo1.setStatus("已撤销");
-                    } else {
-                        processVo1.setStatus("未开始");
-                        process.add(processVo1);
                     }
                     ApprovalProcessVo processVo2 = new ApprovalProcessVo();
                     processVo2.setNumber(7);
@@ -2217,7 +2176,7 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                     if (status1.equals("PENDING")) {
                         processVo1.setStatus("进行中");
                         process.add(processVo1);
-                    } else if (status1.equals("APPROVED")) {
+                    } else if (status1.equals("APPROVED") || status1.equals("DONE")) {
                         processVo1.setStatus("已通过");
                         processVo1.setFinishTime(taskList.get(i).getEndTime());
                         process.add(processVo1);
@@ -2225,21 +2184,8 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                         processVo1.setStatus("已驳回");
                         processVo1.setFinishTime(taskList.get(i).getEndTime());
                         process.add(processVo1);
-                    }else if (status1.equals("DONE")) {
-                        CostEstimationApprovalTask costEstimationApprovalTask = costEstimationApprovalInstanceDetailMapper.selectTaskByInstanceIdAndNodeId(instanceCode, Long.valueOf(taskNode));
-                        String type = costEstimationApprovalTask.getType();
-                        if (type.equals("ROLLBACK_SELECTED")){
-                            processVo1.setStatus("已驳回");
-                        }else {
-                            processVo1.setStatus("已通过");
-                        }
-                        String endTime = taskList.get(i).getEndTime();
-                        processVo1.setFinishTime(endTime);
                     } else if (status1.equals("CANCELED") || status1.equals("DELETED")) {
                         processVo1.setStatus("已撤销");
-                    } else {
-                        processVo1.setStatus("未开始");
-                        process.add(processVo1);
                     }
                     ApprovalProcessVo processVo2 = new ApprovalProcessVo();
                     processVo2.setNumber(7);
@@ -2444,7 +2390,7 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                     if (status1.equals("PENDING")) {
                         processVo1.setStatus("进行中");
                         process.add(processVo1);
-                    } else if (status1.equals("APPROVED")) {
+                    } else if (status1.equals("APPROVED") || status1.equals("DONE")) {
                         processVo1.setStatus("已通过");
                         processVo1.setFinishTime(taskList.get(i).getEndTime());
                         process.add(processVo1);
@@ -2452,21 +2398,8 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                         processVo1.setStatus("已驳回");
                         processVo1.setFinishTime(taskList.get(i).getEndTime());
                         process.add(processVo1);
-                    } else if (status1.equals("DONE")) {
-                        CostEstimationApprovalTask costEstimationApprovalTask = costEstimationApprovalInstanceDetailMapper.selectTaskByInstanceIdAndNodeId(instanceCode, Long.valueOf(taskNode));
-                        String type = costEstimationApprovalTask.getType();
-                        if (type.equals("ROLLBACK_SELECTED")){
-                            processVo1.setStatus("已驳回");
-                        }else {
-                            processVo1.setStatus("已通过");
-                        }
-                        String endTime = taskList.get(i).getEndTime();
-                        processVo1.setFinishTime(endTime);
                     } else if (status1.equals("CANCELED") || status1.equals("DELETED")) {
                         processVo1.setStatus("已撤销");
-                    } else {
-                        processVo1.setStatus("未开始");
-                        process.add(processVo1);
                     }
                     ApprovalProcessVo processVo2 = new ApprovalProcessVo();
                     processVo2.setNumber(7);
@@ -2671,29 +2604,16 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                     if (status1.equals("PENDING")) {
                         processVo1.setStatus("进行中");
                         process.add(processVo1);
-                    } else if (status1.equals("APPROVED")) {
-                        processVo1.setStatus("结束");
+                    } else if (status1.equals("APPROVED") || status1.equals("DONE")) {
+                        processVo1.setStatus("已通过");
                         processVo1.setFinishTime(taskList.get(i).getEndTime());
                         process.add(processVo1);
                     } else if (status1.equals("REJECTED")) {
                         processVo1.setStatus("已驳回");
                         processVo1.setFinishTime(taskList.get(i).getEndTime());
                         process.add(processVo1);
-                    } else if (status1.equals("DONE")) {
-                        CostEstimationApprovalTask costEstimationApprovalTask = costEstimationApprovalInstanceDetailMapper.selectTaskByInstanceIdAndNodeId(instanceCode, Long.valueOf(taskNode));
-                        String type = costEstimationApprovalTask.getType();
-                        if (type.equals("ROLLBACK_SELECTED")){
-                            processVo1.setStatus("已驳回");
-                        }else {
-                            processVo1.setStatus("已通过");
-                        }
-                        String endTime = taskList.get(i).getEndTime();
-                        processVo1.setFinishTime(endTime);
                     } else if (status1.equals("CANCELED") || status1.equals("DELETED")) {
                         processVo1.setStatus("已撤销");
-                    } else {
-                        processVo1.setStatus("未开始");
-                        process.add(processVo1);
                     }
                     ApprovalProcessVo processVo2 = new ApprovalProcessVo();
                     processVo2.setNumber(7);

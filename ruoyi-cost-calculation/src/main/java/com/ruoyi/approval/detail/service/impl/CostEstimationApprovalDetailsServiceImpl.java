@@ -6,6 +6,8 @@ import java.util.List;
 import com.ruoyi.approval.detail.domain.CostEstimationApprovalDetails;
 import com.ruoyi.approval.detail.mapper.CostEstimationApprovalDetailsMapper;
 import com.ruoyi.approval.detail.service.ICostEstimationApprovalDetailsService;
+import com.ruoyi.approval.instances.dto.ApprovalNode;
+import com.ruoyi.approval.instances.mapper.CostEstimationApprovalInstanceDetailMapper;
 import com.ruoyi.common.IdGenerator;
 import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.common.utils.SecurityUtils;
@@ -24,6 +26,9 @@ public class CostEstimationApprovalDetailsServiceImpl implements ICostEstimation
 {
     @Autowired
     private CostEstimationApprovalDetailsMapper costEstimationApprovalDetailsMapper;
+
+    @Autowired
+    private CostEstimationApprovalInstanceDetailMapper costEstimationApprovalInstanceDetailMapper;
 
     /**
      * 查询成本测算审批明细
@@ -124,5 +129,10 @@ public class CostEstimationApprovalDetailsServiceImpl implements ICostEstimation
     @Override
     public List<CostEstimationApprovalDetails> selectByMainId(Long id) {
         return costEstimationApprovalDetailsMapper.selectByMainId(id);
+    }
+
+    @Override
+    public ApprovalNode selectWorkhorseByLeader(String nodeId) {
+        return costEstimationApprovalInstanceDetailMapper.getWorkhorseByLeader(nodeId);
     }
 }

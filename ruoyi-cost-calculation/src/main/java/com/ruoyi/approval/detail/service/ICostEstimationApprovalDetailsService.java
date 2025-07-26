@@ -1,6 +1,7 @@
 package com.ruoyi.approval.detail.service;
 
 import com.ruoyi.approval.detail.domain.CostEstimationApprovalDetails;
+import com.ruoyi.approval.instances.dto.ApprovalNode;
 
 import java.util.List;
 
@@ -68,4 +69,6 @@ public interface ICostEstimationApprovalDetailsService
      * @return
      */
     List<CostEstimationApprovalDetails> selectByMainId(Long id);
+
+    ApprovalNode selectWorkhorseByLeader(String nodeId);
 }

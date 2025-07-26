@@ -198,7 +198,7 @@ public class CostEstimationApprovalMainController extends BaseController {
      */
     @GetMapping("/getProcess")
     @Anonymous
-    public AjaxResult getProcess(@RequestParam String instanceCode) {
+    public AjaxResult getProcess(String instanceCode) {
         List<ApprovalProcessVo> process = costEstimationApprovalMainService.getProcess(instanceCode);
         // 使用 Java 8 Stream API 进行排序
         List<ApprovalProcessVo> sortedProcess = process.stream()
