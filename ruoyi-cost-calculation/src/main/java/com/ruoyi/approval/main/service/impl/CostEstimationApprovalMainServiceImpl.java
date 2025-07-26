@@ -1220,6 +1220,13 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
         return costEstimationApprovalMainMapper.updateCostEstimationApprovalMain(costEstimationApprovalMain);
     }
 
+    public int resetPackDef2(Map<String, Object> map) {
+
+        return costEstimationApprovalMainMapper.resetPackDef2(map);
+    }
+
+
+
     /**
      * 批量删除成本测算审批主
      *

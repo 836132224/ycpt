@@ -155,6 +155,7 @@ public class CostEstimationApprovalMainController extends BaseController {
 
     @PreAuthorize("@ss.hasPermi('approval:main:pass')")
     @PostMapping("/approvePass")
+    @RepeatSubmit(interval = 2000, message = "请求过于频繁,请勿重复提交")
     //@Anonymous
     public AjaxResult approvePass(@RequestBody BaseEntity entity) {
         try {
@@ -189,6 +190,12 @@ public class CostEstimationApprovalMainController extends BaseController {
             return AjaxResult.error("审批失败: " + e.getMessage());
         }
     }
+    @GetMapping("/resetPackDef2")
+    public AjaxResult resetPackDef2(@RequestParam Map<String, Object> params) {
+        costEstimationApprovalMainService.resetPackDef2(params);
+        return AjaxResult.success();
+    }
+
 
 
     /**

@@ -65,6 +65,8 @@ public interface CostEstimationApprovalMainMapper
      */
     public int updateCostEstimationApprovalMain(CostEstimationApprovalMain costEstimationApprovalMain);
 
+
+    public int resetPackDef2(Map<String,Object> map);
     /**
      * 删除成本测算审批主
      * 

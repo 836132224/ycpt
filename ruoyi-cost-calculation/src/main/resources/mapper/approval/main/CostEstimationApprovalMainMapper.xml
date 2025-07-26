@@ -348,7 +348,7 @@
         a.create_time AS 'def1',
         a.`subject` AS 'def2',
         a.approval_no AS 'def3',
-        d.id AS 'productId',
+        concat(d.id,'') AS 'productId',
         d.product_code As 'def4',
         d.product_name As 'def5',
         d.product_shot_name As 'def6',
@@ -369,28 +369,27 @@
         a.approval_status,
 
 
-        e.has_sure AS 'def17',
+        e.has_approval AS 'def17',
         e.nick_name AS 'def18',
         e.login_name AS 'def18LoginName', -- 配方确认
 
 
-        f.id AS 'def19_id',
-        f.has_sure AS 'def19',
+        concat(f.id,'') AS 'def19_id',
+        f.has_approval AS 'def19',
         f.nick_name AS 'def20',
         f.login_name AS 'def20LoginName', -- 内包确认
 
 
 
-        g.id AS 'def21_id',
-        g.has_sure AS 'def21',
+        concat(g.id,'') AS 'def21_id',
+        g.has_approval AS 'def21',
         g.nick_name AS 'def22',
         g.login_name AS 'def22LoginName', -- 外包确认
 
 
-        h.has_sure AS 'def23',
+        h.has_approval AS 'def23',
         h.nick_name AS 'def24',
         h.login_name AS 'def24LoginName', -- 工时上报
-
 
 
 
@@ -433,12 +432,12 @@
         GROUP_CONCAT(ifnull(b.nick_name,'')) As 'nick_name',
         GROUP_CONCAT(
         case
-        WHEN a.has_sure = '0'
-        then '是'
-        WHEN a.has_sure = '1'
+        WHEN a.approval_status = '0'
         then '否'
+        WHEN a.approval_status = '1'
+        then '是'
         else '' end
-        )   AS 'has_sure'
+        )   AS 'has_approval'
         from cost_estimation_approval_details_flow a -- 审批流表
         left join
         <if test="params.dataSourceAlias != null and params.dataSourceAlias != ''">
@@ -461,12 +460,12 @@
         GROUP_CONCAT(ifnull(b.nick_name,'')) As 'nick_name',
         GROUP_CONCAT(
         case
-        WHEN a.has_sure = '0'
-        then '是'
-        WHEN a.has_sure = '1'
+        WHEN a.approval_status = '0'
         then '否'
+        WHEN a.approval_status = '1'
+        then '是'
         else '' end
-        )   AS 'has_sure'
+        )   AS 'has_approval'
         from cost_estimation_approval_details_flow a -- 审批流表
         left join
         <if test="params.dataSourceAlias != null and params.dataSourceAlias != ''">
@@ -490,12 +489,12 @@
         GROUP_CONCAT(ifnull(b.nick_name,'')) As 'nick_name',
         GROUP_CONCAT(
         case
-        WHEN a.has_sure = '0'
-        then '是'
-        WHEN a.has_sure = '1'
+        WHEN a.approval_status = '0'
         then '否'
+        WHEN a.approval_status = '1'
+        then '是'
         else '' end
-        )   AS 'has_sure'
+        )   AS 'has_approval'
         from cost_estimation_approval_details_flow a -- 审批流表
         left join
         <if test="params.dataSourceAlias != null and params.dataSourceAlias != ''">
@@ -519,12 +518,12 @@
         GROUP_CONCAT(ifnull(b.nick_name,'')) As 'nick_name',
         GROUP_CONCAT(
         case
-        WHEN a.has_sure = '0'
-        then '是'
-        WHEN a.has_sure = '1'
+        WHEN a.approval_status = '0'
         then '否'
+        WHEN a.approval_status = '1'
+        then '是'
         else '' end
-        )   AS 'has_sure'
+        )   AS 'has_approval'
         from cost_estimation_approval_details_flow a -- 审批流表
         left join
         <if test="params.dataSourceAlias != null and params.dataSourceAlias != ''">
@@ -658,6 +657,21 @@
         </trim>
         where id = #{id}
     </update>
+
+
+    <update id="resetPackDef2" parameterType="java.util.Map">
+        UPDATE
+        cost_estimation_in_pack_price
+        set def2 = ''
+        where approval_details_id =#{id};
+
+        UPDATE
+        cost_estimation_out_pack_price
+        set def2 = ''
+        where approval_details_id =#{id};
+
+    </update>
+
     <update id="updateBatch">
         <foreach collection="list" item="item" separator=";">
             UPDATE cost_estimation_approval_main

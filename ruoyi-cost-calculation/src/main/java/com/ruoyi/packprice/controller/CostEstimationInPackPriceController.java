@@ -16,6 +16,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import javax.servlet.http.HttpServletResponse;
 import java.math.BigDecimal;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -50,10 +51,30 @@ public class CostEstimationInPackPriceController extends BaseController
     @GetMapping("/listNoPage")
     public AjaxResult listNoPage(CostEstimationInPackPrice costEstimationInPackPrice)
     {
+
         List<CostEstimationInPackPrice> list = costEstimationInPackPriceService.selectCostEstimationInPackPriceList(costEstimationInPackPrice);
         // 根据def1对数据进行分组展示,如果def1字段为空的，则key为"无"
         Map<String, List<CostEstimationInPackPrice>> collect = list.stream()
                 .collect(Collectors.groupingBy(item -> StringUtils.isBlank(item.getDef1())?"0":item.getDef1()));
+        // 针对collect中每组数据,根据包材编码相同的数据,获取每个包材编码中报价最高的值，然后进行求和，求和数据放在collect中存起来
+        Map<String, BigDecimal> sumMap = collect.entrySet().stream().collect(Collectors.toMap(
+                Map.Entry::getKey,
+                entry -> entry.getValue().stream()
+                        .collect(Collectors.groupingBy(CostEstimationInPackPrice::getMaterialCode))
+                        .values().stream()
+                        .map(listByCode -> listByCode.stream()
+                                .map(CostEstimationInPackPrice::getQuotePrice)
+                                .max(BigDecimal::compareTo)
+                                .orElse(BigDecimal.ZERO))
+                        .reduce(BigDecimal.ZERO, BigDecimal::add)
+        ));
+        //循环遍历collect, key和sumMap相等的数据，将sumMap中的值添加到collect值中每个list对象的def5字段中
+        collect.forEach((key, valueList) -> {
+            BigDecimal sum = sumMap.get(key);
+            if (sum != null) {
+                valueList.forEach(item -> item.setDef5(sum.toPlainString()));
+            }
+        });
         return success(collect);
     }
 
@@ -189,8 +210,9 @@ public class CostEstimationInPackPriceController extends BaseController
                 return error("报价背景不能为空");
             }
         }
-
-        costEstimationInPackPriceService.deleteCostEstimationInPackOfdef2NotNull();
+        Map paramsMap  =  new HashMap<>();
+        paramsMap.put("approvalDetailsId", costEstimationInPackPriceList.get(0).getApprovalDetailsId());
+        costEstimationInPackPriceService.deleteCostEstimationInPackOfdef2NotNull(paramsMap);
         return toAjax(costEstimationInPackPriceService.batchInsertCostEstimationInPackPrice(costEstimationInPackPriceList));
     }
 

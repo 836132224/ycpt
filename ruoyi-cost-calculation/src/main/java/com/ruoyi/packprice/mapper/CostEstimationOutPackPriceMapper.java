@@ -5,6 +5,7 @@ import com.ruoyi.common.enums.DataSourceType;
 import com.ruoyi.packprice.domain.CostEstimationOutPackPrice;
 
 import java.util.List;
+import java.util.Map;
 
 /**
  * 外包材报价Mapper接口
@@ -39,7 +40,7 @@ public interface CostEstimationOutPackPriceMapper
      */
     public int insertCostEstimationOutPackPrice(CostEstimationOutPackPrice costEstimationOutPackPrice);
 
-    public int deleteCostEstimationOutPackPriceOfdef2NotNull();
+    public int deleteCostEstimationOutPackPriceOfdef2NotNull(Map<String,Object> map);
 
     /**
      * 新增外包材报价

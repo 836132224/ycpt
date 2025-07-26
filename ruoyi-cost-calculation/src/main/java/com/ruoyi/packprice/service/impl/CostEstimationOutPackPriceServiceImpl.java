@@ -15,6 +15,7 @@ import org.springframework.stereotype.Service;
 
 import java.util.Date;
 import java.util.List;
+import java.util.Map;
 
 /**
  * 外包材报价Service业务层处理
@@ -166,8 +167,8 @@ public class CostEstimationOutPackPriceServiceImpl implements ICostEstimationOut
 
 
     // 批量删除
-    public int deleteCostEstimationOutPackPriceOfdef2NotNull() {
-         return costEstimationOutPackPriceMapper.deleteCostEstimationOutPackPriceOfdef2NotNull();
+    public int deleteCostEstimationOutPackPriceOfdef2NotNull(Map<String,Object> map) {
+         return costEstimationOutPackPriceMapper.deleteCostEstimationOutPackPriceOfdef2NotNull(map);
     }
 
 }
