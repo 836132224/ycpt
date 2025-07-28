@@ -37,6 +37,8 @@ public class ProcessMerger {
             mergedStatus = "进行中";
         } else if (statuses.contains("未开始") || statuses.contains("待审批")) {
             mergedStatus = "待审批";
+        } else if (statuses.contains("已驳回")) {
+            mergedStatus = "已驳回";
         } else  {
             mergedStatus = "结束";
         }
