@@ -155,7 +155,7 @@ function handleReportOpen (row, outerRow) {
   const isAllSame = filterList.map(item => JSON.parse(item.def3).hasSure).some(item => item == undefined || item == null)
   console.log(filterList.map(item => JSON.parse(item.def3).hasSure));
   if (isAllSame) {
-    proxy.$modal.msgError("请先添加内包材报价");
+    proxy.$modal.msgError("请先上报生产工时");
     return
   }
   if (row.def3) {

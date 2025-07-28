@@ -166,7 +166,7 @@ async function handleReportOpen (row, outerRow) {
   console.log(isAllSame);
 
   if (isAllSame) {
-    proxy.$modal.msgError("请先添加内包材报价");
+    proxy.$modal.msgError("请先确认配方");
     return
   }
   if (row.def3) {
