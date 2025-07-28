@@ -34,7 +34,7 @@
       </el-row>
     </el-form>
 
-    <div style="padding-bottom:50px;">
+    <div style="padding-bottom:50px;" v-if="!loading">
       <el-table v-loading="loading" :data="productList" row-key="id" ref="tableRef" max-height="65vh">
         <el-table-column :label="item.label" align="center" :prop="item.prop" :fixed="item.fixed"
           v-for="item in columnList" :key="item.prop" :width="item.width">
