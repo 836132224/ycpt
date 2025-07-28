@@ -579,6 +579,27 @@
                 </if>
                 )
             </if>
+            <if test="params.productCode != null and params.productCode != ''">
+                and b1.def4 like CONCAT('%', #{params.productCode},'%')
+            </if>
+
+            <if test="params.productName != null and params.productName != ''">
+                and b1.def5 like CONCAT('%', #{params.productName},'%')
+            </if>
+
+            <if test="params.startTime != null and params.startTime != ''">
+                and b1.def1 >= #{params.startTime}
+            </if>
+            <if test="params.endTime != null and params.endTime != ''">
+                and b1.def1 &lt;= #{params.endTime}
+            </if>
+            <if test="params.productCode != null and params.productCode != ''">
+                and b1.def4 like CONCAT('%', #{params.productCode},'%')
+            </if>
+            <if test="params.subject != null and params.subject != ''">
+                and b1.def2 = #{params.subject}
+            </if>
+
         </where>
         order by b1.def1 desc
     </select>

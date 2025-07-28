@@ -229,7 +229,7 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                                 setApprovalNode(Long.valueOf(approvalNode));
                         //        costEstimationApprovalMain.getParams().put("isManager", isManager);
                         //        setParams(costEstimationApprovalMain.getParams());
-                                if("false".equals(isManager) || "5".equals(approvalNode)) {
+                                if("false".equals(isManager) && "5".equals(approvalNode)) {
                                     setLoginName(SecurityUtils.getUsername());
                                 }
                             }}
@@ -319,14 +319,13 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
         List<SysRole> sysRoleList = SecurityUtils.getLoginUser().getUser().getRoles();
         for (SysRole sysRole : sysRoleList) {
             String roleKey = sysRole.getRoleKey();
-             if(roleKey.equals("admin") || roleKey.equals("systemManager") || roleKey.contains("cost_result")){
+             if(roleKey.equals("admin") || roleKey.equals("systemManager") || roleKey.contains("cost_result") || roleKey.contains("product_leader")){
                  map.put("username", "");
                 break;
             } else {
                 map.put("username", SecurityUtils.getUsername());
             }
         }
-
         baseEntity.getParams().putAll(map);
         List<Map<String, Object>> list = costEstimationApprovalMainMapper.selectCostEstimationApprovallistOfProduct(baseEntity);
 
@@ -1479,7 +1478,7 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
         List<String> roleKeys = roles.stream()
                 .map(SysRole::getRoleKey)
                 .collect(Collectors.toList());
-        if (roleKeys.contains("admin") || roleKeys.contains("cost_result") || roleKeys.contains("sj_cost_result") || roleKeys.contains("product_leader")){
+        if (roleKeys.contains("admin") || roleKeys.contains("cost_result") || roleKeys.contains("sj_cost_result") || roleKeys.contains("product_leader") || roleKeys.contains("systemManager") ){
             List<ApprovalProcessVo> process = new ArrayList<>();
             ApprovalProcessVo processVo = new ApprovalProcessVo();
             //根据审批实例ID查询审批任务
