@@ -151,11 +151,11 @@ function handleExport () {
   }, `outpackprice_${new Date().getTime()}.xlsx`)
 }
 function handleReportOpen (row, outerRow) {
-  const data = outerRow.costEstimationProductList.map(res => JSON.parse(res.def3).hasSure)
-  console.log(data);
-  const isAllSame = data.some(item => item == undefined)
+  const filterList = outerRow.costEstimationProductList.filter(res => JSON.parse(res.def3).loginName === JSON.parse(row.def3).loginName)
+  const isAllSame = filterList.map(item => JSON.parse(item.def3).hasSure).some(item => item == undefined || item == null)
+  console.log(filterList.map(item => JSON.parse(item.def3).hasSure));
   if (isAllSame) {
-    proxy.$modal.msgError("请先确认工时是否上报");
+    proxy.$modal.msgError("请先添加内包材报价");
     return
   }
   if (row.def3) {

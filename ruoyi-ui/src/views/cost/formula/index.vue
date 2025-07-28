@@ -160,10 +160,13 @@ function handleExport () {
 }
 
 async function handleReportOpen (row, outerRow) {
-  const data = outerRow.costEstimationProductList.map(res => JSON.parse(res.def3).hasSure)
-  const isAllSame = data.some(item => item == undefined)
+  const filterList = outerRow.costEstimationProductList.filter(res => JSON.parse(res.def3).loginName === JSON.parse(row.def3).loginName)
+  const isAllSame = filterList.map(item => JSON.parse(item.def3).hasSure).some(item => item == undefined || item == null)
+  // console.log(filterList.map(item => JSON.parse(item.def3).hasSure));
+  console.log(isAllSame);
+
   if (isAllSame) {
-    proxy.$modal.msgError("请先确认配方");
+    proxy.$modal.msgError("请先添加内包材报价");
     return
   }
   if (row.def3) {

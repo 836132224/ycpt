@@ -55,9 +55,9 @@
             </el-button>
             <span v-else>否</span>
           </span>
-          <span v-else :style="{ color: fixNanhai(scope.row[item.props], item.props) }">{{
-            item.formatter(scope.row[item.props])
-          }}</span>
+          <span v-else :style="{ color: fixNanhai(scope.row[item.props], item.props) }">
+            {{ item.formatter(scope.row[item.props]) }}
+          </span>
         </template>
       </el-table-column>
     </el-table>
