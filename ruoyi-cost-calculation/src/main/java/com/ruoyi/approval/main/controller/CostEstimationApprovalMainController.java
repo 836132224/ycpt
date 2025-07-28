@@ -297,7 +297,7 @@ public class CostEstimationApprovalMainController extends BaseController {
     @Anonymous
     public AjaxResult kjSubmit(@RequestBody CostEstimationApprovalMain main) {
         String approvalNo = main.getApprovalNo();
-        String url = "http://www.baidu.com";
+        String url = costEstimationApprovalMainService.generateFeishuOAuthUrl();
         TextMessage message = new TextMessage("37gadf6e", "赵永霞小伙伴，您收到了一条刘欢提交的成本测算结果通知，审批编号：" + approvalNo+",点击链接进行跳转"+url);
         materialArchiveService.sendMessage(message);
         return AjaxResult.success(message);

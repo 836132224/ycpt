@@ -76,6 +76,8 @@ public interface ICostEstimationApprovalMainService
     public int updateCostEstimationApprovalMain(CostEstimationApprovalMain costEstimationApprovalMain);
 
 
+    public String generateFeishuOAuthUrl();
+
     int resetPackDef2(Map<String,Object> map);
     /**
      * 批量删除成本测算审批主

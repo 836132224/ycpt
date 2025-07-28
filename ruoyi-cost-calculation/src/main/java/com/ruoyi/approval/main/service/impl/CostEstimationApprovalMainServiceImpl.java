@@ -1171,6 +1171,7 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
 //        return null;
 //    }
 
+    @Override
     public String generateFeishuOAuthUrl() {
         try {
             String userId = SecurityUtils.getUserId();
