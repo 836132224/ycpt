@@ -569,6 +569,7 @@
         where 1=1
         ) b1
         <where>
+            and b1.productId is not null
             <if test="params.username != null and params.username != ''">
                 and
                 (
@@ -579,7 +580,11 @@
                 )
             </if>
         </where>
+        order by b1.def1 desc
     </select>
+
+
+
     <select id="selectBipDW" resultType="java.util.Map">
         select name,ename from oracle_bip_29.YONBIP.bd_measdoc
     </select>
