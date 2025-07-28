@@ -153,6 +153,27 @@ public class CommonController
                 return url;
             }
 
+            // 如果是新添加的目标域名，例如: your-new-domain.com
+            if (url.contains("yc.xajuzi.com")) {
+                // 先确保是 HTTPS
+                if (url.startsWith("http://")) {
+                    url = "https://" + url.substring(7);
+                }
+
+                // 再添加 /prod-api 路径（如果需要）
+                if (!url.contains("/prod-api")) {
+                    // 找到域名部分的结束位置
+                    int domainEndIndex = url.indexOf("yc.xajuzi.com") + "yc.xajuzi.com".length();
+                    if (domainEndIndex > 0) {
+                        String beforePath = url.substring(0, domainEndIndex);
+                        String afterPath = url.substring(domainEndIndex);
+                        url = beforePath + "/prod-api" + afterPath;
+                    }
+                }
+
+                return url;
+            }
+
             // 其他域名只做 HTTPS 替换
             if (url.startsWith("http://")) {
                 return "https://" + url.substring(7);
@@ -163,6 +184,7 @@ public class CommonController
             return url; // 出错保持原样
         }
     }
+
 
     /**
      * 判断是否是本地地址
