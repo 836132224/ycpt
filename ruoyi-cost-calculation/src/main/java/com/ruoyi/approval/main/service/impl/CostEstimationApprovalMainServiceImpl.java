@@ -1463,7 +1463,7 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
         SysUser sysUser = sysUserMapper.selectUserByUserName(loginName);
         String openId = sysUser.getFeishuUserId();
         String nodeId = costEstimationApprovalDetailsFlow.getDef2();
-        CostEstimationApprovalTask task =costEstimationApprovalInstanceDetailMapper.selectTaskByInstanceIdAndNodeId(instanceCode,Long.valueOf(nodeId));
+        CostEstimationApprovalTask task =costEstimationApprovalInstanceDetailMapper.selectTaskByInstanceIdAndNodeId(instanceCode,nodeId);
         String taskId = task.getTaskId();
         approveTask(taskId, openId, approvalCode, instanceCode);
         return costEstimationApprovalDetailsFlow;
@@ -1478,7 +1478,7 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
         List<String> roleKeys = roles.stream()
                 .map(SysRole::getRoleKey)
                 .collect(Collectors.toList());
-        if (roleKeys.contains("admin") || roleKeys.contains("cost_result") || roleKeys.contains("sj_cost_result")){
+        if (roleKeys.contains("admin") || roleKeys.contains("cost_result") || roleKeys.contains("sj_cost_result") || roleKeys.contains("product_leader")){
             List<ApprovalProcessVo> process = new ArrayList<>();
             ApprovalProcessVo processVo = new ApprovalProcessVo();
             //根据审批实例ID查询审批任务
@@ -1535,7 +1535,7 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                         String endTime = taskList.get(i).getEndTime();
                         processVo1.setFinishTime(endTime);
                     } else if (status1.equals("DONE")) {
-                        CostEstimationApprovalTask costEstimationApprovalTask = costEstimationApprovalInstanceDetailMapper.selectTaskByInstanceIdAndNodeId(instanceCode, Long.valueOf(taskNode));
+                        CostEstimationApprovalTask costEstimationApprovalTask = costEstimationApprovalInstanceDetailMapper.selectTaskByInstanceIdAndNodeId(instanceCode, taskNode);
                         String type = costEstimationApprovalTask.getType();
                         if (type.equals("ROLLBACK_SELECTED")){
                             processVo1.setStatus("已驳回");
@@ -1566,7 +1566,7 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                         processVo1.setFinishTime(taskList.get(i).getEndTime());
                         process.add(processVo1);
                     } else if (status1.equals("DONE")) {
-                        CostEstimationApprovalTask costEstimationApprovalTask = costEstimationApprovalInstanceDetailMapper.selectTaskByInstanceIdAndNodeId(instanceCode, Long.valueOf(taskNode));
+                        CostEstimationApprovalTask costEstimationApprovalTask = costEstimationApprovalInstanceDetailMapper.selectTaskByInstanceIdAndNodeId(instanceCode, taskNode);
                         String type = costEstimationApprovalTask.getType();
                         if (type.equals("ROLLBACK_SELECTED")){
                             processVo1.setStatus("已驳回");
@@ -1594,7 +1594,7 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                         processVo1.setFinishTime(taskList.get(i).getEndTime());
                         process.add(processVo1);
                     } else if (status1.equals("DONE")) {
-                        CostEstimationApprovalTask costEstimationApprovalTask = costEstimationApprovalInstanceDetailMapper.selectTaskByInstanceIdAndNodeId(instanceCode, Long.valueOf(taskNode));
+                        CostEstimationApprovalTask costEstimationApprovalTask = costEstimationApprovalInstanceDetailMapper.selectTaskByInstanceIdAndNodeId(instanceCode, taskNode);
                         String type = costEstimationApprovalTask.getType();
                         if (type.equals("ROLLBACK_SELECTED")){
                             processVo1.setStatus("已驳回");
@@ -1622,7 +1622,7 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                         processVo1.setFinishTime(taskList.get(i).getEndTime());
                         process.add(processVo1);
                     } else if (status1.equals("DONE")) {
-                        CostEstimationApprovalTask costEstimationApprovalTask = costEstimationApprovalInstanceDetailMapper.selectTaskByInstanceIdAndNodeId(instanceCode, Long.valueOf(taskNode));
+                        CostEstimationApprovalTask costEstimationApprovalTask = costEstimationApprovalInstanceDetailMapper.selectTaskByInstanceIdAndNodeId(instanceCode, taskNode);
                         String type = costEstimationApprovalTask.getType();
                         if (type.equals("ROLLBACK_SELECTED")){
                             processVo1.setStatus("已驳回");
@@ -1750,7 +1750,7 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                         String endTime = taskList.get(i).getEndTime();
                         processVo1.setFinishTime(endTime);
                     } else if (status1.equals("DONE")) {
-                        CostEstimationApprovalTask costEstimationApprovalTask = costEstimationApprovalInstanceDetailMapper.selectTaskByInstanceIdAndNodeId(instanceCode, Long.valueOf(taskNode));
+                        CostEstimationApprovalTask costEstimationApprovalTask = costEstimationApprovalInstanceDetailMapper.selectTaskByInstanceIdAndNodeId(instanceCode, taskNode);
                         String type = costEstimationApprovalTask.getType();
                         if (type.equals("ROLLBACK_SELECTED")){
                             processVo1.setStatus("已驳回");
@@ -1781,7 +1781,7 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                         processVo1.setFinishTime(taskList.get(i).getEndTime());
                         process.add(processVo1);
                     } else if (status1.equals("DONE")) {
-                        CostEstimationApprovalTask costEstimationApprovalTask = costEstimationApprovalInstanceDetailMapper.selectTaskByInstanceIdAndNodeId(instanceCode, Long.valueOf(taskNode));
+                        CostEstimationApprovalTask costEstimationApprovalTask = costEstimationApprovalInstanceDetailMapper.selectTaskByInstanceIdAndNodeId(instanceCode, taskNode);
                         String type = costEstimationApprovalTask.getType();
                         if (type.equals("ROLLBACK_SELECTED")){
                             processVo1.setStatus("已驳回");
@@ -1809,7 +1809,7 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                         processVo1.setFinishTime(taskList.get(i).getEndTime());
                         process.add(processVo1);
                     } else if (status1.equals("DONE")) {
-                        CostEstimationApprovalTask costEstimationApprovalTask = costEstimationApprovalInstanceDetailMapper.selectTaskByInstanceIdAndNodeId(instanceCode, Long.valueOf(taskNode));
+                        CostEstimationApprovalTask costEstimationApprovalTask = costEstimationApprovalInstanceDetailMapper.selectTaskByInstanceIdAndNodeId(instanceCode, taskNode);
                         String type = costEstimationApprovalTask.getType();
                         if (type.equals("ROLLBACK_SELECTED")){
                             processVo1.setStatus("已驳回");
@@ -1837,7 +1837,7 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                         processVo1.setFinishTime(taskList.get(i).getEndTime());
                         process.add(processVo1);
                     } else if (status1.equals("DONE")) {
-                        CostEstimationApprovalTask costEstimationApprovalTask = costEstimationApprovalInstanceDetailMapper.selectTaskByInstanceIdAndNodeId(instanceCode, Long.valueOf(taskNode));
+                        CostEstimationApprovalTask costEstimationApprovalTask = costEstimationApprovalInstanceDetailMapper.selectTaskByInstanceIdAndNodeId(instanceCode, taskNode);
                         String type = costEstimationApprovalTask.getType();
                         if (type.equals("ROLLBACK_SELECTED")){
                             processVo1.setStatus("已驳回");
@@ -1951,7 +1951,7 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                         String endTime = taskList.get(i).getEndTime();
                         processVo1.setFinishTime(endTime);
                     } else if (status1.equals("DONE")) {
-                        CostEstimationApprovalTask costEstimationApprovalTask = costEstimationApprovalInstanceDetailMapper.selectTaskByInstanceIdAndNodeId(instanceCode, Long.valueOf(taskNode));
+                        CostEstimationApprovalTask costEstimationApprovalTask = costEstimationApprovalInstanceDetailMapper.selectTaskByInstanceIdAndNodeId(instanceCode, taskNode);
                         String type = costEstimationApprovalTask.getType();
                         if (type.equals("ROLLBACK_SELECTED")){
                             processVo1.setStatus("已驳回");
@@ -1982,7 +1982,7 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                         processVo1.setFinishTime(taskList.get(i).getEndTime());
                         process.add(processVo1);
                     } else if (status1.equals("DONE")) {
-                        CostEstimationApprovalTask costEstimationApprovalTask = costEstimationApprovalInstanceDetailMapper.selectTaskByInstanceIdAndNodeId(instanceCode, Long.valueOf(taskNode));
+                        CostEstimationApprovalTask costEstimationApprovalTask = costEstimationApprovalInstanceDetailMapper.selectTaskByInstanceIdAndNodeId(instanceCode, taskNode);
                         String type = costEstimationApprovalTask.getType();
                         if (type.equals("ROLLBACK_SELECTED")){
                             processVo1.setStatus("已驳回");
@@ -2010,7 +2010,7 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                         processVo1.setFinishTime(taskList.get(i).getEndTime());
                         process.add(processVo1);
                     } else if (status1.equals("DONE")) {
-                        CostEstimationApprovalTask costEstimationApprovalTask = costEstimationApprovalInstanceDetailMapper.selectTaskByInstanceIdAndNodeId(instanceCode, Long.valueOf(taskNode));
+                        CostEstimationApprovalTask costEstimationApprovalTask = costEstimationApprovalInstanceDetailMapper.selectTaskByInstanceIdAndNodeId(instanceCode, taskNode);
                         String type = costEstimationApprovalTask.getType();
                         if (type.equals("ROLLBACK_SELECTED")){
                             processVo1.setStatus("已驳回");
@@ -2038,7 +2038,7 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                         processVo1.setFinishTime(taskList.get(i).getEndTime());
                         process.add(processVo1);
                     } else if (status1.equals("DONE")) {
-                        CostEstimationApprovalTask costEstimationApprovalTask = costEstimationApprovalInstanceDetailMapper.selectTaskByInstanceIdAndNodeId(instanceCode, Long.valueOf(taskNode));
+                        CostEstimationApprovalTask costEstimationApprovalTask = costEstimationApprovalInstanceDetailMapper.selectTaskByInstanceIdAndNodeId(instanceCode, taskNode);
                         String type = costEstimationApprovalTask.getType();
                         if (type.equals("ROLLBACK_SELECTED")){
                             processVo1.setStatus("已驳回");
@@ -2165,7 +2165,7 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                         String endTime = taskList.get(i).getEndTime();
                         processVo1.setFinishTime(endTime);
                     } else if (status1.equals("DONE")) {
-                        CostEstimationApprovalTask costEstimationApprovalTask = costEstimationApprovalInstanceDetailMapper.selectTaskByInstanceIdAndNodeId(instanceCode, Long.valueOf(taskNode));
+                        CostEstimationApprovalTask costEstimationApprovalTask = costEstimationApprovalInstanceDetailMapper.selectTaskByInstanceIdAndNodeId(instanceCode, taskNode);
                         String type = costEstimationApprovalTask.getType();
                         if (type.equals("ROLLBACK_SELECTED")){
                             processVo1.setStatus("已驳回");
@@ -2196,7 +2196,7 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                         processVo1.setFinishTime(taskList.get(i).getEndTime());
                         process.add(processVo1);
                     } else if (status1.equals("DONE")) {
-                        CostEstimationApprovalTask costEstimationApprovalTask = costEstimationApprovalInstanceDetailMapper.selectTaskByInstanceIdAndNodeId(instanceCode, Long.valueOf(taskNode));
+                        CostEstimationApprovalTask costEstimationApprovalTask = costEstimationApprovalInstanceDetailMapper.selectTaskByInstanceIdAndNodeId(instanceCode, taskNode);
                         String type = costEstimationApprovalTask.getType();
                         if (type.equals("ROLLBACK_SELECTED")){
                             processVo1.setStatus("已驳回");
@@ -2224,7 +2224,7 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                         processVo1.setFinishTime(taskList.get(i).getEndTime());
                         process.add(processVo1);
                     } else if (status1.equals("DONE")) {
-                        CostEstimationApprovalTask costEstimationApprovalTask = costEstimationApprovalInstanceDetailMapper.selectTaskByInstanceIdAndNodeId(instanceCode, Long.valueOf(taskNode));
+                        CostEstimationApprovalTask costEstimationApprovalTask = costEstimationApprovalInstanceDetailMapper.selectTaskByInstanceIdAndNodeId(instanceCode, taskNode);
                         String type = costEstimationApprovalTask.getType();
                         if (type.equals("ROLLBACK_SELECTED")){
                             processVo1.setStatus("已驳回");
@@ -2252,7 +2252,7 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                         processVo1.setFinishTime(taskList.get(i).getEndTime());
                         process.add(processVo1);
                     } else if (status1.equals("DONE")) {
-                        CostEstimationApprovalTask costEstimationApprovalTask = costEstimationApprovalInstanceDetailMapper.selectTaskByInstanceIdAndNodeId(instanceCode, Long.valueOf(taskNode));
+                        CostEstimationApprovalTask costEstimationApprovalTask = costEstimationApprovalInstanceDetailMapper.selectTaskByInstanceIdAndNodeId(instanceCode, taskNode);
                         String type = costEstimationApprovalTask.getType();
                         if (type.equals("ROLLBACK_SELECTED")){
                             processVo1.setStatus("已驳回");
@@ -2379,7 +2379,7 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                         String endTime = taskList.get(i).getEndTime();
                         processVo1.setFinishTime(endTime);
                     } else if (status1.equals("DONE")) {
-                        CostEstimationApprovalTask costEstimationApprovalTask = costEstimationApprovalInstanceDetailMapper.selectTaskByInstanceIdAndNodeId(instanceCode, Long.valueOf(taskNode));
+                        CostEstimationApprovalTask costEstimationApprovalTask = costEstimationApprovalInstanceDetailMapper.selectTaskByInstanceIdAndNodeId(instanceCode, taskNode);
                         String type = costEstimationApprovalTask.getType();
                         if (type.equals("ROLLBACK_SELECTED")){
                             processVo1.setStatus("已驳回");
@@ -2410,7 +2410,7 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                         processVo1.setFinishTime(taskList.get(i).getEndTime());
                         process.add(processVo1);
                     } else if (status1.equals("DONE")) {
-                        CostEstimationApprovalTask costEstimationApprovalTask = costEstimationApprovalInstanceDetailMapper.selectTaskByInstanceIdAndNodeId(instanceCode, Long.valueOf(taskNode));
+                        CostEstimationApprovalTask costEstimationApprovalTask = costEstimationApprovalInstanceDetailMapper.selectTaskByInstanceIdAndNodeId(instanceCode, taskNode);
                         String type = costEstimationApprovalTask.getType();
                         if (type.equals("ROLLBACK_SELECTED")){
                             processVo1.setStatus("已驳回");
@@ -2438,7 +2438,7 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                         processVo1.setFinishTime(taskList.get(i).getEndTime());
                         process.add(processVo1);
                     } else if (status1.equals("DONE")) {
-                        CostEstimationApprovalTask costEstimationApprovalTask = costEstimationApprovalInstanceDetailMapper.selectTaskByInstanceIdAndNodeId(instanceCode, Long.valueOf(taskNode));
+                        CostEstimationApprovalTask costEstimationApprovalTask = costEstimationApprovalInstanceDetailMapper.selectTaskByInstanceIdAndNodeId(instanceCode, taskNode);
                         String type = costEstimationApprovalTask.getType();
                         if (type.equals("ROLLBACK_SELECTED")){
                             processVo1.setStatus("已驳回");
@@ -2466,7 +2466,7 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                         processVo1.setFinishTime(taskList.get(i).getEndTime());
                         process.add(processVo1);
                     } else if (status1.equals("DONE")) {
-                        CostEstimationApprovalTask costEstimationApprovalTask = costEstimationApprovalInstanceDetailMapper.selectTaskByInstanceIdAndNodeId(instanceCode, Long.valueOf(taskNode));
+                        CostEstimationApprovalTask costEstimationApprovalTask = costEstimationApprovalInstanceDetailMapper.selectTaskByInstanceIdAndNodeId(instanceCode, taskNode);
                         String type = costEstimationApprovalTask.getType();
                         if (type.equals("ROLLBACK_SELECTED")){
                             processVo1.setStatus("已驳回");
@@ -2593,7 +2593,7 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                         String endTime = taskList.get(i).getEndTime();
                         processVo1.setFinishTime(endTime);
                     } else if (status1.equals("DONE")) {
-                        CostEstimationApprovalTask costEstimationApprovalTask = costEstimationApprovalInstanceDetailMapper.selectTaskByInstanceIdAndNodeId(instanceCode, Long.valueOf(taskNode));
+                        CostEstimationApprovalTask costEstimationApprovalTask = costEstimationApprovalInstanceDetailMapper.selectTaskByInstanceIdAndNodeId(instanceCode, taskNode);
                         String type = costEstimationApprovalTask.getType();
                         if (type.equals("ROLLBACK_SELECTED")){
                             processVo1.setStatus("已驳回");
@@ -2624,7 +2624,7 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                         processVo1.setFinishTime(taskList.get(i).getEndTime());
                         process.add(processVo1);
                     } else if (status1.equals("DONE")) {
-                        CostEstimationApprovalTask costEstimationApprovalTask = costEstimationApprovalInstanceDetailMapper.selectTaskByInstanceIdAndNodeId(instanceCode, Long.valueOf(taskNode));
+                        CostEstimationApprovalTask costEstimationApprovalTask = costEstimationApprovalInstanceDetailMapper.selectTaskByInstanceIdAndNodeId(instanceCode, taskNode);
                         String type = costEstimationApprovalTask.getType();
                         if (type.equals("ROLLBACK_SELECTED")){
                             processVo1.setStatus("已驳回");
@@ -2652,7 +2652,7 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                         processVo1.setFinishTime(taskList.get(i).getEndTime());
                         process.add(processVo1);
                     } else if (status1.equals("DONE")) {
-                        CostEstimationApprovalTask costEstimationApprovalTask = costEstimationApprovalInstanceDetailMapper.selectTaskByInstanceIdAndNodeId(instanceCode, Long.valueOf(taskNode));
+                        CostEstimationApprovalTask costEstimationApprovalTask = costEstimationApprovalInstanceDetailMapper.selectTaskByInstanceIdAndNodeId(instanceCode, taskNode);
                         String type = costEstimationApprovalTask.getType();
                         if (type.equals("ROLLBACK_SELECTED")){
                             processVo1.setStatus("已驳回");
@@ -2682,7 +2682,7 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                     } else if (status1.equals("CANCELED") || status1.equals("DELETED")) {
                         processVo1.setStatus("已撤销");
                     } else if (status1.equals("DONE")) {
-                        CostEstimationApprovalTask costEstimationApprovalTask = costEstimationApprovalInstanceDetailMapper.selectTaskByInstanceIdAndNodeId(instanceCode, Long.valueOf(taskNode));
+                        CostEstimationApprovalTask costEstimationApprovalTask = costEstimationApprovalInstanceDetailMapper.selectTaskByInstanceIdAndNodeId(instanceCode, taskNode);
                         String type = costEstimationApprovalTask.getType();
                         if (type.equals("ROLLBACK_SELECTED")){
                             processVo1.setStatus("已驳回");
