@@ -81,14 +81,8 @@
             SELECT
             approval_id
             from
-            <if test="params.dataSourceAlias != null and params.dataSourceAlias != ''">
-                ${params.dataSourceAlias}
-            </if>
             cost_estimation_approval_details detail
             left join
-            <if test="params.dataSourceAlias != null and params.dataSourceAlias != ''">
-                ${params.dataSourceAlias}
-            </if>
             cost_estimation_approval_details_flow flow
             on detail.id = flow.approval_details_id
             and detail.del_flag = '0'
