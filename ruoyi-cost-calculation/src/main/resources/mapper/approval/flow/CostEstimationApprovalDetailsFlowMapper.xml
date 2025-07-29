@@ -275,11 +275,11 @@
             #{flow.createBy},
             #{flow.updateBy},
             #{flow.updateTime},
-            #{flow.def1},
-            #{flow.def2},
-            #{flow.def3},
-            #{flow.def4},
-            #{flow.def5}
+            ifnull(#{flow.def1},'') ,
+            ifnull(#{flow.def2},''),
+            ifnull(#{flow.def3},''),
+            ifnull(#{flow.def4},''),
+            ifnull(#{flow.def5},'')
             )
         </foreach>
     </insert>
