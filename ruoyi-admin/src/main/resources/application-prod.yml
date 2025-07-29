@@ -140,6 +140,7 @@ app:
     approvalCodeNew: 3D43E545-7892-4BF4-B9B3-A681F2EA83F4
     # 正式环境URL
     prod-url: https://yc.xajuzi.com/prod-api/cost/details/getInstance
+    test-url: https://pricetest.xajuzi.com/prod-api/cost/details/getInstance
 
 # 数据源配置
 datasource:

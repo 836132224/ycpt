@@ -149,14 +149,16 @@ public class FeishuWebhookController {
                 MultiValueMap<String, String> params = new LinkedMultiValueMap<>();
                 params.add("instanceCode", instanceId);
 
-                String url = feishuConfig.getProdUrl();
                 //正式环境
-
-
+                String url = feishuConfig.getProdUrl();
+                //测试环境
+                String testUrl = feishuConfig.getTestUrl();
 //              log.info("延迟调用 saveApprovals 接口，将在10秒后执行");
 
                 ResponseEntity<String> result = restTemplate.postForEntity(url, params, String.class);
-                System.out.println("调用 saveApprovals 接口返回：" + result.getBody());
+                log.info("调用正式环境接口返回：" + result.getBody());
+                ResponseEntity<String> testResult = restTemplate.postForEntity(testUrl, params, String.class);
+                log.info("调用测试环境接口返回：" + testResult.getBody());
 
                 // 异步延迟执行
 
