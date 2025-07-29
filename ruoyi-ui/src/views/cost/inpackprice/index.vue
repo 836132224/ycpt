@@ -184,7 +184,7 @@ function handleExport () {
     ...queryParams.value
   }, `inpackprice_${new Date().getTime()}.xlsx`)
 }
-function handleReportOpen (row, outerRow) {
+async function handleReportOpen (row, outerRow) {
   const filterList = outerRow.costEstimationProductList.filter(res => JSON.parse(res.def3).loginName === JSON.parse(row.def3).loginName)
   const isAllSame = filterList.map(item => JSON.parse(item.def3).hasSure).some(item => item != 0)
   console.log(filterList.map(item => JSON.parse(item.def3).hasSure));
@@ -193,7 +193,7 @@ function handleReportOpen (row, outerRow) {
     return
   }
   if (row.def3) {
-    dialogVisible.value = true
+    // dialogVisible.value = true
     info.value = {
       params: {
         nodeId: JSON.parse(row.def3).def2,
@@ -201,14 +201,18 @@ function handleReportOpen (row, outerRow) {
         loginName: JSON.parse(row.def3).loginName
       }
     }
+    await handleReport(row, outerRow)
   }
 }
-async function handleReport () {
+async function handleReport (row, outerRow) {
   submitBtnLoad.value = true
   await approvePass(info.value).finally(() => {
     submitBtnLoad.value = false
   })
-  await resetPackDef2({ id: packPriceList.value.id })
+  const idList = outerRow.costEstimationProductList.map(res => JSON.parse(res.def3).id)
+  idList.forEach(async id => {
+    await resetPackDef2({ id })
+  })
   proxy.$modal.msgSuccess("操作成功");
   dialogVisible.value = false
   await tableRef.value.getList();
