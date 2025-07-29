@@ -1,0 +1,107 @@
+<template>
+  <div>
+    <el-table v-loading="loading" :data="productList" @selection-change="handleSelectionChange" row-key="id"
+      ref="tableRef" :height="height">
+      <el-table-column type="selection" width="55" align="center" :reserve-selection="true" />
+      <el-table-column :label="item.label" align="center" :prop="item.prop" :fixed="item.fixed"
+        v-for="item in columnList" :key="item.prop" :width="item.width">
+        <template #default="scope">
+          <span v-if="item.prop !== 'costEstimationProductFileList'">{{ item.formatter(scope.row[item.prop]) }}</span>
+          <span v-else>
+            <el-button link type="primary" @click="handleClick(scope.row)"
+              v-if="scope.row.costEstimationProductFileList?.length > 0"> 查看 </el-button>
+            <span v-else>-</span>
+          </span>
+        </template>
+      </el-table-column>
+      <el-table-column label="操作" align="center" class-name="small-padding fixed-width" width="110" fixed="right">
+        <template #default="scope">
+          <div v-if="scope.row.approveStatus == 0">
+            <el-button link type="primary" icon="Edit" @click="handleUpdate(scope.row)"
+              v-hasPermi="['cost:product:edit']">修改</el-button>
+            <!-- <el-button link type="primary" icon="Delete" @click="handleDelete(scope.row)"
+              v-hasPermi="['cost:product:remove']">删除</el-button> -->
+          </div>
+        </template>
+      </el-table-column>
+    </el-table>
+    <pagination v-show="total > 0" :total="total" v-model:page="queryParams.pageNum"
+      v-model:limit="queryParams.pageSize" @pagination="getProductList" />
+    <el-dialog v-model="prevListVisible" title="包装结构图缩略图" :before-close="handleClose" append-to-body draggable
+      destroy-on-close>
+      <imgLists v-model:fileList="prevList" v-model:prevType="prevType"></imgLists>
+    </el-dialog>
+  </div>
+</template>
+<script setup>
+import imgLists from "./imgLists.vue";
+const { proxy } = getCurrentInstance();
+const { scene, subject } = proxy.useDict('scene', 'subject');
+const queryParams = defineModel('queryParams', { type: Object, default: () => ({}) });
+const isDelete = defineModel('isDelete', { type: Boolean, default: true });
+const apiName = defineModel('apiName', { type: Function, default: () => { } });
+const height = defineModel('height', { type: String, default: '50vh' });
+const loading = ref(true)
+const productList = ref([])
+const prevListVisible = ref(false)
+const prevList = ref([])
+const prevType = ref('view')
+const total = ref(0)
+const tableRef = ref(null)
+const columnList = ref([
+  { label: '产品名称', prop: 'productName', fixed: 'left', formatter: (v) => v, width: 180, },
+  { label: '生产企业', prop: 'subject', formatter: (v) => subject.value.find(item => item.value == v)?.label },
+  { label: '产品编码', prop: 'productCode', formatter: (v) => v },
+  { label: '产品简称', prop: 'productShotName', formatter: (v) => v },
+  { label: '规格', prop: 'specs', formatter: (v) => v },
+  { label: '计量单位', prop: 'baseUnit', formatter: (v) => v },
+  { label: '建议零售价', prop: 'msrp', width: 180, formatter: (v) => proxy.$formatNumber(v?.toFixed(2)) },
+  { label: '建议零售价区间', prop: 'msrpRange', width: 120, formatter: (v) => v },
+  { label: '产品等级', prop: 'productGrade', formatter: (v) => v },
+  { label: '主控渠道', prop: 'mainControlChannel', formatter: (v) => v },
+  { label: '预计上市时间', prop: 'expectedTime', width: 180, formatter: (v) => v },
+  { label: '预估成本', prop: 'estimatedCost', formatter: (v) => proxy.$formatNumber(v?.toFixed(2)) },
+  { label: '包装结构图', prop: 'costEstimationProductFileList', width: 180, formatter: (v) => v.length > 0 ? '有' : '无' },
+  { label: '需求场景', prop: 'scene', formatter: (v) => scene.value.find(item => item.value == v)?.label },
+  { label: '创建时间', prop: 'createTime', formatter: (v) => v },
+])
+watch(() => [queryParams.value, apiName.value], ([newVal, newApi], oldVal) => {
+  console.log(newVal, 'sss');
+  if (newVal || newApi) {
+    getProductList()
+  }
+}, { deep: true, immediate: true })
+async function getProductList () {
+  loading.value = true;
+  const response = await apiName.value(queryParams.value)
+  productList.value = response.rows || response.data;
+  total.value = response.total || 0;
+  loading.value = false;
+}
+const emit = defineEmits(['selection-change', 'handleUpdate', 'delete']);
+function handleSelectionChange (selection) {
+  emit('selection-change', selection);
+}
+function handleClick (row) {
+  prevListVisible.value = true
+  prevList.value = row.costEstimationProductFileList
+}
+function handleClose () {
+  prevListVisible.value = false
+}
+function handleUpdate (row) {
+  emit('handleUpdate', row)
+}
+function handleDelete (row) {
+  emit('delete', row, productList.value.length)
+}
+// getProductList()
+function cleartable () {
+  tableRef.value.clearSelection()
+}
+defineExpose({
+  getProductList,
+  cleartable
+})
+</script>
+<style></style>

@@ -1,0 +1,417 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.pricemechanismfillingmain.mapper.PriceMechanismActivityMapper">
+
+    <resultMap type="PriceMechanismActivity" id="PriceMechanismActivityResult">
+        <id property="id" column="id"/>
+        <result property="createTime" column="create_time"/>
+        <result property="mechanismId" column="mechanism_id"/>
+        <result property="activityName" column="activity_name"/>
+        <result property="activityType" column="activity_type"/>
+        <result property="activityStartTime" column="activity_start_time"/>
+        <result property="activityEndTime" column="activity_end_time"/>
+        <result property="pagePrice" column="page_price"/>
+        <result property="livePrice" column="live_price"/>
+        <result property="packageDiscountRate" column="package_discount_rate"/>
+        <result property="minPurchasePrice" column="min_purchase_price"/>
+        <result property="liveStreamingRevenueAfterTax" column="live_streaming_revenue_after_tax"/>
+        <result property="liveFinalEvaluationResult" column="live_final_evaluation_result"/>
+        <result property="lowestPostTaxIncome" column="lowest_post_tax_income"/>
+        <result property="lowestFinalEvaluationResult" column="lowest_final_evaluation_result"/>
+        <result property="marketAveragePrice" column="market_average_price"/>
+        <result property="averageAveragePrice" column="average_average_price"/>
+        <result property="activityCrossStoreFull" column="activity_cross_store_full"/>
+        <result property="activityCrossStoreReduction" column="activity_cross_store_reduction"/>
+        <result property="activityCoupon" column="activity_coupon"/>
+        <result property="activityRedEnvelope" column="activity_red_envelope"/>
+        <result property="activityShoppingGoldRecharge" column="activity_shopping_gold_recharge"/>
+        <result property="activityShoppingGoldEarned" column="activity_shopping_gold_earned"/>
+        <result property="retailTotalPrice" column="retail_total_price"/>
+        <result property="has88vip" column="has_88vip"/>
+        <result property="activityDetails" column="activity_details"/>
+        <result property="createBy" column="create_by"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="secondHandStatus" column="second_hand_status"/>
+        <result property="aPriceStatus" column="a_price_status"/>
+        <result property="singlePriceStatus" column="single_price_status"/>
+        <result property="delFlag" column="del_flag"/>
+        <result property="def1" column="def1"/>
+        <result property="def2" column="def2"/>
+        <result property="def3" column="def3"/>
+        <result property="def4" column="def4"/>
+        <result property="def5" column="def5"/>
+    </resultMap>
+
+    <sql id="PriceMechanismActivityColumns">
+        id, create_time, mechanism_id, retail_total_price, activity_name, activity_type, activity_start_time, activity_end_time,
+        page_price, live_price, package_discount_rate, min_purchase_price, live_streaming_revenue_after_tax,
+        live_final_evaluation_result, lowest_post_tax_income, lowest_final_evaluation_result, market_average_price,
+        average_average_price, activity_cross_store_full, activity_cross_store_reduction, activity_coupon,
+        activity_red_envelope, activity_shopping_gold_recharge, activity_shopping_gold_earned, has_88vip,
+        activity_details, create_by, update_by, update_time, del_flag, def1, def2, def3, def4, def5, second_hand_status,
+        a_price_status, single_price_status
+    </sql>
+
+    <select id="selectPriceMechanismActivityList" resultMap="PriceMechanismActivityResult">
+        select
+        <include refid="PriceMechanismActivityColumns"/>
+        from price_mechanism_activity
+        <where>
+            <if test="id != null">
+                and id = #{id}
+            </if>
+            <if test="mechanismId != null">
+                and mechanism_id = #{mechanismId}
+            </if>
+            <if test="activityName != null and activityName != ''">
+                and activity_name like concat('%', #{activityName}, '%')
+            </if>
+            <if test="activityType != null">
+                and activity_type = #{activityType}
+            </if>
+            <if test="activityStartTime != null">
+                and activity_start_time &gt;= #{activityStartTime}
+            </if>
+            <if test="activityEndTime != null">
+                and activity_end_time &lt;= #{activityEndTime}
+            </if>
+            <if test="pagePrice != null">
+                and page_price = #{pagePrice}
+            </if>
+            <if test="livePrice != null">
+                and live_price = #{livePrice}
+            </if>
+            <if test="packageDiscountRate != null">
+                and package_discount_rate = #{packageDiscountRate}
+            </if>
+            <if test="minPurchasePrice != null">
+                and min_purchase_price = #{minPurchasePrice}
+            </if>
+            <if test="liveStreamingRevenueAfterTax != null">
+                and live_streaming_revenue_after_tax = #{liveStreamingRevenueAfterTax}
+            </if>
+            <if test="liveFinalEvaluationResult != null and liveFinalEvaluationResult != ''">
+                and live_final_evaluation_result like concat('%', #{liveFinalEvaluationResult}, '%')
+            </if>
+            <if test="lowestPostTaxIncome != null">
+                and lowest_post_tax_income = #{lowestPostTaxIncome}
+            </if>
+            <if test="lowestFinalEvaluationResult != null and lowestFinalEvaluationResult != ''">
+                and lowest_final_evaluation_result like concat('%', #{lowestFinalEvaluationResult}, '%')
+            </if>
+            <if test="marketAveragePrice != null">
+                and market_average_price = #{marketAveragePrice}
+            </if>
+            <if test="averageAveragePrice != null">
+                and average_average_price = #{averageAveragePrice}
+            </if>
+            <if test="activityCrossStoreFull != null">
+                and activity_cross_store_full = #{activityCrossStoreFull}
+            </if>
+            <if test="activityCrossStoreReduction != null">
+                and activity_cross_store_reduction = #{activityCrossStoreReduction}
+            </if>
+            <if test="activityCoupon != null">
+                and activity_coupon = #{activityCoupon}
+            </if>
+            <if test="activityRedEnvelope != null">
+                and activity_red_envelope = #{activityRedEnvelope}
+            </if>
+            <if test="activityShoppingGoldRecharge != null">
+                and activity_shopping_gold_recharge = #{activityShoppingGoldRecharge}
+            </if>
+            <if test="activityShoppingGoldEarned != null">
+                and activity_shopping_gold_earned = #{activityShoppingGoldEarned}
+            </if>
+            <if test="has88vip != null">
+                and has_88vip = #{has88vip}
+            </if>
+            <if test="activityDetails != null and activityDetails != ''">
+                and activity_details like concat('%', #{activityDetails}, '%')
+            </if>
+            <if test="createBy != null and createBy != ''">
+                and create_by = #{createBy}
+            </if>
+            <if test="updateBy != null and updateBy != ''">
+                and update_by = #{updateBy}
+            </if>
+            <if test="createTime != null">
+                and DATE(create_time) = DATE(#{createTime})
+            </if>
+            <if test="updateTime != null">
+                and update_time = #{updateTime}
+            </if>
+            <if test="delFlag != null">
+                and del_flag = #{delFlag}
+            </if>
+            <if test="def1 != null and def1 != ''">
+                and def1 = #{def1}
+            </if>
+            <if test="def2 != null and def2 != ''">
+                and def2 = #{def2}
+            </if>
+            <if test="def3 != null and def3 != ''">
+                and def3 = #{def3}
+            </if>
+            <if test="def4 != null and def4 != ''">
+                and def4 = #{def4}
+            </if>
+            <if test="def5 != null and def5 != ''">
+                and def5 = #{def5}
+            </if>
+        </where>
+    </select>
+
+    <select id="selectPriceMechanismActivityById" resultMap="PriceMechanismActivityResult">
+        select
+        <include refid="PriceMechanismActivityColumns"/>
+        from price_mechanism_activity
+        where id = #{id}
+    </select>
+    <select id="selectPriceMechanismActivityByMechanismId"  resultMap="PriceMechanismActivityResult">
+        select
+        <include refid="PriceMechanismActivityColumns"/>
+        from price_mechanism_activity
+        where mechanism_id = #{mechanismId}
+        order by create_time desc
+    </select>
+    <select id="selectByMechanismIds" resultMap="PriceMechanismActivityResult">
+        SELECT
+        <include refid="PriceMechanismActivityColumns"/>
+        FROM price_mechanism_activity
+        WHERE mechanism_id in
+        <foreach item="id" collection="mechanismIds" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+        ORDER BY create_time DESC
+    </select>
+    <select id="selectMaxIdToday" resultType="java.lang.Integer">
+        SELECT IFNULL(MAX(CAST(RIGHT(id, 3) AS INT)), 0) AS maxId
+        FROM price_mechanism_activity
+        WHERE DATE(create_time) = DATE(NOW())
+    </select>
+
+
+    <insert id="insertPriceMechanismActivity" useGeneratedKeys="true" keyProperty="id">
+        insert into price_mechanism_activity
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="id != null">id,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="mechanismId != null">mechanism_id,</if>
+            <if test="activityName != null">activity_name,</if>
+            <if test="activityType != null">activity_type,</if>
+            <if test="activityStartTime != null">activity_start_time,</if>
+            <if test="activityEndTime != null">activity_end_time,</if>
+            <if test="pagePrice != null">page_price,</if>
+            <if test="livePrice != null">live_price,</if>
+            <if test="packageDiscountRate != null">package_discount_rate,</if>
+            <if test="minPurchasePrice != null">min_purchase_price,</if>
+            <if test="liveStreamingRevenueAfterTax != null">live_streaming_revenue_after_tax,</if>
+            <if test="liveFinalEvaluationResult != null">live_final_evaluation_result,</if>
+            <if test="lowestPostTaxIncome != null">lowest_post_tax_income,</if>
+            <if test="lowestFinalEvaluationResult != null">lowest_final_evaluation_result,</if>
+            <if test="marketAveragePrice != null">market_average_price,</if>
+            <if test="averageAveragePrice != null">average_average_price,</if>
+            <if test="activityCrossStoreFull != null">activity_cross_store_full,</if>
+            <if test="activityCrossStoreReduction != null">activity_cross_store_reduction,</if>
+            <if test="activityCoupon != null">activity_coupon,</if>
+            <if test="activityRedEnvelope != null">activity_red_envelope,</if>
+            <if test="activityShoppingGoldRecharge != null">activity_shopping_gold_recharge,</if>
+            <if test="activityShoppingGoldEarned != null">activity_shopping_gold_earned,</if>
+            <if test="has88vip != null">has_88vip,</if>
+            <if test="activityDetails != null">activity_details,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="secondHandStatus != null">second_hand_status,</if>
+            <if test="aPriceStatus != null">a_price_status,</if>
+            <if test="singlePriceStatus != null">single_price_status,</if>
+            <if test="retailTotalPrice != null">retail_total_price,</if>
+            <if test="delFlag != null">del_flag,</if>
+            <if test="def1 != null">def1,</if>
+            <if test="def2 != null">def2,</if>
+            <if test="def3 != null">def3,</if>
+            <if test="def4 != null">def4,</if>
+            <if test="def5 != null">def5,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="id != null">#{id},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="mechanismId != null">#{mechanismId},</if>
+            <if test="activityName != null">#{activityName},</if>
+            <if test="activityType != null">#{activityType},</if>
+            <if test="activityStartTime != null">#{activityStartTime},</if>
+            <if test="activityEndTime != null">#{activityEndTime},</if>
+            <if test="pagePrice != null">#{pagePrice},</if>
+            <if test="livePrice != null">#{livePrice},</if>
+            <if test="packageDiscountRate != null">#{packageDiscountRate},</if>
+            <if test="minPurchasePrice != null">#{minPurchasePrice},</if>
+            <if test="liveStreamingRevenueAfterTax != null">#{liveStreamingRevenueAfterTax},</if>
+            <if test="liveFinalEvaluationResult != null">#{liveFinalEvaluationResult},</if>
+            <if test="lowestPostTaxIncome != null">#{lowestPostTaxIncome},</if>
+            <if test="lowestFinalEvaluationResult != null">#{lowestFinalEvaluationResult},</if>
+            <if test="marketAveragePrice != null">#{marketAveragePrice},</if>
+            <if test="averageAveragePrice != null">#{averageAveragePrice},</if>
+            <if test="activityCrossStoreFull != null">#{activityCrossStoreFull},</if>
+            <if test="activityCrossStoreReduction != null">#{activityCrossStoreReduction},</if>
+            <if test="activityCoupon != null">#{activityCoupon},</if>
+            <if test="activityRedEnvelope != null">#{activityRedEnvelope},</if>
+            <if test="activityShoppingGoldRecharge != null">#{activityShoppingGoldRecharge},</if>
+            <if test="activityShoppingGoldEarned != null">#{activityShoppingGoldEarned},</if>
+            <if test="has88vip != null">#{has88vip},</if>
+            <if test="activityDetails != null">#{activityDetails},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="secondHandStatus != null">#{secondHandStatus},</if>
+            <if test="aPriceStatus != null">#{aPriceStatus},</if>
+            <if test="singlePriceStatus != null">#{singlePriceStatus},</if>
+            <if test="retailTotalPrice != null">#{retailTotalPrice},</if>
+            <if test="delFlag != null">#{delFlag},</if>
+            <if test="def1 != null">#{def1},</if>
+            <if test="def2 != null">#{def2},</if>
+            <if test="def3 != null">#{def3},</if>
+            <if test="def4 != null">#{def4},</if>
+            <if test="def5 != null">#{def5},</if>
+        </trim>
+    </insert>
+
+
+    <update id="updatePriceMechanismActivity">
+        update price_mechanism_activity
+        <set>
+            <if test="createTime != null">
+                create_time = #{createTime},
+            </if>
+            <if test="mechanismId != null">
+                mechanism_id = #{mechanismId},
+            </if>
+            <if test="activityName != null">
+                activity_name = #{activityName},
+            </if>
+            <if test="retailTotalPrice != null">
+                retail_total_price = #{retailTotalPrice},
+            </if>
+            <if test="activityType != null">
+                activity_type = #{activityType},
+            </if>
+            <if test="activityStartTime != null">
+                activity_start_time = #{activityStartTime},
+            </if>
+            <if test="activityEndTime != null">
+                activity_end_time = #{activityEndTime},
+            </if>
+            <if test="pagePrice != null">
+                page_price = #{pagePrice},
+            </if>
+            <if test="livePrice != null">
+                live_price = #{livePrice},
+            </if>
+            <if test="packageDiscountRate != null">
+                package_discount_rate = #{packageDiscountRate},
+            </if>
+            <if test="minPurchasePrice != null">
+                min_purchase_price = #{minPurchasePrice},
+            </if>
+            <if test="liveStreamingRevenueAfterTax != null">
+                live_streaming_revenue_after_tax = #{liveStreamingRevenueAfterTax},
+            </if>
+            <if test="liveFinalEvaluationResult != null">
+                live_final_evaluation_result = #{liveFinalEvaluationResult},
+            </if>
+            <if test="lowestPostTaxIncome != null">
+                lowest_post_tax_income = #{lowestPostTaxIncome},
+            </if>
+            <if test="lowestFinalEvaluationResult != null">
+                lowest_final_evaluation_result = #{lowestFinalEvaluationResult},
+            </if>
+            <if test="marketAveragePrice != null">
+                market_average_price = #{marketAveragePrice},
+            </if>
+            <if test="averageAveragePrice != null">
+                average_average_price = #{averageAveragePrice},
+            </if>
+            <if test="activityCrossStoreFull != null">
+                activity_cross_store_full = #{activityCrossStoreFull},
+            </if>
+            <if test="activityCrossStoreReduction != null">
+                activity_cross_store_reduction = #{activityCrossStoreReduction},
+            </if>
+            <if test="activityCoupon != null">
+                activity_coupon = #{activityCoupon},
+            </if>
+            <if test="activityRedEnvelope != null">
+                activity_red_envelope = #{activityRedEnvelope},
+            </if>
+            <if test="activityShoppingGoldRecharge != null">
+                activity_shopping_gold_recharge = #{activityShoppingGoldRecharge},
+            </if>
+            <if test="activityShoppingGoldEarned != null">
+                activity_shopping_gold_earned = #{activityShoppingGoldEarned},
+            </if>
+            <if test="has88vip != null">
+                has_88vip = #{has88vip},
+            </if>
+            <if test="activityDetails != null">
+                activity_details = #{activityDetails},
+            </if>
+            <if test="createBy != null">
+                create_by = #{createBy},
+            </if>
+            <if test="updateBy != null">
+                update_by = #{updateBy},
+            </if>
+            <if test="updateTime != null">
+                update_time = #{updateTime},
+            </if>
+            <if test="delFlag != null">
+                del_flag = #{delFlag},
+            </if>
+            <if test="def1 != null">
+                def1 = #{def1},
+            </if>
+            <if test="def2 != null">
+                def2 = #{def2},
+            </if>
+            <if test="def3 != null">
+                def3 = #{def3},
+            </if>
+            <if test="def4 != null">
+                def4 = #{def4},
+            </if>
+            <if test="def5 != null">
+                def5 = #{def5},
+            </if>
+            <if test="secondHandStatus != null">
+                second_hand_status = #{secondHandStatus},
+            </if>
+            <if test="aPriceStatus != null">
+                a_price_status = #{aPriceStatus},
+            </if>
+            <if test="singlePriceStatus != null">
+                single_price_status = #{singlePriceStatus},
+            </if>
+        </set>
+        where id = #{id}
+    </update>
+
+    <delete id="deletePriceMechanismActivityById">
+        delete from price_mechanism_activity
+        where id = #{id}
+    </delete>
+
+    <delete id="deletePriceMechanismActivityByIds">
+        delete from price_mechanism_activity
+        where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+    <delete id="deletePriceMechanismActivityByMechanismId">
+        delete from price_mechanism_activity
+        where mechanism_id = #{mechanismId}
+    </delete>
+</mapper>

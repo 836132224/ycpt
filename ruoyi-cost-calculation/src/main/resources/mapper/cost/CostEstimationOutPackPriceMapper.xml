@@ -1,0 +1,248 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.packprice.mapper.CostEstimationOutPackPriceMapper">
+    
+    <resultMap type="CostEstimationOutPackPrice" id="CostEstimationOutPackPriceResult">
+        <result property="id"    column="id"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="approvalDetailsId"    column="approval_details_id"    />
+        <result property="materialCode"    column="material_code"    />
+        <result property="materialName"    column="material_name"    />
+        <result property="specs"    column="specs"    />
+        <result property="minMum"    column="min_mum"    />
+        <result property="purchasePrice"    column="purchase_price"    />
+        <result property="stepQuantity"    column="step_quantity"    />
+        <result property="quotePrice"    column="quote_price"    />
+        <result property="quotePriceBackground"    column="quote_price_background"    />
+        <result property="remark"    column="remark"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="delFlag"    column="del_flag"    />
+        <result property="def1"    column="def1"    />
+        <result property="def2"    column="def2"    />
+        <result property="def3"    column="def3"    />
+        <result property="def4"    column="def4"    />
+        <result property="def5"    column="def5"    />
+    </resultMap>
+
+    <sql id="selectCostEstimationOutPackPriceVo">
+        SELECT
+        ceopp.id,
+        ceopp.create_time,
+        ceopp.approval_details_id,
+        ceopp.material_code,
+        ceopp.material_name,
+        ceopp.specs,
+        ceopp.min_mum,
+        ceopp.purchase_price,
+        ceopp.step_quantity,
+        ceopp.quote_price,
+        ceopp.quote_price_background,
+        ceopp.remark,
+        ceopp.create_by,
+        ceopp.update_by,
+        ceopp.update_time,
+        ceopp.del_flag,
+        ceopp.def1,
+        ceopp.def2,
+        ceopp.def3,
+        ceopp.def4,
+        ceopp.def5
+        FROM
+        cost_estimation_out_pack_price ceopp
+    </sql>
+
+    <select id="selectCostEstimationOutPackPriceList" parameterType="CostEstimationOutPackPrice" resultMap="CostEstimationOutPackPriceResult">
+        <include refid="selectCostEstimationOutPackPriceVo"/>
+        <where>
+            and ceopp.del_flag = '0'
+            <if test="id != null "> and ceopp.id = #{id}</if>
+            <if test="approvalDetailsId != null "> and ceopp.approval_details_id = #{approvalDetailsId}</if>
+            <if test="materialCode != null  and materialCode != ''"> and ceopp.material_code = #{materialCode}</if>
+            <if test="materialName != null  and materialName != ''"> and ceopp.material_name like concat('%', #{materialName}, '%')</if>
+            <if test="specs != null  and specs != ''"> and ceopp.specs = #{specs}</if>
+            <if test="minMum != null "> and ceopp.min_mum = #{minMum}</if>
+            <if test="purchasePrice != null "> and ceopp.purchase_price = #{purchasePrice}</if>
+            <if test="stepQuantity != null "> and ceopp.step_quantity = #{stepQuantity}</if>
+            <if test="quotePrice != null "> and ceopp.quote_price = #{quotePrice}</if>
+            <if test="quotePriceBackground != null  and quotePriceBackground != ''"> and ceopp.quote_price_background = #{quotePriceBackground}</if>
+            <if test="def1 != null  and def1 != ''"> and ceopp.def1 = #{def1}</if>
+            <if test="def2 != null  and def2 != ''"> and ceopp.def2 = #{def2}</if>
+            <if test="def3 != null  and def3 != ''"> and ceopp.def3 = #{def3}</if>
+            <if test="def4 != null  and def4 != ''"> and ceopp.def4 = #{def4}</if>
+            <if test="def5 != null  and def5 != ''"> and ceopp.def5 = #{def5}</if>
+        </where>
+    </select>
+    
+    <select id="selectCostEstimationOutPackPriceById" parameterType="Long" resultMap="CostEstimationOutPackPriceResult">
+        <include refid="selectCostEstimationOutPackPriceVo"/>
+        where ceopp.id = #{id}
+        and ceopp.del_flag = '0'
+    </select>
+
+
+
+    <delete id="deleteCostEstimationOutPackPriceOfdef2NotNull"  parameterType="java.util.Map">
+        SET delete_without_partition = true;
+        DELETE FROM cost_estimation_out_pack_price
+        where def2 = '1'
+        and approval_details_id = #{approvalDetailsId}
+    </delete>
+
+    <insert id="insertCostEstimationOutPackPrice" parameterType="CostEstimationOutPackPrice">
+        insert into cost_estimation_out_pack_price
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="id != null">id,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="approvalDetailsId != null">approval_details_id,</if>
+            <if test="materialCode != null">material_code,</if>
+            <if test="materialName != null">material_name,</if>
+            <if test="specs != null">specs,</if>
+            <if test="minMum != null">min_mum,</if>
+            <if test="purchasePrice != null">purchase_price,</if>
+            <if test="stepQuantity != null">step_quantity,</if>
+            <if test="quotePrice != null">quote_price,</if>
+            <if test="quotePriceBackground != null">quote_price_background,</if>
+            <if test="remark != null">remark,</if>
+            <if test="createBy != null and createBy != ''">create_by,</if>
+            <if test="updateBy != null and updateBy != ''">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="delFlag != null">del_flag,</if>
+            <if test="def1 != null and def1 != ''">def1,</if>
+            <if test="def2 != null and def2 != ''">def2,</if>
+            <if test="def3 != null and def3 != ''">def3,</if>
+            <if test="def4 != null and def4 != ''">def4,</if>
+            <if test="def5 != null and def5 != ''">def5,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="id != null">#{id},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="approvalDetailsId != null">#{approvalDetailsId},</if>
+            <if test="materialCode != null">#{materialCode},</if>
+            <if test="materialName != null">#{materialName},</if>
+            <if test="specs != null">#{specs},</if>
+            <if test="minMum != null">#{minMum},</if>
+            <if test="purchasePrice != null">#{purchasePrice},</if>
+            <if test="stepQuantity != null">#{stepQuantity},</if>
+            <if test="quotePrice != null">#{quotePrice},</if>
+            <if test="quotePriceBackground != null">#{quotePriceBackground},</if>
+            <if test="remark != null">#{remark},</if>
+            <if test="createBy != null and createBy != ''">#{createBy},</if>
+            <if test="updateBy != null and updateBy != ''">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="delFlag != null">#{delFlag},</if>
+            <if test="def1 != null and def1 != ''">#{def1},</if>
+            <if test="def2 != null and def2 != ''">#{def2},</if>
+            <if test="def3 != null and def3 != ''">#{def3},</if>
+            <if test="def4 != null and def4 != ''">#{def4},</if>
+            <if test="def5 != null and def5 != ''">#{def5},</if>
+         </trim>
+    </insert>
+
+
+    <insert id="batchInsertCostEstimationOutPackPrice" parameterType="java.util.List">
+        INSERT INTO cost_estimation_out_pack_price
+        (
+        id,
+        create_time,
+        approval_details_id,
+        material_code,
+        material_name,
+        specs,
+        min_mum,
+        purchase_price,
+        step_quantity,
+        quote_price,
+        quote_price_background,
+        remark,
+        create_by,
+        update_by,
+        update_time,
+        del_flag,
+        def1,
+        def2,
+        def3,
+        def4,
+        def5
+        )
+        VALUES
+        <foreach collection="list" item="item" separator=",">
+        (
+        #{item.id},
+        #{item.createTime},
+        ifnull(#{item.approvalDetailsId},''),
+        ifnull(#{item.materialCode},''),
+        ifnull(#{item.materialName},''),
+        ifnull(#{item.specs},''),
+        ifnull(#{item.minMum},'0'),
+        ifnull(#{item.purchasePrice},'0'),
+        ifnull(#{item.stepQuantity},'0'),
+        ifnull(#{item.quotePrice},'0'),
+        ifnull(#{item.quotePriceBackground},''),
+        ifnull(#{item.remark},''),
+        #{item.createBy},
+        #{item.updateBy},
+        #{item.updateTime},
+        ifnull(#{item.delFlag},'0'),
+        ifnull(#{item.def1},''),
+        ifnull(#{item.def2},''),
+        ifnull(#{item.def3},''),
+        ifnull(#{item.def4},''),
+        ifnull(#{item.def5},'')
+        )
+        </foreach>
+    </insert>
+
+    <update id="updateCostEstimationOutPackPrice" parameterType="CostEstimationOutPackPrice">
+        update cost_estimation_out_pack_price
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="approvalDetailsId != null">approval_details_id = #{approvalDetailsId},</if>
+            <if test="materialCode != null">material_code = #{materialCode},</if>
+            <if test="materialName != null">material_name = #{materialName},</if>
+            <if test="specs != null">specs = #{specs},</if>
+            <if test="minMum != null">min_mum = #{minMum},</if>
+            <if test="purchasePrice != null">purchase_price = #{purchasePrice},</if>
+            <if test="stepQuantity != null">step_quantity = #{stepQuantity},</if>
+            <if test="quotePrice != null">quote_price = #{quotePrice},</if>
+            <if test="quotePriceBackground != null">quote_price_background = #{quotePriceBackground},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            <if test="updateBy != null and updateBy != ''">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="delFlag != null">del_flag = #{delFlag},</if>
+            <if test="def1 != null and def1 != ''">def1 = #{def1},</if>
+            <if test="def2 != null and def2 != ''">def2 = #{def2},</if>
+            <if test="def3 != null and def3 != ''">def3 = #{def3},</if>
+            <if test="def4 != null and def4 != ''">def4 = #{def4},</if>
+            <if test="def5 != null and def5 != ''">def5 = #{def5},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteCostEstimationOutPackPriceById" parameterType="Long">
+        update cost_estimation_out_pack_price
+        set del_flag = '1'
+        where id = #{id}
+    </delete>
+
+    <delete id="deleteCostEstimationOutPackPriceByIds" parameterType="String">
+        update cost_estimation_out_pack_price
+        set del_flag = '1'
+        where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+
+    <select id="selectMaxDef1" resultType="Integer" parameterType="String">
+        SELECT ifnull(max(def1),0) AS 'maxDef1' from
+        cost_estimation_out_pack_price
+        where 1=1
+        and def2 != '1'
+        and approval_details_id = #{approvalDetailsId}
+    </select>
+
+</mapper>

@@ -1,0 +1,161 @@
+<template>
+  <div>
+    <el-row :gutter="20">
+      <el-col :span="6">
+        <el-form-item label="产品名称" prop="productName">
+          <el-input v-model.trim="formModel.productName" placeholder="请输入内容" clearable />
+        </el-form-item>
+      </el-col>
+      <el-col :span="6">
+        <el-form-item label="产品简称" prop="productShotName">
+          <el-input v-model.trim="formModel.productShotName" placeholder="请输入产品简称" clearable />
+        </el-form-item>
+      </el-col>
+      <el-col :span="6">
+        <el-form-item label="产品编码" prop="productCode">
+          <el-input v-model.trim="formModel.productCode" placeholder="请输入产品编码" clearable />
+        </el-form-item>
+      </el-col>
+      <el-col :span="6">
+        <el-form-item label="规格" prop="specs">
+          <el-input v-model.trim="formModel.specs" placeholder="请输入规格" clearable />
+        </el-form-item>
+      </el-col>
+      <el-col :span="6">
+        <el-form-item label="计量单位" prop="baseUnit">
+          <el-select v-model.trim="formModel.baseUnit" placeholder="请选择计量单位" clearable>
+            <el-option v-for="dict in baseUnitList" :key="dict.value" :label="dict.label"
+              :value="dict.value"></el-option>
+          </el-select>
+          <!-- <el-input v-model.trim="formModel.baseUnit" placeholder="请输入计量单位" clearable /> -->
+        </el-form-item>
+      </el-col>
+      <el-col :span="6">
+        <el-form-item label="建议零售价" prop="msrp">
+          <el-input v-model.trim="formModel.msrp" placeholder="请输入建议零售价" clearable />
+        </el-form-item>
+      </el-col>
+      <el-col :span="6">
+        <el-form-item label="零售价区间" prop="msrpRange">
+          <el-input v-model.trim="formModel.msrpRange" placeholder="请输入建议零售价区间" clearable />
+        </el-form-item>
+      </el-col>
+      <el-col :span="6">
+        <el-form-item label="产品等级" prop="productGrade">
+          <el-input v-model.trim="formModel.productGrade" placeholder="请输入产品等级" clearable />
+        </el-form-item>
+      </el-col>
+      <el-col :span="6">
+        <el-form-item label="主控渠道" prop="mainControlChannel">
+          <el-input v-model.trim="formModel.mainControlChannel" placeholder="请输入主控渠道" clearable />
+        </el-form-item>
+      </el-col>
+      <el-col :span="6">
+        <el-form-item label="预计上市时间" prop="expectedTime">
+          <el-date-picker clearable v-model="formModel.expectedTime" type="date" value-format="YYYY-MM-DD"
+            placeholder="请选择预计上市时间" style="width: 100%">
+          </el-date-picker>
+        </el-form-item>
+      </el-col>
+      <el-col :span="6">
+        <el-form-item label="预估成本" prop="estimatedCost">
+          <el-input v-model.trim="formModel.estimatedCost" placeholder="请输入预估成本" clearable />
+        </el-form-item>
+      </el-col>
+      <el-col :span="6">
+        <el-form-item label="生产企业" prop="subject">
+          <el-select v-model.trim="formModel.subject" placeholder="请选择生产企业" clearable>
+            <el-option v-for="dict in subject" :key="dict.value" :label="dict.label" :value="dict.value"></el-option>
+          </el-select>
+        </el-form-item>
+      </el-col>
+      <el-col :span="6">
+        <el-form-item label="需求场景" prop="scene">
+          <el-select v-model.trim="formModel.scene" placeholder="请选择需求场景" clearable>
+            <el-option v-for="dict in scene" :key="dict.value" :label="dict.label" :value="dict.value"></el-option>
+          </el-select>
+        </el-form-item>
+      </el-col>
+    </el-row>
+    <el-form-item label="包装结构图" prop="costEstimationProductFileList">
+      <el-upload :action="upload.url" accept=".doc,.docx,.xlsx,.xls,.jpg,.jpeg,.png,.pdf" :auto-upload="true"
+        :on-progress="handleFileUploadProgress" :on-success="handleFileSuccess" ref="uploadRef"
+        :on-error="handleFileError" :headers="upload.headers" :show-file-list="false">
+        <el-button type="primary" :loading="upload.isUploading">添加包装结构图</el-button>
+        <template #tip>
+          <div class="el-upload__tip text-red">
+            仅支持上传文件后缀为.doc,.docx,.xlsx,.xls,.jpg,.jpeg,.png,.pdf格式文件
+          </div>
+        </template>
+      </el-upload>
+    </el-form-item>
+    <imgLists v-model:fileList="formModel.costEstimationProductFileList">
+    </imgLists>
+  </div>
+</template>
+<script setup>
+import imgLists from "./imgLists.vue";
+import { getBipDW } from "@/api/cost/index";
+import { getToken } from "@/utils/auth";
+
+const { proxy } = getCurrentInstance();
+const { scene, subject } = proxy.useDict('scene', 'subject');
+const emit = defineEmits(['submitForm']);
+
+// const openModel = defineModel('open', { type: Boolean, required: true });
+const titleModel = defineModel('title', { type: String, default: '' });
+const formModel = defineModel('form', { type: Object, default: () => ({}) });
+console.log(formModel.value, 'formModel');
+const uploadLoading = ref(false)
+const baseUnitList = ref([])
+const upload = reactive({
+  // 是否显示弹出层（用户导入）
+  open: false,
+  // 弹出层标题（用户导入）
+  title: "",
+  // 是否禁用上传
+  isUploading: false,
+  // 是否更新已经存在的用户数据
+  updateSupport: 0,
+  // 设置上传的请求头部
+  headers: { Authorization: "Bearer " + getToken() },
+  // 上传的地址
+  url: import.meta.env.VITE_APP_BASE_API + "/common/upload"
+});
+
+
+const handleFileUploadProgress = (event, file, fileList) => {
+  upload.isUploading = true;
+  uploadLoading.value = true;
+};
+/** 文件上传成功处理 */
+const handleFileSuccess = (response, file, fileList) => {
+  if (response.code == 200) {
+    let obj = {}
+    obj.fileSuffix = response.fileSuffix;
+    obj.fileType = response.fileType;
+    obj.filePath = response.url;
+    formModel.value.costEstimationProductFileList.push(obj);
+    upload.isUploading = false;
+    uploadLoading.value = false;
+  } else {
+    proxy.$modal.msgError('暂不支持此文件格式');
+  }
+};
+
+function handleFileError (error, uploadFile, uploadFiles) {
+  proxy.$modal.msgError(error.msg);
+  upload.isUploading = false;
+  uploadLoading.value = false;
+}
+async function getBipDWList () {
+  const res = await getBipDW()
+  baseUnitList.value = res.data.map(res => {
+    return {
+      label: res.name,
+      value: res.name
+    }
+  })
+}
+getBipDWList()
+</script>

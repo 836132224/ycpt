@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.org.feishudept.mapper.FeishuDeptMapper">
+
+    <resultMap type="FeishuDept" id="FeishuDeptResult">
+        <result property="id"    column="id"    />
+        <result property="leaderUserId"    column="leader_user_id"    />
+        <result property="leaders"    column="leaders"    />
+        <result property="memberCount"    column="member_count"    />
+        <result property="order"    column="order"    />
+        <result property="primaryMemberCount"    column="primary_member_count"    />
+        <result property="status"    column="status"    />
+        <result property="name"    column="name"    />
+        <result property="parentId"    column="parent_id"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectFeishuDeptVo">
+        select id, leader_user_id, leaders, member_count, `order`, primary_member_count, status, name, parent_id, create_time, update_by, create_by, update_time from feishu_dept
+    </sql>
+
+    <select id="selectFeishuDeptList" parameterType="FeishuDept" resultMap="FeishuDeptResult">
+        <include refid="selectFeishuDeptVo"/>
+        <where>
+            <if test="leaderUserId != null  and leaderUserId != ''"> and leader_user_id = #{leaderUserId}</if>
+            <if test="leaders != null  and leaders != ''"> and leaders = #{leaders}</if>
+            <if test="memberCount != null "> and member_count = #{memberCount}</if>
+            <if test="order != null  and order != ''"> and order = #{order}</if>
+            <if test="primaryMemberCount != null "> and primary_member_count = #{primaryMemberCount}</if>
+            <if test="status != null  and status != ''"> and status = #{status}</if>
+            <if test="name != null  and name != ''"> and name like concat('%', #{name}, '%')</if>
+            <if test="parentId != null  and parentId != ''"> and parent_id = #{parentId}</if>
+        </where>
+    </select>
+
+    <select id="selectFeishuDeptById" parameterType="String" resultMap="FeishuDeptResult">
+        <include refid="selectFeishuDeptVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertFeishuDept" parameterType="FeishuDept">
+        insert into feishu_dept
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="id != null">id,</if>
+            <if test="leaderUserId != null">leader_user_id,</if>
+            <if test="leaders != null">leaders,</if>
+            <if test="memberCount != null">member_count,</if>
+            <if test="order != null">`order`,</if>
+            <if test="primaryMemberCount != null">primary_member_count,</if>
+            <if test="status != null">status,</if>
+            <if test="name != null and name != ''">name,</if>
+            <if test="parentId != null">parent_id,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="updateTime != null">update_time,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="id != null">#{id},</if>
+            <if test="leaderUserId != null">#{leaderUserId},</if>
+            <if test="leaders != null">#{leaders},</if>
+            <if test="memberCount != null">#{memberCount},</if>
+            <if test="order != null">#{order},</if>
+            <if test="primaryMemberCount != null">#{primaryMemberCount},</if>
+            <if test="status != null">#{status},</if>
+            <if test="name != null and name != ''">#{name},</if>
+            <if test="parentId != null">#{parentId},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+        </trim>
+    </insert>
+
+    <update id="updateFeishuDept" parameterType="FeishuDept">
+        update feishu_dept
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="leaderUserId != null">leader_user_id = #{leaderUserId},</if>
+            <if test="leaders != null">leaders = #{leaders},</if>
+            <if test="memberCount != null">member_count = #{memberCount},</if>
+            <if test="order != null">`order` = #{order},</if>
+            <if test="primaryMemberCount != null">primary_member_count = #{primaryMemberCount},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="name != null and name != ''">name = #{name},</if>
+            <if test="parentId != null">parent_id = #{parentId},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteFeishuDeptById" parameterType="String">
+        delete from feishu_dept where id = #{id}
+    </delete>
+
+    <delete id="deleteFeishuDeptByIds" parameterType="String">
+        delete from feishu_dept where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

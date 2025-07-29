@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.untils.mapper.CalculationMapper">
+
+    <select id="selectMaterialByCode" parameterType="java.lang.String" resultType="java.util.Map">
+        select
+        material_archive.inventory_code,
+        material_archive.brand,
+        material_archive.product,
+        material_archive.inventory_cost,
+        material_archive.unit_price,
+        -- ROUND( (material_archive.unit_price) / SUM(material_archive.unit_price) OVER(), 5 ) AS price_percentage,
+        price_gross_margin_rule.promotion_level_key,
+        price_gross_margin_rule.promotion_level_name,
+        price_gross_margin_rule.gross_margin_adjust_min,
+        price_gross_margin_rule.gross_margin_adjust_max,
+        price_gross_margin_rule.gross_profit_margin_bottom_line,
+        price_bip_bd_material.*
+        from
+        price.material_archive AS material_archive
+        LEFT JOIN price.price_bip_bd_material AS price_bip_bd_material ON material_archive.inventory_code = price_bip_bd_material.material_code and price.material_archive.del_flag = '0'
+        LEFT JOIN price_gross_margin_rule AS price_gross_margin_rule ON price_gross_margin_rule.brand_dictionary_key = material_archive.brand_key
+        AND price_gross_margin_rule.product = material_archive.product
+        and price.material_archive.del_flag = '0'
+        AND price_gross_margin_rule.del_flag = '0'
+        and promotion_level_key = #{promotionLevel}
+        and mechanism_type = #{mechanismType}
+        where 1=1
+        and price.material_archive.del_flag = '0'
+        and  find_in_set(inventory_code,#{codes})
+    </select>
+
+
+
+<!--    根据物料及促销等级获取二手控价信息-->
+    <select id="selectSecondHandMaterialConfig" parameterType="java.lang.String" resultType="java.util.Map">
+        select
+        price_control_rule.*,
+        price_bip_bd_material.material_name_ty,
+        price_bip_bd_material.min_number,
+        price_bip_bd_material.min_specs
+        from  price.price_control_rule as price_control_rule
+        left join price.price_bip_bd_material as price_bip_bd_material
+        on price_control_rule.material_code  = price_bip_bd_material.material_code
+        and price_control_rule.del_flag  = '0'
+        where 1=1
+        and price_control_rule.del_flag  = '0'
+        and price_control_rule.promotion_level_key = #{promotionLevel}
+        and find_in_set(price_control_rule.material_code,#{codes})
+    </select>
+
+
+</mapper>

@@ -1,0 +1,167 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.system.mapper.SysRoleRuleMapper">
+
+    <resultMap type="SysRoleRule" id="SysRoleRuleResult">
+        <result property="roleId"    column="role_id"    />
+        <result property="type"    column="type"    />
+        <result property="ruleMainId"    column="rule_main_id"    />
+        <result property="resourceName"    column="resource_name"    />
+        <result property="resourceComment"    column="resource_comment"    />
+        <result property="actionName"    column="action_name"    />
+        <result property="ruleType"    column="rule_type"    />
+        <result property="description"    column="description"    />
+        <result property="remark"    column="remark"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="deleteFlag"    column="delete_flag"    />
+    </resultMap>
+
+    <sql id="selectSysRoleRuleVo">
+        select role_id, type, rule_main_id, resource_comment, resource_name, action_name, rule_type, description, remark, create_time, create_by, update_time, update_by, delete_flag from sys_role_rule
+    </sql>
+
+    <select id="selectSysRoleRuleList" parameterType="SysRoleRule" resultMap="SysRoleRuleResult">
+        <include refid="selectSysRoleRuleVo"/>
+        <where>
+            <if test="roleId != null "> and role_id = #{roleId}</if>
+            <if test="ruleMainId != null "> and rule_main_id = #{ruleMainId}</if>
+            <if test="resourceName != null  and resourceName != ''"> and resource_name like concat('%', #{resourceName}, '%')</if>
+            <if test="actionName != null  and actionName != ''"> and action_name like concat('%', #{actionName}, '%')</if>
+            <if test="ruleType != null  and ruleType != ''"> and rule_type = #{ruleType}</if>
+            <if test="description != null  and description != ''"> and description = #{description}</if>
+            <if test="fieldName != null  and fieldName != ''"> and field_name like concat('%', #{fieldName}, '%')</if>
+            <if test="operator != null  and operator != ''"> and operator = #{operator}</if>
+            <if test="fieldValue != null  and fieldValue != ''"> and field_value = #{fieldValue}</if>
+            <if test="deleteFlag != null "> and delete_flag = #{deleteFlag}</if>
+        </where>
+    </select>
+
+    <select id="selectSysRoleRuleByRoleId" parameterType="Long" resultMap="SysRoleRuleResult">
+        <include refid="selectSysRoleRuleVo"/>
+        <where>
+            <if test="roleId != null"> and role_id = #{roleId}</if>
+            <if test="ruleMainId != null"> and rule_main_id = #{ruleMainId}</if>
+        </where>
+    </select>
+    <select id="getTableNameList" resultType="com.ruoyi.system.domain.vo.TableVo">
+        SELECT
+        TABLE_NAME AS 'tableName',
+        TABLE_COMMENT AS 'tableComment',
+        1 AS 'type'
+        FROM
+        INFORMATION_SCHEMA.TABLES
+        WHERE
+        TABLE_SCHEMA = 'price_test'
+        AND TABLE_NAME = 'material_archive';
+    </select>
+    <select id="getDictTypeList" resultType="com.ruoyi.system.domain.vo.TableVo">
+        SELECT
+        dict_type as 'tableName',
+        dict_name as 'tableComment',
+        0 AS 'type'
+        from sys_dict_type;
+    </select>
+    <select id="getColumnList" resultType="com.ruoyi.system.domain.vo.ColumnVo">
+        SELECT
+        COLUMN_NAME AS 'columnName',
+        COLUMN_COMMENT AS 'columnComment',
+        DATA_TYPE AS 'dataType',
+        CHARACTER_MAXIMUM_LENGTH AS 'characterMaximumLength',
+        IS_NULLABLE AS 'isNullAble'
+        FROM
+        INFORMATION_SCHEMA.COLUMNS
+        WHERE
+        TABLE_NAME = #{tableName}
+        AND TABLE_SCHEMA = #{dataBaseName}
+    </select>
+    <select id="getDictColumnList" resultType="com.ruoyi.system.domain.vo.ColumnVo">
+        SELECT
+        dict_value AS 'columnName',
+        dict_label AS 'columnComment'
+        FROM
+        sys_dict_data
+        WHERE
+        dict_type = #{tableName};
+    </select>
+    <select id="findByRoleId" resultMap="SysRoleRuleResult">
+        <include refid="selectSysRoleRuleVo"/>
+        <where>
+            <if test="roleId != null"> and role_id = #{roleId}</if>
+        </where>
+    </select>
+
+
+    <insert id="insertSysRoleRule" parameterType="SysRoleRule">
+        insert into sys_role_rule
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="roleId != null">role_id,</if>
+            <if test="type != null">type,</if>
+            <if test="ruleMainId != null">rule_main_id,</if>
+            <if test="resourceName != null and resourceName != ''">resource_name,</if>
+            <if test="resourceComment != null and resourceComment != ''">resource_comment,</if>
+            <if test="actionName != null">action_name,</if>
+            <if test="ruleType != null">rule_type,</if>
+            <if test="description != null">description,</if>
+            <if test="remark != null">remark,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="createBy != null and createBy != ''">create_by,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="deleteFlag != null">delete_flag,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="roleId != null">#{roleId},</if>
+            <if test="type != null">#{type},</if>
+            <if test="ruleMainId != null">#{ruleMainId},</if>
+            <if test="resourceName != null and resourceName != ''">#{resourceName},</if>
+            <if test="resourceComment != null and resourceComment != ''">#{resourceComment},</if>
+            <if test="actionName != null">#{actionName},</if>
+            <if test="ruleType != null">#{ruleType},</if>
+            <if test="description != null">#{description},</if>
+            <if test="remark != null">#{remark},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="createBy != null and createBy != ''">#{createBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="deleteFlag != null">#{deleteFlag},</if>
+        </trim>
+    </insert>
+
+    <update id="updateSysRoleRule" parameterType="SysRoleRule">
+        update sys_role_rule
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="ruleMainId != null">rule_main_id = #{ruleMainId},</if>
+            <if test="type != null">type = #{type},</if>
+            <if test="resourceName != null and resourceName != ''">resource_name = #{resourceName},</if>
+            <if test="actionName != null">action_name = #{actionName},</if>
+            <if test="ruleType != null">rule_type = #{ruleType},</if>
+            <if test="description != null">description = #{description},</if>
+            <if test="fieldName != null and fieldName != ''">field_name = #{fieldName},</if>
+            <if test="operator != null and operator != ''">operator = #{operator},</if>
+            <if test="fieldValue != null and fieldValue != ''">field_value = #{fieldValue},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="createBy != null and createBy != ''">create_by = #{createBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="deleteFlag != null">delete_flag = #{deleteFlag},</if>
+        </trim>
+        where role_id = #{roleId}
+    </update>
+
+    <delete id="deleteSysRoleRuleByRoleId" parameterType="Long">
+        delete from sys_role_rule where role_id = #{roleId}
+    </delete>
+
+    <delete id="deleteSysRoleRuleByRoleIds" parameterType="String">
+        delete from sys_role_rule where role_id in
+        <foreach item="roleId" collection="array" open="(" separator="," close=")">
+            #{roleId}
+        </foreach>
+    </delete>
+</mapper>

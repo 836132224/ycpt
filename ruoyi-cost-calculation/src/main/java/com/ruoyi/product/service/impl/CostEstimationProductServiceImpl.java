@@ -1,0 +1,242 @@
+package com.ruoyi.product.service.impl;
+
+import cn.hutool.core.util.IdUtil;
+import com.ruoyi.approval.detail.domain.CostEstimationApprovalDetails;
+import com.ruoyi.approval.detail.mapper.CostEstimationApprovalDetailsMapper;
+import com.ruoyi.common.IdGenerator;
+import com.ruoyi.common.core.domain.entity.SysUser;
+import com.ruoyi.common.exception.ServiceException;
+import com.ruoyi.common.utils.DateUtils;
+import com.ruoyi.common.utils.SecurityUtils;
+import com.ruoyi.common.utils.StringUtils;
+import com.ruoyi.common.utils.spring.SpringUtils;
+import com.ruoyi.product.domain.CostEstimationProduct;
+import com.ruoyi.product.domain.CostEstimationProductFile;
+import com.ruoyi.product.mapper.CostEstimationProductMapper;
+import com.ruoyi.product.service.ICostEstimationProductService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import java.util.*;
+
+/**
+ * 产品基本信息Service业务层处理
+ * 
+ * @author 殷瑜泰
+ * @date 2025-07-02
+ */
+@Service
+public class CostEstimationProductServiceImpl implements ICostEstimationProductService 
+{
+    @Autowired
+    private CostEstimationProductMapper costEstimationProductMapper;
+
+    @Autowired
+    private CostEstimationApprovalDetailsMapper costEstimationApprovalDetailsMapper;
+
+    /**
+     * 查询产品基本信息
+     * 
+     * @param id 产品基本信息主键
+     * @return 产品基本信息
+     */
+    @Override
+    public CostEstimationProduct selectCostEstimationProductById(Long id)
+    {
+        return costEstimationProductMapper.selectCostEstimationProductById(id);
+    }
+
+    /**
+     * 查询产品基本信息列表
+     * 
+     * @param costEstimationProduct 产品基本信息
+     * @return 产品基本信息
+     */
+    @Override
+    public List<CostEstimationProduct> selectCostEstimationProductList(CostEstimationProduct costEstimationProduct)
+    {
+        return costEstimationProductMapper.selectCostEstimationProductList(costEstimationProduct);
+    }
+
+    @Override
+    public List<Map<String,Object>> getMaterialList(Map<String,Object> map){
+
+        return costEstimationProductMapper.getMaterialList(map);
+
+    }
+
+
+    @Override
+    public void checkUserDataScope(Long id) {
+
+        if (!SysUser.isAdmin(SecurityUtils.getUserId())) {
+            CostEstimationProduct costEstimationProduct = new CostEstimationProduct();
+            costEstimationProduct.setCreateBy(SecurityUtils.getUsername());
+            costEstimationProduct.setId(id);
+            List<CostEstimationProduct> costEstimationProducts = SpringUtils.getAopProxy(this).selectCostEstimationProductList(costEstimationProduct);
+            if (StringUtils.isEmpty(costEstimationProducts)) {
+                throw new ServiceException("没有权限访问该数据！");
+            }
+        }
+    }
+
+
+    /**
+     * 新增产品基本信息
+     * 
+     * @param costEstimationProduct 产品基本信息
+     * @return 结果
+     */
+    //@Transactional
+    @Override
+    public int insertCostEstimationProduct(CostEstimationProduct costEstimationProduct)
+    {
+        if(Objects.isNull(costEstimationProduct.getDef1())){
+            String loginUserName = SecurityUtils.getUsername();
+            Date nowDate = DateUtils.getNowDate();
+
+            //自动生成id
+            costEstimationProduct.setId(IdUtil.getSnowflakeNextId());
+            //设置创建人
+            costEstimationProduct.setCreateBy(loginUserName);
+            //设置创建时间
+            costEstimationProduct.setCreateTime(nowDate);
+            //设置更新人
+            costEstimationProduct.setUpdateBy(loginUserName);
+            //设置更新时间
+            costEstimationProduct.setUpdateTime(nowDate);
+
+            //主表数据插入
+            int rows = costEstimationProductMapper.insertCostEstimationProduct(costEstimationProduct);
+            insertCostEstimationProductFile(costEstimationProduct);
+            return rows;
+        }else {
+            String loginUserName = SecurityUtils.getUsername();
+            Date nowDate = DateUtils.getNowDate();
+
+            //自动生成id
+            costEstimationProduct.setId(IdUtil.getSnowflakeNextId());
+            //设置创建人
+            costEstimationProduct.setCreateBy(loginUserName);
+            //设置创建时间
+            costEstimationProduct.setCreateTime(nowDate);
+            //设置更新人
+            costEstimationProduct.setUpdateBy(loginUserName);
+            //设置更新时间
+            costEstimationProduct.setUpdateTime(nowDate);
+
+            //主表数据插入
+            int rows = costEstimationProductMapper.insertCostEstimationProduct(costEstimationProduct);
+            insertCostEstimationProductFile(costEstimationProduct);
+            CostEstimationApprovalDetails costEstimationApprovalDetails = new CostEstimationApprovalDetails();
+            long detailId = IdGenerator.generateTimestampWithRandom(4);
+            costEstimationApprovalDetails.setId(detailId);
+            costEstimationApprovalDetails.setApprovalId(Long.valueOf(costEstimationProduct.getDef1()));
+            costEstimationApprovalDetails.setProductId(costEstimationProduct.getId());
+            costEstimationApprovalDetails.setProductCode(costEstimationProduct.getProductCode());
+            costEstimationApprovalDetails.setCreateBy(SecurityUtils.getUsername());
+            costEstimationApprovalDetails.setCreateTime(nowDate);
+            costEstimationApprovalDetails.setUpdateBy(SecurityUtils.getUsername());
+            costEstimationApprovalDetails.setUpdateTime(nowDate);
+            int detailsRows = costEstimationApprovalDetailsMapper.insertCostEstimationApprovalDetails(costEstimationApprovalDetails);
+            return detailsRows;
+        }
+
+
+
+    }
+
+    /**
+     * 修改产品基本信息
+     * 
+     * @param costEstimationProduct 产品基本信息
+     * @return 结果
+     */
+    //@Transactional
+    @Override
+    public int updateCostEstimationProduct(CostEstimationProduct costEstimationProduct)
+    {
+        costEstimationProduct.setCreateBy(null);
+        costEstimationProduct.setCreateTime(null);
+        costEstimationProduct.setUpdateBy(SecurityUtils.getUsername());
+        costEstimationProduct.setUpdateTime(DateUtils.getNowDate());
+        costEstimationProductMapper.deleteCostEstimationProductFileByProductId(costEstimationProduct.getId());
+        insertCostEstimationProductFile(costEstimationProduct);
+        return costEstimationProductMapper.updateCostEstimationProduct(costEstimationProduct);
+    }
+
+    /**
+     * 批量删除产品基本信息
+     * 
+     * @param ids 需要删除的产品基本信息主键
+     * @return 结果
+     */
+    //@Transactional
+    @Override
+    public int deleteCostEstimationProductByIds(Long[] ids)
+    {
+        //根据ids获取产品信息列表，如果产品status为1，则不允许删除//根据ids获取产品信息列表，如果产品status为1，则不允许删除
+        List<CostEstimationProduct> products = costEstimationProductMapper.selectCostEstimationProductByIds(ids);
+        for (CostEstimationProduct product : products) {
+            if (Objects.equals(product.getApproveStatus(), 1L)) {
+                throw new ServiceException("存在状态为已提交的产品，无法删除！");
+            }
+        }
+        // 批量删除产品基本信息附件
+        costEstimationProductMapper.deleteCostEstimationProductFileByProductIds(ids);
+        // 批量删除产品基本信息
+        return costEstimationProductMapper.deleteCostEstimationProductByIds(ids);
+    }
+
+    /**
+     * 删除产品基本信息信息
+     * 
+     * @param id 产品基本信息主键
+     * @return 结果
+     */
+    @Override
+    public int deleteCostEstimationProductById(Long id)
+    {
+        //根据id获取产品信息，如果产品status为1，则不允许删除
+        CostEstimationProduct product = costEstimationProductMapper.selectCostEstimationProductById(id);
+        if (Objects.equals(product.getApproveStatus(), 1L)) {
+            throw new ServiceException("存在状态为已提交的产品，无法删除！");
+        }
+        costEstimationProductMapper.deleteCostEstimationProductFileByProductId(id);
+        return costEstimationProductMapper.deleteCostEstimationProductById(id);
+    }
+
+    /**
+     * 新增产品基本信息附件信息
+     * 
+     * @param costEstimationProduct 产品基本信息对象
+     */
+    public void insertCostEstimationProductFile(CostEstimationProduct costEstimationProduct)
+    {
+        List<CostEstimationProductFile> costEstimationProductFileList = costEstimationProduct.getCostEstimationProductFileList();
+        Long id = costEstimationProduct.getId();
+        if (StringUtils.isNotNull(costEstimationProductFileList))
+        {
+            List<CostEstimationProductFile> list = new ArrayList<CostEstimationProductFile>();
+            Date nowDate = DateUtils.getNowDate();
+            String username = SecurityUtils.getLoginUser().getUsername();
+
+            for (CostEstimationProductFile costEstimationProductFile : costEstimationProductFileList)
+            {
+                costEstimationProductFile.setId(IdUtil.getSnowflakeNextId());
+                costEstimationProductFile.setProductId(id);
+                costEstimationProductFile.setCreateBy(username);
+                costEstimationProductFile.setCreateTime(nowDate);
+                costEstimationProductFile.setDelFlag(0L);
+                costEstimationProductFile.setUpdateBy(username);
+                costEstimationProductFile.setUpdateTime(nowDate);
+                list.add(costEstimationProductFile);
+
+            }
+            if (list.size() > 0)
+            {
+                costEstimationProductMapper.batchCostEstimationProductFile(list);
+            }
+        }
+    }
+}

@@ -1,0 +1,374 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.pricemechanismfillingmain.mapper.PriceMechanismActivityMaterialMapper">
+
+    <resultMap type="PriceMechanismActivityMaterial" id="PriceMechanismActivityMaterialResult">
+        <id property="id" column="id"/>
+        <result property="createTime" column="create_time"/>
+        <result property="activityId" column="activity_id"/>
+        <result property="materialCode" column="material_code"/>
+        <result property="materialName" column="material_name"/>
+        <result property="materialBrand" column="material_brand"/>
+        <result property="materialSpecification" column="material_specification"/>
+        <result property="materialPrice" column="material_price"/>
+        <result property="materialNum" column="material_num"/>
+        <result property="materialPropertiesKey" column="material_properties_key"/>
+        <result property="materialPropertiesType" column="material_properties_type"/>
+        <result property="materialPropertiesName" column="material_properties_name"/>
+        <result property="retailTotalPrice" column="retail_total_price"/>
+        <result property="createBy" column="create_by"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="delFlag" column="del_flag"/>
+        <result property="def1" column="def1"/>
+        <result property="def2" column="def2"/>
+        <result property="def3" column="def3"/>
+        <result property="def4" column="def4"/>
+        <result property="def5" column="def5"/>
+        <result property="promotionPriceControl" column="promotion_price_control"/>
+        <result property="promotionLevelName" column="promotion_level_name"/>
+    </resultMap>
+
+    <sql id="PriceMechanismActivityMaterialColumns">
+        id, create_time, activity_id, material_code, material_name, material_brand, material_specification,
+        material_price, material_num, material_properties_key, material_properties_type, material_properties_name,
+        retail_total_price, create_by, update_by, update_time, del_flag, def1, def2, def3, def4, def5
+    </sql>
+
+    <select id="selectPriceMechanismActivityMaterialList" resultMap="PriceMechanismActivityMaterialResult">
+        select
+        <include refid="PriceMechanismActivityMaterialColumns"/>
+        from price_mechanism_activity_material
+        <where>
+            <if test="id != null">
+                and id = #{id}
+            </if>
+            <if test="activityId != null">
+                and activity_id = #{activityId}
+            </if>
+            <if test="materialCode != null and materialCode != ''">
+                and material_code like concat('%', #{materialCode}, '%')
+            </if>
+            <if test="materialName != null and materialName != ''">
+                and material_name like concat('%', #{materialName}, '%')
+            </if>
+            <if test="materialBrand != null and materialBrand != ''">
+                and material_brand like concat('%', #{materialBrand}, '%')
+            </if>
+            <if test="materialSpecification != null and materialSpecification != ''">
+                and material_specification like concat('%', #{materialSpecification}, '%')
+            </if>
+            <if test="materialPrice != null">
+                and material_price = #{materialPrice}
+            </if>
+            <if test="materialNum != null">
+                and material_num = #{materialNum}
+            </if>
+            <if test="materialPropertiesKey != null and materialPropertiesKey != ''">
+                and material_properties_key = #{materialPropertiesKey}
+            </if>
+            <if test="materialPropertiesType != null and materialPropertiesType != ''">
+                and material_properties_type = #{materialPropertiesType}
+            </if>
+            <if test="materialPropertiesName != null and materialPropertiesName != ''">
+                and material_properties_name like concat('%', #{materialPropertiesName}, '%')
+            </if>
+            <if test="retailTotalPrice != null">
+                and retail_total_price = #{retailTotalPrice}
+            </if>
+            <if test="createBy != null and createBy != ''">
+                and create_by = #{createBy}
+            </if>
+            <if test="updateBy != null and updateBy != ''">
+                and update_by = #{updateBy}
+            </if>
+            <if test="updateTime != null">
+                and update_time = #{updateTime}
+            </if>
+            <if test="delFlag != null">
+                and del_flag = #{delFlag}
+            </if>
+            <if test="def1 != null and def1 != ''">
+                and def1 = #{def1}
+            </if>
+            <if test="def2 != null and def2 != ''">
+                and def2 = #{def2}
+            </if>
+            <if test="def3 != null and def3 != ''">
+                and def3 = #{def3}
+            </if>
+            <if test="def4 != null and def4 != ''">
+                and def4 = #{def4}
+            </if>
+            <if test="def5 != null and def5 != ''">
+                and def5 = #{def5}
+            </if>
+        </where>
+    </select>
+
+    <select id="selectPriceMechanismActivityMaterialById" resultMap="PriceMechanismActivityMaterialResult">
+        select
+        <include refid="PriceMechanismActivityMaterialColumns"/>
+        from price_mechanism_activity_material
+        where id = #{id}
+    </select>
+    <select id="selectByForeignKey"  resultMap="PriceMechanismActivityMaterialResult">
+        select
+        <include refid="PriceMechanismActivityMaterialColumns"/>
+        from price_mechanism_activity_material
+        where activity_id = #{activityId}
+        order by create_time desc
+    </select>
+    <select id="selectDetail" resultMap="PriceMechanismActivityMaterialResult">
+        select
+        pmam.id, pmam.create_time, pmam.activity_id, pmam.material_code, pmam.material_name, pmam.material_brand, pmam.material_specification,
+        pmam.material_price, pmam.material_num, pmam.material_properties_key, pmam.material_properties_type, pmam.material_properties_name,
+        pmam.retail_total_price, pmam.create_by, pmam.update_by, pmam.update_time, pmam.del_flag, pmam.def1, pmam.def2, pmam.def3, pmam.def4,
+        pmam.def5,case
+        when pcr.promotion_price_control is null then 0
+        else pcr.promotion_price_control
+        end as promotion_price_control,pcr.promotion_level_name
+        from price_mechanism_activity_material pmam
+        left join price_control_rule pcr
+        on pmam.material_code = pcr.material_code
+        where pmam.activity_id = #{activityId} and (pcr.promotion_level_name = #{promotionLevelName} or pcr.promotion_level_name is null);
+    </select>
+    <select id="selectByActivityIds" resultMap="PriceMechanismActivityMaterialResult">
+        SELECT
+        <include refid="PriceMechanismActivityMaterialColumns"/>
+        FROM price_mechanism_activity_material
+        WHERE activity_id IN
+        <foreach item="id" collection="activityIds" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </select>
+    <select id="selectExportList" resultType="com.ruoyi.pricemechanismfillingmain.dto.MechanismExportDto">
+        select
+        pmfm.id as id,
+        pma.id  as activityId,
+        pmam.id as materialId,
+        pmfm.user_id as userId,
+        pmfm.dept_id as deptId,
+        pmfm.user_phone as userPhone,
+        pmfm.user_name as userName,
+        pmfm.platform_name as platformName,
+        pmfm.promotion_level_name as promotionLevelName,
+        pmfm.expert_name as expertName,
+        pmfm.expert_level_name as expertLevelName,
+        pmfm.cooperation_frequency_name as cooperationFrequencyName,
+        pmfm.discount_methods_name as discountMethodsName,
+        pmfm.brand_dictionary_name as brandDictionaryName,
+        pmfm.pit_fee as pitFee,
+        pmfm.live_time as liveTime,
+        pmfm.commission_rate as commissionRate,
+        pmfm.live_room_name as liveRoomName,
+        pmfm.pit_production_estimation as pitProductionEstimation,
+        pmfm.roi as roi,
+        pmfm.mechanism_type as mechanismType,
+        pmfm.approval_process_id as approvalProcessId,
+        pmfm.mechanism_status as mechanismStatus,
+        pmfm.approval_result as approvalResult,
+        pmfm.remark as remark,
+        pmfm.approval_creation_time as approvalCreationTime,
+        pmfm.create_by as createBy,
+        pmfm.def2 as approvalEndTime,
+        pma.activity_name as activityName,
+        pma.live_price as livePrice,
+        pma.activity_type as activityType,
+        pma.activity_start_time as activityStartTime,
+        pma.activity_end_time as activityEndTime,
+        pma.page_price as pagePrice,
+        pma.package_discount_rate as packageDiscountRate,
+        pma.min_purchase_price as minPurchasePrice,
+        pma.live_streaming_revenue_after_tax as liveStreamingRevenueAfterTax,
+        pma.live_final_evaluation_result as liveFinalEvaluationResult,
+        pma.lowest_post_tax_income as lowestPostTaxIncome,
+        pma.lowest_final_evaluation_result as lowestFinalEvaluationResult,
+        pma.activity_cross_store_full as activityCrossStoreFull,
+        pma.activity_cross_store_reduction as activityCrossStoreReduction,
+        pma.activity_coupon as activityCoupon,
+        pma.activity_red_envelope as activityRedEnvelope,
+        pma.activity_shopping_gold_recharge as activityShoppingGoldRecharge,
+        pma.activity_shopping_gold_earned as activityShoppingGoldEarned,
+        pma.retail_total_price as retailTotalPrice,
+        pma.has_88vip as has88vip,
+        pma.activity_details as activityDetails,
+        pma.def1 as def1,
+        pma.def2 as def2,
+        pma.second_hand_status as secondHandStatus,
+        pma.a_price_status as aPriceStatus,
+        pma.single_price_status as singlePriceStatus,
+        pmam.material_code as materialCode,
+        pmam.material_name as materialName,
+        pmam.material_brand as materialBrand,
+        pmam.material_specification as materialSpecification,
+        pmam.material_price as materialPrice,
+        pmam.material_num as materialNum,
+        pmam.material_properties_key as materialPropertiesKey
+        from price_mechanism_activity_material pmam
+        left join price_mechanism_activity pma
+        on pmam.activity_id = pma.id
+        left join price_mechanism_filling_main pmfm
+        on pma.mechanism_id = pmfm.id
+        LEFT JOIN mysql_38.price_calculation.sys_user u
+        ON u.user_name = pmfm.create_by AND u.del_flag = '0' and u.user_name != '' and u.user_name is not null
+        LEFT JOIN mysql_38.price_calculation.sys_dept d
+        ON u.dept_id = d.dept_id AND d.del_flag = '0'
+        <where>
+            1=1
+            <if test="mechanismStatus != null">and pmfm.mechanism_status = #{mechanismStatus}</if>
+            <if test="mechanismType != null">and pmfm.mechanism_type = #{mechanismType}</if>
+            <if test="expertName != null">and pmfm.expert_name = #{expertName}</if>
+            <if test="userPhone != null">and pmfm.user_phone = #{userPhone}</if>
+            <if test="userName != null">and pmfm.user_name = #{userName}</if>
+            <if test="platformName != null">and pmfm.platform_name = #{platformName}</if>
+            <if test="startTime != null and endTime != null">
+                and pmfm.approval_creation_time between #{startTime} and #{endTime}
+            </if>
+            <!--部门数据范围过滤-->
+            ${params.dataScope}
+        </where>
+    </select>
+
+    <insert id="insertPriceMechanismActivityMaterial" useGeneratedKeys="true" keyProperty="id">
+        insert into price_mechanism_activity_material
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="id != null">id,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="activityId != null">activity_id,</if>
+            <if test="materialCode != null">material_code,</if>
+            <if test="materialName != null">material_name,</if>
+            <if test="materialBrand != null">material_brand,</if>
+            <if test="materialSpecification != null">material_specification,</if>
+            <if test="materialPrice != null">material_price,</if>
+            <if test="materialNum != null">material_num,</if>
+            <if test="materialPropertiesKey != null">material_properties_key,</if>
+            <if test="materialPropertiesType != null">material_properties_type,</if>
+            <if test="materialPropertiesName != null">material_properties_name,</if>
+            <if test="retailTotalPrice != null">retail_total_price,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="delFlag != null">del_flag,</if>
+            <if test="def1 != null">def1,</if>
+            <if test="def2 != null">def2,</if>
+            <if test="def3 != null">def3,</if>
+            <if test="def4 != null">def4,</if>
+            <if test="def5 != null">def5,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="id != null">#{id},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="activityId != null">#{activityId},</if>
+            <if test="materialCode != null">#{materialCode},</if>
+            <if test="materialName != null">#{materialName},</if>
+            <if test="materialBrand != null">#{materialBrand},</if>
+            <if test="materialSpecification != null">#{materialSpecification},</if>
+            <if test="materialPrice != null">#{materialPrice},</if>
+            <if test="materialNum != null">#{materialNum},</if>
+            <if test="materialPropertiesKey != null">#{materialPropertiesKey},</if>
+            <if test="materialPropertiesType != null">#{materialPropertiesType},</if>
+            <if test="materialPropertiesName != null">#{materialPropertiesName},</if>
+            <if test="retailTotalPrice != null">#{retailTotalPrice},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="delFlag != null">#{delFlag},</if>
+            <if test="def1 != null">#{def1},</if>
+            <if test="def2 != null">#{def2},</if>
+            <if test="def3 != null">#{def3},</if>
+            <if test="def4 != null">#{def4},</if>
+            <if test="def5 != null">#{def5},</if>
+        </trim>
+    </insert>
+
+
+    <update id="updatePriceMechanismActivityMaterial">
+        update price_mechanism_activity_material
+        <set>
+            <if test="createTime != null">
+                create_time = #{createTime},
+            </if>
+            <if test="activityId != null">
+                activity_id = #{activityId},
+            </if>
+            <if test="materialCode != null">
+                material_code = #{materialCode},
+            </if>
+            <if test="materialName != null">
+                material_name = #{materialName},
+            </if>
+            <if test="materialBrand != null">
+                material_brand = #{materialBrand},
+            </if>
+            <if test="materialSpecification != null">
+                material_specification = #{materialSpecification},
+            </if>
+            <if test="materialPrice != null">
+                material_price = #{materialPrice},
+            </if>
+            <if test="materialNum != null">
+                material_num = #{materialNum},
+            </if>
+            <if test="materialPropertiesKey != null">
+                material_properties_key = #{materialPropertiesKey},
+            </if>
+            <if test="materialPropertiesType != null">
+                material_properties_type = #{materialPropertiesType},
+            </if>
+            <if test="materialPropertiesName != null">
+                material_properties_name = #{materialPropertiesName},
+            </if>
+            <if test="retailTotalPrice != null">
+                retail_total_price = #{retailTotalPrice},
+            </if>
+            <if test="createBy != null">
+                create_by = #{createBy},
+            </if>
+            <if test="updateBy != null">
+                update_by = #{updateBy},
+            </if>
+            <if test="updateTime != null">
+                update_time = #{updateTime},
+            </if>
+            <if test="delFlag != null">
+                del_flag = #{delFlag},
+            </if>
+            <if test="def1 != null">
+                def1 = #{def1},
+            </if>
+            <if test="def2 != null">
+                def2 = #{def2},
+            </if>
+            <if test="def3 != null">
+                def3 = #{def3},
+            </if>
+            <if test="def4 != null">
+                def4 = #{def4},
+            </if>
+            <if test="def5 != null">
+                def5 = #{def5},
+            </if>
+        </set>
+        where id = #{id}
+    </update>
+
+    <delete id="deletePriceMechanismActivityMaterialById">
+        delete from price_mechanism_activity_material
+        where id = #{id}
+    </delete>
+
+    <delete id="deletePriceMechanismActivityMaterialByIds">
+        delete from price_mechanism_activity_material
+        where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+    <delete id="deletePriceMechanismActivityMaterialByForeignKey">
+        delete from price_mechanism_activity_material
+        where activity_id = #{activityId}
+    </delete>
+</mapper>

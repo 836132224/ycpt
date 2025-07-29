@@ -1,0 +1,187 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.ruoyi.approval.instances.mapper.CostEstimationApprovalInstanceDetailMapper">
+
+    <!-- Instance -->
+    <insert id="saveAllInstances">
+        INSERT INTO cost_estimation_approval_instance_detail (
+        approval_code, approval_name, department_id,
+        end_time, form, instance_code, open_id,
+        reverted, serial_number, start_time, status, user_id
+        ) VALUES
+        <foreach collection="list" item="item" separator=",">
+            (
+            #{item.approvalCode}, #{item.approvalName},
+            #{item.departmentId}, #{item.endTime}, #{item.form},
+            #{item.instanceCode}, #{item.openId}, #{item.reverted},
+            #{item.serialNumber}, #{item.startTime}, #{item.status}, #{item.userId}
+            )
+        </foreach>
+    </insert>
+
+    <!-- Task -->
+    <insert id="saveAllTasks">
+        INSERT INTO cost_estimation_approval_task (
+        instance_code, task_id, node_id,
+        node_name, open_id, start_time, end_time, status, type
+        ) VALUES
+        <foreach collection="list" item="item" separator=",">
+            (
+            #{item.instanceCode}, #{item.taskId},
+            #{item.nodeId}, #{item.nodeName}, #{item.openId},
+            #{item.startTime}, #{item.endTime}, #{item.status}, #{item.type}
+            )
+        </foreach>
+    </insert>
+
+    <!-- Timeline -->
+    <insert id="saveAllTimelines">
+        INSERT INTO cost_estimation_approval_timeline (
+        instance_code, create_time, type,
+        node_key, task_id, open_id, user_id
+        ) VALUES
+        <foreach collection="list" item="item" separator=",">
+            (
+            #{item.instanceCode}, #{item.createTime},
+            #{item.type}, #{item.nodeKey}, #{item.taskId},
+            #{item.openId}, #{item.userId}
+            )
+        </foreach>
+    </insert>
+    <insert id="insertInstance">
+        INSERT INTO cost_estimation_approval_instance_detail (
+        approval_code, approval_name, department_id,
+        end_time, form, instance_code, open_id,
+        reverted, serial_number, start_time, status, user_id
+        ) VALUES (
+        #{approvalCode}, #{approvalName}, #{departmentId},
+        #{endTime}, #{form}, #{instanceCode}, #{openId},
+        #{reverted}, #{serialNumber}, #{startTime}, #{status}, #{userId}
+        )
+    </insert>
+    <insert id="insertTask">
+        INSERT INTO cost_estimation_approval_task (
+        instance_code, task_id, node_id,
+        node_name, open_id, start_time, end_time, status, type
+        ) VALUES (
+        #{instanceCode}, #{taskId}, #{nodeId},
+        #{nodeName}, #{openId}, #{startTime}, #{endTime}, #{status}, #{type}
+        )
+    </insert>
+    <insert id="insertTimeline">
+        INSERT INTO cost_estimation_approval_timeline (
+        instance_code, create_time, type,
+        node_key, task_id, open_id, user_id
+        ) VALUES (
+        #{instanceCode}, #{createTime}, #{type},
+        #{nodeKey}, #{taskId}, #{openId}, #{userId}
+        )
+    </insert>
+    <select id="findExistInstanceCodes" resultType="java.lang.String">
+        SELECT instance_code FROM cost_estimation_approval_instance_details
+        WHERE instance_code IN
+        <foreach collection="list" item="code" open="(" separator="," close=")">
+            #{code}
+        </foreach>
+    </select>
+    <select id="findByInstanceId" resultType="com.ruoyi.approval.instances.domain.CostEstimationApprovalInstanceDetail">
+        SELECT
+        approval_code as approvalCode,
+        approval_name as approvalName,
+        department_id as departmentId,
+        end_time as endTime,
+        form as form,
+        instance_code as instanceCode,
+        open_id as openId,
+        reverted as reverted,
+        serial_number as serialNumber,
+        start_time as startTime,
+        status as  status,
+        user_id as userId
+        FROM cost_estimation_approval_instance_detail
+        WHERE instance_code = #{instanceCode}
+    </select>
+
+    <select id="findTaskByInstanceId" resultType="com.ruoyi.approval.instances.domain.CostEstimationApprovalTask">
+        SELECT
+        instance_code AS instanceCode,
+        task_id AS taskId,
+        node_id AS nodeId,
+        node_name AS nodeName,
+        open_id AS openId,
+        start_time AS startTime,
+        end_time  AS endTime,
+        status AS  status,
+        type AS  type
+        FROM cost_estimation_approval_task
+        WHERE instance_code = #{instanceCode}
+    </select>
+
+    <select id="findTimelinesByInstanceId" resultType="com.ruoyi.approval.instances.domain.CostEstimationApprovalTimeline">
+        SELECT
+        instance_code AS instanceCode,
+        create_time AS createTime,
+        type AS  type,
+        node_key AS nodeKey,
+        task_id AS taskId,
+        open_id AS openId,
+        user_id AS userId
+        FROM cost_estimation_approval_timeline
+        WHERE instance_code = #{instanceCode}
+    </select>
+    <select id="selectTaskByInstanceIdAndNodeId" resultType="com.ruoyi.approval.instances.domain.CostEstimationApprovalTask">
+        SELECT
+        instance_code AS instanceCode,
+        task_id AS taskId,
+        node_id AS nodeId,
+        node_name AS nodeName,
+        open_id AS openId,
+        start_time AS startTime,
+        end_time  AS endTime,
+        status AS  status,
+        type AS  type
+        FROM cost_estimation_approval_task
+        WHERE instance_code = #{instanceCode} and node_id = #{nodeId}
+    </select>
+
+    <select id="findByInstance" resultType="com.ruoyi.approval.instances.domain.CostEstimationApprovalInstanceDetail">
+        SELECT
+        approval_code as approvalCode,
+        approval_name as approvalName,
+        department_id as departmentId,
+        end_time as endTime,
+        form as form,
+        instance_code as instanceCode,
+        open_id as openId,
+        reverted as reverted,
+        serial_number as serialNumber,
+        start_time as startTime,
+        status as  status,
+        user_id as userId
+        FROM cost_estimation_approval_instance_detail
+        WHERE instance_code = #{instanceCode}
+    </select>
+    <select id="selectTimeLineDetail"
+            resultType="com.ruoyi.approval.instances.domain.CostEstimationApprovalTimeline">
+        SELECT
+        instance_code AS instanceCode,
+        create_time AS createTime,
+        type AS  type,
+        node_key AS nodeKey,
+        task_id AS taskId,
+        open_id AS openId,
+        user_id AS userId
+        FROM cost_estimation_approval_timeline
+        WHERE instance_code = #{instanceCode} and task_id = #{taskId}
+        ORDER BY create_time ASC
+    </select>
+    <select id="getWorkhorseByLeader" resultType="com.ruoyi.approval.instances.dto.ApprovalNode">
+        select leader as leader,
+        workhorse_node as workhorseNode
+        from cost_estimation_approval_nodes
+        where leader = #{leader}
+    </select>
+
+</mapper>

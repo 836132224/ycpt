@@ -1,0 +1,745 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.approval.main.mapper.CostEstimationApprovalMainMapper">
+
+    <resultMap type="CostEstimationApprovalMain" id="CostEstimationApprovalMainResult">
+        <result property="id"    column="id"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="approvalId"    column="approval_id"    />
+        <result property="approvalNo"    column="approval_no"    />
+        <result property="subject"    column="subject"    />
+        <result property="scene"    column="scene"    />
+        <result property="hasSecond"    column="has_second"    />
+        <result property="approvalStatus"    column="approval_status"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="delFlag"    column="del_flag"    />
+        <result property="def1"    column="def1"    />
+        <result property="def2"    column="def2"    />
+        <result property="def3"    column="def3"    />
+        <result property="def4"    column="def4"    />
+        <result property="def5"    column="def5"    />
+    </resultMap>
+
+    <sql id="selectCostEstimationApprovalMainVo">
+
+        select cost_estimation_approval_main.id,
+        cost_estimation_approval_main.create_time,
+        cost_estimation_approval_main.approval_id,
+        cost_estimation_approval_main.approval_no,
+        cost_estimation_approval_main.subject,
+        cost_estimation_approval_main.scene,
+        cost_estimation_approval_main.has_second,
+        cost_estimation_approval_main.approval_status,
+        cost_estimation_approval_main.create_by,
+        cost_estimation_approval_main.update_by,
+        cost_estimation_approval_main.update_time,
+        cost_estimation_approval_main.del_flag,
+        cost_estimation_approval_main.def1,
+        cost_estimation_approval_main.def2,
+        cost_estimation_approval_main.def3,
+        cost_estimation_approval_main.def4,
+        cost_estimation_approval_main.def5
+        from
+        cost_estimation_approval_main cost_estimation_approval_main
+    </sql>
+
+    <select id="selectCostEstimationApprovalMainList" parameterType="CostEstimationApprovalMain" resultMap="CostEstimationApprovalMainResult">
+        <include refid="selectCostEstimationApprovalMainVo"/>
+        LEFT JOIN
+        <if test="params.dataSourceAlias != null and params.dataSourceAlias != ''">
+            ${params.dataSourceAlias}
+        </if>
+        sys_user u
+        ON u.user_name = cost_estimation_approval_main.create_by
+        AND u.del_flag = '0' and u.user_name != '' and u.user_name is not null
+        LEFT JOIN
+        <if test="params.dataSourceAlias != null and params.dataSourceAlias != ''">
+            ${params.dataSourceAlias}
+        </if>
+        sys_dept d ON u.dept_id = d.dept_id AND d.del_flag = '0'
+        <where>
+            1=1
+            and cost_estimation_approval_main.del_flag = 0
+            <if test="approvalId != null  and approvalId != ''"> and cost_estimation_approval_main.approval_id = #{approvalId}</if>
+            <if test="approvalNo != null  and approvalNo != ''"> and cost_estimation_approval_main.approval_no = #{approvalNo}</if>
+            <if test="subject != null  and subject != ''"> and cost_estimation_approval_main.subject = #{subject}</if>
+            <if test="scene != null  and scene != ''"> and cost_estimation_approval_main.scene = #{scene}</if>
+            <if test="hasSecond != null  and hasSecond != ''"> and cost_estimation_approval_main.has_second = #{hasSecond}</if>
+            <if test="approvalStatus != null  and approvalStatus != ''"> and find_in_set(cost_estimation_approval_main.approval_status,#{approvalStatus}) </if>
+            <if test="def1 != null  and def1 != ''"> and cost_estimation_approval_main.def1 = #{def1}</if>
+            <if test="def2 != null  and def2 != ''"> and cost_estimation_approval_main.def2 = #{def2}</if>
+            <if test="def3 != null  and def3 != ''"> and cost_estimation_approval_main.def3 = #{def3}</if>
+            <if test="def4 != null  and def4 != ''"> and cost_estimation_approval_main.def4 = #{def4}</if>
+            <if test="def5 != null  and def5 != ''"> and cost_estimation_approval_main.def5 = #{def5}</if>
+        </where>
+        <if test="params.approvalNode != null  and params.approvalNode != '' and params.isManager != 'true'">
+            and cost_estimation_approval_main.id in (
+            SELECT
+            approval_id
+            from
+            cost_estimation_approval_details detail
+            left join
+            cost_estimation_approval_details_flow flow
+            on detail.id = flow.approval_details_id
+            and detail.del_flag = '0'
+            and flow.del_flag = '0'
+            where 1=1
+            and flow.approval_node = #{params.approvalNode}
+            and flow.login_name = #{params.loginName}
+            )
+            <!-- 数据范围过滤 -->
+            ${params.dataScopeSelf}
+        </if>
+        <if test="params.approvalNode == null  or params.approvalNode == ''">
+            <if test="params.useDataScope == '' or params.useDataScope == null">
+                <!-- 数据范围过滤 -->
+                ${params.dataScope}
+            </if>
+
+        </if>
+        order by cost_estimation_approval_main.create_time desc
+    </select>
+
+
+    <select id="selectCostEstimationApprovallistOfProduct" parameterType="com.ruoyi.common.core.domain.BaseEntity" resultType="java.util.Map">
+        SELECT
+        su.nick_name As 'createByMainName',
+        a1.*
+        from
+        (
+        SELECT
+        '内包材' AS 'type',
+        c.id AS 'mainId',
+        c.approval_id As 'approvalId',
+        c.approval_no AS 'mainApprovalNo',
+        c.has_second As 'hasSecond',
+        c.approval_status AS 'mainApprovalStatus',
+        c.create_by AS 'createByMain',
+        c.create_time AS 'createTimeMain',
+        b.id AS 'productId',
+        b.product_code AS 'productCode',
+        b.product_shot_name As 'productShotName',
+        b.product_name As 'productName',
+        b.specs AS 'specs',
+        b.msrp AS 'msrp',
+        b.product_grade As 'productGrade',
+        b.main_control_channel As 'mainControlChannel',
+        b.expected_time AS 'expectedTime',
+        b.estimated_cost AS 'estimatedCost',
+        b.SUBJECT AS 'SUBJECT',
+        b.scene AS 'scene',
+        d.id AS 'id',
+        d.material_code AS 'materialCode',
+        d.min_mum AS 'materialName',
+        d.specs AS 'materialSpecs',
+        d.material_code AS 'minMum',
+        d.purchase_price AS 'purchasePrice',
+        d.step_quantity AS 'stepQuantity',
+        d.quote_price AS 'quotePrice',
+        d.quote_price_background AS 'quotePriceBackground',
+        d.remark AS 'remarkIn',
+        d.def3 AS 'def3',
+        a.id AS 'flowId',
+        if(d.id is null, null,a.update_time) AS 'flowUpdateTime',
+        a.update_by AS 'flowUpdateBy',
+        a.login_name AS 'flowLogin',
+        a.approval_node AS 'approvalNode',
+        a.has_sure As 'hasSure',
+        a.approval_status AS 'approvalStatus',
+        a.def2
+        FROM
+        (SELECT * FROM cost_estimation_approval_details_flow c WHERE 1 = 1 AND c.del_flag = '0') a
+        LEFT JOIN (
+        SELECT
+        cead.approval_id,
+        cead.id AS 'detail_id',
+        cep.*
+        FROM
+        cost_estimation_approval_details cead
+        LEFT JOIN cost_estimation_product cep ON cead.product_id = cep.id
+        AND cead.del_flag = '0'
+        AND cep.del_flag = '0'
+        WHERE
+        1 = 1
+        AND cead.del_flag = '0'
+        AND cep.del_flag = '0'
+        ) b ON a.approval_details_id = b.detail_id
+        LEFT JOIN (SELECT * FROM cost_estimation_approval_main c WHERE 1 = 1 AND c.del_flag = '0') c ON c.id = b.approval_id
+        LEFT JOIN (SELECT * FROM cost_estimation_in_pack_price a WHERE 1 = 1 AND del_flag = '0' AND def2 != '1') d ON d.approval_details_id = a.id
+        WHERE
+        1 = 1
+        AND a.approval_node = '2'
+
+        UNION ALL
+
+
+        SELECT
+
+        '外包材' AS 'type',
+        c.id as 'main_id',
+        c.approval_id,
+        c.approval_no AS 'main_approval_no',
+        c.has_second,
+        c.approval_status AS 'main_approval_status',
+        c.create_by As 'createByMain',
+        c.create_time As 'createTimeMain',
+
+
+
+        b.id As 'product_id',
+        b.product_code,
+        b.product_shot_name,
+        b.product_name,
+        b.specs,
+        b.msrp,
+        b.product_grade,
+        b.main_control_channel,
+        b.expected_time,
+        b.estimated_cost,
+        b.subject,
+        b.scene,
+
+        d.id AS 'id',
+        d.material_code AS 'materialCode',
+        d.min_mum AS 'materialName',
+        d.specs AS 'materialSpecs',
+        d.material_code As 'minMum',
+        d.purchase_price As 'purchasePrice',
+        d.step_quantity As 'stepQuantity',
+        d.quote_price As 'quotePrice',
+        d.quote_price_background As 'quotePriceBackground',
+        d.remark As 'remarkIn',
+        d.def3 AS 'def3',
+
+        a.id AS 'flowId',
+        if(d.id is null, null,a.update_time),
+        a.update_by,
+        a.login_name,
+        a.approval_node,
+        a.has_sure,
+        a.approval_status,
+        a.def2
+
+        from
+        (
+        SELECT * from
+        cost_estimation_approval_details_flow c
+        where 1=1
+        and c.del_flag = '0'
+        ) a
+        left join
+        (
+        SELECT
+        cead.approval_id,
+        cead.id AS 'detail_id',
+        cep.*
+        from cost_estimation_approval_details cead
+        left join cost_estimation_product cep
+        on cead.product_id = cep.id
+        and cead.del_flag = '0'
+        and cep.del_flag = '0'
+        where 1=1
+        and cead.del_flag = '0'
+        and cep.del_flag = '0'
+
+        ) b on a.approval_details_id = b.detail_id
+        left join
+        (
+        SELECT * from
+        cost_estimation_approval_main c
+        where 1=1
+        and c.del_flag = '0'
+        ) c on c.id = b.approval_id
+
+        left join (
+        SELECT * from
+        cost_estimation_out_pack_price a
+        where 1=1
+        and del_flag = '0'
+        and def2 != '1'
+        ) d
+        on d.approval_details_id = a.id
+        where 1=1
+        and a.approval_node  = '3'
+        ) a1
+        left join
+        <if test="params.dataSourceAlias != null and params.dataSourceAlias != ''">
+            ${params.dataSourceAlias}
+        </if>
+        sys_user  su
+        on a1.createByMain = su.user_name
+        and su.del_flag = '0'
+        where 1=1
+        <if test="params.username != null  and params.username != ''">
+            and a1.flowLogin = #{params.username}
+        </if>
+        <if test="params.productCode != null  and params.productCode != ''">
+            AND a1.productCode LIKE CONCAT('%', #{params.productCode}, '%')
+        </if>
+        <if test="params.subject != null and (params.subject != '' or params.subject == '0')">
+            and a1.subject =  #{params.subject}
+        </if>
+        <if test="params.productName != null  and params.productName != ''">
+            AND a1.productName LIKE CONCAT('%', #{params.productName}, '%')
+        </if>
+        <if test="params.startTime != null  and params.startTime != ''">
+            AND a1.flowUpdateTime >= #{params.startTime}
+        </if>
+        <if test="params.endTime != null  and params.endTime != ''">
+            AND a1.flowUpdateTime &lt;= #{params.endTime}
+        </if>
+        ORDER BY a1.mainApprovalNo desc,a1.productId,a1.approvalNode,a1.materialCode,a1.purchasePrice,a1.stepQuantity
+    </select>
+
+
+    <select id="selectCostEstimationApprovalMainById" parameterType="Long" resultMap="CostEstimationApprovalMainResult">
+        <include refid="selectCostEstimationApprovalMainVo"/>
+        where cost_estimation_approval_main.id = #{id} and cost_estimation_approval_main.del_flag = 0
+        order by cost_estimation_approval_main.create_time desc
+    </select>
+    <select id="selectByApprovalNo" resultMap="CostEstimationApprovalMainResult">
+        <include refid="selectCostEstimationApprovalMainVo"/>
+        <where>
+            cost_estimation_approval_main.del_flag = 0
+            <!-- 单个 approvalNo -->
+            <if test="approvalNo != null and approvalNo != ''">
+                AND cost_estimation_approval_main.approval_no = #{approvalNo}
+            </if>
+        </where>
+    </select>
+
+    <select id="selectByApprovalId" resultMap="CostEstimationApprovalMainResult">
+        <include refid="selectCostEstimationApprovalMainVo"/>
+        <where>
+            cost_estimation_approval_main.del_flag = 0
+            <!-- 单个 approvalNo -->
+            <if test="approvalId != null and approvalId != ''">
+                AND cost_estimation_approval_main.approval_id = #{approvalId}
+            </if>
+
+        </where>
+    </select>
+    <select id="selectByRoleKey" resultType="com.ruoyi.approval.main.dto.UserRoleDto">
+        SELECT role_id as roleId,
+        role_name as roleName,
+        role_key as roleKey,
+        user_id as userId
+        FROM `sys_role` left join
+        sys_user_role
+        on sys_role.role_id = sys_user_role.role_id
+        where sys_role.role_key = #{roleKey} and sys_role.del_flag = '0'
+    </select>
+    <select id="selectMaxIdOnMonth" resultType="java.lang.Integer">
+        SELECT IFNULL(MAX(CAST(RIGHT(id, 3) AS INT)), 0) AS maxId
+        FROM cost_estimation_approval_main
+        WHERE DATE_FORMAT(create_time, '%Y%m') = DATE_FORMAT(NOW(), '%Y%m')
+    </select>
+
+
+    <select id="selectCostEstimationApprovalcbReport" parameterType="com.ruoyi.common.core.domain.BaseEntity" resultType="java.util.Map">
+        SELECT
+        b1.*
+        from
+        (
+        SELECT
+        a.create_time AS 'def1',
+        a.`subject` AS 'def2',
+        a.approval_no AS 'def3',
+        concat(d.id,'') AS 'productId',
+        d.product_code As 'def4',
+        d.product_name As 'def5',
+        d.product_shot_name As 'def6',
+        d.specs As 'def7',
+        d.base_unit As 'def8',
+        d.msrp AS 'def9',
+        d.product_grade AS 'def10',
+        d.main_control_channel AS 'def11',
+        d.expected_time AS 'def12',
+        d.estimated_cost As 'def13',
+        '包装结构图' AS 'def14',
+
+        d.scene AS 'def15',
+        a.create_by AS 'def16Name', -- pm上报
+        c.nick_name AS 'def16',
+
+        a.has_second,
+        a.approval_status,
+
+
+        e.has_approval AS 'def17',
+        e.nick_name AS 'def18',
+        e.login_name AS 'def18LoginName', -- 配方确认
+
+
+        concat(f.id,'') AS 'def19_id',
+        f.has_approval AS 'def19',
+        f.nick_name AS 'def20',
+        f.login_name AS 'def20LoginName', -- 内包确认
+
+
+
+        concat(g.id,'') AS 'def21_id',
+        g.has_approval AS 'def21',
+        g.nick_name AS 'def22',
+        g.login_name AS 'def22LoginName', -- 外包确认
+
+
+        h.has_approval AS 'def23',
+        h.nick_name AS 'def24',
+        h.login_name AS 'def24LoginName', -- 工时上报
+
+
+
+        i.raw_material_cost AS 'def25',
+        i.pack_material_cost AS 'def26',
+        i.in_pack_material_cost AS 'def27',
+        i.out_pack_material_cost AS 'def28',
+        i.direct_labor AS 'def29',
+        i.manufacturing_cost AS 'def30',
+        i.total_cost AS 'def31',
+        i.raw_material_per AS 'def32',
+        i.pack_material_per AS 'def33',
+        i.direct_labor_per AS 'def34',
+        i.raw_material_per AS 'def35',
+        i.raw_material_price_per AS 'def36',
+        i.pack_material_price_per As 'def37',
+        i.direct_labor_price_per AS 'def38'
+
+
+        from
+        cost_estimation_approval_main a -- 审批主表
+        left join cost_estimation_approval_details b -- 审批明细表
+        on b.approval_id = a.id
+        and a.del_flag = '0'
+        and b.del_flag = '0'
+        left join
+        <if test="params.dataSourceAlias != null and params.dataSourceAlias != ''">
+            ${params.dataSourceAlias}
+        </if>
+        sys_user c  -- 用户表
+        on c.user_name = a.create_by
+        and c.del_flag ='0'
+        left join cost_estimation_product d -- 产品表
+        on d.id = b.product_id
+        left join
+        (
+        SELECT
+        a.approval_details_id,
+        GROUP_CONCAT(ifnull(a.login_name,'')) AS 'login_name',
+        GROUP_CONCAT(ifnull(b.nick_name,'')) As 'nick_name',
+        GROUP_CONCAT(
+        case
+        WHEN a.approval_status = '0'
+        then '否'
+        WHEN a.approval_status = '1'
+        then '是'
+        else '' end
+        )   AS 'has_approval'
+        from cost_estimation_approval_details_flow a -- 审批流表
+        left join
+        <if test="params.dataSourceAlias != null and params.dataSourceAlias != ''">
+            ${params.dataSourceAlias}
+        </if>
+        sys_user b -- 用户表
+        on a.login_name = b.user_name
+        where 1=1
+        and a.approval_node = '1'
+        and a.del_flag = '0'
+        GROUP BY a.approval_details_id
+        ) e -- 配方确认统计
+        on e.approval_details_id = b.id
+
+        left join (
+        SELECT
+        any_value(a.id) id,
+        a.approval_details_id,
+        GROUP_CONCAT(ifnull(a.login_name,'')) AS 'login_name',
+        GROUP_CONCAT(ifnull(b.nick_name,'')) As 'nick_name',
+        GROUP_CONCAT(
+        case
+        WHEN a.approval_status = '0'
+        then '否'
+        WHEN a.approval_status = '1'
+        then '是'
+        else '' end
+        )   AS 'has_approval'
+        from cost_estimation_approval_details_flow a -- 审批流表
+        left join
+        <if test="params.dataSourceAlias != null and params.dataSourceAlias != ''">
+            ${params.dataSourceAlias}
+        </if>
+        sys_user b -- 用户表
+        on a.login_name = b.user_name
+        where 1=1
+        and a.approval_node = '2'
+        and a.del_flag = '0'
+        GROUP BY a.approval_details_id
+
+        ) f -- 内包材报价确认
+        on f.approval_details_id = b.id
+
+        left join (
+        SELECT
+        any_value(a.id) id,
+        a.approval_details_id,
+        GROUP_CONCAT(ifnull(a.login_name,'')) AS 'login_name',
+        GROUP_CONCAT(ifnull(b.nick_name,'')) As 'nick_name',
+        GROUP_CONCAT(
+        case
+        WHEN a.approval_status = '0'
+        then '否'
+        WHEN a.approval_status = '1'
+        then '是'
+        else '' end
+        )   AS 'has_approval'
+        from cost_estimation_approval_details_flow a -- 审批流表
+        left join
+        <if test="params.dataSourceAlias != null and params.dataSourceAlias != ''">
+            ${params.dataSourceAlias}
+        </if>
+        sys_user b -- 用户表
+        on a.login_name = b.user_name
+        where 1=1
+        and a.approval_node = '3'
+        and a.del_flag = '0'
+        GROUP BY a.approval_details_id
+
+        ) g -- 外包材报价确认
+        on g.approval_details_id = b.id
+
+        left join
+        (
+        SELECT
+        a.approval_details_id,
+        GROUP_CONCAT(ifnull(a.login_name,'')) AS 'login_name',
+        GROUP_CONCAT(ifnull(b.nick_name,'')) As 'nick_name',
+        GROUP_CONCAT(
+        case
+        WHEN a.approval_status = '0'
+        then '否'
+        WHEN a.approval_status = '1'
+        then '是'
+        else '' end
+        )   AS 'has_approval'
+        from cost_estimation_approval_details_flow a -- 审批流表
+        left join
+        <if test="params.dataSourceAlias != null and params.dataSourceAlias != ''">
+            ${params.dataSourceAlias}
+        </if>
+        sys_user b -- 用户表
+        on a.login_name = b.user_name
+        where 1=1
+        and a.approval_node = '4'
+        and a.del_flag = '0'
+        GROUP BY a.approval_details_id
+        ) h -- 工时上报
+        on h.approval_details_id = b.id
+
+        left join
+        (
+        SELECT
+        a1.*,
+        b1.*
+        from
+        (
+        SELECT
+        any_value(a.id) AS 'id_1',
+        a.approval_details_id AS 'approval_details_id_1',
+        GROUP_CONCAT(ifnull(a.login_name,'')) AS 'login_name',
+        GROUP_CONCAT(ifnull(b.nick_name,'')) As 'nick_name'
+        from cost_estimation_approval_details_flow a -- 审批流表
+        left join
+        <if test="params.dataSourceAlias != null and params.dataSourceAlias != ''">
+            ${params.dataSourceAlias}
+        </if>
+        sys_user b -- 用户表
+        on a.login_name = b.user_name
+        where 1=1
+        and a.approval_node = '5'
+        and a.del_flag = '0'
+        GROUP BY a.approval_details_id
+        ) a1
+        left join cost_estimation_calculation_result b1
+        on a1.id_1 = b1.approval_details_id
+        ) i
+        on i.approval_details_id_1 = b.id
+        where 1=1
+        ) b1
+        <where>
+            and b1.productId is not null
+            <if test="params.username != null and params.username != ''">
+                and
+                (
+                FIND_IN_SET(#{params.username}, concat(b1.def16Name,',',b1.def18LoginName,',',b1.def20LoginName,',',b1.def22LoginName,',',b1.def24LoginName))
+                <if test="params.isPmLeader == 'true'">
+                    ${params.sqlStr}
+                </if>
+                )
+            </if>
+            <if test="params.productCode != null and params.productCode != ''">
+                and b1.def4 like CONCAT('%', #{params.productCode},'%')
+            </if>
+
+            <if test="params.productName != null and params.productName != ''">
+                and b1.def5 like CONCAT('%', #{params.productName},'%')
+            </if>
+
+            <if test="params.startTime != null and params.startTime != ''">
+                and b1.def1 >= #{params.startTime}
+            </if>
+            <if test="params.endTime != null and params.endTime != ''">
+                and b1.def1 &lt;= #{params.endTime}
+            </if>
+            <if test="params.productCode != null and params.productCode != ''">
+                and b1.def4 like CONCAT('%', #{params.productCode},'%')
+            </if>
+            <if test="params.subject != null and params.subject != ''">
+                and b1.def2 = #{params.subject}
+            </if>
+
+        </where>
+        order by b1.def1 desc
+    </select>
+
+
+
+    <select id="selectBipDW" resultType="java.util.Map">
+        select name,ename from oracle_bip_29.YONBIP.bd_measdoc
+    </select>
+    <select id="selectByInstanceCode" resultMap="CostEstimationApprovalMainResult">
+        <include refid="selectCostEstimationApprovalMainVo"/>
+        <where>
+        cost_estimation_approval_main.del_flag = 0
+        <!-- 单个 approvalNo -->
+        <if test="approvalId != null and approvalId != ''">
+            AND cost_estimation_approval_main.approval_id = #{approvalId}
+        </if>
+        </where>
+
+    </select>
+
+
+    <insert id="insertCostEstimationApprovalMain" parameterType="CostEstimationApprovalMain">
+        insert into cost_estimation_approval_main
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="id != null">id,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="approvalId != null">approval_id,</if>
+            <if test="approvalNo != null">approval_no,</if>
+            <if test="subject != null">subject,</if>
+            <if test="scene != null">scene,</if>
+            <if test="hasSecond != null">has_second,</if>
+            <if test="approvalStatus != null">approval_status,</if>
+            <if test="createBy != null and createBy != ''">create_by,</if>
+            <if test="updateBy != null and updateBy != ''">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="def1 != null and def1 != ''">def1,</if>
+            <if test="def2 != null and def2 != ''">def2,</if>
+            <if test="def3 != null and def3 != ''">def3,</if>
+            <if test="def4 != null and def4 != ''">def4,</if>
+            <if test="def5 != null and def5 != ''">def5,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="id != null">#{id},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="approvalId != null">#{approvalId},</if>
+            <if test="approvalNo != null">#{approvalNo},</if>
+            <if test="subject != null">#{subject},</if>
+            <if test="scene != null">#{scene},</if>
+            <if test="hasSecond != null">#{hasSecond},</if>
+            <if test="approvalStatus != null">#{approvalStatus},</if>
+            <if test="createBy != null and createBy != ''">#{createBy},</if>
+            <if test="updateBy != null and updateBy != ''">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="def1 != null and def1 != ''">#{def1},</if>
+            <if test="def2 != null and def2 != ''">#{def2},</if>
+            <if test="def3 != null and def3 != ''">#{def3},</if>
+            <if test="def4 != null and def4 != ''">#{def4},</if>
+            <if test="def5 != null and def5 != ''">#{def5},</if>
+        </trim>
+    </insert>
+
+    <update id="updateCostEstimationApprovalMain" parameterType="CostEstimationApprovalMain">
+        update cost_estimation_approval_main
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="approvalId != null">approval_id = #{approvalId},</if>
+            <if test="approvalNo != null">approval_no = #{approvalNo},</if>
+            <if test="subject != null">`subject` = #{subject},</if>
+            <if test="scene != null">scene = #{scene},</if>
+            <if test="hasSecond != null">has_second = #{hasSecond},</if>
+            <if test="approvalStatus != null">approval_status = #{approvalStatus},</if>
+            <if test="createBy != null and createBy != ''">create_by = #{createBy},</if>
+            <if test="updateBy != null and updateBy != ''">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="delFlag != null">del_flag = #{delFlag},</if>
+            <if test="def1 != null and def1 != ''">def1 = #{def1},</if>
+            <if test="def2 != null and def2 != ''">def2 = #{def2},</if>
+            <if test="def3 != null and def3 != ''">def3 = #{def3},</if>
+            <if test="def4 != null and def4 != ''">def4 = #{def4},</if>
+            <if test="def5 != null and def5 != ''">def5 = #{def5},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+
+    <update id="resetPackDef2" parameterType="java.util.Map">
+        UPDATE
+        cost_estimation_in_pack_price
+        set def2 = ''
+        where approval_details_id =#{id};
+
+        UPDATE
+        cost_estimation_out_pack_price
+        set def2 = ''
+        where approval_details_id =#{id};
+
+    </update>
+
+    <update id="updateBatch">
+        <foreach collection="list" item="item" separator=";">
+            UPDATE cost_estimation_approval_main
+            <trim prefix="SET" suffixOverrides=",">
+                <if test="item.approvalId != null">approval_id = #{item.approvalId},</if>
+                <if test="item.approvalNo != null">approval_no = #{item.approvalNo},</if>
+                <if test="item.subject != null">`subject` = #{item.subject},</if>
+                <if test="item.scene != null">scene = #{item.scene},</if>
+                <if test="item.hasSecond != null">has_second = #{item.hasSecond},</if>
+                <if test="item.approvalStatus != null">approval_status = #{item.approvalStatus},</if>
+                <if test="item.createBy != null and item.createBy != ''">create_by = #{item.createBy},</if>
+                <if test="item.updateBy != null and item.updateBy != ''">update_by = #{item.updateBy},</if>
+                <if test="item.updateTime != null">update_time = #{item.updateTime},</if>
+                <if test="item.delFlag != null">del_flag = #{item.delFlag},</if>
+                <if test="item.def1 != null and item.def1 != ''">def1 = #{item.def1},</if>
+                <if test="item.def2 != null and item.def2 != ''">def2 = #{item.def2},</if>
+                <if test="item.def3 != null and item.def3 != ''">def3 = #{item.def3},</if>
+                <if test="item.def4 != null and item.def4 != ''">def4 = #{item.def4},</if>
+                <if test="item.def5 != null and item.def5 != ''">def5 = #{item.def5},</if>
+            </trim>
+            WHERE approval_no = #{item.approvalNo}
+        </foreach>
+    </update>
+    <update id="updateByInstanceCode">
+        update cost_estimation_approval_main
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="approvalStatus != null">approval_status = #{approvalStatus},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where approval_id = #{approvalId}
+    </update>
+
+
+    <delete id="deleteCostEstimationApprovalMainById" parameterType="Long">
+        delete from cost_estimation_approval_main where id = #{id}
+    </delete>
+
+    <delete id="deleteCostEstimationApprovalMainByIds" parameterType="String">
+        delete from cost_estimation_approval_main where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

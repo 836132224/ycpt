@@ -1,0 +1,333 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.approval.flow.mapper.CostEstimationApprovalDetailsFlowMapper">
+
+    <resultMap type="CostEstimationApprovalDetailsFlow" id="CostEstimationApprovalDetailsFlowResult">
+        <result property="id"    column="id"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="approvalDetailsId"    column="approval_details_id"    />
+        <result property="approvalNode"    column="approval_node"    />
+        <result property="loginName"    column="login_name"    />
+        <result property="hasSure"    column="has_sure"    />
+        <result property="reason"    column="reason"    />
+        <result property="approvalStatus"    column="approval_status"    />
+        <result property="approvalRemark"    column="approval_remark"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="delFlag"    column="del_flag"    />
+        <result property="def1"    column="def1"    />
+        <result property="def2"    column="def2"    />
+        <result property="def3"    column="def3"    />
+        <result property="def4"    column="def4"    />
+        <result property="def5"    column="def5"    />
+    </resultMap>
+
+    <sql id="selectCostEstimationApprovalDetailsFlowVo">
+        SELECT
+        ceadf.id,
+        ceadf.create_time,
+        ceadf.approval_details_id,
+        ceadf.approval_node,
+        ceadf.login_name,
+        ceadf.has_sure,
+        ceadf.reason,
+        ceadf.approval_status,
+        ceadf.approval_remark,
+        ceadf.create_by,
+        ceadf.update_by,
+        ceadf.update_time,
+        ceadf.del_flag,
+        -- ceadf.def1,
+        su.nick_name as def1,
+        ceadf.def2,
+        ceadf.def3,
+        ceadf.def4,
+        ceadf.def5
+        FROM
+        cost_estimation_approval_details_flow ceadf
+    </sql>
+
+    <select id="selectCostEstimationApprovalDetailsFlowList" parameterType="CostEstimationApprovalDetailsFlow" resultMap="CostEstimationApprovalDetailsFlowResult">
+        <include refid="selectCostEstimationApprovalDetailsFlowVo"/>
+        LEFT JOIN
+        <if test="params.dataSourceAlias != null and params.dataSourceAlias != ''">
+            ${params.dataSourceAlias}
+        </if>
+        sys_user su
+        ON ceadf.login_name = su.user_name AND su.del_flag = '0' and su.user_name != '' and su.user_name is not null
+
+        LEFT JOIN
+        <if test="params.dataSourceAlias != null and params.dataSourceAlias != ''">
+            ${params.dataSourceAlias}
+        </if>
+        sys_user u ON u.user_name = ceadf.create_by AND u.del_flag = '0' and u.user_name != '' and u.user_name is not null
+        LEFT JOIN
+        <if test="params.dataSourceAlias != null and params.dataSourceAlias != ''">
+            ${params.dataSourceAlias}
+        </if>
+        sys_dept d ON u.dept_id = d.dept_id AND d.del_flag = '0'
+        <where>
+            <if test="approvalDetailsId != null "> and ceadf.approval_details_id = #{approvalDetailsId}</if>
+            <if test="approvalNode != null "> and ceadf.approval_node = #{approvalNode}</if>
+            <if test="loginName != null  and loginName != ''"> and ceadf.login_name = #{loginName}</if>
+            <if test="hasSure != null "> and ceadf.has_sure = #{hasSure}</if>
+            <if test="reason != null  and reason != ''"> and rceadf.eason = #{reason}</if>
+            <if test="approvalStatus != null "> and ceadf.approval_status = #{approvalStatus}</if>
+            <if test="approvalRemark != null  and approvalRemark != ''"> and ceadf.approval_remark = #{approvalRemark}</if>
+            <if test="def1 != null  and def1 != ''"> and ceadf.def1 = #{def1}</if>
+            <if test="def2 != null  and def2 != ''"> and ceadf.def2 = #{def2}</if>
+            <if test="def3 != null  and def3 != ''"> and ceadf.def3 = #{def3}</if>
+            <if test="def4 != null  and def4 != ''"> and ceadf.def4 = #{def4}</if>
+            <if test="def5 != null  and def5 != ''"> and ceadf.def5 = #{def5}</if>
+            <if test="delFlag != null  and delFlag != ''"> and ceadf.del_flag = #{delFlag}</if>
+        </where>
+        <!-- 数据范围过滤 -->
+        ${params.dataScope}
+
+    </select>
+
+
+    <select id="selectCostEstimationApprovalDetailsFlowListFor1" parameterType="com.ruoyi.common.core.domain.BaseEntity" resultMap="CostEstimationApprovalDetailsFlowResult">
+        SELECT
+        ceadf.id,
+        ceadf.create_time,
+        ceadf.approval_details_id,
+        ceadf.approval_node,
+        ceadf.login_name,
+        ceadf.has_sure,
+        ceadf.reason,
+        ceadf.approval_status,
+        ceadf.approval_remark,
+        ceadf.create_by,
+        ceadf.update_by,
+        ceadf.update_time,
+        ceadf.del_flag,
+        ceadf.def1,
+        ceadf.def2,
+        ceadf.def3,
+        ceadf.def4,
+        ceadf.def5
+        FROM
+        cost_estimation_approval_details_flow ceadf
+        where 1=1
+        and ceadf.def2 = #{params.nodeId}
+        and ceadf.approval_details_id in (
+        SELECT
+        b.id
+        from cost_estimation_approval_main a
+        left join cost_estimation_approval_details b
+        on a.id = b.approval_id
+        where a.approval_id = #{params.instanceCode}
+        )
+    </select>
+
+
+    <select id="selectApprovalCountByLoginName" parameterType="String" resultType="java.util.Map">
+        SELECT
+        approval_status,
+        count(1) num
+        from
+        cost_estimation_approval_details_flow a
+        left join
+        cost_estimation_approval_details b
+        on a.approval_details_id = b.id and a.del_flag = '0' and b.del_flag = '0'
+        where 1=1
+        and a.del_flag = '0' and b.del_flag = '0'
+        and (a.login_name = #{loginName} or a.create_by = #{loginName})
+        GROUP BY approval_status
+    </select>
+
+
+    <select id="selectCostEstimationApprovalDetailsFlowById" parameterType="Long" resultMap="CostEstimationApprovalDetailsFlowResult">
+        <include refid="selectCostEstimationApprovalDetailsFlowVo"/>
+        LEFT JOIN
+        <if test="params.dataSourceAlias != null and params.dataSourceAlias != ''">
+            ${params.dataSourceAlias}
+        </if>
+        sys_user su
+        ON ceadf.login_name = su.user_name AND su.del_flag = '0' and su.user_name != '' and su.user_name is not null
+        where ceadf.id = #{id}
+    </select>
+
+
+    <select id="selectApprovalParams" parameterType="com.ruoyi.common.core.domain.BaseEntity" resultType="com.ruoyi.approval.main.dto.ApprovalRequestDto">
+        SELECT
+        task_id AS 'taskId',
+        open_id AS 'operatorOpenId',
+        instance_code AS 'instanceCode'
+        from
+        cost_estimation_approval_task c
+        left join
+        <if test="params.dataSourceAlias != null and params.dataSourceAlias != ''">
+            ${params.dataSourceAlias}
+        </if>
+        sys_user s ON c.open_id = s.feishu_user_id AND s.del_flag = '0'
+        where 1=1
+        and c.node_id = #{params.nodeId}
+        and c.instance_code = #{params.instanceCode}
+        limit 1
+    </select>
+    <select id="selectFlowList" resultType="com.ruoyi.approval.flow.domain.CostEstimationApprovalDetailsFlow">
+        select
+        id as id,
+        create_time as createTime,
+        approval_details_id as approvalDetailsId,
+        approval_node as approvalNode,
+        login_name as loginName,
+        has_sure as hasSure,
+        reason as reason,
+        approval_status as approvalStatus,
+        approval_remark as approvalRemark,
+        create_by as createBy,
+        update_by as updateBy,
+        update_time as updateTime,
+        del_flag as delFlag,
+        def1 as def1,
+        def2 as def2
+        from cost_estimation_approval_details_flow
+        where 1=1 and del_flag = '0' and approval_status = '0'
+    </select>
+    <select id="selectDetailsFlow" resultMap="CostEstimationApprovalDetailsFlowResult">
+        SELECT
+        ceadf.id,
+        ceadf.create_time,
+        ceadf.approval_details_id,
+        ceadf.approval_node,
+        ceadf.login_name,
+        ceadf.has_sure,
+        ceadf.reason,
+        ceadf.approval_status,
+        ceadf.approval_remark,
+        ceadf.create_by,
+        ceadf.update_by,
+        ceadf.update_time,
+        ceadf.del_flag,
+        ceadf.def2,
+        ceadf.def3,
+        ceadf.def4,
+        ceadf.def5
+        from cost_estimation_approval_details_flow ceadf
+        where 1=1 and del_flag = '0'
+        and approval_details_id = #{approvalDetailsId}
+    </select>
+
+
+    <insert id="insertCostEstimationApprovalDetailsFlow" parameterType="CostEstimationApprovalDetailsFlow">
+        insert into cost_estimation_approval_details_flow
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="id != null">id,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="approvalDetailsId != null">approval_details_id,</if>
+            <if test="approvalNode != null">approval_node,</if>
+            <if test="loginName != null">login_name,</if>
+            <if test="hasSure != null">has_sure,</if>
+            <if test="reason != null">reason,</if>
+            <if test="approvalStatus != null">approval_status,</if>
+            <if test="approvalRemark != null">approval_remark,</if>
+            <if test="createBy != null and createBy != ''">create_by,</if>
+            <if test="updateBy != null and updateBy != ''">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="delFlag != null">del_flag,</if>
+            <if test="def1 != null and def1 != ''">def1,</if>
+            <if test="def2 != null and def2 != ''">def2,</if>
+            <if test="def3 != null and def3 != ''">def3,</if>
+            <if test="def4 != null and def4 != ''">def4,</if>
+            <if test="def5 != null and def5 != ''">def5,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="id != null">#{id},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="approvalDetailsId != null">#{approvalDetailsId},</if>
+            <if test="approvalNode != null">#{approvalNode},</if>
+            <if test="loginName != null">#{loginName},</if>
+            <if test="hasSure != null">#{hasSure},</if>
+            <if test="reason != null">#{reason},</if>
+            <if test="approvalStatus != null">#{approvalStatus},</if>
+            <if test="approvalRemark != null">#{approvalRemark},</if>
+            <if test="createBy != null and createBy != ''">#{createBy},</if>
+            <if test="updateBy != null and updateBy != ''">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="delFlag != null">#{delFlag},</if>
+            <if test="def1 != null and def1 != ''">#{def1},</if>
+            <if test="def2 != null and def2 != ''">#{def2},</if>
+            <if test="def3 != null and def3 != ''">#{def3},</if>
+            <if test="def4 != null and def4 != ''">#{def4},</if>
+            <if test="def5 != null and def5 != ''">#{def5},</if>
+        </trim>
+    </insert>
+    <insert id="batchInsert" parameterType="java.util.List">
+        INSERT INTO cost_estimation_approval_details_flow
+        (id, create_time, approval_details_id, approval_node, login_name, has_sure, reason, approval_status, approval_remark, create_by, update_by, update_time, def1, def2, def3, def4, def5)
+        VALUES
+        <foreach collection="list" item="flow" separator=",">
+            (
+            #{flow.id},
+            #{flow.createTime},
+            #{flow.approvalDetailsId},
+            #{flow.approvalNode},
+            #{flow.loginName},
+            #{flow.hasSure},
+            #{flow.reason},
+            #{flow.approvalStatus},
+            #{flow.approvalRemark},
+            #{flow.createBy},
+            #{flow.updateBy},
+            #{flow.updateTime},
+            ifnull(#{flow.def1},'') ,
+            ifnull(#{flow.def2},''),
+            ifnull(#{flow.def3},''),
+            ifnull(#{flow.def4},''),
+            ifnull(#{flow.def5},'')
+            )
+        </foreach>
+    </insert>
+
+
+    <update id="updateCostEstimationApprovalDetailsFlow" parameterType="CostEstimationApprovalDetailsFlow">
+        update cost_estimation_approval_details_flow
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="approvalDetailsId != null">approval_details_id = #{approvalDetailsId},</if>
+            <if test="approvalNode != null">approval_node = #{approvalNode},</if>
+            <if test="loginName != null">login_name = #{loginName},</if>
+            <if test="hasSure != null">has_sure = #{hasSure},</if>
+            <if test="reason != null">reason = #{reason},</if>
+            <if test="approvalStatus != null">approval_status = #{approvalStatus},</if>
+            <if test="approvalRemark != null">approval_remark = #{approvalRemark},</if>
+            <if test="createBy != null and createBy != ''">create_by = #{createBy},</if>
+            <if test="updateBy != null and updateBy != ''">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="delFlag != null">del_flag = #{delFlag},</if>
+            <if test="def1 != null and def1 != ''">def1 = #{def1},</if>
+            <if test="def2 != null and def2 != ''">def2 = #{def2},</if>
+            <if test="def3 != null and def3 != ''">def3 = #{def3},</if>
+            <if test="def4 != null and def4 != ''">def4 = #{def4},</if>
+            <if test="def5 != null and def5 != ''">def5 = #{def5},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+<!--    <delete id="deleteCostEstimationApprovalDetailsFlowById" parameterType="Long">-->
+<!--        delete from cost_estimation_approval_details_flow where id = #{id}-->
+<!--    </delete>-->
+
+    <delete id="deleteCostEstimationApprovalDetailsFlowByIds" parameterType="String">
+        delete from cost_estimation_approval_details_flow where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+    <update id="deleteCostEstimationApprovalDetailsFlowById">
+        update cost_estimation_approval_details_flow set del_flag = 1
+        where approval_details_id = #{approvalDetailsId}
+    </update>
+    <update id="updateStatus">
+        update cost_estimation_approval_details_flow
+        set approval_status = #{approvalStatus}
+        where approval_details_id = #{approvalDetailsId}
+        and def2 = #{def2}
+    </update>
+</mapper>

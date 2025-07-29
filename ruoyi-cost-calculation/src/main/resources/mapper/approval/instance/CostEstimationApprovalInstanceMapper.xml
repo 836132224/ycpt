@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.ruoyi.approval.instance.mapper.CostEstimationApprovalInstanceMapper">
+
+    <insert id="insertBatch">
+        INSERT INTO cost_estimation_approval_instance (id,
+        approval_id, approval_code, approval_name, group_name,
+        instance_code, serial_id, start_time, end_time,
+        status, user_id, title
+        ) VALUES
+        <foreach collection="list" item="item" separator=",">
+            (
+            #{item.id}, #{item.approvalId}, #{item.approvalCode}, #{item.approvalName},
+            #{item.groupName}, #{item.instanceCode}, #{item.serialId},
+            #{item.startTime}, #{item.endTime}, #{item.status},
+            #{item.userId}, #{item.title}
+            )
+        </foreach>
+    </insert>
+
+    <select id="selectInstancesByApprovalCode" resultType="com.ruoyi.approval.instance.domain.CostEstimationApprovalInstance">
+        SELECT *
+        FROM cost_estimation_approval_instance
+        WHERE approval_code = #{approvalCode}
+    </select>
+    <select id="findExistInstanceCodes" resultType="string">
+        SELECT instance_code FROM cost_estimation_approval_instance
+        WHERE instance_code IN
+        <foreach collection="list" item="code" open="(" separator="," close=")">
+            #{code}
+        </foreach>
+    </select>
+
+</mapper>

@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.system.mapper.SysRuleDetailMapper">
+
+    <resultMap type="SysRuleDetail" id="SysRuleDetailResult">
+        <result property="id"    column="id"    />
+        <result property="ruleId"    column="rule_id"    />
+        <result property="field"    column="field"    />
+        <result property="fieldName"    column="field_name"    />
+        <result property="operator"    column="operator"    />
+        <result property="fieldValue"    column="field_value"    />
+        <result property="logic"    column="logic"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="updateBy"    column="update_by"    />
+    </resultMap>
+
+    <sql id="selectSysRuleDetailVo">
+        select id, rule_id, field, field_name, operator, field_value, logic, create_time, create_by, update_time, update_by from sys_rule_detail
+    </sql>
+
+    <select id="selectSysRuleDetailList" parameterType="SysRuleDetail" resultMap="SysRuleDetailResult">
+        <include refid="selectSysRuleDetailVo"/>
+        <where>
+            <if test="ruleId != null "> and rule_id = #{ruleId}</if>
+            <if test="field != null  and field != ''"> and field = #{field}</if>
+            <if test="fieldName != null  and fieldName != ''"> and field_name like concat('%', #{fieldName}, '%')</if>
+            <if test="operator != null  and operator != ''"> and operator = #{operator}</if>
+            <if test="fieldValue != null  and fieldValue != ''"> and field_value = #{fieldValue}</if>
+            <if test="logic != null  and logic != ''"> and logic = #{logic}</if>
+        </where>
+    </select>
+
+    <select id="selectSysRuleDetailById" parameterType="Long" resultMap="SysRuleDetailResult">
+        <include refid="selectSysRuleDetailVo"/>
+        where id = #{id}
+    </select>
+    <select id="selectByRuleMainId" resultMap="SysRuleDetailResult">
+        <include refid="selectSysRuleDetailVo"/>
+        where rule_id = #{ruleId}
+    </select>
+
+    <insert id="insertSysRuleDetail" parameterType="SysRuleDetail" useGeneratedKeys="true" keyProperty="id">
+        insert into sys_rule_detail
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="ruleId != null">rule_id,</if>
+            <if test="field != null and field != ''">field,</if>
+            <if test="fieldName != null and fieldName != ''">field_name,</if>
+            <if test="operator != null and operator != ''">operator,</if>
+            <if test="fieldValue != null and fieldValue != ''">field_value,</if>
+            <if test="logic != null">logic,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="createBy != null and createBy != ''">create_by,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="updateBy != null">update_by,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="ruleId != null">#{ruleId},</if>
+            <if test="field != null and field != ''">#{field},</if>
+            <if test="fieldName != null and fieldName != ''">#{fieldName},</if>
+            <if test="operator != null and operator != ''">#{operator},</if>
+            <if test="fieldValue != null and fieldValue != ''">#{fieldValue},</if>
+            <if test="logic != null">#{logic},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="createBy != null and createBy != ''">#{createBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+        </trim>
+    </insert>
+
+    <!-- 批量插入 -->
+    <insert id="insertSysRuleDetailBatch" parameterType="java.util.List">
+        INSERT INTO sys_rule_detail
+        (rule_id, field, field_name, operator, field_value, logic, create_time, create_by, update_time, update_by)
+        VALUES
+        <foreach collection="list" item="item" separator=",">
+            (
+            #{item.ruleId},
+            #{item.field},
+            #{item.fieldName},
+            #{item.operator},
+            #{item.fieldValue},
+            #{item.logic},
+            #{item.createTime},
+            #{item.createBy},
+            #{item.updateTime},
+            #{item.updateBy}
+            )
+        </foreach>
+    </insert>
+
+
+    <update id="updateSysRuleDetail" parameterType="SysRuleDetail">
+        update sys_rule_detail
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="ruleId != null">rule_id = #{ruleId},</if>
+            <if test="field != null and field != ''">field = #{field},</if>
+            <if test="fieldName != null and fieldName != ''">field_name = #{fieldName},</if>
+            <if test="operator != null and operator != ''">operator = #{operator},</if>
+            <if test="fieldValue != null and fieldValue != ''">field_value = #{fieldValue},</if>
+            <if test="logic != null">logic = #{logic},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="createBy != null and createBy != ''">create_by = #{createBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteSysRuleDetailById" parameterType="Long">
+        delete from sys_rule_detail where id = #{id}
+    </delete>
+
+    <delete id="deleteSysRuleDetailByIds" parameterType="String">
+        delete from sys_rule_detail where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+    <delete id="deleteSysRuleDetailByRuleId">
+        delete from sys_rule_detail where rule_id = #{ruleId}
+    </delete>
+
+
+
+</mapper>

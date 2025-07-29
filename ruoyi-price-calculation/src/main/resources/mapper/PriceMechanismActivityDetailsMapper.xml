@@ -1,0 +1,145 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.pricemechanismfillingmain.mapper.PriceMechanismActivityDetailsMapper">
+
+    <resultMap type="PriceMechanismActivityDetails" id="PriceMechanismActivityDetailsResult">
+        <result property="id"    column="id"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="activityId"    column="activity_id"    />
+        <result property="activityCrossStoreFull"    column="activity_cross_store_full"    />
+        <result property="activityCrossStoreReduction"    column="activity_cross_store_reduction"    />
+        <result property="activityCoupon"    column="activity_coupon"    />
+        <result property="activityRedEnvelope"    column="activity_red_envelope"    />
+        <result property="activityShoppingGoldRecharge"    column="activity_shopping_gold_recharge"    />
+        <result property="activityShoppingGoldEarned"    column="activity_shopping_gold_earned"    />
+        <result property="has88vip"    column="has_88vip"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="delFlag"    column="del_flag"    />
+        <result property="def1"    column="def1"    />
+        <result property="def2"    column="def2"    />
+        <result property="def3"    column="def3"    />
+        <result property="def4"    column="def4"    />
+        <result property="def5"    column="def5"    />
+    </resultMap>
+
+    <sql id="selectPriceMechanismActivityDetailsVo">
+        select id, create_time, activity_id, activity_cross_store_full, activity_cross_store_reduction, activity_coupon, activity_red_envelope, activity_shopping_gold_recharge, activity_shopping_gold_earned, has_88vip, create_by, update_by, update_time, del_flag, def1, def2, def3, def4, def5 from price_mechanism_activity_details
+    </sql>
+
+    <select id="selectPriceMechanismActivityDetailsList" parameterType="PriceMechanismActivityDetails" resultMap="PriceMechanismActivityDetailsResult">
+        <include refid="selectPriceMechanismActivityDetailsVo"/>
+        <where>
+            <if test="activityId != null  and activityId != ''"> and activity_id = #{activityId}</if>
+            <if test="activityCrossStoreFull != null "> and activity_cross_store_full = #{activityCrossStoreFull}</if>
+            <if test="activityCrossStoreReduction != null "> and activity_cross_store_reduction = #{activityCrossStoreReduction}</if>
+            <if test="activityCoupon != null "> and activity_coupon = #{activityCoupon}</if>
+            <if test="activityRedEnvelope != null "> and activity_red_envelope = #{activityRedEnvelope}</if>
+            <if test="activityShoppingGoldRecharge != null "> and activity_shopping_gold_recharge = #{activityShoppingGoldRecharge}</if>
+            <if test="activityShoppingGoldEarned != null "> and activity_shopping_gold_earned = #{activityShoppingGoldEarned}</if>
+            <if test="has88vip != null "> and has_88vip = #{has88vip}</if>
+            <if test="def1 != null  and def1 != ''"> and def1 = #{def1}</if>
+            <if test="def2 != null  and def2 != ''"> and def2 = #{def2}</if>
+            <if test="def3 != null  and def3 != ''"> and def3 = #{def3}</if>
+            <if test="def4 != null  and def4 != ''"> and def4 = #{def4}</if>
+            <if test="def5 != null  and def5 != ''"> and def5 = #{def5}</if>
+        </where>
+    </select>
+
+    <select id="selectPriceMechanismActivityDetailsById" parameterType="String" resultMap="PriceMechanismActivityDetailsResult">
+        <include refid="selectPriceMechanismActivityDetailsVo"/>
+        where id = #{id}
+    </select>
+    <select id="selectInfoById"  resultMap="PriceMechanismActivityDetailsResult">
+        <include refid="selectPriceMechanismActivityDetailsVo"/>
+        where activity_id = #{activityId}
+    </select>
+
+    <insert id="insertPriceMechanismActivityDetails" parameterType="PriceMechanismActivityDetails">
+        insert into price_mechanism_activity_details
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="id != null and id != ''">id,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="activityId != null and activityId != ''">activity_id,</if>
+            <if test="activityCrossStoreFull != null">activity_cross_store_full,</if>
+            <if test="activityCrossStoreReduction != null">activity_cross_store_reduction,</if>
+            <if test="activityCoupon != null">activity_coupon,</if>
+            <if test="activityRedEnvelope != null">activity_red_envelope,</if>
+            <if test="activityShoppingGoldRecharge != null">activity_shopping_gold_recharge,</if>
+            <if test="activityShoppingGoldEarned != null">activity_shopping_gold_earned,</if>
+            <if test="has88vip != null">has_88vip,</if>
+            <if test="createBy != null and createBy != ''">create_by,</if>
+            <if test="updateBy != null and updateBy != ''">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="delFlag != null">del_flag,</if>
+            <if test="def1 != null and def1 != ''">def1,</if>
+            <if test="def2 != null and def2 != ''">def2,</if>
+            <if test="def3 != null and def3 != ''">def3,</if>
+            <if test="def4 != null and def4 != ''">def4,</if>
+            <if test="def5 != null and def5 != ''">def5,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="id != null and id != ''">#{id},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="activityId != null and activityId != ''">#{activityId},</if>
+            <if test="activityCrossStoreFull != null">#{activityCrossStoreFull},</if>
+            <if test="activityCrossStoreReduction != null">#{activityCrossStoreReduction},</if>
+            <if test="activityCoupon != null">#{activityCoupon},</if>
+            <if test="activityRedEnvelope != null">#{activityRedEnvelope},</if>
+            <if test="activityShoppingGoldRecharge != null">#{activityShoppingGoldRecharge},</if>
+            <if test="activityShoppingGoldEarned != null">#{activityShoppingGoldEarned},</if>
+            <if test="has88vip != null">#{has88vip},</if>
+            <if test="createBy != null and createBy != ''">#{createBy},</if>
+            <if test="updateBy != null and updateBy != ''">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="delFlag != null">#{delFlag},</if>
+            <if test="def1 != null and def1 != ''">#{def1},</if>
+            <if test="def2 != null and def2 != ''">#{def2},</if>
+            <if test="def3 != null and def3 != ''">#{def3},</if>
+            <if test="def4 != null and def4 != ''">#{def4},</if>
+            <if test="def5 != null and def5 != ''">#{def5},</if>
+        </trim>
+    </insert>
+
+    <update id="updatePriceMechanismActivityDetails" parameterType="PriceMechanismActivityDetails">
+        update price_mechanism_activity_details
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="activityId != null and activityId != ''">activity_id = #{activityId},</if>
+            <if test="activityCrossStoreFull != null">activity_cross_store_full = #{activityCrossStoreFull},</if>
+            <if test="activityCrossStoreReduction != null">activity_cross_store_reduction = #{activityCrossStoreReduction},</if>
+            <if test="activityCoupon != null">activity_coupon = #{activityCoupon},</if>
+            <if test="activityRedEnvelope != null">activity_red_envelope = #{activityRedEnvelope},</if>
+            <if test="activityShoppingGoldRecharge != null">activity_shopping_gold_recharge = #{activityShoppingGoldRecharge},</if>
+            <if test="activityShoppingGoldEarned != null">activity_shopping_gold_earned = #{activityShoppingGoldEarned},</if>
+            <if test="has88vip != null">has_88vip = #{has88vip},</if>
+            <if test="createBy != null and createBy != ''">create_by = #{createBy},</if>
+            <if test="updateBy != null and updateBy != ''">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="delFlag != null">del_flag = #{delFlag},</if>
+            <if test="def1 != null and def1 != ''">def1 = #{def1},</if>
+            <if test="def2 != null and def2 != ''">def2 = #{def2},</if>
+            <if test="def3 != null and def3 != ''">def3 = #{def3},</if>
+            <if test="def4 != null and def4 != ''">def4 = #{def4},</if>
+            <if test="def5 != null and def5 != ''">def5 = #{def5},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deletePriceMechanismActivityDetailsById" parameterType="String">
+        delete from price_mechanism_activity_details where id = #{id}
+    </delete>
+
+    <delete id="deletePriceMechanismActivityDetailsByIds" parameterType="String">
+        delete from price_mechanism_activity_details where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+    <delete id="deleteByActId">
+        delete from price_mechanism_activity_details where activity_id = #{activityId}
+    </delete>
+</mapper>

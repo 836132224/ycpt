@@ -1,0 +1,16 @@
+import request from '@/utils/request'
+// /system/pricemechanismfillingmain/getUserDetail
+export function getUserDetail() {
+  return request({
+    url: '/system/pricemechanismfillingmain/getUserDetail',
+    method: 'get'
+  })
+}
+
+// /cost/flow/getUserApprovalInfo
+export function getUserApprovalInfo() {
+  return request({
+    url: '/cost/flow/getUserApprovalInfo',
+    method: 'get'
+  })
+}

@@ -1,0 +1,341 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.product.mapper.CostEstimationProductMapper">
+
+    <!-- 主实体映射 -->
+    <resultMap type="CostEstimationProduct" id="CostEstimationProductResult">
+        <result property="id" column="id"/>
+        <result property="createTime" column="create_time"/>
+        <result property="productCode" column="product_code"/>
+        <result property="productShotName" column="product_shot_name"/>
+        <result property="productName" column="product_name"/>
+        <result property="specs" column="specs"/>
+        <result property="baseUnit" column="base_unit"/>
+        <result property="msrp" column="msrp"/>
+        <result property="msrpRange" column="msrp_range"/>
+        <result property="productGrade" column="product_grade"/>
+        <result property="mainControlChannel" column="main_control_channel"/>
+        <result property="expectedTime" column="expected_time"/>
+        <result property="estimatedCost" column="estimated_cost"/>
+        <result property="subject" column="subject"/>
+        <result property="scene" column="scene"/>
+        <result property="approveStatus" column="approve_status"/>
+        <result property="createBy" column="create_by"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="delFlag" column="del_flag"/>
+        <result property="def1" column="def1"/>
+        <result property="def2" column="def2"/>
+        <result property="def3" column="def3"/>
+        <result property="def4" column="def4"/>
+        <result property="def5" column="def5"/>
+        <collection property="costEstimationProductFileList"
+                    javaType="java.util.List"
+                    column="id"
+                    select="selectCostEstimationProductFileList"/>
+    </resultMap>
+
+    <!-- 子表映射 -->
+    <resultMap id="CostEstimationProductCostEstimationProductFileResult"
+               type="CostEstimationProduct"
+               extends="CostEstimationProductResult">
+
+        <collection property="costEstimationProductFileList"
+                    ofType="CostEstimationProductFile"
+                    column="id"
+                    select="selectCostEstimationProductFileList"/>
+    </resultMap>
+
+    <!-- 文件信息映射 -->
+    <resultMap type="CostEstimationProductFile" id="CostEstimationProductFileResult">
+        <result property="id" column="id"/>
+        <result property="productId" column="product_id"/>
+        <result property="createTime" column="create_time"/>
+        <result property="fileSuffix" column="file_suffix"/>
+        <result property="fileType" column="file_type"/>
+        <result property="filePath" column="file_path"/>
+        <result property="createBy" column="create_by"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="delFlag" column="del_flag"/>
+        <result property="def1" column="def1"/>
+        <result property="def2" column="def2"/>
+        <result property="def3" column="def3"/>
+        <result property="def4" column="def4"/>
+        <result property="def5" column="def5"/>
+    </resultMap>
+
+
+    <sql id="selectCostEstimationProductVo">
+        SELECT
+        cost_estimation_product.id,
+        cost_estimation_product.create_time,
+        cost_estimation_product.product_code,
+        cost_estimation_product.product_shot_name,
+        cost_estimation_product.product_name,
+        cost_estimation_product.specs,
+        cost_estimation_product.base_unit,
+        cost_estimation_product.msrp,
+        cost_estimation_product.msrp_range,
+        cost_estimation_product.product_grade,
+        cost_estimation_product.main_control_channel,
+        cost_estimation_product.expected_time,
+        cost_estimation_product.estimated_cost,
+        cost_estimation_product.SUBJECT,
+        cost_estimation_product.scene,
+        cost_estimation_product.approve_status,
+        cost_estimation_product.create_by,
+        cost_estimation_product.update_by,
+        cost_estimation_product.update_time,
+        cost_estimation_product.del_flag,
+        cost_estimation_product.def1,
+        cost_estimation_product.def2,
+        cost_estimation_product.def3,
+        cost_estimation_product.def4,
+        cost_estimation_product.def5
+        FROM
+        cost_estimation_product
+    </sql>
+
+    <select id="selectCostEstimationProductList" parameterType="CostEstimationProduct" resultMap="CostEstimationProductResult">
+        <include refid="selectCostEstimationProductVo"/>
+        LEFT JOIN
+        <if test="params.dataSourceAlias != null and params.dataSourceAlias != ''">
+            ${params.dataSourceAlias}
+        </if>
+        sys_user u ON u.user_name = cost_estimation_product.create_by AND u.del_flag = '0' and u.user_name != '' and u.user_name is not null
+        LEFT JOIN
+        <if test="params.dataSourceAlias != null and params.dataSourceAlias != ''">
+            ${params.dataSourceAlias}
+        </if>
+        sys_dept d ON u.dept_id = d.dept_id AND d.del_flag = '0'
+        <where>
+            and cost_estimation_product.del_flag = '0'
+            <if test="id != null  and id != ''"> and id = #{id}</if>
+            <if test="productCode != null  and productCode != ''"> and cost_estimation_product.product_code = #{productCode}</if>
+            <if test="productShotName != null  and productShotName != ''"> and cost_estimation_product.product_shot_name like concat('%', #{productShotName}, '%')</if>
+            <if test="productName != null  and productName != ''"> and cost_estimation_product.product_name like concat('%', #{productName}, '%')</if>
+            <if test="specs != null  and specs != ''"> and cost_estimation_product.specs = #{specs}</if>
+            <if test="msrp != null "> and cost_estimation_product.msrp = #{msrp}</if>
+            <if test="msrpRange != null "> and cost_estimation_product.msrp_range = #{msrpRange}</if>
+            <if test="productGrade != null  and productGrade != ''"> and cost_estimation_product.product_grade = #{productGrade}</if>
+            <if test="mainControlChannel != null  and mainControlChannel != ''"> and cost_estimation_product.main_control_channel = #{mainControlChannel}</if>
+            <if test="expectedTime != null "> and cost_estimation_product.expected_time = #{expectedTime}</if>
+            <if test="estimatedCost != null "> and cost_estimation_product.estimated_cost = #{estimatedCost}</if>
+            <if test="subject != null  and subject != ''"> and cost_estimation_product.subject = #{subject}</if>
+            <if test="scene != null  and scene != ''"> and cost_estimation_product.scene = #{scene}</if>
+            <if test="params.createTimeStart != null  and params.createTimeStart != ''"> and cost_estimation_product.create_time >= str_to_date(#{params.createTimeStart},'%Y-%m-%d %H:%i:%s')</if>
+            <if test="params.createTimeEnd != null  and params.createTimeEnd != ''"> and cost_estimation_product.create_time &lt;= str_to_date(#{params.createTimeEnd},'%Y-%m-%d %H:%i:%s')</if>
+
+        </where>
+        <!-- 数据范围过滤 -->
+        ${params.dataScope}
+    </select>
+
+    
+    <select id="selectCostEstimationProductById" parameterType="Long" resultMap="CostEstimationProductCostEstimationProductFileResult">
+        select id, create_time, product_code, product_shot_name, product_name, specs, base_unit, msrp, msrp_range, product_grade, main_control_channel, expected_time, estimated_cost, subject, scene, approve_status, create_by, update_by, update_time, del_flag, def1, def2, def3, def4, def5
+        from cost_estimation_product
+        where 1=1
+        and del_flag = '0'
+        and id = #{id}
+    </select>
+
+
+    <select id="getMaterialList" parameterType="java.util.Map" resultType="java.util.Map">
+        SELECT
+        material_code AS materialCode,
+        material_name AS materialName,
+        material_unit AS materialUnit,
+        material_spec AS materialSpec
+        from
+        price_bip_bd_material
+        where material_code like concat('%',#{materialCode},'%')
+    </select>
+
+    <select id="selectCostEstimationProductFileById" parameterType="Long">
+        SELECT
+        id,
+        create_time AS 'createTime',
+        product_id AS 'productId',
+        file_suffix AS 'fileSuffix',
+        file_type AS 'fileType',
+        file_path AS 'filePath',
+        create_by AS 'createBy',
+        update_by AS 'updateBy',
+        update_time AS 'updateTime',
+        del_flag AS 'delFlag'
+        from
+        cost_estimation_product_file
+        where 1=1
+        and del_flag = '0'
+        and product_id = #{id}
+    </select>
+
+
+    <select id="selectCostEstimationProductByIds" parameterType="String" resultMap="CostEstimationProductCostEstimationProductFileResult">
+        select id, create_time, product_code, product_shot_name,
+        product_name, specs, base_unit, msrp, msrp_range, product_grade, main_control_channel,
+        expected_time, estimated_cost, subject, scene, approve_status, create_by,
+        update_by, update_time, del_flag, def1, def2, def3, def4, def5
+        from cost_estimation_product
+        where 1=1
+        and del_flag = '0'
+        and id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </select>
+
+
+    <select id="selectCostEstimationProductFileList" resultMap="CostEstimationProductFileResult">
+        select id, create_time, product_id, file_suffix, file_type, file_path, create_by, update_by, update_time, del_flag, def1, def2, def3, def4, def5
+        from cost_estimation_product_file
+        where 1=1
+        and del_flag = '0'
+        and product_id = #{product_id}
+    </select>
+
+
+    <insert id="insertCostEstimationProduct" parameterType="CostEstimationProduct">
+        insert into cost_estimation_product
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="id != null">id,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="productCode != null and productCode != ''">product_code,</if>
+            <if test="productShotName != null and productShotName != ''">product_shot_name,</if>
+            <if test="productName != null and productName != ''">product_name,</if>
+            <if test="specs != null and specs != ''">specs,</if>
+            <if test="baseUnit != null and baseUnit != ''">base_unit,</if>
+            <if test="msrp != null">msrp,</if>
+            <if test="msrpRange != null">msrp_range,</if>
+            <if test="productGrade != null">product_grade,</if>
+            <if test="mainControlChannel != null and mainControlChannel != ''">main_control_channel,</if>
+            <if test="expectedTime != null">expected_time,</if>
+            <if test="estimatedCost != null">estimated_cost,</if>
+            <if test="subject != null and subject != ''">subject,</if>
+            <if test="scene != null">scene,</if>
+            <if test="approveStatus != null">approve_status,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="delFlag != null">del_flag,</if>
+            <if test="def1 != null">def1,</if>
+            <if test="def2 != null">def2,</if>
+            <if test="def3 != null">def3,</if>
+            <if test="def4 != null">def4,</if>
+            <if test="def5 != null">def5,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="id != null">#{id},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="productCode != null and productCode != ''">#{productCode},</if>
+            <if test="productShotName != null and productShotName != ''">#{productShotName},</if>
+            <if test="productName != null and productName != ''">#{productName},</if>
+            <if test="specs != null and specs != ''">#{specs},</if>
+            <if test="baseUnit != null and baseUnit != ''">#{baseUnit},</if>
+            <if test="msrp != null">#{msrp},</if>
+            <if test="msrpRange != null">#{msrpRange},</if>
+            <if test="productGrade != null">#{productGrade},</if>
+            <if test="mainControlChannel != null and mainControlChannel != ''">#{mainControlChannel},</if>
+            <if test="expectedTime != null">#{expectedTime},</if>
+            <if test="estimatedCost != null">#{estimatedCost},</if>
+            <if test="subject != null and subject != ''">#{subject},</if>
+            <if test="scene != null">#{scene},</if>
+            <if test="approveStatus != null">#{approveStatus},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="delFlag != null">#{delFlag},</if>
+            <if test="def1 != null">#{def1},</if>
+            <if test="def2 != null">#{def2},</if>
+            <if test="def3 != null">#{def3},</if>
+            <if test="def4 != null">#{def4},</if>
+            <if test="def5 != null">#{def5},</if>
+         </trim>
+    </insert>
+
+    <update id="updateCostEstimationProduct" parameterType="CostEstimationProduct">
+        update cost_estimation_product
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="productCode != null and productCode != ''">product_code = #{productCode},</if>
+            <if test="productShotName != null and productShotName != ''">product_shot_name = #{productShotName},</if>
+            <if test="productName != null and productName != ''">product_name = #{productName},</if>
+            <if test="specs != null and specs != ''">specs = #{specs},</if>
+            <if test="baseUnit != null and baseUnit != ''">base_unit = #{baseUnit},</if>
+            <if test="msrp != null">msrp = #{msrp},</if>
+            <if test="msrpRange != null">msrp_range = #{msrpRange},</if>
+            <if test="productGrade != null">product_grade = #{productGrade},</if>
+            <if test="mainControlChannel != null and mainControlChannel != ''">main_control_channel = #{mainControlChannel},</if>
+            <if test="expectedTime != null">expected_time = #{expectedTime},</if>
+            <if test="estimatedCost != null">estimated_cost = #{estimatedCost},</if>
+            <if test="subject != null and subject != ''">subject = #{subject},</if>
+            <if test="scene != null">scene = #{scene},</if>
+            <if test="approveStatus != null">approve_status = #{approveStatus},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="delFlag != null">del_flag = #{delFlag},</if>
+            <if test="def1 != null">def1 = #{def1},</if>
+            <if test="def2 != null">def2 = #{def2},</if>
+            <if test="def3 != null">def3 = #{def3},</if>
+            <if test="def4 != null">def4 = #{def4},</if>
+            <if test="def5 != null">def5 = #{def5},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <update id="deleteCostEstimationProductById" parameterType="Long">
+        update from cost_estimation_product
+        set del_flag = '1'
+        where id = #{id}
+    </update>
+
+    <update id="deleteCostEstimationProductByIds" parameterType="String">
+        update  cost_estimation_product
+        set del_flag = '1'
+        where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </update>
+    
+    <update id="deleteCostEstimationProductFileByProductIds" parameterType="String">
+        update cost_estimation_product_file
+        set del_flag = '1'
+        where product_id in
+        <foreach item="productId" collection="array" open="(" separator="," close=")">
+            #{productId}
+        </foreach>
+    </update>
+
+    <update id="deleteCostEstimationProductFileByProductId" parameterType="Long">
+        update cost_estimation_product_file
+        set del_flag = '1'
+        where product_id = #{productId}
+    </update>
+    <update id="updateBatch">
+        <foreach collection="list" item="item" separator=";">
+            UPDATE cost_estimation_product
+            <set>
+                <if test="item.approveStatus != null">approve_status = #{item.approveStatus},</if>
+            </set>
+            WHERE id = #{item.id}
+        </foreach>
+    </update>
+
+
+
+    <insert id="batchCostEstimationProductFile">
+        insert into cost_estimation_product_file( id, create_time, product_id, file_suffix, file_type, file_path, create_by, update_by, update_time, del_flag) values
+        <foreach item="item" index="index" collection="list" separator=",">
+            ( #{item.id}, #{item.createTime}, #{item.productId},
+            #{item.fileSuffix}, #{item.fileType}, #{item.filePath},
+            #{item.createBy}, #{item.updateBy}, #{item.updateTime}, #{item.delFlag}
+            )
+        </foreach>
+    </insert>
+</mapper>
