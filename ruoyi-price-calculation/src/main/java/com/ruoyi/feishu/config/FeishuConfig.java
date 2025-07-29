@@ -18,6 +18,9 @@ public class FeishuConfig {
 
     private String approvalCodeNew;
 
+    private String testUrl;
+    private String prodUrl;
+
     private String redirectUrl = "https://yc.xajuzi.com/oauth/callback";
     private String authUrl = "https://open.feishu.cn/open-apis/authen/v1/access_token";
     private String userInfoUrl = "https://open.feishu.cn/open-apis/contact/v1/user/batch_get_id";
@@ -26,6 +29,21 @@ public class FeishuConfig {
 
     private String approvalApi = "https://open.feishu.cn/open-apis/approval/v4";
 
+    public String getTestUrl() {
+        return testUrl;
+    }
+
+    public void setTestUrl(String testUrl) {
+        this.testUrl = testUrl;
+    }
+
+    public String getProdUrl() {
+        return prodUrl;
+    }
+
+    public void setProdUrl(String prodUrl) {
+        this.prodUrl = prodUrl;
+    }
 
     public String getApprovalCodeNew() {
         return approvalCodeNew;

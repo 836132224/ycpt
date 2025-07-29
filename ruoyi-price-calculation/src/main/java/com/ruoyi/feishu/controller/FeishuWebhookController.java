@@ -148,8 +148,10 @@ public class FeishuWebhookController {
                 // 构造请求参数
                 MultiValueMap<String, String> params = new LinkedMultiValueMap<>();
                 params.add("instanceCode", instanceId);
-                String url = "https://pricetest.xajuzi.com/prod-api/cost/details/getInstance";
-//                String url = "https://172.16.13.142:8080/cost/details/getInstance";
+
+                String url = feishuConfig.getProdUrl();
+                //正式环境
+
 
 //              log.info("延迟调用 saveApprovals 接口，将在10秒后执行");
 
