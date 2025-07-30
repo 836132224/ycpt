@@ -183,7 +183,8 @@ function handleDataScope (row) {
 /** 提交按钮（数据权限） */
 function submitDataScope () {
   if (form.value.roleId != undefined) {
-    form.value.deptIds = getDeptAllCheckedKeys();
+    const arr = getDeptAllCheckedKeys()
+    form.value.deptIds = arr.filter(res => res != 0 && res != -1)
     dataScope(form.value).then(response => {
       proxy.$modal.msgSuccess("修改成功");
       openDataScope.value = false;
