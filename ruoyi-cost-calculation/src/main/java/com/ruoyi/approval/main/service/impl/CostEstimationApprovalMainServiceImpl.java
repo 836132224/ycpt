@@ -171,7 +171,7 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
 
         for (SysRole sysRole : sysRoleList) {
             String roleKey = sysRole.getRoleKey();
-            if(roleKey.equals("admin") || roleKey.equals("systemManager") || roleKey.contains("cost_result")){
+            if(roleKey.contains("admin") || roleKey.contains("systemManager") || roleKey.contains("cost_result")){
                 costEstimationApprovalMain.getParams().put("isManager", "true");
                 isManagerTmp = "true";
                 break;
@@ -322,7 +322,7 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
         List<SysRole> sysRoleList = SecurityUtils.getLoginUser().getUser().getRoles();
         for (SysRole sysRole : sysRoleList) {
             String roleKey = sysRole.getRoleKey();
-             if(roleKey.equals("admin") || roleKey.equals("systemManager") || roleKey.contains("cost_result") || roleKey.contains("product_leader")){
+             if(roleKey.contains("admin") || roleKey.contains("systemManager") || roleKey.contains("cost_result") || roleKey.contains("product_leader")){
                  map.put("username", "");
                 break;
             } else {
@@ -367,7 +367,7 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
 
         for (SysRole sysRole : sysRoleList) {
             String roleKey = sysRole.getRoleKey();
-            if (roleKey.equals("admin") || roleKey.equals("systemManager") || roleKey.contains("cost_result") || roleKey.contains("product_leader")) {
+            if (roleKey.contains("admin") || roleKey.contains("systemManager") || roleKey.contains("cost_result") || roleKey.contains("product_leader")) {
                 map.put("username", "");
                 break;
             } else {
@@ -377,7 +377,7 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
 
         for (SysRole sysRole : sysRoleList) {
             String roleKey = sysRole.getRoleKey();
-            if (roleKey.equals("pm_leader")) {
+            if (roleKey.contains("pm_leader")) {
                 //权限SQL拼接
                 map.put("isPmLeader", "true");
                 //获取当前登录用户下的飞书下级列表
@@ -596,13 +596,13 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                                 throw new RuntimeException("西巨审批人数详情列表初始化为0，请联系财务信息部李旗！");
                             }
                             String roleKey = sysUserDetails.get(i).getRoleKey();
-                            if (roleKey.equals("cost_formula")) {
+                            if (roleKey.contains("cost_formula")) {
                                 flow.setApprovalNode(1L);
-                            } else if (roleKey.equals("in_pack_quotation")) {
+                            } else if (roleKey.contains("in_pack_quotation")) {
                                 flow.setApprovalNode(2L);
-                            } else if (roleKey.equals("cost_out_pack_quotation")) {
+                            } else if (roleKey.contains("cost_out_pack_quotation")) {
                                 flow.setApprovalNode(3L);
-                            } else if (roleKey.equals("cost_production_hours")) {
+                            } else if (roleKey.contains("cost_production_hours")) {
                                 flow.setApprovalNode(4L);
                             } else {
                                 flow.setApprovalNode(5L);
@@ -639,13 +639,13 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                                 throw new RuntimeException("西巨审批人数详情列表初始化为0，请联系财务信息部李旗！");
                             }
                             String roleKey = sysUserDetails.get(i).getRoleKey();
-                            if (roleKey.equals("sj_cost_formula")) {
+                            if (roleKey.contains("sj_cost_formula")) {
                                 flow.setApprovalNode(1L);
-                            } else if (roleKey.equals("sj_in_pack_quotation")) {
+                            } else if (roleKey.contains("sj_in_pack_quotation")) {
                                 flow.setApprovalNode(2L);
-                            } else if (roleKey.equals("sj_cost_out_pack_quotation")) {
+                            } else if (roleKey.contains("sj_cost_out_pack_quotation")) {
                                 flow.setApprovalNode(3L);
-                            } else if (roleKey.equals("sj_cost_production_hours")) {
+                            } else if (roleKey.contains("sj_cost_production_hours")) {
                                 flow.setApprovalNode(4L);
                             } else {
                                 flow.setApprovalNode(5L);
