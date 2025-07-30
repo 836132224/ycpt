@@ -28,6 +28,7 @@ import com.ruoyi.common.core.domain.entity.SysUser;
 import com.ruoyi.common.core.domain.model.LoginUser;
 import com.ruoyi.common.exception.FeishuApiException;
 import com.ruoyi.common.utils.DateUtils;
+import com.ruoyi.common.utils.RedisSequenceGenerator;
 import com.ruoyi.common.utils.SecurityUtils;
 import com.ruoyi.common.utils.SnowflakeIdGenerator;
 import com.ruoyi.common.utils.bean.BeanUtils;
@@ -44,7 +45,6 @@ import com.ruoyi.resultprice.mapper.CostEstimationCalculationResultMapper;
 import com.ruoyi.system.mapper.SysUserMapper;
 import com.ruoyi.system.mapper.SysUserRoleMapper;
 import com.ruoyi.utils.ApiWorkdayCalculator;
-import com.ruoyi.utils.PersistentSequenceGenerator;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -121,6 +121,9 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
 
     @Autowired
     private TokenService tokenService;
+
+    @Autowired
+    private RedisSequenceGenerator redisSequenceGenerator;
 
 
     /**
@@ -528,8 +531,14 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
             //3、初始化产品名称
             StringBuilder productNames = new StringBuilder();
             //4、获取自定义审批编号
-            PersistentSequenceGenerator persistentSequenceGenerator = new PersistentSequenceGenerator();
-            String approvalNo = persistentSequenceGenerator.generateId();
+//            PersistentSequenceGenerator persistentSequenceGenerator = new PersistentSequenceGenerator();
+//            String approvalNo = persistentSequenceGenerator.generateId();
+
+            //使用Redis 生成审批编号 -- 殷瑜泰 2025年7月30日11:06:10
+            String approvalNo = redisSequenceGenerator.generateId();
+
+
+
             costEstimationApprovalMain.setApprovalNo(approvalNo);
             costEstimationApprovalMain.setApprovalStatus("0");
             costEstimationApprovalMain.setCreateBy(SecurityUtils.getUsername());
