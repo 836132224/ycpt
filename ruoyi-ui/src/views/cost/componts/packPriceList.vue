@@ -5,14 +5,17 @@
       <div style="max-height: 60vh; overflow-y: auto;overflow-x: hidden;">
         <el-row :gutter="20">
           <el-col :span="1.5" v-if="packPriceList.title?.includes('新增')">
-            <el-button @click="handleAddQuote" type="primary" icon="Plus">新增报价</el-button>
+            <el-button @click="handleAddQuote" type="primary" icon="Plus"
+              v-hasPermi="['cost:packprice:submit']">新增报价</el-button>
           </el-col>
           <el-col :span="1.5" v-if="packPriceList.title?.includes('新增')">
-            <el-button @click="handleExportQuote" type="primary" icon="Plus">导入报价</el-button>
+            <el-button @click="handleExportQuote" type="primary" icon="Plus"
+              v-hasPermi="['cost:packprice:submit']">导入报价</el-button>
           </el-col>
         </el-row>
         <p style="font-weight: 600;text-align: right;" v-if="packPriceList.title?.includes('新增')">
-          报价背景填写内容：包材工艺或材质等是否最终确认，否则哪项目前未确定</p>
+          报价背景填写内容：包材工艺或材质等是否最终确认，否则哪项目前未确定
+        </p>
 
         <div v-if="packPriceList.title?.includes('查看')">
           <div v-for="item in keyList">
@@ -76,8 +79,9 @@
       </div>
       <template #footer v-if="packPriceList.title?.includes('新增')">
         <div class="dialog-footer">
-          <el-button type="primary" @click="confirmEvent(1)">提交报价</el-button>
-          <el-button type="primary" @click="confirmEvent(2)" v-if="currKey != 0">确认报价</el-button>
+          <el-button type="primary" @click="confirmEvent(1)" v-hasPermi="['cost:packprice:submit']">提交报价</el-button>
+          <el-button type="primary" @click="confirmEvent(2)" v-if="currKey != 0"
+            v-hasPermi="['cost:packprice:sure']">确认报价</el-button>
           <el-button @click="cancel">取消报价</el-button>
         </div>
       </template>
