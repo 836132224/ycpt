@@ -21,12 +21,12 @@
           <div v-for="item in keyList">
             <span> 第{{ quotationList[item]?.value[0]?.def1 }}次报价</span>
             <span style="margin:0 20px;"> 报价时间：{{ quotationList[item]?.value[0]?.createTime }}</span>
-            <span> 报价总价合计：{{ proxy.$formatNumber(quotationList[item]?.value[0]?.def5?.toFixed(2)) }}</span>
+            <span> 报价总价合计：{{ proxy.$formatNumber(Number(quotationList[item]?.value[0]?.def5).toFixed(2)) }}</span>
           </div>
         </div>
         <div v-for="(quotationValue, key) in quotationList" :key="key">
-          <div style="margin: 10px 0;" v-if="packPriceList.title?.includes('查看')">
-            <span>第{{ key == 0 ? '默认报价' : key }}次报价</span>
+          <div style="margin: 10px 0;display: flex;align-items: center;" v-if="packPriceList.title?.includes('查看')">
+            <div>第{{ key == 0 ? '默认报价' : key }}次报价</div>
             <el-button link type="primary" @click="quotationValue.visible = !quotationValue.visible"
               style="margin-left: 20px;">
               {{ quotationValue.visible ? '隐藏' : '展开' }}
