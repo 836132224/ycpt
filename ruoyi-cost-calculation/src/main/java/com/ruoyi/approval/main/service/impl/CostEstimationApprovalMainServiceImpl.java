@@ -1483,10 +1483,12 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
         String userId = SecurityUtils.getUserId();
         SysUser sysUser = sysUserMapper.selectUserById(userId);
         List<SysRole> roles = sysUser.getRoles();
-        // 获取当前用户角色名称列表
-        List<String> roleKeys = roles.stream()
+
+        // 将Roles中的roles拼接成一个字符串使用，分割
+        String roleKeys = roles.stream()
                 .map(SysRole::getRoleKey)
-                .collect(Collectors.toList());
+                .collect(Collectors.joining(","));
+
         if (roleKeys.contains("admin") || roleKeys.contains("cost_result") || roleKeys.contains("sj_cost_result") || roleKeys.contains("product_leader") || roleKeys.contains("systemManager") ){
             List<ApprovalProcessVo> process = new ArrayList<>();
             ApprovalProcessVo processVo = new ApprovalProcessVo();
