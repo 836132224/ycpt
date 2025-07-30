@@ -120,6 +120,10 @@ const columnList = ref([
     id: 9, label: '建议零售价', props: 'def9', width: 120, formatter: (v) => proxy.$formatNumber(v?.toFixed(2)),
     visible: priceRoles.some(role => userStore.roles.includes(role))
   },
+  {
+    id: 40, label: '建议零售价区间', props: 'def40', width: 120, formatter: (v) => v,
+    visible: priceRoles.some(role => userStore.roles.includes(role))
+  },
   { id: 10, label: '产品级别', props: 'def10', formatter: (v) => v, visible: true },
   { id: 11, label: '主控渠道', props: 'def11', formatter: (v) => v, visible: true },
   { id: 12, label: '预计上市时间', props: 'def12', width: 120, formatter: (v) => parseTime(v, '{y}-{m}-{d}'), visible: true },

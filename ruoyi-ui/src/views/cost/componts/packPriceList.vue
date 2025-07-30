@@ -21,7 +21,7 @@
           <div v-for="item in keyList">
             <span> 第{{ quotationList[item]?.value[0]?.def1 }}次报价</span>
             <span style="margin:0 20px;"> 报价时间：{{ quotationList[item]?.value[0]?.createTime }}</span>
-            <span> 报价总价合计：{{ quotationList[item]?.value[0]?.def5 }}</span>
+            <span> 报价总价合计：{{ proxy.$formatNumber(quotationList[item]?.value[0]?.def5?.toFixed(2)) }}</span>
           </div>
         </div>
         <div v-for="(quotationValue, key) in quotationList" :key="key">
