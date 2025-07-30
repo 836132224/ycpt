@@ -1,7 +1,7 @@
 <template>
   <div>
     <el-dialog v-model="packPriceList.open" :title="packPriceList.title" width="80%" :before-close="handleClose"
-      append-to-body draggable destroy-on-close>
+      append-to-body draggable destroy-on-close :close-on-click-modal="false">
       <div style="max-height: 60vh; overflow-y: auto;overflow-x: hidden;">
         <el-row :gutter="20">
           <el-col :span="1.5" v-if="packPriceList.title?.includes('新增')">
@@ -14,7 +14,7 @@
           </el-col>
         </el-row>
         <p style="font-weight: 600;text-align: right;" v-if="packPriceList.title?.includes('新增')">
-          报价背景填写内容：包材工艺或材质等是否最终确认，否则哪项目前未确定
+          报价背景填写内容：产品包材的工艺及材质等是否已最终确认？如未确认，需列明未确认的包材种类及具体事项。
         </p>
 
         <div v-if="packPriceList.title?.includes('查看')">
@@ -27,9 +27,10 @@
         <div v-for="(quotationValue, key) in quotationList" :key="key">
           <div style="margin: 10px 0;" v-if="packPriceList.title?.includes('查看')">
             <span>第{{ key == 0 ? '默认报价' : key }}次报价</span>
-            <span @click="quotationValue.visible = !quotationValue.visible" style="cursor: pointer;margin-left: 20px;">
+            <el-button link type="primary" @click="quotationValue.visible = !quotationValue.visible"
+              style="margin-left: 20px;">
               {{ quotationValue.visible ? '隐藏' : '展开' }}
-            </span>
+            </el-button>
           </div>
           <div v-show="quotationValue.visible">
             <el-row :gutter="20">
