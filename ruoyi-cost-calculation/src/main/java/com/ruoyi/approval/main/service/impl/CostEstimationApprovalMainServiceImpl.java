@@ -1318,6 +1318,7 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
     @Override
     public int updateCostEstimationApprovalMain(CostEstimationApprovalMain costEstimationApprovalMain) {
         costEstimationApprovalMain.setUpdateTime(DateUtils.getNowDate());
+        costEstimationApprovalMain.setUpdateBy(SecurityUtils.getUsername());
         return costEstimationApprovalMainMapper.updateCostEstimationApprovalMain(costEstimationApprovalMain);
     }
 
