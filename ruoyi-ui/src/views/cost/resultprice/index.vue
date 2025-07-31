@@ -29,10 +29,24 @@
     <calculationTable v-model:queryParams="queryParams" v-model:apiName="apiNameTable"
       @selection-change="handleSelectionChange" ref="tableRef" v-model:isApproval="isApproval">
       <template #productColumn="{ innerRow, outerRow }">
-        <el-button link type="primary" @click="handleAddQuote(innerRow, outerRow)"
+        <el-button link type="primary" @click="handleAddQuote(innerRow)"
           v-if="outerRow.approvalStatus != 3 && !innerRow.def5">新增测算</el-button>
-        <el-button link type="primary" @click="handleEditQuote(innerRow, outerRow)"
-          v-if="outerRow.approvalStatus != 3 && innerRow.def5">编辑测算</el-button>
+        <el-button link type="primary" @click="handleEditQuote(innerRow)"
+          v-if="outerRow.approvalStatus != 3 && innerRow.def5 && outerRow.def4 != 2">编辑测算</el-button>
+      </template>
+      <template #tableColumn="{ outerRow }">
+        <el-popconfirm title="是否确认提交？" @confirm="handleSubmit(outerRow)">
+          <template #reference>
+            <el-button link type="primary" v-if="outerRow.approvalStatus != 3 && outerRow.def4 != 2"
+              v-hasPermi="['cost:calculation:submit']">提交</el-button>
+          </template>
+        </el-popconfirm>
+        <el-popconfirm title="是否确认退回？" @confirm="handleRecall(outerRow)">
+          <template #reference>
+            <el-button link type="primary" v-if="outerRow.def4 == 2"
+              v-hasPermi="['cost:calculation:recall']">退回</el-button>
+          </template>
+        </el-popconfirm>
       </template>
       <template #productItem>
         <el-table-column label="原料成本" align="center" width="120">
@@ -123,8 +137,8 @@
 </template>
 
 <script setup name="Resultprice">
-import { listMain, getMain, delMain, addMain, updateMain, updateMainBatch, listDetails } from "@/api/cost/calculation/main.js";
-import { listResultprice, getResultprice, delResultprice, addResultprice, updateResultprice } from "@/api/cost/resultprice";
+import { listMain, updateMain } from "@/api/cost/calculation/main.js";
+import { addResultprice, updateResultprice } from "@/api/cost/resultprice";
 import { kjSubmit } from "@/api/cost/index";
 import calculationTable from "../componts/calculationTable.vue";
 import addPrice from "./itemvue.vue";
@@ -215,7 +229,6 @@ function submitForm (form) {
       proxy.$modal.msgSuccess("修改成功");
       resultpriceInfo.value.open = false;
       tableRef.value.getList();
-      await kjSubmit({ approvalNo: resultpriceInfo.value.approvalNo })
     });
   } else {
     form.approvalDetailsId = resultpriceInfo.value.id
@@ -223,7 +236,6 @@ function submitForm (form) {
       proxy.$modal.msgSuccess("新增成功");
       resultpriceInfo.value.open = false;
       tableRef.value.getList();
-      await kjSubmit({ approvalNo: resultpriceInfo.value.approvalNo })
     });
   }
 }
@@ -245,26 +257,22 @@ function handleExport () {
     ...queryParams.value
   }, `outpackprice_${new Date().getTime()}.xlsx`)
 }
-function handleReport () {
 
-}
-function handleAddQuote (row, outerRow) {
+function handleAddQuote (row) {
   addPriceListRef.value.reset();
   resultpriceInfo.value.id = row?.def3 ? JSON.parse(row?.def3)?.id : null
   resultpriceInfo.value.msrp = row.msrp
   resultpriceInfo.value.msrpRange = row.msrpRange
-  resultpriceInfo.value.approvalNo = outerRow.approvalNo
   resultpriceInfo.value.open = true;
   resultpriceInfo.value.title = '新增测算结果'
 }
-function handleEditQuote (row, outerRow) {
+function handleEditQuote (row) {
   addPriceListRef.value.reset();
   if (!row?.def5) {
     proxy.$modal.msgError("请先新增测算结果");
     return
   }
   resultpriceInfo.value.id = row?.def5 ? JSON.parse(row?.def5)?.id : null
-  resultpriceInfo.value.approvalNo = outerRow.approvalNo
   resultpriceInfo.value.open = true;
   resultpriceInfo.value.title = '编辑测算结果'
 }
@@ -272,5 +280,25 @@ function fixNanhai (val) {
   if (val) {
     return JSON.parse(val).directLaborPricePer > 5 ? '#f56c6c' : ''
   }
+}
+async function handleSubmit (row) {
+  const isTrue = row.costEstimationProductList.every(res => res.def5)
+  if (!isTrue) {
+    proxy.$modal.msgError("请先新增测算结果");
+    return
+  }
+  updateMain({ id: row.id, def4: 2 }).then(async res => {
+    proxy.$modal.msgSuccess("提交成功");
+    tableRef.value.getList();
+    await kjSubmit({ approvalNo: row.approvalNo })
+  })
+
+}
+function handleRecall (row) {
+  updateMain({ id: row.id, def4: 1 }).then(async res => {
+    proxy.$modal.msgSuccess("提交成功");
+    tableRef.value.getList();
+    await kjSubmit({ approvalNo: row.approvalNo })
+  })
 }
 </script>

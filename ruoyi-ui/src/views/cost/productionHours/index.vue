@@ -84,7 +84,7 @@
 </template>
 
 <script setup name="Inpackprice">
-import { listMain, getMain, delMain, addMain, updateMain, updateMainBatch, listDetails } from "@/api/cost/calculation/main.js";
+import { listMain, } from "@/api/cost/calculation/main.js";
 import { updateCostFlow, approvePass } from "@/api/cost/index.js";
 import calculationTable from "../componts/calculationTable.vue";
 

@@ -71,7 +71,7 @@
             <el-button link type="primary" @click="handleDelete(scope.row)" v-hasPermi="['approval:main:remove']"
               v-if="scope.row.approvalStatus == '3'">删除</el-button>
           </div>
-          <slot name="tableColumn" :scope="scope.row" v-if="$slots.tableColumn"></slot>
+          <slot name="tableColumn" :outerRow="scope.row" v-if="$slots.tableColumn"></slot>
         </template>
       </el-table-column>
     </el-table>
@@ -89,7 +89,6 @@
 import { watch } from "vue";
 import imgLists from "../componts/imgLists.vue";
 import stepItem from "../componts/stepItem.vue";
-import { listMain, getMain, delMain, addMain, updateMain, updateMainBatch } from "@/api/cost/calculation/main.js";
 import { getProcess } from "@/api/cost/index.js";
 import { parseTime } from "@/utils/ruoyi.js";
 const queryParams = defineModel('queryParams', { type: Object, default: () => ({}) });

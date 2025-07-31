@@ -73,7 +73,7 @@
 </template>
 
 <script setup name="Main">
-import { listMain, getMain, delMain, addMain, updateMain, updateMainBatch, listDetails, delDetailsBatch } from "@/api/cost/calculation/main.js";
+import { listMain, updateMainBatch, listDetails, delDetailsBatch } from "@/api/cost/calculation/main.js";
 import { listProduct, getProduct, delProduct, addProduct, updateProduct, addApprovalDetails } from "@/api/cost/product";
 import addProductVue from "../componts/addProduct.vue";
 import productTable from "../componts/productTable.vue";

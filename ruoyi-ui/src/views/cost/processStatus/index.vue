@@ -69,9 +69,7 @@
 
 <script setup name="ProcessStatus">
 import stepItem from "../componts/stepItem.vue";
-import productTable from "../componts/productTable.vue";
 import imgLists from "../componts/imgLists.vue";
-import { getProduct, delProduct, addProduct, updateProduct, addApprovalDetails, listProduct } from "@/api/cost/product";
 import { getProcess, listOfProduct } from "@/api/cost/index.js";
 import { parseTime } from "@/utils/ruoyi.js";
 
