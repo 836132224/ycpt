@@ -37,7 +37,7 @@
     <div style="padding-bottom:50px;" v-if="!loading">
       <el-table v-loading="loading" :data="productList" row-key="id" ref="tableRef" max-height="65vh">
         <el-table-column :label="item.label" align="center" :prop="item.prop" :fixed="item.fixed"
-          v-for="item in columnList" :key="item.prop" :width="item.width">
+          v-for="item in visibleTableProps" :key="item.prop" :width="item.width">
           <template #default="scope">
             <span v-if="item.prop !== 'fileList'">{{ item.formatter(scope.row[item.prop]) }}</span>
             <span v-else>
@@ -72,6 +72,8 @@ import stepItem from "../componts/stepItem.vue";
 import imgLists from "../componts/imgLists.vue";
 import { getProcess, listOfProduct } from "@/api/cost/index.js";
 import { parseTime } from "@/utils/ruoyi.js";
+import useUserStore from '@/store/modules/user'
+const userStore = useUserStore()
 
 const { proxy } = getCurrentInstance();
 const { scene, subject } = proxy.useDict('scene', 'subject');
@@ -85,40 +87,50 @@ const stepListOpen = ref(false)
 const loading = ref(false)
 const total = ref(0)
 const tableRef = ref(null)
+const priceRoles = ['pm', 'pm_leader', 'product_leader', 'yumi', 'sj_cost_result', 'cost_result', 'admin', 'systemManager']
 const columnList = ref([
-  { label: '审批编号', prop: 'mainApprovalNo', formatter: (v) => v, width: 120, fixed: 'left' },
-  { label: '测算时间', prop: 'createTimeMain', formatter: (v) => parseTime(v, '{y}-{m}-{d}'), width: 120, },
-  { label: '生产企业', prop: 'SUBJECT', formatter: (v) => subject.value.find(item => item.value == v)?.label },
-  { label: '产品编码', prop: 'productCode', formatter: (v) => v, width: 180, },
-  { label: '产品名称', prop: 'productName', formatter: (v) => v, width: 180, },
-  { label: '产品简称', prop: 'productShotName', formatter: (v) => v, width: 180, },
-  { label: '规格', prop: 'specs', formatter: (v) => v },
-  { label: '计量单位', prop: 'baseUnit', formatter: (v) => v },
-  { label: '建议零售价', prop: 'msrp', width: 120, formatter: (v) => proxy.$formatNumber(v?.toFixed(2)) },
-  { label: '建议零售价区间', prop: 'msrpRange', width: 120, formatter: (v) => v },
-  { label: '产品级别', prop: 'productGrade', formatter: (v) => v },
-  { label: '主控渠道', prop: 'mainControlChannel', formatter: (v) => v },
-  { label: '预计上市时间', prop: 'expectedTime', width: 120, formatter: (v) => parseTime(v, '{y}-{m}-{d}'), },
-  { label: '包装结构图', prop: 'fileList', width: 100, formatter: (v) => v.length > 0 ? '查看' : '-' },
-  { label: '需求场景', prop: 'scene', formatter: (v) => scene.value.find(item => item.value == v)?.label },
-  { label: '产品PM', prop: 'createByMainName', formatter: (v) => v, },
-  { label: '包材分类', prop: 'type', formatter: (v) => v, },
-  { label: '包材编码', prop: 'materialCode', formatter: (v) => v, width: 120, },
-  { label: '包材名称', prop: 'materialName', formatter: (v) => v, width: 120, },
-  { label: '包材规格', prop: 'materialSpecs', formatter: (v) => v, },
-  { label: '包材计量单位', prop: 'def3', formatter: (v) => v },
-  { label: '起订量', prop: 'minMum', formatter: (v) => v, },
-  { label: '阶梯量起', prop: 'purchasePrice', formatter: (v) => v, },
-  { label: '阶梯量止', prop: 'stepQuantity', formatter: (v) => v, },
-  { label: '报价', prop: 'quotePrice', formatter: (v) => proxy.$formatNumber(v?.toFixed(2)), },
-  { label: '报价背景', prop: 'quotePriceBackground', formatter: (v) => v, width: 120, },
-  { label: '报价时间', prop: 'flowUpdateTime', formatter: (v) => parseTime(v, '{y}-{m}-{d}'), width: 120, },
+  { label: '审批编号', prop: 'mainApprovalNo', formatter: (v) => v, width: 120, fixed: 'left', visible: true },
+  { label: '测算时间', prop: 'createTimeMain', formatter: (v) => parseTime(v, '{y}-{m}-{d}'), width: 120, visible: true },
+  { label: '生产企业', prop: 'SUBJECT', formatter: (v) => subject.value.find(item => item.value == v)?.label, visible: true },
+  { label: '产品编码', prop: 'productCode', formatter: (v) => v, width: 180, visible: true },
+  { label: '产品名称', prop: 'productName', formatter: (v) => v, width: 180, visible: true },
+  { label: '产品简称', prop: 'productShotName', formatter: (v) => v, width: 180, visible: true },
+  { label: '规格', prop: 'specs', formatter: (v) => v, visible: true },
+  { label: '计量单位', prop: 'baseUnit', formatter: (v) => v, visible: true },
+  {
+    label: '建议零售价', prop: 'msrp', width: 120, formatter: (v) => proxy.$formatNumber(v?.toFixed(2)),
+    visible: priceRoles.some(role => userStore.roles.includes(role))
+  },
+  {
+    label: '建议零售价区间', prop: 'msrpRange', width: 120, formatter: (v) => v,
+    visible: priceRoles.some(role => userStore.roles.includes(role))
+  },
+  { label: '产品级别', prop: 'productGrade', formatter: (v) => v, visible: true },
+  { label: '主控渠道', prop: 'mainControlChannel', formatter: (v) => v, visible: true },
+  { label: '预计上市时间', prop: 'expectedTime', width: 120, formatter: (v) => parseTime(v, '{y}-{m}-{d}'), visible: true },
+  { label: '包装结构图', prop: 'fileList', width: 100, formatter: (v) => v.length > 0 ? '查看' : '-', visible: true },
+  { label: '需求场景', prop: 'scene', formatter: (v) => scene.value.find(item => item.value == v)?.label, visible: true },
+  { label: '产品PM', prop: 'createByMainName', formatter: (v) => v, visible: true },
+  { label: '包材分类', prop: 'type', formatter: (v) => v, visible: true },
+  { label: '包材编码', prop: 'materialCode', formatter: (v) => v, width: 120, visible: true },
+  { label: '包材名称', prop: 'materialName', formatter: (v) => v, width: 120, visible: true },
+  { label: '包材规格', prop: 'materialSpecs', formatter: (v) => v, visible: true },
+  { label: '包材计量单位', prop: 'def3', formatter: (v) => v, visible: true },
+  { label: '起订量', prop: 'minMum', formatter: (v) => v, visible: true },
+  { label: '阶梯量起', prop: 'purchasePrice', formatter: (v) => v, visible: true },
+  { label: '阶梯量止', prop: 'stepQuantity', formatter: (v) => v, visible: true },
+  { label: '报价', prop: 'quotePrice', formatter: (v) => proxy.$formatNumber(v?.toFixed(2)), visible: true },
+  { label: '报价背景', prop: 'quotePriceBackground', formatter: (v) => v, width: 120, visible: true },
+  { label: '报价时间', prop: 'flowUpdateTime', formatter: (v) => parseTime(v, '{y}-{m}-{d}'), width: 120, visible: true },
 ])
 const queryParams = ref({
   pageNum: 1,
   pageSize: 10,
   expectedTime: []
 })
+const visibleTableProps = computed(() => {
+  return columnList.value.filter(prop => prop.visible);
+});
 function handleStep (row) {
   stepListOpen.value = false
   getProcess({ instanceCode: row.approvalId }).then(res => {
