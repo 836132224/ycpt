@@ -1,32 +1,36 @@
 <template>
   <div>
     <el-dialog v-model="packPriceList.open" :title="packPriceList.title" width="80%" :before-close="handleClose"
-      append-to-body draggable destroy-on-close>
+      append-to-body draggable destroy-on-close :close-on-click-modal="false">
       <div style="max-height: 60vh; overflow-y: auto;overflow-x: hidden;">
         <el-row :gutter="20">
           <el-col :span="1.5" v-if="packPriceList.title?.includes('新增')">
-            <el-button @click="handleAddQuote" type="primary" icon="Plus">新增报价</el-button>
+            <el-button @click="handleAddQuote" type="primary" icon="Plus"
+              v-hasPermi="['cost:packprice:submit']">新增报价</el-button>
           </el-col>
           <el-col :span="1.5" v-if="packPriceList.title?.includes('新增')">
-            <el-button @click="handleExportQuote" type="primary" icon="Plus">导入报价</el-button>
+            <el-button @click="handleExportQuote" type="primary" icon="Plus"
+              v-hasPermi="['cost:packprice:submit']">导入报价</el-button>
           </el-col>
         </el-row>
         <p style="font-weight: 600;text-align: right;" v-if="packPriceList.title?.includes('新增')">
-          报价背景填写内容：包材工艺或材质等是否最终确认，否则哪项目前未确定</p>
+          报价背景填写内容：产品包材的工艺及材质等是否已最终确认？如未确认，需列明未确认的包材种类及具体事项。
+        </p>
 
         <div v-if="packPriceList.title?.includes('查看')">
           <div v-for="item in keyList">
             <span> 第{{ quotationList[item]?.value[0]?.def1 }}次报价</span>
             <span style="margin:0 20px;"> 报价时间：{{ quotationList[item]?.value[0]?.createTime }}</span>
-            <span> 报价总价合计：{{ quotationList[item]?.value[0]?.def5 }}</span>
+            <span> 报价总价合计：{{ proxy.$formatNumber(Number(quotationList[item]?.value[0]?.def5).toFixed(2)) }}</span>
           </div>
         </div>
         <div v-for="(quotationValue, key) in quotationList" :key="key">
-          <div style="margin: 10px 0;" v-if="packPriceList.title?.includes('查看')">
-            <span>第{{ key == 0 ? '默认报价' : key }}次报价</span>
-            <span @click="quotationValue.visible = !quotationValue.visible" style="cursor: pointer;margin-left: 20px;">
+          <div style="margin: 10px 0;display: flex;align-items: center;" v-if="packPriceList.title?.includes('查看')">
+            <div>第{{ key == 0 ? '默认报价' : key }}次报价</div>
+            <el-button link type="primary" @click="quotationValue.visible = !quotationValue.visible"
+              style="margin-left: 20px;">
               {{ quotationValue.visible ? '隐藏' : '展开' }}
-            </span>
+            </el-button>
           </div>
           <div v-show="quotationValue.visible">
             <el-row :gutter="20">
@@ -76,8 +80,9 @@
       </div>
       <template #footer v-if="packPriceList.title?.includes('新增')">
         <div class="dialog-footer">
-          <el-button type="primary" @click="confirmEvent(1)">提交报价</el-button>
-          <el-button type="primary" @click="confirmEvent(2)" v-if="currKey != 0">确认报价</el-button>
+          <el-button type="primary" @click="confirmEvent(1)" v-hasPermi="['cost:packprice:submit']">提交报价</el-button>
+          <el-button type="primary" @click="confirmEvent(2)" v-if="currKey != 0"
+            v-hasPermi="['cost:packprice:sure']">确认报价</el-button>
           <el-button @click="cancel">取消报价</el-button>
         </div>
       </template>

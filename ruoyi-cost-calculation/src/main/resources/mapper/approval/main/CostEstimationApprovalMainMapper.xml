@@ -126,6 +126,7 @@
         b.product_name As 'productName',
         b.specs AS 'specs',
         b.msrp AS 'msrp',
+        b.msrp_range AS 'msrpRange',
         b.product_grade As 'productGrade',
         b.main_control_channel As 'mainControlChannel',
         b.expected_time AS 'expectedTime',
@@ -134,9 +135,9 @@
         b.scene AS 'scene',
         d.id AS 'id',
         d.material_code AS 'materialCode',
-        d.min_mum AS 'materialName',
+        d.min_mum AS 'minMum',
         d.specs AS 'materialSpecs',
-        d.material_code AS 'minMum',
+        d.material_name AS 'materialName',
         d.purchase_price AS 'purchasePrice',
         d.step_quantity AS 'stepQuantity',
         d.quote_price AS 'quotePrice',
@@ -196,6 +197,7 @@
         b.product_name,
         b.specs,
         b.msrp,
+        b.msrp_range,
         b.product_grade,
         b.main_control_channel,
         b.expected_time,
@@ -205,9 +207,9 @@
 
         d.id AS 'id',
         d.material_code AS 'materialCode',
-        d.min_mum AS 'materialName',
+        d.min_mum AS 'minMum',
         d.specs AS 'materialSpecs',
-        d.material_code As 'minMum',
+        d.material_name AS 'materialName',
         d.purchase_price As 'purchasePrice',
         d.step_quantity As 'stepQuantity',
         d.quote_price As 'quotePrice',
@@ -407,8 +409,8 @@
         i.raw_material_per AS 'def35',
         i.raw_material_price_per AS 'def36',
         i.pack_material_price_per As 'def37',
-        i.direct_labor_price_per AS 'def38'
-
+        i.direct_labor_price_per AS 'def38',
+        d.msrp_range AS 'def40'
 
         from
         cost_estimation_approval_main a -- 审批主表

@@ -28,6 +28,7 @@ import com.ruoyi.common.core.domain.entity.SysUser;
 import com.ruoyi.common.core.domain.model.LoginUser;
 import com.ruoyi.common.exception.FeishuApiException;
 import com.ruoyi.common.utils.DateUtils;
+import com.ruoyi.common.utils.RedisSequenceGenerator;
 import com.ruoyi.common.utils.SecurityUtils;
 import com.ruoyi.common.utils.SnowflakeIdGenerator;
 import com.ruoyi.common.utils.bean.BeanUtils;
@@ -44,7 +45,6 @@ import com.ruoyi.resultprice.mapper.CostEstimationCalculationResultMapper;
 import com.ruoyi.system.mapper.SysUserMapper;
 import com.ruoyi.system.mapper.SysUserRoleMapper;
 import com.ruoyi.utils.ApiWorkdayCalculator;
-import com.ruoyi.utils.PersistentSequenceGenerator;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -122,6 +122,9 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
     @Autowired
     private TokenService tokenService;
 
+    @Autowired
+    private RedisSequenceGenerator redisSequenceGenerator;
+
 
     /**
      * 查询成本测算审批主
@@ -168,7 +171,7 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
 
         for (SysRole sysRole : sysRoleList) {
             String roleKey = sysRole.getRoleKey();
-            if(roleKey.equals("admin") || roleKey.equals("systemManager") || roleKey.contains("cost_result")){
+            if(roleKey.contains("admin") || roleKey.contains("systemManager") || roleKey.contains("cost_result")){
                 costEstimationApprovalMain.getParams().put("isManager", "true");
                 isManagerTmp = "true";
                 break;
@@ -319,7 +322,7 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
         List<SysRole> sysRoleList = SecurityUtils.getLoginUser().getUser().getRoles();
         for (SysRole sysRole : sysRoleList) {
             String roleKey = sysRole.getRoleKey();
-             if(roleKey.equals("admin") || roleKey.equals("systemManager") || roleKey.contains("cost_result") || roleKey.contains("product_leader")){
+             if(roleKey.contains("admin") || roleKey.contains("systemManager") || roleKey.contains("cost_result") || roleKey.contains("product_leader")){
                  map.put("username", "");
                 break;
             } else {
@@ -364,7 +367,7 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
 
         for (SysRole sysRole : sysRoleList) {
             String roleKey = sysRole.getRoleKey();
-            if (roleKey.equals("admin") || roleKey.equals("systemManager") || roleKey.contains("cost_result") || roleKey.contains("product_leader")) {
+            if (roleKey.contains("admin") || roleKey.contains("systemManager") || roleKey.contains("cost_result") || roleKey.contains("product_leader")) {
                 map.put("username", "");
                 break;
             } else {
@@ -374,7 +377,7 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
 
         for (SysRole sysRole : sysRoleList) {
             String roleKey = sysRole.getRoleKey();
-            if (roleKey.equals("pm_leader")) {
+            if (roleKey.contains("pm_leader")) {
                 //权限SQL拼接
                 map.put("isPmLeader", "true");
                 //获取当前登录用户下的飞书下级列表
@@ -528,8 +531,14 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
             //3、初始化产品名称
             StringBuilder productNames = new StringBuilder();
             //4、获取自定义审批编号
-            PersistentSequenceGenerator persistentSequenceGenerator = new PersistentSequenceGenerator();
-            String approvalNo = persistentSequenceGenerator.generateId();
+//            PersistentSequenceGenerator persistentSequenceGenerator = new PersistentSequenceGenerator();
+//            String approvalNo = persistentSequenceGenerator.generateId();
+
+            //使用Redis 生成审批编号 -- 殷瑜泰 2025年7月30日11:06:10
+            String approvalNo = redisSequenceGenerator.generateId();
+
+
+
             costEstimationApprovalMain.setApprovalNo(approvalNo);
             costEstimationApprovalMain.setApprovalStatus("0");
             costEstimationApprovalMain.setCreateBy(SecurityUtils.getUsername());
@@ -587,13 +596,13 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                                 throw new RuntimeException("西巨审批人数详情列表初始化为0，请联系财务信息部李旗！");
                             }
                             String roleKey = sysUserDetails.get(i).getRoleKey();
-                            if (roleKey.equals("cost_formula")) {
+                            if (roleKey.contains("cost_formula")) {
                                 flow.setApprovalNode(1L);
-                            } else if (roleKey.equals("in_pack_quotation")) {
+                            } else if (roleKey.contains("in_pack_quotation")) {
                                 flow.setApprovalNode(2L);
-                            } else if (roleKey.equals("cost_out_pack_quotation")) {
+                            } else if (roleKey.contains("cost_out_pack_quotation")) {
                                 flow.setApprovalNode(3L);
-                            } else if (roleKey.equals("cost_production_hours")) {
+                            } else if (roleKey.contains("cost_production_hours")) {
                                 flow.setApprovalNode(4L);
                             } else {
                                 flow.setApprovalNode(5L);
@@ -630,13 +639,13 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                                 throw new RuntimeException("西巨审批人数详情列表初始化为0，请联系财务信息部李旗！");
                             }
                             String roleKey = sysUserDetails.get(i).getRoleKey();
-                            if (roleKey.equals("sj_cost_formula")) {
+                            if (roleKey.contains("sj_cost_formula")) {
                                 flow.setApprovalNode(1L);
-                            } else if (roleKey.equals("sj_in_pack_quotation")) {
+                            } else if (roleKey.contains("sj_in_pack_quotation")) {
                                 flow.setApprovalNode(2L);
-                            } else if (roleKey.equals("sj_cost_out_pack_quotation")) {
+                            } else if (roleKey.contains("sj_cost_out_pack_quotation")) {
                                 flow.setApprovalNode(3L);
-                            } else if (roleKey.equals("sj_cost_production_hours")) {
+                            } else if (roleKey.contains("sj_cost_production_hours")) {
                                 flow.setApprovalNode(4L);
                             } else {
                                 flow.setApprovalNode(5L);
@@ -1309,6 +1318,7 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
     @Override
     public int updateCostEstimationApprovalMain(CostEstimationApprovalMain costEstimationApprovalMain) {
         costEstimationApprovalMain.setUpdateTime(DateUtils.getNowDate());
+        costEstimationApprovalMain.setUpdateBy(SecurityUtils.getUsername());
         return costEstimationApprovalMainMapper.updateCostEstimationApprovalMain(costEstimationApprovalMain);
     }
 
@@ -1474,10 +1484,12 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
         String userId = SecurityUtils.getUserId();
         SysUser sysUser = sysUserMapper.selectUserById(userId);
         List<SysRole> roles = sysUser.getRoles();
-        // 获取当前用户角色名称列表
-        List<String> roleKeys = roles.stream()
+
+        // 将Roles中的roles拼接成一个字符串使用，分割
+        String roleKeys = roles.stream()
                 .map(SysRole::getRoleKey)
-                .collect(Collectors.toList());
+                .collect(Collectors.joining(","));
+
         if (roleKeys.contains("admin") || roleKeys.contains("cost_result") || roleKeys.contains("sj_cost_result") || roleKeys.contains("product_leader") || roleKeys.contains("systemManager") ){
             List<ApprovalProcessVo> process = new ArrayList<>();
             ApprovalProcessVo processVo = new ApprovalProcessVo();

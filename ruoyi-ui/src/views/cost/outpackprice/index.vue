@@ -84,7 +84,7 @@
 </template>
 
 <script setup>
-import { listMain, getMain, delMain, addMain, updateMain, updateMainBatch, listDetails } from "@/api/cost/calculation/main.js";
+import { listMain, } from "@/api/cost/calculation/main.js";
 import { getOutMaxdef1, POSTBatchOutpackprice, listNoPageOutpackprice } from "@/api/cost/outpackprice";
 import { approvePass, resetPackDef2 } from "@/api/cost/index.js";
 import calculationTable from "../componts/calculationTable.vue";

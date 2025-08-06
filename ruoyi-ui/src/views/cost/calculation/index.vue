@@ -73,7 +73,7 @@
 </template>
 
 <script setup name="Main">
-import { listMain, getMain, delMain, addMain, updateMain, updateMainBatch, listDetails, delDetailsBatch } from "@/api/cost/calculation/main.js";
+import { listMain, updateMainBatch, listDetails, delDetailsBatch } from "@/api/cost/calculation/main.js";
 import { listProduct, getProduct, delProduct, addProduct, updateProduct, addApprovalDetails } from "@/api/cost/product";
 import addProductVue from "../componts/addProduct.vue";
 import productTable from "../componts/productTable.vue";
@@ -95,7 +95,7 @@ const validateRoi = (rule, value, callback) => {
 const validateMsrpVal = (rule, value, callback) => {
   console.log(value, productInfo.value.form.msrpRange);
   if (!productInfo.value.form.msrpRange && !value) {
-    callback(new Error('建议零售价不能为空'))
+    callback(new Error('建议零售价和零售价区间任填一项'))
   } else {
     const regex = /^(?:\d+(?:\.\d{1,2})?)?$/
     if (!regex.test(value)) {
@@ -112,7 +112,7 @@ const validateMsrpVal = (rule, value, callback) => {
 const validateVal = (rule, value, callback) => {
   console.log(value, productInfo.value.form.msrp);
   if (!productInfo.value.form.msrp && !value) {
-    callback(new Error('建议零售价区间不能为空'));
+    callback(new Error('建议零售价和零售价区间任填一项'));
   } else {
     callback()
   }
