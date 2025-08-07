@@ -50,10 +50,6 @@
                   v-hasPermi="['system:user:add']">新增</el-button>
               </el-col>
               <el-col :span="1.5">
-                <el-button type="success" plain icon="Edit" :disabled="single" @click="handleUpdate"
-                  v-hasPermi="['system:user:edit']">修改</el-button>
-              </el-col>
-              <el-col :span="1.5">
                 <el-button type="danger" plain icon="Delete" :disabled="multiple" @click="handleDelete"
                   v-hasPermi="['system:user:remove']">删除</el-button>
               </el-col>
@@ -206,6 +202,21 @@
         </el-row> -->
         <el-row>
           <el-col :span="24">
+            <el-form-item label="下级员工">
+              <el-row :gutter="20" style="width: 100%;">
+                <el-col :span="22">
+                  <div style="border: 1px solid #dcdfe6;height: 100%;border-radius: 5px;">
+                    <el-tag v-for="(tag, index) in form.selfSonIds" :key="tag.userId" round closable
+                      @close="handleClose(tag, index)"> {{ tag.nickName }} </el-tag>
+                  </div>
+                </el-col>
+                <el-button icon="Plus" type="primary" circle @click="openUserList" />
+              </el-row>
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <el-row>
+          <el-col :span="24">
             <el-form-item label="备注">
               <el-input v-model="form.remark" type="textarea" placeholder="请输入内容"></el-input>
             </el-form-item>
@@ -245,10 +256,35 @@
         </div>
       </template>
     </el-dialog>
+    <!-- 选择下级员工 -->
+    <el-dialog title="选择下级员工" v-model="chooseUser.open" width="70%" append-to-body draggable destroy-on-close>
+      <el-table v-loading="loading" :data="chooseUser.userList" @selection-change="handleChooseUser" row-key="userId"
+        ref="chooseUserRef">
+        <el-table-column type="selection" width="50" align="center" :reserve-selection="true" />
+        <el-table-column label="用户编号" align="center" key="userId" prop="userId" v-if="columns[0].visible" />
+        <el-table-column label="用户名称" align="center" key="userName" prop="userName" v-if="columns[1].visible"
+          :show-overflow-tooltip="true" />
+        <el-table-column label="用户昵称" align="center" key="nickName" prop="nickName" v-if="columns[2].visible"
+          :show-overflow-tooltip="true" />
+        <el-table-column label="部门" align="center" key="deptName" prop="dept.deptName" v-if="columns[3].visible"
+          :show-overflow-tooltip="true" />
+        <el-table-column label="手机号码" align="center" key="phonenumber" prop="phonenumber" v-if="columns[4].visible"
+          width="120" />
+      </el-table>
+      <pagination v-show="chooseUser.total > 0" :total="chooseUser.total" v-model:page="chooseUser.queryParams.pageNum"
+        v-model:limit="chooseUser.queryParams.pageSize" @pagination="chooseUser.getList()" />
+      <template #footer>
+        <div class="dialog-footer">
+          <el-button type="primary" @click="submitChooseUser">确 定</el-button>
+          <el-button @click="chooseUser.open = false">取 消</el-button>
+        </div>
+      </template>
+    </el-dialog>
   </div>
 </template>
 
 <script setup name="User">
+import { nextTick } from "vue";
 import { getToken } from "@/utils/auth";
 import useAppStore from '@/store/modules/app'
 import { changeUserStatus, listUser, resetUserPwd, delUser, getUser, updateUser, addUser, deptTreeSelect } from "@/api/system/user";
@@ -260,6 +296,7 @@ const appStore = useAppStore()
 const { proxy } = getCurrentInstance();
 const { sys_normal_disable, sys_user_sex } = proxy.useDict("sys_normal_disable", "sys_user_sex");
 
+const chooseUserRef = ref(null)
 const userList = ref([]);
 const open = ref(false);
 const loading = ref(true);
@@ -290,6 +327,24 @@ const upload = reactive({
   headers: { Authorization: "Bearer " + getToken() },
   // 上传的地址
   url: import.meta.env.VITE_APP_BASE_API + "/system/user/importData"
+});
+const chooseUser = ref({
+  open: false,
+  userList: [],
+  selection: [],
+  total: 0,
+  queryParams: {
+    pageNum: 1,
+    pageSize: 10,
+    userName: undefined,
+    phonenumber: undefined,
+  },
+  getList () {
+    listUser(chooseUser.value.queryParams).then(res => {
+      chooseUser.value.userList = res.rows;
+      chooseUser.value.total = res.total;
+    });
+  }
 });
 // 列显隐信息
 const columns = ref([
@@ -514,6 +569,7 @@ function reset () {
     status: "0",
     remark: undefined,
     postIds: [],
+    selfSonIds: [],
     roleIds: []
   };
   proxy.resetForm("userRef");
@@ -547,6 +603,7 @@ function handleUpdate (row) {
     roleOptions.value = response.roles;
     form.value.postIds = response.postIds;
     form.value.roleIds = response.roleIds;
+    form.value.selfSonIds = response.selfSonIds ? response.selfSonIds : [];
     open.value = true;
     title.value = "修改用户";
     form.password = "";
@@ -558,22 +615,61 @@ function submitForm () {
   proxy.$refs["userRef"].validate(valid => {
     if (valid) {
       if (form.value.userId != undefined) {
+        form.value.selfSonIds = form.value.selfSonIds.length == 0 ? null : form.value.selfSonIds.map(item => item.userId).join(',');
         updateUser(form.value).then(response => {
           proxy.$modal.msgSuccess("修改成功");
           open.value = false;
           getList();
+        }).catch(() => {
+          form.value.selfSonIds = [];
         });
       } else {
+        form.value.selfSonIds = form.value.selfSonIds.length == 0 ? null : form.value.selfSonIds.map(item => item.userId).join(',');
         addUser(form.value).then(response => {
           proxy.$modal.msgSuccess("新增成功");
           open.value = false;
           getList();
+        }).catch(() => {
+          form.value.selfSonIds = [];
         });
       }
     }
   });
 };
-
+async function openUserList () {
+  chooseUser.value.open = true;
+  if (chooseUser.value.userList.length === 0) {
+    await chooseUser.value.getList();
+  }
+  await nextTick();
+  chooseUserRef.value?.clearSelection();
+  form.value.selfSonIds.forEach(res => {
+    const targetRow = chooseUser.value.userList.find(
+      item => item.userId === res.userId
+    );
+    if (targetRow) {
+      chooseUserRef.value?.toggleRowSelection(targetRow, true);
+    }
+  });
+}
+function handleClose (row, index) {
+  form.value.selfSonIds.splice(index, 1);
+}
+function handleChooseUser (selection) {
+  chooseUser.value.selection = selection.map(item => {
+    return {
+      nickName: item.nickName,
+      userId: item.userId,
+      userName: item.userName,
+    }
+  });
+}
+function submitChooseUser () {
+  form.value.selfSonIds = chooseUser.value.selection
+  console.log(form.value.selfSonIds);
+  chooseUser.value.open = false;
+}
 getDeptTree();
 getList();
+chooseUser.value.getList();
 </script>

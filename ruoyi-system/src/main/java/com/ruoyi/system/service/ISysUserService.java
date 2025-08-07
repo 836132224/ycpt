@@ -105,6 +105,8 @@ public interface ISysUserService
      */
     public void checkUserDataScope(String userId);
 
+    public List<SysUser> selectUserListBySonIds(String ids);
+
     /**
      * 新增用户信息
      * 

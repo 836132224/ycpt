@@ -62,6 +62,8 @@ public interface SysUserMapper
      */
     public int insertUser(SysUser user);
 
+    List<SysUser> selectUserListBySonIds(String ids);
+
     /**
      * 修改用户信息
      * 
@@ -69,6 +71,11 @@ public interface SysUserMapper
      * @return 结果
      */
     public int updateUser(SysUser user);
+
+    public int updateUserSelfLeaderId(SysUser user);
+
+
+    public int updateUserSelfSonAncestors(SysUser user);
 
     /**
      * 修改用户头像

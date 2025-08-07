@@ -30,6 +30,9 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
 		<result property="leaderName"       column="leaderName"       />
 		<result property="ancestors"       column="ancestors"    />
 		<result property="leaderIdPermission"       column="leaderIdPermission"    />
+		<result property="selfLeaderId"       column="self_leader_id"    />
+		<result property="selfLeaderAncestors"       column="self_leader_ancestors"    />
+		<result property="selfSonIds"       column="self_son_ids"    />
         <association property="dept"    javaType="SysDept"         resultMap="deptResult" />
         <collection  property="roles"   javaType="java.util.List"  resultMap="RoleResult" />
     </resultMap>
@@ -84,6 +87,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         select u.user_id, u.dept_id, u.user_name, u.nick_name, u.email, u.avatar, u.phonenumber, u.password,
                u.sex, u.status, u.del_flag, u.login_ip, u.login_date, u.create_by, u.create_time, u.remark,
                u.feishu_union_id, u.feishu_user_id, u.feishu_global_userid, u.user_id as leaderId, pu.nick_name as leaderName, u.ancestors as ancestors,  u.leader_id_permission as leaderIdPermission,
+				u.self_leader_id,u.self_leader_ancestors,u.self_son_ids,
         		d.dept_id, d.parent_id, d.ancestors, d.dept_name, d.order_num, d.leader, d.status as dept_status,
         		r.role_id, r.role_name, r.role_key, r.role_common_field, r.role_sort, r.data_scope, r.status as role_status,
 				sys_role_rule.rule_main_id,sys_role_rule.type, sys_role_rule.resource_comment, sys_role_rule.resource_name, sys_role_rule.action_name, sys_role_rule.rule_type,
@@ -232,6 +236,9 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
  			<if test="feishuUnionId != null and feishuUnionId != ''">feishu_union_id,</if>
  			<if test="feishuUserId != null and feishuUserId != ''">feishu_user_id,</if>
  			<if test="feishuGlobalUserid != null and feishuGlobalUserid != ''">feishu_global_userid,</if>
+			<if test="selfLeaderId != null and selfLeaderId != ''">self_leader_id,</if>
+			<if test="selfLeaderAncestors != null and selfLeaderAncestors != ''">self_leader_ancestors,</if>
+			<if test="selfSonIds != null and selfSonIds != ''">self_son_ids,</if>
  			create_time
  		)values(
  			<if test="userId != null and userId != ''">#{userId},</if>
@@ -249,9 +256,24 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
  			<if test="feishuUnionId != null and feishuUnionId != ''">#{feishuUnionId},</if>
  			<if test="feishuUserId != null and feishuUserId != ''">#{feishuUserId},</if>
  			<if test="feishuGlobalUserid != null and feishuGlobalUserid != ''">#{feishuGlobalUserid},</if>
+			<if test="selfLeaderId != null">#{selfLeaderId},</if>
+			<if test="selfLeaderAncestors != null ">#{selfLeaderAncestors},</if>
+			<if test="selfSonIds != null ">#{selfSonIds},</if>
  			sysdate()
  		)
 	</insert>
+
+	<select id="selectUserListBySonIds" parameterType="java.lang.String" resultType="SysUser">
+		select
+		u.user_id AS userId,
+		u.nick_name AS nickName,
+		u.user_name AS userName
+		from sys_user u
+		where 1=1
+		and find_in_set(u.user_id, #{ids})
+		and u.del_flag = '0'
+	</select>
+
 
 	<update id="updateUser" parameterType="SysUser">
  		update sys_user
@@ -272,9 +294,27 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
  			<if test="feishuUnionId != null">feishu_union_id = #{feishuUnionId},</if>
  			<if test="feishuUserId != null">feishu_user_id = #{feishuUserId},</if>
  			<if test="feishuGlobalUserid != null">feishu_global_userid = #{feishuGlobalUserid},</if>
+			self_leader_id = #{selfLeaderId},
+			self_leader_ancestors = #{selfLeaderAncestors},
+			self_son_ids = #{selfSonIds},
  			update_time = sysdate()
  		</set>
  		where user_id = #{userId}
+	</update>
+
+	<update id="updateUserSelfLeaderId" parameterType="SysUser">
+		UPDATE sys_user
+		set self_leader_ancestors = #{selfLeaderAncestors},
+		self_leader_id = #{selfLeaderAncestors}
+		where 1=1
+		and self_leader_id = #{selfLeaderId}
+	</update>
+
+	<update id="updateUserSelfSonAncestors" parameterType="SysUser">
+		UPDATE sys_user
+		set self_leader_ancestors = append_ancestors_self_user_leader(user_id,self_leader_id)
+		where 1=1
+		and user_id = #{userId}
 	</update>
 
 	<update id="updateUserStatus" parameterType="SysUser">
