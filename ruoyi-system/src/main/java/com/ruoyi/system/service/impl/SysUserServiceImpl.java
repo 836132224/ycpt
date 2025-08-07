@@ -25,7 +25,6 @@ import org.springframework.util.CollectionUtils;
 
 import javax.validation.Validator;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -250,6 +249,11 @@ public class SysUserServiceImpl implements ISysUserService
         }
     }
 
+
+    public List<SysUser>  selectUserListBySonIds(String ids){
+        return userMapper.selectUserListBySonIds(ids);
+    }
+
     /**
      * 新增保存用户信息
      * 
@@ -266,6 +270,24 @@ public class SysUserServiceImpl implements ISysUserService
         insertUserPost(user);
         // 新增用户与角色管理
         insertUserRole(user);
+        //根据ID更新自定义用户组层级
+        if (StringUtils.isNotEmpty(user.getSelfSonIds())) {
+            String[] userIdsArr = user.getSelfSonIds().split(",");
+            for (int i = 0; i < userIdsArr.length; i++) {
+                String userId = userIdsArr[i];
+                SysUser sysUser = new SysUser();
+                sysUser.setUserId(userId);
+                sysUser.setSelfLeaderId(user.getUserId().toString());
+                // 获取用户信息
+                if (sysUser != null) {
+                    //更新用户自定义上级
+                    userMapper.updateUser(sysUser);
+                    // 更新组自定义组层级字符串字段
+                    userMapper.updateUserSelfSonAncestors(sysUser);
+                }
+            }
+        }
+
         return rows;
     }
 
@@ -300,7 +322,35 @@ public class SysUserServiceImpl implements ISysUserService
         userPostMapper.deleteUserPostByUserId(userId);
         // 新增用户与岗位管理
         insertUserPost(user);
-        return userMapper.updateUser(user);
+        //更新用戶
+        int i1 = userMapper.updateUser(user);
+
+        //删除所有父层级是当前用户的所有子用户
+        SysUser sysUser1 = new SysUser();
+        sysUser1.setSelfLeaderId(userId);
+        sysUser1.setSelfLeaderAncestors("");
+        userMapper.updateUserSelfLeaderId(sysUser1);
+
+        //根据ID更新自定义用户组层级
+        if (StringUtils.isNotEmpty(user.getSelfSonIds())) {
+            String[] userIdsArr = user.getSelfSonIds().split(",");
+            for (int i = 0; i < userIdsArr.length; i++) {
+                String userId1 = userIdsArr[i];
+                SysUser sysUser = new SysUser();
+                sysUser.setUserId(userId1);
+                sysUser.setSelfLeaderId(user.getUserId().toString());
+                // 获取用户信息
+                if (sysUser != null) {
+                    //更新用户自定义上级
+                    userMapper.updateUser(sysUser);
+                    // 更新组自定义组层级字符串字段
+                    userMapper.updateUserSelfSonAncestors(sysUser);
+                }
+            }
+        }
+
+
+        return i1;
     }
 
     /**

@@ -91,6 +91,21 @@ public class SysUser extends BaseEntity
     private String leaderIdPermission;
 
 
+    /** 自定义上级标识 */
+    private String selfLeaderId;
+    /** 自定义组层级ID */
+    private String selfLeaderAncestors;
+
+    /**
+     * 子人员ID列表
+     */
+    private String selfSonIds;
+
+
+    /** 自定义下级人员列表 */
+    private List<SysUser> sonUserList;
+
+
     /** 部门对象 */
     @Excels({
         @Excel(name = "部门名称", targetAttr = "deptName", type = Type.EXPORT),
@@ -376,6 +391,39 @@ public class SysUser extends BaseEntity
         this.leaderIdPermission = leaderIdPermission;
     }
 
+    public String getSelfLeaderId() {
+        return selfLeaderId;
+    }
+
+    public void setSelfLeaderId(String selfLeaderId) {
+        this.selfLeaderId = selfLeaderId;
+    }
+
+    public String getSelfLeaderAncestors() {
+        return selfLeaderAncestors;
+    }
+
+    public void setSelfLeaderAncestors(String selfLeaderAncestors) {
+        this.selfLeaderAncestors = selfLeaderAncestors;
+    }
+
+    public String getSelfSonIds() {
+        return selfSonIds;
+    }
+
+    public void setSelfSonIds(String selfSonIds) {
+        this.selfSonIds = selfSonIds;
+    }
+
+    public List<SysUser> getSonUserList() {
+        return sonUserList;
+    }
+
+    public void setSonUserList(List<SysUser> sonUserList) {
+        this.sonUserList = sonUserList;
+    }
+
+
     @Override
     public String toString() {
         return new ToStringBuilder(this,ToStringStyle.MULTI_LINE_STYLE)
@@ -402,6 +450,10 @@ public class SysUser extends BaseEntity
             .append("leaderName", getLeaderName())
             .append("ancestors", getAncestors())
             .append("leaderIdPermission", getLeaderIdPermission())
+            .append("selfLeaderId", getSelfLeaderId())
+            .append("selfLeaderAncestors", getSelfLeaderAncestors())
+            .append("selfSonIds", getSelfSonIds())
+            .append("sonUserList", getSonUserList())
             .append("updateTime", getUpdateTime())
             .append("remark", getRemark())
             .append("dept", getDept())
