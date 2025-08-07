@@ -645,7 +645,6 @@ async function openUserList () {
   chooseUserRef.value?.clearSelection();
   form.value.selfSonIds.forEach(res => {
     const targetRow = chooseUser.value.userList.find(
-      // 注意：这里应该是直接比较ID，不是res.userId
       item => item.userId === res.userId
     );
     if (targetRow) {
@@ -657,8 +656,6 @@ function handleClose (row, index) {
   form.value.selfSonIds.splice(index, 1);
 }
 function handleChooseUser (selection) {
-  console.log(selection, 'selection');
-
   chooseUser.value.selection = selection.map(item => {
     return {
       nickName: item.nickName,
