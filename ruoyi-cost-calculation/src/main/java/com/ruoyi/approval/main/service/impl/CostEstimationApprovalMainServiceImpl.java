@@ -316,10 +316,17 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
 
     @Override
     public List<Map<String,Object>> selectCostEstimationApprovallistOfProduct(Map<String, Object> map){
-
         BaseEntity baseEntity = new BaseEntity();
-
         List<SysRole> sysRoleList = SecurityUtils.getLoginUser().getUser().getRoles();
+
+        String roleStr = "";
+        for (SysRole sysRole : sysRoleList) {
+            String roleKey = sysRole.getRoleKey();
+            roleStr += roleKey;
+        }
+
+
+
         for (SysRole sysRole : sysRoleList) {
             String roleKey = sysRole.getRoleKey();
              if(roleKey.contains("admin") || roleKey.contains("systemManager") || roleKey.contains("cost_result") || roleKey.contains("product_leader")){
@@ -329,11 +336,26 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                 map.put("username", SecurityUtils.getUsername());
             }
         }
+        // 零售价、成本
+        boolean priceRoles = roleStr.contains("admin") || roleStr.contains("systemManager")  || roleStr.contains("pm") || roleStr.contains("pm_leader")|| roleStr.contains("product_leader")|| roleStr.contains("yumi")| roleStr.contains("sj_cost_result")|| roleStr.contains("cost_result");
+
+
+
+
+
+
+
         baseEntity.getParams().putAll(map);
         List<Map<String, Object>> list = costEstimationApprovalMainMapper.selectCostEstimationApprovallistOfProduct(baseEntity);
 
         //循环查询出产品对应的附件图片
         for (Map<String, Object> map1 : list) {
+
+            if(!priceRoles){
+                map1.put("msrp", null);
+                map1.put("msrpRange", null);
+            }
+
             Long productId = Long.parseLong(map1.get("productId").toString());
             List<Map<String,Object>> costEstimationProduct = costEstimationProductMapper.selectCostEstimationProductFileById(productId);
             if (costEstimationProduct != null) {
