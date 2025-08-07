@@ -615,7 +615,7 @@ function submitForm () {
   proxy.$refs["userRef"].validate(valid => {
     if (valid) {
       if (form.value.userId != undefined) {
-        form.value.selfSonIds = chooseUser.value.selection.length == 0 ? null : chooseUser.value.selection.map(item => item.userId).join(',');
+        form.value.selfSonIds = form.value.selfSonIds.length == 0 ? null : form.value.selfSonIds.map(item => item.userId).join(',');
         updateUser(form.value).then(response => {
           proxy.$modal.msgSuccess("修改成功");
           open.value = false;
@@ -624,7 +624,7 @@ function submitForm () {
           form.value.selfSonIds = [];
         });
       } else {
-        form.value.selfSonIds = chooseUser.value.selection.length == 0 ? null : chooseUser.value.selection.map(item => item.userId).join(',');
+        form.value.selfSonIds = form.value.selfSonIds.length == 0 ? null : form.value.selfSonIds.map(item => item.userId).join(',');
         addUser(form.value).then(response => {
           proxy.$modal.msgSuccess("新增成功");
           open.value = false;
