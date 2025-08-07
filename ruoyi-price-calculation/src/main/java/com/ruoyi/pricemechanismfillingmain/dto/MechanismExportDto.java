@@ -3,6 +3,9 @@ package com.ruoyi.pricemechanismfillingmain.dto;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.ruoyi.common.annotation.Excel;
 import com.ruoyi.common.core.domain.BaseEntity;
+import com.ruoyi.common.utils.BigDecimalThreeDecimalConverter;
+import com.ruoyi.common.utils.PercentageConverter;
+import com.ruoyi.common.utils.StringPercentageConverter;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.Getter;
@@ -109,54 +112,54 @@ public class MechanismExportDto extends BaseEntity {
     private Date liveTime;
 
     /** 坑产预估 */
-    @Excel(name = "坑产预估")
+    @Excel(name = "坑产预估", handler = BigDecimalThreeDecimalConverter.class)
     private BigDecimal pitProductionEstimation;
 
     /** 坑位费 */
-    @Excel(name = "坑位费")
+    @Excel(name = "坑位费", handler = BigDecimalThreeDecimalConverter.class)
     private BigDecimal pitFee;
 
     /** 佣金比例(%) */
-    @Excel(name = "佣金比例(%)")
+    @Excel(name = "佣金比例(%)",handler = PercentageConverter.class)
     private BigDecimal commissionRate;
 
     /** Roi */
-    @Excel(name = "Roi")
+    @Excel(name = "Roi", handler = BigDecimalThreeDecimalConverter.class)
     private BigDecimal roi;
 
     /** 页面标价 */
-    @Excel(name = "页面标价")
+    @Excel(name = "页面标价", handler = BigDecimalThreeDecimalConverter.class)
     private BigDecimal pagePrice;
 
-    @Excel(name = "机制直播价")
+    @Excel(name = "机制直播价", handler = BigDecimalThreeDecimalConverter.class)
     private BigDecimal livePrice;
 
     /** 套装折扣率 */
-    @Excel(name = "套装折扣率")
+    @Excel(name = "套装折扣率", handler = PercentageConverter.class)
     private BigDecimal packageDiscountRate;
 
     /** 活动：跨店满 */
-    @Excel(name = "活动：跨店满")
+    @Excel(name = "活动：跨店满", handler = BigDecimalThreeDecimalConverter.class)
     private BigDecimal activityCrossStoreFull;
 
     /** 活动：跨店减 */
-    @Excel(name = "活动：跨店减")
+    @Excel(name = "活动：跨店减", handler = BigDecimalThreeDecimalConverter.class)
     private BigDecimal activityCrossStoreReduction;
 
     /** 活动：优惠券 */
-    @Excel(name = "活动：优惠券")
+    @Excel(name = "活动：优惠券", handler = BigDecimalThreeDecimalConverter.class)
     private BigDecimal activityCoupon;
 
     /** 活动：红包 */
-    @Excel(name = "活动：红包")
+    @Excel(name = "活动：红包", handler = BigDecimalThreeDecimalConverter.class)
     private BigDecimal activityRedEnvelope;
 
     /** 活动：购物金冲 */
-    @Excel(name = "活动：购物金冲")
+    @Excel(name = "活动：购物金冲", handler = BigDecimalThreeDecimalConverter.class)
     private BigDecimal activityShoppingGoldRecharge;
 
     /** 活动：购物金得 */
-    @Excel(name = "活动：购物金得")
+    @Excel(name = "活动：购物金得", handler = BigDecimalThreeDecimalConverter.class)
     private BigDecimal activityShoppingGoldEarned;
 
     /** 是88vip（0: 是 1:否） */
@@ -164,7 +167,7 @@ public class MechanismExportDto extends BaseEntity {
     private Integer has88vip;
 
     /** 顾客最低到手价 */
-    @Excel(name = "顾客最低到手价")
+    @Excel(name = "顾客最低到手价", handler = BigDecimalThreeDecimalConverter.class)
     private BigDecimal minPurchasePrice;
 
     /** 活动详情(来源实际活动拼接) */
@@ -201,23 +204,23 @@ public class MechanismExportDto extends BaseEntity {
     @Excel(name = "单支核算")
     private String singlePriceStatus;
 
-    @Excel(name = "零售总价")
+    @Excel(name = "零售总价", handler = BigDecimalThreeDecimalConverter.class)
     private BigDecimal retailTotalPrice;
 
     /** 直播价税后收入 */
-    @Excel(name = "直播价税后收入")
+    @Excel(name = "直播价税后收入", handler = BigDecimalThreeDecimalConverter.class)
     private BigDecimal liveStreamingRevenueAfterTax;
 
     /** 最低价税后收入 */
-    @Excel(name = "最低价税后收入")
+    @Excel(name = "最低价税后收入", handler = BigDecimalThreeDecimalConverter.class)
     private BigDecimal lowestPostTaxIncome;
 
     /** 直播价毛利率 */
-    @Excel(name = "直播价毛利率")
+    @Excel(name = "直播价毛利率", handler = StringPercentageConverter.class)
     private String def1;
 
     /** 最低价毛利率 */
-    @Excel(name = "最低价毛利率")
+    @Excel(name = "最低价毛利率", handler = StringPercentageConverter.class)
     private String def2;
 
     /** 货品编号 */
@@ -237,7 +240,7 @@ public class MechanismExportDto extends BaseEntity {
     private String materialSpecification;
 
     /** 价格 */
-    @Excel(name = "价格")
+    @Excel(name = "价格", handler = BigDecimalThreeDecimalConverter.class)
     private BigDecimal materialPrice;
 
     /** 数量 */
@@ -283,11 +286,11 @@ public class MechanismExportDto extends BaseEntity {
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private Date updateTime;
 
-//    @Excel(name = "开始时间", width = 30, dateFormat = "yyyy-MM-dd HH:mm:ss")
+    //    @Excel(name = "开始时间", width = 30, dateFormat = "yyyy-MM-dd HH:mm:ss")
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private Date startTime;
 
-//    @Excel(name = "结束时间", width = 30, dateFormat = "yyyy-MM-dd HH:mm:ss")
+    //    @Excel(name = "结束时间", width = 30, dateFormat = "yyyy-MM-dd HH:mm:ss")
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private Date endTime;
 
@@ -306,4 +309,6 @@ public class MechanismExportDto extends BaseEntity {
 //    @Excel(name = "零售总价")
 //    private BigDecimal retailTotalPrice;
 //    private BigDecimal retailTotalPrice;
+
+
 }
