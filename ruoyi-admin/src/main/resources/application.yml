@@ -9,7 +9,7 @@ spring:
   # 文件上传
   servlet:
     multipart:
-      # 单个文件大小
+      # 单个文件大小限制
       max-file-size: 8024MB
       # 设置总上传的文件大小
       max-request-size: 20480MB
