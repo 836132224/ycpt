@@ -36,7 +36,8 @@
     </el-form>
     <!--  底部  -->
     <div class="el-login-footer">
-      <!-- <span>Copyright © 2018-2025 ruoyi.vip All Rights Reserved.</span> -->
+      <span>Copyright @ 2022 西安巨子生物基因技术股份有限公司 <a href="https://beian.miit.gov.cn" target="_blank">陕ICP备09009629号-1</a>
+      </span>
     </div>
   </div>
 </template>
@@ -302,7 +303,7 @@ getCookie();
   height: 40px;
   line-height: 40px;
   position: fixed;
-  bottom: 0;
+  bottom: 40px;
   width: 100%;
   text-align: center;
   color: #fff;
