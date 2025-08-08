@@ -323,6 +323,9 @@ public class SysUserServiceImpl implements ISysUserService
         // 新增用户与岗位管理
         insertUserPost(user);
         //更新用戶
+        if(StringUtils.isEmpty(user.getSelfSonIds())){
+            user.setSelfSonIds("");
+        }
         int i1 = userMapper.updateUser(user);
 
         //删除所有父层级是当前用户的所有子用户

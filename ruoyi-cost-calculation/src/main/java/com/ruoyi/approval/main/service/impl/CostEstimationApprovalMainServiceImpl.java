@@ -397,16 +397,22 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
             }
         }
 
-        for (SysRole sysRole : sysRoleList) {
-            String roleKey = sysRole.getRoleKey();
-            if (roleKey.contains("pm_leader")) {
-                //权限SQL拼接
-                map.put("isPmLeader", "true");
-                //获取当前登录用户下的飞书下级列表
-                sysUsers = sysUserMapper.selectFeishuSonListByUserId(SecurityUtils.getUserId());
-                break;
-            }
-        }
+//        for (SysRole sysRole : sysRoleList) {
+//            String roleKey = sysRole.getRoleKey();
+//            if (roleKey.contains("pm_leader")) {
+//                //权限SQL拼接
+//                map.put("isPmLeader", "true");
+//                // 获取当前登录用户下的飞书下级列表
+//                // sysUsers = sysUserMapper.selectFeishuSonListByUserId(SecurityUtils.getUserId());
+//
+//                //获取当前登录用户下的自定义下级列表
+//
+//
+//                break;
+//            }
+//        }
+
+        sysUsers = sysUserMapper.selectSelfSonListByUserId(SecurityUtils.getUserId());
 
         //拼接权限SQL
         for (SysUser sysUser : sysUsers) {

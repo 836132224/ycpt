@@ -258,6 +258,28 @@
     </el-dialog>
     <!-- 选择下级员工 -->
     <el-dialog title="选择下级员工" v-model="chooseUser.open" width="70%" append-to-body draggable destroy-on-close>
+      <el-form :model="chooseUser.queryParams" ref="queryRef" :inline="true" v-show="showSearch" label-width="68px">
+        <el-row :gutter="20">
+          <el-col :xs="24" :sm="24" :md="12" :lg="8" :xl="6">
+            <el-form-item label="用户昵称" prop="userName">
+              <el-input v-model="chooseUser.queryParams.userName" placeholder="请输入用户昵称" clearable style="width: 240px"
+                @keyup.enter="handleQueryChoose" />
+            </el-form-item>
+          </el-col>
+          <el-col :xs="24" :sm="24" :md="12" :lg="8" :xl="6">
+            <el-form-item label="手机号码" prop="phonenumber">
+              <el-input v-model="chooseUser.queryParams.phonenumber" placeholder="请输入手机号码" clearable
+                style="width: 240px" @keyup.enter="handleQueryChoose" />
+            </el-form-item>
+          </el-col>
+          <el-col :xs="24" :sm="24" :md="12" :lg="8" :xl="6">
+            <el-form-item>
+              <el-button type="primary" icon="Search" @click="handleQueryChoose">搜索</el-button>
+              <el-button icon="Refresh" @click="resetQueryChoose">重置</el-button>
+            </el-form-item>
+          </el-col>
+        </el-row>
+      </el-form>
       <el-table v-loading="loading" :data="chooseUser.userList" @selection-change="handleChooseUser" row-key="userId"
         ref="chooseUserRef">
         <el-table-column type="selection" width="50" align="center" :reserve-selection="true" />
@@ -431,6 +453,10 @@ function handleQuery () {
   queryParams.value.pageNum = 1;
   getList();
 };
+function handleQueryChoose () {
+  chooseUser.value.queryParams.pageNum = 1;
+  chooseUser.value.getList();
+};
 
 /** 重置按钮操作 */
 function resetQuery () {
@@ -440,7 +466,12 @@ function resetQuery () {
   proxy.$refs.deptTreeRef.setCurrentKey(null);
   handleQuery();
 };
-
+function resetQueryChoose () {
+  chooseUser.value.queryParams.userName = undefined;
+  chooseUser.value.queryParams.phonenumber = undefined;
+  chooseUser.value.queryParams.pageNum = 1;
+  chooseUser.value.getList();
+};
 /** 删除按钮操作 */
 function handleDelete (row) {
   const userIds = row.userId || ids.value;

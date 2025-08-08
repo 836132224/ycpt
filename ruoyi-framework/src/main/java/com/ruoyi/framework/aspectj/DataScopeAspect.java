@@ -65,6 +65,8 @@ public class DataScopeAspect
      * 数据权限过滤关键字
      */
     public static final String DATA_SCOPE = "dataScope";
+    public static final String DATA_SCOPE_ROLES = "dataScopeRoles";
+    public static final String DATA_SCOPE_USERID = "dataScopeUserId";
     public static final String DATA_SCOPE_SELF_PARAM = "dataScopeSelf";
 
     private static final Logger log = LoggerFactory.getLogger(DataScopeAspect.class);
@@ -81,12 +83,28 @@ public class DataScopeAspect
 
     protected void handleDataScope(final JoinPoint joinPoint, DataScope controllerDataScope)
     {
-
         // 获取当前的用户
         LoginUser loginUser = SecurityUtils.getLoginUser();
+
         if (StringUtils.isNotNull(loginUser))
         {
+            String pmcaiwuStr = "";
             SysUser currentUser = loginUser.getUser();
+            List<SysRole> sysRoleList = loginUser.getUser().getRoles();
+
+            for (SysRole sysRole : sysRoleList) {
+                String roleKey = sysRole.getRoleKey();
+                pmcaiwuStr += roleKey;
+            }
+            Object params1 = joinPoint.getArgs()[0];
+            if (StringUtils.isNotNull(params1) && params1 instanceof BaseEntity) {
+                BaseEntity baseEntity = (BaseEntity) params1;
+                baseEntity.getParams().put(DATA_SCOPE_ROLES, pmcaiwuStr);
+                baseEntity.getParams().put(DATA_SCOPE_USERID, loginUser.getUserId());
+            }
+
+
+
             // 如果是超级管理员，则不过滤数据
             if (StringUtils.isNotNull(currentUser) && !currentUser.isAdmin())
             {
@@ -104,6 +122,10 @@ public class DataScopeAspect
                     }
                 }
             }
+
+
+
+
         }
     }
 
@@ -256,7 +278,6 @@ public class DataScopeAspect
                 baseEntity.getParams().put("dataSourceAlias", dataSourceAlias);
             }
         }
-
     }
 
 

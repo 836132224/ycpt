@@ -3,7 +3,7 @@
         PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.ruoyi.approval.main.mapper.CostEstimationApprovalMainMapper">
-
+<!-- 3 -->
     <resultMap type="CostEstimationApprovalMain" id="CostEstimationApprovalMainResult">
         <result property="id"    column="id"    />
         <result property="createTime"    column="create_time"    />
@@ -78,26 +78,46 @@
         </where>
         <if test="params.approvalNode != null  and params.approvalNode != '' and params.isManager != 'true'">
             and cost_estimation_approval_main.id in (
-            SELECT
-            approval_id
-            from
-            cost_estimation_approval_details detail
-            left join
-            cost_estimation_approval_details_flow flow
-            on detail.id = flow.approval_details_id
-            and detail.del_flag = '0'
-            and flow.del_flag = '0'
-            where 1=1
-            and flow.approval_node = #{params.approvalNode}
-            and flow.login_name = #{params.loginName}
-            )
-            <!-- 数据范围过滤 -->
-            ${params.dataScopeSelf}
+                SELECT
+                approval_id
+                from
+                cost_estimation_approval_details detail
+                left join
+                cost_estimation_approval_details_flow flow
+                on detail.id = flow.approval_details_id
+                and detail.del_flag = '0'
+                and flow.del_flag = '0'
+                where 1=1
+                and flow.approval_node = #{params.approvalNode}
+                and flow.login_name = #{params.loginName}
+                )
+                <!-- 数据范围过滤 -->
+                ${params.dataScopeSelf}
         </if>
         <if test="params.approvalNode == null  or params.approvalNode == ''">
             <if test="params.useDataScope == '' or params.useDataScope == null">
+
+                <if test="@org.apache.commons.lang3.StringUtils@containsIgnoreCase(params.dataScopeRoles, 'pm')
+                    and !@org.apache.commons.lang3.StringUtils@containsIgnoreCase(params.dataScopeRoles, 'cost_result')
+                    and !@org.apache.commons.lang3.StringUtils@containsIgnoreCase(params.dataScopeRoles, 'product_leader')
+                    and !@org.apache.commons.lang3.StringUtils@containsIgnoreCase(params.dataScopeRoles, 'quotation')
+                    and !@org.apache.commons.lang3.StringUtils@containsIgnoreCase(params.dataScopeRoles, 'admin')
+                    and !@org.apache.commons.lang3.StringUtils@containsIgnoreCase(params.dataScopeRoles, 'systemManager')">
+                    and (
+                    u.user_id = #{params.dataScopeUserId}
+                    OR u.user_id IN (SELECT user_id FROM mysql_38.price_calculation_dev.sys_user WHERE find_in_set(#{params.dataScopeUserId}, self_leader_ancestors))
+                    )
+                </if>
+
                 <!-- 数据范围过滤 -->
-                ${params.dataScope}
+                <if test="  @org.apache.commons.lang3.StringUtils@containsIgnoreCase(params.dataScopeRoles, 'cost_result')
+                    or @org.apache.commons.lang3.StringUtils@containsIgnoreCase(params.dataScopeRoles, 'product_leader')
+                    or @org.apache.commons.lang3.StringUtils@containsIgnoreCase(params.dataScopeRoles, 'quotation')
+                    or @org.apache.commons.lang3.StringUtils@containsIgnoreCase(params.dataScopeRoles, 'admin')
+                    or @org.apache.commons.lang3.StringUtils@containsIgnoreCase(params.dataScopeRoles, 'systemManager')">
+                    ${params.dataScope}
+                </if>
+
             </if>
 
         </if>
@@ -577,9 +597,19 @@
                 and
                 (
                 FIND_IN_SET(#{params.username}, concat(b1.def16Name,',',b1.def18LoginName,',',b1.def20LoginName,',',b1.def22LoginName,',',b1.def24LoginName))
-                <if test="params.isPmLeader == 'true'">
+                <!-- <if test="params.isPmLeader == 'true'">
                     ${params.sqlStr}
                 </if>
+                -->
+            <if test="@org.apache.commons.lang3.StringUtils@containsIgnoreCase(params.dataScopeRoles, 'pm')
+                    and !@org.apache.commons.lang3.StringUtils@containsIgnoreCase(params.dataScopeRoles, 'cost_result')
+                    and !@org.apache.commons.lang3.StringUtils@containsIgnoreCase(params.dataScopeRoles, 'product_leader')
+                    and !@org.apache.commons.lang3.StringUtils@containsIgnoreCase(params.dataScopeRoles, 'quotation')
+                    and !@org.apache.commons.lang3.StringUtils@containsIgnoreCase(params.dataScopeRoles, 'admin')
+                    and !@org.apache.commons.lang3.StringUtils@containsIgnoreCase(params.dataScopeRoles, 'systemManager')">
+                ${params.sqlStr}
+            </if>
+
                 )
             </if>
             <if test="params.productCode != null and params.productCode != ''">

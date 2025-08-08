@@ -21,6 +21,9 @@ public interface SysUserMapper
     public List<SysUser> selectUserList(SysUser sysUser);
 
     public List<SysUser> selectFeishuSonListByUserId(String userId);
+    public List<SysUser> selectSelfSonListByUserId(String userId);
+
+
 
     /**
      * 根据条件分页查询已配用户角色列表
