@@ -3,7 +3,7 @@
         PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.ruoyi.approval.main.mapper.CostEstimationApprovalMainMapper">
-<!-- 1 -->
+<!-- 2 -->
     <resultMap type="CostEstimationApprovalMain" id="CostEstimationApprovalMainResult">
         <result property="id"    column="id"    />
         <result property="createTime"    column="create_time"    />
