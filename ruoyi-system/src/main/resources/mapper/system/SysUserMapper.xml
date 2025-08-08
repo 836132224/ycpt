@@ -189,6 +189,14 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
 		where find_in_set(#{userId}, ancestors)
 	</select>
 
+	<select id="selectSelfSonListByUserId" parameterType="String" resultMap="SysUserResult">
+		select *
+		from sys_user
+		where find_in_set(#{userId}, self_leader_ancestors)
+	</select>
+
+
+
 
 	<select id="selectUserById" parameterType="String" resultMap="SysUserResult">
 		<include refid="selectUserVo"/>
@@ -236,9 +244,9 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
  			<if test="feishuUnionId != null and feishuUnionId != ''">feishu_union_id,</if>
  			<if test="feishuUserId != null and feishuUserId != ''">feishu_user_id,</if>
  			<if test="feishuGlobalUserid != null and feishuGlobalUserid != ''">feishu_global_userid,</if>
-			<if test="selfLeaderId != null and selfLeaderId != ''">self_leader_id,</if>
-			<if test="selfLeaderAncestors != null and selfLeaderAncestors != ''">self_leader_ancestors,</if>
-			<if test="selfSonIds != null and selfSonIds != ''">self_son_ids,</if>
+			<if test="selfLeaderId != null">self_leader_id,</if>
+			<if test="selfLeaderAncestors != null ">self_leader_ancestors,</if>
+			<if test="selfSonIds != null ">self_son_ids,</if>
  			create_time
  		)values(
  			<if test="userId != null and userId != ''">#{userId},</if>
@@ -296,7 +304,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
  			<if test="feishuGlobalUserid != null">feishu_global_userid = #{feishuGlobalUserid},</if>
 			self_leader_id = #{selfLeaderId},
 			self_leader_ancestors = #{selfLeaderAncestors},
-			self_son_ids = #{selfSonIds},
+			<if test="selfSonIds != null">self_son_ids = #{selfSonIds},</if>
  			update_time = sysdate()
  		</set>
  		where user_id = #{userId}
@@ -313,8 +321,6 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
 	<update id="updateUserSelfSonAncestors" parameterType="SysUser">
 		UPDATE sys_user
 		set self_leader_ancestors = append_ancestors_self_user_leader(user_id,self_leader_id)
-		where 1=1
-		and user_id = #{userId}
 	</update>
 
 	<update id="updateUserStatus" parameterType="SysUser">
