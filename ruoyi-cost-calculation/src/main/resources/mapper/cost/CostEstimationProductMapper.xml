@@ -137,7 +137,11 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
                     and !@org.apache.commons.lang3.StringUtils@containsIgnoreCase(params.dataScopeRoles, 'systemManager')">
                 and (
                     u.user_id = #{params.dataScopeUserId}
-                    OR u.user_id IN (SELECT user_id FROM mysql_38.price_calculation_dev.sys_user WHERE find_in_set(#{params.dataScopeUserId}, self_leader_ancestors))
+                    OR u.user_id IN (SELECT user_id FROM
+                    <if test="params.dataSourceAlias != null and params.dataSourceAlias != ''">
+                        ${params.dataSourceAlias}
+                    </if>
+                    sys_user WHERE find_in_set(#{params.dataScopeUserId}, self_leader_ancestors))
                 )
             </if>
 
