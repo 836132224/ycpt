@@ -2,7 +2,7 @@
   <div class="app-container">
     <el-row :gutter="20">
       <splitpanes :horizontal="appStore.device === 'mobile'" class="default-theme">
-        <!--部门数据-->
+        部门数据
         <pane size="16">
           <el-col>
             <div class="head-container">
