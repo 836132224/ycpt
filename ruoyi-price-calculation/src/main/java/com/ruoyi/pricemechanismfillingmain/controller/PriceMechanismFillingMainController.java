@@ -56,6 +56,15 @@ public class PriceMechanismFillingMainController extends BaseController {
     // 最大暂存数量常量
     private static final int MAX_TEMP_SAVE_COUNT = 3;
 
+
+    @PostMapping("/calGross")
+    @Anonymous
+    public AjaxResult calGross() {
+        int result = priceMechanismFillingMainService.calGross();
+        return AjaxResult.success("计算成功");
+    }
+
+
     /**
      * 获取用户详情信息
      *
@@ -329,13 +338,13 @@ public class PriceMechanismFillingMainController extends BaseController {
     private void batchCopyActivitiesAndMaterials(List<PriceMechanismActivity> activities, String newMechanismId) {
         for (PriceMechanismActivity activity : activities) {
             // 生成新活动ID
-            String newActivityId = generateUUID();
-            activity.setId(newActivityId);
+            String acitvityId = SequenceGenerator.getNextSequenceId();
+            activity.setId(acitvityId);
             activity.setMechanismId(newMechanismId);
             priceMechanismActivityService.insertPriceMechanismActivity(activity);
 
             // 批量处理物料
-            batchCopyMaterials(activity.getMaterials(), newActivityId);
+            batchCopyMaterials(activity.getMaterials(), acitvityId);
         }
     }
 

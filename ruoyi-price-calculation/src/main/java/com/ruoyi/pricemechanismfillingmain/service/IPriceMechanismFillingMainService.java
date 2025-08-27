@@ -95,4 +95,7 @@ public interface IPriceMechanismFillingMainService {
     PriceMechanismFillingMain insertApprovalPriceMechanism(PriceMechanismFillingRequestDto priceMechanismFillingMain);
 
     int updateEndTimeByInstanceId(PriceMechanismFillingMain priceMechanismFillingMain);
+
+    int calGross();
+
 }
