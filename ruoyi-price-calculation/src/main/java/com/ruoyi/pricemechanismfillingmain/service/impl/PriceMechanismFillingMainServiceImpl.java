@@ -1,9 +1,11 @@
 package com.ruoyi.pricemechanismfillingmain.service.impl;
 
+import com.alibaba.fastjson2.JSONObject;
 import com.ruoyi.common.core.domain.entity.SysDept;
 import com.ruoyi.common.core.domain.entity.SysUser;
 import com.ruoyi.common.utils.SecurityUtils;
 import com.ruoyi.common.utils.SequenceGenerator;
+import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.pricemechanismfillingmain.domain.PriceMechanismActivity;
 import com.ruoyi.pricemechanismfillingmain.domain.PriceMechanismActivityMaterial;
 import com.ruoyi.pricemechanismfillingmain.domain.PriceMechanismFillingMain;
@@ -18,6 +20,7 @@ import com.ruoyi.pricemechanismfillingmain.service.IPriceMechanismFillingMainSer
 import com.ruoyi.system.service.ISysDeptService;
 import com.ruoyi.system.service.ISysRoleService;
 import com.ruoyi.untils.ValidationUtils;
+import com.ruoyi.untils.service.impl.CalculationServiceUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.beans.BeanUtils;
@@ -46,6 +49,9 @@ public class PriceMechanismFillingMainServiceImpl implements IPriceMechanismFill
 
     @Autowired
     private ISysRoleService sysRoleService;
+
+    @Autowired
+    private CalculationServiceUtils calculationServiceUtils;
 
     /**
      * 查询价格机制填报主列表
@@ -483,8 +489,8 @@ public class PriceMechanismFillingMainServiceImpl implements IPriceMechanismFill
         List<PriceMechanismActivity> list = new ArrayList<>();
         for (PriceMechanismActivity priceMechanismActivity : priceMechanismActivityList) {
             String id = priceMechanismActivity.getId();
-            String newId = UUID.randomUUID().toString().replace("-", "");
-            priceMechanismActivity.setId(newId);
+            String activityId = com.ruoyi.untils.SequenceGenerator.getNextSequenceId();
+            priceMechanismActivity.setId(activityId);
             priceMechanismActivity.setMechanismId("");
             priceMechanismActivity.setActivityCrossStoreFull(null);
             priceMechanismActivity.setActivityCrossStoreReduction(null);
@@ -507,7 +513,7 @@ public class PriceMechanismFillingMainServiceImpl implements IPriceMechanismFill
             List<PriceMechanismActivityMaterial> newMaterials = new ArrayList<>();
             for (PriceMechanismActivityMaterial material : materials) {
                 material.setId(UUID.randomUUID().toString().replace("-", ""));
-                material.setActivityId(newId);
+                material.setActivityId(activityId);
                 newMaterials.add(material);
             }
             priceMechanismActivity.setMaterials(newMaterials);
@@ -610,6 +616,73 @@ public class PriceMechanismFillingMainServiceImpl implements IPriceMechanismFill
     @Override
     public int updateEndTimeByInstanceId(PriceMechanismFillingMain priceMechanismFillingMain) {
         return priceMechanismFillingMainMapper.updateEndTimeByInstanceId(priceMechanismFillingMain);
+    }
+
+    /**
+     * 计算毛利率
+     * @return
+     */
+    @Override
+    public int calGross() {
+        //1、获取机制主数据
+        PriceMechanismFillingMain priceMechanismFillingMain = new PriceMechanismFillingMain();
+        List<PriceMechanismFillingMain> mainList = priceMechanismFillingMainMapper.selectPriceMechanismFillingMainList(priceMechanismFillingMain);
+        for (PriceMechanismFillingMain mechanismFillingMain : mainList) {
+            String mainId = mechanismFillingMain.getId();
+            String promotionLevelKey = mechanismFillingMain.getPromotionLevelKey();
+            Integer mechanismType = mechanismFillingMain.getMechanismType();
+            List<PriceMechanismActivity> priceMechanismActivities = priceMechanismActivityMapper.selectPriceMechanismActivityByMechanismId(mainId);
+            for (PriceMechanismActivity priceMechanismActivity : priceMechanismActivities) {
+                //获取活动id
+                String activityId = priceMechanismActivity.getId();
+                //税后直播价
+                BigDecimal livePrice = priceMechanismActivity.getLivePrice();
+                //税后最低价
+                BigDecimal lowestPrice = priceMechanismActivity.getMinPurchasePrice();
+                List<PriceMechanismActivityMaterial> materials = new ArrayList<>();
+                List<PriceMechanismActivityMaterial> materialList = priceMechanismActivityMaterialMapper.selectByForeignKey(activityId);
+                for (PriceMechanismActivityMaterial priceMechanismActivityMaterial : materialList) {
+                    PriceMechanismActivityMaterial material = new PriceMechanismActivityMaterial();
+                    String materialCode = priceMechanismActivityMaterial.getMaterialCode();
+                    Integer materialNum = priceMechanismActivityMaterial.getMaterialNum();
+                    String materialPropertiesKey = priceMechanismActivityMaterial.getMaterialPropertiesKey();
+                    material.setMaterialCode(materialCode);
+                    material.setMaterialNum(materialNum);
+                    material.setMaterialPropertiesKey(materialPropertiesKey);
+                    materials.add(material);
+                }
+                JSONObject jsonObject = new JSONObject();
+                jsonObject.put("promotionLevel", promotionLevelKey);
+                jsonObject.put("mechanismType", mechanismType);
+                jsonObject.put("price", livePrice);
+                jsonObject.put("materials", materials);
+                //直播价毛利率
+                Map<String, Object> liveGrossMargin = calculationServiceUtils.grossMargin(jsonObject.toJSONString());
+                log.info("直播价毛利率:{}",liveGrossMargin);
+
+                String liveValue = liveGrossMargin.get("value").toString();
+                String liveStatus = liveGrossMargin.get("status").toString();
+                jsonObject.put("price", lowestPrice);
+                //最低价毛利率
+                Map<String, Object> lowestGrossMargin = calculationServiceUtils.grossMargin(jsonObject.toJSONString());
+                log.info("最低价毛利率:{}", lowestGrossMargin);
+                String lowestValue = lowestGrossMargin.get("value").toString();
+                String lowestStatus = lowestGrossMargin.get("status").toString();
+                PriceMechanismActivity activity = new PriceMechanismActivity();
+                activity.setId(activityId);
+                activity.setLiveFinalEvaluationResult(liveStatus);
+                activity.setDef1(liveValue);
+                activity.setLowestFinalEvaluationResult(lowestStatus);
+                activity.setDef2(lowestValue);
+                if(!liveStatus.equals("error") && !lowestStatus.equals("error")
+                        && !liveValue.equals("0") && !lowestValue.equals("0")){
+                    int i = priceMechanismActivityMapper.updatePriceMechanismActivity(activity);
+                    log.info("更新数据:{}", i+"行数据更新成功");
+                }
+
+            }
+        }
+        return 1;
     }
 
     private PriceMechanismFillingMain handleApprovalSelfBroadcast(PriceMechanismFillingRequestDto requestDto,

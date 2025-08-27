@@ -15,6 +15,7 @@ import com.ruoyi.pricemechanismfillingmain.mapper.PriceMechanismFillingMainMappe
 import com.ruoyi.pricemechanismfillingmain.service.IPriceMechanismActivityService;
 import com.ruoyi.untils.SequenceGenerator;
 import com.ruoyi.untils.service.impl.CalculationServiceUtils;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -27,6 +28,7 @@ import java.util.*;
 import java.util.concurrent.atomic.AtomicInteger;
 
 @Service
+@Slf4j
 public class PriceMechanismActivityServiceImpl implements IPriceMechanismActivityService {
 
     @Autowired
@@ -278,7 +280,6 @@ public class PriceMechanismActivityServiceImpl implements IPriceMechanismActivit
         return AjaxResult.success(resultList);
     }
 
-    // 处理达播活动
     private void processExpertBroadcastActivity(PriceMechanismActivityDto dto,
                                                 PriceMechanismActivity activity,
                                                 String promotionLevelKey,
@@ -502,6 +503,7 @@ public class PriceMechanismActivityServiceImpl implements IPriceMechanismActivit
         activity.setDef1(liveGrossMargin);
         activity.setDef2(lowGrossMargin);
     }
+
 
     // 计算最终价格（考虑所有折扣）
     private BigDecimal calculateFinalPrice(PriceMechanismActivityDto dto) {
