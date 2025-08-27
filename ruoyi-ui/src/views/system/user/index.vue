@@ -2,7 +2,7 @@
   <div class="app-container">
     <el-row :gutter="20">
       <splitpanes :horizontal="appStore.device === 'mobile'" class="default-theme">
-        <!--部门数据-->
+        <!-- 部门数据 -->
         <pane size="16">
           <el-col>
             <div class="head-container">
@@ -669,15 +669,22 @@ function submitForm () {
 };
 async function openUserList () {
   chooseUser.value.open = true;
-  if (chooseUser.value.userList.length === 0) {
-    await chooseUser.value.getList();
-  }
+  chooseUser.value.queryParams.pageNum = 1;
+  chooseUser.value.queryParams.pageSize = 10;
+  chooseUser.value.queryParams.userName = undefined;
+  chooseUser.value.queryParams.phonenumber = undefined;
+  console.log(form.value.selfSonIds);
+  console.log(chooseUser.value.userList);
+
+  await chooseUser.value.getList();
   await nextTick();
   chooseUserRef.value?.clearSelection();
   form.value.selfSonIds.forEach(res => {
     const targetRow = chooseUser.value.userList.find(
       item => item.userId === res.userId
     );
+    console.log(targetRow);
+
     if (targetRow) {
       chooseUserRef.value?.toggleRowSelection(targetRow, true);
     }
@@ -696,7 +703,17 @@ function handleChooseUser (selection) {
   });
 }
 function submitChooseUser () {
-  form.value.selfSonIds = chooseUser.value.selection
+  const arr = form.value.selfSonIds.concat(chooseUser.value.selection)
+  // 使用 Map 存储已出现过的 ID
+  const uniqueMap = new Map();
+  form.value.selfSonIds = arr.filter(item => {
+    if (!uniqueMap.has(item.userId)) {
+      uniqueMap.set(item.userId, true); // 标记该 ID 已出现
+      return true; // 保留当前对象
+    }
+    return false;
+  });
+  // form.value.selfSonIds = [...new Set(arr)];
   console.log(form.value.selfSonIds);
   chooseUser.value.open = false;
 }
