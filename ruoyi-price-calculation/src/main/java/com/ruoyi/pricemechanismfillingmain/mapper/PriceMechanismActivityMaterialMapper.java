@@ -9,6 +9,7 @@ import com.ruoyi.pricemechanismfillingmain.dto.MechanismExportDto;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
+import java.util.Date;
 import java.util.List;
 
 @Mapper
@@ -72,6 +73,10 @@ public interface PriceMechanismActivityMaterialMapper  {
     int  deletePriceMechanismActivityMaterialByForeignKey(String id);
 
     List<PriceMechanismActivityMaterial> selectDetail(@Param("activityId") String activityId,
+                                                      @Param("promotionLevelName") String promotionLevelName);
+
+    List<PriceMechanismActivityMaterial> selectNewDetail(@Param("activityId") String activityId,
+                                                      @Param("createTime") Date createTime,
                                                       @Param("promotionLevelName") String promotionLevelName);
 
     // PriceMechanismActivityMaterialMapper.java
