@@ -193,6 +193,13 @@
         FROM price_mechanism_activity
         WHERE DATE(create_time) = DATE(NOW())
     </select>
+    <select id="selectMainIdAndCreateTime" resultMap="PriceMechanismActivityResult">
+        select
+        <include refid="PriceMechanismActivityColumns"/>
+        from price_mechanism_activity
+        where mechanism_id = #{mechanismId} and create_time = #{createTime}
+        order by create_time desc
+    </select>
 
 
     <insert id="insertPriceMechanismActivity" useGeneratedKeys="true" keyProperty="id">
