@@ -4,8 +4,6 @@ import com.alibaba.fastjson2.JSONObject;
 import com.ruoyi.common.core.domain.entity.SysDept;
 import com.ruoyi.common.core.domain.entity.SysUser;
 import com.ruoyi.common.utils.SecurityUtils;
-import com.ruoyi.common.utils.SequenceGenerator;
-import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.pricemechanismfillingmain.domain.PriceMechanismActivity;
 import com.ruoyi.pricemechanismfillingmain.domain.PriceMechanismActivityMaterial;
 import com.ruoyi.pricemechanismfillingmain.domain.PriceMechanismFillingMain;
@@ -19,6 +17,7 @@ import com.ruoyi.pricemechanismfillingmain.mapper.PriceMechanismFillingMainMappe
 import com.ruoyi.pricemechanismfillingmain.service.IPriceMechanismFillingMainService;
 import com.ruoyi.system.service.ISysDeptService;
 import com.ruoyi.system.service.ISysRoleService;
+import com.ruoyi.untils.SequenceGenerator;
 import com.ruoyi.untils.ValidationUtils;
 import com.ruoyi.untils.service.impl.CalculationServiceUtils;
 import lombok.extern.slf4j.Slf4j;
@@ -52,6 +51,9 @@ public class PriceMechanismFillingMainServiceImpl implements IPriceMechanismFill
 
     @Autowired
     private CalculationServiceUtils calculationServiceUtils;
+
+    @Autowired
+    private SequenceGenerator sequenceGenerator;
 
     /**
      * 查询价格机制填报主列表
@@ -365,7 +367,7 @@ public class PriceMechanismFillingMainServiceImpl implements IPriceMechanismFill
     private PriceMechanismFillingMain createMainEntity(PriceMechanismFillingRequestDto dto, String userId) {
         PriceMechanismFillingMain main = new PriceMechanismFillingMain();
         BeanUtils.copyProperties(dto, main);
-        main.setId(SequenceGenerator.getNextSequenceId());
+        main.setId(com.ruoyi.common.utils.SequenceGenerator.getNextSequenceId());
         main.setUserId(userId);
         main.setCreateBy(SecurityUtils.getUsername());
         main.setCreateTime(new Date());
@@ -492,7 +494,7 @@ public class PriceMechanismFillingMainServiceImpl implements IPriceMechanismFill
         List<PriceMechanismActivity> list = new ArrayList<>();
         for (PriceMechanismActivity priceMechanismActivity : priceMechanismActivityList) {
             String id = priceMechanismActivity.getId();
-            String activityId = com.ruoyi.untils.SequenceGenerator.getNextSequenceId();
+            String activityId = sequenceGenerator.getNextSequenceId();
             priceMechanismActivity.setId(activityId);
             priceMechanismActivity.setMechanismId("");
             priceMechanismActivity.setActivityCrossStoreFull(null);

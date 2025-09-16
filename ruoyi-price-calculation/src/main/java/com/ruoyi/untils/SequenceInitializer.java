@@ -5,8 +5,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 import javax.annotation.PostConstruct;
-import java.text.SimpleDateFormat;
-import java.util.Date;
 
 @Component
 public class SequenceInitializer {
@@ -22,10 +20,10 @@ public class SequenceInitializer {
         int initialValue = (maxSeqFromDB != null) ? maxSeqFromDB : 0;
 
         // 设置 sequence 初始值
-        SequenceGenerator.getSequence().set(initialValue);
-
-        // 设置 lastDate 为今天
-        SequenceGenerator.setLastDate(new SimpleDateFormat("yyyyMMdd").format(new Date()));
+//        SequenceGenerator.getSequence().set(initialValue);
+//
+//        // 设置 lastDate 为今天
+//        SequenceGenerator.setLastDate(new SimpleDateFormat("yyyyMMdd").format(new Date()));
 
     }
 }
