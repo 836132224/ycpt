@@ -148,7 +148,7 @@
         from price_mechanism_activity_material pmam
         left join price_control_rule pcr
         on pmam.material_code = pcr.material_code
-        where pmam.activity_id = #{activityId} and pmam.create_time = #{createTime} and (pcr.promotion_level_name = #{promotionLevelName} or pcr.promotion_level_name is null);
+        where pmam.activity_id = #{activityId} and DATE(pmam.create_time) = DATE(#{createTime}) and (pcr.promotion_level_name = #{promotionLevelName} or pcr.promotion_level_name is null);
     </select>
 
     <select id="selectByActivityIds" resultMap="PriceMechanismActivityMaterialResult">
