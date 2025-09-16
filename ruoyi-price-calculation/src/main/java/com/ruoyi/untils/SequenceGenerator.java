@@ -1,61 +1,33 @@
 package com.ruoyi.untils;
 
+import com.ruoyi.common.core.redis.RedisCache;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 import java.text.SimpleDateFormat;
+import java.time.LocalDate;
 import java.util.Date;
-import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.TimeUnit;
 
 @Component("SequenceGenerator")
 public class  SequenceGenerator {
+    @Autowired
+    private RedisCache redisCache;
 
-    private static AtomicInteger sequence = new AtomicInteger();
-    private static Object lock = new Object();
+    private static final String sequence = "activity_seq";
     private static SimpleDateFormat dateFormat = new SimpleDateFormat("yyyyMMdd");
-    private static String lastDate = "";
 
-    public static String getLastDate() {
-        return lastDate;
-    }
-
-    public static void setLastDate(String lastDate) {
-        SequenceGenerator.lastDate = lastDate;
-    }
-
-    public static AtomicInteger getSequence() {
-        return sequence;
-    }
-
-    public static void setSequence(AtomicInteger sequence) {
-        SequenceGenerator.sequence = sequence;
-    }
-
-    public static String getNextSequenceId() {
-        synchronized (lock) {
+    public synchronized String getNextSequenceId() {
             String today = dateFormat.format(new Date());
-            // 如果是新的一天，则重置 sequence
-            if (!today.equals(lastDate)) {
-                sequence.set(0); // 设置初始值
-                lastDate = today;
-            }
-
-            int seq = sequence.incrementAndGet();
-//            if (seq >= 9999) {
-//                sequence.set(0);
-//                seq = sequence.incrementAndGet();
-//            }
-
-            return today + String.format("%03d", seq);
-        }
+            String key = sequence + today;
+            Long sequence = redisCache.redisTemplate.opsForValue().increment(key);
+            // 计算当天剩余天数, 确保当天自动清理过期的key
+            LocalDate now = LocalDate.now();
+            LocalDate tomorrow = now.plusDays(1);
+            long daysLeft = java.time.temporal.ChronoUnit.DAYS.between(now, tomorrow); // 剩余1天，确保当天过期
+            // 设置过期时间，确保跨月后能自动过期
+            redisCache.expire(key, daysLeft, TimeUnit.DAYS);
+            // 如果是第一次获取序列号（即sequence为1），说明是当月第一次生成单号
+            return String.format("%s%03d", today, sequence);
     }
-
-
-    public void resetSequenceAtMidnight() {
-        synchronized (SequenceGenerator.class) {
-            String today = new SimpleDateFormat("yyyyMMdd").format(new Date());
-            SequenceGenerator.setLastDate(today);
-            SequenceGenerator.getSequence().set(0);
-        }
-    }
-
 }

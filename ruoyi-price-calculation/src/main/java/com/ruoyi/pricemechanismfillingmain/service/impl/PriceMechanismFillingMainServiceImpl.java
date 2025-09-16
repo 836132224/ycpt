@@ -5,7 +5,6 @@ import com.ruoyi.common.core.domain.entity.SysDept;
 import com.ruoyi.common.core.domain.entity.SysUser;
 import com.ruoyi.common.utils.SecurityUtils;
 import com.ruoyi.common.utils.SequenceGenerator;
-import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.pricemechanismfillingmain.domain.PriceMechanismActivity;
 import com.ruoyi.pricemechanismfillingmain.domain.PriceMechanismActivityMaterial;
 import com.ruoyi.pricemechanismfillingmain.domain.PriceMechanismFillingMain;
@@ -52,6 +51,9 @@ public class PriceMechanismFillingMainServiceImpl implements IPriceMechanismFill
 
     @Autowired
     private CalculationServiceUtils calculationServiceUtils;
+
+    @Autowired
+    private SequenceGenerator sequenceGenerator;
 
     /**
      * 查询价格机制填报主列表
@@ -492,7 +494,7 @@ public class PriceMechanismFillingMainServiceImpl implements IPriceMechanismFill
         List<PriceMechanismActivity> list = new ArrayList<>();
         for (PriceMechanismActivity priceMechanismActivity : priceMechanismActivityList) {
             String id = priceMechanismActivity.getId();
-            String activityId = com.ruoyi.untils.SequenceGenerator.getNextSequenceId();
+            String activityId = sequenceGenerator.getNextSequenceId();
             priceMechanismActivity.setId(activityId);
             priceMechanismActivity.setMechanismId("");
             priceMechanismActivity.setActivityCrossStoreFull(null);
