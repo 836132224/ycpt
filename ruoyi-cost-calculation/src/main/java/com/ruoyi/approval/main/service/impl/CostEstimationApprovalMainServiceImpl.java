@@ -1042,7 +1042,7 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                 break;
             case "cost_production_hours":
             case "sj_cost_production_hours":
-                config.setChatId("37gadf6e");
+                config.setChatId("3a5aae6d");
                 config.setNodeName("提交生产工时上报");
                 break;
             default:
