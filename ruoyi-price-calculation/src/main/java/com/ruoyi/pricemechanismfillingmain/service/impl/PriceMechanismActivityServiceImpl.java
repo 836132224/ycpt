@@ -4,7 +4,6 @@ package com.ruoyi.pricemechanismfillingmain.service.impl;
 import com.alibaba.fastjson2.JSON;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.ruoyi.common.annotation.DataScope;
 import com.ruoyi.common.core.domain.AjaxResult;
 import com.ruoyi.pricemechanismfillingmain.domain.PriceMechanismActivity;
 import com.ruoyi.pricemechanismfillingmain.domain.PriceMechanismActivityMaterial;
@@ -13,20 +12,18 @@ import com.ruoyi.pricemechanismfillingmain.mapper.PriceMechanismActivityMapper;
 import com.ruoyi.pricemechanismfillingmain.mapper.PriceMechanismActivityMaterialMapper;
 import com.ruoyi.pricemechanismfillingmain.mapper.PriceMechanismFillingMainMapper;
 import com.ruoyi.pricemechanismfillingmain.service.IPriceMechanismActivityService;
-import com.ruoyi.untils.SequenceGenerator;
 import com.ruoyi.untils.service.impl.CalculationServiceUtils;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import javax.annotation.PostConstruct;
-import javax.xml.transform.Source;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.*;
-import java.util.concurrent.atomic.AtomicInteger;
 
 @Service
+@Slf4j
 public class PriceMechanismActivityServiceImpl implements IPriceMechanismActivityService {
 
     @Autowired
@@ -278,7 +275,6 @@ public class PriceMechanismActivityServiceImpl implements IPriceMechanismActivit
         return AjaxResult.success(resultList);
     }
 
-    // 处理达播活动
     private void processExpertBroadcastActivity(PriceMechanismActivityDto dto,
                                                 PriceMechanismActivity activity,
                                                 String promotionLevelKey,
@@ -503,6 +499,7 @@ public class PriceMechanismActivityServiceImpl implements IPriceMechanismActivit
         activity.setDef2(lowGrossMargin);
     }
 
+
     // 计算最终价格（考虑所有折扣）
     private BigDecimal calculateFinalPrice(PriceMechanismActivityDto dto) {
         try {
@@ -707,7 +704,7 @@ public class PriceMechanismActivityServiceImpl implements IPriceMechanismActivit
         Integer maxId = priceMechanismActivityMapper.selectMaxIdToday();
         maxId = maxId + 1;
 
-        SequenceGenerator.getSequence().set(maxId);
+//        SequenceGenerator.getSequence().set(maxId);
 
 //        System.err.println(SequenceGenerator.getNextSequenceId());
         return maxId;

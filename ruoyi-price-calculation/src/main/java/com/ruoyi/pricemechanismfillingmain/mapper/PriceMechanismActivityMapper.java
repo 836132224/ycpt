@@ -6,6 +6,7 @@ import com.ruoyi.pricemechanismfillingmain.domain.PriceMechanismActivity;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
+import java.util.Date;
 import java.util.List;
 
 @Mapper
@@ -74,4 +75,6 @@ public interface PriceMechanismActivityMapper {
 
     Integer selectMaxIdToday();
 
+    List<PriceMechanismActivity> selectMainIdAndCreateTime(@Param("mechanismId") String mainId,
+                                                           @Param("createTime") Date createTime);
 }
