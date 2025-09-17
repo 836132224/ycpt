@@ -30,7 +30,7 @@
       @selection-change="handleSelectionChange" ref="tableRef" @submission="handleReportOpen">
       <template #productColumn="{ innerRow, outerRow }">
         <el-button link type="primary" @click="handleAddQuote(innerRow)"
-          v-if="outerRow.approvalStatus != 3 && JSON.parse(innerRow.def3).approvalStatus != 1"
+          v-if="outerRow.approvalStatus != 3 && outerRow.approvalStatus != 2 && JSON.parse(innerRow.def3).approvalStatus != 1"
           v-hasPermi="['cost:flow:edit']">工时上报</el-button>
       </template>
       <template #productItem>

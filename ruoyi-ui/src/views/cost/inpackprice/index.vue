@@ -29,9 +29,9 @@
       @selection-change="handleSelectionChange" ref="tableRef" @submission="handleReportOpen">
       <template #productColumn="{ innerRow, outerRow }">
         <el-button link type="primary" @click="handleAddQuote(innerRow)"
-          v-if="outerRow.approvalStatus != 3">新增报价</el-button>
+          v-if="outerRow.approvalStatus != 3 && outerRow.approvalStatus != 2">新增报价</el-button>
         <el-button link type="primary" @click="handleViewQuote(innerRow)"
-          v-if="outerRow.approvalStatus != 3">查看报价</el-button>
+          v-if="outerRow.approvalStatus != 3 && outerRow.approvalStatus != 2">查看报价</el-button>
       </template>
       <template #productItem>
         <el-table-column label="内包材采购员" align="center" fixed="right">
