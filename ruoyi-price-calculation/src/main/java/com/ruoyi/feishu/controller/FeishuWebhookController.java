@@ -75,6 +75,8 @@ public class FeishuWebhookController {
     @PostMapping("/syn")
     @Anonymous
     public Object callbackApprovalStatus(@RequestBody FeishuEvent request) {
+
+        long sl = System.currentTimeMillis();
         try {
             log.info("飞书审批状态更新:{}", request);
             JSONObject response = new JSONObject();
@@ -94,6 +96,7 @@ public class FeishuWebhookController {
             log.info("审批模版code {}, 审批单 {}, 状态变更为 {}, 操作人 {}", approvalCode, instanceCode, status, userId);
 
             if (approvalCode.equals(feishuConfig.getApprovalCode())) {
+                log.info("飞书审批流程11111111");
                 int approvalStatus;
                 String approvalResult = "未发起";
                 switch (status) {
@@ -144,6 +147,7 @@ public class FeishuWebhookController {
                 response.put("msg", "success");
                 return response;
             } else if (approvalCode.equals(feishuConfig.getApprovalCodeNew())) {
+                log.info("飞书审批流程222222");
                 // 异步处理新审批代码逻辑
                 asyncProcessNewApprovalCode(request);
 //                String approvalCodeNew = feishuConfig.getApprovalCodeNew();
@@ -166,10 +170,16 @@ public class FeishuWebhookController {
 //                // 异步延迟执行
 //
                 // 立即返回成功，避免飞书 webhook 超时
+                long el = System.currentTimeMillis();
+                log.info("内存处理飞书审批事件耗时: {}ms", el - sl);
                 response.put("code", 200);
                 response.put("msg", "success");
                 return response;
             }
+
+
+            long el = System.currentTimeMillis();
+            log.info("外层处理飞书审批事件耗时: {}ms", el - sl);
 
 
             // 默认返回成功（HTTP 200）
