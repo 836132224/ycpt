@@ -15,6 +15,7 @@ import com.ruoyi.pricemechanismfillingmain.service.IPriceMechanismFillingMainSer
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
+import org.springframework.scheduling.annotation.Async;
 import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
 import org.springframework.web.bind.annotation.*;
@@ -143,25 +144,27 @@ public class FeishuWebhookController {
                 response.put("msg", "success");
                 return response;
             } else if (approvalCode.equals(feishuConfig.getApprovalCodeNew())) {
-                String approvalCodeNew = feishuConfig.getApprovalCodeNew();
-                String instanceId = request.getEvent().getInstance_code();
-                // 构造请求参数
-                MultiValueMap<String, String> params = new LinkedMultiValueMap<>();
-                params.add("instanceCode", instanceId);
-
-                //正式环境
-                String url = feishuConfig.getProdUrl();
-                //测试环境
-                String testUrl = feishuConfig.getTestUrl();
-//              log.info("延迟调用 saveApprovals 接口，将在10秒后执行");
-
-                ResponseEntity<String> result = restTemplate.postForEntity(url, params, String.class);
-                log.info("调用正式环境接口返回：" + result.getBody());
-                ResponseEntity<String> testResult = restTemplate.postForEntity(testUrl, params, String.class);
-                log.info("调用测试环境接口返回：" + testResult.getBody());
-
-                // 异步延迟执行
-
+                // 异步处理新审批代码逻辑
+                asyncProcessNewApprovalCode(request);
+//                String approvalCodeNew = feishuConfig.getApprovalCodeNew();
+//                String instanceId = request.getEvent().getInstance_code();
+//                // 构造请求参数
+//                MultiValueMap<String, String> params = new LinkedMultiValueMap<>();
+//                params.add("instanceCode", instanceId);
+//
+//                //正式环境
+//                String url = feishuConfig.getProdUrl();
+//                //测试环境
+//                String testUrl = feishuConfig.getTestUrl();
+////              log.info("延迟调用 saveApprovals 接口，将在10秒后执行");
+//
+//                ResponseEntity<String> result = restTemplate.postForEntity(url, params, String.class);
+//                log.info("调用正式环境接口返回：" + result.getBody());
+//                ResponseEntity<String> testResult = restTemplate.postForEntity(testUrl, params, String.class);
+//                log.info("调用测试环境接口返回：" + testResult.getBody());
+//
+//                // 异步延迟执行
+//
                 // 立即返回成功，避免飞书 webhook 超时
                 response.put("code", 200);
                 response.put("msg", "success");
@@ -179,6 +182,36 @@ public class FeishuWebhookController {
             errorResponse.put("code", -1);
             errorResponse.put("msg", "处理飞书审批事件时发生异常");
             return errorResponse;
+        }
+    }
+
+    @Async
+    public void asyncProcessNewApprovalCode(FeishuEvent request) {
+        try {
+            log.info("开始异步处理新审批代码逻辑");
+            String approvalCode = request.getEvent().getApproval_code();
+            String instanceCode = request.getEvent().getInstance_code();
+            log.info("处理新审批代码: approvalCode={}, instanceCode={}", approvalCode, instanceCode);
+
+            String approvalCodeNew = feishuConfig.getApprovalCodeNew();
+            String instanceId = request.getEvent().getInstance_code();
+            // 构造请求参数
+            MultiValueMap<String, String> params = new LinkedMultiValueMap<>();
+            params.add("instanceCode", instanceId);
+
+            //正式环境
+            String url = feishuConfig.getProdUrl();
+            //测试环境
+            String testUrl = feishuConfig.getTestUrl();
+
+            ResponseEntity<String> result = restTemplate.postForEntity(url, params, String.class);
+            log.info("调用正式环境接口返回：" + result.getBody());
+            ResponseEntity<String> testResult = restTemplate.postForEntity(testUrl, params, String.class);
+            log.info("调用测试环境接口返回：" + testResult.getBody());
+
+            log.info("异步处理新审批代码逻辑完成");
+        } catch (Exception e) {
+            log.error("异步处理新审批代码逻辑时发生异常", e);
         }
     }
 

@@ -605,7 +605,6 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                     costEstimationProductList.add(costEstimationProduct);
                     //查询产品的审批人数
                     List<CostEstimationApprovalDetailsFlow> flowList = new ArrayList<>();
-                    List<NodeMapping> nodeMappingList = new ArrayList<>();
                     if (subject.equals("0")) {
                         int xjNum = costEstimationApprovalDetailsMapper.countNumber();
                         if (xjNum <= 0) {
