@@ -955,10 +955,15 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                     "https://open.feishu.cn/open-apis/authen/v1/authorize?app_id=%s&redirect_uri=%s",
                     appId,
                     URLEncoder.encode(
-                            String.format("https://yc.xajuzi.com/prod-api/approval/main/messageView?token=%s",
+                            String.format("https://yc.xajuzi.com/prod-api/approval/main/messageView",
                                     token),
                             "UTF-8"
                     )
+//                    URLEncoder.encode(
+//                            String.format("https://yc.xajuzi.com/prod-api/approval/main/messageView?token=%s",
+//                                    token),
+//                            "UTF-8"
+//                    )
             );
 
             // 2. 使用applink包装OAuth URL

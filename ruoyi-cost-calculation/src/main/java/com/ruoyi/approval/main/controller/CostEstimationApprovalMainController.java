@@ -84,8 +84,7 @@ public class CostEstimationApprovalMainController extends BaseController {
     @GetMapping("/watchView")
     @Anonymous
     public String handleFeishuCallback(@RequestParam("code") String code,
-                                     HttpServletResponse response,
-                                     HttpServletRequest request) throws IOException {
+                                     HttpServletResponse response) throws IOException {
         // 1. 禁用浏览器缓存
         response.setHeader("Cache-Control", "no-store");
         response.setHeader("Pragma", "no-cache");
@@ -118,8 +117,7 @@ public class CostEstimationApprovalMainController extends BaseController {
             String targetUrl = String.format(
                     "https://applink.feishu.cn/client/web_url/open?app_id="+config.getAppId()+"&url=%s",
                     URLEncoder.encode(
-                            String.format("https://yc.xajuzi.com/index?token=%s",
-                                    encodedToken),
+                            "https://yc.xajuzi.com/index",
                             StandardCharsets.UTF_8.toString()
                     )
             );
@@ -139,8 +137,7 @@ public class CostEstimationApprovalMainController extends BaseController {
     @GetMapping("/messageView")
     @Anonymous
     public String jumpMessageView(@RequestParam("code") String code,
-                                       HttpServletResponse response,
-                                       HttpServletRequest request) throws IOException {
+                                       HttpServletResponse response) throws IOException {
         // 1. 禁用浏览器缓存
         response.setHeader("Cache-Control", "no-store");
         response.setHeader("Pragma", "no-cache");
@@ -185,8 +182,7 @@ public class CostEstimationApprovalMainController extends BaseController {
             String targetUrl = String.format(
                     "https://applink.feishu.cn/client/web_url/open?app_id="+config.getAppId()+"&url=%s",
                     URLEncoder.encode(
-                            String.format(url+"?token=%s",
-                                    encodedToken),
+                            url,
                             StandardCharsets.UTF_8.toString()
                     )
             );
