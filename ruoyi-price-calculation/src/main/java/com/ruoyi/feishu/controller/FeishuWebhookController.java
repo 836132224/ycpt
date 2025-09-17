@@ -149,7 +149,7 @@ public class FeishuWebhookController {
             } else if (approvalCode.equals(feishuConfig.getApprovalCodeNew())) {
                 log.info("飞书审批流程222222");
                 // 异步处理新审批代码逻辑
-                asyncProcessNewApprovalCode(request);
+                approvalAsyncService.asyncProcessNewApprovalCode(request);
 //                String approvalCodeNew = feishuConfig.getApprovalCodeNew();
 //                String instanceId = request.getEvent().getInstance_code();
 //                // 构造请求参数
@@ -195,35 +195,7 @@ public class FeishuWebhookController {
         }
     }
 
-    @Async
-    public void asyncProcessNewApprovalCode(FeishuEvent request) {
-        try {
-            log.info("开始异步处理新审批代码逻辑");
-            String approvalCode = request.getEvent().getApproval_code();
-            String instanceCode = request.getEvent().getInstance_code();
-            log.info("处理新审批代码: approvalCode={}, instanceCode={}", approvalCode, instanceCode);
 
-            String approvalCodeNew = feishuConfig.getApprovalCodeNew();
-            String instanceId = request.getEvent().getInstance_code();
-            // 构造请求参数
-            MultiValueMap<String, String> params = new LinkedMultiValueMap<>();
-            params.add("instanceCode", instanceId);
-
-            //正式环境
-            String url = feishuConfig.getProdUrl();
-            //测试环境
-            String testUrl = feishuConfig.getTestUrl();
-
-            ResponseEntity<String> result = restTemplate.postForEntity(url, params, String.class);
-            log.info("调用正式环境接口返回：" + result.getBody());
-            ResponseEntity<String> testResult = restTemplate.postForEntity(testUrl, params, String.class);
-            log.info("调用测试环境接口返回：" + testResult.getBody());
-
-            log.info("异步处理新审批代码逻辑完成");
-        } catch (Exception e) {
-            log.error("异步处理新审批代码逻辑时发生异常", e);
-        }
-    }
 
 
 
