@@ -1085,7 +1085,7 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
      * 构建消息内容
      */
     private String buildMessageContent(String nickName, String submitTime, String action, String url) {
-        return String.format("%s小伙伴，有新的成本测算需求待处理，请于%s前%s！点击链接：%s进行跳转",
+        return String.format("%s小伙伴，有新的成本测算需求待处理，请于%s前%s！点击链接：%s进行跳转,该条信息为测试信息，无需关注",
                 nickName, submitTime, action, url);
     }
 
