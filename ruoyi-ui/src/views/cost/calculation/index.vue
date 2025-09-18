@@ -52,7 +52,7 @@
           </addProductVue>
         </el-form>
         <div style="align-self: end;margin-top: 10px;">
-          <el-button type="primary" @click="submitForm">保存</el-button>
+          <el-button type="primary" @click="submitForm" :loading="saveLoading">保存</el-button>
           <el-button @click="cancelForm">清空</el-button>
         </div>
       </div>
@@ -120,6 +120,7 @@ const validateVal = (rule, value, callback) => {
 const apiName = ref(listProduct)
 const apiNameTable = ref(listMain)
 const submitLoading = ref(false)
+const saveLoading = ref(false)
 const open = ref(false);
 const height = ref('30vh')
 const showSearch = ref(true);
@@ -340,6 +341,7 @@ function handleExport () {
 
 function submitForm () {
   console.log(productInfo.value.queryParams.approvalId);
+  saveLoading.value = true
   proxy.$refs["productRef"].validate(valid => {
     if (valid) {
       if (productInfo.value.form.id == null) {
@@ -349,13 +351,17 @@ function submitForm () {
           proxy.$modal.msgSuccess("新增成功");
           cancelForm()
           productTableRef.value?.getProductList();
-        });
+        }).finally(() => {
+          saveLoading.value = false
+        })
       } else {
         updateProduct(productInfo.value.form).then(response => {
           proxy.$modal.msgSuccess("修改成功");
           cancelForm()
           productTableRef.value?.getProductList();
-        });
+        }).finally(() => {
+          saveLoading.value = false
+        })
       }
     }
   });
