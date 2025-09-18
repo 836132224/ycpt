@@ -6,7 +6,7 @@
     </el-tabs>
     <el-form :model="queryParams" ref="queryRef" class="responsive-form" label-width="96px">
       <el-row :gutter="20">
-        <el-col v-if="activeName == '0'" :xs="24" :sm="24" :md="12" :lg="8" :xl="6">
+        <el-col v-show="activeName == '0'" :xs="24" :sm="24" :md="12" :lg="8" :xl="6">
           <el-form-item label="达人名称" prop="expertName" class="form-item-responsive">
             <el-input v-model="queryParams.expertName" placeholder="请输入达人名称" clearable @keyup.enter="handleQuery" />
           </el-form-item>
@@ -94,7 +94,7 @@
 </template>
 <script>
 export default {
-  name: 'liveBroadcast' // 组件名称
+  name: 'LiveBroadcast' // 组件名称
 }
 </script>
 <script setup>
