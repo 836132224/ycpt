@@ -175,6 +175,8 @@ public class CostEstimationApprovalMainController extends BaseController {
                 url = "https://yc.xajuzi.com/cost/outpackprice";
             }else if(roleKeys.contains("sj_cost_production_hours") || roleKeys.contains("cost_production_hours")){
                 url = "https://yc.xajuzi.com/cost/productionHours";
+            }else {
+                url = "https://yc.xajuzi.com/index";
             }
             log.info("跳转地址：{}",url);
             String encodedToken = URLEncoder.encode(token, StandardCharsets.UTF_8.toString());
