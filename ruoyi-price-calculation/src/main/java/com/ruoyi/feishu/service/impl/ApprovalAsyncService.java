@@ -42,6 +42,7 @@ public class ApprovalAsyncService {
     public void asyncProcessNewApprovalCode(FeishuEvent request) {
         try {
             log.info("开始异步处理新审批代码逻辑");
+            Thread.sleep(20000); // 等待20秒
             String approvalCode = request.getEvent().getApproval_code();
             String instanceCode = request.getEvent().getInstance_code();
             log.info("处理新审批代码: approvalCode={}, instanceCode={}", approvalCode, instanceCode);
