@@ -1037,17 +1037,17 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                 break;
             case "in_pack_quotation":
             case "sj_in_pack_quotation":
-                config.setChatId("37gadf6e");
+                config.setChatId("87g8gdce"); //罗莹莹
                 config.setNodeName("提交内包材报价");
                 break;
             case "cost_out_pack_quotation":
             case "sj_cost_out_pack_quotation":
-                config.setChatId("37gadf6e");
+                config.setChatId("45138ca1"); //张永强
                 config.setNodeName("提交外包材报价");
                 break;
             case "cost_production_hours":
             case "sj_cost_production_hours":
-                config.setChatId("3a5aae6d");
+                config.setChatId("2ge15779"); //严陆佳
                 config.setNodeName("提交生产工时上报");
                 break;
             default:
@@ -1067,7 +1067,7 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                 case "张婧":
                 case "张瑞凡":
                 case "彭丹":
-                    return "37gadf6e";
+                    return "3a5aae6d"; //殷瑜泰
             }
         }
         // 陕巨公司配方确认人员
@@ -1075,7 +1075,7 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
             switch (nickName) {
                 case "李伟萌":
                 case "张艳艳":
-                    return "37gadf6e";
+                    return "37gadf6e"; //李旗
             }
         }
         return "37gadf6e"; // 默认chatId
