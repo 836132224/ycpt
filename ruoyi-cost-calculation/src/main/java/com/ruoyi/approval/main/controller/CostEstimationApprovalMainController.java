@@ -295,7 +295,7 @@ public class CostEstimationApprovalMainController extends BaseController {
     public AjaxResult kjSubmit(@RequestBody CostEstimationApprovalMain main) {
         String approvalNo = main.getApprovalNo();
         String url = costEstimationApprovalMainService.generateFeishuOAuthUrl();
-        TextMessage message = new TextMessage("37gadf6e", "赵永霞小伙伴，您收到了一条刘欢提交的成本测算结果通知，审批编号：" + approvalNo+",点击链接进行跳转"+url +"该条信息为测试信息，无需关注！");
+        TextMessage message = new TextMessage("27agc1f9", "赵永霞小伙伴，您收到了一条刘欢提交的成本测算结果通知，审批编号：" + approvalNo+",点击链接进行跳转"+url +"该条信息为测试信息，无需关注！");
         materialArchiveService.sendMessage(message);
         return AjaxResult.success(message);
     }
