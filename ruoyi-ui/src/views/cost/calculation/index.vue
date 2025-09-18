@@ -341,9 +341,9 @@ function handleExport () {
 
 function submitForm () {
   console.log(productInfo.value.queryParams.approvalId);
-  saveLoading.value = true
   proxy.$refs["productRef"].validate(valid => {
     if (valid) {
+      saveLoading.value = true
       if (productInfo.value.form.id == null) {
         if (title.value == '添加产品信息') productInfo.value.form.def1 = 0
         else productInfo.value.form.def1 = productInfo.value.queryParams.approvalId
