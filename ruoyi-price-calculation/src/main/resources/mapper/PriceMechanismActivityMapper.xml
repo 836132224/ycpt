@@ -197,7 +197,7 @@
         select
         <include refid="PriceMechanismActivityColumns"/>
         from price_mechanism_activity
-        where mechanism_id = #{mechanismId} and create_time = #{createTime}
+        where mechanism_id = #{mechanismId} and DATE(create_time) = DATE(#{createTime})
         order by create_time desc
     </select>
 
