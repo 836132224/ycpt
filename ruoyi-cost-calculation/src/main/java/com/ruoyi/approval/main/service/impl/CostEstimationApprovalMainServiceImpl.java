@@ -1037,17 +1037,17 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                 break;
             case "in_pack_quotation":
             case "sj_in_pack_quotation":
-                config.setChatId("3a5aae6d");  //殷瑜泰
+                config.setChatId("37gadf6e");
                 config.setNodeName("提交内包材报价");
                 break;
             case "cost_out_pack_quotation":
             case "sj_cost_out_pack_quotation":
-                config.setChatId("d1fa3cea");  //邓茂玲
+                config.setChatId("37gadf6e");
                 config.setNodeName("提交外包材报价");
                 break;
             case "cost_production_hours":
             case "sj_cost_production_hours":
-                config.setChatId("3a5aae6d");  //罗莹莹
+                config.setChatId("3a5aae6d");
                 config.setNodeName("提交生产工时上报");
                 break;
             default:
@@ -1067,7 +1067,7 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                 case "张婧":
                 case "张瑞凡":
                 case "彭丹":
-                    return "45138ca1"; //张永强
+                    return "37gadf6e";
             }
         }
         // 陕巨公司配方确认人员
@@ -1075,17 +1075,17 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
             switch (nickName) {
                 case "李伟萌":
                 case "张艳艳":
-                    return "2ge15779"; //严陆佳
+                    return "37gadf6e";
             }
         }
-        return "87g8gdce"; // 默认罗莹莹
+        return "37gadf6e"; // 默认chatId
     }
 
     /**
      * 构建消息内容
      */
     private String buildMessageContent(String nickName, String submitTime, String action, String url) {
-        return String.format("%s小伙伴，有新的成本测算需求待处理，请于%s前%s！点击链接：%s进行跳转,该条信息为测试信息，无需关注",
+        return String.format("%s小伙伴，有新的成本测算需求待处理，请于%s前%s！点击链接：%s进行跳转",
                 nickName, submitTime, action, url);
     }
 
