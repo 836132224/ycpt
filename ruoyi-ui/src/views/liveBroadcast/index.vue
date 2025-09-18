@@ -92,12 +92,8 @@
     <watchDetail v-model:itemdetail="itemdetail" />
   </div>
 </template>
-<script>
-export default {
-  name: 'LiveBroadcast' // 组件名称
-}
-</script>
-<script setup>
+
+<script setup name="LiveBroadcast">
 import { onMounted, onActivated, onDeactivated, shallowRef, onUnmounted } from "vue";
 import { listPriceMechanism, copyMechanism, getMechanismById } from "@/api/calculation/materialarchive/materialarchive.js";
 import dialogInfoVis from "./components/dialogInfo.vue";
