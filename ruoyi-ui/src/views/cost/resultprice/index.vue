@@ -108,17 +108,17 @@
             {{ innerScope.row.def5 ? (JSON.parse(innerScope.row.def5).manufacturingPer).toFixed(1) + '%' : '' }}
           </template>
         </el-table-column>
-        <el-table-column label="原料占零售价比例" align="center" width="120">
+        <el-table-column label="原料占零售价比例" align="center" width="150">
           <template #default="innerScope">
             {{ innerScope.row.def5 ? (JSON.parse(innerScope.row.def5).rawMaterialPricePer).toFixed(1) + '%' : '' }}
           </template>
         </el-table-column>
-        <el-table-column label="包材占零售价比例" align="center" width="120">
+        <el-table-column label="包材占零售价比例" align="center" width="150">
           <template #default="innerScope">
             {{ innerScope.row.def5 ? (JSON.parse(innerScope.row.def5).packMaterialPricePer).toFixed(1) + '%' : '' }}
           </template>
         </el-table-column>
-        <el-table-column label="直接材料占零售价比例" align="center" width="120">
+        <el-table-column label="直接材料占零售价比例" align="center" width="160">
           <template #default="innerScope">
             <div :style="{ color: fixNanhai(innerScope.row.def5) }">
               {{ innerScope.row.def5 ? (JSON.parse(innerScope.row.def5).directLaborPricePer).toFixed(1) + '%' : '' }}

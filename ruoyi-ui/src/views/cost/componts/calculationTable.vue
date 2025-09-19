@@ -20,7 +20,7 @@
                 </span>
               </template>
             </el-table-column>
-            <el-table-column label="产品PM" align="center">
+            <el-table-column label="产品PM" align="center" width="120">
               <template #default="scope">
                 {{ props.row?.params?.userName }}
               </template>

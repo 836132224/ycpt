@@ -36,7 +36,7 @@
     <el-table v-loading="loading" :data="productList" row-key="id" ref="tableRef" height="60vh"
       :max-height="tableHeight">
       <el-table-column :label="item.label" align="center" :props="item.props" :fixed="item.fixed"
-        v-for="item in visibleTableProps" :key="item.id" :width="item.width">
+        v-for="item in visibleTableProps" :key="item.id" :width="item.width" :show-overflow-tooltip="true">
         <template #default="scope">
           <span v-if="item.props === 'def14'">
             <el-button link type="primary" @click="handleClick(scope.row, item.props)"
@@ -139,53 +139,52 @@ const columnList = ref([
   { id: 15, label: '需求场景', props: 'def15', formatter: (v) => scene.value.find(item => item.value == v)?.label, visible: true },
   { id: 16, label: '产品PM', props: 'def16', formatter: (v) => v, visible: true },
   {
-    id: 17, label: '配方确认结果', props: 'def17', formatter: (v) => v,
+    id: 17, label: '配方确认结果', props: 'def17', width: 150, formatter: (v) => v,
     visible: formulaUsers.some(role => userStore.roles.includes(role))
   },
   {
-    id: 18, label: '配方维护员', props: 'def18', formatter: (v) => v,
+    id: 18, label: '配方维护员', props: 'def18', width: 150, formatter: (v) => v,
     visible: formulaUsers.some(role => userStore.roles.includes(role))
   },
   {
-    id: 19, label: '内包材是否报价', props: 'def19', formatter: (v) => v,
+    id: 19, label: '内包材是否报价', props: 'def19', width: 150, formatter: (v) => v,
     visible: inpackUsers.some(role => userStore.roles.includes(role))
   },
   {
-    id: 20, label: '内包材采购员', props: 'def20', formatter: (v) => v,
+    id: 20, label: '内包材采购员', props: 'def20', width: 150, formatter: (v) => v,
     visible: inpackUsers.some(role => userStore.roles.includes(role))
   },
   {
-    id: 21, label: '外包材是否报价', props: 'def21', formatter: (v) => v,
+    id: 21, label: '外包材是否报价', props: 'def21', width: 150, formatter: (v) => v,
     visible: outpackUsers.some(role => userStore.roles.includes(role))
   },
   {
-    id: 22, label: '外包材采购员', props: 'def22', formatter: (v) => v,
+    id: 22, label: '外包材采购员', props: 'def22', width: 150, formatter: (v) => v,
     visible: outpackUsers.some(role => userStore.roles.includes(role))
   },
   {
-    id: 23, label: '生产工时是否上报', props: 'def23', formatter: (v) => v,
+    id: 23, label: '生产工时是否上报', props: 'def23', width: 150, formatter: (v) => v,
     visible: hoursUsers.some(role => userStore.roles.includes(role))
   },
   {
-    id: 24, label: '工时上报员', props: 'def24', formatter: (v) => v,
+    id: 24, label: '工时上报员', props: 'def24', width: 150, formatter: (v) => v,
     visible: hoursUsers.some(role => userStore.roles.includes(role))
   },
-  { id: 25, label: '原料成本', props: 'def25', formatter: (v) => v, visible: resultRoles.some(role => userStore.roles.includes(role)) },
-  { id: 26, label: '包材成本', props: 'def26', formatter: (v) => v, visible: resultRoles.some(role => userStore.roles.includes(role)) },
-  { id: 27, label: '内包材成本', props: 'def27', formatter: (v) => v, visible: resultRoles.some(role => userStore.roles.includes(role)) },
-  { id: 28, label: '外包材成本', props: 'def28', formatter: (v) => v, visible: resultRoles.some(role => userStore.roles.includes(role)) },
-  { id: 29, label: '直接人工', props: 'def29', formatter: (v) => v, visible: resultRoles.some(role => userStore.roles.includes(role)) },
-  { id: 30, label: '制造费用', props: 'def30', formatter: (v) => v, visible: resultRoles.some(role => userStore.roles.includes(role)) },
-  { id: 31, label: '成本合计', props: 'def31', formatter: (v) => v, visible: resultRoles.some(role => userStore.roles.includes(role)) },
-  { id: 32, label: '原料占比', props: 'def32', formatter: (v) => v ? (v?.toFixed(2)) + '%' : '', visible: resultRoles.some(role => userStore.roles.includes(role)) },
-  { id: 33, label: '包材成本占比', props: 'def33', formatter: (v) => v ? (v?.toFixed(2)) + '%' : '', visible: resultRoles.some(role => userStore.roles.includes(role)) },
-  { id: 34, label: '直接人工占比', props: 'def34', formatter: (v) => v ? (v?.toFixed(2)) + '%' : '', visible: resultRoles.some(role => userStore.roles.includes(role)) },
-  { id: 35, label: '制造费用占比', props: 'def35', formatter: (v) => v ? (v?.toFixed(2)) + '%' : '', visible: resultRoles.some(role => userStore.roles.includes(role)) },
-  { id: 36, label: '原料占零售价比例', props: 'def36', formatter: (v) => v ? (v?.toFixed(2)) + '%' : '', visible: resultRoles.some(role => userStore.roles.includes(role)) },
-  { id: 37, label: '包材占零售价比例', props: 'def37', formatter: (v) => v ? (v?.toFixed(2)) + '%' : '', visible: resultRoles.some(role => userStore.roles.includes(role)) },
-  { id: 38, label: '直接材料占零售价比例', props: 'def38', formatter: (v) => v ? (v?.toFixed(2)) + '%' : '', visible: resultRoles.some(role => userStore.roles.includes(role)) },
+  { id: 25, label: '原料成本', props: 'def25', width: 150, formatter: (v) => v, visible: resultRoles.some(role => userStore.roles.includes(role)) },
+  { id: 26, label: '包材成本', props: 'def26', width: 150, formatter: (v) => v, visible: resultRoles.some(role => userStore.roles.includes(role)) },
+  { id: 27, label: '内包材成本', props: 'def27', width: 150, formatter: (v) => v, visible: resultRoles.some(role => userStore.roles.includes(role)) },
+  { id: 28, label: '外包材成本', props: 'def28', width: 150, formatter: (v) => v, visible: resultRoles.some(role => userStore.roles.includes(role)) },
+  { id: 29, label: '直接人工', props: 'def29', width: 150, formatter: (v) => v, visible: resultRoles.some(role => userStore.roles.includes(role)) },
+  { id: 30, label: '制造费用', props: 'def30', width: 150, formatter: (v) => v, visible: resultRoles.some(role => userStore.roles.includes(role)) },
+  { id: 31, label: '成本合计', props: 'def31', width: 150, formatter: (v) => v, visible: resultRoles.some(role => userStore.roles.includes(role)) },
+  { id: 32, label: '原料占比', props: 'def32', width: 150, formatter: (v) => v ? (v?.toFixed(2)) + '%' : '', visible: resultRoles.some(role => userStore.roles.includes(role)) },
+  { id: 33, label: '包材成本占比', props: 'def33', width: 150, formatter: (v) => v ? (v?.toFixed(2)) + '%' : '', visible: resultRoles.some(role => userStore.roles.includes(role)) },
+  { id: 34, label: '直接人工占比', props: 'def34', width: 150, formatter: (v) => v ? (v?.toFixed(2)) + '%' : '', visible: resultRoles.some(role => userStore.roles.includes(role)) },
+  { id: 35, label: '制造费用占比', props: 'def35', width: 150, formatter: (v) => v ? (v?.toFixed(2)) + '%' : '', visible: resultRoles.some(role => userStore.roles.includes(role)) },
+  { id: 36, label: '原料占零售价比例', props: 'def36', width: 150, formatter: (v) => v ? (v?.toFixed(2)) + '%' : '', visible: resultRoles.some(role => userStore.roles.includes(role)) },
+  { id: 37, label: '包材占零售价比例', props: 'def37', width: 150, formatter: (v) => v ? (v?.toFixed(2)) + '%' : '', visible: resultRoles.some(role => userStore.roles.includes(role)) },
+  { id: 38, label: '直接材料占零售价比例', props: 'def38', width: 160, formatter: (v) => v ? (v?.toFixed(2)) + '%' : '', visible: resultRoles.some(role => userStore.roles.includes(role)) },
   { id: 39, label: '备注', props: 'def39', formatter: (v) => v, visible: resultRoles.some(role => userStore.roles.includes(role)) },
-
 ])
 const visibleTableProps = computed(() => {
   return columnList.value.filter(prop => prop.visible);

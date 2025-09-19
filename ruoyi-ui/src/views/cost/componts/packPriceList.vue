@@ -12,6 +12,10 @@
             <el-button @click="handleExportQuote" type="primary" icon="Plus"
               v-hasPermi="['cost:packprice:submit']">导入报价</el-button>
           </el-col>
+          <el-col :span="1.5" v-if="packPriceList.title?.includes('新增')">
+            <el-button @click="handleCopyQuote" type="primary" icon="Plus"
+              v-hasPermi="['cost:packprice:submit']">复用上次报价</el-button>
+          </el-col>
         </el-row>
         <p style="font-weight: 600;text-align: right;" v-if="packPriceList.title?.includes('新增')">
           报价背景填写内容：产品包材的工艺及材质等是否已最终确认？如未确认，需列明未确认的包材种类及具体事项。
@@ -342,6 +346,20 @@ function changeCode (val, index) {
   quotationList.value[queryKey.value].value[index].materialName = null
   quotationList.value[queryKey.value].value[index].specs = null
   quotationList.value[queryKey.value].value[index].def3 = null
+}
+async function handleCopyQuote () {
+  const { data } = await apiName.value({ approvalDetailsId: queryParams.value.approvalDetailsId, def1: currKey.value })
+  const combinedArray = quotationList.value[queryKey.value].value.concat(data[currKey.value]);
+  const seen = new Map();
+  const result = [];
+  for (const item of combinedArray) {
+    const key = `${item.quotePrice}_${item.materialCode}`;
+    if (!seen.has(key)) {
+      seen.set(key, true);
+      result.push(item);
+    }
+  }
+  quotationList.value[queryKey.value].value = result
 }
 getBipDWList()
 </script>

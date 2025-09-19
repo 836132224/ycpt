@@ -333,6 +333,8 @@ function handleSave (type) {
                 tableItem.lowestFinalEvaluationResult = responseItem.lowestFinalEvaluationResult;
                 tableItem.def1 = responseItem.def1;
                 tableItem.def2 = responseItem.def2;
+                tableItem.def4 = responseItem.def4;
+                tableItem.def5 = responseItem.def5;
                 tableItem.secondHandStatus = responseItem.secondHandStatus;
                 tableItem.aPriceStatus = responseItem.aPriceStatus;
                 tableItem.singlePriceStatus = responseItem.singlePriceStatus;

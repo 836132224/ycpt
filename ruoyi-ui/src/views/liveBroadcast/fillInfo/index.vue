@@ -323,6 +323,8 @@ const onAddItem = () => {
           id: res.data.id,
           def1: undefined,
           def2: undefined,
+          def4: undefined,
+          def5: undefined,
           secondHandStatus: undefined,
           aPriceStatus: undefined,
           singlePriceStatus: undefined,

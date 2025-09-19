@@ -37,7 +37,7 @@
     <div style="padding-bottom:50px;" v-if="!loading">
       <el-table v-loading="loading" :data="productList" row-key="id" ref="tableRef" max-height="65vh">
         <el-table-column :label="item.label" align="center" :prop="item.prop" :fixed="item.fixed"
-          v-for="item in visibleTableProps" :key="item.prop" :width="item.width">
+          v-for="item in visibleTableProps" :key="item.prop" :width="item.width" :show-overflow-tooltip="true">
           <template #default="scope">
             <span v-if="item.prop !== 'fileList'">{{ item.formatter(scope.row[item.prop]) }}</span>
             <span v-else>
@@ -54,10 +54,8 @@
         </el-table-column>
       </el-table>
     </div>
-    <div class="pagination">
-      <pagination v-show="total > 0" :total="total" v-model:page="queryParams.pageNum"
-        v-model:limit="queryParams.pageSize" @pagination="getList" style="float: right;" />
-    </div>
+    <pagination v-show="total > 0" :total="total" v-model:page="queryParams.pageNum"
+      v-model:limit="queryParams.pageSize" @pagination="getList" style="float: right;" />
 
     <stepItem v-model:stepList="stepList" v-model:stepListOpen="stepListOpen"></stepItem>
     <el-dialog v-model="prevListVisible" title="包装结构图缩略图" :before-close="handleClose" append-to-body draggable
@@ -105,20 +103,20 @@ const columnList = ref([
     label: '建议零售价区间', prop: 'msrpRange', width: 120, formatter: (v) => v,
     visible: priceRoles.some(role => userStore.roles.includes(role))
   },
-  { label: '产品级别', prop: 'productGrade', formatter: (v) => v, visible: true },
-  { label: '主控渠道', prop: 'mainControlChannel', formatter: (v) => v, visible: true },
+  { label: '产品级别', prop: 'productGrade', width: 150, formatter: (v) => v, visible: true },
+  { label: '主控渠道', prop: 'mainControlChannel', width: 150, formatter: (v) => v, visible: true },
   { label: '预计上市时间', prop: 'expectedTime', width: 120, formatter: (v) => parseTime(v, '{y}-{m}-{d}'), visible: true },
   { label: '包装结构图', prop: 'fileList', width: 100, formatter: (v) => v.length > 0 ? '查看' : '-', visible: true },
-  { label: '需求场景', prop: 'scene', formatter: (v) => scene.value.find(item => item.value == v)?.label, visible: true },
-  { label: '产品PM', prop: 'createByMainName', formatter: (v) => v, visible: true },
+  { label: '需求场景', prop: 'scene', width: 150, formatter: (v) => scene.value.find(item => item.value == v)?.label, visible: true },
+  { label: '产品PM', prop: 'createByMainName', width: 150, formatter: (v) => v, visible: true },
   { label: '包材分类', prop: 'type', formatter: (v) => v, visible: true },
-  { label: '包材编码', prop: 'materialCode', formatter: (v) => v, width: 120, visible: true },
-  { label: '包材名称', prop: 'materialName', formatter: (v) => v, width: 120, visible: true },
+  { label: '包材编码', prop: 'materialCode', width: 120, formatter: (v) => v, visible: true },
+  { label: '包材名称', prop: 'materialName', width: 200, formatter: (v) => v, visible: true },
   { label: '包材规格', prop: 'materialSpecs', formatter: (v) => v, visible: true },
-  { label: '包材计量单位', prop: 'def3', formatter: (v) => v, visible: true },
-  { label: '起订量', prop: 'minMum', formatter: (v) => v, visible: true },
-  { label: '阶梯量起', prop: 'purchasePrice', formatter: (v) => v, visible: true },
-  { label: '阶梯量止', prop: 'stepQuantity', formatter: (v) => v, visible: true },
+  { label: '包材计量单位', prop: 'def3', width: 120, formatter: (v) => v, visible: true },
+  { label: '起订量', prop: 'minMum', width: 120, formatter: (v) => v, visible: true },
+  { label: '阶梯量起', prop: 'purchasePrice', width: 120, formatter: (v) => v, visible: true },
+  { label: '阶梯量止', prop: 'stepQuantity', width: 120, formatter: (v) => v, visible: true },
   { label: '报价', prop: 'quotePrice', formatter: (v) => proxy.$formatNumber(v?.toFixed(2)), visible: true },
   { label: '报价背景', prop: 'quotePriceBackground', formatter: (v) => v, width: 120, visible: true },
   { label: '报价时间', prop: 'flowUpdateTime', formatter: (v) => parseTime(v, '{y}-{m}-{d}'), width: 120, visible: true },
