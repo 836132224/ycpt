@@ -535,13 +535,16 @@ public class CalculationServiceUtils
         BigDecimal sumSlaveMaterialPrice = slaveMaterialList.stream()
                 .map(o -> ((Map<String, BigDecimal>) o).get("sumSecondHandPriceMaterialPrice"))
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
+
         // 机制价格 - 赠品物料二手价求和
         BigDecimal calculateSecondHandPrice = price.subtract(sumSlaveMaterialPrice);
 
+        // 获取主品物料二手价求和
         BigDecimal sumMainMaterialPrice = mainMaterialList.stream()
                 .map(o -> ((Map<String, BigDecimal>) o).get("sumSecondHandPriceMaterialPrice"))
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
 
+        //计算主物料A价总和
         BigDecimal sumMainMaterialPriceA = mainMaterialList.stream()
                 .map(o -> ((Map<String, BigDecimal>) o).get("sumAMaterialPrice"))
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
@@ -567,43 +570,60 @@ public class CalculationServiceUtils
      */
     private Map<String, Object> calculateSinglePrice(List<Object> mainMaterialList, List<Object> slaveMaterialList,BigDecimal price, String isSuperHead) {
         Map<String, Object> resultMap = new HashMap<>();
+        // 主品物料列表中找到单价最高的物料信息
         Optional<Object> maxMaterial = mainMaterialList.stream()
                 .max(Comparator.comparing(o -> ((BigDecimal) ((Map<String, Object>) o).get("sumSecondHandPriceMaterialPrice"))));
 
         if (maxMaterial.isPresent()) {
             Map<String, Object> maxMaterialMap = (Map<String, Object>) maxMaterial.get();
 
+            // 主物料中非当前类型物料的二手价总和
             BigDecimal nonCoreResidualValue = mainMaterialList.stream()
                     .filter(o -> !((Map<String, Object>) o).get("materialNameTy").equals(maxMaterialMap.get("materialNameTy")))
                     .map(o -> ((Map<String, BigDecimal>) o).get("sumSecondHandPriceMaterialPrice"))
                     .reduce(BigDecimal.ZERO, BigDecimal::add);
 
+            // 赠品物料中非当前类型物料的二手价总和
             BigDecimal  nonCoreResidualValue1 =  slaveMaterialList.stream()
                     .filter(o -> !((Map<String, Object>) o).get("materialNameTy").equals(maxMaterialMap.get("materialNameTy")))
                     .map(o -> ((Map<String, BigDecimal>) o).get("sumSecondHandPriceMaterialPrice"))
                     .reduce(BigDecimal.ZERO, BigDecimal::add);
 
+            // 合并主赠品非核心物料残值
             BigDecimal nonCoreResidualValue2 = nonCoreResidualValue.add(nonCoreResidualValue1);
 
+            // 主物料中当前类型物料的(最小生产单位×数量)总和
             BigDecimal numberValue = mainMaterialList.stream()
                     .filter(o -> ((Map<String, Object>) o).get("materialNameTy").equals(maxMaterialMap.get("materialNameTy")))
                     .map(o -> ((Map<String, BigDecimal>) o).get("minNumber").multiply(((Map<String, BigDecimal>) o).get("materialNum")))
                     .reduce(BigDecimal.ZERO, BigDecimal::add);
 
+            //赠品物料中当前类型物料的(最小生产单位×数量)总和
             BigDecimal  numberValue1 =  slaveMaterialList.stream()
                     .filter(o -> ((Map<String, Object>) o).get("materialNameTy").equals(maxMaterialMap.get("materialNameTy")))
                     .map(o -> ((Map<String, BigDecimal>) o).get("minNumber").multiply(((Map<String, BigDecimal>) o).get("materialNum")))
                     .reduce(BigDecimal.ZERO, BigDecimal::add);
-            BigDecimal numberValue2 = numberValue1.add(numberValue);
 
+            // 合并主赠品核心物料数量
+            BigDecimal numberValue2 = numberValue1.add(numberValue);
 
            // BigDecimal minNumber = (BigDecimal) maxMaterialMap.get("minNumber");
             if (numberValue2.compareTo(BigDecimal.ZERO) == 0) {
                 throw new ArithmeticException("物料:" +maxMaterialMap.get("materialCode")+ "单支控价计算异常,未获取到最小生产单位");
             }
+            // 计算二手核算单支价格：(机制价格 - 非核心物料残值) / 核心物料数量
             BigDecimal calculateThePricePerUnit = price.subtract(nonCoreResidualValue2).divide(numberValue2, 2, BigDecimal.ROUND_HALF_UP);
             BigDecimal supeHeadPriceControl = (BigDecimal) maxMaterialMap.get("supeHeadPriceControl");
             BigDecimal notSupeHeadPriceControl = (BigDecimal) maxMaterialMap.get("notSupeHeadPriceControl");
+
+            // 计算单支价格 =  机制价格/核心物料数量
+            BigDecimal singlePrice = price.divide(numberValue2, 2, BigDecimal.ROUND_HALF_UP);
+
+            // 单支价格
+            resultMap.put("singlePrice", singlePrice);
+            // 二手核算单支价格
+            resultMap.put("secondHandAccountingSinglePrice", calculateThePricePerUnit);
+
 
             if ("0".equals(isSuperHead)) {
                 resultMap.put("singlePriceStatus", calculateThePricePerUnit.compareTo(supeHeadPriceControl) > 0 ? "通过" : "不通过");
