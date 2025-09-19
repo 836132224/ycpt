@@ -251,6 +251,5 @@ getList()
 <style lang="scss" scoped>
 .app-container {
   height: 100%;
-  background-color: aquamarine;
 }
 </style>
