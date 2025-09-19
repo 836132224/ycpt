@@ -33,7 +33,8 @@
         </el-col>
       </el-row>
     </el-form>
-    <el-table v-loading="loading" :data="productList" row-key="id" ref="tableRef" height="60vh" max-height="60vh">
+    <el-table v-loading="loading" :data="productList" row-key="id" ref="tableRef" height="60vh"
+      :max-height="tableHeight">
       <el-table-column :label="item.label" align="center" :props="item.props" :fixed="item.fixed"
         v-for="item in visibleTableProps" :key="item.id" :width="item.width">
         <template #default="scope">
@@ -240,5 +241,16 @@ function fixNanhai (val, props) {
     return val ? (val > 5 ? '#f56c6c' : '') : ''
   }
 }
+const tableHeight = ref(null)
+onMounted(() => {
+  console.log(tableRef.value.clientHeight);
+  tableHeight.value = tableRef.value.clientHeight + 'px'
+})
 getList()
 </script>
+<style lang="scss" scoped>
+.app-container {
+  height: 100%;
+  background-color: aquamarine;
+}
+</style>

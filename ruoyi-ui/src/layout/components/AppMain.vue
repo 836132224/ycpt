@@ -1,16 +1,14 @@
 <template>
-  <div class="app-section">
-    <section class="app-main">
-      <router-view v-slot="{ Component, route }">
-        <transition name="fade-transform" mode="out-in">
-          <keep-alive :include="tagsViewStore.cachedViews">
-            <component v-if="!route.meta.link" :is="Component" :key="route.path" />
-          </keep-alive>
-        </transition>
-      </router-view>
-      <iframe-toggle />
-    </section>
-  </div>
+  <section class="app-main">
+    <router-view v-slot="{ Component, route }">
+      <transition name="fade-transform" mode="out-in">
+        <keep-alive :include="tagsViewStore.cachedViews">
+          <component v-if="!route.meta.link" :is="Component" :key="route.path" />
+        </keep-alive>
+      </transition>
+    </router-view>
+    <iframe-toggle />
+  </section>
 </template>
 
 <script setup>
@@ -36,25 +34,12 @@ function addIframe () {
 </script>
 
 <style lang="scss" scoped>
-.app-section {
-  width: 100%;
-  padding: 20px 30px;
-  background-color: #f7f6f6;
-  box-sizing: border-box;
-}
-
 .app-main {
-  /* 50= navbar  50  */
-  // min-height: calc(100vh - 90px);
   height: 100%;
   width: 100%;
-  padding: 20px 30px;
-  position: relative;
-  overflow: hidden;
+  padding: 20px;
   background-color: #fff;
   box-sizing: border-box;
-  border-radius: 20px;
-  box-shadow: 0px 0px 0px 5 rgba(0, 0, 0, 0.3);
 }
 
 .fixed-header+.app-main {
@@ -62,11 +47,6 @@ function addIframe () {
 }
 
 .hasTagsView {
-  // .app-main {
-  //   /* 84 = navbar + tags-view = 50 + 34 */
-  //   // min-height: calc(100vh - 124px);
-  // }
-
   .fixed-header+.app-main {
     padding-top: 104px;
   }

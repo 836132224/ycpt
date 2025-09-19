@@ -5,8 +5,9 @@
       <div :class="{ 'fixed-header': fixedHeader }">
         <navbar @setLayout="setLayout" />
       </div>
-      <app-main style="flex: 1;overflow-y: auto;" />
-      <settings ref="settingRef" />
+      <div style="flex: 1;overflow-y: auto;">
+        <app-main />
+      </div>
     </div>
   </div>
 </template>
@@ -72,8 +73,8 @@ function setLayout () {
 @import "@/assets/styles/variables.module.scss";
 
 .app-wrapper {
-  @include clearfix;
-  position: relative;
+  // @include clearfix;
+  // position: relative;
   height: 100vh;
   width: 100vw;
   display: flex;
@@ -87,7 +88,11 @@ function setLayout () {
 
 .sidebar-box {
   width: 100%;
-  height: 56px;
+  // height: 6vh;
+}
+
+.main-container {
+  height: 90vh;
 }
 
 .drawer-bg {

@@ -91,4 +91,14 @@ const activeMenu = computed(() => {
     }
   }
 }
+
+::v-deep .el-scrollbar__view {
+  height: 100% !important;
+}
+
+::v-deep .el-menu-item,
+::v-deep .el-sub-menu__title {
+  height: 100%;
+  line-height: 6vh;
+}
 </style>

@@ -171,7 +171,7 @@ function toPage (type) {
 
 <style scoped>
 .admin-homepage {
-  padding: 20px;
+  padding-bottom: 20px;
   box-sizing: border-box;
 
   @media (max-width: 768px) {
