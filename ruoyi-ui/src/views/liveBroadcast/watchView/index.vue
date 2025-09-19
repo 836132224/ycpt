@@ -64,11 +64,13 @@ const tableProps = ref([
   { props: 'activityStartTime', label: '机制有效期', slots: 'activityStartTime', formatter: v => v },
   { props: 'liveStreamingRevenueAfterTax', label: '直播价税后收入', slots: 'liveStreamingRevenueAfterTax', formatter: v => proxy.$formatNumber(v) },
   { props: 'lowestPostTaxIncome', label: '最低价税后收入', slots: 'lowestPostTaxIncome', formatter: v => proxy.$formatNumber(v) },
+  { props: 'def4', label: '单支价格', slots: 'def4', formatter: v => proxy.$formatNumber(v) },
+  { props: 'def5', label: '二手核算单支价格', slots: 'def5', formatter: v => proxy.$formatNumber(v) },
   { props: 'secondHandStatus', label: '二手控价最终结果', slots: 'secondHandStatus', formatter: v => v, style: v => formatStyle(v) },
   { props: 'liveFinalEvaluationResult', label: '直播价最终评定结果', slots: 'liveFinalEvaluationResult', formatter: v => v, style: v => formatStyle(v) },
   { props: 'lowestFinalEvaluationResult', label: '最低价最终评定结果', slots: 'lowestFinalEvaluationResult', formatter: v => v, style: v => formatStyle(v) },
   { props: 'def1', label: '直播价毛利率', slots: 'def1', formatter: v => (v * 100).toFixed(2) + '%' },
-  { props: 'def2', label: '最低价毛利率', slots: 'def2', formatter: v => (v * 100).toFixed(2) + '%' }
+  { props: 'def2', label: '最低价毛利率', slots: 'def2', formatter: v => (v * 100).toFixed(2) + '%' },
 ])
 const tableItems = [
   { props: 'materialCode', label: '货品编号', formatter: v => v },
@@ -91,7 +93,7 @@ const getFormattedValue = (column, value, row) => {
 };
 const visibleTableProps = computed(() => {
   return tableProps.value.filter(prop => {
-    const hasPermission = userStore.permissions.includes(`disable:PriceMechanismActivity:${prop.props}`);
+    const hasPermission = userStore.permissions.includes(`disable:PriceMechanismActivity:${prop.props}`) || userStore.permissions.includes(`disable:PriceMechanismActivityDto:${prop.props}`);
     return !hasPermission;
   });
 });

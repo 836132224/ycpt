@@ -31,6 +31,9 @@
             <el-button icon="Refresh" @click="resetQuery">重置</el-button>
           </el-form-item>
         </el-col>
+        <el-col :span="1.5">
+          <el-button type="warning" plain icon="Download" @click="handleExport">导出</el-button>
+        </el-col>
       </el-row>
     </el-form>
 
@@ -169,7 +172,12 @@ function handleClick (row) {
 function handleClose () {
   prevListVisible.value = false
 }
-
+/** 导出按钮操作 */
+function handleExport () {
+  proxy.download("approval/main/listOfProductDown", {
+    ...queryParams.value
+  }, `包材报价报表_${new Date().getTime()}.xlsx`);
+}
 getList()
 </script>
 <style lang="scss" scoped>
