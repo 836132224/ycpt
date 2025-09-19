@@ -4,6 +4,8 @@ import com.alibaba.fastjson2.JSONObject;
 import com.ruoyi.common.core.domain.entity.SysDept;
 import com.ruoyi.common.core.domain.entity.SysUser;
 import com.ruoyi.common.utils.SecurityUtils;
+import com.ruoyi.pricecontrolrule.domain.PriceControlRule;
+import com.ruoyi.pricecontrolrule.mapper.PriceControlRuleMapper;
 import com.ruoyi.pricemechanismfillingmain.domain.PriceMechanismActivity;
 import com.ruoyi.pricemechanismfillingmain.domain.PriceMechanismActivityMaterial;
 import com.ruoyi.pricemechanismfillingmain.domain.PriceMechanismFillingMain;
@@ -54,6 +56,9 @@ public class PriceMechanismFillingMainServiceImpl implements IPriceMechanismFill
 
     @Autowired
     private SequenceGenerator sequenceGenerator;
+
+    @Autowired
+    private PriceControlRuleMapper priceControlRuleMapper;
 
     /**
      * 查询价格机制填报主列表
@@ -255,7 +260,8 @@ public class PriceMechanismFillingMainServiceImpl implements IPriceMechanismFill
     private PriceMechanismFillingMain handleSelfBroadcast(PriceMechanismFillingRequestDto requestDto,
                                     PriceMechanismFillingMain mainEntity) {
 
-
+        //获取大促等级
+        String promotionLevelKey = requestDto.getPromotionLevelKey();
         priceMechanismFillingMainMapper.insertPriceMechanismFillingMain(mainEntity);
 
         if (CollectionUtils.isEmpty(requestDto.getActivities())) {
@@ -273,7 +279,18 @@ public class PriceMechanismFillingMainServiceImpl implements IPriceMechanismFill
                 if (!validateMaterialBrand(mainEntity.getBrandDictionaryName(), materialDto)) {
                    throw new RuntimeException("机制商品品牌不匹配");
                 }
-
+                //获取物料编码
+                String materialCode = materialDto.getMaterialCode();
+                //根据物料编码和大促等级key查询二手控价信息
+                PriceControlRule  priceControlRule = priceControlRuleMapper.selectByCodeAndPromotionLevel(materialCode, promotionLevelKey);
+                //a价
+                materialDto.setDef1(String.valueOf(priceControlRule.getaPriceControl()));
+                //二手控价
+                materialDto.setDef2(String.valueOf(priceControlRule.getPromotionPriceControl()));
+                //超头单支控价
+                materialDto.setDef3(String.valueOf(priceControlRule.getSupeHeadPriceControl()));
+                //非超头单支控价
+                materialDto.setDef4(String.valueOf(priceControlRule.getNotSupeHeadPriceControl()));
                 PriceMechanismActivityMaterial material = createMaterialEntity(materialDto, activity.getId());
                 priceMechanismActivityMaterialMapper.insertPriceMechanismActivityMaterial(material);
             }
@@ -290,8 +307,12 @@ public class PriceMechanismFillingMainServiceImpl implements IPriceMechanismFill
         return priceMechanismFillingMain;
     }
 
+
+
     private PriceMechanismFillingMain handleExpertBroadcast(PriceMechanismFillingRequestDto requestDto,
                                       PriceMechanismFillingMain mainEntity) {
+        //获取大促等级
+        String promotionLevelKey = requestDto.getPromotionLevelKey();
         // 计算ROI等业务逻辑
         calculateRoi(requestDto, mainEntity);
 
@@ -312,6 +333,18 @@ public class PriceMechanismFillingMainServiceImpl implements IPriceMechanismFill
                 if (!validateMaterialBrand(mainEntity.getBrandDictionaryName(), materialDto)) {
                     throw new RuntimeException("机制商品品牌不匹配");
                 }
+                //获取物料编码
+                String materialCode = materialDto.getMaterialCode();
+                //根据物料编码和大促等级key查询二手控价信息
+                PriceControlRule  priceControlRule = priceControlRuleMapper.selectByCodeAndPromotionLevel(materialCode, promotionLevelKey);
+                //a价
+                materialDto.setDef1(String.valueOf(priceControlRule.getaPriceControl()));
+                //二手控价
+                materialDto.setDef2(String.valueOf(priceControlRule.getPromotionPriceControl()));
+                //超头单支控价
+                materialDto.setDef3(String.valueOf(priceControlRule.getSupeHeadPriceControl()));
+                //非超头单支控价
+                materialDto.setDef4(String.valueOf(priceControlRule.getNotSupeHeadPriceControl()));
                 PriceMechanismActivityMaterial material = createMaterialEntity(materialDto, activity.getId());
                 priceMechanismActivityMaterialMapper.insertPriceMechanismActivityMaterial(material);
             }
@@ -693,7 +726,8 @@ public class PriceMechanismFillingMainServiceImpl implements IPriceMechanismFill
     private PriceMechanismFillingMain handleApprovalSelfBroadcast(PriceMechanismFillingRequestDto requestDto,
                                                           PriceMechanismFillingMain mainEntity) {
 
-
+        //获取大促等级
+        String promotionLevelKey = requestDto.getPromotionLevelKey();
         priceMechanismFillingMainMapper.insertPriceMechanismFillingMain(mainEntity);
 
         if (CollectionUtils.isEmpty(requestDto.getActivities())) {
@@ -758,6 +792,18 @@ public class PriceMechanismFillingMainServiceImpl implements IPriceMechanismFill
                     throw new RuntimeException("机制商品品牌不匹配");
                 }
 
+                //获取物料编码
+                String materialCode = materialDto.getMaterialCode();
+                //根据物料编码和大促等级key查询二手控价信息
+                PriceControlRule  priceControlRule = priceControlRuleMapper.selectByCodeAndPromotionLevel(materialCode, promotionLevelKey);
+                //a价
+                materialDto.setDef1(String.valueOf(priceControlRule.getaPriceControl()));
+                //二手控价
+                materialDto.setDef2(String.valueOf(priceControlRule.getPromotionPriceControl()));
+                //超头单支控价
+                materialDto.setDef3(String.valueOf(priceControlRule.getSupeHeadPriceControl()));
+                //非超头单支控价
+                materialDto.setDef4(String.valueOf(priceControlRule.getNotSupeHeadPriceControl()));
                 PriceMechanismActivityMaterial material = createMaterialEntity(materialDto, activity.getId());
                 priceMechanismActivityMaterialMapper.insertPriceMechanismActivityMaterial(material);
             }
@@ -776,6 +822,8 @@ public class PriceMechanismFillingMainServiceImpl implements IPriceMechanismFill
 
     private PriceMechanismFillingMain handleApprovalExpertBroadcast(PriceMechanismFillingRequestDto requestDto,
                                                             PriceMechanismFillingMain mainEntity) {
+        //获取大促等级
+        String promotionLevelKey = requestDto.getPromotionLevelKey();
         // 计算ROI等业务逻辑
         calculateRoi(requestDto, mainEntity);
 
@@ -842,6 +890,18 @@ public class PriceMechanismFillingMainServiceImpl implements IPriceMechanismFill
                 if (!validateMaterialBrand(mainEntity.getBrandDictionaryName(), materialDto)) {
                     throw new RuntimeException("机制商品品牌不匹配");
                 }
+                //获取物料编码
+                String materialCode = materialDto.getMaterialCode();
+                //根据物料编码和大促等级key查询二手控价信息
+                PriceControlRule  priceControlRule = priceControlRuleMapper.selectByCodeAndPromotionLevel(materialCode, promotionLevelKey);
+                //a价
+                materialDto.setDef1(String.valueOf(priceControlRule.getaPriceControl()));
+                //二手控价
+                materialDto.setDef2(String.valueOf(priceControlRule.getPromotionPriceControl()));
+                //超头单支控价
+                materialDto.setDef3(String.valueOf(priceControlRule.getSupeHeadPriceControl()));
+                //非超头单支控价
+                materialDto.setDef4(String.valueOf(priceControlRule.getNotSupeHeadPriceControl()));
                 PriceMechanismActivityMaterial material = createMaterialEntity(materialDto, activity.getId());
                 priceMechanismActivityMaterialMapper.insertPriceMechanismActivityMaterial(material);
             }

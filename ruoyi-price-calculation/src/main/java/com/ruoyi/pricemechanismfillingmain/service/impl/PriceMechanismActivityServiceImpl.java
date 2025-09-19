@@ -336,7 +336,9 @@ public class PriceMechanismActivityServiceImpl implements IPriceMechanismActivit
         String secondHandStatus = map.get("secondHandStatus").toString();
         String aPriceStatus = map.get("aPriceStatus").toString();
         String singlePriceStatus = map.containsKey("singlePriceStatus") ? map.get("singlePriceStatus").toString() : "";
-
+        String singlePrice = String.valueOf(map.get("singlePrice"));
+        String secondHandAccountingSinglePrice = String.valueOf(map.get("secondHandAccountingSinglePrice"));
+        log.info("========================="+singlePrice+"========================="+secondHandAccountingSinglePrice);
 
 //        String secondHandStatus = priceMap.get("secondHandStatus").toString();
 //        String aPriceStatus = priceMap.get("aPriceStatus").toString();
@@ -391,6 +393,8 @@ public class PriceMechanismActivityServiceImpl implements IPriceMechanismActivit
         activity.setLowestFinalEvaluationResult(lowResult);
         activity.setDef1(liveGrossMargin);
         activity.setDef2(lowGrossMargin);
+        activity.setDef4(singlePrice);
+        activity.setDef5(secondHandAccountingSinglePrice);
     }
 
     // 处理自播活动
@@ -463,7 +467,9 @@ public class PriceMechanismActivityServiceImpl implements IPriceMechanismActivit
         String aPriceStatus = map.get("aPriceStatus").toString();
         String singlePriceStatus = map.get("singlePriceStatus").toString();
         String status = result.get("status").toString();
-
+        String singlePrice = String.valueOf(map.get("singlePrice"));
+        String secondHandAccountingSinglePrice = String.valueOf(map.get("secondHandAccountingSinglePrice"));
+        log.info("========================="+singlePrice+"========================="+secondHandAccountingSinglePrice);
         if(status.equals("error")){
             String msg = result.get("message").toString();
             throw new RuntimeException(msg);
@@ -497,6 +503,8 @@ public class PriceMechanismActivityServiceImpl implements IPriceMechanismActivit
         activity.setLowestFinalEvaluationResult(lowResult);
         activity.setDef1(liveGrossMargin);
         activity.setDef2(lowGrossMargin);
+        activity.setDef4(singlePrice);
+        activity.setDef5(secondHandAccountingSinglePrice);
     }
 
 

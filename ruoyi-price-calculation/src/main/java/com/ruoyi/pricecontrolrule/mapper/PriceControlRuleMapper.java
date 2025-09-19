@@ -3,6 +3,7 @@ package com.ruoyi.pricecontrolrule.mapper;
 import com.ruoyi.common.annotation.DataSource;
 import com.ruoyi.common.enums.DataSourceType;
 import com.ruoyi.pricecontrolrule.domain.PriceControlRule;
+import org.apache.ibatis.annotations.Param;
 
 import java.util.List;
 
@@ -62,4 +63,13 @@ public interface PriceControlRuleMapper
      * @return 结果
      */
     public int deletePriceControlRuleByIds(Long[] ids);
+
+    /**
+     * 根据物料编码和促销级别查询
+     * @param materialCode
+     * @param promotionLevelKey
+     * @return
+     */
+    PriceControlRule selectByCodeAndPromotionLevel(@Param("materialCode") String materialCode,
+                                                   @Param("promotionLevelKey") String promotionLevelKey);
 }

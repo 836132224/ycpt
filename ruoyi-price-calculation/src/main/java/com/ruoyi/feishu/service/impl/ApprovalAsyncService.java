@@ -38,6 +38,7 @@ public class ApprovalAsyncService {
         }, 2, TimeUnit.MINUTES); // 延迟10秒执行
     }
 
+
     @Async
     public void asyncProcessNewApprovalCode(FeishuEvent request) {
         try {

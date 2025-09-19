@@ -86,6 +86,10 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <include refid="selectPriceControlRuleVo"/>
         where price_control_rule.id = #{id}
     </select>
+    <select id="selectByCodeAndPromotionLevel" resultMap="PriceControlRuleResult">
+        <include refid="selectPriceControlRuleVo"/>
+        where price_control_rule.material_code = #{materialCode} and price_control_rule.promotion_level_key = #{promotionLevelKey}
+    </select>
 
     <insert id="insertPriceControlRule" parameterType="PriceControlRule">
         insert into price_control_rule

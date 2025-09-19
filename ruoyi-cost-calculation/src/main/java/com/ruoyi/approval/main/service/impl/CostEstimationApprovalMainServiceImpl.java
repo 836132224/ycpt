@@ -21,6 +21,7 @@ import com.ruoyi.approval.main.mapper.CostEstimationApprovalMainMapper;
 import com.ruoyi.approval.main.mapper.NodeMappingMapper;
 import com.ruoyi.approval.main.service.ICostEstimationApprovalMainService;
 import com.ruoyi.approval.main.vo.ApprovalProcessVo;
+import com.ruoyi.common.AsynService;
 import com.ruoyi.common.IdGenerator;
 import com.ruoyi.common.core.domain.BaseEntity;
 import com.ruoyi.common.core.domain.entity.SysRole;
@@ -35,6 +36,7 @@ import com.ruoyi.common.utils.bean.BeanUtils;
 import com.ruoyi.feishu.config.FeishuConfig;
 import com.ruoyi.feishu.domain.messageEntity.TextMessage;
 import com.ruoyi.feishu.service.FeishuApprovalService;
+import com.ruoyi.feishu.service.impl.ApprovalAsyncService;
 import com.ruoyi.framework.web.service.SysPermissionService;
 import com.ruoyi.framework.web.service.TokenService;
 import com.ruoyi.materialarchive.service.IMaterialArchiveService;
@@ -124,6 +126,9 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
 
     @Autowired
     private RedisSequenceGenerator redisSequenceGenerator;
+
+    @Autowired
+    private AsynService asynService;
 
 
     /**
@@ -748,7 +753,7 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                 formData.add(detail);
 
                 String form = JSONArray.toJSONString(formData);
-                asyncSubmitApproval(userId, form, costEstimationApprovalMain);
+                asynService.asyncSubmitApproval(userId, form, costEstimationApprovalMain);
                 sendRemindMessageAsync(costEstimationApprovalMain.getSubject(),approvalNo);
                 return i;
             }
@@ -910,6 +915,8 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
     }
 
 
+
+
     /**
      * 发送提醒消息
      */
@@ -928,6 +935,9 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                 return;
             }
 
+            String messages = buildMessage("刘欢", submitTime, "催促各环节测算结果", url);
+            TextMessage mes = new TextMessage("37gadf6e",messages);
+            materialArchiveService.sendMessage(mes);
             // 发送消息给每个用户
             for (SysUserDetails userDetails : sysUserDetailsList) {
                 sendMessageToUser(userDetails, subject, submitTime, url);
@@ -1023,6 +1033,7 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
         materialArchiveService.sendMessage(message);
     }
 
+
     /**
      * 获取消息配置
      */
@@ -1037,17 +1048,17 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                 break;
             case "in_pack_quotation":
             case "sj_in_pack_quotation":
-                config.setChatId("87g8gdce"); //罗莹莹
+                config.setChatId("37gadf6e"); //罗莹莹
                 config.setNodeName("提交内包材报价");
                 break;
             case "cost_out_pack_quotation":
             case "sj_cost_out_pack_quotation":
-                config.setChatId("45138ca1"); //张永强
+                config.setChatId("37gadf6e"); //张永强
                 config.setNodeName("提交外包材报价");
                 break;
             case "cost_production_hours":
             case "sj_cost_production_hours":
-                config.setChatId("2ge15779"); //严陆佳
+                config.setChatId("37gadf6e"); //严陆佳
                 config.setNodeName("提交生产工时上报");
                 break;
             default:
@@ -1067,7 +1078,7 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                 case "张婧":
                 case "张瑞凡":
                 case "彭丹":
-                    return "3a5aae6d"; //殷瑜泰
+                    return "37gadf6e"; //殷瑜泰
             }
         }
         // 陕巨公司配方确认人员
@@ -1085,6 +1096,11 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
      * 构建消息内容
      */
     private String buildMessageContent(String nickName, String submitTime, String action, String url) {
+        return String.format("%s小伙伴，有新的成本测算需求待处理，请于%s前%s！点击链接：%s进行跳转",
+                nickName, submitTime, action, url);
+    }
+
+    private String buildMessage(String nickName, String submitTime, String action, String url) {
         return String.format("%s小伙伴，有新的成本测算需求待处理，请于%s前%s！点击链接：%s进行跳转",
                 nickName, submitTime, action, url);
     }

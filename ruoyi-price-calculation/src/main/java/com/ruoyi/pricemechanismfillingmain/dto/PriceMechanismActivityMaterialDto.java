@@ -48,4 +48,16 @@ public class PriceMechanismActivityMaterialDto extends PriceMechanismActivityMat
     /** 零售总价 */
     @Excel(name = "零售总价")
     private BigDecimal retailTotalPrice;
+
+    @Excel(name = "a价")
+    private String def1;
+
+    @Excel(name = "二手控价")
+    private String def2;
+
+    @Excel(name = "超头单支控价")
+    private String def3;
+
+    @Excel(name = "非超头单支控价")
+    private String def4;
 }
