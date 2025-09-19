@@ -175,6 +175,13 @@ public class PriceMechanismFillingMainServiceImpl implements IPriceMechanismFill
 //        List<PriceMechanismActivity> activities = priceMechanismActivityMapper.selectPriceMechanismActivityByMechanismId(mainId);
         for (PriceMechanismActivity activity : activities) {
             List<PriceMechanismActivityMaterial> materials = priceMechanismActivityMaterialMapper.selectNewDetail(activity.getId(), activity.getCreateTime(), promotionLevelName);
+            for (PriceMechanismActivityMaterial material : materials) {
+                BigDecimal promotionPriceControl = material.getPromotionPriceControl();
+                BigDecimal materialPrice = material.getMaterialPrice();
+                if (promotionPriceControl.equals(materialPrice)){
+                    material.setPromotionPriceControl(null);
+                }
+            }
             activity.setMaterials(materials);
         }
         priceMechanismFillingMain.setActivities(activities);

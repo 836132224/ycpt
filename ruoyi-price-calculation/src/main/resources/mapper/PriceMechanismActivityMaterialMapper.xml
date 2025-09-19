@@ -125,30 +125,34 @@
         select
         pmam.id, pmam.create_time, pmam.activity_id, pmam.material_code, pmam.material_name, pmam.material_brand, pmam.material_specification,
         pmam.material_price, pmam.material_num, pmam.material_properties_key, pmam.material_properties_type, pmam.material_properties_name,
-        pmam.retail_total_price, pmam.create_by, pmam.update_by, pmam.update_time, pmam.del_flag, pmam.def1, pmam.def2, pmam.def3, pmam.def4,
-        pmam.def5,case
-        when pcr.promotion_price_control is null then 0
-        else pcr.promotion_price_control
-        end as promotion_price_control,pcr.promotion_level_name
+        pmam.retail_total_price, pmam.create_by, pmam.update_by, pmam.update_time, pmam.del_flag, pmam.def1, pmam.def2 as promotion_price_control,
+        pmam.def3, pmam.def4, pmam.def5
+<!--        case-->
+<!--        when pcr.promotion_price_control is null then 0-->
+<!--        else pcr.promotion_price_control-->
+<!--        end as promotion_price_control,-->
+<!--        pcr.promotion_level_name-->
         from price_mechanism_activity_material pmam
-        left join price_control_rule pcr
-        on pmam.material_code = pcr.material_code
-        where pmam.activity_id = #{activityId}  and (pcr.promotion_level_name = #{promotionLevelName} or pcr.promotion_level_name is null);
+<!--        left join price_control_rule pcr-->
+<!--        on pmam.material_code = pcr.material_code-->
+        where pmam.activity_id = #{activityId};
     </select>
 
     <select id="selectNewDetail" resultMap="PriceMechanismActivityMaterialResult">
         select
         pmam.id, pmam.create_time, pmam.activity_id, pmam.material_code, pmam.material_name, pmam.material_brand, pmam.material_specification,
         pmam.material_price, pmam.material_num, pmam.material_properties_key, pmam.material_properties_type, pmam.material_properties_name,
-        pmam.retail_total_price, pmam.create_by, pmam.update_by, pmam.update_time, pmam.del_flag, pmam.def1, pmam.def2, pmam.def3, pmam.def4,
-        pmam.def5,case
-        when pcr.promotion_price_control is null then 0
-        else pcr.promotion_price_control
-        end as promotion_price_control,pcr.promotion_level_name
+        pmam.retail_total_price, pmam.create_by, pmam.update_by, pmam.update_time, pmam.del_flag, pmam.def1, pmam.def2 as promotion_price_control,
+        pmam.def3, pmam.def4, pmam.def5
+<!--        case-->
+<!--        when pcr.promotion_price_control is null then 0-->
+<!--        else pcr.promotion_price_control-->
+<!--        end as promotion_price_control,-->
+<!--        pcr.promotion_level_name-->
         from price_mechanism_activity_material pmam
-        left join price_control_rule pcr
-        on pmam.material_code = pcr.material_code
-        where pmam.activity_id = #{activityId} and DATE(pmam.create_time) = DATE(#{createTime}) and (pcr.promotion_level_name = #{promotionLevelName} or pcr.promotion_level_name is null);
+<!--        left join price_control_rule pcr-->
+<!--        on pmam.material_code = pcr.material_code-->
+        where pmam.activity_id = #{activityId} and DATE(pmam.create_time) = DATE(#{createTime});
     </select>
 
     <select id="selectByActivityIds" resultMap="PriceMechanismActivityMaterialResult">
