@@ -91,7 +91,7 @@
   </div>
 </template>
 
-<script setup name="Inpackprice">
+<script setup name="Formula">
 import { listMain, } from "@/api/cost/calculation/main.js";
 import { updateCostFlow, approvePass } from "@/api/cost/index.js";
 import calculationTable from "../componts/calculationTable.vue";

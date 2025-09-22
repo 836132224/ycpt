@@ -77,7 +77,7 @@
   </div>
 </template>
 
-<script setup name="ProcessStatus">
+<script setup name="ReportForms">
 import packPriceListVue from "../componts/packPriceList.vue";
 import imgLists from "../componts/imgLists.vue";
 import { cbReport } from "@/api/cost/index.js";

@@ -83,7 +83,7 @@
   </div>
 </template>
 
-<script setup>
+<script setup name="Outpackprice">
 import { listMain, } from "@/api/cost/calculation/main.js";
 import { getOutMaxdef1, POSTBatchOutpackprice, listNoPageOutpackprice } from "@/api/cost/outpackprice";
 import { approvePass, resetPackDef2 } from "@/api/cost/index.js";

@@ -72,7 +72,7 @@
   </div>
 </template>
 
-<script setup name="Main">
+<script setup name="Calculation">
 import { listMain, updateMainBatch, listDetails, delDetailsBatch } from "@/api/cost/calculation/main.js";
 import { listProduct, getProduct, delProduct, addProduct, updateProduct, addApprovalDetails } from "@/api/cost/product";
 import addProductVue from "../componts/addProduct.vue";
