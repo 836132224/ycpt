@@ -31,11 +31,9 @@
             <el-button icon="Refresh" @click="resetQuery">重置</el-button>
           </el-form-item>
         </el-col>
-        <el-col :span="1.5">
-          <el-button type="warning" plain icon="Download" @click="handleExport">导出</el-button>
-        </el-col>
       </el-row>
     </el-form>
+    <!-- <el-button type="warning" plain icon="Download" @click="handleExport">导出</el-button> -->
     <el-table v-loading="loading" :data="productList" row-key="id" ref="tableRef" height="60vh">
       <el-table-column :label="item.label" align="center" :props="item.props" :fixed="item.fixed"
         v-for="item in visibleTableProps" :key="item.id" :width="item.width" :show-overflow-tooltip="true">
