@@ -36,7 +36,6 @@ import com.ruoyi.common.utils.bean.BeanUtils;
 import com.ruoyi.feishu.config.FeishuConfig;
 import com.ruoyi.feishu.domain.messageEntity.TextMessage;
 import com.ruoyi.feishu.service.FeishuApprovalService;
-import com.ruoyi.feishu.service.impl.ApprovalAsyncService;
 import com.ruoyi.framework.web.service.SysPermissionService;
 import com.ruoyi.framework.web.service.TokenService;
 import com.ruoyi.materialarchive.service.IMaterialArchiveService;
@@ -706,12 +705,12 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                 String userId = SecurityUtils.getUserId();
                 //构建飞书审批流表单数据
                 JSONArray formData = new JSONArray();
-                JSONObject num = new JSONObject();
-                num.put("id", "widget17533414498590001");
-                num.put("name", "审批编号");
-                num.put("type", "input");
-                num.put("value", approvalNo);
-                formData.add(num);
+//                JSONObject num = new JSONObject();
+//                num.put("id", "widget17533414498590001");
+//                num.put("name", "审批编号");
+//                num.put("type", "input");
+//                num.put("value", approvalNo);
+//                formData.add(num);
 
                 JSONObject typeObject = new JSONObject();
                 typeObject.put("id", "widget17516075573900001");
