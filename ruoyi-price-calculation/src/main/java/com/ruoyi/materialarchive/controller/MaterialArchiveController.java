@@ -170,7 +170,7 @@ public class MaterialArchiveController extends BaseController
             //赵永霞维护成本价
             TextMessage message = new TextMessage("27agc1f9",msg);
 
-            String twoMsg = "您收到了一条来自飞书业财平台的推送消息,存货名称为"+inventoryName+",请及时前往业财平台进行二手价维护，系统链接:http://yc.xajuzi.com/dataManagement/pricecontrolrule";
+            String twoMsg = "您收到了一条来自飞书业财平台的推送消息,存货名称为"+inventoryName+",请及时进行二手价维护，文档链接:https://h2rh5a414y.feishu.cn/sheets/EKMTsI8QXh603stpcTfcIiWEnef";
             //李姝璇维护二手价
             TextMessage message2 = new TextMessage("f1c5159f",twoMsg);
             //李旗
