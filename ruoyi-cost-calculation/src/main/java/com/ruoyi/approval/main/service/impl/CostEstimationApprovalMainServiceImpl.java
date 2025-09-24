@@ -36,6 +36,7 @@ import com.ruoyi.common.utils.bean.BeanUtils;
 import com.ruoyi.feishu.config.FeishuConfig;
 import com.ruoyi.feishu.domain.messageEntity.TextMessage;
 import com.ruoyi.feishu.service.FeishuApprovalService;
+import com.ruoyi.feishu.service.impl.ApprovalAsyncService;
 import com.ruoyi.framework.web.service.SysPermissionService;
 import com.ruoyi.framework.web.service.TokenService;
 import com.ruoyi.materialarchive.service.IMaterialArchiveService;
@@ -557,11 +558,12 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
             LocalDateTime localDateTime = DateUtils.toLocalDateTime(createTime);
             LocalDateTime tomorrow = ApiWorkdayCalculator.calculateTPlusOneWorkday(localDateTime);
             Date submit = DateUtils.toDate(tomorrow);
-            SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd hh:mm:ss");
+            SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
             String submitTime = sdf.format(submit);
 
             //3、初始化产品名称
             StringBuilder productNames = new StringBuilder();
+            StringBuilder unit = new StringBuilder();
             //4、获取自定义审批编号
 //            PersistentSequenceGenerator persistentSequenceGenerator = new PersistentSequenceGenerator();
 //            String approvalNo = persistentSequenceGenerator.generateId();
@@ -602,9 +604,17 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                     String subject = costEstimationProduct.getSubject();
                     costEstimationApprovalMain.setSubject(subject);
                     String productName = costEstimationProduct.getProductName();
+                    String specs = costEstimationProduct.getSpecs();
+                    String baseUnit = costEstimationProduct.getBaseUnit();
+                    log.info("产品名称：" + productName + "规格：" + specs + "单位：" + baseUnit);
+                    String specsAndUnit = specs + baseUnit;
                     if (productNames.length() > 0) {
                         productNames.append(",");
                     }
+                    if (unit.length() > 0) {
+                        unit.append(",");
+                    }
+                    unit.append(specsAndUnit);
                     productNames.append(productName);
                     costEstimationProductList.add(costEstimationProduct);
                     //查询产品的审批人数
@@ -705,12 +715,12 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                 String userId = SecurityUtils.getUserId();
                 //构建飞书审批流表单数据
                 JSONArray formData = new JSONArray();
-//                JSONObject num = new JSONObject();
-//                num.put("id", "widget17533414498590001");
-//                num.put("name", "审批编号");
-//                num.put("type", "input");
-//                num.put("value", approvalNo);
-//                formData.add(num);
+                JSONObject num = new JSONObject();
+                num.put("id", "widget17585290962910001");
+                num.put("name", "审批编号");
+                num.put("type", "input");
+                num.put("value", approvalNo);
+                formData.add(num);
 
                 JSONObject typeObject = new JSONObject();
                 typeObject.put("id", "widget17516075573900001");
@@ -753,6 +763,9 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
 
                 String form = JSONArray.toJSONString(formData);
                 asynService.asyncSubmitApproval(userId, form, costEstimationApprovalMain);
+                SysUser sysUser = sysUserMapper.selectUserById(userId);
+                String nickName = sysUser.getNickName();
+                asynService.sendMsgToKj(nickName,submitTime,productNames,unit,approvalNo);
                 sendRemindMessageAsync(costEstimationApprovalMain.getSubject(),approvalNo);
                 return i;
             }
@@ -933,10 +946,6 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                 log.warn("未找到subject={}的用户列表", subject);
                 return;
             }
-
-            String messages = buildMessage("刘欢", submitTime, "催促各环节测算结果", url);
-            TextMessage mes = new TextMessage("37gadf6e",messages);
-            materialArchiveService.sendMessage(mes);
             // 发送消息给每个用户
             for (SysUserDetails userDetails : sysUserDetailsList) {
                 sendMessageToUser(userDetails, subject, submitTime, url);

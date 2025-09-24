@@ -63,6 +63,20 @@ public interface ICostEstimationApprovalMainService
     public int insertCostEstimationApprovalMain(CostEstimationApprovalMain costEstimationApprovalMain);
 
     /**
+     * 异步发送消息
+     */
+    public void sendRemindMessageAsync(String subject,String approvalNo);
+
+
+    /**
+     * 生成消息链接
+     * @param approvalNo
+     * @return
+     */
+    public String generateMsgUrl(String approvalNo);
+
+
+    /**
      * 定时发送推送消息
      */
     public void sendMsgByTime();

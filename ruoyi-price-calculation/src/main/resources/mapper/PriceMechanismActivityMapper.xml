@@ -37,6 +37,7 @@
         <result property="secondHandStatus" column="second_hand_status"/>
         <result property="aPriceStatus" column="a_price_status"/>
         <result property="singlePriceStatus" column="single_price_status"/>
+        <result property="single1PriceStatus" column="single1_price_status"/>
         <result property="delFlag" column="del_flag"/>
         <result property="def1" column="def1"/>
         <result property="def2" column="def2"/>
@@ -52,7 +53,7 @@
         average_average_price, activity_cross_store_full, activity_cross_store_reduction, activity_coupon,
         activity_red_envelope, activity_shopping_gold_recharge, activity_shopping_gold_earned, has_88vip,
         activity_details, create_by, update_by, update_time, del_flag, def1, def2, def3, def4, def5, second_hand_status,
-        a_price_status, single_price_status
+        a_price_status, single_price_status, single1_price_status
     </sql>
 
     <select id="selectPriceMechanismActivityList" resultMap="PriceMechanismActivityResult">
@@ -236,6 +237,7 @@
             <if test="secondHandStatus != null">second_hand_status,</if>
             <if test="aPriceStatus != null">a_price_status,</if>
             <if test="singlePriceStatus != null">single_price_status,</if>
+            <if test="single1PriceStatus != null">single1_price_status,</if>
             <if test="retailTotalPrice != null">retail_total_price,</if>
             <if test="delFlag != null">del_flag,</if>
             <if test="def1 != null">def1,</if>
@@ -276,6 +278,7 @@
             <if test="secondHandStatus != null">#{secondHandStatus},</if>
             <if test="aPriceStatus != null">#{aPriceStatus},</if>
             <if test="singlePriceStatus != null">#{singlePriceStatus},</if>
+            <if test="single1PriceStatus != null">#{single1PriceStatus},</if>
             <if test="retailTotalPrice != null">#{retailTotalPrice},</if>
             <if test="delFlag != null">#{delFlag},</if>
             <if test="def1 != null">#{def1},</if>
@@ -400,6 +403,9 @@
             </if>
             <if test="singlePriceStatus != null">
                 single_price_status = #{singlePriceStatus},
+            </if>
+            <if test="single1PriceStatus != null">
+                single1_price_status = #{single1PriceStatus},
             </if>
         </set>
         where id = #{id} and Date(create_time) = '2025-08-08'

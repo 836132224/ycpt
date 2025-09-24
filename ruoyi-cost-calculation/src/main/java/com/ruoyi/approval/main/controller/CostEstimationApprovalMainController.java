@@ -1,5 +1,6 @@
 package com.ruoyi.approval.main.controller;
 
+import com.ruoyi.approval.detail.domain.CostEstimationApprovalDetails;
 import com.ruoyi.approval.detail.service.ICostEstimationApprovalDetailsService;
 import com.ruoyi.approval.flow.domain.CostEstimationApprovalDetailsFlow;
 import com.ruoyi.approval.flow.service.ICostEstimationApprovalDetailsFlowService;
@@ -7,25 +8,33 @@ import com.ruoyi.approval.main.domain.CostEstimationApprovalMain;
 import com.ruoyi.approval.main.dto.ApprovalRequestDto;
 import com.ruoyi.approval.main.service.ICostEstimationApprovalMainService;
 import com.ruoyi.approval.main.vo.ApprovalProcessVo;
+import com.ruoyi.common.AsynService;
 import com.ruoyi.common.annotation.Anonymous;
 import com.ruoyi.common.annotation.Log;
 import com.ruoyi.common.annotation.RepeatSubmit;
 import com.ruoyi.common.core.controller.BaseController;
 import com.ruoyi.common.core.domain.AjaxResult;
 import com.ruoyi.common.core.domain.BaseEntity;
+import com.ruoyi.common.core.domain.entity.SysRole;
 import com.ruoyi.common.core.domain.entity.SysUser;
 import com.ruoyi.common.core.domain.model.LoginUser;
 import com.ruoyi.common.core.page.TableDataInfo;
 import com.ruoyi.common.enums.BusinessType;
+import com.ruoyi.common.utils.DateUtils;
+import com.ruoyi.common.utils.SecurityUtils;
 import com.ruoyi.common.utils.poi.ExcelUtil;
 import com.ruoyi.feishu.config.FeishuConfig;
 import com.ruoyi.feishu.domain.UserBasicInfo;
 import com.ruoyi.feishu.domain.messageEntity.TextMessage;
 import com.ruoyi.feishu.service.FeishuAuthService;
+import com.ruoyi.framework.web.domain.server.Sys;
 import com.ruoyi.framework.web.service.SysPermissionService;
 import com.ruoyi.framework.web.service.TokenService;
 import com.ruoyi.materialarchive.service.IMaterialArchiveService;
 import com.ruoyi.product.domain.CostEstimationProduct;
+import com.ruoyi.product.mapper.CostEstimationProductMapper;
+import com.ruoyi.product.service.ICostEstimationProductService;
+import com.ruoyi.system.service.ISysRoleService;
 import com.ruoyi.system.service.ISysUserService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -37,10 +46,7 @@ import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
-import java.util.Comparator;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
+import java.util.*;
 import java.util.stream.Collectors;
 
 /**
@@ -80,6 +86,15 @@ public class CostEstimationApprovalMainController extends BaseController {
 
     @Autowired
     private IMaterialArchiveService materialArchiveService;
+
+    @Autowired
+    private ICostEstimationProductService costEstimationProductService;
+
+    @Autowired
+    private AsynService asynService;
+
+    @Autowired
+    private ISysRoleService roleService;
 
     @GetMapping("/watchView")
     @Anonymous
@@ -223,6 +238,14 @@ public class CostEstimationApprovalMainController extends BaseController {
     @RepeatSubmit(interval = 2000, message = "请求过于频繁,请勿重复提交")
     //@Anonymous
     public AjaxResult approvePass(@RequestBody BaseEntity entity) {
+        String userId = SecurityUtils.getUserId();
+        SysUser sysUser = sysUserService.selectUserById(userId);
+        List<SysRole> roles = sysUser.getRoles();
+        List<String> roleKeyList = new ArrayList<>();
+        for (SysRole role : roles) {
+            String roleKey = role.getRoleKey();
+            roleKeyList.add(roleKey);
+        }
         try {
             //置换成审批所需必要参数
             ApprovalRequestDto dto = costEstimationApprovalMainService.selectApprovalParams(entity);

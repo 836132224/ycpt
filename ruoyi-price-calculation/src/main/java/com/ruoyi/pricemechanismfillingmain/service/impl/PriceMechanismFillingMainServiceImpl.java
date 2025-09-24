@@ -352,6 +352,7 @@ public class PriceMechanismFillingMainServiceImpl implements IPriceMechanismFill
                 materialDto.setDef3(String.valueOf(priceControlRule.getSupeHeadPriceControl()));
                 //非超头单支控价
                 materialDto.setDef4(String.valueOf(priceControlRule.getNotSupeHeadPriceControl()));
+
                 PriceMechanismActivityMaterial material = createMaterialEntity(materialDto, activity.getId());
                 priceMechanismActivityMaterialMapper.insertPriceMechanismActivityMaterial(material);
             }

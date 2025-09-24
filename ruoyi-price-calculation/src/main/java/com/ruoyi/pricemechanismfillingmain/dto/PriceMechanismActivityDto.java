@@ -152,6 +152,16 @@ public class PriceMechanismActivityDto {
      */
     private String singlePriceStatus;
 
+    private String single1PriceStatus;
+
+    public String getSingle1PriceStatus() {
+        return single1PriceStatus;
+    }
+
+    public void setSingle1PriceStatus(String single1PriceStatus) {
+        this.single1PriceStatus = single1PriceStatus;
+    }
+
     /** 机制货品列表 */
     private List<PriceMechanismActivityMaterialDto> materials;
 

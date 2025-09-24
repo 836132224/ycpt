@@ -338,6 +338,7 @@ public class PriceMechanismActivityServiceImpl implements IPriceMechanismActivit
         String singlePriceStatus = map.containsKey("singlePriceStatus") ? map.get("singlePriceStatus").toString() : "";
         String singlePrice = String.valueOf(map.get("singlePrice"));
         String secondHandAccountingSinglePrice = String.valueOf(map.get("secondHandAccountingSinglePrice"));
+        String single1PriceStatus = String.valueOf(map.get("single1PriceStatus"));
         log.info("========================="+singlePrice+"========================="+secondHandAccountingSinglePrice);
 
 //        String secondHandStatus = priceMap.get("secondHandStatus").toString();
@@ -394,7 +395,9 @@ public class PriceMechanismActivityServiceImpl implements IPriceMechanismActivit
         activity.setDef1(liveGrossMargin);
         activity.setDef2(lowGrossMargin);
         activity.setDef4(singlePrice);
+        activity.setSingle1PriceStatus(single1PriceStatus);
         activity.setDef5(secondHandAccountingSinglePrice);
+
     }
 
     // 处理自播活动
@@ -466,6 +469,7 @@ public class PriceMechanismActivityServiceImpl implements IPriceMechanismActivit
         String secondHandStatus = map.get("secondHandStatus").toString();
         String aPriceStatus = map.get("aPriceStatus").toString();
         String singlePriceStatus = map.get("singlePriceStatus").toString();
+        String single1PriceStatus = map.get("single1PriceStatus").toString();
         String status = result.get("status").toString();
         String singlePrice = String.valueOf(map.get("singlePrice"));
         String secondHandAccountingSinglePrice = String.valueOf(map.get("secondHandAccountingSinglePrice"));
@@ -504,6 +508,7 @@ public class PriceMechanismActivityServiceImpl implements IPriceMechanismActivit
         activity.setDef1(liveGrossMargin);
         activity.setDef2(lowGrossMargin);
         activity.setDef4(singlePrice);
+        activity.setSingle1PriceStatus(single1PriceStatus);
         activity.setDef5(secondHandAccountingSinglePrice);
     }
 
