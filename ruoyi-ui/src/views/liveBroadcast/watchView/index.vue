@@ -66,6 +66,8 @@ const tableProps = ref([
   { props: 'lowestPostTaxIncome', label: '最低价税后收入', slots: 'lowestPostTaxIncome', formatter: v => proxy.$formatNumber(v) },
   { props: 'def4', label: '单支价格', slots: 'def4', formatter: v => proxy.$formatNumber(v) },
   { props: 'def5', label: '二手核算单支价格', slots: 'def5', formatter: v => proxy.$formatNumber(v) },
+  { props: 'single1PriceStatus', label: '单支控价最终结果', slots: 'secondHandStatus', formatter: v => v, style: v => formatStyle(v) },
+  { props: 'singlePriceStatus', label: '二手单支控价最终结果', slots: 'liveFinalEvaluationResult', formatter: v => v, style: v => formatStyle(v) },
   { props: 'secondHandStatus', label: '二手控价最终结果', slots: 'secondHandStatus', formatter: v => v, style: v => formatStyle(v) },
   { props: 'liveFinalEvaluationResult', label: '直播价最终评定结果', slots: 'liveFinalEvaluationResult', formatter: v => v, style: v => formatStyle(v) },
   { props: 'lowestFinalEvaluationResult', label: '最低价最终评定结果', slots: 'lowestFinalEvaluationResult', formatter: v => v, style: v => formatStyle(v) },
