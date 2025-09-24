@@ -3,7 +3,7 @@
     <el-row :gutter="20">
       <el-col :span="6">
         <el-form-item label="产品名称" prop="productName">
-          <el-input v-model.trim="formModel.productName" placeholder="请输入内容" clearable />
+          <el-input v-model.trim="formModel.productName" placeholder="请输入产品名称" clearable />
         </el-form-item>
       </el-col>
       <el-col :span="6">
@@ -27,7 +27,6 @@
             <el-option v-for="dict in baseUnitList" :key="dict.value" :label="dict.label"
               :value="dict.value"></el-option>
           </el-select>
-          <!-- <el-input v-model.trim="formModel.baseUnit" placeholder="请输入计量单位" clearable /> -->
         </el-form-item>
       </el-col>
       <el-col :span="6">

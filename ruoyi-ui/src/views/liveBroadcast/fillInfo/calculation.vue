@@ -118,6 +118,11 @@
                 </el-col>
                 <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="8">
                   <el-form-item label="单支核算">
+                    {{ item.single1PriceStatus }}
+                  </el-form-item>
+                </el-col>
+                <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="8">
+                  <el-form-item label="二手单支核算">
                     {{ item.singlePriceStatus }}
                   </el-form-item>
                 </el-col>
@@ -338,6 +343,7 @@ function handleSave (type) {
                 tableItem.secondHandStatus = responseItem.secondHandStatus;
                 tableItem.aPriceStatus = responseItem.aPriceStatus;
                 tableItem.singlePriceStatus = responseItem.singlePriceStatus;
+                tableItem.single1PriceStatus = responseItem.single1PriceStatus;
               }
             });
             proxy.$modal.msgSuccess("操作成功");

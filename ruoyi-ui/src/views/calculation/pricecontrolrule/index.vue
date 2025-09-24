@@ -207,6 +207,7 @@ const tableProps = ref([
   { props: 'promotionLevelName', label: '大促等级', formatter: (v) => v },
   { props: 'materialInventorySpec', label: '包装规格', formatter: (v) => v },
   { props: 'aPriceControl', label: 'A价控价', formatter: (v) => v },
+  { props: 'def1', label: '单支控价', width: 130, formatter: (v) => v },
   { props: 'promotionPriceControl', label: '二手控价', width: 130, formatter: (v) => v },
   { props: 'supeHeadPriceControl', label: '超头单支控价', formatter: (v) => v },
   { props: 'notSupeHeadPriceControl', label: '非超头单支控价', formatter: (v) => v },
