@@ -71,13 +71,36 @@
         -- ROUND((unit_price * 0.3392305169),2) promotion_price_control,
         -- unit_price promotion_price_control,
         '0' promotion_price_control,
-        '0' supe_head_price_control,
-        '0' not_supe_head_price_control,
+        -- '0' supe_head_price_control,
+        -- '0' not_supe_head_price_control,
         'admin' create_by,
         now() create_time,
         'admin' update_by,
         now() update_time,
-        b.*
+        b.*,
+
+        CASE WHEN c.material_mnecode like '%胶原棒%'
+        THEN '7.96'
+        else '0' end AS 'def1',
+
+        CASE WHEN c.material_mnecode like '%胶原棒%'
+        THEN '6.07'
+        WHEN c.material_mnecode like '%嘭嘭次抛%'
+        then '5'
+        when c.material_mnecode like '%大膜王%'
+        then '4.5'
+        else '0' end As 'supe_head_price_control',
+
+
+        CASE WHEN c.material_mnecode like '%胶原棒%'
+        THEN '6.07'
+        WHEN c.material_mnecode like '%嘭嘭次抛%'
+        then '5'
+        when c.material_mnecode like '%大膜王%'
+        then '4.5'
+        else '0' end As 'not_supe_head_price_control'
+
+
         from
         (
         SELECT
@@ -116,6 +139,10 @@
         ) b
         on a1.material_code = b.material_code
         and a1.promotion_level_key = b.promotion_level_key
+
+        left join price.`price_bip_bd_material` c
+        on c.material_code =  a1.material_code
+
         where 1=1
         and unit_price is  not null
         and b.material_code is null

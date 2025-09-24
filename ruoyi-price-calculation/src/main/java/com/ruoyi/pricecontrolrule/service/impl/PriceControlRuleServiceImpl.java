@@ -85,10 +85,12 @@ public class PriceControlRuleServiceImpl implements IPriceControlRuleService
             rule.setaPriceControl(priceControlRule.getaPriceControl());
             //大促控价
             rule.setPromotionPriceControl(priceControlRule.getPromotionPriceControl());
-            //超头单只控价
+            //二手单支超头单只控价
             rule.setSupeHeadPriceControl(priceControlRule.getSupeHeadPriceControl());
-            //非超头单只控价
+            //二手单支非超头单只控价
             rule.setNotSupeHeadPriceControl(priceControlRule.getNotSupeHeadPriceControl());
+            //设置单支控价
+            rule.setDef1(priceControlRule.getDef1());
 
             if (priceControlRules.size() == 0) {
                 // 设置公共字段数据创建人

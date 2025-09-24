@@ -1,6 +1,5 @@
 package com.ruoyi.approval.main.controller;
 
-import com.ruoyi.approval.detail.domain.CostEstimationApprovalDetails;
 import com.ruoyi.approval.detail.service.ICostEstimationApprovalDetailsService;
 import com.ruoyi.approval.flow.domain.CostEstimationApprovalDetailsFlow;
 import com.ruoyi.approval.flow.service.ICostEstimationApprovalDetailsFlowService;
@@ -8,45 +7,39 @@ import com.ruoyi.approval.main.domain.CostEstimationApprovalMain;
 import com.ruoyi.approval.main.dto.ApprovalRequestDto;
 import com.ruoyi.approval.main.service.ICostEstimationApprovalMainService;
 import com.ruoyi.approval.main.vo.ApprovalProcessVo;
-import com.ruoyi.common.AsynService;
 import com.ruoyi.common.annotation.Anonymous;
 import com.ruoyi.common.annotation.Log;
 import com.ruoyi.common.annotation.RepeatSubmit;
 import com.ruoyi.common.core.controller.BaseController;
 import com.ruoyi.common.core.domain.AjaxResult;
 import com.ruoyi.common.core.domain.BaseEntity;
-import com.ruoyi.common.core.domain.entity.SysRole;
 import com.ruoyi.common.core.domain.entity.SysUser;
 import com.ruoyi.common.core.domain.model.LoginUser;
 import com.ruoyi.common.core.page.TableDataInfo;
 import com.ruoyi.common.enums.BusinessType;
-import com.ruoyi.common.utils.DateUtils;
-import com.ruoyi.common.utils.SecurityUtils;
 import com.ruoyi.common.utils.poi.ExcelUtil;
 import com.ruoyi.feishu.config.FeishuConfig;
 import com.ruoyi.feishu.domain.UserBasicInfo;
 import com.ruoyi.feishu.domain.messageEntity.TextMessage;
 import com.ruoyi.feishu.service.FeishuAuthService;
-import com.ruoyi.framework.web.domain.server.Sys;
 import com.ruoyi.framework.web.service.SysPermissionService;
 import com.ruoyi.framework.web.service.TokenService;
 import com.ruoyi.materialarchive.service.IMaterialArchiveService;
 import com.ruoyi.product.domain.CostEstimationProduct;
-import com.ruoyi.product.mapper.CostEstimationProductMapper;
-import com.ruoyi.product.service.ICostEstimationProductService;
-import com.ruoyi.system.service.ISysRoleService;
 import com.ruoyi.system.service.ISysUserService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
-import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
-import java.util.*;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 import java.util.stream.Collectors;
 
 /**
@@ -343,6 +336,28 @@ public class CostEstimationApprovalMainController extends BaseController {
         return getDataTable(list);
     }
 
+    /**
+     * 包材报价统计报表下载导出
+     * @param map
+     * @return
+     */
+
+    @PreAuthorize("@ss.hasPermi('approval:main:listOfProduct')")
+    @GetMapping("/listOfProductDown")
+    public void listOfProductDown(@RequestParam Map<String, Object> map,HttpServletResponse response) {
+
+        log.info("listOfProductDown:{}", map);
+        // 1. 将Map转换为JSON字符串
+        List<Map<String, Object>> list = costEstimationApprovalMainService.selectCostEstimationApprovallistOfProduct(map);
+        // 2. 使用JSON.toJSONString将目标DTO列表转换为JSON字符串
+        String jsonString = JSON.toJSONString(list);
+        // 3. 反序列化为目标DTO列表
+        List<ReportPackQuoteDto> targetList = JSON.parseObject(jsonString,new TypeReference<List<ReportPackQuoteDto>>() {});
+        // 4. 使用ExcelUtil导出数据
+        ExcelUtil<ReportPackQuoteDto> util = new ExcelUtil<ReportPackQuoteDto>(ReportPackQuoteDto.class);
+        util.exportExcel(response, targetList, "下载数据");
+    }
+
 
     @PreAuthorize("@ss.hasPermi('approval:main:cbReport')")
     @GetMapping("/cbReport")
@@ -352,6 +367,25 @@ public class CostEstimationApprovalMainController extends BaseController {
         List<Map<String, Object>> list = costEstimationApprovalMainService.selectCostEstimationApprovalcbReport(map);
         return getDataTable(list);
     }
+
+
+    @PreAuthorize("@ss.hasPermi('approval:main:cbReport')")
+    @GetMapping("/cbReportDown")
+    public void cbReportDown(@RequestParam Map<String, Object> map) {
+        log.info("cbReport:{}", map);
+        // 1. 将Map转换为JSON字符串
+        List<Map<String, Object>> list = costEstimationApprovalMainService.selectCostEstimationApprovalcbReport(map);
+        // 2. 使用JSON.toJSONString将目标DTO列表转换为JSON字符串
+        String jsonString = JSON.toJSONString(list);
+
+        // 3. 反序列化为目标DTO列表
+        List<ReportPackQuoteDto> targetList = JSON.parseObject(jsonString,new TypeReference<List<ReportPackQuoteDto>>() {});
+        // 4. 使用ExcelUtil导出数据
+        ExcelUtil<ReportPackQuoteDto> util = new ExcelUtil<ReportPackQuoteDto>(ReportPackQuoteDto.class);
+
+    }
+
+
 
     /**
      * 查询BIP计量单位数据
