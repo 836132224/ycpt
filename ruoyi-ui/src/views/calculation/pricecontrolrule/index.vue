@@ -101,6 +101,9 @@
         <el-form-item label="A价控价" prop="aPriceControl">
           <el-input v-model="form.aPriceControl" placeholder="请输入A价控价" clearable />
         </el-form-item>
+        <el-form-item label="单支控价" prop="def1">
+          <el-input v-model="form.def1" placeholder="请输入单支控价" clearable />
+        </el-form-item>
         <el-form-item label="二手控价" prop="promotionPriceControl">
           <el-input v-model="form.promotionPriceControl" placeholder="请输入二手控价" clearable />
         </el-form-item>
@@ -182,6 +185,10 @@ const data = reactive({
     ],
     aPriceControl: [
       { required: true, message: "A价控价不能为空", trigger: "blur" },
+      { validator: validateRoi, trigger: 'blur', message: '请输入数字且小数保留两位' }
+    ],
+    def1: [
+      { required: true, message: "单支控价不能为空", trigger: "blur" },
       { validator: validateRoi, trigger: 'blur', message: '请输入数字且小数保留两位' }
     ],
     promotionPriceControl: [
