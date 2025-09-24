@@ -502,6 +502,7 @@ public class CalculationServiceUtils
 
     private Map<String, Object> createMaterialMap(JSONObject material, Map<String, Object> materialInfo) {
         Map<String, Object> materialMap = new HashMap<>();
+        materialMap.put("singleControlPriceMaintenance", convertToBigDecimal(StringUtils.isBlank(materialInfo.get("def1").toString()) ? BigDecimal.ZERO : new BigDecimal(materialInfo.get("def1").toString())));
         materialMap.put("materialCode", materialInfo.get("material_code"));
         materialMap.put("materialNameTy", materialInfo.get("material_name_ty"));
         materialMap.put("minSpecs", convertToBigDecimal(materialInfo.get("min_specs")));
@@ -536,7 +537,7 @@ public class CalculationServiceUtils
                 .map(o -> ((Map<String, BigDecimal>) o).get("sumSecondHandPriceMaterialPrice"))
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
 
-        // 机制价格 - 赠品物料二手价求和
+        // 机制价格 减去 赠品物料二手价求和 （主品残值）
         BigDecimal calculateSecondHandPrice = price.subtract(sumSlaveMaterialPrice);
 
         // 获取主品物料二手价求和
@@ -549,11 +550,19 @@ public class CalculationServiceUtils
                 .map(o -> ((Map<String, BigDecimal>) o).get("sumAMaterialPrice"))
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
 
-        // 判断二手价判定是否通过
+        // 判断二手价判定是否通过（主品残值和主品二手价求和）
         resultInMap.put("secondHandStatus", calculateSecondHandPrice.compareTo(sumMainMaterialPrice) > 0 ? "通过" : "不通过");
+
         // 判断A价控制是否通过
         resultInMap.put("aPriceStatus", calculateSecondHandPrice.compareTo(sumMainMaterialPriceA) > 0 ? "通过" : "不通过");
+
+        // 单支控价状态 判断
         resultInMap.putAll(calculateSinglePrice(mainMaterialList, slaveMaterialList,price, isSuperHead));
+
+
+
+
+
 
         resultMap.put("status", "success");
         resultMap.put("message", "测算成功");
@@ -604,6 +613,7 @@ public class CalculationServiceUtils
                     .map(o -> ((Map<String, BigDecimal>) o).get("minNumber").multiply(((Map<String, BigDecimal>) o).get("materialNum")))
                     .reduce(BigDecimal.ZERO, BigDecimal::add);
 
+
             // 合并主赠品核心物料数量
             BigDecimal numberValue2 = numberValue1.add(numberValue);
 
@@ -616,6 +626,9 @@ public class CalculationServiceUtils
             BigDecimal supeHeadPriceControl = (BigDecimal) maxMaterialMap.get("supeHeadPriceControl");
             BigDecimal notSupeHeadPriceControl = (BigDecimal) maxMaterialMap.get("notSupeHeadPriceControl");
 
+            // 维护的单支控价
+            BigDecimal singleControlPriceMaintenance = (BigDecimal) maxMaterialMap.get("singleControlPriceMaintenance");
+
             // 计算单支价格 =  机制价格/核心物料数量
             BigDecimal singlePrice = price.divide(numberValue2, 2, BigDecimal.ROUND_HALF_UP);
 
@@ -624,12 +637,22 @@ public class CalculationServiceUtils
             // 二手核算单支价格
             resultMap.put("secondHandAccountingSinglePrice", calculateThePricePerUnit);
 
-
+            // 二手单支价格状态判定
             if ("0".equals(isSuperHead)) {
                 resultMap.put("singlePriceStatus", calculateThePricePerUnit.compareTo(supeHeadPriceControl) > 0 ? "通过" : "不通过");
             } else {
                 resultMap.put("singlePriceStatus", calculateThePricePerUnit.compareTo(notSupeHeadPriceControl) > 0 ? "通过" : "不通过");
             }
+
+            // 单支价格状态判定
+            resultMap.put("single1PriceStatus", singlePrice.compareTo(singleControlPriceMaintenance) > 0 ? "通过" : "不通过");
+
+
+
+
+
+
+
         } else {
             log.error("未找到单价最高数据");
         }
