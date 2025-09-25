@@ -18,10 +18,10 @@ public class SequenceGenerator {
     public static synchronized String getNextSequenceId() {
         LocalDateTime currentDateTime = LocalDateTime.now();
         String yearMonth = currentDateTime.format(YEAR_MONTH_FORMATTER);
-        String timeStamp = currentDateTime.format(DATE_TIME_FORMATTER);
+        //String timeStamp = currentDateTime.format(DATE_TIME_FORMATTER);
         // 生成一个介于1000到999999之间的随机数
         int randomNumber = 1000 + random.nextInt(900000);
-        // 拼接年月、随机数和时间戳
-        return String.format("%s%06d%s", yearMonth, randomNumber,timeStamp);
+        // 拼接年月、随机数
+        return String.format("%s%06d", yearMonth, randomNumber);
     }
 }
