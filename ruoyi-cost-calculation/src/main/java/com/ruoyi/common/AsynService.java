@@ -86,9 +86,9 @@ public class AsynService {
     }
 
 
-    public void sendMsgToKj(String nickName, String submitTime, StringBuilder productNames,StringBuilder unit,String approvalNo) {
+    public void sendMsgToKj(String nickName, String submitTime, StringBuilder productNames,String approvalNo) {
         String url = generateMsgUrl(approvalNo);
-        TextMessage textMessage = new TextMessage("37gadf6e", "【" + nickName + "】"  +"提交了【"+ productNames+unit
+        TextMessage textMessage = new TextMessage("37gadf6e", "【" + nickName + "】"  +"提交了【"+ productNames
                 + "】成本测算申请，各环节提交测算结果时间:【" + submitTime+"】之前,点击链接查看详情：" + url );
 
         materialArchiveService.sendMessage(textMessage);
@@ -154,5 +154,12 @@ public class AsynService {
             materialArchiveService.sendMessage(textMessage);
         }
 
+    }
+
+    public void sendSubmitMsg(String nickName, String submitTime, StringBuilder productNames, String role, String approvalNo) {
+        String msg = "【" + nickName + "】"+"在"+submitTime+ "时提交了【"+ productNames
+                + "】的"+role+",点击链接查看详情：" + generateMsgUrl(approvalNo);
+        TextMessage textMessage = new TextMessage("37gadf6e", msg);
+        materialArchiveService.sendMessage(textMessage);
     }
 }

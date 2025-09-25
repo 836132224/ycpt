@@ -236,14 +236,7 @@ public class CostEstimationApprovalMainController extends BaseController {
     @RepeatSubmit(interval = 2000, message = "请求过于频繁,请勿重复提交")
     //@Anonymous
     public AjaxResult approvePass(@RequestBody BaseEntity entity) {
-        String userId = SecurityUtils.getUserId();
-        SysUser sysUser = sysUserService.selectUserById(userId);
-        List<SysRole> roles = sysUser.getRoles();
-        List<String> roleKeyList = new ArrayList<>();
-        for (SysRole role : roles) {
-            String roleKey = role.getRoleKey();
-            roleKeyList.add(roleKey);
-        }
+
         try {
             //置换成审批所需必要参数
             ApprovalRequestDto dto = costEstimationApprovalMainService.selectApprovalParams(entity);
@@ -260,6 +253,7 @@ public class CostEstimationApprovalMainController extends BaseController {
                 flow.setApprovalStatus(1L);
                 costEstimationApprovalDetailsFlowService.updateCostEstimationApprovalDetailsFlow(flow);
             }
+            costEstimationApprovalMainService.sendMsgToKj(entity);
             CostEstimationApprovalMain costEstimationApprovalMain = new CostEstimationApprovalMain();
             costEstimationApprovalMain.setApprovalId(entity.getParams().get("instanceCode").toString());
             costEstimationApprovalMain.getParams().put("useDataScope", "false");
