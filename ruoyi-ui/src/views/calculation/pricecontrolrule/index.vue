@@ -265,6 +265,7 @@ function reset () {
     promotionPriceControl: 0,
     supeHeadPriceControl: 0,
     notSupeHeadPriceControl: 0,
+    def1: 0,
   };
   proxy.resetForm("pricecontrolruleRef");
 }
