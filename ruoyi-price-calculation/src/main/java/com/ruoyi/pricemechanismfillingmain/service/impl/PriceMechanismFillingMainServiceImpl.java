@@ -957,6 +957,7 @@ public class PriceMechanismFillingMainServiceImpl implements IPriceMechanismFill
 
     @Override
     public int updateMechanismData(PriceMechanismFillingRequestDto priceMechanismFillingRequestDto) {
+        String promotionLevelKey = priceMechanismFillingRequestDto.getPromotionLevelKey();
         // 1. 更新机制主数据
         PriceMechanismFillingMain priceMechanismFillingMain = new PriceMechanismFillingMain();
         BeanUtils.copyProperties(priceMechanismFillingRequestDto, priceMechanismFillingMain);
@@ -1030,6 +1031,19 @@ public class PriceMechanismFillingMainServiceImpl implements IPriceMechanismFill
                     for (PriceMechanismActivityMaterialDto materialDto : materials) {
                         PriceMechanismActivityMaterial priceMechanismActivityMaterial = new PriceMechanismActivityMaterial();
                         BeanUtils.copyProperties(materialDto, priceMechanismActivityMaterial);
+
+                        //获取物料编码
+                        String materialCode = materialDto.getMaterialCode();
+                        //根据物料编码和大促等级key查询二手控价信息
+                        PriceControlRule  priceControlRule = priceControlRuleMapper.selectByCodeAndPromotionLevel(materialCode, promotionLevelKey);
+                        //a价
+                        priceMechanismActivityMaterial.setDef1(String.valueOf(priceControlRule.getaPriceControl()));
+                        //二手控价
+                        priceMechanismActivityMaterial.setDef2(String.valueOf(priceControlRule.getPromotionPriceControl()));
+                        //超头单支控价
+                        priceMechanismActivityMaterial.setDef3(String.valueOf(priceControlRule.getSupeHeadPriceControl()));
+                        //非超头单支控价
+                        priceMechanismActivityMaterial.setDef4(String.valueOf(priceControlRule.getNotSupeHeadPriceControl()));
                         priceMechanismActivityMaterial.setActivityId(priceMechanismActivity.getId());
                         priceMechanismActivityMaterial.setId(UUID.randomUUID().toString().replace("-", ""));
                         priceMechanismActivityMaterialMapper.insertPriceMechanismActivityMaterial(priceMechanismActivityMaterial);
