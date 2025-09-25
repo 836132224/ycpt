@@ -171,10 +171,11 @@ public class PriceMechanismFillingMainServiceImpl implements IPriceMechanismFill
         //创建时间
         Date createTime = priceMechanismFillingMain.getCreateTime();
         String promotionLevelName = priceMechanismFillingMain.getPromotionLevelName();
-        List<PriceMechanismActivity> activities = priceMechanismActivityMapper.selectMainIdAndCreateTime(mainId, createTime);
-//        List<PriceMechanismActivity> activities = priceMechanismActivityMapper.selectPriceMechanismActivityByMechanismId(mainId);
+//        List<PriceMechanismActivity> activities = priceMechanismActivityMapper.selectMainIdAndCreateTime(mainId, createTime);
+        List<PriceMechanismActivity> activities = priceMechanismActivityMapper.selectPriceMechanismActivityByMechanismId(mainId);
         for (PriceMechanismActivity activity : activities) {
-            List<PriceMechanismActivityMaterial> materials = priceMechanismActivityMaterialMapper.selectNewDetail(activity.getId(), activity.getCreateTime(), promotionLevelName);
+            //List<PriceMechanismActivityMaterial> materials = priceMechanismActivityMaterialMapper.selectNewDetail(activity.getId(), activity.getCreateTime(), promotionLevelName);
+            List<PriceMechanismActivityMaterial> materials = priceMechanismActivityMaterialMapper.selectDetail(activity.getId(),promotionLevelName);
             for (PriceMechanismActivityMaterial material : materials) {
                 BigDecimal promotionPriceControl = material.getPromotionPriceControl();
                 BigDecimal materialPrice = material.getMaterialPrice();
