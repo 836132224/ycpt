@@ -90,7 +90,7 @@ const useUserStore = defineStore(
             this.token = ''
             this.roles = []
             this.permissions = []
-            this.userInfo = {}
+            // this.userInfo = {}
             removeToken()
             resolve()
           }).catch(error => {

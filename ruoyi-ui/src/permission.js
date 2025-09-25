@@ -59,12 +59,11 @@ router.beforeEach((to, from, next) => {
             }) // hack方法 确保addRoutes已完成
           })
         }).catch(err => {
-          next({
-            path: '/'
-          })
           useUserStore().logOut().then(() => {
             ElMessage.error(err)
-            // next({ path: '/' })
+            next({
+              path: '/'
+            })
           })
         })
       } else {
