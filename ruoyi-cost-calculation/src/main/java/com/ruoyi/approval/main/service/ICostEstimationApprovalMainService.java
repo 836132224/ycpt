@@ -137,4 +137,5 @@ public interface ICostEstimationApprovalMainService
 
     CostEstimationApprovalMain selectByInstanceCode(String instanceCode);
 
+    void sendMsgToKj(BaseEntity entity);
 }

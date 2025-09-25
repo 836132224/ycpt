@@ -562,8 +562,7 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
             String submitTime = sdf.format(submit);
 
             //3、初始化产品名称
-            StringBuilder productNames = new StringBuilder();
-            StringBuilder unit = new StringBuilder();
+            StringBuilder product = new StringBuilder();
             //4、获取自定义审批编号
 //            PersistentSequenceGenerator persistentSequenceGenerator = new PersistentSequenceGenerator();
 //            String approvalNo = persistentSequenceGenerator.generateId();
@@ -607,15 +606,11 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                     String specs = costEstimationProduct.getSpecs();
                     String baseUnit = costEstimationProduct.getBaseUnit();
                     log.info("产品名称：" + productName + "规格：" + specs + "单位：" + baseUnit);
-                    String specsAndUnit = specs + baseUnit;
-                    if (productNames.length() > 0) {
-                        productNames.append(",");
+                    String specsAndUnit = productName + specs + baseUnit;
+                    if (product.length() > 0) {
+                        product.append(",");
                     }
-                    if (unit.length() > 0) {
-                        unit.append(",");
-                    }
-                    unit.append(specsAndUnit);
-                    productNames.append(productName);
+                    product.append(specsAndUnit);
                     costEstimationProductList.add(costEstimationProduct);
                     //查询产品的审批人数
                     List<CostEstimationApprovalDetailsFlow> flowList = new ArrayList<>();
@@ -726,7 +721,7 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                 typeObject.put("id", "widget17516075573900001");
                 typeObject.put("name", "产品名称");
                 typeObject.put("type", "input");
-                typeObject.put("value", productNames);
+                typeObject.put("value", product);
                 formData.add(typeObject);
 
                 JSONObject sub = new JSONObject();
@@ -765,7 +760,7 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                 asynService.asyncSubmitApproval(userId, form, costEstimationApprovalMain);
                 SysUser sysUser = sysUserMapper.selectUserById(userId);
                 String nickName = sysUser.getNickName();
-                asynService.sendMsgToKj(nickName,submitTime,productNames,unit,approvalNo);
+                asynService.sendMsgToKj(nickName,submitTime,product,approvalNo);
                 sendRemindMessageAsync(costEstimationApprovalMain.getSubject(),approvalNo);
                 return i;
             }
@@ -2955,6 +2950,67 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
     public CostEstimationApprovalMain selectByInstanceCode(String instanceCode) {
         return costEstimationApprovalMainMapper.selectByInstanceCode(instanceCode);
     }
+
+    @Override
+    public void sendMsgToKj(BaseEntity entity) {
+        String instanceCode = String.valueOf(entity.getParams().get("instanceCode"));
+        CostEstimationApprovalMain costEstimationApprovalMain = costEstimationApprovalMainMapper.selectByInstanceCode(instanceCode);
+        Long id = costEstimationApprovalMain.getId();
+        List<CostEstimationApprovalDetails> costEstimationApprovalDetailsList = costEstimationApprovalDetailsMapper.selectDetailsListByApprovalNo(String.valueOf(id));
+
+        // 创建StringBuilder来拼接产品信息
+        StringBuilder productInfoBuilder = new StringBuilder();
+
+        for (CostEstimationApprovalDetails costEstimationApprovalDetails : costEstimationApprovalDetailsList) {
+            Long productId = costEstimationApprovalDetails.getProductId();
+            CostEstimationProduct costEstimationProduct = costEstimationProductMapper.selectCostEstimationProductById(productId);
+            //获取产品名称
+            String productName = costEstimationProduct.getProductName();
+            //获取产品规格
+            String specs = costEstimationProduct.getSpecs();
+            //获取产品单位
+            String baseUnit = costEstimationProduct.getBaseUnit();
+            // 将单个产品的名称、规格、单位无缝衔接
+            String singleProductInfo = productName + specs + baseUnit;
+
+            // 用逗号分隔多个产品的信息（最后一个不加逗号）
+            if (productInfoBuilder.length() > 0) {
+                productInfoBuilder.append(",");
+            }
+            productInfoBuilder.append(singleProductInfo);
+        }
+
+        // 将StringBuilder转换为String
+        String approvalNo = costEstimationApprovalMain.getApprovalNo(); // 获取审批编号
+
+        SysUser sysUser = sysUserMapper.selectUserByUserName(String.valueOf(entity.getParams().get("loginName")));
+        List<SysRole> roles = sysUser.getRoles();
+        List<String> roleKeyList = new ArrayList<>();
+        for (SysRole role : roles) {
+            String roleKey = role.getRoleKey();
+            roleKeyList.add(roleKey);
+        }
+        //获取提交人角色
+        String msg = "";
+        if (roleKeyList.contains("cost_formula") || roleKeyList.contains("sj_cost_formula")){
+            msg = "配方确认";
+        }else if (roleKeyList.contains("in_pack_quotation") || roleKeyList.contains("sj_in_pack_quotation")){
+            msg = "内包材报价";
+        }else if (roleKeyList.contains("cost_out_pack_quotation") || roleKeyList.contains("sj_cost_out_pack_quotation")){
+            msg = "外包材报价";
+        }else if (roleKeyList.contains("sj_cost_production_hours") || roles.contains("cost_production_hours")){
+            msg = "生产工时上报";
+        }
+        //获取提交人姓名
+        String nickName = sysUser.getNickName();
+        Date date = new Date();
+        SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
+        String submitTime = sdf.format(date);
+        // 注意：这里假设asynService.sendMsgToKj方法只需要productNames参数
+        // 如果还需要其他参数，请根据实际方法签名进行调整
+        asynService.sendSubmitMsg(nickName, submitTime, productInfoBuilder, msg, approvalNo);
+    }
+
 
 
     public static String convertApprovalStatus(String status) {
