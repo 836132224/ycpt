@@ -1,6 +1,6 @@
 package com.ruoyi.common.utils;
 
-import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.Random;
 
@@ -16,9 +16,9 @@ public class SequenceGenerator {
      *
      */
     public static synchronized String getNextSequenceId() {
-        LocalDate currentDate = LocalDate.now();
-        String yearMonth = currentDate.format(YEAR_MONTH_FORMATTER);
-        String timeStamp = currentDate.format(DATE_TIME_FORMATTER);
+        LocalDateTime currentDateTime = LocalDateTime.now();
+        String yearMonth = currentDateTime.format(YEAR_MONTH_FORMATTER);
+        String timeStamp = currentDateTime.format(DATE_TIME_FORMATTER);
         // 生成一个介于1000到999999之间的随机数
         int randomNumber = 1000 + random.nextInt(900000);
         // 拼接年月、随机数和时间戳
