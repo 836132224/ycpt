@@ -104,8 +104,9 @@ service.interceptors.response.use(res => {
           type: 'warning'
         }).then(() => {
           isRelogin.show = false;
+          location.href = '/index';
           useUserStore().logOut().then(() => {
-            location.href = '/index';
+            // location.href = '/index';
           })
         }).catch(() => {
           isRelogin.show = false;
