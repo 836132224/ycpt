@@ -1,6 +1,7 @@
 <template>
   <div>
-    <el-drawer v-model="activities.dialogVisible" :title="title" direction="rtl" :size="size" destroy-on-close>
+    <el-drawer v-model="activities.dialogVisible" :title="title" direction="rtl" :size="size" destroy-on-close
+      @close="handleClose">
       <div class="drawerBox">
         <div style="min-height: 60vh;margin-bottom: 20px;width: 100%;">
           <el-form ref="userRef" :model="activities" :rules="rules" label-width="110px">
@@ -291,6 +292,7 @@ function handleView (item, index) {
     console.log(res.data);
   })
 }
+
 function handleSave (type) {
   proxy.$refs.userRef.validate(async valid => {
     activities.value.formData.mechanismType = route.meta.title == '达播' ? 0 : 1
@@ -441,6 +443,11 @@ function handleSaveTime (type) {
       });
   }
 }
+
+function handleClose () {
+  isReport.value = 1
+}
+
 </script>
 
 <style scoped lang="scss">
