@@ -194,7 +194,14 @@ public class CalculationServiceUtils
                         BigDecimal unitPrice = convertToBigDecimal(materialInfo.get("unit_price"));
 
                         // 获取物料成本
-                        BigDecimal inventoryCostDecimal = convertToBigDecimal(materialInfo.get("inventory_cost"));
+                       Object inventoryCost = materialInfo.get("inventory_cost");
+                       BigDecimal inventoryCostDecimal;
+                       if (inventoryCost != null && !StringUtils.isBlank(inventoryCost.toString())) {
+                           inventoryCostDecimal = convertToBigDecimal(inventoryCost);
+                       } else {
+                           throw new IllegalArgumentException("商品:" + materialInfo.get("material_code") + "未检索到物料成本,请联系赵永霞进行维护");
+                       }
+
 
                         // 获取配置底线毛利率
                         if(!materialInfo.containsKey("gross_profit_margin_bottom_line") || materialInfo.get("gross_profit_margin_bottom_line") == null || StringUtils.isBlank(materialInfo.get("gross_profit_margin_bottom_line").toString())){
