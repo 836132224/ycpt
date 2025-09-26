@@ -6,7 +6,7 @@ public class ReportCbDto {
     @Excel(name = "测算时间")
     private String def1;
 
-    @Excel(name = "生产企业")
+    @Excel(name = "生产企业" ,dictType = "subject")
     private String def2;
 
     @Excel(name = "审批编号")
@@ -45,10 +45,10 @@ public class ReportCbDto {
     @Excel(name = "预估成本")
     private String def13;
 
-    @Excel(name = "包装结构图")
-    private String def14;
+//    @Excel(name = "包装结构图")
+//    private String def14;
 
-    @Excel(name = "需求场景")
+    @Excel(name = "需求场景" ,dictType = "scene")
     private String def15;
 
     @Excel(name = "产品PM")
@@ -234,14 +234,6 @@ public class ReportCbDto {
 
     public void setDef13(String def13) {
         this.def13 = def13;
-    }
-
-    public String getDef14() {
-        return def14;
-    }
-
-    public void setDef14(String def14) {
-        this.def14 = def14;
     }
 
     public String getDef15() {

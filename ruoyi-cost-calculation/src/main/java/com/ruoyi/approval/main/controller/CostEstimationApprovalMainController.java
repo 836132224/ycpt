@@ -7,6 +7,7 @@ import com.ruoyi.approval.flow.domain.CostEstimationApprovalDetailsFlow;
 import com.ruoyi.approval.flow.service.ICostEstimationApprovalDetailsFlowService;
 import com.ruoyi.approval.main.domain.CostEstimationApprovalMain;
 import com.ruoyi.approval.main.dto.ApprovalRequestDto;
+import com.ruoyi.approval.main.dto.ReportCbDto;
 import com.ruoyi.approval.main.dto.ReportPackQuoteDto;
 import com.ruoyi.approval.main.service.ICostEstimationApprovalMainService;
 import com.ruoyi.approval.main.vo.ApprovalProcessVo;
@@ -17,12 +18,10 @@ import com.ruoyi.common.annotation.RepeatSubmit;
 import com.ruoyi.common.core.controller.BaseController;
 import com.ruoyi.common.core.domain.AjaxResult;
 import com.ruoyi.common.core.domain.BaseEntity;
-import com.ruoyi.common.core.domain.entity.SysRole;
 import com.ruoyi.common.core.domain.entity.SysUser;
 import com.ruoyi.common.core.domain.model.LoginUser;
 import com.ruoyi.common.core.page.TableDataInfo;
 import com.ruoyi.common.enums.BusinessType;
-import com.ruoyi.common.utils.SecurityUtils;
 import com.ruoyi.common.utils.poi.ExcelUtil;
 import com.ruoyi.feishu.config.FeishuConfig;
 import com.ruoyi.feishu.domain.UserBasicInfo;
@@ -44,7 +43,10 @@ import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
-import java.util.*;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 import java.util.stream.Collectors;
 
 /**
@@ -370,17 +372,19 @@ public class CostEstimationApprovalMainController extends BaseController {
 
     @PreAuthorize("@ss.hasPermi('approval:main:cbReport')")
     @GetMapping("/cbReportDown")
-    public void cbReportDown(@RequestParam Map<String, Object> map) {
+    public void cbReportDown(@RequestParam Map<String, Object> map,HttpServletResponse response) {
         log.info("cbReport:{}", map);
+        map.put("noPage", true);
+
         // 1. 将Map转换为JSON字符串
         List<Map<String, Object>> list = costEstimationApprovalMainService.selectCostEstimationApprovalcbReport(map);
         // 2. 使用JSON.toJSONString将目标DTO列表转换为JSON字符串
         String jsonString = JSON.toJSONString(list);
-
         // 3. 反序列化为目标DTO列表
-        List<ReportPackQuoteDto> targetList = JSON.parseObject(jsonString,new TypeReference<List<ReportPackQuoteDto>>() {});
+        List<ReportCbDto> targetList = JSON.parseObject(jsonString,new TypeReference<List<ReportCbDto>>() {});
         // 4. 使用ExcelUtil导出数据
-        ExcelUtil<ReportPackQuoteDto> util = new ExcelUtil<ReportPackQuoteDto>(ReportPackQuoteDto.class);
+        ExcelUtil<ReportCbDto> util = new ExcelUtil<ReportCbDto>(ReportCbDto.class);
+        util.exportExcel(response, targetList, "下载数据");
 
     }
 

@@ -36,7 +36,6 @@ import com.ruoyi.common.utils.bean.BeanUtils;
 import com.ruoyi.feishu.config.FeishuConfig;
 import com.ruoyi.feishu.domain.messageEntity.TextMessage;
 import com.ruoyi.feishu.service.FeishuApprovalService;
-import com.ruoyi.feishu.service.impl.ApprovalAsyncService;
 import com.ruoyi.framework.web.service.SysPermissionService;
 import com.ruoyi.framework.web.service.TokenService;
 import com.ruoyi.materialarchive.service.IMaterialArchiveService;
@@ -428,7 +427,9 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
 
         baseEntity.getParams().putAll(map);
 
-        startPage();
+        if (!Boolean.TRUE.equals(map.get("noPage"))) {
+            startPage();
+        }
         List<Map<String, Object>> list = costEstimationApprovalMainMapper.selectCostEstimationApprovalcbReport(baseEntity);
 
         //循环查询出产品对应的附件图片
