@@ -108,7 +108,7 @@
           <el-input v-model.trim="form.inventorySpec" placeholder="请输入存货规格" disabled />
         </el-form-item>
         <el-form-item label="品牌" prop="brandKey">
-          <el-select v-model="form.brandKey" placeholder="请选择品牌" @change="handleBrand" :disabled="title != '修改物料档案'">
+          <el-select v-model="form.brandKey" placeholder="请选择品牌" @change="handleBrand">
             <el-option v-for="item in brand_choice" :key="item.value" :label="item.label" :value="item.value" />
           </el-select>
         </el-form-item>
