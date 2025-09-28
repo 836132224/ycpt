@@ -129,7 +129,7 @@
 
     <el-button type="primary" plain icon="Plus" @click="onAddItem">添加机制</el-button>
     <el-tag type="danger" style="margin-left: 20px;">
-      温馨提示：若需随单配赠包材或周边物料，请务必在机制提交时一并填写，禁止派送未经审批的物料
+      重要提示：若需随单配赠包材或周边物料，请务必在机制提交时一并填写，禁止派送未经审批的物料！
     </el-tag>
 
     <tableItem v-model:activities="activities"></tableItem>
