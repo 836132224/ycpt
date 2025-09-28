@@ -108,7 +108,7 @@
           <el-input v-model.trim="form.inventorySpec" placeholder="请输入存货规格" disabled />
         </el-form-item>
         <el-form-item label="品牌" prop="brandKey">
-          <el-select v-model="form.brandKey" placeholder="请选择品牌" @change="handleBrand" disabled>
+          <el-select v-model="form.brandKey" placeholder="请选择品牌" @change="handleBrand" :disabled="title != '修改物料档案'">
             <el-option v-for="item in brand_choice" :key="item.value" :label="item.label" :value="item.value" />
           </el-select>
         </el-form-item>
@@ -354,14 +354,14 @@ function handleInventoryCode (val) {
   if (val) {
     const list = fromWdtList.value.filter(item => item.inventoryCode == val)
     if (list.length > 0) {
-      console.log(list[0]);
-
       form.value.inventoryName = list[0].inventoryName
-      form.value.brand = list[0]?.brand
-      if (list[0]?.brand) {
+      console.log();
+      if (brand_choice.value.find(item => item.label == list[0].brand)) {
         form.value.brandKey = brand_choice.value.find(item => item.label == list[0].brand).value
+        form.value.brand = list[0]?.brand
       } else {
-        form.value.brandKey = null
+        form.value.brandKey = '7'
+        form.value.brand = '无'
       }
       form.value.inventoryShortName = list[0]?.inventoryShortName
       form.value.inventorySpec = list[0]?.inventorySpec
@@ -372,6 +372,12 @@ function handleInventoryCode (val) {
       form.value.inventoryShortName = null
       form.value.inventorySpec = null
     }
+  } else {
+    form.value.inventoryName = null
+    form.value.brand = null
+    form.value.brandKey = null
+    form.value.inventoryShortName = null
+    form.value.inventorySpec = null
   }
 }
 function handleBrand () {
