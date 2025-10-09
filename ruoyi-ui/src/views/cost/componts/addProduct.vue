@@ -3,62 +3,83 @@
     <el-row :gutter="20">
       <el-col :span="6">
         <el-form-item label="产品名称" prop="productName">
-          <el-input v-model.trim="formModel.productName" placeholder="请输入产品名称" clearable />
+          <el-tooltip class="box-item" effect="customized" content="请填写产品注册或备案标准名称" placement="top">
+            <el-input v-model.trim="formModel.productName" placeholder="请输入产品名称" clearable />
+          </el-tooltip>
         </el-form-item>
       </el-col>
       <el-col :span="6">
         <el-form-item label="产品简称" prop="productShotName">
-          <el-input v-model.trim="formModel.productShotName" placeholder="请输入产品简称" clearable />
+          <el-tooltip class="box-item" effect="customized" content="填写内部约定俗成或市场推广使用的产品简称（例如：胶原棒2.0，大水膜）,非必填"
+            placement="top">
+            <el-input v-model.trim="formModel.productShotName" placeholder="请输入产品简称" clearable />
+          </el-tooltip>
         </el-form-item>
       </el-col>
       <el-col :span="6">
         <el-form-item label="产品编码" prop="productCode">
-          <el-input v-model.trim="formModel.productCode" placeholder="请输入产品编码" clearable />
+          <el-input v-model.trim="formModel.productCode" placeholder="请输入产品的标准69码" clearable />
         </el-form-item>
       </el-col>
       <el-col :span="6">
         <el-form-item label="规格" prop="specs">
-          <el-input v-model.trim="formModel.specs" placeholder="请输入规格" clearable />
+          <el-tooltip class="box-item" effect="customized"
+            content="请清晰、准确地描述产品规格。格式范例：50g/瓶/盒，25g*5片/盒，（650mg+20ml）*7片/盒" placement="top">
+            <el-input v-model.trim="formModel.specs" placeholder="请输入规格" clearable />
+          </el-tooltip>
         </el-form-item>
       </el-col>
       <el-col :span="6">
         <el-form-item label="计量单位" prop="baseUnit">
-          <el-select v-model.trim="formModel.baseUnit" placeholder="请选择计量单位" clearable>
-            <el-option v-for="dict in baseUnitList" :key="dict.value" :label="dict.label"
-              :value="dict.value"></el-option>
-          </el-select>
+          <el-tooltip class="box-item" effect="customized" content="请按产品的最终包装形态选择，如：盒/片/杯/瓶/支/套/桶等" placement="top">
+            <el-select v-model.trim="formModel.baseUnit" placeholder="请选择计量单位" clearable>
+              <el-option v-for="dict in baseUnitList" :key="dict.value" :label="dict.label"
+                :value="dict.value"></el-option>
+            </el-select>
+          </el-tooltip>
         </el-form-item>
       </el-col>
       <el-col :span="6">
         <el-form-item label="建议零售价" prop="msrp">
-          <el-input v-model.trim="formModel.msrp" placeholder="请输入建议零售价" clearable />
+          <el-tooltip class="box-item" effect="customized" content="如有确定的官方零售价，请填写该价格；如无，则填写最接近的预估零售价。" placement="top">
+            <el-input v-model.trim="formModel.msrp" placeholder="请输入建议零售价" clearable />
+          </el-tooltip>
         </el-form-item>
       </el-col>
       <el-col :span="6">
         <el-form-item label="零售价区间" prop="msrpRange">
-          <el-input v-model.trim="formModel.msrpRange" placeholder="请输入建议零售价区间" clearable />
+          <el-tooltip class="box-item" effect="customized" content="仅在无法确定建议零售价时填写。格式范例：650-700元" placement="top">
+            <el-input v-model.trim="formModel.msrpRange" placeholder="请输入建议零售价区间" clearable />
+          </el-tooltip>
         </el-form-item>
       </el-col>
       <el-col :span="6">
         <el-form-item label="产品等级" prop="productGrade">
-          <el-input v-model.trim="formModel.productGrade" placeholder="请输入产品等级" clearable />
+          <el-tooltip class="box-item" effect="customized" content="根据内部评定标准，选择产品等级：S/A/B" placement="top">
+            <el-input v-model.trim="formModel.productGrade" placeholder="请输入产品等级" clearable />
+          </el-tooltip>
         </el-form-item>
       </el-col>
       <el-col :span="6">
         <el-form-item label="主控渠道" prop="mainControlChannel">
-          <el-input v-model.trim="formModel.mainControlChannel" placeholder="请输入主控渠道" clearable />
+          <el-tooltip class="box-item" effect="customized" content="填写该产品核心销售的渠道名称（例如：电商/CSKA/OTC/院线/问壹声/新零售/启原/巨悠）"
+            placement="top">
+            <el-input v-model.trim="formModel.mainControlChannel" placeholder="请输入主控渠道" clearable />
+          </el-tooltip>
         </el-form-item>
       </el-col>
       <el-col :span="6">
         <el-form-item label="预计上市时间" prop="expectedTime">
           <el-date-picker clearable v-model="formModel.expectedTime" type="date" value-format="YYYY-MM-DD"
-            placeholder="请选择预计上市时间" style="width: 100%">
+            placeholder="请选择最为可行的产品上市销售日期" style="width: 100%">
           </el-date-picker>
         </el-form-item>
       </el-col>
       <el-col :span="6">
         <el-form-item label="预估成本" prop="estimatedCost">
-          <el-input v-model.trim="formModel.estimatedCost" placeholder="请输入预估成本" clearable />
+          <el-tooltip class="box-item" effect="customized" content="请填写预估成本或目标成本，为产品的直接材料、包材、生产工费成本总计。" placement="top">
+            <el-input v-model.trim="formModel.estimatedCost" placeholder="请输入预估成本" clearable />
+          </el-tooltip>
         </el-form-item>
       </el-col>
       <el-col :span="6">
@@ -80,7 +101,7 @@
       <el-upload :action="upload.url" accept=".doc,.docx,.xlsx,.xls,.jpg,.jpeg,.png,.pdf" :auto-upload="true"
         :on-progress="handleFileUploadProgress" :on-success="handleFileSuccess" ref="uploadRef"
         :on-error="handleFileError" :headers="upload.headers" :show-file-list="false">
-        <el-button type="primary" :loading="upload.isUploading">添加包装结构图</el-button>
+        <el-button type="primary" :loading="upload.isUploading">请上传产品包装设计图</el-button>
         <template #tip>
           <div class="el-upload__tip text-red">
             仅支持上传文件后缀为.doc,.docx,.xlsx,.xls,.jpg,.jpeg,.png,.pdf格式文件
@@ -158,3 +179,15 @@ async function getBipDWList () {
 }
 getBipDWList()
 </script>
+<style>
+.el-popper.is-customized {
+  padding: 6px 12px;
+  color: #ff4b4b;
+  background: linear-gradient(90deg, rgb(252, 241, 182), rgb(254, 243, 183));
+}
+
+.el-popper.is-customized .el-popper__arrow::before {
+  background: linear-gradient(45deg, rgb(241, 230, 166), rgb(254, 243, 183));
+  right: 0;
+}
+</style>
