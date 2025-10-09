@@ -18,6 +18,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.*;
+import java.util.stream.Collectors;
 
 /**
  * 产品基本信息Service业务层处理
@@ -205,6 +206,29 @@ public class CostEstimationProductServiceImpl implements ICostEstimationProductS
         costEstimationProductMapper.deleteCostEstimationProductFileByProductId(id);
         return costEstimationProductMapper.deleteCostEstimationProductById(id);
     }
+
+    @Override
+    public List<String> getLGFList(String flag) {
+        if ("packagingRatio".equals(flag)){
+            //包材分摊比例
+            List<String> bc = costEstimationProductMapper.getbc(flag);
+            bc = bc.stream().filter(Objects::nonNull).collect(Collectors.toList());
+            return bc;
+        }else if ("laborRatio".equals(flag)){
+            //工时分摊比例
+            List<String> gs = costEstimationProductMapper.getgs(flag);
+            gs = gs.stream().filter(Objects::nonNull).collect(Collectors.toList());
+            return gs;
+        }else if ("expenseRatio".equals(flag)){
+            //获取费用分摊比例列表
+            List<String> fy = costEstimationProductMapper.getFy(flag);
+            fy = fy.stream().filter(Objects::nonNull).collect(Collectors.toList());
+            return fy;
+        }else {
+            return null;
+        }
+    }
+
 
     /**
      * 新增产品基本信息附件信息

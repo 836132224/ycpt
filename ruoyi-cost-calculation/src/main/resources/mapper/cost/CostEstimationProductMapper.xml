@@ -31,6 +31,9 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <result property="def3" column="def3"/>
         <result property="def4" column="def4"/>
         <result property="def5" column="def5"/>
+        <result property="packagingRatio" column="packaging_ratio"/>
+        <result property="laborRatio" column="labor_ratio"/>
+        <result property="expenseRatio" column="expense_ratio"/>
         <collection property="costEstimationProductFileList"
                     javaType="java.util.List"
                     column="id"
@@ -94,7 +97,10 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         cost_estimation_product.def2,
         cost_estimation_product.def3,
         cost_estimation_product.def4,
-        cost_estimation_product.def5
+        cost_estimation_product.def5,
+        cost_estimation_product.packaging_ratio,
+        cost_estimation_product.labor_ratio,
+        cost_estimation_product.expense_ratio
         FROM
         cost_estimation_product
     </sql>
@@ -218,6 +224,27 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         and del_flag = '0'
         and product_id = #{product_id}
     </select>
+    <select id="getbc" resultType="java.lang.String">
+        select
+        packagingRatio
+        from cost_estimation_product
+        where 1=1
+        and del_flag = '0' and def2 is not null and def2 != ''
+    </select>
+    <select id="getgs" resultType="java.lang.String">
+        select
+        laborRatio
+        from cost_estimation_product
+        where 1=1
+        and del_flag = '0' and def3 is not null and def3 != ''
+    </select>
+    <select id="getFy" resultType="java.lang.String">
+        select
+        expenseRatio
+        from cost_estimation_product
+        where 1=1
+        and del_flag = '0' and def4 is not null and def4 != ''
+    </select>
 
 
     <insert id="insertCostEstimationProduct" parameterType="CostEstimationProduct">
@@ -248,6 +275,9 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="def3 != null">def3,</if>
             <if test="def4 != null">def4,</if>
             <if test="def5 != null">def5,</if>
+            <if test="packagingRatio != null">packaging_ratio,</if>
+            <if test="laborRatio != null">labor_ratio,</if>
+            <if test="expenseRatio != null">expense_ratio,</if>
          </trim>
         <trim prefix="values (" suffix=")" suffixOverrides=",">
             <if test="id != null">#{id},</if>
@@ -275,6 +305,9 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="def3 != null">#{def3},</if>
             <if test="def4 != null">#{def4},</if>
             <if test="def5 != null">#{def5},</if>
+            <if test="packagingRatio != null">#{packagingRatio},</if>
+            <if test="laborRatio != null">#{laborRatio},</if>
+            <if test="expenseRatio != null">#{expenseRatio},</if>
          </trim>
     </insert>
 
@@ -305,6 +338,9 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="def3 != null">def3 = #{def3},</if>
             <if test="def4 != null">def4 = #{def4},</if>
             <if test="def5 != null">def5 = #{def5},</if>
+            <if test="packagingRatio != null">packaging_ratio = #{packagingRatio},</if>
+            <if test="laborRatio != null">labor_ratio = #{laborRatio},</if>
+            <if test="expenseRatio != null">expense_ratio = #{expenseRatio},</if>
         </trim>
         where id = #{id}
     </update>

@@ -69,4 +69,11 @@ public interface ICostEstimationProductService
      * @return 结果
      */
     public int deleteCostEstimationProductById(Long id);
+
+    /**
+     * 根据标志查询料工费对应列表数据
+     * @param flag
+     * @return
+     */
+    List<String> getLGFList(String flag);
 }

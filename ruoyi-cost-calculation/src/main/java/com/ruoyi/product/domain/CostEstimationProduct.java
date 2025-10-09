@@ -98,6 +98,45 @@ public class CostEstimationProduct extends BaseEntity
     /** 预留字段5 */
     private String def5;
 
+    /**
+     * 包材分摊比例
+     */
+    private String packagingRatio;
+
+    /**
+     * 工时分摊比例
+     */
+    private String laborRatio;
+
+    /**
+     * 费用分摊比例
+     */
+    private String expenseRatio;
+
+    public String getPackagingRatio() {
+        return packagingRatio;
+    }
+
+    public void setPackagingRatio(String packagingRatio) {
+        this.packagingRatio = packagingRatio;
+    }
+
+    public String getLaborRatio() {
+        return laborRatio;
+    }
+
+    public void setLaborRatio(String laborRatio) {
+        this.laborRatio = laborRatio;
+    }
+
+    public String getExpenseRatio() {
+        return expenseRatio;
+    }
+
+    public void setExpenseRatio(String expenseRatio) {
+        this.expenseRatio = expenseRatio;
+    }
+
     /** 产品基本信息附件信息 */
     private List<CostEstimationProductFile> costEstimationProductFileList;
 

@@ -1,5 +1,6 @@
 package com.ruoyi.product.controller;
 
+import com.ruoyi.common.annotation.Anonymous;
 import com.ruoyi.common.annotation.Log;
 import com.ruoyi.common.annotation.RepeatSubmit;
 import com.ruoyi.common.core.controller.BaseController;
@@ -16,6 +17,7 @@ import org.springframework.web.bind.annotation.*;
 import javax.servlet.http.HttpServletResponse;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 /**
  * 产品基本信息Controller
@@ -52,6 +54,17 @@ public class CostEstimationProductController extends BaseController
             return AjaxResult.error("参数materialCode为必填项");
         }
         List<Map<String,Object>> list = costEstimationProductService.getMaterialList(map);
+        return AjaxResult.success(list);
+    }
+
+    @GetMapping("/getLGFList")
+    public AjaxResult getLGFList(String flag)
+    {
+        if (Objects.isNull(flag)){
+            return AjaxResult.error("参数flag为必填项,请检查参数");
+        }
+        //根据前端参数查询料工费对应列表数据
+        List<String> list = costEstimationProductService.getLGFList(flag);
         return AjaxResult.success(list);
     }
 

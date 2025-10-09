@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.productinfo.mapper.CostEstimationProductInfoMapper">
+
+    <resultMap type="CostEstimationProductInfo" id="CostEstimationProductInfoResult">
+        <result property="productCategory"    column="product_category"    />
+        <result property="materialCostRatio"    column="material_cost_ratio"    />
+        <result property="packagingCostRatio"    column="packaging_cost_ratio"    />
+        <result property="laborCostRatio"    column="labor_cost_ratio"    />
+        <result property="totalRatio"    column="total_ratio"    />
+        <result property="createdBy"    column="created_by"    />
+        <result property="createdTime"    column="created_time"    />
+        <result property="updatedBy"    column="updated_by"    />
+        <result property="updatedTime"    column="updated_time"    />
+        <result property="def1"    column="def1"    />
+        <result property="def2"    column="def2"    />
+        <result property="def3"    column="def3"    />
+        <result property="def4"    column="def4"    />
+        <result property="def5"    column="def5"    />
+        <result property="def6"    column="def6"    />
+        <result property="def7"    column="def7"    />
+        <result property="def8"    column="def8"    />
+        <result property="def9"    column="def9"    />
+        <result property="def10"    column="def10"    />
+    </resultMap>
+
+    <sql id="selectCostEstimationProductInfoVo">
+        select product_category, material_cost_ratio, packaging_cost_ratio, labor_cost_ratio, total_ratio, created_by, created_time, updated_by, updated_time, def1, def2, def3, def4, def5, def6, def7, def8, def9, def10 from cost_estimation_product_info
+    </sql>
+
+    <select id="selectCostEstimationProductInfoList" parameterType="CostEstimationProductInfo" resultMap="CostEstimationProductInfoResult">
+        <include refid="selectCostEstimationProductInfoVo"/>
+        <where>
+            <if test="materialCostRatio != null "> and material_cost_ratio = #{materialCostRatio}</if>
+            <if test="packagingCostRatio != null "> and packaging_cost_ratio = #{packagingCostRatio}</if>
+            <if test="laborCostRatio != null "> and labor_cost_ratio = #{laborCostRatio}</if>
+            <if test="totalRatio != null "> and total_ratio = #{totalRatio}</if>
+            <if test="createdBy != null  and createdBy != ''"> and created_by = #{createdBy}</if>
+            <if test="createdTime != null "> and created_time = #{createdTime}</if>
+            <if test="updatedBy != null  and updatedBy != ''"> and updated_by = #{updatedBy}</if>
+            <if test="updatedTime != null "> and updated_time = #{updatedTime}</if>
+            <if test="def1 != null  and def1 != ''"> and def1 = #{def1}</if>
+            <if test="def2 != null  and def2 != ''"> and def2 = #{def2}</if>
+            <if test="def3 != null  and def3 != ''"> and def3 = #{def3}</if>
+            <if test="def4 != null  and def4 != ''"> and def4 = #{def4}</if>
+            <if test="def5 != null  and def5 != ''"> and def5 = #{def5}</if>
+            <if test="def6 != null "> and def6 = #{def6}</if>
+            <if test="def7 != null "> and def7 = #{def7}</if>
+            <if test="def8 != null "> and def8 = #{def8}</if>
+            <if test="def9 != null "> and def9 = #{def9}</if>
+            <if test="def10 != null "> and def10 = #{def10}</if>
+        </where>
+    </select>
+
+    <select id="selectCostEstimationProductInfoByProductCategory" parameterType="String" resultMap="CostEstimationProductInfoResult">
+        <include refid="selectCostEstimationProductInfoVo"/>
+        where product_category = #{productCategory}
+    </select>
+
+    <insert id="insertCostEstimationProductInfo" parameterType="CostEstimationProductInfo">
+        insert into cost_estimation_product_info
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="productCategory != null">product_category,</if>
+            <if test="materialCostRatio != null">material_cost_ratio,</if>
+            <if test="packagingCostRatio != null">packaging_cost_ratio,</if>
+            <if test="laborCostRatio != null">labor_cost_ratio,</if>
+            <if test="totalRatio != null">total_ratio,</if>
+            <if test="createdBy != null">created_by,</if>
+            <if test="createdTime != null">created_time,</if>
+            <if test="updatedBy != null">updated_by,</if>
+            <if test="updatedTime != null">updated_time,</if>
+            <if test="def1 != null">def1,</if>
+            <if test="def2 != null">def2,</if>
+            <if test="def3 != null">def3,</if>
+            <if test="def4 != null">def4,</if>
+            <if test="def5 != null">def5,</if>
+            <if test="def6 != null">def6,</if>
+            <if test="def7 != null">def7,</if>
+            <if test="def8 != null">def8,</if>
+            <if test="def9 != null">def9,</if>
+            <if test="def10 != null">def10,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="productCategory != null">#{productCategory},</if>
+            <if test="materialCostRatio != null">#{materialCostRatio},</if>
+            <if test="packagingCostRatio != null">#{packagingCostRatio},</if>
+            <if test="laborCostRatio != null">#{laborCostRatio},</if>
+            <if test="totalRatio != null">#{totalRatio},</if>
+            <if test="createdBy != null">#{createdBy},</if>
+            <if test="createdTime != null">#{createdTime},</if>
+            <if test="updatedBy != null">#{updatedBy},</if>
+            <if test="updatedTime != null">#{updatedTime},</if>
+            <if test="def1 != null">#{def1},</if>
+            <if test="def2 != null">#{def2},</if>
+            <if test="def3 != null">#{def3},</if>
+            <if test="def4 != null">#{def4},</if>
+            <if test="def5 != null">#{def5},</if>
+            <if test="def6 != null">#{def6},</if>
+            <if test="def7 != null">#{def7},</if>
+            <if test="def8 != null">#{def8},</if>
+            <if test="def9 != null">#{def9},</if>
+            <if test="def10 != null">#{def10},</if>
+        </trim>
+    </insert>
+
+    <update id="updateCostEstimationProductInfo" parameterType="CostEstimationProductInfo">
+        update cost_estimation_product_info
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="materialCostRatio != null">material_cost_ratio = #{materialCostRatio},</if>
+            <if test="packagingCostRatio != null">packaging_cost_ratio = #{packagingCostRatio},</if>
+            <if test="laborCostRatio != null">labor_cost_ratio = #{laborCostRatio},</if>
+            <if test="totalRatio != null">total_ratio = #{totalRatio},</if>
+            <if test="createdBy != null">created_by = #{createdBy},</if>
+            <if test="createdTime != null">created_time = #{createdTime},</if>
+            <if test="updatedBy != null">updated_by = #{updatedBy},</if>
+            <if test="updatedTime != null">updated_time = #{updatedTime},</if>
+            <if test="def1 != null">def1 = #{def1},</if>
+            <if test="def2 != null">def2 = #{def2},</if>
+            <if test="def3 != null">def3 = #{def3},</if>
+            <if test="def4 != null">def4 = #{def4},</if>
+            <if test="def5 != null">def5 = #{def5},</if>
+            <if test="def6 != null">def6 = #{def6},</if>
+            <if test="def7 != null">def7 = #{def7},</if>
+            <if test="def8 != null">def8 = #{def8},</if>
+            <if test="def9 != null">def9 = #{def9},</if>
+            <if test="def10 != null">def10 = #{def10},</if>
+        </trim>
+        where product_category = #{productCategory}
+    </update>
+
+    <delete id="deleteCostEstimationProductInfoByProductCategory" parameterType="String">
+        delete from cost_estimation_product_info where product_category = #{productCategory}
+    </delete>
+
+    <delete id="deleteCostEstimationProductInfoByProductCategorys" parameterType="String">
+        delete from cost_estimation_product_info where product_category in
+        <foreach item="productCategory" collection="array" open="(" separator="," close=")">
+            #{productCategory}
+        </foreach>
+    </delete>
+</mapper>
