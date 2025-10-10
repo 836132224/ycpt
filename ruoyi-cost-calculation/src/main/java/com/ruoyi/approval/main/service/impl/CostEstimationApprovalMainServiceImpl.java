@@ -3230,6 +3230,8 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
         for (CostEstimationApprovalDetails costEstimationApprovalDetails : costEstimationApprovalDetailsList) {
             Long productId = costEstimationApprovalDetails.getProductId();
             Long detailsId = costEstimationApprovalDetails.getId();
+            String products = String.valueOf(productId);
+            costEstimationApprovalDetails.setProductIds(products);
             CostEstimationProduct costEstimationProduct = costEstimationProductMapper.selectCostEstimationProductById(productId);
             costEstimationProductList.add(costEstimationProduct);
         }

@@ -32,6 +32,8 @@ public class CostEstimationApprovalDetails extends BaseEntity
     @Excel(name = "产品信息表ID", readConverterExp = "外=键")
     private Long productId;
 
+    private String productIds;
+
     /** 产品编码 */
     @Excel(name = "产品编码")
     private String productCode;
@@ -67,6 +69,14 @@ public class CostEstimationApprovalDetails extends BaseEntity
 
     public void setFlowList(List<CostEstimationApprovalDetailsFlow> flowList) {
         this.flowList = flowList;
+    }
+
+    public String getProductIds() {
+        return productIds;
+    }
+
+    public void setProductIds(String productIds) {
+        this.productIds = productIds;
     }
 
     public void setId(Long id)
@@ -164,7 +174,7 @@ public class CostEstimationApprovalDetails extends BaseEntity
         this.def5 = def5;
     }
 
-    public String getDef5() 
+    public String getDef5()
     {
         return def5;
     }
