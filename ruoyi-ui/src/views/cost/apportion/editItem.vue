@@ -74,13 +74,11 @@
     </el-dialog>
     <el-dialog v-model="messageVisible" title="提交" :before-close="handleCloseS" append-to-body draggable
       destroy-on-close>
-      <div style="text-align: center">
-        <span>提交后无法修改，流程将进入下一环节，请确认是否提交？</span>
-      </div>
+      <span>提交后无法修改，流程将进入下一环节，请确认是否提交？</span>
       <template #footer>
         <div class="dialog-footer">
           <el-button @click="messageVisible = false">取消</el-button>
-          <el-button type="primary" @click="handleSubmit">
+          <el-button type="primary" @click="handleSubmit" :loading="loadingSubmit">
             确认
           </el-button>
         </div>
@@ -112,6 +110,7 @@ const { scene, subject } = proxy.useDict("scene", "subject");
 const route = useRoute();
 const loading = ref(true);
 const loadingTable = ref(true);
+const loadingSubmit = ref(false);
 const prevListVisible = ref(false);
 const prevList = ref([]);
 const prevType = ref("view");
@@ -214,6 +213,7 @@ function handleOpenSubmitDialog () {
   messageVisible.value = true;
 }
 function handleSubmit () {
+  loadingSubmit.value = true;
   mainItemInfo.value.costEstimationProductList.forEach((item) => {
     item.estimatedCost = Number(item.estimatedCost);
     item.expenseRatio = Number(item.expenseRatio / 100);
@@ -235,9 +235,12 @@ function handleSubmit () {
     .then((response) => {
       proxy.$message.success("提交成功");
       getInfo();
+      loadingSubmit.value = false;
+      messageVisible.value = false;
     })
     .catch((err) => {
       console.log(err);
+      loadingSubmit.value = false;
     });
 }
 const selection = ref(null);
