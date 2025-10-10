@@ -1,0 +1,62 @@
+import request from '@/utils/request'
+// /cost/info/nopage
+export function getHistoricalCostNoPage(query) {
+  return request({
+    url: '/cost/info/nopage',
+    method: 'get',
+    params: query
+  })
+}
+
+
+// /cost/info  put  修改
+export function updateHistoricalCost(data) {
+  return request({
+    url: '/cost/info',
+    method: 'put',
+    data: data
+  })
+}
+
+// /cost/info post 新增
+export function addHistoricalCost(data) {
+  return request({
+    url: '/cost/info',
+    method: 'post',
+    data: data
+  })
+}
+
+// /cost/info delete 删除
+export function deleteHistoricalCost(productCategorys) {
+  return request({
+    url: '/cost/info/' + productCategorys,
+    method: 'delete'
+  })
+}
+
+// /cost/info id get 查询详情
+export function getHistoricalCostById(productCategory) {
+  return request({
+    url: '/cost/info/' + productCategory,
+    method: 'get'
+  })
+}
+
+// /approval/main/getApprovalDetail get 查询详情
+export function getApprovalDetail(data) {
+  return request({
+    url: '/approval/main/getApprovalDetail',
+    method: 'get',
+    params: data
+  })
+}
+
+// /approval/main/yumiApproval post 提交
+export function yumiApproval(data) {
+  return request({
+    url: '/approval/main/yumiApproval',
+    method: 'post',
+    data: data
+  })
+}

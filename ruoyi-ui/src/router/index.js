@@ -91,6 +91,20 @@ export const constantRoutes = [{
 
 // 动态路由，基于用户权限动态去加载
 export const dynamicRoutes = [{
+    path: '/cost/apportion-item',
+    component: Layout,
+    hidden: true,
+    permissions: ['approval:main:list'],
+    children: [{
+      path: 'apportion/:approvalId([a-zA-Z0-9-]+)',
+      component: () => import('@/views/cost/apportion/editItem.vue'),
+      name: 'ApportionItem',
+      meta: {
+        title: '编辑详情',
+        activeMenu: '/cost/apportion'
+      }
+    }]
+  }, {
     path: '/system/user-auth',
     component: Layout,
     hidden: true,

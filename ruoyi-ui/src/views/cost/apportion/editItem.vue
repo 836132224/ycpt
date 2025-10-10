@@ -1,0 +1,306 @@
+<template>
+  <div v-loading="loading" style="padding-bottom: 20px">
+    <el-row :gutter="20">
+      <template v-for="(col, index) in formColumns" :key="index">
+        <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6">
+          <el-form-item :label="col.label" :prop="col.prop" class="detail-form-item">
+            <div class="form-content">
+              {{ col.formatter(mainItemInfo[col.prop]) }}
+            </div>
+          </el-form-item>
+        </el-col>
+      </template>
+    </el-row>
+    <div style="text-align: right; padding-right: 30px">
+      <el-button type="primary" @click="handleSubmit">提交</el-button>
+    </div>
+
+    <div>
+      <div v-for="(item, index) in mainItemInfo.costEstimationProductList" :key="item.id" class="box">
+        <el-row :gutter="20">
+          <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" v-for="(col, index) in listColumns" :key="index">
+            <el-form-item :label="col.label" :prop="col.prop">
+              <div class="form-content" v-if="col.prop != 'costEstimationProductFileList'">
+                {{ col.formatter(item[col.prop]) }}
+              </div>
+              <div class="form-content" v-else>
+                <el-button link type="primary" @click="handleClick(item)"
+                  v-if="item.costEstimationProductFileList?.length > 0">
+                  查看
+                </el-button>
+                <span v-else>-</span>
+              </div>
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <el-row :gutter="20">
+          <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6">
+            <el-form-item label="预估成本(元)" prop="estimatedCost">
+              <div class="form-content">
+                <el-input-number v-model="item.estimatedCost" :precision="2" :step="0.1" :min="0" />
+              </div>
+            </el-form-item>
+          </el-col>
+          <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6">
+            <el-form-item label="原材料成本占比(%)" prop="expenseRatio">
+              <div class="form-content">
+                <el-input-number v-model="item.expenseRatio" :min="0" />
+              </div>
+            </el-form-item>
+          </el-col>
+          <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6">
+            <el-form-item label="包材成本占比(%)" prop="packagingRatio">
+              <div class="form-content">
+                <el-input-number v-model="item.packagingRatio" :min="0" />
+              </div>
+            </el-form-item>
+          </el-col>
+          <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6">
+            <el-form-item label="工费成本占比(%)" prop="laborRatio">
+              <div class="form-content">
+                <el-input-number v-model="item.laborRatio" :min="0" />
+              </div>
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <div style="text-align: right">
+          <el-button type="primary" @click="handleTable(item, index)">历史成本参考</el-button>
+        </div>
+      </div>
+    </div>
+    <el-dialog v-model="prevListVisible" title="包装结构图缩略图" :before-close="handleClose" append-to-body draggable
+      destroy-on-close>
+      <imgLists v-model:fileList="prevList" v-model:prevType="prevType"></imgLists>
+    </el-dialog>
+    <el-dialog v-model="tableVisible" title="历史成本参考" :before-close="handleCloseT" append-to-body draggable
+      destroy-on-close width="80%">
+      <el-table v-loading="loading" :data="grossmarginruleList" max-height="60vh" highlight-current-row
+        @current-change="handleCurrentChange">
+        <el-table-column v-for="(item, index) in tableProps" :key="index" :prop="item.props" :label="item.label"
+          :width="item.width || 'auto'" show-overflow-tooltip align="center">
+          <template #default="scope">
+            {{ item.formatter(scope.row[item.props]) }}
+          </template>
+        </el-table-column>
+      </el-table>
+      <div style="text-align: right">
+        <el-button type="primary" @click="handleConfirm">确认</el-button>
+      </div>
+    </el-dialog>
+  </div>
+</template>
+<script setup name="ApportionItem">
+import { getApprovalDetail, getHistoricalCostNoPage, yumiApproval } from "@/api/cost/historical.js";
+import imgLists from "../componts/imgLists.vue";
+import { parseTime } from "@/utils/ruoyi.js";
+const { proxy } = getCurrentInstance();
+const { scene, subject } = proxy.useDict("scene", "subject");
+const route = useRoute();
+const loading = ref(true);
+const loadingTable = ref(true);
+const prevListVisible = ref(false);
+const prevList = ref([]);
+const prevType = ref("view");
+const tableVisible = ref(false);
+const grossmarginruleList = ref([]);
+const mainItemInfo = ref({
+  updateTime: "",
+  approvalNo: "",
+  hasSecond: "",
+  approvalStatus: "",
+  costEstimationApprovalDetailsList: [],
+});
+const approvalStatusList = ref([
+  { label: "审批中", value: "0", color: "#409EFF" },
+  { label: "已通过", value: "1", color: "#67c23a" },
+  { label: "已驳回", value: "2", color: "#f56c6c" },
+  { label: "已撤销", value: "3", color: "#909399" },
+]);
+const formColumns = ref([
+  { label: "测算时间", prop: "updateTime", formatter: (v) => parseTime(v, "{y}-{m}-{d}"), },
+  { label: "审批编号", prop: "approvalNo", formatter: (v) => v },
+  { label: "是否首次测算", prop: "hasSecond", formatter: (v) => (v == 1 ? "否" : "是"), },
+  { label: "审批状态", prop: "approvalStatus", formatter: (v) => approvalStatusList.value.find((item) => item.value == v)?.label, fontCol: (v) => approvalStatusList.value.find((item) => item.value == v)?.color, },
+]);
+const listColumns = ref([
+  { label: "产品名称", prop: "productName", formatter: (v) => v },
+  { label: "产品编码", prop: "productCode", formatter: (v) => v },
+  { label: "产品简称", prop: "productShotName", formatter: (v) => v },
+  { label: "测算时间", prop: "createTime", formatter: (v) => parseTime(v, "{y}-{m}-{d}"), },
+  { label: "生产企业", prop: "subject", formatter: (v) => subject.value.find((item) => item.value == v)?.label, },
+  { label: "规格", prop: "specs", formatter: (v) => v },
+  { label: "计量单位", prop: "baseUnit", formatter: (v) => v },
+  { label: "建议零售价", prop: "msrp", formatter: (v) => proxy.$formatNumber(v), },
+  { label: "建议零售价区间", prop: "msrpRange", formatter: (v) => v },
+  { label: "产品级别", prop: "productGrade", formatter: (v) => v },
+  { label: "主控渠道", prop: "mainControlChannel", formatter: (v) => v },
+  { label: "预计上市时间", prop: "expectedTime", formatter: (v) => parseTime(v, "{y}-{m}-{d}"), },
+  { label: "包装结构图", prop: "costEstimationProductFileList", width: 100, formatter: (v) => (v.length > 0 ? "查看" : "-"), },
+  { label: "需求场景", prop: "scene", formatter: (v) => scene.value.find((item) => item.value == v)?.label, },
+]);
+const tableProps = ref([
+  { props: "productCategory", label: "产品品类", formatter: (v) => v },
+  { props: "materialCostRatio", label: "原材料成本占比(%)", formatter: (v) => (v * 100).toFixed(2) || 0, },
+  { props: "packagingCostRatio", label: "包材成本占比(%)", formatter: (v) => (v * 100).toFixed(2) || 0, },
+  { props: "laborCostRatio", label: "工费成本占比(%)", formatter: (v) => (v * 100).toFixed(2) || 0, },
+  { props: "totalRatio", label: "合计(%)", formatter: (v) => v * 100 || 0 },
+]);
+async function getInfo () {
+  if (!route.params.approvalId) return;
+  loading.value = true;
+  getApprovalDetail({ approvalId: route.params.approvalId })
+    .then((response) => {
+      mainItemInfo.value = response.data;
+      mainItemInfo.value.costEstimationProductList.forEach((item) => {
+        item.estimatedCost = Number(item.estimatedCost || 0);
+        item.expenseRatio = Number((item.expenseRatio * 100).toFixed(2) || 0);
+        item.packagingRatio = Number((item.packagingRatio * 100).toFixed(2) || 0);
+        item.laborRatio = Number((item.laborRatio * 100).toFixed(2) || 0);
+      });
+      loading.value = false;
+    })
+    .catch((err) => {
+      console.log(err);
+      loading.value = false;
+    });
+}
+/** 查询历史成本维护列表 */
+function getList () {
+  loadingTable.value = true;
+  getHistoricalCostNoPage().then((response) => {
+    grossmarginruleList.value = response.data;
+    loadingTable.value = false;
+  });
+}
+function handleClick (row) {
+  prevListVisible.value = true;
+  prevList.value = row.costEstimationProductFileList;
+}
+function handleCloseT () {
+  tableVisible.value = false;
+}
+function handleClose () {
+  prevListVisible.value = false;
+}
+function handleSubmit () {
+  if (!mainItemInfo.value.costEstimationProductList.every((item) => item.estimatedCost > 0)) {
+    proxy.$message.error("请输入预估成本");
+    return;
+  }
+  if (!mainItemInfo.value.costEstimationProductList.every((item) => item.expenseRatio + item.packagingRatio + item.laborRatio == 100)) {
+    proxy.$message.error("请输入成本占比，合计为100%");
+    return;
+  }
+  mainItemInfo.value.costEstimationProductList.forEach((item) => {
+    item.estimatedCost = Number(item.estimatedCost);
+    item.expenseRatio = Number(item.expenseRatio / 100);
+    item.packagingRatio = Number(item.packagingRatio / 100);
+    item.laborRatio = Number(item.laborRatio / 100);
+  });
+
+  const params = {
+    approvalId: route.params.approvalId,
+    costEstimationApprovalDetailsList: mainItemInfo.value.costEstimationProductList.map((item, index) => ({
+      id: mainItemInfo.value.costEstimationApprovalDetailsList[index].id,
+      productId: item.id,
+      def5: item.estimatedCost,  // 预估成本
+      def3: item.expenseRatio, // 原材料
+      def4: item.packagingRatio, // 包材
+      def2: item.laborRatio, // 工费
+    }))
+  }
+  yumiApproval(params)
+    .then((response) => {
+      proxy.$message.success("提交成功");
+      getInfo();
+    })
+    .catch((err) => {
+      console.log(err);
+      proxy.$message.error("提交失败");
+    });
+}
+const selection = ref(null);
+const currentIndex = ref(null);
+function handleTable (item, index) {
+  tableVisible.value = true;
+  currentIndex.value = index;
+  getList();
+}
+function handleCurrentChange (row) {
+  console.log(row);
+  selection.value = {
+    ...row
+  };
+}
+function handleConfirm () {
+  if (!selection.value) {
+    proxy.$message.error("请选择历史成本参考");
+    return;
+  }
+  mainItemInfo.value.costEstimationProductList[currentIndex.value].laborRatio = Number((selection.value.laborCostRatio * 100).toFixed(2));
+  mainItemInfo.value.costEstimationProductList[currentIndex.value].expenseRatio = Number((selection.value.materialCostRatio * 100).toFixed(2));
+  mainItemInfo.value.costEstimationProductList[currentIndex.value].packagingRatio = Number((selection.value.packagingCostRatio * 100).toFixed(2));
+  tableVisible.value = false;
+}
+getInfo();
+</script>
+<style scoped lang="scss">
+::v-deep .el-table__expanded-cell {
+  padding: 0 20px;
+}
+
+.responsive-detail-form {
+  padding: 20px;
+  background: #ffffff;
+  border-radius: 4px;
+}
+
+.form-content {
+  word-break: break-word;
+  min-height: 24px;
+}
+
+/* 移动端适配 */
+@media (max-width: 768px) {
+  .responsive-detail-form {
+    padding: 12px;
+  }
+
+  .detail-form-item :deep(.el-form-item__label) {
+    padding-bottom: 4px;
+    line-height: 1.4;
+  }
+
+  .form-content {
+    font-size: 14px;
+  }
+}
+
+/* 超小屏幕优化 */
+@media (max-width: 480px) {
+  .detail-form-item {
+    margin-bottom: 8px;
+  }
+
+  .form-content {
+    white-space: pre-wrap;
+    line-height: 1.5;
+  }
+}
+
+.box {
+  padding: 10px 20px;
+  padding-top: 15px;
+  border-radius: 10px;
+  box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+  margin-top: 20px;
+}
+
+::v-deep .el-form-item {
+  margin-bottom: 0px;
+}
+
+.red {
+  color: #ce1414;
+}
+</style>
