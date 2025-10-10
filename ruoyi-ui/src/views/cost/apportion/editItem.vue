@@ -11,8 +11,8 @@
         </el-col>
       </template>
     </el-row>
-    <div style="text-align: right; padding-right: 30px">
-      <el-button type="primary" @click="handleSubmit">提交</el-button>
+    <div style="text-align: right; padding-right: 30px" v-if="!isTrue">
+      <el-button type="primary" @click="handleOpenSubmitDialog">提交</el-button>
     </div>
 
     <div>
@@ -72,6 +72,20 @@
       destroy-on-close>
       <imgLists v-model:fileList="prevList" v-model:prevType="prevType"></imgLists>
     </el-dialog>
+    <el-dialog v-model="messageVisible" title="提交" :before-close="handleCloseS" append-to-body draggable
+      destroy-on-close>
+      <div style="text-align: center">
+        <span>提交后无法修改，流程将进入下一环节，请确认是否提交？</span>
+      </div>
+      <template #footer>
+        <div class="dialog-footer">
+          <el-button @click="messageVisible = false">取消</el-button>
+          <el-button type="primary" @click="handleSubmit">
+            确认
+          </el-button>
+        </div>
+      </template>
+    </el-dialog>
     <el-dialog v-model="tableVisible" title="历史成本参考" :before-close="handleCloseT" append-to-body draggable
       destroy-on-close width="80%">
       <el-table v-loading="loading" :data="grossmarginruleList" max-height="60vh" highlight-current-row
@@ -102,7 +116,9 @@ const prevListVisible = ref(false);
 const prevList = ref([]);
 const prevType = ref("view");
 const tableVisible = ref(false);
+const messageVisible = ref(false);
 const grossmarginruleList = ref([]);
+const isTrue = ref(true);
 const mainItemInfo = ref({
   updateTime: "",
   approvalNo: "",
@@ -157,6 +173,7 @@ async function getInfo () {
         item.packagingRatio = Number((item.packagingRatio * 100).toFixed(2) || 0);
         item.laborRatio = Number((item.laborRatio * 100).toFixed(2) || 0);
       });
+      isTrue.value = mainItemInfo.value.costEstimationProductList.every((item) => item.expenseRatio + item.packagingRatio + item.laborRatio == 100);
       loading.value = false;
     })
     .catch((err) => {
@@ -179,10 +196,13 @@ function handleClick (row) {
 function handleCloseT () {
   tableVisible.value = false;
 }
+function handleCloseS () {
+  messageVisible.value = false;
+}
 function handleClose () {
   prevListVisible.value = false;
 }
-function handleSubmit () {
+function handleOpenSubmitDialog () {
   if (!mainItemInfo.value.costEstimationProductList.every((item) => item.estimatedCost > 0)) {
     proxy.$message.error("请输入预估成本");
     return;
@@ -191,13 +211,15 @@ function handleSubmit () {
     proxy.$message.error("请输入成本占比，合计为100%");
     return;
   }
+  messageVisible.value = true;
+}
+function handleSubmit () {
   mainItemInfo.value.costEstimationProductList.forEach((item) => {
     item.estimatedCost = Number(item.estimatedCost);
     item.expenseRatio = Number(item.expenseRatio / 100);
     item.packagingRatio = Number(item.packagingRatio / 100);
     item.laborRatio = Number(item.laborRatio / 100);
   });
-
   const params = {
     approvalId: route.params.approvalId,
     costEstimationApprovalDetailsList: mainItemInfo.value.costEstimationProductList.map((item, index) => ({
@@ -216,7 +238,6 @@ function handleSubmit () {
     })
     .catch((err) => {
       console.log(err);
-      proxy.$message.error("提交失败");
     });
 }
 const selection = ref(null);
