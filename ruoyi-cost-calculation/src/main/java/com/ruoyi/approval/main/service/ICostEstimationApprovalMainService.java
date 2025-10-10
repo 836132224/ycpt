@@ -91,7 +91,7 @@ public interface ICostEstimationApprovalMainService
     public int updateCostEstimationApprovalMain(CostEstimationApprovalMain costEstimationApprovalMain);
 
 
-    public String generateFeishuOAuthUrl();
+    public String generateFeishuOAuthUrl(String approvalNo);
 
     int resetPackDef2(Map<String,Object> map);
     /**

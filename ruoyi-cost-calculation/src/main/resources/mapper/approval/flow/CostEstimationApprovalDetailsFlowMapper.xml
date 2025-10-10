@@ -213,6 +213,27 @@
         where 1=1 and del_flag = '0'
         and approval_details_id = #{approvalDetailsId}
     </select>
+    <select id="selectFlowByDetailIdAndLoginName" resultMap="CostEstimationApprovalDetailsFlowResult">
+        SELECT
+        ceadf.id,
+        ceadf.create_time,
+        ceadf.approval_details_id,
+        ceadf.approval_node,
+        ceadf.login_name,
+        ceadf.has_sure,
+        ceadf.reason,
+        ceadf.approval_status,
+        ceadf.approval_remark,
+        ceadf.create_by,
+        ceadf.update_by,
+        ceadf.update_time,
+        ceadf.del_flag
+        from cost_estimation_approval_details_flow ceadf
+        where 1=1
+        and ceadf.del_flag = '0'
+        and ceadf.approval_details_id = #{approvalDetailsId}
+        and ceadf.login_name = #{loginName}
+    </select>
 
 
     <insert id="insertCostEstimationApprovalDetailsFlow" parameterType="CostEstimationApprovalDetailsFlow">
@@ -328,5 +349,11 @@
         set approval_status = #{approvalStatus}
         where approval_details_id = #{approvalDetailsId}
         and def2 = #{def2}
+    </update>
+    <update id="updateStatusByDetailIdAndLoginName">
+        update cost_estimation_approval_details_flow
+        set approval_status = #{approvalStatus}
+        where approval_details_id = #{approvalDetailsId}
+        and login_name = #{loginName}
     </update>
 </mapper>

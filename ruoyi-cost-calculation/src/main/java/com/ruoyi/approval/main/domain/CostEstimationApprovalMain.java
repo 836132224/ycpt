@@ -2,6 +2,7 @@ package com.ruoyi.approval.main.domain;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.ruoyi.approval.detail.domain.CostEstimationApprovalDetails;
+import com.ruoyi.approval.flow.domain.CostEstimationApprovalDetailsFlow;
 import com.ruoyi.approval.instances.dto.InstanceNode;
 import com.ruoyi.product.domain.CostEstimationProduct;
 import org.apache.commons.lang3.builder.ToStringBuilder;
@@ -74,6 +75,8 @@ public class CostEstimationApprovalMain extends BaseEntity
 
     private String approvalCode;
 
+    private String flag;
+
     public String getApprovalCode() {
         return approvalCode;
     }
@@ -82,11 +85,29 @@ public class CostEstimationApprovalMain extends BaseEntity
         this.approvalCode = approvalCode;
     }
 
+    public String getFlag() {
+        return flag;
+    }
+
+    public void setFlag(String flag) {
+        this.flag = flag;
+    }
+
     private List<CostEstimationApprovalDetails>  costEstimationApprovalDetailsList;
 
     private List<CostEstimationProduct> costEstimationProductList;
 
+    private List<CostEstimationApprovalDetailsFlow> flowList;
+
     private List<InstanceNode> instanceDetails;
+
+    public List<CostEstimationApprovalDetailsFlow> getFlowList() {
+        return flowList;
+    }
+
+    public void setFlowList(List<CostEstimationApprovalDetailsFlow> flowList) {
+        this.flowList = flowList;
+    }
 
     public List<InstanceNode> getInstanceDetails() {
         return instanceDetails;

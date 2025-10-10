@@ -6,6 +6,7 @@ import com.ruoyi.common.annotation.DataScope;
 import com.ruoyi.common.annotation.DataSource;
 import com.ruoyi.common.core.domain.BaseEntity;
 import com.ruoyi.common.enums.DataSourceType;
+import org.apache.ibatis.annotations.Param;
 
 import java.util.List;
 import java.util.Map;
@@ -83,4 +84,9 @@ public interface CostEstimationApprovalDetailsFlowMapper
     CostEstimationApprovalDetailsFlow selectDetailsFlow(CostEstimationApprovalDetailsFlow flow);
 
     int updateStatus(CostEstimationApprovalDetailsFlow flow);
+
+    int updateStatusByDetailIdAndLoginName(CostEstimationApprovalDetailsFlow flow);
+
+    CostEstimationApprovalDetailsFlow selectFlowByDetailIdAndLoginName(@Param("approvalDetailsId") String approvalDetailsId,
+                                                                       @Param("loginName") String loginName);
 }

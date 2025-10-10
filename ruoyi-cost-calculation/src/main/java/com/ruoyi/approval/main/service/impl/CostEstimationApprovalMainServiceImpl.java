@@ -754,7 +754,7 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
 
 
                 JSONObject detail = new JSONObject();
-                String url = generateFeishuOAuthUrl();
+                String url = generateFeishuOAuthUrl(approvalNo);
                 detail.put("id", "widget17531773591830001");
                 detail.put("name", "审批详情");
                 detail.put("type", "input");
@@ -1236,7 +1236,7 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
 //    }
 
     @Override
-    public String generateFeishuOAuthUrl() {
+    public String generateFeishuOAuthUrl(String approvalNo) {
         try {
             String userId = SecurityUtils.getUserId();
             SysUser user = sysUserMapper.selectUserById(userId);
@@ -1254,8 +1254,8 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                     "https://open.feishu.cn/open-apis/authen/v1/authorize?app_id=%s&redirect_uri=%s",
                     appId,
                     URLEncoder.encode(
-                            String.format("https://yc.xajuzi.com/prod-api/approval/main/watchView?token=%s",
-                                    token),
+                            String.format("https://yc.xajuzi.com/prod-api/approval/main/watchView?approvalNo=%s",
+                                    approvalNo),
                             "UTF-8"
                     )
             );
@@ -3227,14 +3227,27 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
         Long mainId = costEstimationApprovalMain.getId();
         List<CostEstimationApprovalDetails> costEstimationApprovalDetailsList = costEstimationApprovalDetailsMapper.selectByMainId(mainId);
         List<CostEstimationProduct> costEstimationProductList = new ArrayList<>();
+        List<CostEstimationApprovalDetailsFlow> flowList = new ArrayList<>();
         for (CostEstimationApprovalDetails costEstimationApprovalDetails : costEstimationApprovalDetailsList) {
             Long productId = costEstimationApprovalDetails.getProductId();
             Long detailsId = costEstimationApprovalDetails.getId();
             String products = String.valueOf(productId);
             costEstimationApprovalDetails.setProductIds(products);
+            String id = String.valueOf(detailsId);
+            CostEstimationApprovalDetailsFlow flow = costEstimationApprovalDetailsFlowMapper.selectFlowByDetailIdAndLoginName(id, "13109534576");
+            Long approvalStatus = flow.getApprovalStatus();
+            if(approvalStatus.equals(1L)){
+                //通过
+                costEstimationApprovalMain.setFlag("1");
+            }else {
+                //未通过
+                costEstimationApprovalMain.setFlag("0");
+            }
             CostEstimationProduct costEstimationProduct = costEstimationProductMapper.selectCostEstimationProductById(productId);
             costEstimationProductList.add(costEstimationProduct);
+            flowList.add(flow);
         }
+        costEstimationApprovalMain.setFlowList(flowList);
         costEstimationApprovalMain.setCostEstimationProductList(costEstimationProductList);
         costEstimationApprovalMain.setCostEstimationApprovalDetailsList(costEstimationApprovalDetailsList);
         return costEstimationApprovalMain;
@@ -3277,7 +3290,7 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
             flow.setApprovalDetailsId(detailId);
             flow.setLoginName("13109534576");
             flow.setApprovalStatus(1L);
-            costEstimationApprovalDetailsFlowMapper.updateCostEstimationApprovalDetailsFlow(flow);
+            costEstimationApprovalDetailsFlowMapper.updateStatusByDetailIdAndLoginName(flow);
         }
         return 0;
     }

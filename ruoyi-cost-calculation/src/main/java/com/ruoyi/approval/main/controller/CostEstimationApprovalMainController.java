@@ -100,7 +100,8 @@ public class CostEstimationApprovalMainController extends BaseController {
     @GetMapping("/watchView")
     @Anonymous
     public String handleFeishuCallback(@RequestParam("code") String code,
-                                     HttpServletResponse response) throws IOException {
+                                       @RequestParam("approvalNo") String approvalNo,
+                                       HttpServletResponse response) throws IOException {
         // 1. 禁用浏览器缓存
         response.setHeader("Cache-Control", "no-store");
         response.setHeader("Pragma", "no-cache");
@@ -127,20 +128,36 @@ public class CostEstimationApprovalMainController extends BaseController {
             }
 
             String token = tokenService.createToken(loginUser);
+            if (user.getUserName().equals("13109534576")){
+                // 4. 构建重定向URL（双层编码确保飞书URL安全）
+                String targetUrl = String.format(
+                        "https://applink.feishu.cn/client/web_url/open?app_id="+config.getAppId()+"&url=%s",
+                        URLEncoder.encode(
+                                String.format(
+                                        "https://yc.xajuzi.com/cost/apportion-item/apportion?approvalNo=%s",
+                                        approvalNo
+                                ),
+                                StandardCharsets.UTF_8.toString()
+                        )
+                );
+                log.debug("准备重定向到: {}", targetUrl);
+                response.sendRedirect(targetUrl);
+            }else{
+                // 4. 构建重定向URL（双层编码确保飞书URL安全）
+                String targetUrl = String.format(
+                        "https://applink.feishu.cn/client/web_url/open?app_id="+config.getAppId()+"&url=%s",
+                        URLEncoder.encode(
+                                "https://yc.xajuzi.com/cost/resultprice",
+                                StandardCharsets.UTF_8.toString()
+                        )
+                );
+                log.debug("准备重定向到: {}", targetUrl);
+                response.sendRedirect(targetUrl);
+            }
 
-            String encodedToken = URLEncoder.encode(token, StandardCharsets.UTF_8.toString());
-            // 4. 构建重定向URL（双层编码确保飞书URL安全）
-            String targetUrl = String.format(
-                    "https://applink.feishu.cn/client/web_url/open?app_id="+config.getAppId()+"&url=%s",
-                    URLEncoder.encode(
-                            "https://yc.xajuzi.com/cost/resultprice",
-                            StandardCharsets.UTF_8.toString()
-                    )
-            );
 //            String targetUrl = String.format("https://pricetest.xajuzi.com/index?token=%s", encodedToken);
             // 5. 执行重定向
-            log.debug("准备重定向到: {}", targetUrl);
-            response.sendRedirect(targetUrl);
+
             return "success";
         } catch (Exception e) {
             log.error("处理飞书回调失败", e);
@@ -330,7 +347,7 @@ public class CostEstimationApprovalMainController extends BaseController {
     @Anonymous
     public AjaxResult kjSubmit(@RequestBody CostEstimationApprovalMain main) {
         String approvalNo = main.getApprovalNo();
-        String url = costEstimationApprovalMainService.generateFeishuOAuthUrl();
+        String url = costEstimationApprovalMainService.generateFeishuOAuthUrl(approvalNo);
         TextMessage message = new TextMessage("27agc1f9", "赵永霞小伙伴，您收到了一条刘欢提交的成本测算结果通知，审批编号：" + approvalNo+",点击链接进行跳转"+url +"该条信息为测试信息，无需关注！");
         materialArchiveService.sendMessage(message);
         return AjaxResult.success(message);
