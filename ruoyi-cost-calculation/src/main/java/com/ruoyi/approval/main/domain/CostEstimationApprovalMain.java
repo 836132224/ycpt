@@ -72,6 +72,16 @@ public class CostEstimationApprovalMain extends BaseEntity
     @Excel(name = "预留字段5")
     private String def5;
 
+    private String approvalCode;
+
+    public String getApprovalCode() {
+        return approvalCode;
+    }
+
+    public void setApprovalCode(String approvalCode) {
+        this.approvalCode = approvalCode;
+    }
+
     private List<CostEstimationApprovalDetails>  costEstimationApprovalDetailsList;
 
     private List<CostEstimationProduct> costEstimationProductList;

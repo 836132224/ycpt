@@ -289,7 +289,6 @@
     <update id="updateCostEstimationApprovalDetailsFlow" parameterType="CostEstimationApprovalDetailsFlow">
         update cost_estimation_approval_details_flow
         <trim prefix="SET" suffixOverrides=",">
-            <if test="createTime != null">create_time = #{createTime},</if>
             <if test="approvalDetailsId != null">approval_details_id = #{approvalDetailsId},</if>
             <if test="approvalNode != null">approval_node = #{approvalNode},</if>
             <if test="loginName != null">login_name = #{loginName},</if>

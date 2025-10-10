@@ -314,7 +314,6 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     <update id="updateCostEstimationProduct" parameterType="CostEstimationProduct">
         update cost_estimation_product
         <trim prefix="SET" suffixOverrides=",">
-            <if test="createTime != null">create_time = #{createTime},</if>
             <if test="productCode != null and productCode != ''">product_code = #{productCode},</if>
             <if test="productShotName != null and productShotName != ''">product_shot_name = #{productShotName},</if>
             <if test="productName != null and productName != ''">product_name = #{productName},</if>

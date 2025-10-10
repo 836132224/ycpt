@@ -40,7 +40,6 @@ import com.ruoyi.framework.web.service.SysPermissionService;
 import com.ruoyi.framework.web.service.TokenService;
 import com.ruoyi.materialarchive.service.IMaterialArchiveService;
 import com.ruoyi.product.domain.CostEstimationProduct;
-import com.ruoyi.product.domain.CostEstimationProductFile;
 import com.ruoyi.product.mapper.CostEstimationProductMapper;
 import com.ruoyi.resultprice.domain.CostEstimationCalculationResult;
 import com.ruoyi.resultprice.mapper.CostEstimationCalculationResultMapper;
@@ -56,6 +55,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestTemplate;
 
+import java.math.BigDecimal;
 import java.net.URLEncoder;
 import java.text.SimpleDateFormat;
 import java.time.LocalDateTime;
@@ -75,6 +75,8 @@ import static com.ruoyi.common.utils.PageUtils.startPage;
 public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApprovalMainService {
     @Autowired
     private CostEstimationApprovalMainMapper costEstimationApprovalMainMapper;
+
+
 
     @Autowired
     private CostEstimationApprovalDetailsMapper costEstimationApprovalDetailsMapper;
@@ -3028,6 +3030,48 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
         costEstimationApprovalMain.setCostEstimationProductList(costEstimationProductList);
 //        costEstimationApprovalMain.setCostEstimationApprovalDetailsList(costEstimationApprovalDetailsList);
         return costEstimationApprovalMain;
+    }
+
+    @Override
+    public CostEstimationApprovalTask yumiApproval(CostEstimationApprovalMain costEstimationApprovalMain) {
+        String instanceCode = costEstimationApprovalMain.getApprovalId();
+        CostEstimationApprovalTask costEstimationApprovalTask = costEstimationApprovalInstanceDetailMapper.selectTaskByInstanceIdAndNodeId(instanceCode, "0c388a5dc81a7549aa6ddd11326ae5eb");
+        return costEstimationApprovalTask;
+    }
+
+    @Override
+    public int batchUpate(CostEstimationApprovalMain costEstimationApprovalMain) {
+        List<CostEstimationApprovalDetails> costEstimationApprovalDetailsList = costEstimationApprovalMain.getCostEstimationApprovalDetailsList();
+        for (CostEstimationApprovalDetails costEstimationApprovalDetails : costEstimationApprovalDetailsList) {
+            Long productId = costEstimationApprovalDetails.getProductId();
+            CostEstimationProduct costEstimationProduct = costEstimationProductMapper.selectCostEstimationProductById(productId);
+            String def5 = costEstimationApprovalDetails.getDef5();
+            String def2 = costEstimationApprovalDetails.getDef2();
+            String def3 = costEstimationApprovalDetails.getDef3();
+            String def4 = costEstimationApprovalDetails.getDef4();
+            // 去除首尾空格后转换
+            BigDecimal decimal = new BigDecimal(def5.trim());
+
+            //预估成本
+            costEstimationProduct.setEstimatedCost(decimal);
+            //工费占比
+            costEstimationProduct.setExpenseRatio(def2);
+
+            costEstimationProduct.setLaborRatio(def3);
+            //包材占比
+            costEstimationProduct.setPackagingRatio(def4);
+            costEstimationProductMapper.updateCostEstimationProduct(costEstimationProduct);
+
+
+            costEstimationApprovalDetailsMapper.updateCostEstimationApprovalDetails(costEstimationApprovalDetails);
+            Long detailId = costEstimationApprovalDetails.getId();
+            CostEstimationApprovalDetailsFlow flow = new CostEstimationApprovalDetailsFlow();
+            flow.setApprovalDetailsId(detailId);
+            flow.setLoginName("13109534576");
+            flow.setApprovalStatus(1L);
+            costEstimationApprovalDetailsFlowMapper.updateCostEstimationApprovalDetailsFlow(flow);
+        }
+        return 0;
     }
 
 

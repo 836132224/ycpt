@@ -5,6 +5,7 @@ import com.alibaba.fastjson2.TypeReference;
 import com.ruoyi.approval.detail.service.ICostEstimationApprovalDetailsService;
 import com.ruoyi.approval.flow.domain.CostEstimationApprovalDetailsFlow;
 import com.ruoyi.approval.flow.service.ICostEstimationApprovalDetailsFlowService;
+import com.ruoyi.approval.instances.domain.CostEstimationApprovalTask;
 import com.ruoyi.approval.main.domain.CostEstimationApprovalMain;
 import com.ruoyi.approval.main.dto.ApprovalRequestDto;
 import com.ruoyi.approval.main.dto.ReportCbDto;
@@ -278,6 +279,26 @@ public class CostEstimationApprovalMainController extends BaseController {
         return AjaxResult.success();
     }
 
+    @PostMapping("/yumiApproval")
+    @Anonymous
+    public AjaxResult yumiApproval(@RequestBody CostEstimationApprovalMain costEstimationApprovalMain) {
+        if (Objects.isNull(costEstimationApprovalMain)){
+            return AjaxResult.error("审批参数不能为空");
+        }
+        costEstimationApprovalMain.setApprovalCode(config.getApprovalCodeNew());
+
+        CostEstimationApprovalTask costEstimationApprovalTask = costEstimationApprovalMainService.yumiApproval(costEstimationApprovalMain);
+        String taskId = costEstimationApprovalTask.getTaskId();
+        String openId = costEstimationApprovalTask.getOpenId();
+        String approvalCodeNew = config.getApprovalCodeNew();
+        String instanceCode = costEstimationApprovalTask.getInstanceCode();
+        costEstimationApprovalMainService.approveTask(taskId, openId, approvalCodeNew, instanceCode);
+
+
+        int result = costEstimationApprovalMainService.batchUpate(costEstimationApprovalMain);
+        return AjaxResult.success();
+    }
+
 
 
     /**
@@ -482,6 +503,5 @@ public class CostEstimationApprovalMainController extends BaseController {
     public AjaxResult remove(@PathVariable Long[] ids) {
         return toAjax(costEstimationApprovalMainService.deleteCostEstimationApprovalMainByIds(ids));
     }
-
 
 }

@@ -3,6 +3,7 @@ package com.ruoyi.approval.main.service;
 import com.alibaba.fastjson2.JSONObject;
 import com.ruoyi.approval.flow.domain.CostEstimationApprovalDetailsFlow;
 import com.ruoyi.approval.instances.domain.CostEstimationApprovalInstanceDetail;
+import com.ruoyi.approval.instances.domain.CostEstimationApprovalTask;
 import com.ruoyi.approval.main.domain.CostEstimationApprovalMain;
 import com.ruoyi.approval.main.dto.ApprovalRequestDto;
 import com.ruoyi.approval.main.vo.ApprovalProcessVo;
@@ -140,4 +141,8 @@ public interface ICostEstimationApprovalMainService
     void sendMsgToKj(BaseEntity entity);
 
     CostEstimationApprovalMain getApprovalDetail(String approvalId);
+
+    CostEstimationApprovalTask yumiApproval(CostEstimationApprovalMain costEstimationApprovalMain);
+
+    int batchUpate(CostEstimationApprovalMain costEstimationApprovalMain);
 }
