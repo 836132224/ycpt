@@ -414,6 +414,13 @@ public class CostEstimationApprovalMainController extends BaseController {
         util.exportExcel(response, list, "成本测算审批主数据");
     }
 
+    @GetMapping(value = "/getApprovalDetail")
+    @Anonymous
+    public AjaxResult getApprovalDetail(String approvalId) {
+        CostEstimationApprovalMain costEstimationApprovalMain = costEstimationApprovalMainService.getApprovalDetail(approvalId);
+        return AjaxResult.success(costEstimationApprovalMain);
+    }
+
     /**
      * 获取成本测算审批主详细信息
      */

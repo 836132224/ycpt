@@ -40,6 +40,7 @@ import com.ruoyi.framework.web.service.SysPermissionService;
 import com.ruoyi.framework.web.service.TokenService;
 import com.ruoyi.materialarchive.service.IMaterialArchiveService;
 import com.ruoyi.product.domain.CostEstimationProduct;
+import com.ruoyi.product.domain.CostEstimationProductFile;
 import com.ruoyi.product.mapper.CostEstimationProductMapper;
 import com.ruoyi.resultprice.domain.CostEstimationCalculationResult;
 import com.ruoyi.resultprice.mapper.CostEstimationCalculationResultMapper;
@@ -3012,6 +3013,22 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
         asynService.sendSubmitMsg(nickName, submitTime, productInfoBuilder, msg, approvalNo);
     }
 
+    @Override
+    public CostEstimationApprovalMain getApprovalDetail(String approvalId) {
+        CostEstimationApprovalMain costEstimationApprovalMain = costEstimationApprovalMainMapper.selectByApprovalId(approvalId);
+        Long mainId = costEstimationApprovalMain.getId();
+        List<CostEstimationApprovalDetails> costEstimationApprovalDetailsList = costEstimationApprovalDetailsMapper.selectByMainId(mainId);
+        List<CostEstimationProduct> costEstimationProductList = new ArrayList<>();
+        for (CostEstimationApprovalDetails costEstimationApprovalDetails : costEstimationApprovalDetailsList) {
+            Long productId = costEstimationApprovalDetails.getProductId();
+            Long detailsId = costEstimationApprovalDetails.getId();
+            CostEstimationProduct costEstimationProduct = costEstimationProductMapper.selectCostEstimationProductById(productId);
+            costEstimationProductList.add(costEstimationProduct);
+        }
+        costEstimationApprovalMain.setCostEstimationProductList(costEstimationProductList);
+//        costEstimationApprovalMain.setCostEstimationApprovalDetailsList(costEstimationApprovalDetailsList);
+        return costEstimationApprovalMain;
+    }
 
 
     public static String convertApprovalStatus(String status) {
