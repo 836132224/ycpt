@@ -3234,7 +3234,7 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
             costEstimationProductList.add(costEstimationProduct);
         }
         costEstimationApprovalMain.setCostEstimationProductList(costEstimationProductList);
-//        costEstimationApprovalMain.setCostEstimationApprovalDetailsList(costEstimationApprovalDetailsList);
+        costEstimationApprovalMain.setCostEstimationApprovalDetailsList(costEstimationApprovalDetailsList);
         return costEstimationApprovalMain;
     }
 
