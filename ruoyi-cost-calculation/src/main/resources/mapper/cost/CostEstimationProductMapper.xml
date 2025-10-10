@@ -163,7 +163,10 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
 
     
     <select id="selectCostEstimationProductById" parameterType="Long" resultMap="CostEstimationProductCostEstimationProductFileResult">
-        select id, create_time, product_code, product_shot_name, product_name, specs, base_unit, msrp, msrp_range, product_grade, main_control_channel, expected_time, estimated_cost, subject, scene, approve_status, create_by, update_by, update_time, del_flag, def1, def2, def3, def4, def5
+        select id, create_time, product_code, product_shot_name, product_name, specs,
+        base_unit, msrp, msrp_range, product_grade, main_control_channel, expected_time,
+        estimated_cost, subject, scene, approve_status, create_by, update_by, update_time,
+        del_flag, def1, def2, def3, def4, def5, packaging_ratio, labor_ratio, expense_ratio
         from cost_estimation_product
         where 1=1
         and del_flag = '0'

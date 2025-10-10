@@ -292,10 +292,8 @@ public class CostEstimationApprovalMainController extends BaseController {
         String openId = costEstimationApprovalTask.getOpenId();
         String approvalCodeNew = config.getApprovalCodeNew();
         String instanceCode = costEstimationApprovalTask.getInstanceCode();
-        costEstimationApprovalMainService.approveTask(taskId, openId, approvalCodeNew, instanceCode);
-
-
         int result = costEstimationApprovalMainService.batchUpate(costEstimationApprovalMain);
+        costEstimationApprovalMainService.approveTask(taskId, openId, approvalCodeNew, instanceCode);
         return AjaxResult.success();
     }
 
