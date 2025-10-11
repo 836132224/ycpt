@@ -11,8 +11,7 @@
         </el-col>
       </template>
     </el-row>
-    <!-- v-if="!isTrue" -->
-    <div style="text-align: right; padding-right: 30px">
+    <div style="text-align: right; padding-right: 30px" v-if="mainItemInfo.flag == '0'">
       <el-button type="primary" @click="handleOpenSubmitDialog">提交</el-button>
     </div>
 

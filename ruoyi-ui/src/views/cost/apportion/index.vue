@@ -69,9 +69,6 @@ function resetQuery () {
 function handleToPage (row) {
   proxy.$router.push({
     path: '/cost/apportion-item/apportion/' + row.approvalId,
-    query: {
-      approvalNo: row.approvalNo
-    }
   })
 }
 </script>
