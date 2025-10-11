@@ -161,9 +161,9 @@ const tableProps = ref([
   { props: "totalRatio", label: "合计(%)", formatter: (v) => v * 100 || 0 },
 ]);
 async function getInfo () {
-  if (!route.params.approvalId) return;
+  if (!route.params.approvalNo) return;
   loading.value = true;
-  getApprovalDetail({ approvalId: route.params.approvalId })
+  getApprovalDetail({ approvalId: route.params.approvalNo })
     .then((response) => {
       mainItemInfo.value = response.data;
       mainItemInfo.value.costEstimationProductList.forEach((item) => {
@@ -221,7 +221,7 @@ function handleSubmit () {
     item.laborRatio = Number(item.laborRatio / 100);
   });
   const params = {
-    approvalId: route.params.approvalId,
+    approvalId: mainItemInfo.value.approvalId,
     costEstimationApprovalDetailsList: mainItemInfo.value.costEstimationProductList.map((item, index) => ({
       id: mainItemInfo.value.costEstimationApprovalDetailsList[index].id,
       productId: item.id,

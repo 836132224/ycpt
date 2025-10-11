@@ -96,7 +96,7 @@ export const dynamicRoutes = [{
     hidden: true,
     permissions: ['approval:main:list'],
     children: [{
-      path: 'apportion/:approvalId([a-zA-Z0-9-]+)',
+      path: 'apportion/:approvalNo([a-zA-Z0-9-]+)',
       component: () => import('@/views/cost/apportion/editItem.vue'),
       name: 'ApportionItem',
       meta: {

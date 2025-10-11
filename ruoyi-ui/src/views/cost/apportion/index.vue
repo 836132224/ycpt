@@ -68,10 +68,7 @@ function resetQuery () {
 /** 跳转成本分摊详情页 */
 function handleToPage (row) {
   proxy.$router.push({
-    path: '/cost/apportion-item/apportion/' + row.approvalId,
-    query: {
-      approvalNo: row.approvalNo
-    }
+    path: '/cost/apportion-item/apportion/' + row.approvalNo,
   })
 }
 </script>
