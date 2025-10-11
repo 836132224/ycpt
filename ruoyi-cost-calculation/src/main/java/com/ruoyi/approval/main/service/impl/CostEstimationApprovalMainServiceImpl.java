@@ -3222,8 +3222,8 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
     }
 
     @Override
-    public CostEstimationApprovalMain getApprovalDetail(String approvalNo) {
-        CostEstimationApprovalMain costEstimationApprovalMain = costEstimationApprovalMainMapper.selectByApprovalNo(approvalNo);
+    public CostEstimationApprovalMain getApprovalDetail(String approvalId) {
+        CostEstimationApprovalMain costEstimationApprovalMain = costEstimationApprovalMainMapper.selectByApprovalNo(approvalId);
         Long mainId = costEstimationApprovalMain.getId();
         List<CostEstimationApprovalDetails> costEstimationApprovalDetailsList = costEstimationApprovalDetailsMapper.selectByMainId(mainId);
         List<CostEstimationProduct> costEstimationProductList = new ArrayList<>();

@@ -451,8 +451,8 @@ public class CostEstimationApprovalMainController extends BaseController {
 
     @GetMapping(value = "/getApprovalDetail")
     @Anonymous
-    public AjaxResult getApprovalDetail(String approvalNo) {
-        CostEstimationApprovalMain costEstimationApprovalMain = costEstimationApprovalMainService.getApprovalDetail(approvalNo);
+    public AjaxResult getApprovalDetail(String approvalId) {
+        CostEstimationApprovalMain costEstimationApprovalMain = costEstimationApprovalMainService.getApprovalDetail(approvalId);
         return AjaxResult.success(costEstimationApprovalMain);
     }
 
