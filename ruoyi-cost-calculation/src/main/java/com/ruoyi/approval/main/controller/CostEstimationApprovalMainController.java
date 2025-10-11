@@ -134,7 +134,7 @@ public class CostEstimationApprovalMainController extends BaseController {
                         "https://applink.feishu.cn/client/web_url/open?app_id="+config.getAppId()+"&url=%s",
                         URLEncoder.encode(
                                 String.format(
-                                        "https://yc.xajuzi.com/cost/apportion-item/apportion?approvalNo=%s",
+                                        "https://yc.xajuzi.com/cost/apportion-item/apportion/%s",
                                         approvalNo
                                 ),
                                 StandardCharsets.UTF_8.toString()
@@ -151,12 +151,11 @@ public class CostEstimationApprovalMainController extends BaseController {
                                 StandardCharsets.UTF_8.toString()
                         )
                 );
-
+                response.sendRedirect(targetUrl);
             }
 
 //            String targetUrl = String.format("https://pricetest.xajuzi.com/index?token=%s", encodedToken);
             // 5. 执行重定向
-
             return "success";
         } catch (Exception e) {
             log.error("处理飞书回调失败", e);
