@@ -3235,6 +3235,9 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
             costEstimationApprovalDetails.setProductIds(products);
             String id = String.valueOf(detailsId);
             CostEstimationApprovalDetailsFlow flow = costEstimationApprovalDetailsFlowMapper.selectFlowByDetailIdAndLoginName(id, "13109534576");
+            if(flow == null){
+                throw new RuntimeException("该测算数据不存在该审批节点");
+            }
             Long approvalStatus = flow.getApprovalStatus();
             if(approvalStatus.equals(1L)){
                 //通过
