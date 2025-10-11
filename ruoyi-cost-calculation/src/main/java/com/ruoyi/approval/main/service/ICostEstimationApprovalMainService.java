@@ -140,7 +140,7 @@ public interface ICostEstimationApprovalMainService
 
     void sendMsgToKj(BaseEntity entity);
 
-    CostEstimationApprovalMain getApprovalDetail(String approvalId);
+    CostEstimationApprovalMain getApprovalDetail(String approvalNo);
 
     CostEstimationApprovalTask yumiApproval(CostEstimationApprovalMain costEstimationApprovalMain);
 

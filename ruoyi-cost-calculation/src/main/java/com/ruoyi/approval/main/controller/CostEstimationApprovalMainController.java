@@ -151,8 +151,7 @@ public class CostEstimationApprovalMainController extends BaseController {
                                 StandardCharsets.UTF_8.toString()
                         )
                 );
-                log.debug("准备重定向到: {}", targetUrl);
-                response.sendRedirect(targetUrl);
+
             }
 
 //            String targetUrl = String.format("https://pricetest.xajuzi.com/index?token=%s", encodedToken);
@@ -452,8 +451,8 @@ public class CostEstimationApprovalMainController extends BaseController {
 
     @GetMapping(value = "/getApprovalDetail")
     @Anonymous
-    public AjaxResult getApprovalDetail(String approvalId) {
-        CostEstimationApprovalMain costEstimationApprovalMain = costEstimationApprovalMainService.getApprovalDetail(approvalId);
+    public AjaxResult getApprovalDetail(String approvalNo) {
+        CostEstimationApprovalMain costEstimationApprovalMain = costEstimationApprovalMainService.getApprovalDetail(approvalNo);
         return AjaxResult.success(costEstimationApprovalMain);
     }
 
