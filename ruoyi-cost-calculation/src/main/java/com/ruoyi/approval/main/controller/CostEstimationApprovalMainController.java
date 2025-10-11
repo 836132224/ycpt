@@ -19,6 +19,7 @@ import com.ruoyi.common.annotation.RepeatSubmit;
 import com.ruoyi.common.core.controller.BaseController;
 import com.ruoyi.common.core.domain.AjaxResult;
 import com.ruoyi.common.core.domain.BaseEntity;
+import com.ruoyi.common.core.domain.entity.SysRole;
 import com.ruoyi.common.core.domain.entity.SysUser;
 import com.ruoyi.common.core.domain.model.LoginUser;
 import com.ruoyi.common.core.page.TableDataInfo;
@@ -44,10 +45,7 @@ import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
-import java.util.Comparator;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
+import java.util.*;
 import java.util.stream.Collectors;
 
 /**
@@ -117,7 +115,13 @@ public class CostEstimationApprovalMainController extends BaseController {
             log.info("用户openId: {}", openId);
 
             // 3. 查询用户信息
-            SysUser user = sysUserService.selectUserByFeishuUserId(openId);
+            SysUser user = sysUserService.selectRoles(openId);
+            List<SysRole> roles = user.getRoles();
+            List<String> roleKeys = new ArrayList<>();
+            for (SysRole role : roles) {
+                String roleKey = role.getRoleKey();
+                roleKeys.add(roleKey);
+            }
             LoginUser loginUser = new LoginUser();
             if (Objects.nonNull(user)) {
                 // 4. 将token返回给前端
@@ -126,9 +130,10 @@ public class CostEstimationApprovalMainController extends BaseController {
                 loginUser.setUserId(user.getUserId());
                 loginUser.setPermissions(permissionService.getMenuPermission(user));
             }
+            String userName = user.getUserName();
+            log.info("用户名: {}", userName);
 
-            String token = tokenService.createToken(loginUser);
-            if (user.getUserName().equals("13109534576")){
+            if (roleKeys.contains("product_leader") || roleKeys.contains("yumi")){
                 // 4. 构建重定向URL（双层编码确保飞书URL安全）
                 String targetUrl = String.format(
                         "https://applink.feishu.cn/client/web_url/open?app_id="+config.getAppId()+"&url=%s",

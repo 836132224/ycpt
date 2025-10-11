@@ -608,6 +608,21 @@ public class SysUserServiceImpl implements ISysUserService
     }
 
     @Override
+    public SysUser selectRoles(String openId) {
+        SysUser sysUser = userMapper.selectUserByFeishuUserId(openId);
+        String userId = sysUser.getUserId();
+        List<String> roleIds = userRoleMapper.selectRoleKeysByUserId(userId);
+        List<SysRole> roles = new ArrayList<>();
+        for (String roleId : roleIds) {
+            Long roleIdLong = Long.parseLong(roleId);
+            SysRole sysRole = roleMapper.selectRoleById(roleIdLong);
+            roles.add(sysRole);
+        }
+        sysUser.setRoles(roles);
+        return sysUser;
+    }
+
+    @Override
     public List<String> selectRoleKeyByUserId(String userId) {
        return userRoleMapper.selectRoleKeysByUserId(userId);
     }
