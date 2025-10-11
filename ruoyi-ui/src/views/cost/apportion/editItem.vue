@@ -161,9 +161,9 @@ const tableProps = ref([
   { props: "totalRatio", label: "合计(%)", formatter: (v) => v * 100 || 0 },
 ]);
 async function getInfo () {
-  if (!route.params.approvalId) return;
+  if (!route.query.approvalNo) return;
   loading.value = true;
-  getApprovalDetail({ approvalId: route.params.approvalId })
+  getApprovalDetail({ approvalId: route.query.approvalNo })
     .then((response) => {
       mainItemInfo.value = response.data;
       mainItemInfo.value.costEstimationProductList.forEach((item) => {
