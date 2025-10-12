@@ -133,7 +133,7 @@ public class CostEstimationApprovalMainController extends BaseController {
             String userName = user.getUserName();
             log.info("用户名: {}", userName);
 
-            if (roleKeys.contains("product_leader") || roleKeys.contains("yumi")){
+            if (userName.equals("13109534576")){
                 // 4. 构建重定向URL（双层编码确保飞书URL安全）
                 String targetUrl = String.format(
                         "https://applink.feishu.cn/client/web_url/open?app_id="+config.getAppId()+"&url=%s",
