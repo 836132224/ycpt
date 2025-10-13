@@ -115,14 +115,14 @@ public class CostEstimationApprovalMainController extends BaseController {
             log.info("用户openId: {}", openId);
 
             // 3. 查询用户信息
-            SysUser user = sysUserService.selectUserByFeishuUserId(openId);
-//            SysUser user = sysUserService.selectRoles(openId);
-//            List<SysRole> roles = user.getRoles();
-//            List<String> roleKeys = new ArrayList<>();
-//            for (SysRole role : roles) {
-//                String roleKey = role.getRoleKey();
-//                roleKeys.add(roleKey);
-//            }
+//            SysUser user = sysUserService.selectUserByFeishuUserId(openId);
+            SysUser user = sysUserService.selectRoles(openId);
+            List<SysRole> roles = user.getRoles();
+            List<String> roleKeys = new ArrayList<>();
+            for (SysRole role : roles) {
+                String roleKey = role.getRoleKey();
+                roleKeys.add(roleKey);
+            }
             LoginUser loginUser = new LoginUser();
             if (Objects.nonNull(user)) {
                 // 4. 将token返回给前端
@@ -133,33 +133,34 @@ public class CostEstimationApprovalMainController extends BaseController {
             }
             String userName = user.getUserName();
             log.info("用户名: {}", userName);
-
-            if (userName.equals("13109534576")){
-                // 4. 构建重定向URL（双层编码确保飞书URL安全）
-                String targetUrl = String.format(
-                        "https://applink.feishu.cn/client/web_url/open?app_id="+config.getAppId()+"&url=%s",
-                        URLEncoder.encode(
-                                String.format(
-                                        "https://yc.xajuzi.com/cost/apportion-item/apportion/%s",
-                                        approvalNo
-                                ),
-                                StandardCharsets.UTF_8.toString()
-                        )
-                );
-                log.debug("准备重定向到: {}", targetUrl);
-                response.sendRedirect(targetUrl);
-            }else{
-                // 4. 构建重定向URL（双层编码确保飞书URL安全）
-                String targetUrl = String.format(
-                        "https://applink.feishu.cn/client/web_url/open?app_id="+config.getAppId()+"&url=%s",
-                        URLEncoder.encode(
-                                "https://yc.xajuzi.com/cost/resultprice",
-                                StandardCharsets.UTF_8.toString()
-                        )
-                );
-                response.sendRedirect(targetUrl);
+            for (String roleKey : roleKeys) {
+                List<String> roleKeyList = Arrays.stream(roleKey.split(",")).collect(Collectors.toList());
+                if (roleKeyList.contains("product_leader")){
+                    // 4. 构建重定向URL（双层编码确保飞书URL安全）
+                    String targetUrl = String.format(
+                            "https://applink.feishu.cn/client/web_url/open?app_id="+config.getAppId()+"&url=%s",
+                            URLEncoder.encode(
+                                    String.format(
+                                            "https://yc.xajuzi.com/cost/apportion-item/apportion/%s",
+                                            approvalNo
+                                    ),
+                                    StandardCharsets.UTF_8.toString()
+                            )
+                    );
+                    log.debug("准备重定向到: {}", targetUrl);
+                    response.sendRedirect(targetUrl);
+                }else {
+                    // 4. 构建重定向URL（双层编码确保飞书URL安全）
+                    String targetUrl = String.format(
+                            "https://applink.feishu.cn/client/web_url/open?app_id="+config.getAppId()+"&url=%s",
+                            URLEncoder.encode(
+                                    "https://yc.xajuzi.com/cost/resultprice",
+                                    StandardCharsets.UTF_8.toString()
+                            )
+                    );
+                    response.sendRedirect(targetUrl);
+                }
             }
-
 //            String targetUrl = String.format("https://pricetest.xajuzi.com/index?token=%s", encodedToken);
             // 5. 执行重定向
             return "success";
@@ -168,6 +169,11 @@ public class CostEstimationApprovalMainController extends BaseController {
             response.sendRedirect("/error");
         }
         return "fail";
+    }
+
+    public static void main(String[] args) {
+        String roleKey = "yumi,product_leader";
+
     }
 
 
