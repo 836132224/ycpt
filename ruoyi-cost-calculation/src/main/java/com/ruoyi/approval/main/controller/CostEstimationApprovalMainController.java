@@ -123,6 +123,7 @@ public class CostEstimationApprovalMainController extends BaseController {
                 String roleKey = role.getRoleKey();
                 roleKeys.add(roleKey);
             }
+            log.info("角色Key：{}", roleKeys);
             LoginUser loginUser = new LoginUser();
             if (Objects.nonNull(user)) {
                 // 4. 将token返回给前端
