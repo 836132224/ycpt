@@ -2,6 +2,13 @@
   <div>
     <el-dialog v-model="packPriceList.open" :title="packPriceList.title" width="80%" :before-close="handleClose"
       append-to-body draggable destroy-on-close :close-on-click-modal="false">
+      <p>
+        <span style="font-weight: 600;color: #ff4b4b;text-align: right; background: #fef3b7;padding:3px 10px;">
+          内外包材成本上限
+          {{ (Number(packPriceList.info?.packagingRatio) *
+            Number(packPriceList.info?.estimatedCost)).toFixed(2) }} 元
+        </span>
+      </p>
       <div style="max-height: 60vh; overflow-y: auto;overflow-x: hidden;">
         <el-row :gutter="20">
           <el-col :span="1.5" v-if="packPriceList.title?.includes('新增')">
@@ -139,6 +146,8 @@ const columnList = ref([
   // { label: '备注', prop: 'remark', show: true }
 ])
 watch(() => [apiName.value, packPriceList.value, queryMaxApi.value], ([newApi, newQuery, newQueryMaxApi], oldVal) => {
+  console.log(packPriceList.value);
+
   if (newApi && newQuery.id) {
     queryParams.value.approvalDetailsId = newQuery?.id
     quotationList.value = {

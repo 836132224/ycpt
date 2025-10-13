@@ -123,7 +123,8 @@ const uploadLoading = ref(false)
 const packPriceList = ref({
   open: false,
   id: null,
-  title: null
+  title: null,
+  info: {},
 })
 const data = reactive({
   queryParams: {
@@ -211,6 +212,7 @@ function handleAddQuote (row) {
   packPriceList.value.open = true;
   packPriceList.value.id = JSON.parse(row?.def3)?.id
   packPriceList.value.title = '新增外包材报价'
+  packPriceList.value.info = row
 }
 function handleViewQuote (row) {
   console.log(row.def3);
