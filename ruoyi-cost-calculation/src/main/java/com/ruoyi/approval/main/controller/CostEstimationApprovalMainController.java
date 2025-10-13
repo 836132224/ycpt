@@ -95,6 +95,25 @@ public class CostEstimationApprovalMainController extends BaseController {
     @Autowired
     private ISysRoleService roleService;
 
+    @GetMapping("/test")
+    @Anonymous
+    public AjaxResult test(String openId){
+        SysUser sysUser = sysUserService.selectRoles(openId);
+        List<SysRole> roles = sysUser.getRoles();
+        List<String> roleKeyList = new ArrayList<>();
+        for (SysRole role : roles) {
+            String roleKey = role.getRoleKey();
+            roleKeyList.add(roleKey);
+        }
+        if(roleKeyList.contains("yumi,product_leader")){
+            log.info("包含yumi,product_leader");
+        }else {
+            log.info("不包含yumi,product_leader");
+        }
+        return AjaxResult.success(sysUser);
+    }
+
+
     @GetMapping("/watchView")
     @Anonymous
     public String handleFeishuCallback(@RequestParam("code") String code,
