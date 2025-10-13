@@ -1573,6 +1573,7 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
             processVo.setPermissionPage("0");
             process.add(processVo);
             List<CostEstimationApprovalTask> taskList = costEstimationApprovalInstanceDetailMapper.findTaskByInstanceId(instanceCode);
+            //初始化测算结果反馈节点
             boolean hasTargetNode = taskList.stream()
                     .anyMatch(task1 -> "6b2227da6427ffa6c487ef8c6664136c".equals(task1.getNodeId()));
             if (!hasTargetNode) {
@@ -1588,11 +1589,87 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                 process.add(newTask);
                 process.add(zh);
             }
+            //配方确认节点
+            List<String> pf = Arrays.asList(
+                    "9b19785156fe3b701637216dcc7c4b9f",
+                    "f7eea384098171f7e08a7f349e3ef7ed",
+                    "ebb36c30757c7f36a91a48754a832021",
+                    "d982065bf06d3198b74f766811b9e137"
+            );
+            //内包材报价
+            List<String> nbc = Arrays.asList(
+                    "6e00898bece93d3e3c435bec4b1be91d",
+                    "cd1e1af915495b8afa489df6ba6e5cff"
+            );
+
+            //外包材报价
+            List<String> wbc = Arrays.asList(
+                    "e7e9fee9397b0aa2dbeff982f4e04648",
+                    "4f9701bb229774464594ad251600e091"
+            );
+
+            //生产工时上报
+            List<String> scgs = Arrays.asList(
+                    "2082ed2d2ed07e13a408987535d8a04b",
+                    "c1032bd35f6cbc4f8178cd8e35804c26"
+            );
+
+            // 检查是否存在这些节点
+            boolean hasAnyTargetNode1 = taskList.stream()
+                    .anyMatch(task1 -> pf.contains(task1.getNodeId()));
+            boolean hasAnyTargetNode2 = taskList.stream()
+                    .anyMatch(task1 -> nbc.contains(task1.getNodeId()));
+            boolean hasAnyTargetNode3 = taskList.stream()
+                    .anyMatch(task1 -> wbc.contains(task1.getNodeId()));
+            boolean hasAnyTargetNode4 = taskList.stream()
+                    .anyMatch(task1 -> scgs.contains(task1.getNodeId()));
+
+            // 如果不存在任何目标节点，则初始化一个新节点
+            if (!hasAnyTargetNode1) {
+                ApprovalProcessVo newNode = new ApprovalProcessVo();
+                newNode.setNumber(2);
+                newNode.setNodeName("配方确认");
+                newNode.setStatus("待审批");
+                newNode.setPermissionPage("0");
+                // 添加到流程中
+                process.add(newNode);
+            }
+
+            if (!hasAnyTargetNode2) {
+                ApprovalProcessVo newNode = new ApprovalProcessVo();
+                newNode.setNumber(3);
+                newNode.setNodeName("内包材报价");
+                newNode.setStatus("待审批");
+                newNode.setPermissionPage("0");
+                // 添加到流程中
+                process.add(newNode);
+            }
+            if (!hasAnyTargetNode3) {
+                ApprovalProcessVo newNode = new ApprovalProcessVo();
+                newNode.setNumber(4);
+                newNode.setNodeName("外包材报价");
+                newNode.setStatus("待审批");
+                newNode.setPermissionPage("0");
+                // 添加到流程中
+                process.add(newNode);
+            }
+            if (!hasAnyTargetNode4) {
+                ApprovalProcessVo newNode = new ApprovalProcessVo();
+                newNode.setNumber(5);
+                newNode.setNodeName("生产工时上报");
+                newNode.setStatus("待审批");
+                newNode.setPermissionPage("0");
+                // 添加到流程中
+                process.add(newNode);
+            }
+
             for (int i = 0; i < taskList.size(); i++) {
                 ApprovalProcessVo processVo1 = new ApprovalProcessVo();
                 String taskNode = taskList.get(i).getNodeId();
-                if (taskNode.equals("9b19785156fe3b701637216dcc7c4b9f") || taskNode.equals("f7eea384098171f7e08a7f349e3ef7ed")
-                        || taskNode.equals("ebb36c30757c7f36a91a48754a832021") || taskNode.equals("d982065bf06d3198b74f766811b9e137")) {
+                if (taskNode.equals("9b19785156fe3b701637216dcc7c4b9f")
+                        || taskNode.equals("f7eea384098171f7e08a7f349e3ef7ed")
+                        || taskNode.equals("ebb36c30757c7f36a91a48754a832021")
+                        || taskNode.equals("d982065bf06d3198b74f766811b9e137")) {
                     List<String> statusList = new ArrayList<>();
                     String status1 = taskList.get(i).getStatus();
                     statusList.add(status1);
@@ -1857,6 +1934,80 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                 process.add(zh);
             }
 
+            //配方确认节点
+            List<String> pf = Arrays.asList(
+                    "9b19785156fe3b701637216dcc7c4b9f",
+                    "f7eea384098171f7e08a7f349e3ef7ed",
+                    "ebb36c30757c7f36a91a48754a832021",
+                    "d982065bf06d3198b74f766811b9e137"
+            );
+            //内包材报价
+            List<String> nbc = Arrays.asList(
+                    "6e00898bece93d3e3c435bec4b1be91d",
+                    "cd1e1af915495b8afa489df6ba6e5cff"
+            );
+
+            //外包材报价
+            List<String> wbc = Arrays.asList(
+                    "e7e9fee9397b0aa2dbeff982f4e04648",
+                    "4f9701bb229774464594ad251600e091"
+            );
+
+            //生产工时上报
+            List<String> scgs = Arrays.asList(
+                    "2082ed2d2ed07e13a408987535d8a04b",
+                    "c1032bd35f6cbc4f8178cd8e35804c26"
+            );
+
+            // 检查是否存在这些节点
+            boolean hasAnyTargetNode1 = taskList.stream()
+                    .anyMatch(task1 -> pf.contains(task1.getNodeId()));
+            boolean hasAnyTargetNode2 = taskList.stream()
+                    .anyMatch(task1 -> nbc.contains(task1.getNodeId()));
+            boolean hasAnyTargetNode3 = taskList.stream()
+                    .anyMatch(task1 -> wbc.contains(task1.getNodeId()));
+            boolean hasAnyTargetNode4 = taskList.stream()
+                    .anyMatch(task1 -> scgs.contains(task1.getNodeId()));
+
+            // 如果不存在任何目标节点，则初始化一个新节点
+            if (!hasAnyTargetNode1) {
+                ApprovalProcessVo newNode = new ApprovalProcessVo();
+                newNode.setNumber(2);
+                newNode.setNodeName("配方确认");
+                newNode.setStatus("待审批");
+                newNode.setPermissionPage("1");
+                // 添加到流程中
+                process.add(newNode);
+            }
+
+            if (!hasAnyTargetNode2) {
+                ApprovalProcessVo newNode = new ApprovalProcessVo();
+                newNode.setNumber(3);
+                newNode.setNodeName("内包材报价");
+                newNode.setStatus("待审批");
+                newNode.setPermissionPage("1");
+                // 添加到流程中
+                process.add(newNode);
+            }
+            if (!hasAnyTargetNode3) {
+                ApprovalProcessVo newNode = new ApprovalProcessVo();
+                newNode.setNumber(4);
+                newNode.setNodeName("外包材报价");
+                newNode.setStatus("待审批");
+                newNode.setPermissionPage("1");
+                // 添加到流程中
+                process.add(newNode);
+            }
+            if (!hasAnyTargetNode4) {
+                ApprovalProcessVo newNode = new ApprovalProcessVo();
+                newNode.setNumber(5);
+                newNode.setNodeName("生产工时上报");
+                newNode.setStatus("待审批");
+                newNode.setPermissionPage("1");
+                // 添加到流程中
+                process.add(newNode);
+            }
+
             for (int i = 0; i < taskList.size(); i++) {
                 ApprovalProcessVo processVo1 = new ApprovalProcessVo();
                 String taskNode = taskList.get(i).getNodeId();
@@ -2100,6 +2251,80 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                 zh.setPermissionPage("1");
                 process.add(newTask);
                 process.add(zh);
+            }
+
+            //配方确认节点
+            List<String> pf = Arrays.asList(
+                    "9b19785156fe3b701637216dcc7c4b9f",
+                    "f7eea384098171f7e08a7f349e3ef7ed",
+                    "ebb36c30757c7f36a91a48754a832021",
+                    "d982065bf06d3198b74f766811b9e137"
+            );
+            //内包材报价
+            List<String> nbc = Arrays.asList(
+                    "6e00898bece93d3e3c435bec4b1be91d",
+                    "cd1e1af915495b8afa489df6ba6e5cff"
+            );
+
+            //外包材报价
+            List<String> wbc = Arrays.asList(
+                    "e7e9fee9397b0aa2dbeff982f4e04648",
+                    "4f9701bb229774464594ad251600e091"
+            );
+
+            //生产工时上报
+            List<String> scgs = Arrays.asList(
+                    "2082ed2d2ed07e13a408987535d8a04b",
+                    "c1032bd35f6cbc4f8178cd8e35804c26"
+            );
+
+            // 检查是否存在这些节点
+            boolean hasAnyTargetNode1 = taskList.stream()
+                    .anyMatch(task1 -> pf.contains(task1.getNodeId()));
+            boolean hasAnyTargetNode2 = taskList.stream()
+                    .anyMatch(task1 -> nbc.contains(task1.getNodeId()));
+            boolean hasAnyTargetNode3 = taskList.stream()
+                    .anyMatch(task1 -> wbc.contains(task1.getNodeId()));
+            boolean hasAnyTargetNode4 = taskList.stream()
+                    .anyMatch(task1 -> scgs.contains(task1.getNodeId()));
+
+            // 如果不存在任何目标节点，则初始化一个新节点
+            if (!hasAnyTargetNode1) {
+                ApprovalProcessVo newNode = new ApprovalProcessVo();
+                newNode.setNumber(2);
+                newNode.setNodeName("配方确认");
+                newNode.setStatus("待审批");
+                newNode.setPermissionPage("0");
+                // 添加到流程中
+                process.add(newNode);
+            }
+
+            if (!hasAnyTargetNode2) {
+                ApprovalProcessVo newNode = new ApprovalProcessVo();
+                newNode.setNumber(3);
+                newNode.setNodeName("内包材报价");
+                newNode.setStatus("待审批");
+                newNode.setPermissionPage("1");
+                // 添加到流程中
+                process.add(newNode);
+            }
+            if (!hasAnyTargetNode3) {
+                ApprovalProcessVo newNode = new ApprovalProcessVo();
+                newNode.setNumber(4);
+                newNode.setNodeName("外包材报价");
+                newNode.setStatus("待审批");
+                newNode.setPermissionPage("1");
+                // 添加到流程中
+                process.add(newNode);
+            }
+            if (!hasAnyTargetNode4) {
+                ApprovalProcessVo newNode = new ApprovalProcessVo();
+                newNode.setNumber(5);
+                newNode.setNodeName("生产工时上报");
+                newNode.setStatus("待审批");
+                newNode.setPermissionPage("1");
+                // 添加到流程中
+                process.add(newNode);
             }
             for (int i = 0; i < taskList.size(); i++) {
                 ApprovalProcessVo processVo1 = new ApprovalProcessVo();
@@ -2358,6 +2583,80 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                 process.add(newTask);
                 process.add(zh);
             }
+
+            //配方确认节点
+            List<String> pf = Arrays.asList(
+                    "9b19785156fe3b701637216dcc7c4b9f",
+                    "f7eea384098171f7e08a7f349e3ef7ed",
+                    "ebb36c30757c7f36a91a48754a832021",
+                    "d982065bf06d3198b74f766811b9e137"
+            );
+            //内包材报价
+            List<String> nbc = Arrays.asList(
+                    "6e00898bece93d3e3c435bec4b1be91d",
+                    "cd1e1af915495b8afa489df6ba6e5cff"
+            );
+
+            //外包材报价
+            List<String> wbc = Arrays.asList(
+                    "e7e9fee9397b0aa2dbeff982f4e04648",
+                    "4f9701bb229774464594ad251600e091"
+            );
+
+            //生产工时上报
+            List<String> scgs = Arrays.asList(
+                    "2082ed2d2ed07e13a408987535d8a04b",
+                    "c1032bd35f6cbc4f8178cd8e35804c26"
+            );
+
+            // 检查是否存在这些节点
+            boolean hasAnyTargetNode1 = taskList.stream()
+                    .anyMatch(task1 -> pf.contains(task1.getNodeId()));
+            boolean hasAnyTargetNode2 = taskList.stream()
+                    .anyMatch(task1 -> nbc.contains(task1.getNodeId()));
+            boolean hasAnyTargetNode3 = taskList.stream()
+                    .anyMatch(task1 -> wbc.contains(task1.getNodeId()));
+            boolean hasAnyTargetNode4 = taskList.stream()
+                    .anyMatch(task1 -> scgs.contains(task1.getNodeId()));
+
+            // 如果不存在任何目标节点，则初始化一个新节点
+            if (!hasAnyTargetNode1) {
+                ApprovalProcessVo newNode = new ApprovalProcessVo();
+                newNode.setNumber(2);
+                newNode.setNodeName("配方确认");
+                newNode.setStatus("待审批");
+                newNode.setPermissionPage("1");
+                // 添加到流程中
+                process.add(newNode);
+            }
+
+            if (!hasAnyTargetNode2) {
+                ApprovalProcessVo newNode = new ApprovalProcessVo();
+                newNode.setNumber(3);
+                newNode.setNodeName("内包材报价");
+                newNode.setStatus("待审批");
+                newNode.setPermissionPage("0");
+                // 添加到流程中
+                process.add(newNode);
+            }
+            if (!hasAnyTargetNode3) {
+                ApprovalProcessVo newNode = new ApprovalProcessVo();
+                newNode.setNumber(4);
+                newNode.setNodeName("外包材报价");
+                newNode.setStatus("待审批");
+                newNode.setPermissionPage("1");
+                // 添加到流程中
+                process.add(newNode);
+            }
+            if (!hasAnyTargetNode4) {
+                ApprovalProcessVo newNode = new ApprovalProcessVo();
+                newNode.setNumber(5);
+                newNode.setNodeName("生产工时上报");
+                newNode.setStatus("待审批");
+                newNode.setPermissionPage("1");
+                // 添加到流程中
+                process.add(newNode);
+            }
             for (int i = 0; i < taskList.size(); i++) {
                 ApprovalProcessVo processVo1 = new ApprovalProcessVo();
                 String taskNode = taskList.get(i).getNodeId();
@@ -2612,6 +2911,80 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                 zh.setPermissionPage("1");
                 process.add(newTask);
                 process.add(zh);
+            }
+
+            //配方确认节点
+            List<String> pf = Arrays.asList(
+                    "9b19785156fe3b701637216dcc7c4b9f",
+                    "f7eea384098171f7e08a7f349e3ef7ed",
+                    "ebb36c30757c7f36a91a48754a832021",
+                    "d982065bf06d3198b74f766811b9e137"
+            );
+            //内包材报价
+            List<String> nbc = Arrays.asList(
+                    "6e00898bece93d3e3c435bec4b1be91d",
+                    "cd1e1af915495b8afa489df6ba6e5cff"
+            );
+
+            //外包材报价
+            List<String> wbc = Arrays.asList(
+                    "e7e9fee9397b0aa2dbeff982f4e04648",
+                    "4f9701bb229774464594ad251600e091"
+            );
+
+            //生产工时上报
+            List<String> scgs = Arrays.asList(
+                    "2082ed2d2ed07e13a408987535d8a04b",
+                    "c1032bd35f6cbc4f8178cd8e35804c26"
+            );
+
+            // 检查是否存在这些节点
+            boolean hasAnyTargetNode1 = taskList.stream()
+                    .anyMatch(task1 -> pf.contains(task1.getNodeId()));
+            boolean hasAnyTargetNode2 = taskList.stream()
+                    .anyMatch(task1 -> nbc.contains(task1.getNodeId()));
+            boolean hasAnyTargetNode3 = taskList.stream()
+                    .anyMatch(task1 -> wbc.contains(task1.getNodeId()));
+            boolean hasAnyTargetNode4 = taskList.stream()
+                    .anyMatch(task1 -> scgs.contains(task1.getNodeId()));
+
+            // 如果不存在任何目标节点，则初始化一个新节点
+            if (!hasAnyTargetNode1) {
+                ApprovalProcessVo newNode = new ApprovalProcessVo();
+                newNode.setNumber(2);
+                newNode.setNodeName("配方确认");
+                newNode.setStatus("待审批");
+                newNode.setPermissionPage("1");
+                // 添加到流程中
+                process.add(newNode);
+            }
+
+            if (!hasAnyTargetNode2) {
+                ApprovalProcessVo newNode = new ApprovalProcessVo();
+                newNode.setNumber(3);
+                newNode.setNodeName("内包材报价");
+                newNode.setStatus("待审批");
+                newNode.setPermissionPage("1");
+                // 添加到流程中
+                process.add(newNode);
+            }
+            if (!hasAnyTargetNode3) {
+                ApprovalProcessVo newNode = new ApprovalProcessVo();
+                newNode.setNumber(4);
+                newNode.setNodeName("外包材报价");
+                newNode.setStatus("待审批");
+                newNode.setPermissionPage("0");
+                // 添加到流程中
+                process.add(newNode);
+            }
+            if (!hasAnyTargetNode4) {
+                ApprovalProcessVo newNode = new ApprovalProcessVo();
+                newNode.setNumber(5);
+                newNode.setNodeName("生产工时上报");
+                newNode.setStatus("待审批");
+                newNode.setPermissionPage("1");
+                // 添加到流程中
+                process.add(newNode);
             }
             for (int i = 0; i < taskList.size(); i++) {
                 ApprovalProcessVo processVo1 = new ApprovalProcessVo();
@@ -2868,6 +3241,80 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                 zh.setPermissionPage("1");
                 process.add(newTask);
                 process.add(zh);
+            }
+
+            //配方确认节点
+            List<String> pf = Arrays.asList(
+                    "9b19785156fe3b701637216dcc7c4b9f",
+                    "f7eea384098171f7e08a7f349e3ef7ed",
+                    "ebb36c30757c7f36a91a48754a832021",
+                    "d982065bf06d3198b74f766811b9e137"
+            );
+            //内包材报价
+            List<String> nbc = Arrays.asList(
+                    "6e00898bece93d3e3c435bec4b1be91d",
+                    "cd1e1af915495b8afa489df6ba6e5cff"
+            );
+
+            //外包材报价
+            List<String> wbc = Arrays.asList(
+                    "e7e9fee9397b0aa2dbeff982f4e04648",
+                    "4f9701bb229774464594ad251600e091"
+            );
+
+            //生产工时上报
+            List<String> scgs = Arrays.asList(
+                    "2082ed2d2ed07e13a408987535d8a04b",
+                    "c1032bd35f6cbc4f8178cd8e35804c26"
+            );
+
+            // 检查是否存在这些节点
+            boolean hasAnyTargetNode1 = taskList.stream()
+                    .anyMatch(task1 -> pf.contains(task1.getNodeId()));
+            boolean hasAnyTargetNode2 = taskList.stream()
+                    .anyMatch(task1 -> nbc.contains(task1.getNodeId()));
+            boolean hasAnyTargetNode3 = taskList.stream()
+                    .anyMatch(task1 -> wbc.contains(task1.getNodeId()));
+            boolean hasAnyTargetNode4 = taskList.stream()
+                    .anyMatch(task1 -> scgs.contains(task1.getNodeId()));
+
+            // 如果不存在任何目标节点，则初始化一个新节点
+            if (!hasAnyTargetNode1) {
+                ApprovalProcessVo newNode = new ApprovalProcessVo();
+                newNode.setNumber(2);
+                newNode.setNodeName("配方确认");
+                newNode.setStatus("待审批");
+                newNode.setPermissionPage("1");
+                // 添加到流程中
+                process.add(newNode);
+            }
+
+            if (!hasAnyTargetNode2) {
+                ApprovalProcessVo newNode = new ApprovalProcessVo();
+                newNode.setNumber(3);
+                newNode.setNodeName("内包材报价");
+                newNode.setStatus("待审批");
+                newNode.setPermissionPage("1");
+                // 添加到流程中
+                process.add(newNode);
+            }
+            if (!hasAnyTargetNode3) {
+                ApprovalProcessVo newNode = new ApprovalProcessVo();
+                newNode.setNumber(4);
+                newNode.setNodeName("外包材报价");
+                newNode.setStatus("待审批");
+                newNode.setPermissionPage("1");
+                // 添加到流程中
+                process.add(newNode);
+            }
+            if (!hasAnyTargetNode4) {
+                ApprovalProcessVo newNode = new ApprovalProcessVo();
+                newNode.setNumber(5);
+                newNode.setNodeName("生产工时上报");
+                newNode.setStatus("待审批");
+                newNode.setPermissionPage("0");
+                // 添加到流程中
+                process.add(newNode);
             }
             for (int i = 0; i < taskList.size(); i++) {
                 ApprovalProcessVo processVo1 = new ApprovalProcessVo();
