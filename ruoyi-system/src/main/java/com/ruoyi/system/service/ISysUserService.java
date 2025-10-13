@@ -212,6 +212,9 @@ public interface ISysUserService
      */
     SysUser selectUserByFeishuUserId(String openId);
 
+    public SysUser selectRoles(String openId);
+
+
     /**
      * 通过用户ID查询用户角色权限
      *

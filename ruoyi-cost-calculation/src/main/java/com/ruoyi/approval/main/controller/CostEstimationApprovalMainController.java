@@ -19,6 +19,7 @@ import com.ruoyi.common.annotation.RepeatSubmit;
 import com.ruoyi.common.core.controller.BaseController;
 import com.ruoyi.common.core.domain.AjaxResult;
 import com.ruoyi.common.core.domain.BaseEntity;
+import com.ruoyi.common.core.domain.entity.SysRole;
 import com.ruoyi.common.core.domain.entity.SysUser;
 import com.ruoyi.common.core.domain.model.LoginUser;
 import com.ruoyi.common.core.page.TableDataInfo;
@@ -44,10 +45,7 @@ import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
-import java.util.Comparator;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
+import java.util.*;
 import java.util.stream.Collectors;
 
 /**
@@ -97,6 +95,25 @@ public class CostEstimationApprovalMainController extends BaseController {
     @Autowired
     private ISysRoleService roleService;
 
+    @GetMapping("/test")
+    @Anonymous
+    public AjaxResult test(String openId){
+        SysUser sysUser = sysUserService.selectRoles(openId);
+        List<SysRole> roles = sysUser.getRoles();
+        List<String> roleKeyList = new ArrayList<>();
+        for (SysRole role : roles) {
+            String roleKey = role.getRoleKey();
+            roleKeyList.add(roleKey);
+        }
+        if(roleKeyList.contains("yumi,product_leader")){
+            log.info("包含yumi,product_leader");
+        }else {
+            log.info("不包含yumi,product_leader");
+        }
+        return AjaxResult.success(sysUser);
+    }
+
+
     @GetMapping("/watchView")
     @Anonymous
     public String handleFeishuCallback(@RequestParam("code") String code,
@@ -117,7 +134,17 @@ public class CostEstimationApprovalMainController extends BaseController {
             log.info("用户openId: {}", openId);
 
             // 3. 查询用户信息
-            SysUser user = sysUserService.selectUserByFeishuUserId(openId);
+//            SysUser user = sysUserService.selectUserByFeishuUserId(openId);
+            SysUser user = sysUserService.selectRoles(openId);
+            log.info("用户信息：{}", user);
+            List<SysRole> roles = user.getRoles();
+            log.info("角色集合：{}", roles);
+            List<String> roleKeys = new ArrayList<>();
+            for (SysRole role : roles) {
+                String roleKey = role.getRoleKey();
+                roleKeys.add(roleKey);
+            }
+            log.info("角色Key：{}", roleKeys);
             LoginUser loginUser = new LoginUser();
             if (Objects.nonNull(user)) {
                 // 4. 将token返回给前端
@@ -126,15 +153,15 @@ public class CostEstimationApprovalMainController extends BaseController {
                 loginUser.setUserId(user.getUserId());
                 loginUser.setPermissions(permissionService.getMenuPermission(user));
             }
-
-            String token = tokenService.createToken(loginUser);
-            if (user.getUserName().equals("13109534576")){
+            String userName = user.getUserName();
+            log.info("用户名: {}", userName);
+            if (roleKeys.contains("yumi,product_leader")){
                 // 4. 构建重定向URL（双层编码确保飞书URL安全）
                 String targetUrl = String.format(
                         "https://applink.feishu.cn/client/web_url/open?app_id="+config.getAppId()+"&url=%s",
                         URLEncoder.encode(
                                 String.format(
-                                        "https://yc.xajuzi.com/cost/apportion-item/apportion?approvalNo=%s",
+                                        "https://yc.xajuzi.com/cost/apportion-item/apportion/%s",
                                         approvalNo
                                 ),
                                 StandardCharsets.UTF_8.toString()
@@ -151,19 +178,22 @@ public class CostEstimationApprovalMainController extends BaseController {
                                 StandardCharsets.UTF_8.toString()
                         )
                 );
-                log.debug("准备重定向到: {}", targetUrl);
                 response.sendRedirect(targetUrl);
             }
 
 //            String targetUrl = String.format("https://pricetest.xajuzi.com/index?token=%s", encodedToken);
             // 5. 执行重定向
-
             return "success";
         } catch (Exception e) {
             log.error("处理飞书回调失败", e);
             response.sendRedirect("/error");
         }
         return "fail";
+    }
+
+    public static void main(String[] args) {
+        String roleKey = "yumi,product_leader";
+
     }
 
 
