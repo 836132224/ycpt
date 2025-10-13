@@ -117,7 +117,9 @@ public class CostEstimationApprovalMainController extends BaseController {
             // 3. 查询用户信息
 //            SysUser user = sysUserService.selectUserByFeishuUserId(openId);
             SysUser user = sysUserService.selectRoles(openId);
+            log.info("用户信息：{}", user);
             List<SysRole> roles = user.getRoles();
+            log.info("角色集合：{}", roles);
             List<String> roleKeys = new ArrayList<>();
             for (SysRole role : roles) {
                 String roleKey = role.getRoleKey();
