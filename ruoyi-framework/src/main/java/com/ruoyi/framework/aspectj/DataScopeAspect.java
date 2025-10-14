@@ -94,7 +94,7 @@ public class DataScopeAspect
 
             for (SysRole sysRole : sysRoleList) {
                 String roleKey = sysRole.getRoleKey();
-                pmcaiwuStr += roleKey;
+                pmcaiwuStr += ","+roleKey;
             }
             Object params1 = joinPoint.getArgs()[0];
             if (StringUtils.isNotNull(params1) && params1 instanceof BaseEntity) {

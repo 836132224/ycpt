@@ -103,6 +103,7 @@
                     and !@org.apache.commons.lang3.StringUtils@containsIgnoreCase(params.dataScopeRoles, 'quotation')
                     and !@org.apache.commons.lang3.StringUtils@containsIgnoreCase(params.dataScopeRoles, 'admin')
                     and !@org.apache.commons.lang3.StringUtils@containsIgnoreCase(params.dataScopeRoles, 'systemManager')">
+
                     and (
                     u.user_id = #{params.dataScopeUserId}
                     OR u.user_id IN (SELECT user_id FROM

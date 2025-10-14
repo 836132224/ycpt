@@ -645,8 +645,10 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                                 flow.setApprovalNode(3L);
                             } else if (roleKey.contains("cost_production_hours")) {
                                 flow.setApprovalNode(4L);
-                            } else {
+                            } else if (roleKey.contains("cost_result")){
                                 flow.setApprovalNode(5L);
+                            } else {
+                                flow.setApprovalNode(6L);
                             }
                             String userName = sysUserDetails.get(i).getUserName();
                             flow.setLoginName(userName);
@@ -688,8 +690,10 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                                 flow.setApprovalNode(3L);
                             } else if (roleKey.contains("sj_cost_production_hours")) {
                                 flow.setApprovalNode(4L);
-                            } else {
+                            } else if (roleKey.contains("sj_cost_result")){
                                 flow.setApprovalNode(5L);
+                            } else {
+                                flow.setApprovalNode(6L);
                             }
                             String userName = sysUserDetails.get(i).getUserName();
                             flow.setLoginName(userName);
