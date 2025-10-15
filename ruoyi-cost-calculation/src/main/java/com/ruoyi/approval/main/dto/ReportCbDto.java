@@ -45,6 +45,19 @@ public class ReportCbDto {
     @Excel(name = "预估成本")
     private String def13;
 
+    @Excel(name = "原材料成本占比")
+    private String expensenRatio;
+    @Excel(name = "包材成本占比")
+    private String packagingRatio;
+    @Excel(name = "工费成本占比")
+    private String laborRatio;
+    @Excel(name = "原材料成本上限")
+    private String expensenValue;
+    @Excel(name = "包材成本上限")
+    private String packagingValue;
+    @Excel(name = "工费成本上限")
+    private String laborValue;
+
 //    @Excel(name = "包装结构图")
 //    private String def14;
 
@@ -119,6 +132,8 @@ public class ReportCbDto {
 
     @Excel(name = "直接材料占零售价比例")
     private String def38;
+
+
 
     @Excel(name = "备注")
     private String def39;
@@ -434,5 +449,53 @@ public class ReportCbDto {
 
     public void setDef39(String def39) {
         this.def39 = def39;
+    }
+
+    public String getExpensenRatio() {
+        return expensenRatio;
+    }
+
+    public void setExpensenRatio(String expensenRatio) {
+        this.expensenRatio = expensenRatio;
+    }
+
+    public String getPackagingRatio() {
+        return packagingRatio;
+    }
+
+    public void setPackagingRatio(String packagingRatio) {
+        this.packagingRatio = packagingRatio;
+    }
+
+    public String getLaborRatio() {
+        return laborRatio;
+    }
+
+    public void setLaborRatio(String laborRatio) {
+        this.laborRatio = laborRatio;
+    }
+
+    public String getExpensenValue() {
+        return expensenValue;
+    }
+
+    public void setExpensenValue(String expensenValue) {
+        this.expensenValue = expensenValue;
+    }
+
+    public String getPackagingValue() {
+        return packagingValue;
+    }
+
+    public void setPackagingValue(String packagingValue) {
+        this.packagingValue = packagingValue;
+    }
+
+    public String getLaborValue() {
+        return laborValue;
+    }
+
+    public void setLaborValue(String laborValue) {
+        this.laborValue = laborValue;
     }
 }
