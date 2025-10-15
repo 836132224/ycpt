@@ -188,6 +188,13 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
 
         final String isManager = isManagerTmp;
         List<CostEstimationApprovalMain> costEstimationApprovalMains = costEstimationApprovalMainMapper.selectCostEstimationApprovalMainList(costEstimationApprovalMain);
+        if (!pmcaiwuStr.contains("pm")){
+            // 从costEstimationApprovalMains集合中移除approvalStatus为3的数据
+            costEstimationApprovalMains.removeIf(approvalMain -> {
+                String approvalStatus = approvalMain.getApprovalStatus();
+                return "3".equals(approvalStatus);
+            });
+        }
         //根据用户账号置换出用户名
         for (CostEstimationApprovalMain estimationApprovalMain : costEstimationApprovalMains) {
             String loginName = estimationApprovalMain.getCreateBy();
@@ -206,6 +213,7 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
 
         boolean isFinalNode = "5".equals(approvalNode) || "6".equals(approvalNode);
         for (CostEstimationApprovalMain estimationApprovalMain : costEstimationApprovalMains) {
+
             Long id = estimationApprovalMain.getId();
             String approvalId = estimationApprovalMain.getApprovalId();
 
@@ -571,10 +579,34 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                 map1.put("def23","");
                 map1.put("def24","");
             }
+            BigDecimal cost = safeBigDecimal(map1.get("def13"));
+            BigDecimal expensenRatio = safeBigDecimal(map1.get("expensenRatio"));
+            BigDecimal laborRatio = safeBigDecimal(map1.get("laborRatio"));
+            BigDecimal packagingRatio = safeBigDecimal(map1.get("packagingRatio"));
+            BigDecimal expensenValue = cost.multiply(expensenRatio);
+            BigDecimal laborValue = cost.multiply(laborRatio);
+            BigDecimal packagingValue = cost.multiply(packagingRatio);
+            map1.put("expensenValue", expensenValue);
+            map1.put("laborValue", laborValue);
+            map1.put("packagingValue", packagingValue);
         }
 
         return list;
     }
+
+
+    private BigDecimal safeBigDecimal(Object value) {
+        if (value == null) {
+            return BigDecimal.ZERO;
+        }
+        try {
+            return new BigDecimal(value.toString());
+        } catch (NumberFormatException e) {
+            return BigDecimal.ZERO;
+        }
+    }
+
+
 
 
     /**
