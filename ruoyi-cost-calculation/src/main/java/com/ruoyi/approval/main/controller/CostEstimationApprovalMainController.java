@@ -437,7 +437,7 @@ public class CostEstimationApprovalMainController extends BaseController {
 
 
     @PreAuthorize("@ss.hasPermi('approval:main:cbReport')")
-    @GetMapping("/cbReportDown")
+    @PostMapping("/cbReportDown")
     public void cbReportDown(@RequestParam Map<String, Object> map,HttpServletResponse response) {
         log.info("cbReport:{}", map);
         map.put("noPage", true);
