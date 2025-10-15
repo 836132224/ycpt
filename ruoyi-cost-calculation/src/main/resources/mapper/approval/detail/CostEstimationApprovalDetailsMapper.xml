@@ -52,13 +52,13 @@
         select count(*) from sys_role
         left join sys_user_role
         on sys_role.role_id = sys_user_role.role_id
-        where sys_role.role_id IN (119,121, 122, 123, 124, 125);
+        where sys_role.role_id IN (119, 121, 122, 123, 124, 125);
     </select>
     <select id="countSJNumber" resultType="java.lang.Integer">
         select count(*) from sys_role
         left join sys_user_role
         on sys_role.role_id = sys_user_role.role_id
-        where sys_role.role_id IN (119,126, 127, 128, 129, 130);
+        where sys_role.role_id IN (119, 126, 127, 128, 129, 130);
     </select>
     <select id="selectUserDetails" resultType="com.ruoyi.approval.detail.vo.SysUserDetails">
         select
@@ -75,8 +75,8 @@
         on sys_role.role_id = sys_user_role.role_id
         left join sys_user
         on sys_user_role.user_id = sys_user.user_id
-        where sys_role.role_key IN ('cost_formula', 'in_pack_quotation', 'cost_out_pack_quotation', 'cost_production_hours','cost_result','product_leader')
-        OR FIND_IN_SET('product_leader', sys_role.role_key) > 0;
+        where sys_role.role_key IN ('cost_formula', 'in_pack_quotation', 'cost_out_pack_quotation', 'cost_production_hours','cost_result','yumi,product_leader')
+        OR FIND_IN_SET('yumi,product_leader', sys_role.role_key) > 0;
     </select>
     <select id="selectSJUserDetails" resultType="com.ruoyi.approval.detail.vo.SysUserDetails">
         select
@@ -93,8 +93,8 @@
         on sys_role.role_id = sys_user_role.role_id
         left join sys_user
         on sys_user_role.user_id = sys_user.user_id
-        where sys_role.role_key IN ('sj_cost_result', 'sj_cost_production_hours', 'sj_cost_out_pack_quotation', 'sj_in_pack_quotation', 'sj_cost_formula')
-        OR FIND_IN_SET('product_leader', sys_role.role_key) > 0;
+        where sys_role.role_key IN ('sj_cost_result', 'sj_cost_production_hours', 'sj_cost_out_pack_quotation', 'sj_in_pack_quotation', 'sj_cost_formula',
+        'yumi,product_leader') OR FIND_IN_SET('yumi,product_leader', sys_role.role_key) > 0;
     </select>
     <select id="selectByMainId" resultMap="CostEstimationApprovalDetailsResult">
         <include refid="selectCostEstimationApprovalDetailsVo"/>

@@ -435,8 +435,10 @@
         i.raw_material_price_per AS 'def36',
         i.pack_material_price_per As 'def37',
         i.direct_labor_price_per AS 'def38',
-        d.msrp_range AS 'def40'
-
+        d.msrp_range AS 'def40',
+        b.def2 as 'packagingRatio',
+        b.def3 as 'laborRatio',
+        b.def4 as 'expensenRatio'
         from
         cost_estimation_approval_main a -- 审批主表
         left join cost_estimation_approval_details b -- 审批明细表

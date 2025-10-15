@@ -188,6 +188,13 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
 
         final String isManager = isManagerTmp;
         List<CostEstimationApprovalMain> costEstimationApprovalMains = costEstimationApprovalMainMapper.selectCostEstimationApprovalMainList(costEstimationApprovalMain);
+        if (!pmcaiwuStr.contains("pm")){
+            // 从costEstimationApprovalMains集合中移除approvalStatus为3的数据
+            costEstimationApprovalMains.removeIf(approvalMain -> {
+                String approvalStatus = approvalMain.getApprovalStatus();
+                return "3".equals(approvalStatus);
+            });
+        }
         //根据用户账号置换出用户名
         for (CostEstimationApprovalMain estimationApprovalMain : costEstimationApprovalMains) {
             String loginName = estimationApprovalMain.getCreateBy();
@@ -197,9 +204,16 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
             }
         }
 
+//        if(pmcaiwuStr.contains("yumi,product_leader")){
+//            costEstimationApprovalMain.getParams().put("approvalNode",6);
+//        }
+
+
         String approvalNode = String.valueOf(costEstimationApprovalMain.getParams().get("approvalNode"));
-        boolean isFinalNode = "5".equals(approvalNode);
+
+        boolean isFinalNode = "5".equals(approvalNode) || "6".equals(approvalNode);
         for (CostEstimationApprovalMain estimationApprovalMain : costEstimationApprovalMains) {
+
             Long id = estimationApprovalMain.getId();
             String approvalId = estimationApprovalMain.getApprovalId();
 
@@ -218,18 +232,26 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                 Long detailsId = detail.getId();
                 CostEstimationProduct product = costEstimationProductMapper.selectCostEstimationProductById(productId);
 
-                if(!pmcaiwuStr.contains("pm") && "false".equals(isManager)){
+                if(!pmcaiwuStr.contains("pm") && "false".equals(isManager) && !pmcaiwuStr.contains("yumi,product_leader")
+                && !pmcaiwuStr.contains("pack_quotation")){
                     product.setMsrp(null); //不显示产品的建议零售价
-                    product.setEstimatedCost(null); //不显示产品的估算成本
+                    product.setEstimatedCost(null);//不显示产品的估算成本
+                    product.setExpenseRatio(null);
+                    product.setLaborRatio(null);
+                    product.setPackagingRatio(null);
                 }
+
 
                 if(!pmcaiwuStr.contains("pm")
                         && !pmcaiwuStr.contains("pack_quotation")
                         && !pmcaiwuStr.contains("cost_result")
                         && !pmcaiwuStr.contains("production_hours")
-                        && "false".equals(isManager)){
+                        && "false".equals(isManager)
+                        && !pmcaiwuStr.contains("yumi,product_leader")){
                     product.setCostEstimationProductFileList(new ArrayList<>());
                 }
+
+
 
 
                 List<CostEstimationApprovalDetailsFlow> flowList = (StringUtils.isNotBlank(approvalNode)&& !"null".equals(approvalNode))
@@ -239,7 +261,7 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                                 setApprovalNode(Long.valueOf(approvalNode));
                         //        costEstimationApprovalMain.getParams().put("isManager", isManager);
                         //        setParams(costEstimationApprovalMain.getParams());
-                                if("false".equals(isManager) && "5".equals(approvalNode)) {
+                                if("false".equals(isManager) && ("5".equals(approvalNode) || "6".equals(approvalNode))) {
                                     setLoginName(SecurityUtils.getUsername());
                                 }
                             }}
@@ -262,6 +284,38 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                             if (resultList != null && !resultList.isEmpty()) {
                                 productCopy.setDef5(JSON.toJSONString(resultList.get(0)));
                             }
+                        }
+                        if (pmcaiwuStr.contains("pack_quotation")){
+                            BigDecimal estimatedCost = productCopy.getEstimatedCost();
+                            if (estimatedCost == null){
+                                estimatedCost = BigDecimal.valueOf(0);
+                            }
+                            String packagingRatio = defaultIfNull(productCopy.getPackagingRatio(), "0");
+                            BigDecimal packaging = new BigDecimal(packagingRatio);
+                            BigDecimal packagingValue = estimatedCost.multiply(packaging);
+                            productCopy.setEstimatedCost(null);
+                            productCopy.setMsrp(null);
+                            productCopy.setExpenseRatio(null);
+                            productCopy.setLaborRatio(null);
+                            productCopy.setPackagingRatio(null);
+                            productCopy.setPackagingValue(String.valueOf(packagingValue));
+                        }else {
+                            BigDecimal estimatedCost = productCopy.getEstimatedCost();
+                            if (estimatedCost == null){
+                                estimatedCost = BigDecimal.valueOf(0);
+                            }
+                            String laborRatio = defaultIfNull(productCopy.getLaborRatio(), "0");
+                            String packagingRatio = defaultIfNull(productCopy.getPackagingRatio(), "0");
+                            String expenseRatio = defaultIfNull(productCopy.getExpenseRatio(), "0");
+                            BigDecimal labor = new BigDecimal(laborRatio);
+                            BigDecimal packaging = new BigDecimal(packagingRatio);
+                            BigDecimal expense = new BigDecimal(expenseRatio);
+                            BigDecimal laborValue = estimatedCost.multiply(labor);
+                            BigDecimal packagingValue = estimatedCost.multiply(packaging);
+                            BigDecimal expenseValue = estimatedCost.multiply(expense);
+                            productCopy.setLaborValue(String.valueOf(laborValue));
+                            productCopy.setPackagingValue(String.valueOf(packagingValue));
+                            productCopy.setExpenseValue(String.valueOf(expenseValue));
                         }
                         productList.add(productCopy);
                     }
@@ -318,6 +372,11 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
         }
         return costEstimationApprovalMains;
     }
+
+    private String defaultIfNull(String value, String defaultValue) {
+        return value != null ? value : defaultValue;
+    }
+
 
 
 
@@ -520,10 +579,34 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                 map1.put("def23","");
                 map1.put("def24","");
             }
+            BigDecimal cost = safeBigDecimal(map1.get("def13"));
+            BigDecimal expensenRatio = safeBigDecimal(map1.get("expensenRatio"));
+            BigDecimal laborRatio = safeBigDecimal(map1.get("laborRatio"));
+            BigDecimal packagingRatio = safeBigDecimal(map1.get("packagingRatio"));
+            BigDecimal expensenValue = cost.multiply(expensenRatio);
+            BigDecimal laborValue = cost.multiply(laborRatio);
+            BigDecimal packagingValue = cost.multiply(packagingRatio);
+            map1.put("expensenValue", expensenValue);
+            map1.put("laborValue", laborValue);
+            map1.put("packagingValue", packagingValue);
         }
 
         return list;
     }
+
+
+    private BigDecimal safeBigDecimal(Object value) {
+        if (value == null) {
+            return BigDecimal.ZERO;
+        }
+        try {
+            return new BigDecimal(value.toString());
+        } catch (NumberFormatException e) {
+            return BigDecimal.ZERO;
+        }
+    }
+
+
 
 
     /**
