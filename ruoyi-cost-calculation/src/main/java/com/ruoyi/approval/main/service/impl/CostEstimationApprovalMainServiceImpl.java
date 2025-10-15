@@ -3730,11 +3730,11 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
             //预估成本
             costEstimationProduct.setEstimatedCost(decimal);
             //工费占比
-            costEstimationProduct.setExpenseRatio(def2);
+            costEstimationProduct.setExpenseRatio(def4);
 
             costEstimationProduct.setLaborRatio(def3);
             //包材占比
-            costEstimationProduct.setPackagingRatio(def4);
+            costEstimationProduct.setPackagingRatio(def2);
             costEstimationProductMapper.updateCostEstimationProduct(costEstimationProduct);
 
 
