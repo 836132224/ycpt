@@ -1,0 +1,62 @@
+package com.ruoyi.pricecontractfreegift.mapper;
+
+import com.ruoyi.pricecontractfreegift.domain.PriceContractFreeGift;
+
+import java.util.List;
+
+/**
+ * 赠品价值清单Mapper接口
+ * 
+ * @author ruoyi
+ * @date 2025-10-15
+ */
+public interface PriceContractFreeGiftMapper 
+{
+    /**
+     * 查询赠品价值清单
+     * 
+     * @param customerCode 赠品价值清单主键
+     * @return 赠品价值清单
+     */
+    public PriceContractFreeGift selectPriceContractFreeGiftByCustomerCode(String customerCode);
+
+    /**
+     * 查询赠品价值清单列表
+     * 
+     * @param priceContractFreeGift 赠品价值清单
+     * @return 赠品价值清单集合
+     */
+    public List<PriceContractFreeGift> selectPriceContractFreeGiftList(PriceContractFreeGift priceContractFreeGift);
+
+    /**
+     * 新增赠品价值清单
+     * 
+     * @param priceContractFreeGift 赠品价值清单
+     * @return 结果
+     */
+    public int insertPriceContractFreeGift(PriceContractFreeGift priceContractFreeGift);
+
+    /**
+     * 修改赠品价值清单
+     * 
+     * @param priceContractFreeGift 赠品价值清单
+     * @return 结果
+     */
+    public int updatePriceContractFreeGift(PriceContractFreeGift priceContractFreeGift);
+
+    /**
+     * 删除赠品价值清单
+     * 
+     * @param customerCode 赠品价值清单主键
+     * @return 结果
+     */
+    public int deletePriceContractFreeGiftByCustomerCode(String customerCode);
+
+    /**
+     * 批量删除赠品价值清单
+     * 
+     * @param customerCodes 需要删除的数据主键集合
+     * @return 结果
+     */
+    public int deletePriceContractFreeGiftByCustomerCodes(String[] customerCodes);
+}
