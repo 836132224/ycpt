@@ -133,6 +133,30 @@ const columnList = ref([
     visible: priceRoles.some(role => userStore.roles.includes(role))
   },
   {
+    id: 43, label: '原材料成本占比', props: 'expensenRatio', formatter: (v) => Number(v * 100)?.toFixed(2) + '%',
+    visible: resultRoles.some(role => userStore.roles.includes(role))
+  },
+  {
+    id: 44, label: '包材成本占比', props: 'packagingRatio', formatter: (v) => Number(v * 100)?.toFixed(2) + '%',
+    visible: resultRoles.some(role => userStore.roles.includes(role))
+  },
+  {
+    id: 45, label: '工费成本占比', props: 'laborRatio', formatter: (v) => Number(v * 100)?.toFixed(2) + '%',
+    visible: resultRoles.some(role => userStore.roles.includes(role))
+  },
+  {
+    id: 40, label: '原材料成本上限', props: 'expenseValue', formatter: (v) => proxy.$formatNumber(Number(v)?.toFixed(2)),
+    visible: resultRoles.some(role => userStore.roles.includes(role))
+  },
+  {
+    id: 41, label: '包材成本上限', props: 'packagingValue', formatter: (v) => proxy.$formatNumber(Number(v)?.toFixed(2)),
+    visible: resultRoles.some(role => userStore.roles.includes(role))
+  },
+  {
+    id: 42, label: '工费成本上限', props: 'laborValue', formatter: (v) => proxy.$formatNumber(Number(v)?.toFixed(2)),
+    visible: resultRoles.some(role => userStore.roles.includes(role))
+  },
+  {
     id: 14, label: '包装结构图', props: 'def14', width: 100, formatter: (v) => v.length > 0 ? '查看' : '-',
     visible: !formulaRoles.some(role => userStore.roles.includes(role))
   },

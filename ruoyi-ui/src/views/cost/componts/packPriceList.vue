@@ -5,8 +5,7 @@
       <p>
         <span style="font-weight: 600;color: #ff4b4b;text-align: right; background: #fef3b7;padding:3px 10px;">
           内外包材成本上限
-          {{ (Number(packPriceList.info?.packagingRatio) *
-            Number(packPriceList.info?.estimatedCost)).toFixed(2) }} 元
+          {{ (Number(packPriceList.info?.packagingValue)?.toFixed(2)) || '0.00' }} 元
         </span>
       </p>
       <div style="max-height: 60vh; overflow-y: auto;overflow-x: hidden;">

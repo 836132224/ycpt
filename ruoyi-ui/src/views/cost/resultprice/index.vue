@@ -49,6 +49,37 @@
         </el-popconfirm>
       </template>
       <template #productItem>
+        <el-table-column label="原材料成本占比" align="center" width="120">
+          <template #default="innerScope">
+            {{ (Number(innerScope.row.expenseRatio * 100)?.toFixed(2)) }}%
+          </template>
+        </el-table-column>
+        <el-table-column label="包材成本占比" align="center" width="120">
+          <template #default="innerScope">
+            {{ (Number(innerScope.row.packagingRatio * 100)?.toFixed(2)) }}%
+          </template>
+        </el-table-column>
+        <el-table-column label="工费成本占比" align="center" width="120">
+          <template #default="innerScope">
+            {{ (Number(innerScope.row.laborRatio * 100)?.toFixed(2)) }}%
+          </template>
+        </el-table-column>
+
+        <el-table-column label="原材料成本上限" align="center" width="120">
+          <template #default="innerScope">
+            {{ (Number(innerScope.row.expenseValue)?.toFixed(2)) || '0.00' }}
+          </template>
+        </el-table-column>
+        <el-table-column label="包材成本上限" align="center" width="120">
+          <template #default="innerScope">
+            {{ (Number(innerScope.row.packagingValue)?.toFixed(2)) || '0.00' }}
+          </template>
+        </el-table-column>
+        <el-table-column label="工费成本上限" align="center" width="120">
+          <template #default="innerScope">
+            {{ (Number(innerScope.row.laborValue)?.toFixed(2)) || '0.00' }}
+          </template>
+        </el-table-column>
         <el-table-column label="原料成本" align="center" width="120">
           <template #default="innerScope">
             {{ innerScope.row.def5 ? JSON.parse(innerScope.row.def5).rawMaterialCost : '' }}
