@@ -37,6 +37,9 @@ const data = reactive({
   queryParams: {
     pageNum: 1,
     pageSize: 10,
+    params: {
+      approvalNode: 6,
+    },
     approvalId: null,
     approvalNo: null,
     subject: null,
