@@ -226,9 +226,9 @@ function handleSubmit () {
       id: mainItemInfo.value.costEstimationApprovalDetailsList[index].id,
       productId: item.id,
       def5: item.estimatedCost,  // 预估成本
-      def3: item.expenseRatio, // 原材料
-      def4: item.packagingRatio, // 包材
-      def2: item.laborRatio, // 工费
+      def4: item.expenseRatio, // 原材料
+      def3: item.laborRatio, // 工费
+      def2: item.packagingRatio, // 包材
     }))
   }
   yumiApproval(params)
