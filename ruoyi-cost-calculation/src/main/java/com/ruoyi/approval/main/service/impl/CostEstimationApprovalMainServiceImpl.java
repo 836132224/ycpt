@@ -227,7 +227,10 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                 if(!pmcaiwuStr.contains("pm") && "false".equals(isManager) && !pmcaiwuStr.contains("yumi,product_leader")
                 && !pmcaiwuStr.contains("pack_quotation")){
                     product.setMsrp(null); //不显示产品的建议零售价
-                    product.setEstimatedCost(null); //不显示产品的估算成本
+                    product.setEstimatedCost(null);//不显示产品的估算成本
+                    product.setExpenseRatio(null);
+                    product.setLaborRatio(null);
+                    product.setPackagingRatio(null);
                 }
 
 
