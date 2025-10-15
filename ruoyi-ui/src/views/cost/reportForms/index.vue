@@ -33,7 +33,7 @@
         </el-col>
       </el-row>
     </el-form>
-    <!-- <el-button type="warning" plain icon="Download" @click="handleExport">导出</el-button> -->
+    <el-button type="warning" plain icon="Download" @click="handleExport">导出</el-button>
     <el-table v-loading="loading" :data="productList" row-key="id" ref="tableRef" height="60vh">
       <el-table-column :label="item.label" align="center" :props="item.props" :fixed="item.fixed"
         v-for="item in visibleTableProps" :key="item.id" :width="item.width" :show-overflow-tooltip="true">
@@ -145,7 +145,7 @@ const columnList = ref([
     visible: resultRoles.some(role => userStore.roles.includes(role))
   },
   {
-    id: 40, label: '原材料成本上限', props: 'expenseValue', formatter: (v) => proxy.$formatNumber(Number(v)?.toFixed(2)),
+    id: 40, label: '原材料成本上限', props: 'expensenValue', formatter: (v) => proxy.$formatNumber(Number(v)?.toFixed(2)),
     visible: resultRoles.some(role => userStore.roles.includes(role))
   },
   {
@@ -273,7 +273,7 @@ onMounted(() => {
 function handleExport () {
   proxy.download("approval/main/cbReportDown", {
     ...queryParams.value
-  }, `成本测算报表_${new Date().getTime()}.xlsx`);
+  }, `成本测算统计报表_${new Date().getTime()}.xlsx`);
 }
 getList()
 </script>

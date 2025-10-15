@@ -33,7 +33,7 @@
         </el-col>
       </el-row>
     </el-form>
-    <!-- <el-button type="warning" plain icon="Download" @click="handleExport">导出</el-button> -->
+    <el-button type="warning" plain icon="Download" @click="handleExport">导出</el-button>
     <div style="padding-bottom:50px;" v-if="!loading">
       <el-table v-loading="loading" :data="productList" row-key="id" ref="tableRef" max-height="65vh">
         <el-table-column :label="item.label" align="center" :prop="item.prop" :fixed="item.fixed"
@@ -173,7 +173,7 @@ function handleClose () {
 function handleExport () {
   proxy.download("approval/main/listOfProductDown", {
     ...queryParams.value
-  }, `包材报价报表_${new Date().getTime()}.xlsx`);
+  }, `包材报价统计报表_${new Date().getTime()}.xlsx`);
 }
 getList()
 </script>
