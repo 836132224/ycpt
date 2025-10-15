@@ -410,7 +410,7 @@ public class CostEstimationApprovalMainController extends BaseController {
      */
 
     @PreAuthorize("@ss.hasPermi('approval:main:listOfProduct')")
-    @GetMapping("/listOfProductDown")
+    @PostMapping("/listOfProductDown")
     public void listOfProductDown(@RequestParam Map<String, Object> map,HttpServletResponse response) {
 
         log.info("listOfProductDown:{}", map);
