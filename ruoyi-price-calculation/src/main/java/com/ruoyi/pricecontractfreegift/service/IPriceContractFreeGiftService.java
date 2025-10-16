@@ -6,23 +6,23 @@ import java.util.List;
 
 /**
  * 赠品价值清单Service接口
- *
+ * 
  * @author ruoyi
- * @date 2025-10-15
+ * @date 2025-10-16
  */
-public interface IPriceContractFreeGiftService
+public interface IPriceContractFreeGiftService 
 {
     /**
      * 查询赠品价值清单
-     *
-     * @param customerCode 赠品价值清单主键
+     * 
+     * @param id 赠品价值清单主键
      * @return 赠品价值清单
      */
-    public PriceContractFreeGift selectPriceContractFreeGiftByCustomerCode(String customerCode);
+    public PriceContractFreeGift selectPriceContractFreeGiftById(Long id);
 
     /**
      * 查询赠品价值清单列表
-     *
+     * 
      * @param priceContractFreeGift 赠品价值清单
      * @return 赠品价值清单集合
      */
@@ -30,7 +30,7 @@ public interface IPriceContractFreeGiftService
 
     /**
      * 新增赠品价值清单
-     *
+     * 
      * @param priceContractFreeGift 赠品价值清单
      * @return 结果
      */
@@ -38,7 +38,7 @@ public interface IPriceContractFreeGiftService
 
     /**
      * 修改赠品价值清单
-     *
+     * 
      * @param priceContractFreeGift 赠品价值清单
      * @return 结果
      */
@@ -46,19 +46,20 @@ public interface IPriceContractFreeGiftService
 
     /**
      * 批量删除赠品价值清单
-     *
-     * @param customerCodes 需要删除的赠品价值清单主键集合
+     * 
+     * @param ids 需要删除的赠品价值清单主键集合
      * @return 结果
      */
-    public int deletePriceContractFreeGiftByCustomerCodes(String[] customerCodes);
+    public int deletePriceContractFreeGiftByIds(Long[] ids);
 
     /**
      * 删除赠品价值清单信息
-     *
-     * @param customerCode 赠品价值清单主键
+     * 
+     * @param id 赠品价值清单主键
      * @return 结果
      */
-    public int deletePriceContractFreeGiftByCustomerCode(String customerCode);
+    public int deletePriceContractFreeGiftById(Long id);
+
 
     /**
      * 导入赠品价值清单数据
@@ -68,5 +69,9 @@ public interface IPriceContractFreeGiftService
      * @param operName 操作用户
      * @return 结果
      */
-    public String importGift(List<PriceContractFreeGift> giftList, boolean updateSupport, String operName);
+    public String importPriceContractFreeGift(List<PriceContractFreeGift> giftList, boolean updateSupport, String operName);
+
+
+
+
 }

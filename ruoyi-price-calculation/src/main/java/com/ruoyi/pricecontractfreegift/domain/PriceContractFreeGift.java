@@ -10,11 +10,14 @@ import com.ruoyi.common.core.domain.BaseEntity;
  * 赠品价值清单对象 price_contract_free_gift
  * 
  * @author ruoyi
- * @date 2025-10-15
+ * @date 2025-10-16
  */
 public class PriceContractFreeGift extends BaseEntity
 {
     private static final long serialVersionUID = 1L;
+
+    /** 自增主键ID */
+    private Long id;
 
     /** 客户编码 */
     @Excel(name = "客户编码")
@@ -44,11 +47,11 @@ public class PriceContractFreeGift extends BaseEntity
     @Excel(name = "零售价")
     private BigDecimal retailPrice;
 
-    /** 价格 */
-    @Excel(name = "价格")
+    /** 赠品价值 */
+    @Excel(name = "赠品价值")
     private BigDecimal price;
 
-    /** 折扣率 */
+    /** 折扣率（赠品价值/retail_price） */
     @Excel(name = "折扣率")
     private BigDecimal discountRate;
 
@@ -94,6 +97,16 @@ public class PriceContractFreeGift extends BaseEntity
     /** 预留字段10 */
 //    @Excel(name = "预留字段10")
     private String def10;
+
+    public void setId(Long id) 
+    {
+        this.id = id;
+    }
+
+    public Long getId() 
+    {
+        return id;
+    }
 
     public void setCustomerCode(String customerCode) 
     {
@@ -298,6 +311,7 @@ public class PriceContractFreeGift extends BaseEntity
     @Override
     public String toString() {
         return new ToStringBuilder(this,ToStringStyle.MULTI_LINE_STYLE)
+            .append("id", getId())
             .append("customerCode", getCustomerCode())
             .append("customerName", getCustomerName())
             .append("productCategory", getProductCategory())

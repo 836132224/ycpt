@@ -5,6 +5,7 @@
 <mapper namespace="com.ruoyi.pricecontractfreegift.mapper.PriceContractFreeGiftMapper">
 
     <resultMap type="PriceContractFreeGift" id="PriceContractFreeGiftResult">
+        <result property="id"    column="id"    />
         <result property="customerCode"    column="customer_code"    />
         <result property="customerName"    column="customer_name"    />
         <result property="productCategory"    column="product_category"    />
@@ -32,16 +33,16 @@
     </resultMap>
 
     <sql id="selectPriceContractFreeGiftVo">
-        select customer_code, customer_name, product_category, product_barcode, product_name, product_spec, retail_price, price, discount_rate, create_by, create_time, update_by, update_time, del_flag, def1, def2, def3, def4, def5, def6, def7, def8, def9, def10 from price_contract_free_gift
+        select id, customer_code, customer_name, product_category, product_barcode, product_name, product_spec, retail_price, price, discount_rate, create_by, create_time, update_by, update_time, del_flag, def1, def2, def3, def4, def5, def6, def7, def8, def9, def10 from price_contract_free_gift
     </sql>
 
     <select id="selectPriceContractFreeGiftList" parameterType="PriceContractFreeGift" resultMap="PriceContractFreeGiftResult">
         <include refid="selectPriceContractFreeGiftVo"/>
         <where>
-            1=1
+            1 = 1
             <if test="customerCode != null  and customerCode != ''"> and customer_code like concat('%', #{customerCode}, '%')</if>
             <if test="customerName != null  and customerName != ''"> and customer_name like concat('%', #{customerName}, '%')</if>
-            <if test="productCategory != null  and productCategory != ''"> and product_category like concat('%', #{productCategory}, '%')</if>
+            <if test="productCategory != null  and productCategory != ''"> and product_category = #{productCategory}</if>
             <if test="productBarcode != null  and productBarcode != ''"> and product_barcode like concat('%', #{productBarcode}, '%')</if>
             <if test="productName != null  and productName != ''"> and product_name like concat('%', #{productName}, '%')</if>
             <if test="productSpec != null  and productSpec != ''"> and product_spec = #{productSpec}</if>
@@ -62,12 +63,12 @@
         order by create_time desc
     </select>
 
-    <select id="selectPriceContractFreeGiftByCustomerCode" parameterType="String" resultMap="PriceContractFreeGiftResult">
+    <select id="selectPriceContractFreeGiftById" parameterType="Long" resultMap="PriceContractFreeGiftResult">
         <include refid="selectPriceContractFreeGiftVo"/>
-        where customer_code = #{customerCode}
+        where id = #{id}
     </select>
 
-    <insert id="insertPriceContractFreeGift" parameterType="PriceContractFreeGift">
+    <insert id="insertPriceContractFreeGift" parameterType="PriceContractFreeGift" useGeneratedKeys="true" keyProperty="id">
         insert into price_contract_free_gift
         <trim prefix="(" suffix=")" suffixOverrides=",">
             <if test="customerCode != null and customerCode != ''">customer_code,</if>
@@ -126,6 +127,7 @@
     <update id="updatePriceContractFreeGift" parameterType="PriceContractFreeGift">
         update price_contract_free_gift
         <trim prefix="SET" suffixOverrides=",">
+            <if test="customerCode != null and customerCode != ''">customer_code = #{customerCode},</if>
             <if test="customerName != null and customerName != ''">customer_name = #{customerName},</if>
             <if test="productCategory != null and productCategory != ''">product_category = #{productCategory},</if>
             <if test="productBarcode != null and productBarcode != ''">product_barcode = #{productBarcode},</if>
@@ -150,17 +152,17 @@
             <if test="def9 != null and def9 != ''">def9 = #{def9},</if>
             <if test="def10 != null and def10 != ''">def10 = #{def10},</if>
         </trim>
-        where customer_code = #{customerCode}
+        where id = #{id}
     </update>
 
-    <delete id="deletePriceContractFreeGiftByCustomerCode" parameterType="String">
-        delete from price_contract_free_gift where customer_code = #{customerCode}
+    <delete id="deletePriceContractFreeGiftById" parameterType="Long">
+        delete from price_contract_free_gift where id = #{id}
     </delete>
 
-    <delete id="deletePriceContractFreeGiftByCustomerCodes" parameterType="String">
-        delete from price_contract_free_gift where customer_code in
-        <foreach item="customerCode" collection="array" open="(" separator="," close=")">
-            #{customerCode}
+    <delete id="deletePriceContractFreeGiftByIds" parameterType="String">
+        delete from price_contract_free_gift where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
         </foreach>
     </delete>
 </mapper>

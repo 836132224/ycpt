@@ -8,17 +8,17 @@ import java.util.List;
  * 赠品价值清单Mapper接口
  * 
  * @author ruoyi
- * @date 2025-10-15
+ * @date 2025-10-16
  */
 public interface PriceContractFreeGiftMapper 
 {
     /**
      * 查询赠品价值清单
      * 
-     * @param customerCode 赠品价值清单主键
+     * @param id 赠品价值清单主键
      * @return 赠品价值清单
      */
-    public PriceContractFreeGift selectPriceContractFreeGiftByCustomerCode(String customerCode);
+    public PriceContractFreeGift selectPriceContractFreeGiftById(Long id);
 
     /**
      * 查询赠品价值清单列表
@@ -47,16 +47,16 @@ public interface PriceContractFreeGiftMapper
     /**
      * 删除赠品价值清单
      * 
-     * @param customerCode 赠品价值清单主键
+     * @param id 赠品价值清单主键
      * @return 结果
      */
-    public int deletePriceContractFreeGiftByCustomerCode(String customerCode);
+    public int deletePriceContractFreeGiftById(Long id);
 
     /**
      * 批量删除赠品价值清单
      * 
-     * @param customerCodes 需要删除的数据主键集合
+     * @param ids 需要删除的数据主键集合
      * @return 结果
      */
-    public int deletePriceContractFreeGiftByCustomerCodes(String[] customerCodes);
+    public int deletePriceContractFreeGiftByIds(Long[] ids);
 }

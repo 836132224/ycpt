@@ -10,9 +10,9 @@ export function listGift(query) {
 }
 
 // 查询赠品价值清单详细
-export function getGift(customerCode) {
+export function getGift(id) {
   return request({
-    url: '/system/gift/' + customerCode,
+    url: '/system/gift/' + id,
     method: 'get'
   })
 }
@@ -36,10 +36,20 @@ export function updateGift(data) {
 }
 
 // 删除赠品价值清单
-export function delGift(customerCode) {
+export function delGift(id) {
   return request({
-    url: '/system/gift/' + customerCode,
+    url: '/system/gift/' + id,
     method: 'delete'
+  })
+}
+
+// 导出赠品价值清单
+export function exportGift(query) {
+  return request({
+    url: '/system/gift/export',
+    method: 'get',
+    params: query,
+    responseType: 'blob'
   })
 }
 
@@ -47,15 +57,19 @@ export function delGift(customerCode) {
 export function importTemplate() {
   return request({
     url: '/system/gift/importTemplate',
-    method: 'get'
+    method: 'get',
+    responseType: 'blob'
   })
 }
 
-// 导入赠品价值清单数据
-export function importData(data) {
-  return request({
-    url: '/system/gift/importData',
-    method: 'post',
-    data: data
-  })
-}
+// 导入赠品价值清单数据 - 这个函数现在不需要了，因为使用自动上传
+// export function importData(data) {
+//   return request({
+//     url: '/system/gift/importData',
+//     method: 'post',
+//     data: data,
+//     headers: {
+//       'Content-Type': 'multipart/form-data'
+//     }
+//   })
+// }

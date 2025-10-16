@@ -25,9 +25,9 @@ import org.springframework.web.multipart.MultipartFile;
 
 /**
  * 赠品价值清单Controller
- * 
+ *
  * @author ruoyi
- * @date 2025-10-15
+ * @date 2025-10-16
  */
 @RestController
 @RequestMapping("/system/gift")
@@ -65,10 +65,10 @@ public class PriceContractFreeGiftController extends BaseController
      * 获取赠品价值清单详细信息
      */
     @PreAuthorize("@ss.hasPermi('system:gift:query')")
-    @GetMapping(value = "/{customerCode}")
-    public AjaxResult getInfo(@PathVariable("customerCode") String customerCode)
+    @GetMapping(value = "/{id}")
+    public AjaxResult getInfo(@PathVariable("id") Long id)
     {
-        return success(priceContractFreeGiftService.selectPriceContractFreeGiftByCustomerCode(customerCode));
+        return success(priceContractFreeGiftService.selectPriceContractFreeGiftById(id));
     }
 
     /**
@@ -98,36 +98,36 @@ public class PriceContractFreeGiftController extends BaseController
      */
     @PreAuthorize("@ss.hasPermi('system:gift:remove')")
     @Log(title = "赠品价值清单", businessType = BusinessType.DELETE)
-	@DeleteMapping("/{customerCodes}")
-    public AjaxResult remove(@PathVariable String[] customerCodes)
+    @DeleteMapping("/{ids}")
+    public AjaxResult remove(@PathVariable Long[] ids)
     {
-        return toAjax(priceContractFreeGiftService.deletePriceContractFreeGiftByCustomerCodes(customerCodes));
+        return toAjax(priceContractFreeGiftService.deletePriceContractFreeGiftByIds(ids));
     }
 
     /**
-     * 下载模板
+     * 下载导入赠品价值清单模板
      */
     @PreAuthorize("@ss.hasPermi('system:gift:import')")
     @Log(title = "赠品价值清单", businessType = BusinessType.EXPORT)
     @PostMapping("/importTemplate")
     public void importTemplate(HttpServletResponse response)
     {
-        ExcelUtil<PriceContractFreeGift> util = new ExcelUtil<PriceContractFreeGift>(PriceContractFreeGift.class);
-        util.importTemplateExcel(response, "赠品价值清单数据");
+        ExcelUtil<PriceContractFreeGift> util = new ExcelUtil<>(PriceContractFreeGift.class);
+        util.importTemplateExcel(response, "赠品价值清单模板");
     }
 
     /**
-     * 导入数据
+     * 导入赠品价值清单数据
      */
     @PreAuthorize("@ss.hasPermi('system:gift:import')")
     @Log(title = "赠品价值清单", businessType = BusinessType.IMPORT)
     @PostMapping("/importData")
     public AjaxResult importData(MultipartFile file, boolean updateSupport) throws Exception
     {
-        ExcelUtil<PriceContractFreeGift> util = new ExcelUtil<PriceContractFreeGift>(PriceContractFreeGift.class);
+        ExcelUtil<PriceContractFreeGift> util = new ExcelUtil<>(PriceContractFreeGift.class);
         List<PriceContractFreeGift> giftList = util.importExcel(file.getInputStream());
         String operName = getUsername();
-        String message = priceContractFreeGiftService.importGift(giftList, updateSupport, operName);
+        String message = priceContractFreeGiftService.importPriceContractFreeGift(giftList, updateSupport, operName);
         return AjaxResult.success(message);
     }
 }

@@ -3,6 +3,7 @@ package com.ruoyi.pricecontractfreegift.service.impl;
 import java.util.List;
 
 import com.ruoyi.common.utils.DateUtils;
+import com.ruoyi.common.utils.SecurityUtils;
 import com.ruoyi.pricecontractfreegift.domain.PriceContractFreeGift;
 import com.ruoyi.pricecontractfreegift.mapper.PriceContractFreeGiftMapper;
 import com.ruoyi.pricecontractfreegift.service.IPriceContractFreeGiftService;
@@ -13,7 +14,7 @@ import org.springframework.stereotype.Service;
  * 赠品价值清单Service业务层处理
  *
  * @author ruoyi
- * @date 2025-10-15
+ * @date 2025-10-16
  */
 @Service
 public class PriceContractFreeGiftServiceImpl implements IPriceContractFreeGiftService {
@@ -23,12 +24,12 @@ public class PriceContractFreeGiftServiceImpl implements IPriceContractFreeGiftS
     /**
      * 查询赠品价值清单
      *
-     * @param customerCode 赠品价值清单主键
+     * @param id 赠品价值清单主键
      * @return 赠品价值清单
      */
     @Override
-    public PriceContractFreeGift selectPriceContractFreeGiftByCustomerCode(String customerCode) {
-        return priceContractFreeGiftMapper.selectPriceContractFreeGiftByCustomerCode(customerCode);
+    public PriceContractFreeGift selectPriceContractFreeGiftById(Long id) {
+        return priceContractFreeGiftMapper.selectPriceContractFreeGiftById(id);
     }
 
     /**
@@ -51,6 +52,7 @@ public class PriceContractFreeGiftServiceImpl implements IPriceContractFreeGiftS
     @Override
     public int insertPriceContractFreeGift(PriceContractFreeGift priceContractFreeGift) {
         priceContractFreeGift.setCreateTime(DateUtils.getNowDate());
+        priceContractFreeGift.setCreateBy(SecurityUtils.getUsername());
         return priceContractFreeGiftMapper.insertPriceContractFreeGift(priceContractFreeGift);
     }
 
@@ -69,84 +71,67 @@ public class PriceContractFreeGiftServiceImpl implements IPriceContractFreeGiftS
     /**
      * 批量删除赠品价值清单
      *
-     * @param customerCodes 需要删除的赠品价值清单主键
+     * @param ids 需要删除的赠品价值清单主键
      * @return 结果
      */
     @Override
-    public int deletePriceContractFreeGiftByCustomerCodes(String[] customerCodes) {
-        return priceContractFreeGiftMapper.deletePriceContractFreeGiftByCustomerCodes(customerCodes);
+    public int deletePriceContractFreeGiftByIds(Long[] ids) {
+        return priceContractFreeGiftMapper.deletePriceContractFreeGiftByIds(ids);
     }
 
     /**
      * 删除赠品价值清单信息
      *
-     * @param customerCode 赠品价值清单主键
+     * @param id 赠品价值清单主键
      * @return 结果
      */
     @Override
-    public int deletePriceContractFreeGiftByCustomerCode(String customerCode) {
-        return priceContractFreeGiftMapper.deletePriceContractFreeGiftByCustomerCode(customerCode);
+    public int deletePriceContractFreeGiftById(Long id) {
+        return priceContractFreeGiftMapper.deletePriceContractFreeGiftById(id);
     }
 
     /**
      * 导入赠品价值清单数据
      *
-     * @param giftList      赠品价值清单列表
+     * @param giftList 赠品价值清单列表
      * @param updateSupport 是否更新支持
-     * @param operName      操作用户
+     * @param operName 操作用户
      * @return 结果
      */
     @Override
-    public String importGift(List<PriceContractFreeGift> giftList, boolean updateSupport, String operName) {
+    public String importPriceContractFreeGift(List<PriceContractFreeGift> giftList, boolean updateSupport, String operName) {
         if (giftList == null || giftList.size() == 0) {
             throw new RuntimeException("导入数据不能为空！");
         }
-
         int successNum = 0;
         int failureNum = 0;
         StringBuilder successMsg = new StringBuilder();
         StringBuilder failureMsg = new StringBuilder();
-
         for (PriceContractFreeGift gift : giftList) {
             try {
                 // 验证必要字段
-                if (gift.getCustomerCode() == null || "".equals(gift.getCustomerCode().trim())) {
+                if (gift.getCustomerCode() == null || "".equals(gift.getCustomerCode())) {
                     failureNum++;
-                    failureMsg.append("<br/>第" + (successNum + failureNum) + "行客户编码不能为空");
+                    failureMsg.append("<br/>" + failureNum + "、客户编码不能为空");
                     continue;
                 }
-
-                // 判断是否存在
-                PriceContractFreeGift existingGift = priceContractFreeGiftMapper.selectPriceContractFreeGiftByCustomerCode(gift.getProductBarcode());
-
-                if (existingGift == null) {
-                    // 新增
-                    gift.setCreateBy(operName);
-                    this.insertPriceContractFreeGift(gift);
-                    successNum++;
-                } else {
-                    // 更新
-                    gift.setUpdateBy(operName);
-                    this.updatePriceContractFreeGift(gift);
-                    successNum++;
-                }
-//                } else {
-//                    failureNum++;
-//                    failureMsg.append("<br/>第" + (successNum + failureNum) + "行客户编码[" + gift.getCustomerCode() + "]已存在");
-//                }
+                this.insertPriceContractFreeGift(gift);
+                successNum++;
+                successMsg.append("<br/>" + successNum + "、客户 " + gift.getCustomerCode() + " 导入成功");
             } catch (Exception e) {
                 failureNum++;
-                String msg = "<br/>第" + (successNum + failureNum) + "行导入失败：";
+                String msg = "<br/>" + failureNum + "、客户 " + gift.getCustomerCode() + " 导入失败：";
                 failureMsg.append(msg + e.getMessage());
             }
         }
-
         if (failureNum > 0) {
             failureMsg.insert(0, "很抱歉，导入失败！共 " + failureNum + " 条数据格式不正确，错误如下：");
             throw new RuntimeException(failureMsg.toString());
         } else {
-            successMsg.append("恭喜您，数据已全部导入成功！共 " + successNum + " 条");
+            successMsg.insert(0, "恭喜您，数据已全部导入成功！共 " + successNum + " 条，数据如下：");
             return successMsg.toString();
         }
     }
+
+
 }
