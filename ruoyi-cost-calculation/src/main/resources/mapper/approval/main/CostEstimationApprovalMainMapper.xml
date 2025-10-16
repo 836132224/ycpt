@@ -64,6 +64,13 @@
         <where>
             1=1
             and cost_estimation_approval_main.del_flag = 0
+            <!-- 对于approvalStatus=3的数据，只有创建人才能查看 -->
+            <if test="approvalStatus == null or approvalStatus == ''">
+                and (
+                cost_estimation_approval_main.approval_status != '3'
+                or (cost_estimation_approval_main.approval_status = '3' and cost_estimation_approval_main.create_by = #{params.loginName})
+                )
+            </if>
             <if test="approvalId != null  and approvalId != ''"> and cost_estimation_approval_main.approval_id = #{approvalId}</if>
             <if test="approvalNo != null  and approvalNo != ''"> and cost_estimation_approval_main.approval_no = #{approvalNo}</if>
             <if test="subject != null  and subject != ''"> and cost_estimation_approval_main.subject = #{subject}</if>
