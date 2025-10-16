@@ -202,12 +202,17 @@ function handleClose () {
   prevListVisible.value = false;
 }
 function handleOpenSubmitDialog () {
-  if (!mainItemInfo.value.costEstimationProductList.every((item) => item.estimatedCost > 0)) {
-    proxy.$message.error("请输入预估成本");
+  const arrestimatedCost = mainItemInfo.value.costEstimationProductList.filter((item) => (item.estimatedCost * 1) == 0);
+  if (arrestimatedCost.length > 0) {
+    const productNames = arrestimatedCost.map((item) => item.productName).join("、");
+    proxy.$message.error(`请检查 【${productNames}】 预估成本,预估成本不为0`);
     return;
   }
-  if (!mainItemInfo.value.costEstimationProductList.every((item) => item.expenseRatio + item.packagingRatio + item.laborRatio == 100)) {
-    proxy.$message.error("请输入成本占比，合计为100%");
+  const arrexpenseRatio = mainItemInfo.value.costEstimationProductList.filter((item) => item.expenseRatio + item.packagingRatio + item.laborRatio != 100);
+  if (arrexpenseRatio.length > 0) {
+    console.log(arrexpenseRatio);
+    const productNames = arrexpenseRatio.map((item) => item.productName).join("、");
+    proxy.$message.error(`请检查 【${productNames}】 成本占比,合计应为100%`);
     return;
   }
   messageVisible.value = true;
