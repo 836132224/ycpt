@@ -29,9 +29,11 @@
     <calculationTable v-model:queryParams="queryParams" v-model:apiName="apiNameTable"
       @selection-change="handleSelectionChange" ref="tableRef" @submission="handleReportOpen">
       <template #productColumn="{ innerRow, outerRow }">
-        <el-button link type="primary" @click="handleAddQuote(innerRow)"
-          v-if="outerRow.approvalStatus != 3 && outerRow.approvalStatus != 2 && JSON.parse(innerRow.def3).approvalStatus != 1"
-          v-hasPermi="['cost:flow:edit']">工时上报</el-button>
+        <div v-if="outerRow.def2 == 1">
+          <el-button link type="primary" @click="handleAddQuote(innerRow)"
+            v-if="outerRow.approvalStatus != 3 && outerRow.approvalStatus != 2 && JSON.parse(innerRow.def3).approvalStatus != 1"
+            v-hasPermi="['cost:flow:edit']">工时上报</el-button>
+        </div>
       </template>
       <template #productItem>
         <el-table-column label="工时上报员" align="center" fixed="right">

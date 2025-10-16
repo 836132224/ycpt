@@ -26,19 +26,24 @@
               </template>
             </el-table-column>
             <slot name="productItem"></slot>
-            <el-table-column v-if="!isApproval && (props.row.approvalStatus == 0)" label="提交状态" prop="def3"
-              align="center" fixed="right">
-              <template #default="innerScope">
-                <el-button link type="primary" @click="handleSubmission(innerScope.row, props.row)"
-                  v-if="innerScope.row.def3 ? JSON.parse(innerScope.row.def3)?.approvalStatus == 0 : false"
-                  v-hasPermi="['approval:main:pass']">
-                  提交
-                </el-button>
-                <span v-if="innerScope.row.def3 ? JSON.parse(innerScope.row.def3).approvalStatus == 1 : false">
-                  {{ approvalStatusMap(innerScope.row.def3) }}
-                </span>
-              </template>
-            </el-table-column>
+            <div v-if="props.row.def2 == 1">
+              <el-table-column v-if="!isApproval && (props.row.approvalStatus == 0)" label="提交状态" prop="def3"
+                align="center" fixed="right">
+                <template #default="innerScope">
+
+                  <el-button link type="primary" @click="handleSubmission(innerScope.row, props.row)"
+                    v-if="innerScope.row.def3 ? JSON.parse(innerScope.row.def3)?.approvalStatus == 0 : false"
+                    v-hasPermi="['approval:main:pass']">
+                    提交
+                  </el-button>
+                  <span v-if="innerScope.row.def3 ? JSON.parse(innerScope.row.def3).approvalStatus == 1 : false">
+                    {{ approvalStatusMap(innerScope.row.def3) }}
+                  </span>
+
+                </template>
+              </el-table-column>
+            </div>
+
             <el-table-column v-if="$slots.productColumn" label="操作" align="center" fixed="right" width="120">
               <template #default="innerScope">
                 <slot name="productColumn" :outerRow="props.row" :innerRow="innerScope.row"></slot>

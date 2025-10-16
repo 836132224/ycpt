@@ -29,24 +29,28 @@
     <calculationTable v-model:queryParams="queryParams" v-model:apiName="apiNameTable"
       @selection-change="handleSelectionChange" ref="tableRef" v-model:isApproval="isApproval">
       <template #productColumn="{ innerRow, outerRow }">
-        <el-button link type="primary" @click="handleAddQuote(innerRow)"
-          v-if="outerRow.approvalStatus != 3 && !innerRow.def5">新增测算</el-button>
-        <el-button link type="primary" @click="handleEditQuote(innerRow)"
-          v-if="outerRow.approvalStatus != 3 && innerRow.def5 && outerRow.def4 != 2">编辑测算</el-button>
+        <div v-if="outerRow.def2 == 1">
+          <el-button link type="primary" @click="handleAddQuote(innerRow)"
+            v-if="outerRow.approvalStatus != 3 && !innerRow.def5">新增测算</el-button>
+          <el-button link type="primary" @click="handleEditQuote(innerRow)"
+            v-if="outerRow.approvalStatus != 3 && innerRow.def5 && outerRow.def4 != 2">编辑测算</el-button>
+        </div>
       </template>
       <template #tableColumn="{ outerRow }">
-        <el-popconfirm title="是否确认提交？" @confirm="handleSubmit(outerRow)">
-          <template #reference>
-            <el-button link type="primary" v-if="outerRow.approvalStatus != 3 && outerRow.def4 != 2"
-              v-hasPermi="['cost:calculation:submit']">提交</el-button>
-          </template>
-        </el-popconfirm>
-        <el-popconfirm title="是否确认退回？" @confirm="handleRecall(outerRow)">
-          <template #reference>
-            <el-button link type="primary" v-if="outerRow.def4 == 2"
-              v-hasPermi="['cost:calculation:recall']">退回</el-button>
-          </template>
-        </el-popconfirm>
+        <div v-if="outerRow.def2 == 1">
+          <el-popconfirm title="是否确认提交？" @confirm="handleSubmit(outerRow)">
+            <template #reference>
+              <el-button link type="primary" v-if="outerRow.approvalStatus != 3 && outerRow.def4 != 2"
+                v-hasPermi="['cost:calculation:submit']">提交</el-button>
+            </template>
+          </el-popconfirm>
+          <el-popconfirm title="是否确认退回？" @confirm="handleRecall(outerRow)">
+            <template #reference>
+              <el-button link type="primary" v-if="outerRow.def4 == 2"
+                v-hasPermi="['cost:calculation:recall']">退回</el-button>
+            </template>
+          </el-popconfirm>
+        </div>
       </template>
       <template #productItem>
         <el-table-column label="原材料成本占比" align="center" width="120">

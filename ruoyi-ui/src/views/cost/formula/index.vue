@@ -29,9 +29,11 @@
     <calculationTable v-model:queryParams="queryParams" v-model:apiName="apiNameTable"
       @selection-change="handleSelectionChange" ref="tableRef" @submission="handleReportOpen">
       <template #productColumn="{ innerRow, outerRow }">
-        <el-button link type="primary" @click="handleAddQuote(innerRow)"
-          v-if="outerRow.approvalStatus == 0 && (innerRow.def3 ? JSON.parse(innerRow.def3).approvalStatus != 1 : false)"
-          v-hasPermi="['cost:flow:edit']">确认配方</el-button>
+        <div v-if="outerRow.def2 == 1">
+          <el-button link type="primary" @click="handleAddQuote(innerRow)"
+            v-if="outerRow.approvalStatus == 0 && (innerRow.def3 ? JSON.parse(innerRow.def3).approvalStatus != 1 : false)"
+            v-hasPermi="['cost:flow:edit']">确认配方</el-button>
+        </div>
       </template>
       <template #productItem>
         <el-table-column label="配方维护员" align="center" fixed="right">
