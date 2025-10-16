@@ -3832,6 +3832,13 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
         return 0;
     }
 
+    @Override
+    public void updateByApprovalId(CostEstimationApprovalMain costEstimationApprovalMain) {
+        costEstimationApprovalMain.setUpdateTime(new Date());
+        costEstimationApprovalMain.setUpdateBy(SecurityUtils.getUsername());
+        costEstimationApprovalMainMapper.updateByApprovalId(costEstimationApprovalMain);
+    }
+
 
     public static String convertApprovalStatus(String status) {
         if (status == null) {

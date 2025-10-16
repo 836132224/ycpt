@@ -49,7 +49,6 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 /**
- *
  * 成本测算审批主Controller
  *
  * @author ruoyi
@@ -97,7 +96,7 @@ public class CostEstimationApprovalMainController extends BaseController {
 
     @GetMapping("/test")
     @Anonymous
-    public AjaxResult test(String openId){
+    public AjaxResult test(String openId) {
         SysUser sysUser = sysUserService.selectRoles(openId);
         List<SysRole> roles = sysUser.getRoles();
         List<String> roleKeyList = new ArrayList<>();
@@ -105,9 +104,9 @@ public class CostEstimationApprovalMainController extends BaseController {
             String roleKey = role.getRoleKey();
             roleKeyList.add(roleKey);
         }
-        if(roleKeyList.contains("yumi,product_leader")){
+        if (roleKeyList.contains("yumi,product_leader")) {
             log.info("包含yumi,product_leader");
-        }else {
+        } else {
             log.info("不包含yumi,product_leader");
         }
         return AjaxResult.success(sysUser);
@@ -155,10 +154,10 @@ public class CostEstimationApprovalMainController extends BaseController {
             }
             String userName = user.getUserName();
             log.info("用户名: {}", userName);
-            if (roleKeys.contains("yumi,product_leader")){
+            if (roleKeys.contains("yumi,product_leader")) {
                 // 4. 构建重定向URL（双层编码确保飞书URL安全）
                 String targetUrl = String.format(
-                        "https://applink.feishu.cn/client/web_url/open?app_id="+config.getAppId()+"&url=%s",
+                        "https://applink.feishu.cn/client/web_url/open?app_id=" + config.getAppId() + "&url=%s",
                         URLEncoder.encode(
                                 String.format(
                                         "https://yc.xajuzi.com/cost/apportion-item/apportion/%s",
@@ -169,10 +168,10 @@ public class CostEstimationApprovalMainController extends BaseController {
                 );
                 log.debug("准备重定向到: {}", targetUrl);
                 response.sendRedirect(targetUrl);
-            }else{
+            } else {
                 // 4. 构建重定向URL（双层编码确保飞书URL安全）
                 String targetUrl = String.format(
-                        "https://applink.feishu.cn/client/web_url/open?app_id="+config.getAppId()+"&url=%s",
+                        "https://applink.feishu.cn/client/web_url/open?app_id=" + config.getAppId() + "&url=%s",
                         URLEncoder.encode(
                                 "https://yc.xajuzi.com/cost/resultprice",
                                 StandardCharsets.UTF_8.toString()
@@ -200,7 +199,7 @@ public class CostEstimationApprovalMainController extends BaseController {
     @GetMapping("/messageView")
     @Anonymous
     public String jumpMessageView(@RequestParam("code") String code,
-                                       HttpServletResponse response) throws IOException {
+                                  HttpServletResponse response) throws IOException {
         // 1. 禁用浏览器缓存
         response.setHeader("Cache-Control", "no-store");
         response.setHeader("Pragma", "no-cache");
@@ -230,22 +229,22 @@ public class CostEstimationApprovalMainController extends BaseController {
             String url = "";
             List<String> roleKeys = sysUserService.selectRoleKeyByUserId(user.getUserId());
             log.debug("用户角色权限：{}", roleKeys);
-            if(roleKeys.contains("sj_cost_formula") || roleKeys.contains("cost_formula")){
+            if (roleKeys.contains("sj_cost_formula") || roleKeys.contains("cost_formula")) {
                 url = "https://yc.xajuzi.com/cost/formula";
-            }else if(roleKeys.contains("sj_in_pack_quotation") || roleKeys.contains("in_pack_quotation")){
+            } else if (roleKeys.contains("sj_in_pack_quotation") || roleKeys.contains("in_pack_quotation")) {
                 url = "https://yc.xajuzi.com/cost/inpackprice";
-            }else if(roleKeys.contains("sj_out_pack_quotation") || roleKeys.contains("out_pack_quotation")){
+            } else if (roleKeys.contains("sj_out_pack_quotation") || roleKeys.contains("out_pack_quotation")) {
                 url = "https://yc.xajuzi.com/cost/outpackprice";
-            }else if(roleKeys.contains("sj_cost_production_hours") || roleKeys.contains("cost_production_hours")){
+            } else if (roleKeys.contains("sj_cost_production_hours") || roleKeys.contains("cost_production_hours")) {
                 url = "https://yc.xajuzi.com/cost/productionHours";
-            }else {
+            } else {
                 url = "https://yc.xajuzi.com/index";
             }
-            log.info("跳转地址：{}",url);
+            log.info("跳转地址：{}", url);
             String encodedToken = URLEncoder.encode(token, StandardCharsets.UTF_8.toString());
             // 4. 构建重定向URL（双层编码确保飞书URL安全）
             String targetUrl = String.format(
-                    "https://applink.feishu.cn/client/web_url/open?app_id="+config.getAppId()+"&url=%s",
+                    "https://applink.feishu.cn/client/web_url/open?app_id=" + config.getAppId() + "&url=%s",
                     URLEncoder.encode(
                             url,
                             StandardCharsets.UTF_8.toString()
@@ -286,7 +285,6 @@ public class CostEstimationApprovalMainController extends BaseController {
     @RepeatSubmit(interval = 2000, message = "请求过于频繁,请勿重复提交")
     //@Anonymous
     public AjaxResult approvePass(@RequestBody BaseEntity entity) {
-
         try {
             //置换成审批所需必要参数
             ApprovalRequestDto dto = costEstimationApprovalMainService.selectApprovalParams(entity);
@@ -320,6 +318,7 @@ public class CostEstimationApprovalMainController extends BaseController {
             return AjaxResult.error("审批失败: " + e.getMessage());
         }
     }
+
     @GetMapping("/resetPackDef2")
     public AjaxResult resetPackDef2(@RequestParam Map<String, Object> params) {
         costEstimationApprovalMainService.resetPackDef2(params);
@@ -329,7 +328,7 @@ public class CostEstimationApprovalMainController extends BaseController {
     @PostMapping("/yumiApproval")
     @Anonymous
     public AjaxResult yumiApproval(@RequestBody CostEstimationApprovalMain costEstimationApprovalMain) {
-        if (Objects.isNull(costEstimationApprovalMain)){
+        if (Objects.isNull(costEstimationApprovalMain)) {
             return AjaxResult.error("审批参数不能为空");
         }
         costEstimationApprovalMain.setApprovalCode(config.getApprovalCodeNew());
@@ -340,14 +339,19 @@ public class CostEstimationApprovalMainController extends BaseController {
         String approvalCodeNew = config.getApprovalCodeNew();
         String instanceCode = costEstimationApprovalTask.getInstanceCode();
         int result = costEstimationApprovalMainService.batchUpate(costEstimationApprovalMain);
+
+        //标记审批状态为yumi通过
+        costEstimationApprovalMain.setDef2("1");
+        costEstimationApprovalMainService.updateByApprovalId(costEstimationApprovalMain);
+
         costEstimationApprovalMainService.approveTask(taskId, openId, approvalCodeNew, instanceCode);
         return AjaxResult.success();
     }
 
 
-
     /**
      * 根据审批实例编号查询进度条
+     *
      * @param instanceCode
      * @return
      */
@@ -371,6 +375,7 @@ public class CostEstimationApprovalMainController extends BaseController {
 
     /**
      * 快捷提交接口
+     *
      * @param main 审批编号
      */
     @PostMapping("/kjSubmit")
@@ -378,7 +383,7 @@ public class CostEstimationApprovalMainController extends BaseController {
     public AjaxResult kjSubmit(@RequestBody CostEstimationApprovalMain main) {
         String approvalNo = main.getApprovalNo();
         String url = costEstimationApprovalMainService.generateFeishuOAuthUrl(approvalNo);
-        TextMessage message = new TextMessage("27agc1f9", "赵永霞小伙伴，您收到了一条刘欢提交的成本测算结果通知，审批编号：" + approvalNo+",点击链接进行跳转"+url +"该条信息为测试信息，无需关注！");
+        TextMessage message = new TextMessage("27agc1f9", "赵永霞小伙伴，您收到了一条刘欢提交的成本测算结果通知，审批编号：" + approvalNo + ",点击链接进行跳转" + url + "该条信息为测试信息，无需关注！");
         materialArchiveService.sendMessage(message);
         return AjaxResult.success(message);
     }
@@ -405,13 +410,14 @@ public class CostEstimationApprovalMainController extends BaseController {
 
     /**
      * 包材报价统计报表下载导出
+     *
      * @param map
      * @return
      */
 
     @PreAuthorize("@ss.hasPermi('approval:main:listOfProduct')")
     @PostMapping("/listOfProductDown")
-    public void listOfProductDown(@RequestParam Map<String, Object> map,HttpServletResponse response) {
+    public void listOfProductDown(@RequestParam Map<String, Object> map, HttpServletResponse response) {
 
         log.info("listOfProductDown:{}", map);
         // 1. 将Map转换为JSON字符串
@@ -419,7 +425,8 @@ public class CostEstimationApprovalMainController extends BaseController {
         // 2. 使用JSON.toJSONString将目标DTO列表转换为JSON字符串
         String jsonString = JSON.toJSONString(list);
         // 3. 反序列化为目标DTO列表
-        List<ReportPackQuoteDto> targetList = JSON.parseObject(jsonString,new TypeReference<List<ReportPackQuoteDto>>() {});
+        List<ReportPackQuoteDto> targetList = JSON.parseObject(jsonString, new TypeReference<List<ReportPackQuoteDto>>() {
+        });
         // 4. 使用ExcelUtil导出数据
         ExcelUtil<ReportPackQuoteDto> util = new ExcelUtil<ReportPackQuoteDto>(ReportPackQuoteDto.class);
         util.exportExcel(response, targetList, "下载数据");
@@ -438,7 +445,7 @@ public class CostEstimationApprovalMainController extends BaseController {
 
     @PreAuthorize("@ss.hasPermi('approval:main:cbReport')")
     @PostMapping("/cbReportDown")
-    public void cbReportDown(@RequestParam Map<String, Object> map,HttpServletResponse response) {
+    public void cbReportDown(@RequestParam Map<String, Object> map, HttpServletResponse response) {
         log.info("cbReport:{}", map);
         map.put("noPage", true);
 
@@ -447,7 +454,8 @@ public class CostEstimationApprovalMainController extends BaseController {
         // 2. 使用JSON.toJSONString将目标DTO列表转换为JSON字符串
         String jsonString = JSON.toJSONString(list);
         // 3. 反序列化为目标DTO列表
-        List<ReportCbDto> targetList = JSON.parseObject(jsonString,new TypeReference<List<ReportCbDto>>() {});
+        List<ReportCbDto> targetList = JSON.parseObject(jsonString, new TypeReference<List<ReportCbDto>>() {
+        });
         // 4. 使用ExcelUtil导出数据
         ExcelUtil<ReportCbDto> util = new ExcelUtil<ReportCbDto>(ReportCbDto.class);
         util.exportExcel(response, targetList, "下载数据");
@@ -455,9 +463,9 @@ public class CostEstimationApprovalMainController extends BaseController {
     }
 
 
-
     /**
      * 查询BIP计量单位数据
+     *
      * @return
      */
     @GetMapping("/getBipDW")

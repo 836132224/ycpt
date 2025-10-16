@@ -769,6 +769,16 @@
         </trim>
         where approval_id = #{approvalId}
     </update>
+    <update id="updateByApprovalId">
+        update cost_estimation_approval_main
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="def2 != null">def2 = #{def2},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+        </trim>
+        where approval_id = #{approvalId}
+    </update>
+
 
 
     <delete id="deleteCostEstimationApprovalMainById" parameterType="Long">

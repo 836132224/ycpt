@@ -110,4 +110,6 @@ public interface CostEstimationApprovalMainMapper
 
     CostEstimationApprovalMain selectByInstanceCode(String approvalId);
 
+    void updateByApprovalId(CostEstimationApprovalMain costEstimationApprovalMain);
+
 }
