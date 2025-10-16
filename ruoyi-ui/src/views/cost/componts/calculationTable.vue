@@ -27,8 +27,8 @@
             </el-table-column>
             <slot name="productItem"></slot>
 
-            <el-table-column v-if="!isApproval && (props.row.approvalStatus == 0)" label="提交状态" prop="def3"
-              align="center" fixed="right">
+            <el-table-column v-if="!isApproval && (props.row.approvalStatus == 0)" label="提交状态" align="center"
+              fixed="right">
               <template #default="innerScope">
                 <div v-if="props.row.def2 == 1">
                   <el-button link type="primary" @click="handleSubmission(innerScope.row, props.row)"
@@ -40,6 +40,7 @@
                     {{ approvalStatusMap(innerScope.row.def3) }}
                   </span>
                 </div>
+                <div v-else></div>
               </template>
             </el-table-column>
 

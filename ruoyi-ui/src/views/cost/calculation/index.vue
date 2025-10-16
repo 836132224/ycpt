@@ -167,9 +167,9 @@ const productInfo = ref({
     createTime: [
       { required: true, message: "创建时间不能为空", trigger: "blur" }
     ],
-    productShotName: [
-      { required: true, message: "产品简称不能为空", trigger: "blur" }
-    ],
+    // productShotName: [
+    //   { required: true, message: "产品简称不能为空", trigger: "blur" }
+    // ],
     productName: [
       { required: true, message: "产品名称不能为空", trigger: "blur" }
     ],
