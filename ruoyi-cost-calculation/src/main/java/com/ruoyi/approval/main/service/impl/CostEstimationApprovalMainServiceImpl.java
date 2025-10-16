@@ -188,13 +188,13 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
 
         final String isManager = isManagerTmp;
         List<CostEstimationApprovalMain> costEstimationApprovalMains = costEstimationApprovalMainMapper.selectCostEstimationApprovalMainList(costEstimationApprovalMain);
-        if (!pmcaiwuStr.contains("pm")){
-            // 从costEstimationApprovalMains集合中移除approvalStatus为3的数据
-            costEstimationApprovalMains.removeIf(approvalMain -> {
-                String approvalStatus = approvalMain.getApprovalStatus();
-                return "3".equals(approvalStatus);
-            });
-        }
+//        if (!pmcaiwuStr.contains("pm")){
+//            // 从costEstimationApprovalMains集合中移除approvalStatus为3的数据
+//            costEstimationApprovalMains.removeIf(approvalMain -> {
+//                String approvalStatus = approvalMain.getApprovalStatus();
+//                return "3".equals(approvalStatus);
+//            });
+//        }
         //根据用户账号置换出用户名
         for (CostEstimationApprovalMain estimationApprovalMain : costEstimationApprovalMains) {
             String loginName = estimationApprovalMain.getCreateBy();
@@ -852,8 +852,8 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                 asynService.asyncSubmitApproval(userId, form, costEstimationApprovalMain);
                 SysUser sysUser = sysUserMapper.selectUserById(userId);
                 String nickName = sysUser.getNickName();
-                asynService.sendMsgToKj(nickName,submitTime,product,approvalNo);
-                sendRemindMessageAsync(costEstimationApprovalMain.getSubject(),approvalNo);
+//                asynService.sendMsgToKj(nickName,submitTime,product,approvalNo);
+//                sendRemindMessageAsync(costEstimationApprovalMain.getSubject(),approvalNo);
                 return i;
             }
         } else if (costEstimationApprovalMain.getHasSecond().equals("1")) {
@@ -3793,6 +3793,31 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
     @Override
     public CostEstimationApprovalTask yumiApproval(CostEstimationApprovalMain costEstimationApprovalMain) {
         String instanceCode = costEstimationApprovalMain.getApprovalId();
+        CostEstimationApprovalMain main = costEstimationApprovalMainMapper.selectByApprovalId(instanceCode);
+        String approvalNo = main.getApprovalNo();
+
+
+        //1、获取提交需求时间
+        Date createTime = DateUtils.getNowDate();
+        LocalDateTime localDateTime = DateUtils.toLocalDateTime(createTime);
+        LocalDateTime tomorrow = ApiWorkdayCalculator.calculateTPlusOneWorkday(localDateTime);
+        Date submit = DateUtils.toDate(tomorrow);
+        SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
+        String submitTime = sdf.format(submit);
+        //2、获取审批提交人
+        String userName = main.getCreateBy();
+        SysUser sysUser = sysUserMapper.selectUserByUserName(userName);
+        String nickName = sysUser.getNickName();
+        List<CostEstimationApprovalDetails> detailsList = costEstimationApprovalMain.getCostEstimationApprovalDetailsList();
+        StringBuilder product = new StringBuilder();
+        for (CostEstimationApprovalDetails costEstimationApprovalDetails : detailsList) {
+            Long productId = costEstimationApprovalDetails.getProductId();
+            CostEstimationProduct costEstimationProduct = costEstimationProductMapper.selectCostEstimationProductById(productId);
+            String productName = costEstimationProduct.getProductName();
+            product.append(productName);
+        }
+        asynService.sendMsgToKj(nickName,submitTime,product,approvalNo);
+        sendRemindMessageAsync(main.getSubject(),approvalNo);
         CostEstimationApprovalTask costEstimationApprovalTask = costEstimationApprovalInstanceDetailMapper.selectTaskByInstanceIdAndNodeId(instanceCode, "0c388a5dc81a7549aa6ddd11326ae5eb");
         return costEstimationApprovalTask;
     }
