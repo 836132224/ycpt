@@ -102,16 +102,27 @@
 <!--        on ojpr.`货品编号` = ppbb.inventory_code-->
 <!--        where `货品编号`  like concat('%', #{inventoryCode}, '%');-->
 <!--    </select>-->
+<!--    <select id="selectFromWdt" resultType="com.ruoyi.materialarchive.domain.MaterialArchive">-->
+<!--        SELECT-->
+<!--            ojpr.货品编号 AS inventoryCode,-->
+<!--            ppbb.`material_name` AS inventoryName,-->
+<!--            ojpr. 货品简称 AS inventoryShortName,-->
+<!--            ppbb.material_spec AS inventorySpec,-->
+<!--            ppbb.brand_name AS brand-->
+<!--        FROM ods.ods_jzsw_product_rpa ojpr-->
+<!--        LEFT JOIN price.price_bip_bd_material ppbb-->
+<!--        ON ojpr.`货品编号` = ppbb.material_code-->
+<!--        where `货品编号`  like concat('%', #{inventoryCode}, '%')-->
+<!--    </select>-->
+
     <select id="selectFromWdt" resultType="com.ruoyi.materialarchive.domain.MaterialArchive">
         SELECT
-            ojpr.货品编号 AS inventoryCode,
-            ppbb.`material_name` AS inventoryName,
-            ojpr. 货品简称 AS inventoryShortName,
-            ppbb.material_spec AS inventorySpec,
-            ppbb.brand_name AS brand
+        ojpr.货品编号 AS inventoryCode,
+        ojpr.`货品名称` AS inventoryName,
+        ojpr. `货品简称` AS inventoryShortName,
+        ojpr.`型号规格/净含量包装规格` AS inventorySpec,
+        ojpr.`品牌` AS brand
         FROM ods.ods_jzsw_product_rpa ojpr
-        LEFT JOIN price.price_bip_bd_material ppbb
-        ON ojpr.`货品编号` = ppbb.material_code
         where `货品编号`  like concat('%', #{inventoryCode}, '%')
     </select>
 

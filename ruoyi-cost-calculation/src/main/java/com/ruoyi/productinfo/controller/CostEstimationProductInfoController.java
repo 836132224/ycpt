@@ -39,7 +39,7 @@ public class CostEstimationProductInfoController extends BaseController
     /**
      * 查询成本估算产品信息列表
      */
-//    @PreAuthorize("@ss.hasPermi('system:info:list')")
+    @PreAuthorize("@ss.hasPermi('system:info:list')")
     @GetMapping("/list")
     @Anonymous
     public TableDataInfo list(CostEstimationProductInfo costEstimationProductInfo)
