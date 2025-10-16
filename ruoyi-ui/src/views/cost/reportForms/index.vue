@@ -13,7 +13,7 @@
           </el-form-item>
         </el-col>
         <el-col :xs="24" :sm="24" :md="12" :lg="8" :xl="6">
-          <el-form-item label="测算时间" prop="expectedTime" style="width: 100%;">
+          <el-form-item label="测算提交时间" prop="expectedTime" style="width: 100%;">
             <el-date-picker v-model="queryParams.expectedTime" type="datetimerange" range-separator="-"
               start-placeholder="开始日期" end-placeholder="结束日期" value-format="YYYY-MM-DD HH:mm:ss" style="width: 100%" />
           </el-form-item>
@@ -109,7 +109,7 @@ const outpackUsers = ['pm', 'pm_leader', 'sj_cost_result', 'cost_result', 'cost_
 const hoursUsers = ['pm', 'pm_leader', 'sj_cost_result', 'cost_result', 'sj_cost_production_hours', 'cost_production_hours', 'admin', 'systemManager'] // 工时
 
 const columnList = ref([
-  { id: 1, label: '测算时间', props: 'def1', formatter: (v) => parseTime(v, '{y}-{m}-{d}'), width: 120, fixed: 'left', visible: true },
+  { id: 1, label: '测算提交时间', props: 'def1', formatter: (v) => parseTime(v, '{y}-{m}-{d}'), width: 120, fixed: 'left', visible: true },
   { id: 2, label: '生产企业', props: 'def2', formatter: (v) => subject.value.find(item => item.value == v)?.label, visible: true },
   { id: 3, label: '审批编号', props: 'def3', formatter: (v) => v, width: 120, visible: true },
   { id: 4, label: '产品编码', props: 'def4', formatter: (v) => v, width: 180, visible: true },

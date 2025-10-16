@@ -132,7 +132,7 @@ const approvalStatusList = ref([
   { label: "已撤销", value: "3", color: "#909399" },
 ]);
 const formColumns = ref([
-  { label: "测算时间", prop: "updateTime", formatter: (v) => parseTime(v, "{y}-{m}-{d}"), },
+  { label: "测算提交时间", prop: "updateTime", formatter: (v) => parseTime(v, "{y}-{m}-{d}"), },
   { label: "审批编号", prop: "approvalNo", formatter: (v) => v },
   { label: "是否首次测算", prop: "hasSecond", formatter: (v) => (v == 1 ? "否" : "是"), },
   { label: "审批状态", prop: "approvalStatus", formatter: (v) => approvalStatusList.value.find((item) => item.value == v)?.label, fontCol: (v) => approvalStatusList.value.find((item) => item.value == v)?.color, },
@@ -141,7 +141,7 @@ const listColumns = ref([
   { label: "产品名称", prop: "productName", formatter: (v) => v },
   { label: "产品编码", prop: "productCode", formatter: (v) => v },
   { label: "产品简称", prop: "productShotName", formatter: (v) => v },
-  { label: "测算时间", prop: "createTime", formatter: (v) => parseTime(v, "{y}-{m}-{d}"), },
+  { label: "测算提交时间", prop: "createTime", formatter: (v) => parseTime(v, "{y}-{m}-{d}"), },
   { label: "生产企业", prop: "subject", formatter: (v) => subject.value.find((item) => item.value == v)?.label, },
   { label: "规格", prop: "specs", formatter: (v) => v },
   { label: "计量单位", prop: "baseUnit", formatter: (v) => v },
