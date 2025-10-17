@@ -379,11 +379,10 @@ function handleImport () {
   upload.updateSupport = false;
 }
 
+
 /** 下载模板操作 */
-function importTemp () {
-  importTemplate().then(response => {
-    proxy.download(response.msg);
-  });
+function importTemp() {
+  proxy.download('system/mapping/importTemplate', {}, `赠品价值清单导入模板_${new Date().getTime()}.xlsx`);
 }
 
 /** 文件上传中处理 */

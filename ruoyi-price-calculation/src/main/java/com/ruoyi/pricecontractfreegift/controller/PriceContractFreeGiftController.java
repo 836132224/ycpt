@@ -1,6 +1,7 @@
 package com.ruoyi.pricecontractfreegift.controller;
 
 import java.util.List;
+import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 
 import com.ruoyi.pricecontractfreegift.domain.PriceContractFreeGift;
@@ -65,7 +66,7 @@ public class PriceContractFreeGiftController extends BaseController
      * 获取赠品价值清单详细信息
      */
     @PreAuthorize("@ss.hasPermi('system:gift:query')")
-    @GetMapping(value = "/{id}")
+    @GetMapping(value = "/{id}" )
     public AjaxResult getInfo(@PathVariable("id") Long id)
     {
         return success(priceContractFreeGiftService.selectPriceContractFreeGiftById(id));
@@ -108,8 +109,8 @@ public class PriceContractFreeGiftController extends BaseController
      * 下载导入赠品价值清单模板
      */
 //    @PreAuthorize("@ss.hasPermi('system:gift:import')")
-    @Log(title = "赠品价值清单", businessType = BusinessType.EXPORT)
-    @PostMapping("/importTemplate")
+//    @Log(title = "赠品价值清单", businessType = BusinessType.EXPORT)
+    @GetMapping("/importTemplate")
     public void importTemplate(HttpServletResponse response)
     {
         ExcelUtil<PriceContractFreeGift> util = new ExcelUtil<>(PriceContractFreeGift.class);

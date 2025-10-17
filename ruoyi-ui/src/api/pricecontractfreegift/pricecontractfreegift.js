@@ -38,7 +38,7 @@ export function updateGift(data) {
 // 删除赠品价值清单
 export function delGift(id) {
   return request({
-    url: '/system/gift/' + id,
+    url: '/system/gift/batch' + id,
     method: 'delete'
   })
 }
@@ -57,7 +57,7 @@ export function exportGift(query) {
 export function importTemplate() {
   return request({
     url: '/system/gift/importTemplate',
-    method: 'post',
+    method: 'get',
     responseType: 'blob'
   })
 }
