@@ -57,7 +57,7 @@ export function exportGift(query) {
 export function importTemplate() {
   return request({
     url: '/system/gift/importTemplate',
-    method: 'get',
+    method: 'post',
     responseType: 'blob'
   })
 }

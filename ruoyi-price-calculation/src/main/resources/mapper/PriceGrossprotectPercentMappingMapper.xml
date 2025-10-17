@@ -1,0 +1,154 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.pricegrossprotect.mapper.PriceGrossprotectPercentMappingMapper">
+
+    <resultMap type="PriceGrossprotectPercentMapping" id="PriceGrossprotectPercentMappingResult">
+        <result property="customerCode"    column="customer_code"    />
+        <result property="customerName"    column="customer_name"    />
+        <result property="channel"    column="channel"    />
+        <result property="rule"    column="rule"    />
+        <result property="customerSimpleName"    column="customer_simple_name"    />
+        <result property="dealerGrossPercent"    column="dealer_gross_percent"    />
+        <result property="channelGrossPercent"    column="channel_gross_percent"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="delFlag"    column="del_flag"    />
+        <result property="def1"    column="def1"    />
+        <result property="def2"    column="def2"    />
+        <result property="def3"    column="def3"    />
+        <result property="def4"    column="def4"    />
+        <result property="def5"    column="def5"    />
+        <result property="def6"    column="def6"    />
+        <result property="def7"    column="def7"    />
+        <result property="def8"    column="def8"    />
+        <result property="def9"    column="def9"    />
+        <result property="def10"    column="def10"    />
+    </resultMap>
+
+    <sql id="selectPriceGrossprotectPercentMappingVo">
+        select customer_code, customer_name, channel, rule, customer_simple_name, dealer_gross_percent, channel_gross_percent, create_by, create_time, update_by, update_time, del_flag, def1, def2, def3, def4, def5, def6, def7, def8, def9, def10 from price_grossprotect_percent_mapping
+    </sql>
+
+    <select id="selectPriceGrossprotectPercentMappingList" parameterType="PriceGrossprotectPercentMapping" resultMap="PriceGrossprotectPercentMappingResult">
+        <include refid="selectPriceGrossprotectPercentMappingVo"/>
+        <where>
+            <if test="customerCode != null  and customerCode != ''"> and customer_code = #{customerCode}</if>
+            <if test="customerName != null  and customerName != ''"> and customer_name like concat('%', #{customerName}, '%')</if>
+            <if test="channel != null  and channel != ''"> and channel = #{channel}</if>
+            <if test="rule != null  and rule != ''"> and rule = #{rule}</if>
+            <if test="customerSimpleName != null  and customerSimpleName != ''"> and customer_simple_name like concat('%', #{customerSimpleName}, '%')</if>
+            <if test="dealerGrossPercent != null "> and dealer_gross_percent = #{dealerGrossPercent}</if>
+            <if test="channelGrossPercent != null "> and channel_gross_percent = #{channelGrossPercent}</if>
+            <if test="def1 != null  and def1 != ''"> and def1 = #{def1}</if>
+            <if test="def2 != null  and def2 != ''"> and def2 = #{def2}</if>
+            <if test="def3 != null  and def3 != ''"> and def3 = #{def3}</if>
+            <if test="def4 != null  and def4 != ''"> and def4 = #{def4}</if>
+            <if test="def5 != null  and def5 != ''"> and def5 = #{def5}</if>
+            <if test="def6 != null  and def6 != ''"> and def6 = #{def6}</if>
+            <if test="def7 != null  and def7 != ''"> and def7 = #{def7}</if>
+            <if test="def8 != null  and def8 != ''"> and def8 = #{def8}</if>
+            <if test="def9 != null  and def9 != ''"> and def9 = #{def9}</if>
+            <if test="def10 != null  and def10 != ''"> and def10 = #{def10}</if>
+        </where>
+    </select>
+
+    <select id="selectPriceGrossprotectPercentMappingByCustomerCode" parameterType="String" resultMap="PriceGrossprotectPercentMappingResult">
+        <include refid="selectPriceGrossprotectPercentMappingVo"/>
+        where customer_code = #{customerCode}
+    </select>
+
+    <insert id="insertPriceGrossprotectPercentMapping" parameterType="PriceGrossprotectPercentMapping">
+        insert into price_grossprotect_percent_mapping
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="customerCode != null and customerCode != ''">customer_code,</if>
+            <if test="customerName != null and customerName != ''">customer_name,</if>
+            <if test="channel != null and channel != ''">channel,</if>
+            <if test="rule != null and rule != ''">rule,</if>
+            <if test="customerSimpleName != null and customerSimpleName != ''">customer_simple_name,</if>
+            <if test="dealerGrossPercent != null">dealer_gross_percent,</if>
+            <if test="channelGrossPercent != null">channel_gross_percent,</if>
+            <if test="createBy != null and createBy != ''">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null and updateBy != ''">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="delFlag != null">del_flag,</if>
+            <if test="def1 != null and def1 != ''">def1,</if>
+            <if test="def2 != null and def2 != ''">def2,</if>
+            <if test="def3 != null and def3 != ''">def3,</if>
+            <if test="def4 != null and def4 != ''">def4,</if>
+            <if test="def5 != null and def5 != ''">def5,</if>
+            <if test="def6 != null and def6 != ''">def6,</if>
+            <if test="def7 != null and def7 != ''">def7,</if>
+            <if test="def8 != null and def8 != ''">def8,</if>
+            <if test="def9 != null and def9 != ''">def9,</if>
+            <if test="def10 != null and def10 != ''">def10,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="customerCode != null and customerCode != ''">#{customerCode},</if>
+            <if test="customerName != null and customerName != ''">#{customerName},</if>
+            <if test="channel != null and channel != ''">#{channel},</if>
+            <if test="rule != null and rule != ''">#{rule},</if>
+            <if test="customerSimpleName != null and customerSimpleName != ''">#{customerSimpleName},</if>
+            <if test="dealerGrossPercent != null">#{dealerGrossPercent},</if>
+            <if test="channelGrossPercent != null">#{channelGrossPercent},</if>
+            <if test="createBy != null and createBy != ''">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null and updateBy != ''">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="delFlag != null">#{delFlag},</if>
+            <if test="def1 != null and def1 != ''">#{def1},</if>
+            <if test="def2 != null and def2 != ''">#{def2},</if>
+            <if test="def3 != null and def3 != ''">#{def3},</if>
+            <if test="def4 != null and def4 != ''">#{def4},</if>
+            <if test="def5 != null and def5 != ''">#{def5},</if>
+            <if test="def6 != null and def6 != ''">#{def6},</if>
+            <if test="def7 != null and def7 != ''">#{def7},</if>
+            <if test="def8 != null and def8 != ''">#{def8},</if>
+            <if test="def9 != null and def9 != ''">#{def9},</if>
+            <if test="def10 != null and def10 != ''">#{def10},</if>
+        </trim>
+    </insert>
+
+    <update id="updatePriceGrossprotectPercentMapping" parameterType="PriceGrossprotectPercentMapping">
+        update price_grossprotect_percent_mapping
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="customerName != null and customerName != ''">customer_name = #{customerName},</if>
+            <if test="channel != null and channel != ''">channel = #{channel},</if>
+            <if test="rule != null and rule != ''">rule = #{rule},</if>
+            <if test="customerSimpleName != null and customerSimpleName != ''">customer_simple_name = #{customerSimpleName},</if>
+            <if test="dealerGrossPercent != null">dealer_gross_percent = #{dealerGrossPercent},</if>
+            <if test="channelGrossPercent != null">channel_gross_percent = #{channelGrossPercent},</if>
+            <if test="createBy != null and createBy != ''">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null and updateBy != ''">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="delFlag != null">del_flag = #{delFlag},</if>
+            <if test="def1 != null and def1 != ''">def1 = #{def1},</if>
+            <if test="def2 != null and def2 != ''">def2 = #{def2},</if>
+            <if test="def3 != null and def3 != ''">def3 = #{def3},</if>
+            <if test="def4 != null and def4 != ''">def4 = #{def4},</if>
+            <if test="def5 != null and def5 != ''">def5 = #{def5},</if>
+            <if test="def6 != null and def6 != ''">def6 = #{def6},</if>
+            <if test="def7 != null and def7 != ''">def7 = #{def7},</if>
+            <if test="def8 != null and def8 != ''">def8 = #{def8},</if>
+            <if test="def9 != null and def9 != ''">def9 = #{def9},</if>
+            <if test="def10 != null and def10 != ''">def10 = #{def10},</if>
+        </trim>
+        where customer_code = #{customerCode}
+    </update>
+
+    <delete id="deletePriceGrossprotectPercentMappingByCustomerCode" parameterType="String">
+        delete from price_grossprotect_percent_mapping where customer_code = #{customerCode}
+    </delete>
+
+    <delete id="deletePriceGrossprotectPercentMappingByCustomerCodes" parameterType="String">
+        delete from price_grossprotect_percent_mapping where customer_code in
+        <foreach item="customerCode" collection="array" open="(" separator="," close=")">
+            #{customerCode}
+        </foreach>
+    </delete>
+</mapper>

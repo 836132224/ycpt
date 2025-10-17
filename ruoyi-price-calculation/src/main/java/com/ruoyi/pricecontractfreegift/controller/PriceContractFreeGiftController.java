@@ -107,7 +107,7 @@ public class PriceContractFreeGiftController extends BaseController
     /**
      * 下载导入赠品价值清单模板
      */
-    @PreAuthorize("@ss.hasPermi('system:gift:import')")
+//    @PreAuthorize("@ss.hasPermi('system:gift:import')")
     @Log(title = "赠品价值清单", businessType = BusinessType.EXPORT)
     @PostMapping("/importTemplate")
     public void importTemplate(HttpServletResponse response)
