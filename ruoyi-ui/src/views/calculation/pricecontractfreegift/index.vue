@@ -62,39 +62,13 @@
     <el-table v-loading="loading" :data="giftList" @selection-change="handleSelectionChange" stripe>
       <el-table-column type="selection" width="55" align="center" />
       <el-table-column v-for="value in tableColumns" :key="value.prop" :label="value.label" :align="value.align"
-        :prop="value.prop" show-overflow-tooltip :width="value.width || 'auto'" />
-      <!-- <el-table-column label="客户名称" align="center" prop="customerName" class-name="customer-name-column" />
-      <el-table-column label="产品分类" align="center" prop="productCategory" width="100">
+        :prop="value.prop" show-overflow-tooltip :width="value.width || 'auto'">
         <template #default="scope">
-          <el-tag :type="scope.row.productCategory === '妆' ? 'primary' : 'success'">
-            {{ scope.row.productCategory }}
-          </el-tag>
-        </template>
-</el-table-column>
-<el-table-column label="产品69码" align="center" prop="productBarcode" class-name="barcode-column" />
-<el-table-column label="产品名称" align="center" prop="productName" class-name="product-name-column" />
-<el-table-column label="产品规格" align="center" prop="productSpec" class-name="spec-column" />
-<el-table-column label="零售价" align="center" prop="retailPrice" width="120">
-  <template #default="scope">
           <span>
-            {{ scope.row.retailPrice ? '¥' + scope.row.retailPrice : '-' }}
+            {{ value.formatter(scope.row[value.prop]) }}
           </span>
         </template>
-</el-table-column>
-<el-table-column label="赠品价值" align="center" prop="price" width="120">
-  <template #default="scope">
-          <span>
-            {{ scope.row.price ? '¥' + scope.row.price : '-' }}
-          </span>
-        </template>
-</el-table-column>
-<el-table-column label="折扣率" align="center" prop="discountRate" width="120">
-  <template #default="scope">
-          <span>
-            {{ scope.row.discountRate ? (scope.row.discountRate * 100).toFixed(2) + '%' : '-' }}
-          </span>
-        </template>
-</el-table-column> -->
+      </el-table-column>
       <el-table-column label="操作" align="center" width="180">
         <template #default="scope">
           <el-button link type="primary" icon="Edit" @click="handleUpdate(scope.row)"
@@ -171,7 +145,7 @@
             </div>
             <span>仅允许导入xls、xlsx格式文件。</span>
             <el-link type="primary" :underline="false" style="font-size:12px;vertical-align: baseline;"
-              @click="importTemplate">下载模板</el-link>
+              @click="importTemp">下载模板</el-link>
           </div>
         </template>
       </el-upload>
@@ -185,7 +159,7 @@
 </template>
 
 <script setup name="Gift">
-import { listGift, getGift, delGift, addGift, updateGift, importTemplate as downloadTemplate } from "@/api/pricecontractfreegift/pricecontractfreegift.js";
+import { listGift, getGift, delGift, addGift, updateGift, importTemplate } from "@/api/pricecontractfreegift/pricecontractfreegift.js";
 import { getToken } from "@/utils/auth";
 import { UploadFilled } from '@element-plus/icons-vue'
 
@@ -212,15 +186,15 @@ const upload = reactive({
   url: import.meta.env.VITE_APP_BASE_API + "/system/gift/importData"
 });
 const tableColumns = ref([
-  { label: "客户编码", prop: "customerCode", align: "center", width: "200px" },
-  { label: "客户名称", prop: "customerName", align: "center", width: "200px" },
-  { label: "产品分类", prop: "productCategory", align: "center" },
-  { label: "产品69码", prop: "productBarcode", align: "center" },
-  { label: "产品名称", prop: "productName", align: "center" },
-  { label: "产品规格", prop: "productSpec", align: "center" },
-  { label: "零售价", prop: "retailPrice", align: "center" },
-  { label: "赠品价值", prop: "price", align: "center" },
-  { label: "折扣率", prop: "discountRate", align: "center" }
+  { label: "客户编码", prop: "customerCode", align: "center", formatter: (v) => v, width: "200px" },
+  { label: "客户名称", prop: "customerName", align: "center", formatter: (v) => v, width: "200px" },
+  { label: "产品分类", prop: "productCategory", align: "center", formatter: (v) => v },
+  { label: "产品69码", prop: "productBarcode", align: "center", formatter: (v) => v },
+  { label: "产品名称", prop: "productName", align: "center", formatter: (v) => v },
+  { label: "产品规格", prop: "productSpec", align: "center", formatter: (v) => v },
+  { label: "零售价", prop: "retailPrice", align: "center", formatter: (v) => v },
+  { label: "赠品价值", prop: "price", align: "center", formatter: (v) => v },
+  { label: "折扣率", prop: "discountRate", align: "center", formatter: (v) => (v * 100).toFixed(2) + '%' }
 ]);
 const data = reactive({
   form: {},
@@ -395,19 +369,19 @@ function handleDelete (row) {
 function handleExport () {
   proxy.download('system/gift/export', {
     ...queryParams.value
-  }, `gift_${new Date().getTime()}.xlsx`)
+  }, `赠品价值清单_${new Date().getTime()}.xlsx`)
 }
 
 /** 导入按钮操作 */
 function handleImport () {
-  upload.title = "赠品数据导入";
+  upload.title = "赠品价值清单导入";
   upload.open = true;
   upload.updateSupport = false;
 }
 
 /** 下载模板操作 */
-function importTemplate () {
-  downloadTemplate().then(response => {
+function importTemp () {
+  importTemplate().then(response => {
     proxy.download(response.msg);
   });
 }
