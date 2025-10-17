@@ -1,0 +1,167 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.pricecontract.mapper.PriceContractApplicationMainMapper">
+    
+    <resultMap type="PriceContractApplicationMain" id="PriceContractApplicationMainResult">
+        <result property="id"    column="id"    />
+        <result property="approveNo"    column="approve_no"    />
+        <result property="approveDeptId"    column="approve_dept_id"    />
+        <result property="approveDeptName"    column="approve_dept_name"    />
+        <result property="channel"    column="channel"    />
+        <result property="terminalSalesArea"    column="terminal_sales_area"    />
+        <result property="businessBackground"    column="business_background"    />
+        <result property="finalJudgmentResult"    column="final_judgment_result"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="delFlag"    column="del_flag"    />
+        <result property="def1"    column="def1"    />
+        <result property="def2"    column="def2"    />
+        <result property="def3"    column="def3"    />
+        <result property="def4"    column="def4"    />
+        <result property="def5"    column="def5"    />
+        <result property="def6"    column="def6"    />
+        <result property="def7"    column="def7"    />
+        <result property="def8"    column="def8"    />
+        <result property="def9"    column="def9"    />
+        <result property="def10"    column="def10"    />
+    </resultMap>
+
+    <sql id="selectPriceContractApplicationMainVo">
+        select id, approve_no, approve_dept_id, approve_dept_name, channel, terminal_sales_area, business_background, final_judgment_result, create_by, create_time, update_by, update_time, del_flag, def1, def2, def3, def4, def5, def6, def7, def8, def9, def10 from price_contract_application_main
+    </sql>
+
+    <select id="selectPriceContractApplicationMainList" parameterType="PriceContractApplicationMain" resultMap="PriceContractApplicationMainResult">
+        <include refid="selectPriceContractApplicationMainVo"/>
+        <where>
+            and del_flag = '0'
+            <if test="approveNo != null  and approveNo != ''"> and approve_no = #{approveNo}</if>
+            <if test="approveDeptId != null  and approveDeptId != ''"> and approve_dept_id = #{approveDeptId}</if>
+            <if test="approveDeptName != null  and approveDeptName != ''"> and approve_dept_name like concat('%', #{approveDeptName}, '%')</if>
+            <if test="channel != null  and channel != ''"> and channel = #{channel}</if>
+            <if test="terminalSalesArea != null  and terminalSalesArea != ''"> and terminal_sales_area = #{terminalSalesArea}</if>
+            <if test="businessBackground != null  and businessBackground != ''"> and business_background = #{businessBackground}</if>
+            <if test="finalJudgmentResult != null  and finalJudgmentResult != ''"> and final_judgment_result = #{finalJudgmentResult}</if>
+            <if test="def1 != null  and def1 != ''"> and def1 = #{def1}</if>
+            <if test="def2 != null  and def2 != ''"> and def2 = #{def2}</if>
+            <if test="def3 != null  and def3 != ''"> and def3 = #{def3}</if>
+            <if test="def4 != null  and def4 != ''"> and def4 = #{def4}</if>
+            <if test="def5 != null  and def5 != ''"> and def5 = #{def5}</if>
+            <if test="def6 != null  and def6 != ''"> and def6 = #{def6}</if>
+            <if test="def7 != null  and def7 != ''"> and def7 = #{def7}</if>
+            <if test="def8 != null  and def8 != ''"> and def8 = #{def8}</if>
+            <if test="def9 != null  and def9 != ''"> and def9 = #{def9}</if>
+            <if test="def10 != null  and def10 != ''"> and def10 = #{def10}</if>
+        </where>
+    </select>
+    
+    <select id="selectPriceContractApplicationMainById" parameterType="Long" resultMap="PriceContractApplicationMainResult">
+        <include refid="selectPriceContractApplicationMainVo"/>
+        where id = #{id}
+        and del_flag = '0'
+    </select>
+
+    <insert id="insertPriceContractApplicationMain" parameterType="PriceContractApplicationMain">
+        insert into price_contract_application_main
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="id != null">id,</if>
+            <if test="approveNo != null">approve_no,</if>
+            <if test="approveDeptId != null">approve_dept_id,</if>
+            <if test="approveDeptName != null">approve_dept_name,</if>
+            <if test="channel != null">channel,</if>
+            <if test="terminalSalesArea != null">terminal_sales_area,</if>
+            <if test="businessBackground != null">business_background,</if>
+            <if test="finalJudgmentResult != null">final_judgment_result,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="delFlag != null">del_flag,</if>
+            <if test="def1 != null">def1,</if>
+            <if test="def2 != null">def2,</if>
+            <if test="def3 != null">def3,</if>
+            <if test="def4 != null">def4,</if>
+            <if test="def5 != null">def5,</if>
+            <if test="def6 != null">def6,</if>
+            <if test="def7 != null">def7,</if>
+            <if test="def8 != null">def8,</if>
+            <if test="def9 != null">def9,</if>
+            <if test="def10 != null">def10,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="id != null">#{id},</if>
+            <if test="approveNo != null">#{approveNo},</if>
+            <if test="approveDeptId != null">#{approveDeptId},</if>
+            <if test="approveDeptName != null">#{approveDeptName},</if>
+            <if test="channel != null">#{channel},</if>
+            <if test="terminalSalesArea != null">#{terminalSalesArea},</if>
+            <if test="businessBackground != null">#{businessBackground},</if>
+            <if test="finalJudgmentResult != null">#{finalJudgmentResult},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="delFlag != null">#{delFlag},</if>
+            <if test="def1 != null">#{def1},</if>
+            <if test="def2 != null">#{def2},</if>
+            <if test="def3 != null">#{def3},</if>
+            <if test="def4 != null">#{def4},</if>
+            <if test="def5 != null">#{def5},</if>
+            <if test="def6 != null">#{def6},</if>
+            <if test="def7 != null">#{def7},</if>
+            <if test="def8 != null">#{def8},</if>
+            <if test="def9 != null">#{def9},</if>
+            <if test="def10 != null">#{def10},</if>
+         </trim>
+    </insert>
+
+    <update id="updatePriceContractApplicationMain" parameterType="PriceContractApplicationMain">
+        update price_contract_application_main
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="approveNo != null">approve_no = #{approveNo},</if>
+            <if test="approveDeptId != null">approve_dept_id = #{approveDeptId},</if>
+            <if test="approveDeptName != null">approve_dept_name = #{approveDeptName},</if>
+            <if test="channel != null">channel = #{channel},</if>
+            <if test="terminalSalesArea != null">terminal_sales_area = #{terminalSalesArea},</if>
+            <if test="businessBackground != null">business_background = #{businessBackground},</if>
+            <if test="finalJudgmentResult != null">final_judgment_result = #{finalJudgmentResult},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+<!--            <if test="createTime != null">create_time = #{createTime},</if>-->
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="delFlag != null">del_flag = #{delFlag},</if>
+            <if test="def1 != null">def1 = #{def1},</if>
+            <if test="def2 != null">def2 = #{def2},</if>
+            <if test="def3 != null">def3 = #{def3},</if>
+            <if test="def4 != null">def4 = #{def4},</if>
+            <if test="def5 != null">def5 = #{def5},</if>
+            <if test="def6 != null">def6 = #{def6},</if>
+            <if test="def7 != null">def7 = #{def7},</if>
+            <if test="def8 != null">def8 = #{def8},</if>
+            <if test="def9 != null">def9 = #{def9},</if>
+            <if test="def10 != null">def10 = #{def10},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <update id="deletePriceContractApplicationMainById" parameterType="Long">
+        update price_contract_application_main
+        set del_flag = '1',
+        update_time = now()
+        where id = #{id}
+    </update>
+
+    <delete id="deletePriceContractApplicationMainByIds" parameterType="String">
+        update price_contract_application_main
+        set del_flag = '1',
+        update_time = now()
+        where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+</mapper>

@@ -1,0 +1,122 @@
+package com.ruoyi.pricecontract.service.impl;
+
+import cn.hutool.core.util.IdUtil;
+import com.ruoyi.common.utils.DateUtils;
+import com.ruoyi.common.utils.SecurityUtils;
+import com.ruoyi.pricecontract.domain.PriceContractApplicationMain;
+import com.ruoyi.pricecontract.mapper.PriceContractApplicationMainMapper;
+import com.ruoyi.pricecontract.service.IPriceContractApplicationMainService;
+import com.ruoyi.untils.SequenceGenerator;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+
+/**
+ * 合同价格申请主表Service业务层处理
+ * 
+ * @author 殷瑜泰
+ * @date 2025-10-15
+ */
+@Service
+public class PriceContractApplicationMainServiceImpl implements IPriceContractApplicationMainService 
+{
+    @Autowired
+    private PriceContractApplicationMainMapper priceContractApplicationMainMapper;
+
+    @Autowired
+    private SequenceGenerator sequenceGenerator;
+
+
+    /**
+     * 查询合同价格申请主表
+     * 
+     * @param id 合同价格申请主表主键
+     * @return 合同价格申请主表
+     */
+    @Override
+    public PriceContractApplicationMain selectPriceContractApplicationMainById(Long id)
+    {
+        return priceContractApplicationMainMapper.selectPriceContractApplicationMainById(id);
+    }
+
+    /**
+     * 查询合同价格申请主表列表
+     * 
+     * @param priceContractApplicationMain 合同价格申请主表
+     * @return 合同价格申请主表
+     */
+    @Override
+    public List<PriceContractApplicationMain> selectPriceContractApplicationMainList(PriceContractApplicationMain priceContractApplicationMain)
+    {
+        return priceContractApplicationMainMapper.selectPriceContractApplicationMainList(priceContractApplicationMain);
+    }
+
+    /**
+     * 新增合同价格申请主表
+     * 
+     * @param priceContractApplicationMain 合同价格申请主表
+     * @return 结果
+     */
+    @Override
+    public int insertPriceContractApplicationMain(PriceContractApplicationMain priceContractApplicationMain)
+    {
+
+        // 设置创建人和创建时间
+        priceContractApplicationMain.setCreateBy(SecurityUtils.getUsername());
+        priceContractApplicationMain.setApproveDeptId(SecurityUtils.getDeptId());
+        priceContractApplicationMain.setApproveDeptName(SecurityUtils.getLoginUser().getUser().getDept().getDeptName());
+        priceContractApplicationMain.setCreateTime(DateUtils.getNowDate());
+        // 设置更新人和更新时间
+        priceContractApplicationMain.setUpdateBy(SecurityUtils.getUsername());
+        priceContractApplicationMain.setUpdateTime(DateUtils.getNowDate());
+        String pricecontractMainSeq = sequenceGenerator.getNextSequenceIdOfKey("pricecontract_main_seq");
+        //设置审批编号
+        priceContractApplicationMain.setApproveNo(pricecontractMainSeq);
+        //设置主键id,雪花 id生成
+        if (priceContractApplicationMain.getId() == null || priceContractApplicationMain.getId().equals(0L)) {
+            priceContractApplicationMain.setId(IdUtil.getSnowflakeNextId());
+        }
+
+        return priceContractApplicationMainMapper.insertPriceContractApplicationMain(priceContractApplicationMain);
+    }
+
+    /**
+     * 修改合同价格申请主表
+     * 
+     * @param priceContractApplicationMain 合同价格申请主表
+     * @return 结果
+     */
+    @Override
+    public int updatePriceContractApplicationMain(PriceContractApplicationMain priceContractApplicationMain)
+    {
+        priceContractApplicationMain.setUpdateTime(DateUtils.getNowDate());
+        priceContractApplicationMain.setUpdateBy(SecurityUtils.getUsername());
+        return priceContractApplicationMainMapper.updatePriceContractApplicationMain(priceContractApplicationMain);
+
+    }
+
+    /**
+     * 批量删除合同价格申请主表
+     * 
+     * @param ids 需要删除的合同价格申请主表主键
+     * @return 结果
+     */
+    @Override
+    public int deletePriceContractApplicationMainByIds(Long[] ids)
+    {
+        return priceContractApplicationMainMapper.deletePriceContractApplicationMainByIds(ids);
+    }
+
+    /**
+     * 删除合同价格申请主表信息
+     * 
+     * @param id 合同价格申请主表主键
+     * @return 结果
+     */
+    @Override
+    public int deletePriceContractApplicationMainById(Long id)
+    {
+        return priceContractApplicationMainMapper.deletePriceContractApplicationMainById(id);
+    }
+}

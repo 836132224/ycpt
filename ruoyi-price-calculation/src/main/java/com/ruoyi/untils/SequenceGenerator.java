@@ -30,4 +30,19 @@ public class  SequenceGenerator {
             // 如果是第一次获取序列号（即sequence为1），说明是当月第一次生成单号
             return String.format("%s%03d", today, sequence);
     }
+
+
+    public synchronized String getNextSequenceIdOfKey(String keyPrefix) {
+        String today = dateFormat.format(new Date());
+        String key = keyPrefix + today;
+        Long sequence = redisCache.redisTemplate.opsForValue().increment(key);
+        // 计算当天剩余天数, 确保当天自动清理过期的key
+        LocalDate now = LocalDate.now();
+        LocalDate tomorrow = now.plusDays(1);
+        long daysLeft = java.time.temporal.ChronoUnit.DAYS.between(now, tomorrow); // 剩余1天，确保当天过期
+        // 设置过期时间，确保跨月后能自动过期
+        redisCache.expire(key, daysLeft, TimeUnit.DAYS);
+        // 如果是第一次获取序列号（即sequence为1），说明是当月第一次生成单号
+        return String.format("%s%04d", today, sequence);
+    }
 }
