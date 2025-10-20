@@ -34,31 +34,61 @@
           </el-col>
         </el-row>
         <el-row :gutter="20">
-          <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6">
-            <el-form-item label="预估成本(元)" prop="estimatedCost">
+          <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin-bottom: 10px;">
+            <el-form-item label="预估成本" prop="estimatedCost">
               <div class="form-content">
-                <el-input-number v-model="item.estimatedCost" :precision="2" :step="0.1" :min="0" />
+                <el-input type="number" v-model="item.estimatedCost" style="width: 60%;">
+                  <template #append>元</template>
+                </el-input>
               </div>
             </el-form-item>
           </el-col>
-          <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6">
-            <el-form-item label="原材料成本占比(%)" prop="expenseRatio">
+          <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin-bottom: 10px;">
+            <el-form-item label="原材料成本占比" prop="expenseRatio">
               <div class="form-content">
-                <el-input-number v-model="item.expenseRatio" :min="0" />
+                <el-input v-model="item.expenseRatio" style="width: 60%;">
+                  <template #append>%</template>
+                </el-input>
               </div>
             </el-form-item>
           </el-col>
-          <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6">
-            <el-form-item label="包材成本占比(%)" prop="packagingRatio">
+          <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin-bottom: 10px;">
+            <el-form-item label="原材料成本上限">
               <div class="form-content">
-                <el-input-number v-model="item.packagingRatio" :min="0" />
+                {{ (item.estimatedCost * item.expenseRatio / 100).toFixed(2) }} 元
               </div>
             </el-form-item>
           </el-col>
-          <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6">
-            <el-form-item label="工费成本占比(%)" prop="laborRatio">
+          <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin-bottom: 10px;">
+            <el-form-item label="包材成本占比" prop="packagingRatio">
               <div class="form-content">
-                <el-input-number v-model="item.laborRatio" :min="0" />
+                <el-input v-model="item.packagingRatio" style="width: 60%;">
+                  <template #append>%</template>
+                </el-input>
+              </div>
+            </el-form-item>
+          </el-col>
+          <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin-bottom: 10px;">
+            <el-form-item label="包材成本上限">
+              <div class="form-content">
+                {{ (item.estimatedCost * item.packagingRatio / 100).toFixed(2) }} 元
+              </div>
+            </el-form-item>
+          </el-col>
+          <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin-bottom: 10px;">
+            <el-form-item label="工费成本占比" prop="laborRatio" style="width: 60%;">
+              <div class="form-content">
+                <el-input v-model="item.laborRatio">
+                  <template #append>%</template>
+                </el-input>
+              </div>
+            </el-form-item>
+          </el-col>
+
+          <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin-bottom: 10px;">
+            <el-form-item label="工费成本上限">
+              <div class="form-content">
+                {{ (item.estimatedCost * item.laborRatio / 100).toFixed(2) }} 元
               </div>
             </el-form-item>
           </el-col>
