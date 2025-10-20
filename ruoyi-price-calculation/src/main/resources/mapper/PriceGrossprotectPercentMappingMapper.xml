@@ -36,6 +36,7 @@
     <select id="selectPriceGrossprotectPercentMappingList" parameterType="PriceGrossprotectPercentMapping" resultMap="PriceGrossprotectPercentMappingResult">
         <include refid="selectPriceGrossprotectPercentMappingVo"/>
         <where>
+            1 = 1
             <if test="customerCode != null  and customerCode != ''"> and customer_code = #{customerCode}</if>
             <if test="customerName != null  and customerName != ''"> and customer_name like concat('%', #{customerName}, '%')</if>
             <if test="channel != null  and channel != ''"> and channel = #{channel}</if>
@@ -54,6 +55,7 @@
             <if test="def9 != null  and def9 != ''"> and def9 = #{def9}</if>
             <if test="def10 != null  and def10 != ''"> and def10 = #{def10}</if>
         </where>
+        order by create_time desc
     </select>
 
     <select id="selectPriceGrossprotectPercentMappingByCustomerCode" parameterType="String" resultMap="PriceGrossprotectPercentMappingResult">
