@@ -2,44 +2,16 @@
   <div class="app-container">
     <el-form :model="queryParams" ref="queryRef" :inline="true" v-show="showSearch" label-width="68px">
       <el-form-item label="客户编码" prop="customerCode">
-        <el-input
-          v-model="queryParams.customerCode"
-          placeholder="请输入客户编码"
-          clearable
-          @keyup.enter="handleQuery"
-        />
+        <el-input v-model="queryParams.customerCode" placeholder="请输入客户编码" clearable @keyup.enter="handleQuery" />
       </el-form-item>
       <el-form-item label="客户名称" prop="customerName">
-        <el-input
-          v-model="queryParams.customerName"
-          placeholder="请输入客户名称"
-          clearable
-          @keyup.enter="handleQuery"
-        />
+        <el-input v-model="queryParams.customerName" placeholder="请输入客户名称" clearable @keyup.enter="handleQuery" />
       </el-form-item>
       <el-form-item label="渠道" prop="channel">
-        <el-input
-          v-model="queryParams.channel"
-          placeholder="请输入渠道"
-          clearable
-          @keyup.enter="handleQuery"
-        />
+        <el-input v-model="queryParams.channel" placeholder="请输入渠道" clearable @keyup.enter="handleQuery" />
       </el-form-item>
-      <!-- <el-form-item label="规则" prop="rule">
-        <el-input
-          v-model="queryParams.rule"
-          placeholder="请输入规则"
-          clearable
-          @keyup.enter="handleQuery"
-        />
-      </el-form-item> -->
       <el-form-item label="客户简称" prop="customerSimpleName">
-        <el-input
-          v-model="queryParams.customerSimpleName"
-          placeholder="请输入客户简称"
-          clearable
-          @keyup.enter="handleQuery"
-        />
+        <el-input v-model="queryParams.customerSimpleName" placeholder="请输入客户简称" clearable @keyup.enter="handleQuery" />
       </el-form-item>
       <el-form-item>
         <el-button type="primary" icon="Search" @click="handleQuery">搜索</el-button>
@@ -49,79 +21,40 @@
 
     <el-row :gutter="10" class="mb8">
       <el-col :span="1.5">
-        <el-button
-          type="primary"
-          plain
-          icon="Plus"
-          @click="handleAdd"
-          v-hasPermi="['system:mapping:add']"
-        >新增</el-button>
+        <el-button type="primary" plain icon="Plus" @click="handleAdd"
+          v-hasPermi="['system:mapping:add']">新增</el-button>
       </el-col>
       <el-col :span="1.5">
-        <el-button
-          type="success"
-          plain
-          icon="Edit"
-          :disabled="single"
-          @click="handleUpdate"
-          v-hasPermi="['system:mapping:edit']"
-        >修改</el-button>
+        <el-button type="danger" plain icon="Delete" :disabled="multiple" @click="handleDelete"
+          v-hasPermi="['system:mapping:remove']">删除</el-button>
       </el-col>
       <el-col :span="1.5">
-        <el-button
-          type="danger"
-          plain
-          icon="Delete"
-          :disabled="multiple"
-          @click="handleDelete"
-          v-hasPermi="['system:mapping:remove']"
-        >删除</el-button>
+        <el-button type="warning" plain icon="Download" @click="handleExport"
+          v-hasPermi="['system:mapping:export']">导出</el-button>
       </el-col>
       <el-col :span="1.5">
-        <el-button
-          type="warning"
-          plain
-          icon="Download"
-          @click="handleExport"
-          v-hasPermi="['system:mapping:export']"
-        >导出</el-button>
-      </el-col>
-      <el-col :span="1.5">
-        <el-button
-          type="info"
-          plain
-          icon="Upload"
-          @click="handleImport"
-          v-hasPermi="['system:mapping:import']"
-        >导入</el-button>
+        <el-button type="info" plain icon="Upload" @click="handleImport"
+          v-hasPermi="['system:mapping:import']">导入</el-button>
       </el-col>
       <right-toolbar v-model:showSearch="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
     <el-table v-loading="loading" :data="mappingList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="客户编码" align="center" prop="customerCode" />
-      <el-table-column label="客户名称" align="center" prop="customerName" />
-      <el-table-column label="渠道" align="center" prop="channel" />
-      <el-table-column label="规则" align="center" prop="rule" />
-      <el-table-column label="客户简称" align="center" prop="customerSimpleName" />
-      <el-table-column label="经销商毛保比例" align="center" prop="dealerGrossPercent" />
-      <el-table-column label="渠道商毛保比例" align="center" prop="channelGrossPercent" />
+      <el-table-column v-for="value in tableColumns" :key="value.prop" :prop="value.prop" :label="value.label"
+        :width="value.width" show-overflow-tooltip align="center" :fixed="value.fixed" />
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template #default="scope">
-          <el-button link type="primary" icon="Edit" @click="handleUpdate(scope.row)" v-hasPermi="['system:mapping:edit']">修改</el-button>
-          <el-button link type="primary" icon="Delete" @click="handleDelete(scope.row)" v-hasPermi="['system:mapping:remove']">删除</el-button>
+          <el-button link type="primary" icon="Edit" @click="handleUpdate(scope.row)"
+            v-hasPermi="['system:mapping:edit']">修改</el-button>
+          <el-button link type="primary" icon="Delete" @click="handleDelete(scope.row)"
+            v-hasPermi="['system:mapping:remove']">删除</el-button>
         </template>
       </el-table-column>
     </el-table>
-    
-    <pagination
-      v-show="total>0"
-      :total="total"
-      v-model:page="queryParams.pageNum"
-      v-model:limit="queryParams.pageSize"
-      @pagination="getList"
-    />
+
+    <pagination v-show="total > 0" :total="total" v-model:page="queryParams.pageNum"
+      v-model:limit="queryParams.pageSize" @pagination="getList" />
 
     <!-- 添加或修改毛保比例映射对话框 -->
     <el-dialog :title="title" v-model="open" width="500px" append-to-body>
@@ -158,18 +91,9 @@
 
     <!-- 导入对话框 -->
     <el-dialog :title="upload.title" v-model="upload.open" width="400px" append-to-body>
-      <el-upload
-        ref="uploadRef"
-        :limit="1"
-        accept=".xlsx, .xls"
-        :headers="upload.headers"
-        :action="upload.url + '?updateSupport=' + upload.updateSupport"
-        :disabled="upload.isUploading"
-        :on-progress="handleFileUploadProgress"
-        :on-success="handleFileSuccess"
-        :auto-upload="false"
-        drag
-      >
+      <el-upload ref="uploadRef" :limit="1" accept=".xlsx, .xls" :headers="upload.headers"
+        :action="upload.url + '?updateSupport=' + upload.updateSupport" :disabled="upload.isUploading"
+        :on-progress="handleFileUploadProgress" :on-success="handleFileSuccess" :auto-upload="false" drag>
         <el-icon class="el-icon--upload"><upload-filled /></el-icon>
         <div class="el-upload__text">
           将文件拖到此处，或<em>点击上传</em>
@@ -177,7 +101,8 @@
         <template #tip>
           <div class="el-upload__tip text-center">
             <span>仅允许导入xls、xlsx格式文件。</span>
-            <el-link type="primary" :underline="false" style="font-size: 12px; vertical-align: baseline;" @click="downloadTemplate">下载模板</el-link>
+            <el-link type="primary" :underline="false" style="font-size: 12px; vertical-align: baseline;"
+              @click="downloadTemplate">下载模板</el-link>
           </div>
         </template>
       </el-upload>
@@ -222,7 +147,16 @@ const upload = ref({
   // 上传的地址
   url: import.meta.env.VITE_APP_BASE_API + "/system/mapping/importData"
 });
-
+const tableColumns = ref([
+  { prop: "customerCode", label: "客户编码", width: "180px", fixed: "left" },
+  { prop: "customerName", label: "客户名称", width: "230px" },
+  { prop: "channel", label: "渠道", width: "200px" },
+  { prop: "rule", label: "规则", width: "300px" },
+  { prop: "customerSimpleName", label: "客户简称", },
+  { prop: "dealerGrossPercent", label: "经销商毛保比例", },
+  { prop: "channelGrossPercent", label: "渠道商毛保比例", },
+  { prop: "createTime", label: "创建时间", }
+]);
 const data = reactive({
   form: {},
   queryParams: {
@@ -264,7 +198,7 @@ const data = reactive({
 const { queryParams, form, rules } = toRefs(data);
 
 /** 查询毛保比例映射列表 */
-function getList() {
+function getList () {
   loading.value = true;
   listMapping(queryParams.value).then(response => {
     mappingList.value = response.rows;
@@ -274,13 +208,13 @@ function getList() {
 }
 
 // 取消按钮
-function cancel() {
+function cancel () {
   open.value = false;
   reset();
 }
 
 // 表单重置
-function reset() {
+function reset () {
   form.value = {
     customerCode: null,
     customerName: null,
@@ -294,33 +228,33 @@ function reset() {
 }
 
 /** 搜索按钮操作 */
-function handleQuery() {
+function handleQuery () {
   queryParams.value.pageNum = 1;
   getList();
 }
 
 /** 重置按钮操作 */
-function resetQuery() {
+function resetQuery () {
   proxy.resetForm("queryRef");
   handleQuery();
 }
 
 // 多选框选中数据
-function handleSelectionChange(selection) {
+function handleSelectionChange (selection) {
   ids.value = selection.map(item => item.customerCode);
   single.value = selection.length != 1;
   multiple.value = !selection.length;
 }
 
 /** 新增按钮操作 */
-function handleAdd() {
+function handleAdd () {
   reset();
   open.value = true;
   title.value = "添加毛保比例映射";
 }
 
 /** 修改按钮操作 */
-function handleUpdate(row) {
+function handleUpdate (row) {
   reset();
   const _customerCode = row.customerCode || ids.value
   getMapping(_customerCode).then(response => {
@@ -331,7 +265,7 @@ function handleUpdate(row) {
 }
 
 /** 提交按钮 */
-function submitForm() {
+function submitForm () {
   proxy.$refs["mappingRef"].validate(valid => {
     if (valid) {
       if (form.value.customerCode != null) {
@@ -352,41 +286,41 @@ function submitForm() {
 }
 
 /** 删除按钮操作 */
-function handleDelete(row) {
+function handleDelete (row) {
   const _customerCodes = row.customerCode || ids.value;
-  proxy.$modal.confirm('是否确认删除毛保比例映射编号为"' + _customerCodes + '"的数据项？').then(function() {
+  proxy.$modal.confirm('是否确认删除毛保比例映射编号为"' + _customerCodes + '"的数据项？').then(function () {
     return delMapping(_customerCodes);
   }).then(() => {
     getList();
     proxy.$modal.msgSuccess("删除成功");
-  }).catch(() => {});
+  }).catch(() => { });
 }
 
 /** 导出按钮操作 */
-function handleExport() {
+function handleExport () {
   proxy.download('system/mapping/export', {
     ...queryParams.value
-  }, `mapping_${new Date().getTime()}.xlsx`)
+  }, `毛保比例映射表_${new Date().getTime()}.xlsx`)
 }
 
 /** 导入按钮操作 */
-function handleImport() {
+function handleImport () {
   upload.value.title = "毛保比例映射导入";
   upload.value.open = true;
 }
 
 /** 下载模板操作 */
-function downloadTemplate() {
+function downloadTemplate () {
   proxy.download('system/mapping/importTemplate', {}, `毛保比例映射导入模板_${new Date().getTime()}.xlsx`);
 }
 
 /** 文件上传中处理 */
-function handleFileUploadProgress(event, file, fileList) {
+function handleFileUploadProgress (event, file, fileList) {
   upload.value.isUploading = true;
 }
 
 /** 文件上传成功处理 */
-function handleFileSuccess(response, file, fileList) {
+function handleFileSuccess (response, file, fileList) {
   upload.value.open = false;
   upload.value.isUploading = false;
   proxy.$refs["uploadRef"].handleRemove(file);
@@ -395,7 +329,7 @@ function handleFileSuccess(response, file, fileList) {
 }
 
 /** 提交上传文件 */
-function submitFileForm() {
+function submitFileForm () {
   proxy.$refs["uploadRef"].submit();
 }
 

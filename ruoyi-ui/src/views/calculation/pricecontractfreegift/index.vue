@@ -381,8 +381,8 @@ function handleImport () {
 
 
 /** 下载模板操作 */
-function importTemp() {
-  proxy.download('system/mapping/importTemplate', {}, `赠品价值清单导入模板_${new Date().getTime()}.xlsx`);
+function importTemp () {
+  proxy.download('system/gift/importTemplate', {}, `赠品价值清单导入模板_${new Date().getTime()}.xlsx`);
 }
 
 /** 文件上传中处理 */
