@@ -48,43 +48,43 @@ public class PriceGrossprotectPercentMapping extends BaseEntity
     private Long delFlag;
 
     /** 预留字段1 */
-    @Excel(name = "预留字段1")
+//    @Excel(name = "预留字段1")
     private String def1;
 
     /** 预留字段2 */
-    @Excel(name = "预留字段2")
+//    @Excel(name = "预留字段2")
     private String def2;
 
     /** 预留字段3 */
-    @Excel(name = "预留字段3")
+//    @Excel(name = "预留字段3")
     private String def3;
 
     /** 预留字段4 */
-    @Excel(name = "预留字段4")
+//    @Excel(name = "预留字段4")
     private String def4;
 
     /** 预留字段5 */
-    @Excel(name = "预留字段5")
+//    @Excel(name = "预留字段5")
     private String def5;
 
     /** 预留字段6 */
-    @Excel(name = "预留字段6")
+//    @Excel(name = "预留字段6")
     private String def6;
 
     /** 预留字段7 */
-    @Excel(name = "预留字段7")
+//    @Excel(name = "预留字段7")
     private String def7;
 
     /** 预留字段8 */
-    @Excel(name = "预留字段8")
+//    @Excel(name = "预留字段8")
     private String def8;
 
     /** 预留字段9 */
-    @Excel(name = "预留字段9")
+//    @Excel(name = "预留字段9")
     private String def9;
 
     /** 预留字段10 */
-    @Excel(name = "预留字段10")
+//    @Excel(name = "预留字段10")
     private String def10;
 
     public void setCustomerCode(String customerCode) 

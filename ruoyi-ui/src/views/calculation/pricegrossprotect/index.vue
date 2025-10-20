@@ -60,7 +60,7 @@
     <el-dialog :title="title" v-model="open" width="500px" append-to-body>
       <el-form ref="mappingRef" :model="form" :rules="rules" label-width="120px">
         <el-form-item label="客户编码" prop="customerCode">
-          <el-input v-model="form.customerCode" placeholder="请输入客户编码" />
+          <el-input v-model="form.customerCode" placeholder="请输入客户编码" :disabled="isUpdateForm" />
         </el-form-item>
         <el-form-item label="客户名称" prop="customerName">
           <el-input v-model="form.customerName" placeholder="请输入客户名称" />
@@ -131,6 +131,7 @@ const single = ref(true);
 const multiple = ref(true);
 const total = ref(0);
 const title = ref("");
+const isUpdateForm = ref(false); // 用于标识是否为更新表单
 
 // 导入参数
 const upload = ref({
@@ -224,6 +225,7 @@ function reset () {
     dealerGrossPercent: null,
     channelGrossPercent: null
   };
+  isUpdateForm.value = false; // 重置为新增表单状态
   proxy.resetForm("mappingRef");
 }
 
@@ -250,6 +252,7 @@ function handleSelectionChange (selection) {
 function handleAdd () {
   reset();
   open.value = true;
+  isUpdateForm.value = false; // 设置为新增表单
   title.value = "添加毛保比例映射";
 }
 
@@ -259,6 +262,7 @@ function handleUpdate (row) {
   const _customerCode = row.customerCode || ids.value
   getMapping(_customerCode).then(response => {
     form.value = response.data;
+    isUpdateForm.value = true; // 设置为更新表单
     open.value = true;
     title.value = "修改毛保比例映射";
   });
@@ -268,7 +272,8 @@ function handleUpdate (row) {
 function submitForm () {
   proxy.$refs["mappingRef"].validate(valid => {
     if (valid) {
-      if (form.value.customerCode != null) {
+      // 使用 isUpdateForm 来判断是新增还是修改
+      if (isUpdateForm.value) {
         updateMapping(form.value).then(response => {
           proxy.$modal.msgSuccess("修改成功");
           open.value = false;

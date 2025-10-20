@@ -110,7 +110,7 @@ public class PriceContractFreeGiftController extends BaseController
      */
 //    @PreAuthorize("@ss.hasPermi('system:gift:import')")
 //    @Log(title = "赠品价值清单", businessType = BusinessType.EXPORT)
-    @GetMapping("/importTemplate")
+    @PostMapping("/importTemplate")
     public void importTemplate(HttpServletResponse response)
     {
         ExcelUtil<PriceContractFreeGift> util = new ExcelUtil<>(PriceContractFreeGift.class);

@@ -38,7 +38,7 @@ export function updateGift(data) {
 // 删除赠品价值清单
 export function delGift(id) {
   return request({
-    url: '/system/gift/batch' + id,
+    url: '/system/gift/' + id,
     method: 'delete'
   })
 }
