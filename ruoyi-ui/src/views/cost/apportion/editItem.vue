@@ -76,9 +76,9 @@
             </el-form-item>
           </el-col>
           <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin-bottom: 10px;">
-            <el-form-item label="工费成本占比" prop="laborRatio" style="width: 60%;">
+            <el-form-item label="工费成本占比" prop="laborRatio">
               <div class="form-content">
-                <el-input v-model="item.laborRatio">
+                <el-input v-model="item.laborRatio" style="width: 60%;">
                   <template #append>%</template>
                 </el-input>
               </div>
