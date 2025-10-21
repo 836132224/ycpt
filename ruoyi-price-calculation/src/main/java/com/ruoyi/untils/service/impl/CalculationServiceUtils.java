@@ -511,9 +511,9 @@ public class CalculationServiceUtils
         Map<String, Object> materialMap = new HashMap<>();
         materialMap.put("singleControlPriceMaintenance", convertToBigDecimal(StringUtils.isBlank(materialInfo.get("def1").toString()) ? BigDecimal.ZERO : new BigDecimal(materialInfo.get("def1").toString())));
         materialMap.put("materialCode", materialInfo.get("material_code"));
-        materialMap.put("materialNameTy", materialInfo.get("material_name_ty"));
-        materialMap.put("minSpecs", convertToBigDecimal(materialInfo.get("min_specs")));
-        materialMap.put("minNumber", convertToBigDecimal(materialInfo.get("min_number")));
+        materialMap.put("materialNameTy", materialInfo.get("material_name_ty") == null ? "" : materialInfo.get("material_name_ty").toString());
+        materialMap.put("minSpecs", convertToBigDecimal(materialInfo.get("min_specs") == null ? BigDecimal.ZERO : new BigDecimal(materialInfo.get("min_specs").toString())));
+        materialMap.put("minNumber", convertToBigDecimal(materialInfo.get("min_number") == null ? BigDecimal.ZERO : new BigDecimal(materialInfo.get("min_number").toString())));
         materialMap.put("secondHandPrice", convertToBigDecimal(materialInfo.get("promotion_price_control")));
         materialMap.put("aPriceControl", convertToBigDecimal(materialInfo.get("a_price_control")));
         materialMap.put("materialNum", material.getBigDecimal("materialNum"));
