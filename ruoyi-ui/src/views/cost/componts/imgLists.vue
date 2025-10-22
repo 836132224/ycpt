@@ -95,6 +95,7 @@ onUnmounted(() => {
 .imglist {
   display: flex;
   flex-wrap: wrap;
+  min-height: 20vh;
 }
 
 .imgbox {

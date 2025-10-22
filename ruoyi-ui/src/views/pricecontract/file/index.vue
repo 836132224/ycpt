@@ -2,100 +2,41 @@
   <div class="app-container">
     <el-form :model="queryParams" ref="queryRef" :inline="true" v-show="showSearch" label-width="68px">
       <el-form-item label="合同主表-主键ID" prop="contractApplicationMainId">
-        <el-input
-          v-model="queryParams.contractApplicationMainId"
-          placeholder="请输入合同主表-主键ID"
-          clearable
-          @keyup.enter="handleQuery"
-        />
+        <el-input v-model="queryParams.contractApplicationMainId" placeholder="请输入合同主表-主键ID" clearable
+          @keyup.enter="handleQuery" />
       </el-form-item>
       <el-form-item label="文件后缀" prop="fileSuffix">
-        <el-input
-          v-model="queryParams.fileSuffix"
-          placeholder="请输入文件后缀"
-          clearable
-          @keyup.enter="handleQuery"
-        />
+        <el-input v-model="queryParams.fileSuffix" placeholder="请输入文件后缀" clearable @keyup.enter="handleQuery" />
       </el-form-item>
       <el-form-item label="预留字段1" prop="def1">
-        <el-input
-          v-model="queryParams.def1"
-          placeholder="请输入预留字段1"
-          clearable
-          @keyup.enter="handleQuery"
-        />
+        <el-input v-model="queryParams.def1" placeholder="请输入预留字段1" clearable @keyup.enter="handleQuery" />
       </el-form-item>
       <el-form-item label="预留字段2" prop="def2">
-        <el-input
-          v-model="queryParams.def2"
-          placeholder="请输入预留字段2"
-          clearable
-          @keyup.enter="handleQuery"
-        />
+        <el-input v-model="queryParams.def2" placeholder="请输入预留字段2" clearable @keyup.enter="handleQuery" />
       </el-form-item>
       <el-form-item label="预留字段3" prop="def3">
-        <el-input
-          v-model="queryParams.def3"
-          placeholder="请输入预留字段3"
-          clearable
-          @keyup.enter="handleQuery"
-        />
+        <el-input v-model="queryParams.def3" placeholder="请输入预留字段3" clearable @keyup.enter="handleQuery" />
       </el-form-item>
       <el-form-item label="预留字段4" prop="def4">
-        <el-input
-          v-model="queryParams.def4"
-          placeholder="请输入预留字段4"
-          clearable
-          @keyup.enter="handleQuery"
-        />
+        <el-input v-model="queryParams.def4" placeholder="请输入预留字段4" clearable @keyup.enter="handleQuery" />
       </el-form-item>
       <el-form-item label="预留字段5" prop="def5">
-        <el-input
-          v-model="queryParams.def5"
-          placeholder="请输入预留字段5"
-          clearable
-          @keyup.enter="handleQuery"
-        />
+        <el-input v-model="queryParams.def5" placeholder="请输入预留字段5" clearable @keyup.enter="handleQuery" />
       </el-form-item>
       <el-form-item label="预留字段6" prop="def6">
-        <el-input
-          v-model="queryParams.def6"
-          placeholder="请输入预留字段6"
-          clearable
-          @keyup.enter="handleQuery"
-        />
+        <el-input v-model="queryParams.def6" placeholder="请输入预留字段6" clearable @keyup.enter="handleQuery" />
       </el-form-item>
       <el-form-item label="预留字段7" prop="def7">
-        <el-input
-          v-model="queryParams.def7"
-          placeholder="请输入预留字段7"
-          clearable
-          @keyup.enter="handleQuery"
-        />
+        <el-input v-model="queryParams.def7" placeholder="请输入预留字段7" clearable @keyup.enter="handleQuery" />
       </el-form-item>
       <el-form-item label="预留字段8" prop="def8">
-        <el-input
-          v-model="queryParams.def8"
-          placeholder="请输入预留字段8"
-          clearable
-          @keyup.enter="handleQuery"
-        />
+        <el-input v-model="queryParams.def8" placeholder="请输入预留字段8" clearable @keyup.enter="handleQuery" />
       </el-form-item>
       <el-form-item label="预留字段9" prop="def9">
-        <el-input
-          v-model="queryParams.def9"
-          placeholder="请输入预留字段9"
-          clearable
-          @keyup.enter="handleQuery"
-        />
+        <el-input v-model="queryParams.def9" placeholder="请输入预留字段9" clearable @keyup.enter="handleQuery" />
       </el-form-item>
       <el-form-item label="预留字段10" prop="def10">
-        <el-input
-          v-model="queryParams.def10"
-          placeholder="请输入预留字段10"
-          clearable
-          @keyup.enter="handleQuery"
-        />
+        <el-input v-model="queryParams.def10" placeholder="请输入预留字段10" clearable @keyup.enter="handleQuery" />
       </el-form-item>
       <el-form-item>
         <el-button type="primary" icon="Search" @click="handleQuery">搜索</el-button>
@@ -105,42 +46,20 @@
 
     <el-row :gutter="10" class="mb8">
       <el-col :span="1.5">
-        <el-button
-          type="primary"
-          plain
-          icon="Plus"
-          @click="handleAdd"
-          v-hasPermi="['pricecontract:file:add']"
-        >新增</el-button>
+        <el-button type="primary" plain icon="Plus" @click="handleAdd"
+          v-hasPermi="['pricecontract:file:add']">新增</el-button>
       </el-col>
       <el-col :span="1.5">
-        <el-button
-          type="success"
-          plain
-          icon="Edit"
-          :disabled="single"
-          @click="handleUpdate"
-          v-hasPermi="['pricecontract:file:edit']"
-        >修改</el-button>
+        <el-button type="success" plain icon="Edit" :disabled="single" @click="handleUpdate"
+          v-hasPermi="['pricecontract:file:edit']">修改</el-button>
       </el-col>
       <el-col :span="1.5">
-        <el-button
-          type="danger"
-          plain
-          icon="Delete"
-          :disabled="multiple"
-          @click="handleDelete"
-          v-hasPermi="['pricecontract:file:remove']"
-        >删除</el-button>
+        <el-button type="danger" plain icon="Delete" :disabled="multiple" @click="handleDelete"
+          v-hasPermi="['pricecontract:file:remove']">删除</el-button>
       </el-col>
       <el-col :span="1.5">
-        <el-button
-          type="warning"
-          plain
-          icon="Download"
-          @click="handleExport"
-          v-hasPermi="['pricecontract:file:export']"
-        >导出</el-button>
+        <el-button type="warning" plain icon="Download" @click="handleExport"
+          v-hasPermi="['pricecontract:file:export']">导出</el-button>
       </el-col>
       <right-toolbar v-model:showSearch="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
@@ -163,19 +82,16 @@
       <el-table-column label="预留字段10" align="center" prop="def10" />
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template #default="scope">
-          <el-button link type="primary" icon="Edit" @click="handleUpdate(scope.row)" v-hasPermi="['pricecontract:file:edit']">修改</el-button>
-          <el-button link type="primary" icon="Delete" @click="handleDelete(scope.row)" v-hasPermi="['pricecontract:file:remove']">删除</el-button>
+          <el-button link type="primary" icon="Edit" @click="handleUpdate(scope.row)"
+            v-hasPermi="['pricecontract:file:edit']">修改</el-button>
+          <el-button link type="primary" icon="Delete" @click="handleDelete(scope.row)"
+            v-hasPermi="['pricecontract:file:remove']">删除</el-button>
         </template>
       </el-table-column>
     </el-table>
-    
-    <pagination
-      v-show="total>0"
-      :total="total"
-      v-model:page="queryParams.pageNum"
-      v-model:limit="queryParams.pageSize"
-      @pagination="getList"
-    />
+
+    <pagination v-show="total > 0" :total="total" v-model:page="queryParams.pageNum"
+      v-model:limit="queryParams.pageSize" @pagination="getList" />
 
     <!-- 添加或修改合同价格申请附件对话框 -->
     <el-dialog :title="title" v-model="open" width="500px" append-to-body>
@@ -278,7 +194,7 @@ const data = reactive({
 const { queryParams, form, rules } = toRefs(data);
 
 /** 查询合同价格申请附件列表 */
-function getList() {
+function getList () {
   loading.value = true;
   listFile(queryParams.value).then(response => {
     fileList.value = response.rows;
@@ -288,13 +204,13 @@ function getList() {
 }
 
 // 取消按钮
-function cancel() {
+function cancel () {
   open.value = false;
   reset();
 }
 
 // 表单重置
-function reset() {
+function reset () {
   form.value = {
     id: null,
     contractApplicationMainId: null,
@@ -321,33 +237,33 @@ function reset() {
 }
 
 /** 搜索按钮操作 */
-function handleQuery() {
+function handleQuery () {
   queryParams.value.pageNum = 1;
   getList();
 }
 
 /** 重置按钮操作 */
-function resetQuery() {
+function resetQuery () {
   proxy.resetForm("queryRef");
   handleQuery();
 }
 
 // 多选框选中数据
-function handleSelectionChange(selection) {
+function handleSelectionChange (selection) {
   ids.value = selection.map(item => item.id);
   single.value = selection.length != 1;
   multiple.value = !selection.length;
 }
 
 /** 新增按钮操作 */
-function handleAdd() {
+function handleAdd () {
   reset();
   open.value = true;
   title.value = "添加合同价格申请附件";
 }
 
 /** 修改按钮操作 */
-function handleUpdate(row) {
+function handleUpdate (row) {
   reset();
   const _id = row.id || ids.value
   getFile(_id).then(response => {
@@ -358,7 +274,7 @@ function handleUpdate(row) {
 }
 
 /** 提交按钮 */
-function submitForm() {
+function submitForm () {
   proxy.$refs["fileRef"].validate(valid => {
     if (valid) {
       if (form.value.id != null) {
@@ -379,18 +295,18 @@ function submitForm() {
 }
 
 /** 删除按钮操作 */
-function handleDelete(row) {
+function handleDelete (row) {
   const _ids = row.id || ids.value;
-  proxy.$modal.confirm('是否确认删除合同价格申请附件编号为"' + _ids + '"的数据项？').then(function() {
+  proxy.$modal.confirm('是否确认删除合同价格申请附件编号为"' + _ids + '"的数据项？').then(function () {
     return delFile(_ids);
   }).then(() => {
     getList();
     proxy.$modal.msgSuccess("删除成功");
-  }).catch(() => {});
+  }).catch(() => { });
 }
 
 /** 导出按钮操作 */
-function handleExport() {
+function handleExport () {
   proxy.download('pricecontract/file/export', {
     ...queryParams.value
   }, `file_${new Date().getTime()}.xlsx`)

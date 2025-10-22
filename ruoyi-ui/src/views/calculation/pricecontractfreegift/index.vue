@@ -21,9 +21,8 @@
           </el-form-item>
         </el-col>
         <el-col :xs="24" :sm="24" :md="12" :lg="8" :xl="6">
-          <el-form-item label="产品69码" prop="productBarcode" style="width: 100%;">
-            <el-input v-model="queryParams.productBarcode" placeholder="请输入产品69码" clearable
-              @keyup.enter="handleQuery" />
+          <el-form-item label="产品编码" prop="productBarcode" style="width: 100%;">
+            <el-input v-model="queryParams.productBarcode" placeholder="请输入产品编码" clearable @keyup.enter="handleQuery" />
           </el-form-item>
         </el-col>
         <el-col :xs="24" :sm="24" :md="12" :lg="8" :xl="6">
@@ -59,17 +58,18 @@
       <right-toolbar v-model:showSearch="showSearch" @queryTable="getList" class="right-toolbar"></right-toolbar>
     </el-row>
 
-    <el-table v-loading="loading" :data="giftList" @selection-change="handleSelectionChange" stripe>
+    <el-table v-loading="loading" :data="giftList" @selection-change="handleSelectionChange"
+      height="calc(100vh - 400px)">
       <el-table-column type="selection" width="55" align="center" />
       <el-table-column v-for="value in tableColumns" :key="value.prop" :label="value.label" :align="value.align"
-        :prop="value.prop" show-overflow-tooltip :width="value.width || 'auto'">
+        :prop="value.prop" show-overflow-tooltip :width="value.width || 'auto'" :fixed="value.fixed">
         <template #default="scope">
           <span>
             {{ value.formatter(scope.row[value.prop]) }}
           </span>
         </template>
       </el-table-column>
-      <el-table-column label="操作" align="center" width="180">
+      <el-table-column label="操作" align="center" width="180" fixed="right">
         <template #default="scope">
           <el-button link type="primary" icon="Edit" @click="handleUpdate(scope.row)"
             v-hasPermi="['system:gift:edit']">修改</el-button>
@@ -97,8 +97,8 @@
             <el-option label="械" value="械" />
           </el-select>
         </el-form-item>
-        <el-form-item label="产品69码" prop="productBarcode">
-          <el-input v-model="form.productBarcode" placeholder="请输入产品69码" />
+        <el-form-item label="产品编码" prop="productBarcode">
+          <el-input v-model="form.productBarcode" placeholder="请输入产品编码" />
         </el-form-item>
         <el-form-item label="产品名称" prop="productName">
           <el-input v-model="form.productName" placeholder="请输入产品名称" />
@@ -140,9 +140,6 @@
         <div class="el-upload__text">将文件拖到此处，或<em>点击上传</em></div>
         <template #tip>
           <div class="el-upload__tip text-center">
-            <div class="el-upload__tip">
-              <el-checkbox v-model="upload.updateSupport" /> 是否更新已经存在的赠品数据
-            </div>
             <span>仅允许导入xls、xlsx格式文件。</span>
             <el-link type="primary" :underline="false" style="font-size:12px;vertical-align: baseline;"
               @click="importTemp">下载模板</el-link>
@@ -151,7 +148,8 @@
       </el-upload>
       <template #footer>
         <div class="dialog-footer">
-          <el-button @click="upload.open = false">关 闭</el-button>
+          <el-button type="primary" @click="submitFileForm">确 定</el-button>
+          <el-button @click="cancelUpload">关 闭</el-button>
         </div>
       </template>
     </el-dialog>
@@ -186,12 +184,12 @@ const upload = reactive({
   url: import.meta.env.VITE_APP_BASE_API + "/system/gift/importData"
 });
 const tableColumns = ref([
-  { label: "客户编码", prop: "customerCode", align: "center", formatter: (v) => v, width: "200px" },
-  { label: "客户名称", prop: "customerName", align: "center", formatter: (v) => v, width: "200px" },
+  { label: "客户编码", prop: "customerCode", align: "center", formatter: (v) => v, width: "200px", fixed: 'left' },
+  { label: "客户名称", prop: "customerName", align: "center", formatter: (v) => v, width: "300px", },
   { label: "产品分类", prop: "productCategory", align: "center", formatter: (v) => v },
-  { label: "产品69码", prop: "productBarcode", align: "center", formatter: (v) => v },
-  { label: "产品名称", prop: "productName", align: "center", formatter: (v) => v },
-  { label: "产品规格", prop: "productSpec", align: "center", formatter: (v) => v },
+  { label: "产品编码", prop: "productBarcode", align: "center", formatter: (v) => v, width: "200px" },
+  { label: "产品名称", prop: "productName", align: "center", formatter: (v) => v, width: "300px" },
+  { label: "产品规格", prop: "productSpec", align: "center", formatter: (v) => v, width: "120px" },
   { label: "零售价", prop: "retailPrice", align: "center", formatter: (v) => v },
   { label: "赠品价值", prop: "price", align: "center", formatter: (v) => v },
   { label: "折扣率", prop: "discountRate", align: "center", formatter: (v) => (v * 100).toFixed(2) + '%' }
@@ -222,7 +220,7 @@ const data = reactive({
       { required: true, message: "产品分类不能为空", trigger: "change" }
     ],
     productBarcode: [
-      { required: true, message: "产品69码不能为空", trigger: "blur" }
+      { required: true, message: "产品编码不能为空", trigger: "blur" }
     ],
     productName: [
       { required: true, message: "产品名称不能为空", trigger: "blur" }
@@ -357,7 +355,7 @@ function submitForm () {
 /** 删除按钮操作 */
 function handleDelete (row) {
   const _ids = row.id || ids.value;
-  proxy.$modal.confirm('是否确认删除赠品价值清单编号为"' + _ids + '"的数据项？').then(function () {
+  proxy.$modal.confirm('是否确认删除赠品价值清单的数据项？').then(function () {
     return delGift(_ids);
   }).then(() => {
     getList();
@@ -389,23 +387,28 @@ function importTemp () {
 function handleFileUploadProgress (event, file, fileList) {
   upload.isUploading = true;
 }
-
+const msgUpload = ref(null)
 /** 文件上传成功处理 */
 function handleFileSuccess (response, file, fileList) {
   upload.open = false;
   upload.isUploading = false;
-  proxy.$alert("<div style='overflow: auto;overflow-x: hidden;max-height: 70vh;padding: 10px 20px 0;'>" + response.msg + "</div>", "导入结果", {
-    dangerouslyUseHTMLString: true,
-    callback: () => {
-      getList();
-    }
-  });
+  proxy.$refs["uploadRef"].handleRemove(file);
+  proxy.$alert("<div style='overflow: auto;overflow-x: hidden;max-height: 70vh;padding: 10px 20px 0;'>" + response.msg + "</div>", "导入结果", { dangerouslyUseHTMLString: true });
+  getList();
 }
 
 /** 文件上传失败处理 */
 function handleFileError (error) {
   upload.isUploading = false;
   proxy.$modal.msgError("导入失败：" + (error.message || "请检查文件格式或网络连接"));
+}
+/** 提交上传文件 */
+function submitFileForm () {
+  proxy.$refs["uploadRef"].submit();
+}
+function cancelUpload () {
+  upload.open = false;
+  proxy.$refs["uploadRef"].clearFiles();
 }
 
 getList();

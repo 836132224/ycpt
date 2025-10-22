@@ -39,11 +39,12 @@
       <right-toolbar v-model:showSearch="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
-    <el-table v-loading="loading" :data="mappingList" @selection-change="handleSelectionChange">
+    <el-table v-loading="loading" :data="mappingList" @selection-change="handleSelectionChange"
+      height="calc(100vh - 400px)">
       <el-table-column type="selection" width="55" align="center" />
       <el-table-column v-for="value in tableColumns" :key="value.prop" :prop="value.prop" :label="value.label"
         :width="value.width" show-overflow-tooltip align="center" :fixed="value.fixed" />
-      <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
+      <el-table-column label="操作" align="center" class-name="small-padding fixed-width" fixed="right" width="180">
         <template #default="scope">
           <el-button link type="primary" icon="Edit" @click="handleUpdate(scope.row)"
             v-hasPermi="['system:mapping:edit']">修改</el-button>
@@ -150,13 +151,12 @@ const upload = ref({
 });
 const tableColumns = ref([
   { prop: "customerCode", label: "客户编码", width: "180px", fixed: "left" },
-  { prop: "customerName", label: "客户名称", width: "230px" },
+  { prop: "customerName", label: "客户名称", width: "300px" },
   { prop: "channel", label: "渠道", width: "200px" },
-  { prop: "rule", label: "规则", width: "300px" },
-  { prop: "customerSimpleName", label: "客户简称", },
-  { prop: "dealerGrossPercent", label: "经销商毛保比例", },
-  { prop: "channelGrossPercent", label: "渠道商毛保比例", },
-  { prop: "createTime", label: "创建时间", }
+  { prop: "rule", label: "规则", },
+  { prop: "customerSimpleName", label: "客户简称", width: "200px" },
+  { prop: "dealerGrossPercent", label: "经销商毛保比例", width: "120px" },
+  { prop: "channelGrossPercent", label: "渠道商毛保比例", width: "120px" },
 ]);
 const data = reactive({
   form: {},
@@ -293,7 +293,7 @@ function submitForm () {
 /** 删除按钮操作 */
 function handleDelete (row) {
   const _customerCodes = row.customerCode || ids.value;
-  proxy.$modal.confirm('是否确认删除毛保比例映射编号为"' + _customerCodes + '"的数据项？').then(function () {
+  proxy.$modal.confirm('是否确认删除毛保比例映射的数据项？').then(function () {
     return delMapping(_customerCodes);
   }).then(() => {
     getList();

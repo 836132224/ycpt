@@ -1,0 +1,245 @@
+<template>
+  <div>
+    <!-- 新增或修改JD对话框 -->
+    <el-dialog :title="title" v-model="open" width="80%" append-to-body draggable destroy-on-close>
+      <el-form ref="sonRef" :model="form" :rules="rules" label-width="100px">
+        <el-row>
+          <el-col :span="12">
+            <el-form-item label="产品编码" prop="productCode">
+              <el-select v-model="form.productCode" filterable remote placeholder="请输入产品编码"
+                :remote-method="remoteMethod" :loading="loading" style="width: 100%" @change="handleChange" clearable>
+                <el-option v-for="item in options" :key="item.value" :label="item.value" :value="item.value" />
+              </el-select>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="产品名称" prop="productName">
+              <el-input v-model="form.productName" placeholder="请输入产品名称" disabled />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+
+            <el-form-item label="产品规格" prop="productSpec">
+              <el-input v-model="form.productSpec" placeholder="请输入产品规格" disabled />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="产品性质" prop="productNature">
+              <el-select v-model="form.productNature" placeholder="请选择产品性质" style="width: 100%" clearable
+                @change="handleChangeNature">
+                <el-option v-for="item in price_contract_product_nature" :key="item.value" :label="item.label"
+                  :value="item.value" />
+              </el-select>
+            </el-form-item>
+
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="零售价" prop="retailPrice">
+              <el-input v-model="form.retailPrice" placeholder="请输入零售价" disabled />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12" v-if="form.productNature != 3">
+            <el-form-item label="数量" prop="quantity">
+              <el-input v-model="form.quantity" placeholder="请输入数量" type="number" />
+            </el-form-item>
+          </el-col>
+          <!--  -->
+          <el-col :span="12" v-if="channelType == '2'">
+            <el-form-item label="库存总量" prop="totalInventory">
+              <el-tooltip class="box-item" effect="customized" content="若因效期问题调整价格，请填写该项；库存总量含电商仓、菜鸟仓、产成品大库的库存可销售数量"
+                placement="top">
+                <el-input v-model="form.totalInventory" placeholder="请输入库存总量" type="number" />
+              </el-tooltip>
+            </el-form-item>
+
+          </el-col>
+          <el-col :span="12" v-if="channelType == '2' && shouldShowContent">
+            <el-form-item label="目标销售量" prop="targetSalesVolume">
+              <el-tooltip class="box-item" effect="customized" content="若因效期问题调整价格，请填写该项" placement="top">
+                <el-input v-model="form.targetSalesVolume" placeholder="请输入目标销售量" type="number" />
+              </el-tooltip>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12" v-if="channelType != '3'">
+            <el-form-item label="A价" prop="priceA">
+              <el-input v-model="form.priceA" placeholder="请输入A价" disabled />
+            </el-form-item>
+
+          </el-col>
+          <el-col :span="12" v-if="channelType == '3' && terminalSalesArea != '2'">
+            <el-form-item label="二手价" prop="secondHandPrice">
+              <el-input v-model="form.secondHandPrice" placeholder="请输入二手价" disabled />
+            </el-form-item>
+          </el-col>
+
+        </el-row>
+      </el-form>
+      <template #footer>
+        <div class="dialog-footer">
+          <el-button type="primary" @click="submitForm">确 定</el-button>
+          <el-button @click="cancel">取 消</el-button>
+        </div>
+      </template>
+    </el-dialog>
+
+  </div>
+</template>
+<script setup>
+import { listPricecontrolrule, } from "@/api/calculation/pricecontrolrule/pricecontrolrule.js";
+import { getNameList, getCustomerList } from '@/api/mechanism'
+import { watch } from 'vue';
+const { proxy } = getCurrentInstance();
+const { price_contract_product_nature } = proxy.useDict('price_contract_product_nature');
+const title = defineModel("title", "新增产品")
+const open = defineModel("open", false)
+const channelType = defineModel("channelType", '1')
+const terminalSalesArea = defineModel("terminalSalesArea", '1')
+const editForm = defineModel("editForm", {
+  type: Object,
+  default: () => ({})
+})
+const mainform = ref({
+  businessScenario: null,
+})
+const data = reactive({
+  rules: {
+    productCode: [{ required: true, message: '请输入产品编码', trigger: 'blur' }],
+    productName: [{ required: true, message: '请输入产品名称', trigger: 'blur' }],
+    productSpec: [{ required: true, message: '请输入产品规格', trigger: 'blur' }],
+    productNature: [{ required: true, message: '请输入产品性质', trigger: 'blur' }],
+    retailPrice: [{ required: true, message: '请输入零售价', trigger: 'blur' }],
+    quantity: [{ required: true, message: '请输入数量', trigger: 'blur' }],
+    totalInventory: [{ required: true, message: '请输入库存总量', trigger: 'blur' }],
+    targetSalesVolume: [{ required: true, message: '请输入目标销售量', trigger: 'blur' }],
+    priceA: [{ required: true, message: '请输入A价', trigger: 'blur' }],
+    secondHandPrice: [{ required: true, message: '请输入二手价', trigger: 'blur' }],
+  },
+  form: {
+    productCode: null,
+    productName: null,
+    productSpec: null,
+    productNature: null,
+    retailPrice: null,
+    quantity: null,
+    totalInventory: null,
+    targetSalesVolume: null,
+    priceA: null,
+    secondHandPrice: null,
+  }
+});
+const emits = defineEmits(["submitForm"])
+const shouldShowContent = ref(false)
+const { rules, form } = toRefs(data);
+watch(() => [editForm.value, mainform.value], ([newEdit, newMain]) => {
+  if (newEdit) {
+    form.value = { ...newEdit }
+  }
+  if (newMain) {
+    shouldShowContent.value = (newMain.businessScenario == 1 || newMain.businessScenario == 2)
+  }
+}, { deep: true, immediate: true })
+function submitForm () {
+  proxy.$refs.sonRef.validate((valid) => {
+    if (valid) {
+      form.value.uniqueId = Date.now()
+      emits("submitForm", form.value)
+    }
+  });
+}
+function cancel () {
+  open.value = false
+}
+function resetForm () {
+  form.value = {
+    productCode: null,
+    productName: null,
+    productSpec: null,
+    productNature: null,
+    retailPrice: null,
+    quantity: null,
+    totalInventory: null,
+    targetSalesVolume: null,
+    priceA: null,
+    secondHandPrice: null,
+  }
+  proxy.resetForm("sonRef");
+}
+
+const loading = ref(false)
+const options = ref([])
+const remoteMethod = (query) => {
+  if (query.trim().length >= 2) {
+    loading.value = true
+    setTimeout(async () => {
+      loading.value = false
+      const res = await getNameList({ inventoryCode: query })
+      if (res.code === 200) {
+        options.value = res.data.map(item => ({
+          label: item.inventoryName,
+          value: item.inventoryCode,
+          inventorySpec: item.inventorySpec,
+          unitPrice: item.unitPrice,
+        }))
+      }
+    }, 200)
+  } else {
+    options.value = []
+  }
+}
+async function handleChange () {
+  form.value.productName = options.value.find(item => item.value == form.value.productCode)?.label
+  form.value.productSpec = options.value.find(item => item.value == form.value.productCode)?.inventorySpec
+  form.value.retailPrice = options.value.find(item => item.value == form.value.productCode)?.unitPrice
+  const res = await listPricecontrolrule({
+    pageNum: 1,
+    pageSize: 10,
+    orderByColumn: "update_time",
+    desc: "desc",
+    materialCode: form.value.productCode,
+    promotionLevelKey: 3
+  })
+  if (res.rows.length == 0) {
+    proxy.$message({
+      message: '该产品未配置二手价,请联系李姝璇配置',
+      type: 'error'
+    })
+    return
+  }
+  if (res.rows[0].promotionPriceControl) {
+    proxy.$message({
+      message: '该产品未配置二手价,请联系李姝璇配置',
+      type: 'error'
+    })
+    return
+  }
+  console.log(res.rows[0]);
+  form.value.priceA = String(res.rows[0].aPriceControl)
+  form.value.secondHandPrice = String(res.rows[0].promotionPriceControl)
+}
+function handleChangeNature () {
+  if (form.value.productNature == 3) {
+    form.value.quantity = null
+  }
+}
+function emitDate (val) {
+  mainform.value = Object.assign({}, mainform.value, val)
+}
+
+
+defineExpose({
+  resetForm,
+  emitDate
+})
+</script>
+<style>
+.el-popper.is-customized {
+  padding: 6px 12px;
+  color: #ff4b4b;
+  background: linear-gradient(90deg, rgb(252, 241, 182), rgb(254, 243, 183));
+}
+
+.el-popper.is-customized .el-popper__arrow::before {
+  background: linear-gradient(45deg, rgb(241, 230, 166), rgb(254, 243, 183));
+  right: 0;
+}
+</style>

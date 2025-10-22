@@ -1,0 +1,292 @@
+<template>
+  <div>
+    <!-- 新增或修改分销对话框 -->
+    <el-dialog :title="title" v-model="open" width="80%" append-to-body draggable destroy-on-close>
+      <el-form ref="sonRef" :model="form" :rules="rules" label-width="170px">
+        <el-row :gutter="20">
+          <el-col :span="12">
+            <el-form-item label="客户名称" prop="customerName">
+              <el-select v-model="form.customerName" filterable remote placeholder="请输入客户名称"
+                :remote-method="remoteMethod" :loading="loading" style="width: 100%" @change="handleChange" clearable
+                allow-create default-first-option>
+                <el-option v-for="item in options" :key="item.value" :label="item.label" :value="item.label" />
+              </el-select>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="终端销售渠道" prop="terminalSalesChannel">
+              <el-input v-model="form.terminalSalesChannel" placeholder="请输入终端销售渠道" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="申请单位供货价" prop="appliedSupplyPrice">
+              <el-input v-model="form.appliedSupplyPrice" placeholder="请输入申请单位供货价" type="number" />
+            </el-form-item>
+          </el-col>
+          <!-- <el-col :span="12">
+            <el-form-item label="申请供货折扣" prop="appliedSupplyDiscount">
+              <el-input v-model="form.appliedSupplyDiscount" placeholder="请输入申请供货折扣" />
+            </el-form-item>
+          </el-col> -->
+          <el-col :span="12">
+            <el-form-item label="返利方式" prop="rebateMethod">
+              <el-select v-model="form.rebateMethod" placeholder="请选择返利方式">
+                <el-option v-for="item in offline_rebate_method" :key="item.value" :label="item.label"
+                  :value="item.value" />
+              </el-select>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12" v-if="form.rebateMethod === '1'">
+            <el-form-item label="返货比例" prop="rebateGoodsRatio">
+              <el-input v-model="form.rebateGoodsRatio" placeholder="请输入返货比例" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12" v-if="form.rebateMethod === '2'">
+            <el-form-item label="返现金额" prop="rebateCashAmount">
+              <el-input v-model="form.rebateCashAmount" placeholder="请输入返现金额" />
+            </el-form-item>
+          </el-col>
+          <!-- <el-col :span="12">
+            <el-form-item label="供货底价" prop="supplyFloorPrice">
+              <el-input v-model="form.supplyFloorPrice" placeholder="请输入供货底价" />
+            </el-form-item>
+          </el-col> -->
+          <!-- <el-col :span="12">
+            <el-form-item label="供货底价折扣率" prop="supplyFloorDiscountRate">
+              <el-input v-model="form.supplyFloorDiscountRate" placeholder="请输入供货底价折扣率" />
+            </el-form-item>
+          </el-col> -->
+          <el-col :span="12">
+            <el-form-item label="经销商毛保比例" prop="distributorGrossMarginGuarantee">
+              <el-input v-model="form.distributorGrossMarginGuarantee" placeholder="请输入经销商毛保比例" type="number" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="渠道商毛保比例" prop="channelPartnerGrossMarginGuarantee">
+              <el-input v-model="form.channelPartnerGrossMarginGuarantee" placeholder="请输入渠道商毛保比例" type="number" />
+            </el-form-item>
+          </el-col>
+          <!-- <el-col :span="12">
+            <el-form-item label="满足毛保要求的最低价" prop="minPriceForGmg">
+              <el-input v-model="form.minPriceForGmg" placeholder="请输入满足毛保要求的最低价" />
+            </el-form-item>
+          </el-col> -->
+          <el-col :span="12">
+            <el-form-item label="申请终端销售价-日常" prop="appliedDailyRetailPrice">
+              <el-input v-model="form.appliedDailyRetailPrice" placeholder="请输入申请终端销售价-日常" type="number" />
+            </el-form-item>
+
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="申请终端销售机制-日常" prop="appliedDailyMechanism">
+              <el-input v-model="form.appliedDailyMechanism" placeholder="请输入申请终端销售机制-日常" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="申请终端销售价-大促" prop="appliedPromoRetailPrice">
+              <el-input v-model="form.appliedPromoRetailPrice" placeholder="请输入申请终端销售价-大促" type="number" />
+            </el-form-item>
+
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="申请终端销售机制-大促" prop="appliedPromoMechanism">
+              <el-input v-model="form.appliedPromoMechanism" placeholder="请输入申请终端销售机制-大促" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="执行开始时间" prop="effectiveStartTime">
+              <el-date-picker clearable v-model="form.effectiveStartTime" type="date" value-format="YYYY-MM-DD"
+                placeholder="请选择执行开始时间">
+              </el-date-picker>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="执行结束时间" prop="effectiveEndTime">
+              <el-date-picker clearable v-model="form.effectiveEndTime" type="date" value-format="YYYY-MM-DD"
+                placeholder="请选择执行结束时间">
+              </el-date-picker>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="备注" prop="remarks">
+              <el-input v-model="form.remarks" type="textarea" placeholder="请输入内容" />
+            </el-form-item>
+          </el-col>
+          <!-- <el-col :span="12">
+            <el-form-item label="A价评估结果" prop="priceAEvaluation">
+              <el-input v-model="form.priceAEvaluation" placeholder="请输入A价评估结果" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="二手价评估结果" prop="secondHandPriceEvaluation">
+              <el-input v-model="form.secondHandPriceEvaluation" placeholder="请输入二手价评估结果" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="毛利率" prop="grossMargin">
+              <el-input v-model="form.grossMargin" placeholder="请输入毛利率" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="毛利率评估结果" prop="grossMarginEvaluation">
+              <el-input v-model="form.grossMarginEvaluation" placeholder="请输入毛利率评估结果" />
+            </el-form-item>
+          </el-col> -->
+        </el-row>
+      </el-form>
+      <template #footer>
+        <div class="dialog-footer">
+          <el-button type="primary" @click="submitForm">确 定</el-button>
+          <el-button @click="cancel">取 消</el-button>
+        </div>
+      </template>
+    </el-dialog>
+  </div>
+</template>
+<script setup>
+import { getNameList, getCustomerList } from '@/api/mechanism'
+import { watch } from 'vue';
+const { proxy } = getCurrentInstance();
+const { offline_rebate_method } = proxy.useDict('offline_rebate_method');
+const title = defineModel("title", "新增分销")
+const open = defineModel("open", false)
+const editForm = defineModel("editForm", {})
+const data = reactive({
+  rules: {
+    customerName: [{ required: true, message: '请输入客户名称', trigger: 'change' }],
+    terminalSalesChannel: [{ required: true, message: '请输入终端销售渠道', trigger: 'blur' }],
+    appliedSupplyPrice: [{ required: true, message: '请输入申请销售价', trigger: 'blur' }],
+    appliedSupplyDiscount: [{ required: true, message: '请输入申请销售折扣', trigger: 'blur' }],
+    rebateMethod: [{ required: true, message: '请输入返利方式', trigger: 'change' }],
+    rebateGoodsRatio: [{ required: true, message: '请输入返货比例', trigger: 'blur' }],
+    rebateCashAmount: [{ required: true, message: '请输入返现金额', trigger: 'blur' }],
+    supplyFloorPrice: [{ required: true, message: '请输入供货底价', trigger: 'blur' }],
+    supplyFloorDiscountRate: [{ required: true, message: '请输入供货底价折扣率', trigger: 'blur' }],
+    distributorGrossMarginGuarantee: [{ required: true, message: '请输入分销商毛利率保障', trigger: 'blur' }],
+    channelPartnerGrossMarginGuarantee: [{ required: true, message: '请输入渠道伙伴毛利率保障', trigger: 'blur' }],
+    minPriceForGmg: [{ required: true, message: '请输入最小价格保障', trigger: 'blur' }],
+    appliedDailyRetailPrice: [{ required: true, message: '请输入申请终端销售价-日常', trigger: 'blur' }],
+    appliedDailyMechanism: [{ required: true, message: '请输入申请终端销售机制-日常', trigger: 'blur' }],
+    appliedPromoRetailPrice: [{ required: true, message: '请输入申请终端销售价-大促', trigger: 'blur' }],
+    appliedPromoMechanism: [{ required: true, message: '请输入申请终端销售机制-大促', trigger: 'blur' }],
+    effectiveStartTime: [{ required: true, message: '请输入执行开始时间', trigger: 'change' }],
+    effectiveEndTime: [{ required: true, message: '请输入执行结束时间', trigger: 'change' }],
+  },
+  form: {
+    contractApplicationMainId: null,
+    businessScenario: null,
+    customerCode: null,
+    customerName: null,
+    terminalSalesChannel: null,
+    originalSupplyPrice: null,
+    originalSupplyDiscount: null,
+    appliedSupplyPrice: null,
+    appliedSupplyDiscount: null,
+    incentiveType: null,
+    incentiveRatio: null,
+    rebateMethod: null,
+    rebateGoodsRatio: null,
+    rebateCashAmount: null,
+    appliedTerminalPolicy: null,
+    supplyFloorPrice: null,
+    supplyFloorDiscountRate: null,
+    distributorGrossMarginGuarantee: null,
+    channelPartnerGrossMarginGuarantee: null,
+    minPriceForGmg: null,
+    appliedDailyRetailPrice: null,
+    appliedDailyMechanism: null,
+    appliedPromoRetailPrice: null,
+    appliedPromoMechanism: null,
+    effectiveStartTime: null,
+    effectiveEndTime: null,
+    remarks: null,
+    priceAEvaluation: null,
+    secondHandPriceEvaluation: null,
+    grossMargin: null,
+    grossMarginEvaluation: null,
+    priceContractApplicationGrandsons: []
+  }
+});
+const emits = defineEmits(["submitForm"])
+
+const { rules, form } = toRefs(data);
+
+function submitForm () {
+  proxy.$refs.sonRef.validate((valid) => {
+    if (valid) {
+      form.value.uniqueId = Date.now()
+      emits("submitForm", form.value)
+    }
+  });
+}
+function cancel () {
+  open.value = false
+}
+function resetForm () {
+  form.value = {
+    contractApplicationMainId: null,
+    businessScenario: null,
+    customerCode: null,
+    customerName: null,
+    terminalSalesChannel: null,
+    originalSupplyPrice: null,
+    originalSupplyDiscount: null,
+    appliedSupplyPrice: null,
+    appliedSupplyDiscount: null,
+    incentiveType: null,
+    incentiveRatio: null,
+    rebateMethod: null,
+    rebateGoodsRatio: null,
+    rebateCashAmount: null,
+    appliedTerminalPolicy: null,
+    supplyFloorPrice: null,
+    supplyFloorDiscountRate: null,
+    distributorGrossMarginGuarantee: null,
+    channelPartnerGrossMarginGuarantee: null,
+    minPriceForGmg: null,
+    appliedDailyRetailPrice: null,
+    appliedDailyMechanism: null,
+    appliedPromoRetailPrice: null,
+    appliedPromoMechanism: null,
+    effectiveStartTime: null,
+    effectiveEndTime: null,
+    remarks: null,
+    priceAEvaluation: null,
+    secondHandPriceEvaluation: null,
+    grossMargin: null,
+    grossMarginEvaluation: null,
+    priceContractApplicationGrandsons: []
+  }
+  proxy.resetForm("sonRef");
+}
+const loading = ref(false)
+const options = ref([])
+const remoteMethod = (query) => {
+  if (query.trim().length >= 2) {
+    loading.value = true
+    setTimeout(async () => {
+      loading.value = false
+      const res = await getCustomerList({ customerName: query })
+      if (res.code === 200) {
+        options.value = res.data.map(item => ({
+          label: item.NAME,
+          value: item.CODE
+        }))
+      }
+    }, 200)
+  } else {
+    options.value = []
+  }
+}
+function handleChange () {
+  form.value.customerCode = options.value.find(item => item.label == form.value.customerName)?.value
+}
+function emitDate (val) {
+  form.value = Object.assign({}, form.value, val)
+}
+defineExpose({
+  resetForm,
+  emitDate
+})
+</script>
+<style></style>
