@@ -187,6 +187,7 @@ const remoteMethod = (query) => {
   }
 }
 async function handleChange () {
+  if (!form.value.productCode) return
   form.value.productName = options.value.find(item => item.value == form.value.productCode)?.label
   form.value.productSpec = options.value.find(item => item.value == form.value.productCode)?.inventorySpec
   form.value.retailPrice = options.value.find(item => item.value == form.value.productCode)?.unitPrice
@@ -198,6 +199,7 @@ async function handleChange () {
     materialCode: form.value.productCode,
     promotionLevelKey: 3
   })
+  console.log(res.rows);
   if (res.rows.length == 0) {
     proxy.$message({
       message: '该产品未配置二手价,请联系李姝璇配置',
@@ -205,14 +207,14 @@ async function handleChange () {
     })
     return
   }
-  if (res.rows[0].promotionPriceControl) {
+  if (res.rows[0].promotionPriceControl == 0) {
     proxy.$message({
       message: '该产品未配置二手价,请联系李姝璇配置',
       type: 'error'
     })
     return
   }
-  console.log(res.rows[0]);
+  console.log(res.rows);
   form.value.priceA = String(res.rows[0].aPriceControl)
   form.value.secondHandPrice = String(res.rows[0].promotionPriceControl)
 }

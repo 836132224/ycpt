@@ -49,13 +49,13 @@
 </template>
 
 <script setup name="Mechanism">
+import { getDetail } from '@/api/mechanism'
 import mechanismCSKA from "@/views/pricecontract/compents/mechanismCSKA.vue";
 import mechanismDistribu from "@/views/pricecontract/compents/mechanismDistribu.vue";
 import mechanismJD from "@/views/pricecontract/compents/mechanismJD.vue";
 import mechanismItem from "@/views/pricecontract/compents/mechanismItem.vue";
 import priceContractProduct from "@/views/pricecontract/compents/product.vue";
 import { ref, watch } from "vue";
-import { el } from "element-plus/es/locales.mjs";
 const { proxy } = getCurrentInstance();
 const { price_contract_product_nature, price_contract_business_scenario, offline_result } = proxy.useDict('price_contract_product_nature', 'price_contract_business_scenario', 'offline_result');
 const mechanismList = ref([]);
@@ -403,7 +403,7 @@ function handleSubmitForm (type) {
   if (type == 'submit') {
     console.log('提交成功');
     const obj = {
-      ...obj,
+      ...mainForm.value,
       priceContractApplicationSons: mechanismList.value.map(item => ({
         ...item
       }))
