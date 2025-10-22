@@ -16,3 +16,11 @@ export function getCustomerList(data) {
     params: data
   })
 }
+// /pricecontract/main/detail
+export function getDetail(data) {
+  return request({
+    url: '/pricecontract/main/detail',
+    method: 'post',
+    data: data
+  })
+}

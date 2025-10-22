@@ -402,7 +402,16 @@ function handleSubmitForm (type) {
   }
   if (type == 'submit') {
     console.log('提交成功');
-    proxy.$modal.msgSuccess('提交成功');
+    const obj = {
+      ...obj,
+      priceContractApplicationSons: mechanismList.value.map(item => ({
+        ...item
+      }))
+    }
+    getDetail(obj).then(res => {
+      console.log(res);
+      proxy.$modal.msgSuccess('提交成功');
+    })
   } else if (type == 'calculate') {
     console.log('测算成功');
 
