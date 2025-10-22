@@ -62,4 +62,12 @@ public interface PriceContractApplicationMainMapper
      * @return 结果
      */
     public int deletePriceContractApplicationMainByIds(Long[] ids);
+
+    /**
+     * 审批接口根据审批编号更新审批状态
+     * @param priceContractApplicationMain
+     * @return
+     */
+    int updateStatus(PriceContractApplicationMain priceContractApplicationMain);
+
 }

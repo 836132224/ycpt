@@ -66,6 +66,75 @@ public class CostEstimationApprovalInstanceDetailsController extends BaseControl
     private ICostEstimationApprovalDetailsFlowService flowService;
 
 
+    /**
+     * 获取线下价格管理原始数据
+     * @param instanceCode
+     * @return
+     */
+    @PostMapping("/getInstanceData")
+    @Anonymous
+    public AjaxResult getInstanceData(@RequestParam String instanceCode) {
+            JSONObject instanceData = approvalService.searchApprovalInstances(instanceCode);
+            log.info("获取的实例数据: {}", instanceData);
+            if (instanceData == null) {
+                return AjaxResult.error("获取失败: 实例数据为空");
+            }
+            JSONObject approval = instanceData.getJSONObject("data");
+            CostEstimationApprovalInstanceDetail instance = new CostEstimationApprovalInstanceDetail();
+            instance.setApprovalCode(approval.getString("approval_code"));
+            instance.setApprovalName(approval.getString("approval_name"));
+            instance.setDepartmentId(approval.getString("department_id"));
+            instance.setEndTime(approval.getString("end_time"));
+            instance.setForm(approval.getString("form"));
+            instance.setInstanceCode(approval.getString("instance_code"));
+            instance.setOpenId(approval.getString("open_id"));
+            instance.setReverted(approval.getBoolean("reverted"));
+            instance.setSerialNumber(approval.getString("serial_number"));
+            instance.setStartTime(approval.getString("start_time"));
+            instance.setStatus(approval.getString("status"));
+
+            // 插入主表
+            instanceService.insertInstance(instance);
+            // 获取 instance_list 数组
+            JSONArray taskList = approval.getJSONArray("task_list");
+            for (int i = 0; i < taskList.size(); i++) {
+                String openId = taskList.getJSONObject(i).getString("open_id");
+                String nodeId = taskList.getJSONObject(i).getString("node_id");
+                String status = taskList.getJSONObject(i).getString("status");
+                CostEstimationApprovalTask task = new CostEstimationApprovalTask();
+                task.setInstanceCode(instanceCode);
+                task.setTaskId(taskList.getJSONObject(i).getString("id"));
+                task.setNodeId(taskList.getJSONObject(i).getString("node_id"));
+                task.setNodeName(taskList.getJSONObject(i).getString("node_name"));
+                task.setOpenId(taskList.getJSONObject(i).getString("open_id"));
+                String startTime = DateUtils.formatTimestamp(Long.valueOf(taskList.getJSONObject(i).getString("start_time")));
+                task.setStartTime(startTime);
+                String endTime = DateUtils.formatTimestamp(Long.valueOf(taskList.getJSONObject(i).getString("end_time")));
+                task.setEndTime(endTime);
+                task.setStatus(taskList.getJSONObject(i).getString("status"));
+                task.setType(taskList.getJSONObject(i).getString("type"));
+                instanceService.insertTask(task);
+            }
+            // 插入时间线
+            JSONArray timelineList = approval.getJSONArray("timeline");
+            for (int k = 0; k < timelineList.size(); k++) {
+                JSONObject timeJson = timelineList.getJSONObject(k);
+                String openId = timeJson.getString("open_id");
+                String type = timeJson.getString("type");
+                CostEstimationApprovalTimeline timeline = new CostEstimationApprovalTimeline();
+                timeline.setInstanceCode(instance.getInstanceCode());
+                timeline.setCreateTime(DateUtils.formatTimestamp(timeJson.getLong("create_time")));
+                timeline.setType(timeJson.getString("type"));
+                timeline.setNodeKey(timeJson.getString("node_key"));
+                timeline.setTaskId(timeJson.getString("task_id"));
+                timeline.setOpenId(timeJson.getString("open_id"));
+                timeline.setUserId(timeJson.getString("user_id"));
+                instanceService.insertTimeline(timeline);
+            }
+            return AjaxResult.success("获取成功", instanceData);
+    }
+
+
     @PostMapping("/getInstance")
     @Anonymous
     public AjaxResult getInstance(@RequestParam String instanceCode){

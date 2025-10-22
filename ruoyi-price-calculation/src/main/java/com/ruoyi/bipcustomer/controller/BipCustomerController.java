@@ -30,4 +30,6 @@ public class BipCustomerController {
         return AjaxResult.success(bipCustomerService.selectMaterList(materialCode));
     }
 
+
+
 }

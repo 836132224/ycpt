@@ -114,13 +114,49 @@ public class PriceContractFreeGiftServiceImpl implements IPriceContractFreeGiftS
                     failureNum++;
                     failureMsg.append("<br/>" + failureNum + "、客户编码不能为空");
                     continue;
+                }else if (gift.getProductBarcode() == null || "".equals(gift.getProductBarcode())) {
+                    failureNum++;
+                    failureMsg.append("<br/>" + failureNum + "、产品编码不能为空");
+                    continue;
                 }
-                this.insertPriceContractFreeGift(gift);
-                successNum++;
-                successMsg.append("<br/>" + successNum + "、客户 " + gift.getCustomerCode() + " 导入成功");
+
+                // 根据客户编码和产品编码查询是否存在记录
+                PriceContractFreeGift existingGift = priceContractFreeGiftMapper.selectPriceContractFreeGiftByCustomerCodeAndProductBarcode(
+                        gift.getCustomerCode(), gift.getProductBarcode());
+
+                int result = 0;
+                if (existingGift != null) {
+                    // 如果存在且支持更新，则更新记录
+                    if (updateSupport) {
+                        gift.setId(existingGift.getId());
+                        gift.setUpdateTime(DateUtils.getNowDate());
+                        result = priceContractFreeGiftMapper.updatePriceContractFreeGift(gift);
+                        if (result > 0) {
+                            successNum++;
+                            successMsg.append("<br/>" + successNum + "、客户 " + gift.getCustomerCode() + " 产品 " + gift.getProductBarcode() + " 更新成功");
+                        } else {
+                            failureNum++;
+                            failureMsg.append("<br/>" + failureNum + "、客户 " + gift.getCustomerCode() + " 产品 " + gift.getProductBarcode() + " 更新失败");
+                        }
+                    } else {
+                        // 如果存在但不支持更新，则跳过
+                        successNum++;
+                        successMsg.append("<br/>" + successNum + "、客户 " + gift.getCustomerCode() + " 产品 " + gift.getProductBarcode() + " 已存在，未更新");
+                    }
+                } else {
+                    // 如果不存在，则新增记录
+                    result = this.insertPriceContractFreeGift(gift);
+                    if (result > 0) {
+                        successNum++;
+                        successMsg.append("<br/>" + successNum + "、客户 " + gift.getCustomerCode() + " 产品 " + gift.getProductBarcode() + " 导入成功");
+                    } else {
+                        failureNum++;
+                        failureMsg.append("<br/>" + failureNum + "、客户 " + gift.getCustomerCode() + " 产品 " + gift.getProductBarcode() + " 导入失败");
+                    }
+                }
             } catch (Exception e) {
                 failureNum++;
-                String msg = "<br/>" + failureNum + "、客户 " + gift.getCustomerCode() + " 导入失败：";
+                String msg = "<br/>" + failureNum + "、客户 " + gift.getCustomerCode() + " 产品 " + gift.getProductBarcode() + " 导入失败：";
                 failureMsg.append(msg + e.getMessage());
             }
         }

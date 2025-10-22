@@ -1,6 +1,7 @@
 package com.ruoyi.pricecontractfreegift.mapper;
 
 import com.ruoyi.pricecontractfreegift.domain.PriceContractFreeGift;
+import org.apache.ibatis.annotations.Param;
 
 import java.util.List;
 
@@ -59,4 +60,7 @@ public interface PriceContractFreeGiftMapper
      * @return 结果
      */
     public int deletePriceContractFreeGiftByIds(Long[] ids);
+
+    PriceContractFreeGift selectPriceContractFreeGiftByCustomerCodeAndProductBarcode(@Param("customerCode") String customerCode,
+                                                                                     @Param("productBarcode") String productBarcode);
 }

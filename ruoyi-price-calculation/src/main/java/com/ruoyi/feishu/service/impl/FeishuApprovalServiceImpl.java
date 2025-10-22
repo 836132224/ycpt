@@ -13,14 +13,20 @@ import com.lark.oapi.service.contact.v3.model.BatchGetIdUserReqBody;
 import com.lark.oapi.service.contact.v3.model.BatchGetIdUserResp;
 import com.lark.oapi.service.contact.v3.model.UserContactInfo;
 import com.ruoyi.api.feishu.FeishuApprovalApi;
+import com.ruoyi.common.core.domain.entity.SysUser;
 import com.ruoyi.common.exception.FeishuApiException;
+import com.ruoyi.common.utils.ApprovalNumberUtil;
+import com.ruoyi.common.utils.SecurityUtils;
 import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.common.utils.http.HttpUtils;
 import com.ruoyi.feishu.config.FeishuConfig;
 import com.ruoyi.feishu.dto.ApprovalBotMessageDTO;
 import com.ruoyi.feishu.service.FeishuApprovalService;
+import com.ruoyi.pricecontract.domain.PriceContractApplicationMain;
+import com.ruoyi.pricecontract.mapper.PriceContractApplicationMainMapper;
 import com.ruoyi.pricemechanismfillingmain.domain.PriceMechanismFillingMain;
 import com.ruoyi.pricemechanismfillingmain.mapper.PriceMechanismFillingMainMapper;
+import com.ruoyi.system.mapper.SysUserMapper;
 import lombok.extern.slf4j.Slf4j;
 import org.checkerframework.checker.units.qual.A;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -61,6 +67,9 @@ public class FeishuApprovalServiceImpl implements FeishuApprovalService {
     @Autowired
     private ObjectMapper objectMapper;
 
+    @Autowired
+    private SysUserMapper sysUserMapper;
+
     private static final String WITHDRAW_URL =
             "https://open.feishu.cn/open-apis/corehr/v2/process_withdraw/{process_id}";
 
@@ -69,6 +78,12 @@ public class FeishuApprovalServiceImpl implements FeishuApprovalService {
             "https://open.feishu.cn/open-apis/approval/v4/instances/specified_rollback";
 
     private String feishuApiUrl = "https://open.feishu.cn/open-apis";
+
+    @Autowired
+    private ApprovalNumberUtil approvalNumberUtil;
+
+    @Autowired
+    private PriceContractApplicationMainMapper priceContractApplicationMainMapper;
 
     /**
      * 调用飞书API通用方法
@@ -304,6 +319,27 @@ public class FeishuApprovalServiceImpl implements FeishuApprovalService {
         return JSONObject.parseObject(response);
     }
 
+
+    /**
+     * 提交审批实例
+     */
+    @Override
+    public JSONObject submitXxApproval(String userId, String formData) {
+        String url = FEISHU_API + "/approval/v4/instances";
+        String token = getAccessToken();
+        Map<String, Object> params = new HashMap<>();
+        params.put("approval_code", feishuConfig.getApprovalCodeXX());
+        params.put("user_id", userId);
+        params.put("form", formData);
+
+        Map<String, String> headers = new HashMap<>();
+        headers.put("Authorization", "Bearer " + token);
+        headers.put("Content-Type", "application/json");
+
+        String response = HttpUtils.sendPostWithHeaders(url, JSON.toJSONString(params), headers);
+        return JSONObject.parseObject(response);
+    }
+
     @Override
     public JSONObject submitCBApproval(String userId, String formData) {
         String url = FEISHU_API + "/approval/v4/instances";
@@ -419,6 +455,68 @@ public class FeishuApprovalServiceImpl implements FeishuApprovalService {
         return response.getJSONObject("data")
                 .getJSONArray("task_list") // 包含未激活的潜在任务
                 .toJavaList(JSONObject.class);
+    }
+
+    @Override
+    public JSONObject submitFormData(Map<String, Object> params) {
+        //填充飞书审批表单
+        JSONArray formData = new JSONArray();
+        String approvalNo = String.valueOf(params.get("approvalNo"));
+//        String approvalNo = approvalNumberUtil.generate();
+        String userId = SecurityUtils.getUserId();
+        //审批编号
+        JSONObject typeObject = new JSONObject();
+        typeObject.put("id", "widget17609551483010001");
+        typeObject.put("name", "审批编号");
+        typeObject.put("type", "input");
+        typeObject.put("value", approvalNo);
+        formData.add(typeObject);
+
+
+        //渠道
+        String channelValue = String.valueOf(params.get("channel"));
+        JSONObject channel = new JSONObject();
+        channel.put("id", "widget17610087698100001");
+        channel.put("name", "渠道");
+        channel.put("type", "input");
+        channel.put("value", channelValue);
+        formData.add(channel);
+
+        //终端销售渠道
+        String saleChannelValue = String.valueOf(params.get("terminalSalesArea"));
+//        String saleChannelValue = "境内";
+        JSONObject saleChannel = new JSONObject();
+        saleChannel.put("id", "widget17610087768940001");
+        saleChannel.put("name", "终端销售渠道");
+        saleChannel.put("type", "input");
+        saleChannel.put("value", saleChannelValue);
+        formData.add(saleChannel);
+
+        //跳转链接
+        JSONObject urlObject = new JSONObject();
+        String url = String.valueOf(params.get("url"));
+        urlObject.put("id", "widget17609551602520001");
+        urlObject.put("name", "跳转链接");
+        urlObject.put("type", "input");
+        urlObject.put("value", url);
+        formData.add(urlObject);
+
+        String form = JSONArray.toJSONString(formData);
+        // 提交审批
+        JSONObject jsonObject = feishuApprovalService.submitXxApproval(userId, form);
+        PriceContractApplicationMain priceContractApplicationMain = new PriceContractApplicationMain();
+        priceContractApplicationMain.setApproveNo(approvalNo);
+        priceContractApplicationMain.setFinalJudgmentResult("1");
+        int updateResult = priceContractApplicationMainMapper.updateStatus(priceContractApplicationMain);
+        if (updateResult > 0){
+            log.info("更新成功");
+            return jsonObject;
+        }else {
+            log.info("更新失败");
+            jsonObject.put("错误信息","审批状态更新失败");
+            return jsonObject;
+        }
+
     }
 
 

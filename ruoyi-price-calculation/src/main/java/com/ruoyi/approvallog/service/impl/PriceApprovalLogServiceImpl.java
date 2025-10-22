@@ -1,0 +1,176 @@
+package com.ruoyi.approvallog.service.impl;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+import com.ruoyi.approvallog.domain.PriceApprovalLog;
+import com.ruoyi.approvallog.mapper.PriceApprovalLogMapper;
+import com.ruoyi.approvallog.service.IPriceApprovalLogService;
+import com.ruoyi.common.core.domain.AjaxResult;
+import com.ruoyi.common.core.domain.entity.SysUser;
+import com.ruoyi.common.utils.DateUtils;
+import com.ruoyi.common.utils.SecurityUtils;
+import com.ruoyi.feishu.config.FeishuConfig;
+import com.ruoyi.feishu.service.FeishuApprovalService;
+import com.ruoyi.system.mapper.SysUserMapper;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.*;
+import org.springframework.stereotype.Service;
+import org.springframework.web.client.RestTemplate;
+
+/**
+ * 流程审批日志Service业务层处理
+ * 
+ * @author ruoyi
+ * @date 2025-10-21
+ */
+@Service
+public class PriceApprovalLogServiceImpl implements IPriceApprovalLogService
+{
+    @Autowired
+    private PriceApprovalLogMapper priceApprovalLogMapper;
+
+    @Autowired
+    private FeishuApprovalService feishuApprovalService;
+
+    @Autowired
+    private RestTemplate restTemplate;
+
+    @Autowired
+    private SysUserMapper sysUserMapper;
+
+    @Autowired
+    private FeishuConfig feishuConfig;
+
+    /**
+     * 查询流程审批日志
+     * 
+     * @param id 流程审批日志主键
+     * @return 流程审批日志
+     */
+    @Override
+    public PriceApprovalLog selectPriceApprovalLogById(Long id)
+    {
+        return priceApprovalLogMapper.selectPriceApprovalLogById(id);
+    }
+
+    /**
+     * 查询流程审批日志列表
+     * 
+     * @param priceApprovalLog 流程审批日志
+     * @return 流程审批日志
+     */
+    @Override
+    public List<PriceApprovalLog> selectPriceApprovalLogList(PriceApprovalLog priceApprovalLog)
+    {
+        return priceApprovalLogMapper.selectPriceApprovalLogList(priceApprovalLog);
+    }
+
+    /**
+     * 新增流程审批日志
+     * 
+     * @param priceApprovalLog 流程审批日志
+     * @return 结果
+     */
+    @Override
+    public int insertPriceApprovalLog(PriceApprovalLog priceApprovalLog)
+    {
+        priceApprovalLog.setCreateTime(DateUtils.getNowDate());
+        return priceApprovalLogMapper.insertPriceApprovalLog(priceApprovalLog);
+    }
+
+    /**
+     * 修改流程审批日志
+     * 
+     * @param priceApprovalLog 流程审批日志
+     * @return 结果
+     */
+    @Override
+    public int updatePriceApprovalLog(PriceApprovalLog priceApprovalLog)
+    {
+        priceApprovalLog.setUpdateTime(DateUtils.getNowDate());
+        return priceApprovalLogMapper.updatePriceApprovalLog(priceApprovalLog);
+    }
+
+    /**
+     * 批量删除流程审批日志
+     * 
+     * @param ids 需要删除的流程审批日志主键
+     * @return 结果
+     */
+    @Override
+    public int deletePriceApprovalLogByIds(Long[] ids)
+    {
+        return priceApprovalLogMapper.deletePriceApprovalLogByIds(ids);
+    }
+
+    /**
+     * 删除流程审批日志信息
+     * 
+     * @param id 流程审批日志主键
+     * @return 结果
+     */
+    @Override
+    public int deletePriceApprovalLogById(Long id)
+    {
+        return priceApprovalLogMapper.deletePriceApprovalLogById(id);
+    }
+
+    @Override
+    public AjaxResult detailApprovalTask(PriceApprovalLog priceApprovalLog) {
+        // 1、处理飞书审批任务
+        String approvalId = priceApprovalLog.getApprovalId();
+        //用户id
+        String userId = SecurityUtils.getUserId();
+        SysUser sysUser = sysUserMapper.selectUserById(userId);
+        //用户的openId
+        String feishuUserId = sysUser.getFeishuUserId();
+        //taskId
+        String taskId = priceApprovalLog.getTaskId();
+        //审批意见
+        String approvalComments = priceApprovalLog.getApprovalComments();
+
+        String approvalCode = feishuConfig.getApprovalCodeXX();
+        // 2、通过飞书审批任务
+        approveTask(taskId, feishuUserId, approvalCode,approvalId,approvalComments);
+        priceApprovalLog.setUserId(userId);
+        priceApprovalLog.setCreateBy(sysUser.getUserName());
+        priceApprovalLog.setCreateTime(DateUtils.getNowDate());
+        priceApprovalLogMapper.insertPriceApprovalLog(priceApprovalLog);
+        return AjaxResult.success("审批已通过");
+    }
+
+    @Override
+    public void approveTask(String taskId, String operatorOpenId,
+                            String approvalCode, String instanceCode,
+                            String approvalComments) {
+        // 1. 获取审批任务详情
+        // JSONObject taskDetail = getTaskDetail(taskId);
+
+        // 2. 构建请求体
+        Map<String, Object> body = new HashMap<>();
+        body.put("approval_code", approvalCode);
+        body.put("instance_code", instanceCode);
+        body.put("user_id", operatorOpenId);
+        body.put("task_id", taskId);
+        body.put("comment", approvalComments);
+
+        // 3. 调用飞书同意审批接口
+        HttpHeaders headers = new HttpHeaders();
+        headers.set("Authorization", "Bearer " + feishuApprovalService.getAccessToken());
+        headers.setContentType(MediaType.APPLICATION_JSON);
+
+        String url = "https://open.feishu.cn/open-apis/approval/v4/tasks/approve";
+        ResponseEntity<String> response = restTemplate.exchange(
+                url,
+                HttpMethod.POST,
+                new HttpEntity<>(body, headers),
+                String.class
+        );
+        // 4. 处理响应
+        if (!response.getStatusCode().is2xxSuccessful()) {
+            throw new RuntimeException("审批操作失败: " + response.getBody());
+        }
+    }
+}

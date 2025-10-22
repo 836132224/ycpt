@@ -3,6 +3,8 @@ package com.ruoyi.bipcustomer.service.impl;
 import com.ruoyi.bipcustomer.mapper.BipCustomerMapper;
 import com.ruoyi.bipcustomer.service.BipCustomerService;
 import com.ruoyi.common.core.redis.RedisCache;
+import com.ruoyi.materialarchive.domain.MaterialArchive;
+import com.ruoyi.materialarchive.mapper.MaterialArchiveMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -24,6 +26,9 @@ public class BipCustomerServiceImpl implements BipCustomerService {
     private static final String CUSTOMER_CACHE_KEY = "bip:customer:list";
 
     private static final String MATERIAL_CACHE_KEY = "bip:material:list";
+
+    @Autowired
+    private MaterialArchiveMapper materialArchiveMapper;
 
 
     /**
@@ -98,4 +103,5 @@ public class BipCustomerServiceImpl implements BipCustomerService {
                 })
                 .collect(Collectors.toList());
     }
+
 }

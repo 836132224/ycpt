@@ -948,71 +948,112 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
     /**
      * 定时发送提醒消息
      */
-    @Override
-    public void sendMsgByTime() {
-        CostEstimationApprovalDetailsFlow costEstimationApprovalDetailsFlow = new CostEstimationApprovalDetailsFlow();
+//    @Override
+//    public void sendMsgByTime() {
+//        CostEstimationApprovalDetailsFlow costEstimationApprovalDetailsFlow = new CostEstimationApprovalDetailsFlow();
+//
+//        List<CostEstimationApprovalDetailsFlow>  costEstimationApprovalDetailsFlows = costEstimationApprovalDetailsFlowMapper.selectFlowList(costEstimationApprovalDetailsFlow);
+//        for (int i = 0; i < costEstimationApprovalDetailsFlows.size(); i++) {
+//            String loginName = costEstimationApprovalDetailsFlows.get(i).getLoginName();
+//            SysUser sysUser = sysUserMapper.selectUserByUserName(loginName);
+//            String nickName = sysUser.getNickName();
+//            Date createTime = costEstimationApprovalDetailsFlows.get(i).getCreateTime();
+//            LocalDateTime localDateTime = DateUtils.toLocalDateTime(createTime);
+//            LocalDateTime tomorrow = ApiWorkdayCalculator.calculateTPlusOneWorkday(localDateTime);
+//            Date submit = DateUtils.toDate(tomorrow);
+//            SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
+//            String submitTime = sdf.format(submit);
+//            List<SysRole> roles = sysUser.getRoles();
+//            String chatId = "";
+//            String msg = "";
+//            for (int j = 0; j < roles.size(); j++) {
+//                String roleKey = roles.get(j).getRoleKey();
+//                switch (roleKey) {
+//                    case "cost_formula":
+//                        switch (nickName) {
+//                            case "张婧":
+//                                chatId = "bfd33a25";
+//                                String url = buildAppLinkUrl(chatId);
+//                                msg = nickName + "小伙伴," + "有新的成本测算待处理，请于" + submitTime + "前处理配方确认！点击链接：" + url + "进行跳转";
+//                                break;
+//                            case "张瑞凡":
+//                                chatId = "5b6e8e76";
+//                                String url2 = buildAppLinkUrl(chatId);
+//                                msg = nickName + "小伙伴," + "有新的成本测算待处理，请于" + submitTime + "前处理配方确认！点击链接：" + url2 + "进行跳转";
+//                                break;
+//                            case "彭丹":
+//                                chatId = "59bb36a7";
+//                                String url3 = buildAppLinkUrl(chatId);
+//                                msg = nickName + "小伙伴," + "有新的成本测算待处理，请于" + submitTime + "前处理配方确认！点击链接：" + url3 + "进行跳转";
+//                                break;
+//                        }
+//                        break;
+//                    case "in_pack_quotation":
+//                        chatId = "3a5aae6d";
+//                        String url = buildAppLinkUrl(chatId);
+//                        msg = nickName + "小伙伴," + "有新的成本测算待处理，请于" + submitTime + "前提交内包材报价！点击链接：" + url + "进行跳转";
+//                        break;
+//                    case "cost_out_pack_quotation":
+//                        chatId = "87g8gdce";
+//                        String url3 = buildAppLinkUrl(chatId);
+//                        msg = nickName + "小伙伴," + "有新的成本测算待处理，请于" + submitTime + "前提交外包材报价！点击链接：" + url3+ "进行跳转";
+//                        break;
+//                    case "cost_production_hours":
+//                        chatId = "37gadf6e";
+//                        String url4 = buildAppLinkUrl(chatId);
+//                        msg = nickName + "小伙伴," + "有新的成本测算待处理，请于" + submitTime + "前提交生产工时上报！点击链接：" + url4 + "进行跳转";
+//                        break;
+//                    default:
+//                        continue; // 忽略未知角色
+//                }
+//            }
+//            TextMessage message = new TextMessage(chatId, msg);
+//            materialArchiveService.sendMessage(message);
+//        }
+//
+//    }
 
-        List<CostEstimationApprovalDetailsFlow>  costEstimationApprovalDetailsFlows = costEstimationApprovalDetailsFlowMapper.selectFlowList(costEstimationApprovalDetailsFlow);
-        for (int i = 0; i < costEstimationApprovalDetailsFlows.size(); i++) {
-            String loginName = costEstimationApprovalDetailsFlows.get(i).getLoginName();
+    @Override
+    public void sendMsgByTime(){
+        //1、获取人员确认表的数据创建时间、loginName、审批状态
+        CostEstimationApprovalDetailsFlow costEstimationApprovalDetailsFlow = new CostEstimationApprovalDetailsFlow();
+        List<CostEstimationApprovalDetailsFlow> flowList = costEstimationApprovalDetailsFlowMapper.selectCostEstimationApprovalDetailsFlowList(costEstimationApprovalDetailsFlow);
+        //筛选出配方确认、内包材报价、外包材报价、生产工时上报的数据
+        List<CostEstimationApprovalDetailsFlow> filteredFlowList = flowList.stream()
+                .filter(flow -> flow.getApprovalNode() != null &&
+                        (flow.getApprovalNode() == 1 ||
+                                flow.getApprovalNode() == 2 ||
+                                flow.getApprovalNode() == 3 ||
+                                flow.getApprovalNode() == 4))
+                .collect(Collectors.toList());
+        for (int i = 0; i < filteredFlowList.size(); i++) {
+            CostEstimationApprovalDetailsFlow flow = filteredFlowList.get(i);
+            Date createTime = flow.getCreateTime();
+            String loginName = flow.getLoginName();
             SysUser sysUser = sysUserMapper.selectUserByUserName(loginName);
+            //获取用户姓名
             String nickName = sysUser.getNickName();
-            Date createTime = costEstimationApprovalDetailsFlows.get(i).getCreateTime();
+//            String userId = sysUser.getUserId();
             LocalDateTime localDateTime = DateUtils.toLocalDateTime(createTime);
             LocalDateTime tomorrow = ApiWorkdayCalculator.calculateTPlusOneWorkday(localDateTime);
             Date submit = DateUtils.toDate(tomorrow);
             SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
             String submitTime = sdf.format(submit);
-            List<SysRole> roles = sysUser.getRoles();
-            String chatId = "";
-            String msg = "";
-            for (int j = 0; j < roles.size(); j++) {
-                String roleKey = roles.get(j).getRoleKey();
-                switch (roleKey) {
-                    case "cost_formula":
-                        switch (nickName) {
-                            case "张婧":
-                                chatId = "37gadf6e";
-                                String url = buildAppLinkUrl(chatId);
-                                msg = nickName + "小伙伴," + "有新的成本测算待处理，请于" + submitTime + "前处理配方确认！点击链接：" + url + "进行跳转";
-                                break;
-                            case "张瑞凡":
-                                chatId = "37gadf6e";
-                                String url2 = buildAppLinkUrl(chatId);
-                                msg = nickName + "小伙伴," + "有新的成本测算待处理，请于" + submitTime + "前处理配方确认！点击链接：" + url2 + "进行跳转";
-                                break;
-                            case "彭丹":
-                                chatId = "37gadf6e";
-                                String url3 = buildAppLinkUrl(chatId);
-                                msg = nickName + "小伙伴," + "有新的成本测算待处理，请于" + submitTime + "前处理配方确认！点击链接：" + url3 + "进行跳转";
-                                break;
-                        }
-                        break;
-                    case "in_pack_quotation":
-                        chatId = "3a5aae6d";
-                        String url = buildAppLinkUrl(chatId);
-                        msg = nickName + "小伙伴," + "有新的成本测算待处理，请于" + submitTime + "前提交内包材报价！点击链接：" + url + "进行跳转";
-                        break;
-                    case "cost_out_pack_quotation":
-                        chatId = "87g8gdce";
-                        String url3 = buildAppLinkUrl(chatId);
-                        msg = nickName + "小伙伴," + "有新的成本测算待处理，请于" + submitTime + "前提交外包材报价！点击链接：" + url3+ "进行跳转";
-                        break;
-                    case "cost_production_hours":
-                        chatId = "37gadf6e";
-                        String url4 = buildAppLinkUrl(chatId);
-                        msg = nickName + "小伙伴," + "有新的成本测算待处理，请于" + submitTime + "前提交生产工时上报！点击链接：" + url4 + "进行跳转";
-                        break;
-                    default:
-                        continue; // 忽略未知角色
+            Long detailId = flow.getApprovalDetailsId();
+            CostEstimationApprovalDetails details = costEstimationApprovalDetailsMapper.selectCostEstimationApprovalDetailsById(detailId);
+            Long approvalId = details.getApprovalId();
+            CostEstimationApprovalMain main = costEstimationApprovalMainMapper.selectCostEstimationApprovalMainById(approvalId);
+            if (Objects.nonNull(main)) {  // 只处理main不为null的情况
+                String approvalNo = main.getApprovalNo();
+                //获取审批状态
+                Long approvalStatus = flow.getApprovalStatus();
+                if (approvalStatus == 0){
+                    String msg = nickName + "小伙伴," + "有新的成本测算待处理，请于" + submitTime + "前提交成本测算！点击链接：" + generateMsgUrl(approvalNo) + "进行跳转";
+                    materialArchiveService.sendMessage(new TextMessage("37gadf6e", msg));
                 }
             }
-            TextMessage message = new TextMessage(chatId, msg);
-            materialArchiveService.sendMessage(message);
         }
-
     }
-
 
 
 
@@ -1142,18 +1183,22 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                 config.setNodeName("处理配方确认");
                 break;
             case "in_pack_quotation":
-            case "sj_in_pack_quotation":
-                config.setChatId("37gadf6e"); //罗莹莹
+                config.setChatId("5da572c3"); //西巨曹林超
                 config.setNodeName("提交内包材报价");
                 break;
+            case "sj_in_pack_quotation":
+                config.setChatId("774g35cb");   //陕巨惠广义
+                config.setNodeName("提交内包材报价");
+                break;
+            //外包材报价
             case "cost_out_pack_quotation":
             case "sj_cost_out_pack_quotation":
-                config.setChatId("37gadf6e"); //张永强
+                config.setChatId("774g35cb"); //陕巨、西巨惠广义
                 config.setNodeName("提交外包材报价");
                 break;
             case "cost_production_hours":
             case "sj_cost_production_hours":
-                config.setChatId("37gadf6e"); //严陆佳
+                config.setChatId("84977721"); //严陆佳
                 config.setNodeName("提交生产工时上报");
                 break;
             default:
@@ -1171,20 +1216,23 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
         if ("0".equals(subject)) {
             switch (nickName) {
                 case "张婧":
+                    return "bfd33a25";
                 case "张瑞凡":
+                    return "5b6e8e76";
                 case "彭丹":
-                    return "37gadf6e"; //殷瑜泰
+                    return "59bb36a7";
             }
         }
         // 陕巨公司配方确认人员
         else if ("1".equals(subject)) {
             switch (nickName) {
                 case "李伟萌":
+                    return "592cc6ce";
                 case "张艳艳":
-                    return "37gadf6e"; //李旗
+                    return "f83fd775";
             }
         }
-        return "37gadf6e"; // 默认chatId
+        return "37gadf6e"; // 默认李旗的chatId
     }
 
     /**

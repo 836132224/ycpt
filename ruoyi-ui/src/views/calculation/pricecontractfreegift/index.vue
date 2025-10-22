@@ -381,7 +381,7 @@ function handleImport () {
 
 
 /** 下载模板操作 */
-function importTemp () {
+function importTemp() {
   proxy.download('system/gift/importTemplate', {}, `赠品价值清单导入模板_${new Date().getTime()}.xlsx`);
 }
 
@@ -394,6 +394,10 @@ function handleFileUploadProgress (event, file, fileList) {
 function handleFileSuccess (response, file, fileList) {
   upload.open = false;
   upload.isUploading = false;
+  // 导入成功后清除已上传的文件
+  if (uploadRef.value) {
+    uploadRef.value.clearFiles();
+  }
   proxy.$alert("<div style='overflow: auto;overflow-x: hidden;max-height: 70vh;padding: 10px 20px 0;'>" + response.msg + "</div>", "导入结果", {
     dangerouslyUseHTMLString: true,
     callback: () => {
@@ -405,6 +409,10 @@ function handleFileSuccess (response, file, fileList) {
 /** 文件上传失败处理 */
 function handleFileError (error) {
   upload.isUploading = false;
+  // 导入失败后也清除已上传的文件
+  if (uploadRef.value) {
+    uploadRef.value.clearFiles();
+  }
   proxy.$modal.msgError("导入失败：" + (error.message || "请检查文件格式或网络连接"));
 }
 
