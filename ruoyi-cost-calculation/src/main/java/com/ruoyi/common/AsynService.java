@@ -88,7 +88,7 @@ public class AsynService {
 
     public void sendMsgToKj(String nickName, String submitTime, StringBuilder productNames,String approvalNo) {
         String url = generateMsgUrl(approvalNo);
-        TextMessage textMessage = new TextMessage("37gadf6e", "【" + nickName + "】"  +"提交了【"+ productNames
+        TextMessage textMessage = new TextMessage("98g632ed", "【" + nickName + "】"  +"提交了【"+ productNames
                 + "】成本测算申请，各环节提交测算结果时间:【" + submitTime+"】之前,点击链接查看详情：" + url );
 
         materialArchiveService.sendMessage(textMessage);

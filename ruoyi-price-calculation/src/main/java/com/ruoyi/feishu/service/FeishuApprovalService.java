@@ -51,6 +51,8 @@ public interface FeishuApprovalService {
      */
     JSONObject submitApproval(String userId,String form);
 
+    JSONObject submitXxApproval(String userId,String form);
+
     public JSONObject submitCBApproval(String userId, String formData);
 
     /**
@@ -103,4 +105,7 @@ public interface FeishuApprovalService {
     public boolean rollbackApprovalInstance(String instanceCode, String taskId, String userId, String[] nodeKey);
 
     public List<JSONObject> getPotentialTasks(String instanceCode);
+
+    JSONObject submitFormData(Map<String, Object> params);
+
 }

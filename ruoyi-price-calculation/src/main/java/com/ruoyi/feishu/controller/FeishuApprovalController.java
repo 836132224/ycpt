@@ -5,9 +5,11 @@ import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.ruoyi.common.annotation.Anonymous;
 import com.ruoyi.common.core.domain.AjaxResult;
 import com.ruoyi.common.core.domain.entity.SysUser;
 import com.ruoyi.common.core.domain.model.LoginUser;
+import com.ruoyi.common.utils.ApprovalNumberUtil;
 import com.ruoyi.common.utils.SecurityUtils;
 import com.ruoyi.common.utils.uuid.IdUtils;
 import com.ruoyi.feishu.config.FeishuConfig;
@@ -31,6 +33,7 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.net.URLEncoder;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 
 
@@ -59,6 +62,9 @@ public class FeishuApprovalController {
 
     @Autowired
     private RedisTemplate redisTemplate;
+
+    @Autowired
+    private ApprovalNumberUtil approvalNumberUtil;
 
 
     @PostMapping("/synApprovalStatus")
@@ -331,9 +337,6 @@ public class FeishuApprovalController {
     }
 
 
-
-
-
     /**
      * 查看指定审批定义
      *
@@ -373,6 +376,21 @@ public class FeishuApprovalController {
     public AjaxResult getInstance(@PathVariable String instanceId) {
         return AjaxResult.success(feishuApprovalService.getApprovalInstance(instanceId));
     }
+
+
+    /**
+     * 线下价格测算提交飞书审批
+     * @return
+     */
+    @PostMapping("/submitXx")
+    public AjaxResult submitXx(@RequestBody Map<String, Object> params){
+        JSONObject i = feishuApprovalService.submitFormData(params);
+        return AjaxResult.success("提交成功，请前往飞书审批流程查看详情",i);
+    }
+
+
+
+
 
 
 }

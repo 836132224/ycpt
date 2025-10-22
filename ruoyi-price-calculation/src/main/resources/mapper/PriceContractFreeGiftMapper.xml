@@ -67,6 +67,10 @@
         <include refid="selectPriceContractFreeGiftVo"/>
         where id = #{id}
     </select>
+    <select id="selectPriceContractFreeGiftByCustomerCodeAndProductBarcode">
+        <include refid="selectPriceContractFreeGiftVo"/>
+        where customer_code = #{customerCode} and product_barcode = #{productBarcode}
+    </select>
 
     <insert id="insertPriceContractFreeGift" parameterType="PriceContractFreeGift" useGeneratedKeys="true" keyProperty="id">
         insert into price_contract_free_gift

@@ -99,6 +99,38 @@ public class FeishuNewApprovalServiceImpl implements FeishuNewApprovalService {
         }
     }
 
+    @Override
+    public AjaxResult subscribeXxApproval() {
+        String approvalCode = feishuConfig.getApprovalCodeXX();
+        // 1. 获取token
+        String token = getTenantAccessToken();
+        if (StringUtils.isEmpty(token)) {
+            return AjaxResult.error("获取飞书token失败");
+        }
+
+        // 2. 设置请求头和URL
+        String url = "https://open.feishu.cn/open-apis/approval/v4/approvals/" + approvalCode + "/subscribe";
+
+        // 3. 构建请求头
+        HttpHeaders headers = new HttpHeaders();
+        headers.set("Authorization", "Bearer " + token);
+        headers.setContentType(MediaType.APPLICATION_JSON);
+
+        // 4. 发送请求（空body用HttpEntity包装）
+        HttpEntity<String> requestEntity = new HttpEntity<>("{}", headers);
+        ResponseEntity<String> responseEntity = restTemplate.postForEntity(url, requestEntity, String.class);
+
+        // 5. 处理响应
+        String responseBody = responseEntity.getBody();
+        if (responseBody.contains("\"code\":0")) {
+            log.info("审批订阅成功 | approvalCode: {}", approvalCode);
+            return AjaxResult.success("订阅成功");
+        } else {
+            log.error("审批订阅失败 | approvalCode: {}, response: {}", approvalCode, responseBody);
+            return AjaxResult.error("订阅失败: " + responseBody);
+        }
+    }
+
     /**
      * 获取tenant_access_token（企业自建应用）
      */

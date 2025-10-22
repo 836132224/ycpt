@@ -400,6 +400,10 @@ function handleFileSuccess (response, file, fileList) {
 /** 文件上传失败处理 */
 function handleFileError (error) {
   upload.isUploading = false;
+  // 导入失败后也清除已上传的文件
+  if (uploadRef.value) {
+    uploadRef.value.clearFiles();
+  }
   proxy.$modal.msgError("导入失败：" + (error.message || "请检查文件格式或网络连接"));
 }
 /** 提交上传文件 */

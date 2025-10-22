@@ -138,6 +138,7 @@ app:
     appSecret: OnhtB20SMnTRFkiBjvE35cbo0Ku3behB
     approvalCode: 3679BEDB-F615-4998-A8A7-1CF22F1BBD01
     approvalCodeNew: 3D43E545-7892-4BF4-B9B3-A681F2EA83F4
+    approvalCodeXX: 6F63C182-849E-402F-8F5D-DD53C7B61C01
     # 正式环境URL
     test-url: https://pricetest.xajuzi.com/prod-api/cost/details/getInstance
     prod-url: https://yc.xajuzi.com/prod-api/cost/details/getInstance

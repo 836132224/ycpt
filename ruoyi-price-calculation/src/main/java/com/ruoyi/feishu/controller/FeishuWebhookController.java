@@ -146,28 +146,12 @@ public class FeishuWebhookController {
                 response.put("code", 200);
                 response.put("msg", "success");
                 return response;
-            } else if (approvalCode.equals(feishuConfig.getApprovalCodeNew())) {
+            }
+            else if (approvalCode.equals(feishuConfig.getApprovalCodeNew())) {
                 log.info("飞书审批流程222222");
                 // 异步处理新审批代码逻辑
                 approvalAsyncService.asyncProcessNewApprovalCode(request);
-//                String approvalCodeNew = feishuConfig.getApprovalCodeNew();
-//                String instanceId = request.getEvent().getInstance_code();
-//                // 构造请求参数
-//                MultiValueMap<String, String> params = new LinkedMultiValueMap<>();
-//                params.add("instanceCode", instanceId);
 //
-//                //正式环境
-//                String url = feishuConfig.getProdUrl();
-//                //测试环境
-//                String testUrl = feishuConfig.getTestUrl();
-////              log.info("延迟调用 saveApprovals 接口，将在10秒后执行");
-//
-//                ResponseEntity<String> result = restTemplate.postForEntity(url, params, String.class);
-//                log.info("调用正式环境接口返回：" + result.getBody());
-//                ResponseEntity<String> testResult = restTemplate.postForEntity(testUrl, params, String.class);
-//                log.info("调用测试环境接口返回：" + testResult.getBody());
-//
-//                // 异步延迟执行
 //
                 // 立即返回成功，避免飞书 webhook 超时
                 long el = System.currentTimeMillis();
@@ -175,6 +159,12 @@ public class FeishuWebhookController {
                 response.put("code", 200);
                 response.put("msg", "success");
                 return response;
+            }else if (approvalCode.equals(feishuConfig.getApprovalCodeXX())) {
+                log.info("线下价格管理系统审批事件:{}", request);
+                // 异步处理新审批代码逻辑
+
+                // 立即返回成功，避免飞书 webhook 超时
+                response.put("code", 200);
             }
 
 
@@ -198,12 +188,20 @@ public class FeishuWebhookController {
 
 
 
-
+    /**
+     * 线下价格管理订阅审批
+     */
+    @PostMapping("/subscribeXx")
+    @Anonymous
+    public AjaxResult subscribeXx() {
+        return feishuNewApprovalService.subscribeXxApproval();
+    }
 
     /**
      * 订阅审批
      */
     @PostMapping("/subscribe/{approvalCode}")
+    @Anonymous
     public AjaxResult subscribe() {
         return feishuNewApprovalService.subscribeApproval();
     }

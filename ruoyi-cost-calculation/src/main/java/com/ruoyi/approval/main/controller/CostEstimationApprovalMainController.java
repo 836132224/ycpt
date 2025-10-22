@@ -542,7 +542,6 @@ public class CostEstimationApprovalMainController extends BaseController {
     }
 
     @PostMapping("/sendMsg")
-    @Anonymous
     public AjaxResult sendMsg() {
         costEstimationApprovalMainService.sendMsgByTime();
         return AjaxResult.success("发送成功");

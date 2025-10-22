@@ -1,5 +1,6 @@
 package com.ruoyi.bipcustomer.service;
 
+import com.ruoyi.materialarchive.domain.MaterialArchive;
 import org.apache.ibatis.annotations.Param;
 
 import java.util.List;
@@ -18,4 +19,7 @@ public interface BipCustomerService {
      * @return
      */
     List<Map<String,Object>> selectMaterList(String materialCode);
+
+
+
 }
