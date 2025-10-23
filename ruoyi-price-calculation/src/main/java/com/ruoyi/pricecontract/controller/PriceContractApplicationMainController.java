@@ -4,11 +4,15 @@ import cn.hutool.core.util.IdUtil;
 import com.ruoyi.common.annotation.Log;
 import com.ruoyi.common.core.controller.BaseController;
 import com.ruoyi.common.core.domain.AjaxResult;
+import com.ruoyi.common.core.domain.entity.SysDictData;
+import com.ruoyi.common.core.domain.entity.SysDictType;
 import com.ruoyi.common.core.page.TableDataInfo;
 import com.ruoyi.common.enums.BusinessType;
+import com.ruoyi.common.utils.ApprovalNumberUtil;
 import com.ruoyi.common.utils.poi.ExcelUtil;
 import com.ruoyi.contractfile.domain.PriceContractApplicationMainFile;
 import com.ruoyi.contractfile.service.IPriceContractApplicationMainFileService;
+import com.ruoyi.feishu.service.FeishuApprovalService;
 import com.ruoyi.pricecontract.domain.PriceContractApplicationMain;
 import com.ruoyi.pricecontract.service.IPriceContractApplicationMainService;
 import com.ruoyi.pricecontractfreegift.domain.PriceContractFreeGift;
@@ -19,6 +23,10 @@ import com.ruoyi.pricecontractson.domain.PriceContractApplicationSon;
 import com.ruoyi.pricecontractson.service.IPriceContractApplicationSonService;
 import com.ruoyi.pricecontrolrule.domain.PriceControlRule;
 import com.ruoyi.pricecontrolrule.service.IPriceControlRuleService;
+import com.ruoyi.system.service.ISysDictDataService;
+import com.ruoyi.system.service.ISysDictTypeService;
+import com.ruoyi.untils.SequenceGenerator;
+import org.apache.ibatis.annotations.Param;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
@@ -26,10 +34,7 @@ import org.springframework.web.bind.annotation.*;
 import javax.servlet.http.HttpServletResponse;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.List;
-import java.util.Objects;
+import java.util.*;
 import java.util.stream.Collectors;
 
 /**
@@ -59,6 +64,23 @@ public class PriceContractApplicationMainController extends BaseController
 
     @Autowired
     private IPriceContractFreeGiftService priceContractFreeGiftService;
+
+    @Autowired
+    private FeishuApprovalService feishuApprovalService;
+
+    @Autowired
+    private ApprovalNumberUtil approvalNumberUtil;
+
+    @Autowired
+    private SequenceGenerator sequenceGenerator;
+
+    @Autowired
+    private ISysDictTypeService sysDictTypeService;
+
+    @Autowired
+    private ISysDictDataService sysDictDataService;
+
+
 
 
 
@@ -152,7 +174,42 @@ public class PriceContractApplicationMainController extends BaseController
     {
         // 主表ID生成
         long applicationMainId = IdUtil.getSnowflakeNextId();
+        Map<String, Object> params = new HashMap<>();
+        //审批编号
+        String pricecontractMainSeq = sequenceGenerator.getNextSequenceIdOfKey("pricecontract_main_seq");
+        //设置审批编号
+        priceContractApplicationMain.setApproveNo(pricecontractMainSeq);
+        //渠道
+        String channel = priceContractApplicationMain.getChannel();
+        SysDictData channelDict = new SysDictData();
+        channelDict.setDictType("price_contract_channel");
+        List<SysDictData> channelList = sysDictDataService.selectDictDataList(channelDict);
+        // 使用Stream API优化字典查找
+        String channelLabel = channelList.stream()
+                .filter(data -> channel.equals(data.getDictValue()))
+                .map(SysDictData::getDictLabel)
+                .findFirst()
+                .orElse(channel); // 如果没找到，使用原始值
 
+        //终端销售区域
+        String terminalSalesArea = priceContractApplicationMain.getTerminalSalesArea();
+        SysDictData areaDict = new SysDictData();
+        areaDict.setDictType("price_contract_terminal_sales_area");
+        List<SysDictData> areaList = sysDictDataService.selectDictDataList(areaDict);
+        // 使用Stream API优化字典查找
+        String areaLabel = areaList.stream()
+                .filter(data -> terminalSalesArea.equals(data.getDictValue()))
+                .map(SysDictData::getDictLabel)
+                .findFirst()
+                .orElse(terminalSalesArea); // 如果没找到，使用原始值
+
+        //跳转页面链接
+        String url = "www.baidu.com";
+        params.put("approvalNo", pricecontractMainSeq);
+        params.put("channel", channelLabel);
+        params.put("terminalSalesArea", areaLabel);
+        params.put("url", url);
+        feishuApprovalService.submitFormData(params);
         // 上传附件列表
         List<PriceContractApplicationMainFile> mainFiles = priceContractApplicationMain.getPriceContractApplicationMainFiles();
         if (mainFiles != null && !mainFiles.isEmpty()) {
@@ -292,9 +349,9 @@ public class PriceContractApplicationMainController extends BaseController
                 //原供货价
                 BigDecimal originalSupplyPrice = son.getOriginalSupplyPrice() == null ? BigDecimal.ZERO : son.getOriginalSupplyPrice();
                 //申请单位供货价
-                BigDecimal appliedSupplyPrice = son.getAppliedSupplyPrice();
+                BigDecimal appliedSupplyPrice = son.getAppliedSupplyPrice() == null ? BigDecimal.ZERO : son.getAppliedSupplyPrice();
                 //配赠比例
-                BigDecimal incentiveRatio = son.getIncentiveRatio();
+                BigDecimal incentiveRatio = son.getIncentiveRatio() == null ? BigDecimal.ZERO : son.getIncentiveRatio();
                 //返货比例
                 BigDecimal rebateGoodsRatio = son.getRebateGoodsRatio() == null ? BigDecimal.ZERO : son.getRebateGoodsRatio();
                 //返现金额
@@ -308,7 +365,7 @@ public class PriceContractApplicationMainController extends BaseController
                 //二手价评估结果
                 String secondHandPriceEvaluation = son.getSecondHandPriceEvaluation();
                 //申请终端销售价-大促
-                BigDecimal appliedPromoRetailPrice = son.getAppliedPromoRetailPrice();
+                BigDecimal appliedPromoRetailPrice = son.getAppliedPromoRetailPrice() == null ? BigDecimal.ZERO : son.getAppliedPromoRetailPrice();
 
                 BigDecimal mainMaterialNum = mainMaterials.stream().map(PriceContractApplicationGrandson::getQuantity).reduce(BigDecimal.ZERO, BigDecimal::add);
                 // 货返品数量计算

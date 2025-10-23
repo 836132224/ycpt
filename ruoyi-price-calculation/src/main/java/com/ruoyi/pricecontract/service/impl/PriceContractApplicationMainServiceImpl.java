@@ -3,6 +3,7 @@ package com.ruoyi.pricecontract.service.impl;
 import cn.hutool.core.util.IdUtil;
 import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.common.utils.SecurityUtils;
+import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.pricecontract.domain.PriceContractApplicationMain;
 import com.ruoyi.pricecontract.mapper.PriceContractApplicationMainMapper;
 import com.ruoyi.pricecontract.service.IPriceContractApplicationMainService;
@@ -70,9 +71,13 @@ public class PriceContractApplicationMainServiceImpl implements IPriceContractAp
         // 设置更新人和更新时间
         priceContractApplicationMain.setUpdateBy(SecurityUtils.getUsername());
         priceContractApplicationMain.setUpdateTime(DateUtils.getNowDate());
-        String pricecontractMainSeq = sequenceGenerator.getNextSequenceIdOfKey("pricecontract_main_seq");
-        //设置审批编号
-        priceContractApplicationMain.setApproveNo(pricecontractMainSeq);
+
+        if(StringUtils.isEmpty(priceContractApplicationMain.getApproveNo()) ){
+            String pricecontractMainSeq = sequenceGenerator.getNextSequenceIdOfKey("pricecontract_main_seq");
+            //设置审批编号
+            priceContractApplicationMain.setApproveNo(pricecontractMainSeq);
+        }
+
         //设置主键id,雪花 id生成
         if (priceContractApplicationMain.getId() == null || priceContractApplicationMain.getId().equals(0L)) {
             priceContractApplicationMain.setId(IdUtil.getSnowflakeNextId());
