@@ -76,4 +76,5 @@ public interface IPriceApprovalLogService
                             String approvalCode, String instanceCode,
                             String approvalComments);
 
+    List<PriceApprovalLog> getApprovalComment(String detailId);
 }

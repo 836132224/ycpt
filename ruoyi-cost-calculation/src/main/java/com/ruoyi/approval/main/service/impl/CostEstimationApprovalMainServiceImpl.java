@@ -1033,7 +1033,7 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
             SysUser sysUser = sysUserMapper.selectUserByUserName(loginName);
             //获取用户姓名
             String nickName = sysUser.getNickName();
-//            String userId = sysUser.getUserId();
+            String userId = sysUser.getUserId();
             LocalDateTime localDateTime = DateUtils.toLocalDateTime(createTime);
             LocalDateTime tomorrow = ApiWorkdayCalculator.calculateTPlusOneWorkday(localDateTime);
             Date submit = DateUtils.toDate(tomorrow);
@@ -1049,7 +1049,7 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                 Long approvalStatus = flow.getApprovalStatus();
                 if (approvalStatus == 0){
                     String msg = nickName + "小伙伴," + "有新的成本测算待处理，请于" + submitTime + "前提交成本测算！点击链接：" + generateMsgUrl(approvalNo) + "进行跳转";
-                    materialArchiveService.sendMessage(new TextMessage("37gadf6e", msg));
+                    materialArchiveService.sendMessage(new TextMessage(userId, msg));
                 }
             }
         }

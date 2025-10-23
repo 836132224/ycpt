@@ -122,4 +122,10 @@ public class PriceApprovalLogController extends BaseController
         }
         return priceApprovalLogService.detailApprovalTask(priceApprovalLog);
     }
+
+    @GetMapping("/getApprovalComment")
+    public AjaxResult getApprovalComment(String detailId){
+        List<PriceApprovalLog> priceApprovalLogs =  priceApprovalLogService.getApprovalComment(detailId);
+        return AjaxResult.success(priceApprovalLogs);
+    }
 }

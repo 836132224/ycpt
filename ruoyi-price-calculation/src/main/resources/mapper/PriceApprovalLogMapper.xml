@@ -59,6 +59,10 @@
         <include refid="selectPriceApprovalLogVo"/>
         where id = #{id}
     </select>
+    <select id="selectByLogId" resultMap="PriceApprovalLogResult">
+        <include refid="selectPriceApprovalLogVo"/>
+        where detail_id = #{detailId}
+    </select>
 
     <insert id="insertPriceApprovalLog" parameterType="PriceApprovalLog">
         insert into price_approval_log
