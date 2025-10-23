@@ -475,6 +475,12 @@ function handleSubmitForm (type) {
         })
       } else if (type == 'calculate') {
         console.log('测算成功');
+        const obj = {
+          ...mainForm.value,
+          priceContractApplicationSons: mechanismList.value.map(item => ({
+            ...item
+          }))
+        }
         calculate(obj).then(res => {
           console.log(res);
           proxy.$modal.msgSuccess('测算成功');
