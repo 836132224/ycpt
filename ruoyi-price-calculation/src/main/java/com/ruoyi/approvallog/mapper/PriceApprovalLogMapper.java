@@ -59,4 +59,6 @@ public interface PriceApprovalLogMapper
      * @return 结果
      */
     public int deletePriceApprovalLogByIds(Long[] ids);
+
+    List<PriceApprovalLog> selectByLogId(String detailId);
 }

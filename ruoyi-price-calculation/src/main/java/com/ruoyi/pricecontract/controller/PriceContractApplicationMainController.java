@@ -211,7 +211,7 @@ public class PriceContractApplicationMainController extends BaseController
         //更新二手价评估结果
         //更新毛利率评估结果
 
-        return  AjaxResult.success(applicationMainId);
+        return  AjaxResult.success(String.valueOf(applicationMainId));
 
     }
 
@@ -305,6 +305,9 @@ public class PriceContractApplicationMainController extends BaseController
                 }
 
 
+
+
+
                 //所有商品零售价求和
                 BigDecimal retailPriceSum = allMaterials.stream().map(item -> item.getRetailPrice()).reduce(BigDecimal.ZERO, BigDecimal::add);
                 //所有商品A价求和
@@ -316,6 +319,9 @@ public class PriceContractApplicationMainController extends BaseController
 
                 //所有(商品数量*规格系数)求和
                 BigDecimal totalSpecCoefficientJdNum = allMaterials.stream().map(item -> item.getQuantity().multiply(item.getMinNumber())).reduce(BigDecimal.ZERO, BigDecimal::add);
+
+                //同品(商品数量*规格系数)求和
+                BigDecimal sameProductSpecCoefficientJdNum = mainMaterials.stream().filter(item -> maxPriceMaterial.getDef10().equals(item.getDef10())).map(item -> item.getQuantity().multiply(item.getMinNumber())).reduce(BigDecimal.ZERO, BigDecimal::add);
 
 
 

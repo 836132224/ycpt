@@ -1,5 +1,6 @@
 package com.ruoyi.approvallog.service.impl;
 
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -171,6 +172,19 @@ public class PriceApprovalLogServiceImpl implements IPriceApprovalLogService
         // 4. 处理响应
         if (!response.getStatusCode().is2xxSuccessful()) {
             throw new RuntimeException("审批操作失败: " + response.getBody());
+        }
+    }
+
+    @Override
+    public List<PriceApprovalLog> getApprovalComment(String detailId) {
+        //1、根据明细id查询所有审批日志id集合
+        List<PriceApprovalLog> priceApprovalLogList = priceApprovalLogMapper.selectByLogId(detailId);
+        for (int i = 0; i < priceApprovalLogList.size(); i++) {
+            PriceApprovalLog priceApprovalLog = priceApprovalLogList.get(i);
+            //2、根据审批日志查询审批结果和审批意见
+            String judgmentResult = priceApprovalLog.getJudgmentResult();
+            String approvalComments = priceApprovalLog.getApprovalComments();
+
         }
     }
 }
