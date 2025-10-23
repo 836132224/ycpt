@@ -27,6 +27,9 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <result property="def4"    column="def4"    />
         <result property="def5"    column="def5"    />
         <result property="brandName"    column="brand_name"    />
+        <result property="materialNameTy"    column="material_name_ty"    />
+        <result property="minNumber"    column="min_number"   />
+
     </resultMap>
 
     <sql id="selectPriceControlRuleVo">
@@ -52,7 +55,9 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         price_control_rule.def3,
         price_control_rule.def4,
         price_control_rule.def5,
-        price_bip_bd_material.brand_name
+        price_bip_bd_material.brand_name,
+        price_bip_bd_material.material_name_ty,
+        price_bip_bd_material.min_number
         from
         price.price_control_rule as price_control_rule
         left join  price.price_bip_bd_material as price_bip_bd_material

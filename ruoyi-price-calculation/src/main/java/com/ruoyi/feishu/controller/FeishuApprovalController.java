@@ -219,7 +219,7 @@ public class FeishuApprovalController {
                 priceMechanismFillingMain.setMechanismStatus(0);
 
                 List<PriceMechanismFillingMain> priceMechanismFillingMains = priceMechanismFillingMainService.selectPriceMechanismFillingMainList(priceMechanismFillingMain);
-                if (priceMechanismFillingMains.size() >= 3) {
+                if (priceMechanismFillingMains.size() >= 3 && !SecurityUtils.isAdmin(SecurityUtils.getUserId()) ) {
                     return AjaxResult.error("您的填报暂存数量已经达到三次,请提交审批通过后重新填报");
                 }
                 BeanUtils.copyProperties(priceMechanismFillingRequestDto, priceMechanismFillingMain);

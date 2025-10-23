@@ -1,0 +1,200 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.pricecontractgrandson.mapper.PriceContractApplicationGrandsonMapper">
+
+    <resultMap type="PriceContractApplicationGrandson" id="PriceContractApplicationGrandsonResult">
+        <result property="id"    column="id"    />
+        <result property="sonId"    column="son_id"    />
+        <result property="mainId"    column="main_id"    />
+        <result property="parentId"    column="parent_id"    />
+        <result property="productCode"    column="product_code"    />
+        <result property="productName"    column="product_name"    />
+        <result property="productSpec"    column="product_spec"    />
+        <result property="productNature"    column="product_nature"    />
+        <result property="retailPrice"    column="retail_price"    />
+        <result property="quantity"    column="quantity"    />
+        <result property="totalInventory"    column="total_inventory"    />
+        <result property="targetSalesVolume"    column="target_sales_volume"    />
+        <result property="priceA"    column="price_a"    />
+        <result property="secondHandPrice"    column="second_hand_price"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="delFlag"    column="del_flag"    />
+        <result property="def1"    column="def1"    />
+        <result property="def2"    column="def2"    />
+        <result property="def3"    column="def3"    />
+        <result property="def4"    column="def4"    />
+        <result property="def5"    column="def5"    />
+        <result property="def6"    column="def6"    />
+        <result property="def7"    column="def7"    />
+        <result property="def8"    column="def8"    />
+        <result property="def9"    column="def9"    />
+        <result property="def10"    column="def10"    />
+    </resultMap>
+
+    <sql id="selectPriceContractApplicationGrandsonVo">
+        select id, son_id, main_id, parent_id, product_code, product_name, product_spec, product_nature, retail_price, quantity, total_inventory, target_sales_volume, price_a, second_hand_price, create_by, create_time, update_by, update_time, del_flag, def1, def2, def3, def4, def5, def6, def7, def8, def9, def10 from price_contract_application_grandson
+    </sql>
+
+    <select id="selectPriceContractApplicationGrandsonList" parameterType="PriceContractApplicationGrandson" resultMap="PriceContractApplicationGrandsonResult">
+        <include refid="selectPriceContractApplicationGrandsonVo"/>
+        <where>
+            and del_flag = '0'
+            <if test="sonId != null "> and son_id = #{sonId}</if>
+            <if test="mainId != null "> and main_id = #{mainId}</if>
+            <if test="parentId != null "> and parent_id = #{parentId}</if>
+            <if test="productCode != null  and productCode != ''"> and product_code = #{productCode}</if>
+            <if test="productName != null  and productName != ''"> and product_name like concat('%', #{productName}, '%')</if>
+            <if test="productSpec != null  and productSpec != ''"> and product_spec = #{productSpec}</if>
+            <if test="productNature != null  and productNature != ''"> and product_nature = #{productNature}</if>
+            <if test="retailPrice != null "> and retail_price = #{retailPrice}</if>
+            <if test="quantity != null "> and quantity = #{quantity}</if>
+            <if test="totalInventory != null "> and total_inventory = #{totalInventory}</if>
+            <if test="targetSalesVolume != null "> and target_sales_volume = #{targetSalesVolume}</if>
+            <if test="priceA != null "> and price_a = #{priceA}</if>
+            <if test="secondHandPrice != null "> and second_hand_price = #{secondHandPrice}</if>
+            <if test="def1 != null  and def1 != ''"> and def1 = #{def1}</if>
+            <if test="def2 != null  and def2 != ''"> and def2 = #{def2}</if>
+            <if test="def3 != null  and def3 != ''"> and def3 = #{def3}</if>
+            <if test="def4 != null  and def4 != ''"> and def4 = #{def4}</if>
+            <if test="def5 != null  and def5 != ''"> and def5 = #{def5}</if>
+            <if test="def6 != null  and def6 != ''"> and def6 = #{def6}</if>
+            <if test="def7 != null  and def7 != ''"> and def7 = #{def7}</if>
+            <if test="def8 != null  and def8 != ''"> and def8 = #{def8}</if>
+            <if test="def9 != null  and def9 != ''"> and def9 = #{def9}</if>
+            <if test="def10 != null  and def10 != ''"> and def10 = #{def10}</if>
+        </where>
+    </select>
+
+    <select id="selectPriceContractApplicationGrandsonById" parameterType="Long" resultMap="PriceContractApplicationGrandsonResult">
+        <include refid="selectPriceContractApplicationGrandsonVo"/>
+        where id = #{id}
+        and del_flag = '0'
+    </select>
+
+    <insert id="insertPriceContractApplicationGrandson" parameterType="PriceContractApplicationGrandson">
+        insert into price_contract_application_grandson
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="id != null">id,</if>
+            <if test="sonId != null">son_id,</if>
+            <if test="mainId != null">main_id,</if>
+            <if test="parentId != null">parent_id,</if>
+            <if test="productCode != null and productCode != ''">product_code,</if>
+            <if test="productName != null and productName != ''">product_name,</if>
+            <if test="productSpec != null and productSpec != ''">product_spec,</if>
+            <if test="productNature != null and productNature != ''">product_nature,</if>
+            <if test="retailPrice != null">retail_price,</if>
+            <if test="quantity != null">quantity,</if>
+            <if test="totalInventory != null">total_inventory,</if>
+            <if test="targetSalesVolume != null">target_sales_volume,</if>
+            <if test="priceA != null">price_a,</if>
+            <if test="secondHandPrice != null">second_hand_price,</if>
+<!--            price_a,-->
+<!--            second_hand_price,-->
+            <if test="createBy != null and createBy != ''">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null and updateBy != ''">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="delFlag != null">del_flag,</if>
+            <if test="def1 != null and def1 != ''">def1,</if>
+            <if test="def2 != null and def2 != ''">def2,</if>
+            <if test="def3 != null and def3 != ''">def3,</if>
+            <if test="def4 != null and def4 != ''">def4,</if>
+            <if test="def5 != null and def5 != ''">def5,</if>
+            <if test="def6 != null and def6 != ''">def6,</if>
+            <if test="def7 != null and def7 != ''">def7,</if>
+            <if test="def8 != null and def8 != ''">def8,</if>
+            <if test="def9 != null and def9 != ''">def9,</if>
+            <if test="def10 != null and def10 != ''">def10,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="id != null">#{id},</if>
+            <if test="sonId != null">#{sonId},</if>
+            <if test="mainId != null">#{mainId},</if>
+            <if test="parentId != null">#{parentId},</if>
+            <if test="productCode != null and productCode != ''">#{productCode},</if>
+            <if test="productName != null and productName != ''">#{productName},</if>
+            <if test="productSpec != null and productSpec != ''">#{productSpec},</if>
+            <if test="productNature != null and productNature != ''">#{productNature},</if>
+            <if test="retailPrice != null">#{retailPrice},</if>
+            <if test="quantity != null">#{quantity},</if>
+            <if test="totalInventory != null">#{totalInventory},</if>
+            <if test="targetSalesVolume != null">#{targetSalesVolume},</if>
+            <if test="priceA != null">#{priceA},</if>
+            <if test="secondHandPrice != null">#{secondHandPrice},</if>
+<!--            IFNULL((SELECT a_price_control from price.price_control_rule where del_flag = '0' and material_code = #{productCode} and promotion_level_key = '4' limit 1), 0),-->
+<!--            IFNULL((SELECT promotion_price_control from price.price_control_rule where del_flag = '0' and material_code = #{productCode} and promotion_level_key = '4' limit 1), 0),-->
+            <if test="createBy != null and createBy != ''">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null and updateBy != ''">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="delFlag != null">#{delFlag},</if>
+            <if test="def1 != null and def1 != ''">#{def1},</if>
+            <if test="def2 != null and def2 != ''">#{def2},</if>
+            <if test="def3 != null and def3 != ''">#{def3},</if>
+            <if test="def4 != null and def4 != ''">#{def4},</if>
+            <if test="def5 != null and def5 != ''">#{def5},</if>
+            <if test="def6 != null and def6 != ''">#{def6},</if>
+            <if test="def7 != null and def7 != ''">#{def7},</if>
+            <if test="def8 != null and def8 != ''">#{def8},</if>
+            <if test="def9 != null and def9 != ''">#{def9},</if>
+            <if test="def10 != null and def10 != ''">#{def10},</if>
+         </trim>
+    </insert>
+
+    <update id="updatePriceContractApplicationGrandson" parameterType="PriceContractApplicationGrandson">
+        update price_contract_application_grandson
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="sonId != null">son_id = #{sonId},</if>
+            <if test="mainId != null">main_id = #{mainId},</if>
+            <if test="parentId != null">parent_id = #{parentId},</if>
+            <if test="productCode != null and productCode != ''">product_code = #{productCode},</if>
+            <if test="productName != null and productName != ''">product_name = #{productName},</if>
+            <if test="productSpec != null and productSpec != ''">product_spec = #{productSpec},</if>
+            <if test="productNature != null and productNature != ''">product_nature = #{productNature},</if>
+            <if test="retailPrice != null">retail_price = #{retailPrice},</if>
+            <if test="quantity != null">quantity = #{quantity},</if>
+            <if test="totalInventory != null">total_inventory = #{totalInventory},</if>
+            <if test="targetSalesVolume != null">target_sales_volume = #{targetSalesVolume},</if>
+            <if test="priceA != null">price_a = #{priceA},</if>
+            <if test="secondHandPrice != null">second_hand_price = #{secondHandPrice},</if>
+            <!--<if test="createBy != null and createBy != ''">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>-->
+            <if test="updateBy != null and updateBy != ''">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="delFlag != null">del_flag = #{delFlag},</if>
+            <if test="def1 != null and def1 != ''">def1 = #{def1},</if>
+            <if test="def2 != null and def2 != ''">def2 = #{def2},</if>
+            <if test="def3 != null and def3 != ''">def3 = #{def3},</if>
+            <if test="def4 != null and def4 != ''">def4 = #{def4},</if>
+            <if test="def5 != null and def5 != ''">def5 = #{def5},</if>
+            <if test="def6 != null and def6 != ''">def6 = #{def6},</if>
+            <if test="def7 != null and def7 != ''">def7 = #{def7},</if>
+            <if test="def8 != null and def8 != ''">def8 = #{def8},</if>
+            <if test="def9 != null and def9 != ''">def9 = #{def9},</if>
+            <if test="def10 != null and def10 != ''">def10 = #{def10},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <update id="deletePriceContractApplicationGrandsonById" parameterType="Long">
+        update price_contract_application_grandson
+        set del_flag = '1',
+        update_time = now()
+        where id = #{id}
+    </update>
+
+    <delete id="deletePriceContractApplicationGrandsonByIds" parameterType="String">
+        update price_contract_application_grandson
+        set del_flag = '1',
+        update_time = now()
+        where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

@@ -22,6 +22,7 @@ public class PriceContractApplicationMainFile extends BaseEntity
 
     /** 合同主表-主键ID（外键） */
     @Excel(name = "合同主表-主键ID", readConverterExp = "外=键")
+    @JsonFormat(shape = JsonFormat.Shape.STRING)
     private Long contractApplicationMainId;
 
     /** 文件后缀 */

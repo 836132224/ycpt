@@ -1,10 +1,14 @@
 package com.ruoyi.pricecontract.domain;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
-import org.apache.commons.lang3.builder.ToStringBuilder;
-import org.apache.commons.lang3.builder.ToStringStyle;
 import com.ruoyi.common.annotation.Excel;
 import com.ruoyi.common.core.domain.BaseEntity;
+import com.ruoyi.contractfile.domain.PriceContractApplicationMainFile;
+import com.ruoyi.pricecontractson.domain.PriceContractApplicationSon;
+import org.apache.commons.lang3.builder.ToStringBuilder;
+import org.apache.commons.lang3.builder.ToStringStyle;
+
+import java.util.List;
 
 /**
  * 合同价格申请主表对象 price_contract_application_main
@@ -90,6 +94,14 @@ public class PriceContractApplicationMain extends BaseEntity
     /** 预留字段10 */
     @Excel(name = "预留字段10")
     private String def10;
+
+    /** 合同价格申请主表附件集合 */
+    private List<PriceContractApplicationMainFile> priceContractApplicationMainFiles;
+
+    /** 合同价格申请子表集合 */
+    private List<PriceContractApplicationSon> priceContractApplicationSons;
+
+
 
     public void setId(Long id) 
     {
@@ -279,6 +291,22 @@ public class PriceContractApplicationMain extends BaseEntity
     public String getDef10() 
     {
         return def10;
+    }
+
+    public List<PriceContractApplicationMainFile> getPriceContractApplicationMainFiles() {
+        return priceContractApplicationMainFiles;
+    }
+
+    public void setPriceContractApplicationMainFiles(List<PriceContractApplicationMainFile> priceContractApplicationMainFiles) {
+        this.priceContractApplicationMainFiles = priceContractApplicationMainFiles;
+    }
+
+    public List<PriceContractApplicationSon> getPriceContractApplicationSons() {
+        return priceContractApplicationSons;
+    }
+
+    public void setPriceContractApplicationSons(List<PriceContractApplicationSon> priceContractApplicationSons) {
+        this.priceContractApplicationSons = priceContractApplicationSons;
     }
 
     @Override

@@ -36,6 +36,8 @@ public interface IPriceContractApplicationMainService
      */
     public int insertPriceContractApplicationMain(PriceContractApplicationMain priceContractApplicationMain);
 
+
+
     /**
      * 修改合同价格申请主表
      * 

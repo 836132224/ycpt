@@ -68,6 +68,8 @@ public class PriceContractApplicationSonServiceImpl implements IPriceContractApp
         if (priceContractApplicationSon.getId() == null || priceContractApplicationSon.getId().equals(0L)) {
             priceContractApplicationSon.setId(IdUtil.getSnowflakeNextId());
         }
+
+        //插入合同价格申请子信息 -- 机制明细
         return priceContractApplicationSonMapper.insertPriceContractApplicationSon(priceContractApplicationSon);
     }
 

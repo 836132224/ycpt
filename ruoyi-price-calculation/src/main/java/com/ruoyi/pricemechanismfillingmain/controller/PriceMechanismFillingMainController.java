@@ -246,7 +246,7 @@ public class PriceMechanismFillingMainController extends BaseController {
         query.setUserId(SecurityUtils.getUserId());
         query.setMechanismStatus(0); // 0表示暂存状态
         List<PriceMechanismFillingMain> tempSaves = priceMechanismFillingMainService.selectPriceMechanismFillingMainList(query);
-        return tempSaves.size() >= MAX_TEMP_SAVE_COUNT;
+        return (tempSaves.size() >= MAX_TEMP_SAVE_COUNT && !SecurityUtils.isAdmin(SecurityUtils.getUserId()));
     }
 
 

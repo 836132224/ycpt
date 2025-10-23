@@ -3,11 +3,13 @@ package com.ruoyi.pricecontractson.domain;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.ruoyi.common.annotation.Excel;
 import com.ruoyi.common.core.domain.BaseEntity;
+import com.ruoyi.pricecontractgrandson.domain.PriceContractApplicationGrandson;
 import org.apache.commons.lang3.builder.ToStringBuilder;
 import org.apache.commons.lang3.builder.ToStringStyle;
 
 import java.math.BigDecimal;
 import java.util.Date;
+import java.util.List;
 
 /**
  * 合同价格申请子对象 price_contract_application_son
@@ -24,6 +26,7 @@ public class PriceContractApplicationSon extends BaseEntity
     private Long id;
 
     /** 合同主表-主键ID（外键） */
+    @JsonFormat(shape = JsonFormat.Shape.STRING)
     @Excel(name = "合同主表-主键ID", readConverterExp = "外=键")
     private Long contractApplicationMainId;
 
@@ -191,6 +194,10 @@ public class PriceContractApplicationSon extends BaseEntity
     /** 预留字段10 */
     @Excel(name = "预留字段10")
     private String def10;
+
+    /** 子表-合同价格申请商品明细集合 */
+    private List<PriceContractApplicationGrandson> priceContractApplicationGrandsons;
+
 
     public void setId(Long id) 
     {
@@ -620,6 +627,15 @@ public class PriceContractApplicationSon extends BaseEntity
     public String getDef10() 
     {
         return def10;
+    }
+
+
+    public List<PriceContractApplicationGrandson> getPriceContractApplicationGrandsons() {
+        return priceContractApplicationGrandsons;
+    }
+
+    public void setPriceContractApplicationGrandsons(List<PriceContractApplicationGrandson> priceContractApplicationGrandsons) {
+        this.priceContractApplicationGrandsons = priceContractApplicationGrandsons;
     }
 
     @Override
