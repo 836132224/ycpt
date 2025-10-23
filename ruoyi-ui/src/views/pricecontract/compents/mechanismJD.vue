@@ -31,7 +31,7 @@
           </el-col>
           <el-col :span="12">
             <el-form-item label="原供货价" prop="originalSupplyPrice">
-              <el-input v-model="form.originalSupplyPrice" placeholder="请输入原供货价" type="number" />
+              <el-input v-model="form.originalSupplyPrice" placeholder="请输入原供货价" type="number" :min="0" />
             </el-form-item>
 
           </el-col>
@@ -42,7 +42,7 @@
           </el-col> -->
           <el-col :span="12">
             <el-form-item label="申请单位供货价" prop="appliedSupplyPrice">
-              <el-input v-model="form.appliedSupplyPrice" placeholder="请输入申请单位供货价" type="number" />
+              <el-input v-model="form.appliedSupplyPrice" placeholder="请输入申请单位供货价" type="number" :min="0" />
             </el-form-item>
           </el-col>
           <!-- <el-col :span="12">
@@ -64,12 +64,17 @@
           </el-col> -->
           <el-col :span="12">
             <el-form-item label="经销商毛保比例" prop="distributorGrossMarginGuarantee">
-              <el-input v-model="form.distributorGrossMarginGuarantee" placeholder="请输入经销商毛保比例" type="number" />
+              <el-input v-model="form.distributorGrossMarginGuarantee" placeholder="请输入经销商毛保比例" type="number" :min="0"
+                :max="100">
+                <template #suffix>
+                  %
+                </template>
+              </el-input>
             </el-form-item>
           </el-col>
           <el-col :span="12">
             <el-form-item label="申请终端销售价-日常" prop="appliedDailyRetailPrice">
-              <el-input v-model="form.appliedDailyRetailPrice" placeholder="请输入申请终端销售价-日常" type="number" />
+              <el-input v-model="form.appliedDailyRetailPrice" placeholder="请输入申请终端销售价-日常" type="number" :min="0" />
             </el-form-item>
 
           </el-col>
@@ -81,7 +86,7 @@
           </el-col>
           <el-col :span="12">
             <el-form-item label="申请终端销售价-大促" prop="appliedPromoRetailPrice">
-              <el-input v-model="form.appliedPromoRetailPrice" placeholder="请输入申请终端销售价-大促" type="number" />
+              <el-input v-model="form.appliedPromoRetailPrice" placeholder="请输入申请终端销售价-大促" type="number" :min="0" />
             </el-form-item>
 
           </el-col>
@@ -152,14 +157,22 @@ const { price_contract_business_scenario } = proxy.useDict('price_contract_busin
 const title = defineModel("title", "新增京东")
 const open = defineModel("open", false)
 const editForm = defineModel("editForm", {})
+const validateRoi = (rule, value, callback) => {
+  const regex = /^(?:\d+(?:\.\d{1,2})?)?$/; // 正则表达式，匹配整数或两位小数
+  if (!regex.test(value)) {
+    callback(new Error('只能输入数字格式，小数保留2位'));
+  } else {
+    callback()
+  }
+}
 const data = reactive({
   rules: {
     businessScenario: [{ required: true, message: '请输入业务场景', trigger: 'blur' }],
     customerName: [{ required: true, message: '请输入客户名称', trigger: 'change' }],
-    originalSupplyPrice: [{ required: true, message: '请输入原始供货价', trigger: 'blur' }],
+    originalSupplyPrice: [{ required: true, message: '请输入原供货价', trigger: 'blur' }, { validator: validateRoi, message: '只能输入数字格式，小数保留2位', trigger: 'blur' }],
     originalSupplyDiscount: [{ required: true, message: '请输入原始供货折扣', trigger: 'blur' }],
     terminalSalesChannel: [{ required: true, message: '请输入终端销售渠道', trigger: 'blur' }],
-    appliedSupplyPrice: [{ required: true, message: '请输入申请单位供货价', trigger: 'blur' }],
+    appliedSupplyPrice: [{ required: true, message: '请输入申请单位供货价', trigger: 'blur' }, { validator: validateRoi, message: '只能输入数字格式，小数保留2位', trigger: 'blur' }],
     appliedSupplyDiscount: [{ required: true, message: '请输入申请供货折扣', trigger: 'blur' }],
     incentiveType: [{ required: true, message: '请输入配赠类型', trigger: 'change' }],
     incentiveRatio: [{ required: true, message: '请输入配赠比例', trigger: 'blur' }],
@@ -169,12 +182,12 @@ const data = reactive({
     appliedTerminalPolicy: [{ required: true, message: '请输入终端销售政策', trigger: 'blur' }],
     supplyFloorPrice: [{ required: true, message: '请输入供货底价', trigger: 'blur' }],
     supplyFloorDiscountRate: [{ required: true, message: '请输入供货底价折扣率', trigger: 'blur' }],
-    distributorGrossMarginGuarantee: [{ required: true, message: '请输入分销商毛利率保障', trigger: 'blur' }],
+    distributorGrossMarginGuarantee: [{ required: true, message: '请输入经销商毛保比例', trigger: 'blur' }, { validator: validateRoi, message: '只能输入数字格式，小数保留2位', trigger: 'blur' }],
     channelPartnerGrossMarginGuarantee: [{ required: true, message: '请输入渠道伙伴毛利率保障', trigger: 'blur' }],
     minPriceForGmg: [{ required: true, message: '请输入最小价格保障', trigger: 'blur' }],
-    appliedDailyRetailPrice: [{ required: true, message: '请输入申请终端销售价-日常', trigger: 'blur' }],
+    appliedDailyRetailPrice: [{ required: true, message: '请输入申请终端销售价-日常', trigger: 'blur' }, { validator: validateRoi, message: '只能输入数字格式，小数保留2位', trigger: 'blur' }],
     appliedDailyMechanism: [{ required: true, message: '请输入申请终端销售机制-日常', trigger: 'blur' }],
-    appliedPromoRetailPrice: [{ required: true, message: '请输入申请终端销售价-大促', trigger: 'blur' }],
+    appliedPromoRetailPrice: [{ required: true, message: '请输入申请终端销售价-大促', trigger: 'blur' }, { validator: validateRoi, message: '只能输入数字格式，小数保留2位', trigger: 'blur' }],
     appliedPromoMechanism: [{ required: true, message: '请输入申请终端销售机制-大促', trigger: 'blur' }],
     effectiveStartTime: [{ required: true, message: '请输入执行开始时间', trigger: 'change' }],
     effectiveEndTime: [{ required: true, message: '请输入执行结束时间', trigger: 'change' }],

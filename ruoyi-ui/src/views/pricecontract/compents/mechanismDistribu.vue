@@ -20,7 +20,7 @@
           </el-col>
           <el-col :span="12">
             <el-form-item label="申请单位供货价" prop="appliedSupplyPrice">
-              <el-input v-model="form.appliedSupplyPrice" placeholder="请输入申请单位供货价" type="number" />
+              <el-input v-model="form.appliedSupplyPrice" placeholder="请输入申请单位供货价" type="number" :min="0" />
             </el-form-item>
           </el-col>
           <!-- <el-col :span="12">
@@ -38,12 +38,16 @@
           </el-col>
           <el-col :span="12" v-if="form.rebateMethod === '1'">
             <el-form-item label="返货比例" prop="rebateGoodsRatio">
-              <el-input v-model="form.rebateGoodsRatio" placeholder="请输入返货比例" />
+              <el-input v-model="form.rebateGoodsRatio" placeholder="请输入返货比例" type="number" :min="0" :max="100">
+                <template #suffix>
+                  %
+                </template>
+              </el-input>
             </el-form-item>
           </el-col>
           <el-col :span="12" v-if="form.rebateMethod === '2'">
             <el-form-item label="返现金额" prop="rebateCashAmount">
-              <el-input v-model="form.rebateCashAmount" placeholder="请输入返现金额" />
+              <el-input v-model="form.rebateCashAmount" placeholder="请输入返现金额" type="number" :min="0" />
             </el-form-item>
           </el-col>
           <!-- <el-col :span="12">
@@ -58,12 +62,22 @@
           </el-col> -->
           <el-col :span="12">
             <el-form-item label="经销商毛保比例" prop="distributorGrossMarginGuarantee">
-              <el-input v-model="form.distributorGrossMarginGuarantee" placeholder="请输入经销商毛保比例" type="number" />
+              <el-input v-model="form.distributorGrossMarginGuarantee" placeholder="请输入经销商毛保比例" type="number" :min="0"
+                :max="100">
+                <template #suffix>
+                  %
+                </template>
+              </el-input>
             </el-form-item>
           </el-col>
           <el-col :span="12">
             <el-form-item label="渠道商毛保比例" prop="channelPartnerGrossMarginGuarantee">
-              <el-input v-model="form.channelPartnerGrossMarginGuarantee" placeholder="请输入渠道商毛保比例" type="number" />
+              <el-input v-model="form.channelPartnerGrossMarginGuarantee" placeholder="请输入渠道商毛保比例" type="number"
+                :min="0" :max="100">
+                <template #suffix>
+                  %
+                </template>
+              </el-input>
             </el-form-item>
           </el-col>
           <!-- <el-col :span="12">
@@ -73,7 +87,7 @@
           </el-col> -->
           <el-col :span="12">
             <el-form-item label="申请终端销售价-日常" prop="appliedDailyRetailPrice">
-              <el-input v-model="form.appliedDailyRetailPrice" placeholder="请输入申请终端销售价-日常" type="number" />
+              <el-input v-model="form.appliedDailyRetailPrice" placeholder="请输入申请终端销售价-日常" type="number" :min="0" />
             </el-form-item>
 
           </el-col>
@@ -84,7 +98,7 @@
           </el-col>
           <el-col :span="12">
             <el-form-item label="申请终端销售价-大促" prop="appliedPromoRetailPrice">
-              <el-input v-model="form.appliedPromoRetailPrice" placeholder="请输入申请终端销售价-大促" type="number" />
+              <el-input v-model="form.appliedPromoRetailPrice" placeholder="请输入申请终端销售价-大促" type="number" :min="0" />
             </el-form-item>
 
           </el-col>
@@ -96,15 +110,13 @@
           <el-col :span="12">
             <el-form-item label="执行开始时间" prop="effectiveStartTime">
               <el-date-picker clearable v-model="form.effectiveStartTime" type="date" value-format="YYYY-MM-DD"
-                placeholder="请选择执行开始时间">
-              </el-date-picker>
+                placeholder="请选择执行开始时间" style="width: 100%" />
             </el-form-item>
           </el-col>
           <el-col :span="12">
             <el-form-item label="执行结束时间" prop="effectiveEndTime">
               <el-date-picker clearable v-model="form.effectiveEndTime" type="date" value-format="YYYY-MM-DD"
-                placeholder="请选择执行结束时间">
-              </el-date-picker>
+                placeholder="请选择执行结束时间" style="width: 100%" />
             </el-form-item>
           </el-col>
           <el-col :span="12">
@@ -151,23 +163,31 @@ const { offline_rebate_method } = proxy.useDict('offline_rebate_method');
 const title = defineModel("title", "新增分销")
 const open = defineModel("open", false)
 const editForm = defineModel("editForm", {})
+const validateRoi = (rule, value, callback) => {
+  const regex = /^(?:\d+(?:\.\d{1,2})?)?$/; // 正则表达式，匹配整数或两位小数
+  if (!regex.test(value)) {
+    callback(new Error('只能输入数字格式，小数保留2位'));
+  } else {
+    callback()
+  }
+}
 const data = reactive({
   rules: {
     customerName: [{ required: true, message: '请输入客户名称', trigger: 'change' }],
     terminalSalesChannel: [{ required: true, message: '请输入终端销售渠道', trigger: 'blur' }],
-    appliedSupplyPrice: [{ required: true, message: '请输入申请销售价', trigger: 'blur' }],
-    appliedSupplyDiscount: [{ required: true, message: '请输入申请销售折扣', trigger: 'blur' }],
+    appliedSupplyPrice: [{ required: true, message: '请输入申请单位供货价', trigger: 'blur' }, { validator: validateRoi, message: '只能输入数字格式，小数保留2位', trigger: 'blur' }],
+    appliedSupplyDiscount: [{ required: true, message: '请输入申请销售折扣', trigger: 'blur' }, { validator: validateRoi, message: '只能输入数字格式，小数保留2位', trigger: 'blur' }],
     rebateMethod: [{ required: true, message: '请输入返利方式', trigger: 'change' }],
-    rebateGoodsRatio: [{ required: true, message: '请输入返货比例', trigger: 'blur' }],
-    rebateCashAmount: [{ required: true, message: '请输入返现金额', trigger: 'blur' }],
+    rebateGoodsRatio: [{ required: true, message: '请输入返货比例', trigger: 'blur' }, { validator: validateRoi, message: '只能输入数字格式，小数保留2位', trigger: 'blur' }],
+    rebateCashAmount: [{ required: true, message: '请输入返现金额', trigger: 'blur' }, { validator: validateRoi, message: '只能输入数字格式，小数保留2位', trigger: 'blur' }],
     supplyFloorPrice: [{ required: true, message: '请输入供货底价', trigger: 'blur' }],
     supplyFloorDiscountRate: [{ required: true, message: '请输入供货底价折扣率', trigger: 'blur' }],
-    distributorGrossMarginGuarantee: [{ required: true, message: '请输入分销商毛利率保障', trigger: 'blur' }],
-    channelPartnerGrossMarginGuarantee: [{ required: true, message: '请输入渠道伙伴毛利率保障', trigger: 'blur' }],
+    distributorGrossMarginGuarantee: [{ required: true, message: '请输入经销商毛保比例', trigger: 'blur' }, { validator: validateRoi, message: '只能输入数字格式，小数保留2位', trigger: 'blur' }],
+    channelPartnerGrossMarginGuarantee: [{ required: true, message: '请输入渠道商毛保比例', trigger: 'blur' }, { validator: validateRoi, message: '只能输入数字格式，小数保留2位', trigger: 'blur' }],
     minPriceForGmg: [{ required: true, message: '请输入最小价格保障', trigger: 'blur' }],
-    appliedDailyRetailPrice: [{ required: true, message: '请输入申请终端销售价-日常', trigger: 'blur' }],
+    appliedDailyRetailPrice: [{ required: true, message: '请输入申请终端销售价-日常', trigger: 'blur' }, { validator: validateRoi, message: '只能输入数字格式，小数保留2位', trigger: 'blur' }],
     appliedDailyMechanism: [{ required: true, message: '请输入申请终端销售机制-日常', trigger: 'blur' }],
-    appliedPromoRetailPrice: [{ required: true, message: '请输入申请终端销售价-大促', trigger: 'blur' }],
+    appliedPromoRetailPrice: [{ required: true, message: '请输入申请终端销售价-大促', trigger: 'blur' }, { validator: validateRoi, message: '只能输入数字格式，小数保留2位', trigger: 'blur' }],
     appliedPromoMechanism: [{ required: true, message: '请输入申请终端销售机制-大促', trigger: 'blur' }],
     effectiveStartTime: [{ required: true, message: '请输入执行开始时间', trigger: 'change' }],
     effectiveEndTime: [{ required: true, message: '请输入执行结束时间', trigger: 'change' }],

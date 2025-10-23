@@ -40,33 +40,33 @@
           </el-col>
           <el-col :span="12" v-if="form.productNature != 3">
             <el-form-item label="数量" prop="quantity">
-              <el-input v-model="form.quantity" placeholder="请输入数量" type="number" />
+              <el-input v-model="form.quantity" placeholder="请输入数量" type="number" :min="0" />
             </el-form-item>
           </el-col>
           <!--  -->
-          <el-col :span="12" v-if="channelType == '2'">
+          <el-col :span="12" v-if="mainform.channel == '2'">
             <el-form-item label="库存总量" prop="totalInventory">
               <el-tooltip class="box-item" effect="customized" content="若因效期问题调整价格，请填写该项；库存总量含电商仓、菜鸟仓、产成品大库的库存可销售数量"
                 placement="top">
-                <el-input v-model="form.totalInventory" placeholder="请输入库存总量" type="number" />
+                <el-input v-model="form.totalInventory" placeholder="请输入库存总量" type="number" :min="0" />
               </el-tooltip>
             </el-form-item>
 
           </el-col>
-          <el-col :span="12" v-if="channelType == '2' && shouldShowContent">
+          <el-col :span="12" v-if="mainform.channel == '2' && shouldShowContent">
             <el-form-item label="目标销售量" prop="targetSalesVolume">
               <el-tooltip class="box-item" effect="customized" content="若因效期问题调整价格，请填写该项" placement="top">
-                <el-input v-model="form.targetSalesVolume" placeholder="请输入目标销售量" type="number" />
+                <el-input v-model="form.targetSalesVolume" placeholder="请输入目标销售量" type="number" :min="0" />
               </el-tooltip>
             </el-form-item>
           </el-col>
-          <el-col :span="12" v-if="channelType != '3'">
+          <el-col :span="12" v-if="mainform.channel != '3'">
             <el-form-item label="A价" prop="priceA">
               <el-input v-model="form.priceA" placeholder="请输入A价" disabled />
             </el-form-item>
 
           </el-col>
-          <el-col :span="12" v-if="channelType == '3' && terminalSalesArea != '2'">
+          <el-col :span="12" v-if="!(mainform.channel == '3' && mainform.terminalSalesArea == '2')">
             <el-form-item label="二手价" prop="secondHandPrice">
               <el-input v-model="form.secondHandPrice" placeholder="请输入二手价" disabled />
             </el-form-item>
@@ -92,13 +92,15 @@ const { proxy } = getCurrentInstance();
 const { price_contract_product_nature } = proxy.useDict('price_contract_product_nature');
 const title = defineModel("title", "新增产品")
 const open = defineModel("open", false)
-const channelType = defineModel("channelType", '1')
-const terminalSalesArea = defineModel("terminalSalesArea", '1')
 const editForm = defineModel("editForm", {
   type: Object,
   default: () => ({})
 })
 const mainform = ref({
+  terminalSalesArea: null,
+  channel: null,
+})
+const mainProform = ref({
   businessScenario: null,
 })
 const data = reactive({
@@ -215,22 +217,33 @@ async function handleChange () {
     return
   }
   console.log(res.rows);
-  form.value.priceA = String(res.rows[0].aPriceControl)
-  form.value.secondHandPrice = String(res.rows[0].promotionPriceControl)
+  if (mainform.value.channel != '3') {
+    form.value.priceA = String(res.rows[0].aPriceControl)
+  } else {
+    form.value.priceA = 0
+  }
+  if (!(mainform.value.channel == '3' && mainform.value.terminalSalesArea == '2')) {
+    form.value.secondHandPrice = String(res.rows[0].promotionPriceControl)
+  } else {
+    form.value.secondHandPrice = 0
+  }
 }
 function handleChangeNature () {
   if (form.value.productNature == 3) {
     form.value.quantity = null
   }
 }
-function emitDate (val) {
+function emitProDate (val) {
+  mainProform.value = Object.assign({}, mainProform.value, val)
+}
+function emitMainDate (val) {
   mainform.value = Object.assign({}, mainform.value, val)
 }
 
-
 defineExpose({
   resetForm,
-  emitDate
+  emitProDate,
+  emitMainDate
 })
 </script>
 <style>

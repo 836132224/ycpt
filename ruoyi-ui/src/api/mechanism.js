@@ -24,3 +24,12 @@ export function getDetail(data) {
     data: data
   })
 }
+
+// /pricecontract/main/calculate
+export function calculate(data) {
+  return request({
+    url: '/pricecontract/main/calculate',
+    method: 'post',
+    data: data
+  })
+}
