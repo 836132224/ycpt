@@ -1,9 +1,87 @@
 <template>
   <div class="app-container">
-    <mechanismItem @addMain="handleAddMain" @submitForm="handleSubmitForm"></mechanismItem>
+    <el-form ref="mainRef" :model="mainForm" :rules="mainRules" label-width="120px">
+      <el-row :gutter="20">
+        <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="6">
+          <el-form-item label="申请人">
+            {{ userStore.userInfo.nickName }}
+          </el-form-item>
+        </el-col>
+        <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="6">
+          <el-form-item label="申请部门">
+            {{ userStore.userInfo.dept.deptName }}
+          </el-form-item>
+        </el-col>
+        <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="6">
+          <el-form-item label="渠道" prop="channel">
+            <el-select v-model="mainForm.channel" placeholder="请选择渠道" clearable>
+              <el-option v-for="dict in price_contract_channel" :key="dict.value" :label="dict.label"
+                :value="dict.value"></el-option>
+            </el-select>
+          </el-form-item>
+        </el-col>
+        <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="6">
+          <el-form-item label="终端销售区域" prop="terminalSalesArea">
+            <el-select v-model="mainForm.terminalSalesArea" placeholder="请选择终端销售区域" clearable>
+              <el-option v-for="dict in price_contract_terminal_sales_area" :key="dict.value" :label="dict.label"
+                :value="dict.value"></el-option>
+            </el-select>
+          </el-form-item>
+        </el-col>
 
+        <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="6">
+          <el-form-item label="业务背景" prop="businessBackground">
+            <el-input v-model="mainForm.businessBackground" type="textarea" placeholder="请输入内容" />
+          </el-form-item>
+        </el-col>
+        <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="6">
+          <el-form-item label="上传附件" prop="priceContractApplicationMainFiles">
+            <div style="display: flex;justify-content: flex-start;">
+              <el-upload :action="upload.url" accept=".doc,.docx,.xlsx,.xls,.jpg,.jpeg,.png,.pdf" :auto-upload="true"
+                :on-progress="handleFileUploadProgress" :on-success="handleFileSuccess" ref="uploadRef"
+                :on-error="handleFileError" :headers="upload.headers" :show-file-list="false" multiple>
+                <el-button type="primary" icon="Upload" :loading="uploadLoading"></el-button>
+              </el-upload>
+            </div>
+          </el-form-item>
+        </el-col>
+
+      </el-row>
+      <div style="display: flex;flex-wrap: wrap;max-height: 10vh;overflow-y: auto;">
+        <div v-for="(value, index) in mainForm.priceContractApplicationMainFiles" style="margin:10px  10px;">
+          <div class="preview">
+            <div class="preview-file">
+              <img :src="FileIcon" alt="" style="width: 20px;height: 20px;">
+              <span>{{ value.def1 }}</span>
+            </div>
+            <div class="preview-button">
+              <el-icon @click="handlePreview(value)" class="preview-button-item">
+                <View />
+              </el-icon>
+              <el-icon @click="handleDownload(value)" class="preview-button-item">
+                <Download />
+              </el-icon>
+              <el-icon @click="handleImgDelete(index)" class="preview-button-item">
+                <Delete />
+              </el-icon>
+            </div>
+          </div>
+        </div>
+      </div>
+    </el-form>
+    <el-row :gutter="10" class="mb8" style="margin-top: 10px;">
+      <el-col :span="1.5">
+        <el-button type="primary" plain icon="Plus" @click="handleAddMain">新增</el-button>
+      </el-col>
+      <el-col :span="1.5">
+        <el-button type="primary" plain icon="CircleCheck" @click="handleSubmitForm('submit')">提交机制</el-button>
+      </el-col>
+      <el-col :span="1.5">
+        <el-button type="primary" plain icon="Cpu" @click="handleSubmitForm('calculate')">测算机制</el-button>
+      </el-col>
+    </el-row>
     <el-table :data="mechanismList" @selection-change="handleSelectionChange" row-key="uniqueId" ref="tableRef"
-      :expand-row-keys="expandedKeys" height="60vh">
+      :expand-row-keys="expandedKeys" height="60vh" v-if="mainForm.channel">
       <el-table-column type="selection" width="55" align="center" />
       <el-table-column type="expand">
         <template #default="props">
@@ -27,7 +105,11 @@
         </template>
       </el-table-column>
       <el-table-column v-for="value in filteredColumns" :label="value.label" :prop="value.prop" :width="value.width"
-        show-overflow-tooltip align="center" />
+        show-overflow-tooltip align="center">
+        <template #default="scope">
+          {{ value.formatter(scope.row[value.prop]) }}
+        </template>
+      </el-table-column>
       <el-table-column label="操作" align="center" width="200" fixed="right">
         <template #default="scope">
           <el-button link type="primary" icon="Plus" @click="handleAddProduct(scope.$index)">添加商品</el-button>
@@ -42,22 +124,26 @@
       @submitForm="submitForm" ref="mechanismDistribuRef" />
     <mechanismJD v-model:title="title" v-model:open="jdopen" v-model:editForm="editjdForm" @submitForm="submitForm"
       ref="mechanismJDRef" />
-    <priceContractProduct v-model:title="title" v-model:open="productopen" v-model:mainForm="currentMianForm"
-      v-model:channelType="mainForm.channel" v-model:terminalSalesArea="mainForm.terminalSalesArea"
-      v-model:editForm="editproductForm" @submitForm="submitProForm" ref="productRef" />
+    <priceContractProduct v-model:title="title" v-model:open="productopen" v-model:editForm="editproductForm"
+      @submitForm="submitProForm" ref="productRef" />
+    <vueOffice v-model:officePreview="officePreview"></vueOffice>
   </div>
 </template>
 
 <script setup name="Mechanism">
-import { getDetail } from '@/api/mechanism'
+import { getDetail, calculate } from '@/api/mechanism'
 import mechanismCSKA from "@/views/pricecontract/compents/mechanismCSKA.vue";
 import mechanismDistribu from "@/views/pricecontract/compents/mechanismDistribu.vue";
 import mechanismJD from "@/views/pricecontract/compents/mechanismJD.vue";
-import mechanismItem from "@/views/pricecontract/compents/mechanismItem.vue";
 import priceContractProduct from "@/views/pricecontract/compents/product.vue";
+import FileIcon from '@/assets/icons/file.png';
+import vueOffice from "../../cost/componts/vueOffice.vue";
+import useUserStore from '@/store/modules/user'
 import { ref, watch } from "vue";
+import { getToken } from "@/utils/auth"
+const userStore = useUserStore();
 const { proxy } = getCurrentInstance();
-const { price_contract_product_nature, price_contract_business_scenario, offline_result } = proxy.useDict('price_contract_product_nature', 'price_contract_business_scenario', 'offline_result');
+const { price_contract_product_nature, price_contract_business_scenario, offline_result, price_contract_channel, price_contract_terminal_sales_area, offline_gift_type, offline_rebate_method } = proxy.useDict('price_contract_product_nature', 'price_contract_business_scenario', 'offline_result', 'price_contract_channel', 'price_contract_terminal_sales_area', 'offline_gift_type', 'offline_rebate_method');
 const mechanismList = ref([]);
 const cskaopen = ref(false);
 const distribuopen = ref(false);
@@ -78,10 +164,34 @@ const currentIndex = ref(null);
 const currentItemIndex = ref(null);
 const editproductForm = ref({});
 const expandedKeys = ref([]);
+const uploadLoading = ref(false)
+const officePreview = ref({
+  open: false,
+  docxFile: null,
+  fileType: null,
+  imageOpen: false,
+  currprevImg: []
+})
+const upload = reactive({
+  // 是否显示弹出层（用户导入）
+  open: false,
+  // 弹出层标题（用户导入）
+  title: "",
+  // 是否禁用上传
+  isUploading: false,
+  // 是否更新已经存在的用户数据
+  updateSupport: 0,
+  // 设置上传的请求头部
+  headers: { Authorization: "Bearer " + getToken() },
+  // 上传的地址
+  url: import.meta.env.VITE_APP_BASE_API + "/common/upload"
+});
+
 const mainForm = ref({
-  businessBackground: "0",
-  channel: "1",
-  terminalSalesArea: "0"
+  channel: '',
+  terminalSalesArea: '',
+  businessBackground: '',
+  priceContractApplicationMainFiles: []
 })
 const currentMianForm = ref({});
 const channelMap = {
@@ -89,179 +199,126 @@ const channelMap = {
   "2": "京东",
   "3": "CS/KA",
 }
+const mainRules = ref({
+  channel: [{ required: true, message: '请选择渠道', trigger: 'change' }],
+  terminalSalesArea: [{ required: true, message: '请选择终端销售区域', trigger: 'change' }],
+  businessBackground: [{ required: true, message: '请输入业务背景', trigger: 'blur' }],
+});
 const allColumns = [
   {
-    label: '业务场景', width: '170px', fixed: 'left',
-    prop: 'businessScenario',
-    visible: { 2: true, 3: false, 1: false },
+    label: '业务场景', width: '170px', fixed: 'left', prop: 'businessScenario', visible: { 2: true, 3: false, 1: false },
     formatter: (v) => price_contract_business_scenario.value.find(item => item.value == v)?.label
   },
   {
-    label: '客户名称', width: '170px', fixed: 'left',
-    prop: 'customerName',
-    visible: { 2: true, 3: true, 1: true },
+    label: '客户名称', width: '170px', fixed: 'left', prop: 'customerName', visible: { 2: true, 3: true, 1: true },
     formatter: (v) => v || '-'
   },
   {
-    label: '终端销售渠道', width: '170px',
-    prop: 'terminalSalesChannel',
-    visible: { 2: true, 3: true, 1: true },
+    label: '终端销售渠道', width: '170px', prop: 'terminalSalesChannel', visible: { 2: true, 3: true, 1: true },
     formatter: (v) => v || '-'
   },
   {
-    label: '原供货价',
-    prop: 'originalSupplyPrice',
-    visible: { 2: true, 3: false, 1: false },
+    label: '原供货价', prop: 'originalSupplyPrice', visible: { 2: true, 3: false, 1: false },
     formatter: (v) => v || '-'
   },
   {
-    label: '原供货折扣', width: '170px',
-    prop: 'originalSupplyDiscount',
-    visible: { 2: true, 3: false, 1: false },
+    label: '原供货折扣', width: '170px', prop: 'originalSupplyDiscount', visible: { 2: true, 3: false, 1: false },
     formatter: (v) => v || '-'
   },
   {
-    label: '申请单位供货价', width: '170px',
-    prop: 'appliedSupplyPrice',
-    visible: { 2: true, 3: true, 1: true },
+    label: '申请单位供货价', width: '170px', prop: 'appliedSupplyPrice', visible: { 2: true, 3: true, 1: true },
     formatter: (v) => v || '-'
   },
   {
-    label: '申请供货折扣', width: '170px',
-    prop: 'appliedSupplyDiscount',
-    visible: { 2: true, 3: true, 1: true },
+    label: '申请供货折扣', width: '170px', prop: 'appliedSupplyDiscount', visible: { 2: true, 3: true, 1: true },
     formatter: (v) => v || '-'
   },
   {
-    label: '配赠类型',
-    prop: 'incentiveType',
-    visible: { 2: false, 3: true, 1: false },
+    label: '配赠类型', prop: 'incentiveType', width: '100px', visible: { 2: false, 3: true, 1: false },
+    formatter: (v) => offline_gift_type.value.find(item => item.value == v)?.label
+  },
+  {
+    label: '配赠比例', prop: 'incentiveRatio', visible: { 2: false, 3: true, 1: false },
     formatter: (v) => v || '-'
   },
   {
-    label: '配赠比例',
-    prop: 'incentiveRatio',
-    visible: { 2: false, 3: true, 1: false },
+    label: '返利方式', prop: 'rebateMethod', visible: { 2: false, 3: true, 1: true },
+    formatter: (v) => offline_rebate_method.value.find(item => item.value == v)?.label
+  },
+  {
+    label: '返货比例', prop: 'rebateGoodsRatio', visible: { 2: false, 3: true, 1: true },
     formatter: (v) => v || '-'
   },
   {
-    label: '返利方式',
-    prop: 'rebateMethod',
-    visible: { 2: false, 3: true, 1: true },
+    label: '返现金额', prop: 'rebateCashAmount', visible: { 2: false, 3: true, 1: true },
     formatter: (v) => v || '-'
   },
   {
-    label: '返货比例',
-    prop: 'rebateGoodsRatio',
-    visible: { 2: false, 3: true, 1: true },
+    label: '申请终端销售政策', width: '170px', prop: 'appliedTerminalPolicy', visible: { 2: false, 3: true, 1: false },
     formatter: (v) => v || '-'
   },
   {
-    label: '返现金额',
-    prop: 'rebateCashAmount',
-    visible: { 2: false, 3: true, 1: true },
+    label: '供货底价', prop: 'supplyFloorPrice', visible: { 2: true, 3: true, 1: true },
     formatter: (v) => v || '-'
   },
   {
-    label: '申请终端销售政策', width: '170px',
-    prop: 'appliedTerminalPolicy',
-    visible: { 2: false, 3: true, 1: false },
+    label: '供货底价折扣率', width: '170px', prop: 'supplyFloorDiscountRate', visible: { 2: true, 3: true, 1: true },
     formatter: (v) => v || '-'
   },
   {
-    label: '供货底价',
-    prop: 'supplyFloorPrice',
-    visible: { 2: true, 3: true, 1: true },
+    label: '经销商毛保比例', width: '170px', prop: 'distributorGrossMarginGuarantee', visible: { 2: true, 3: true, 1: true },
     formatter: (v) => v || '-'
   },
   {
-    label: '供货底价折扣率', width: '170px',
-    prop: 'supplyFloorDiscountRate',
-    visible: { 2: true, 3: true, 1: true },
+    label: '渠道商毛保比例', width: '170px', prop: 'channelPartnerGrossMarginGuarantee', visible: { 2: false, 3: true, 1: true },
     formatter: (v) => v || '-'
   },
   {
-    label: '经销商毛保比例', width: '170px',
-    prop: 'distributorGrossMarginGuarantee',
-    visible: { 2: true, 3: true, 1: true },
+    label: '满足毛保要求的最低价格', width: '170px', prop: 'minPriceForGmg', visible: { 2: false, 3: true, 1: true },
     formatter: (v) => v || '-'
   },
   {
-    label: '渠道商毛保比例', width: '170px',
-    prop: 'channelPartnerGrossMarginGuarantee',
-    visible: { 2: false, 3: true, 1: true },
+    label: '申请终端销售价-日常', width: '170px', prop: 'appliedDailyRetailPrice', visible: { 2: true, 3: false, 1: true },
     formatter: (v) => v || '-'
   },
   {
-    label: '满足毛保要求的最低价格', width: '170px',
-    prop: 'minPriceForGmg',
-    visible: { 2: false, 3: true, 1: true },
+    label: '申请终端销售机制-日常', width: '170px', prop: 'appliedDailyMechanism', visible: { 2: true, 3: false, 1: true },
     formatter: (v) => v || '-'
   },
   {
-    label: '申请终端销售价-日常', width: '170px',
-    prop: 'appliedDailyRetailPrice',
-    visible: { 2: true, 3: false, 1: true },
+    label: '申请终端销售价-大促', width: '170px', prop: 'appliedPromoRetailPrice', visible: { 2: true, 3: false, 1: true },
     formatter: (v) => v || '-'
   },
   {
-    label: '申请终端销售机制-日常', width: '170px',
-    prop: 'appliedDailyMechanism',
-    visible: { 2: true, 3: false, 1: true },
+    label: '申请终端销售机制-大促', width: '170px', prop: 'appliedPromoMechanism', visible: { 2: true, 3: false, 1: true },
     formatter: (v) => v || '-'
   },
   {
-    label: '申请终端销售价-大促', width: '170px',
-    prop: 'appliedPromoRetailPrice',
-    visible: { 2: true, 3: false, 1: true },
+    label: '执行开始时间', width: '170px', prop: 'effectiveStartTime', visible: { 2: true, 3: true, 1: true },
     formatter: (v) => v || '-'
   },
   {
-    label: '申请终端销售机制-大促', width: '170px',
-    prop: 'appliedPromoMechanism',
-    visible: { 2: true, 3: false, 1: true },
+    label: '执行结束时间', width: '170px', prop: 'effectiveEndTime', visible: { 2: true, 3: true, 1: true },
     formatter: (v) => v || '-'
   },
   {
-    label: '执行开始时间', width: '170px',
-    prop: 'effectiveStartTime',
-    visible: { 2: true, 3: true, 1: true },
+    label: '备注', prop: 'remarks', visible: { 2: true, 3: true, 1: true },
     formatter: (v) => v || '-'
   },
   {
-    label: '执行结束时间', width: '170px',
-    prop: 'effectiveEndTime',
-    visible: { 2: true, 3: true, 1: true },
-    formatter: (v) => v || '-'
-  },
-  {
-    label: '备注',
-    prop: 'remarks',
-    visible: { 2: true, 3: true, 1: true },
-    formatter: (v) => v || '-'
-  },
-  {
-    label: 'A价评估结果', width: '170px',
-    prop: 'priceAEvaluation',
-    visible: { 2: true, 3: false, 1: true },
+    label: 'A价评估结果', width: '170px', prop: 'priceAEvaluation', visible: { 2: true, 3: false, 1: true },
     formatter: (v) => offline_result.value.find(item => item.value == v)?.label || '-'
   },
   {
-    label: '二手价评估结果', width: '170px',
-    prop: 'secondHandPriceEvaluation',
-    visible: { 2: true, 3: true, 1: true },
+    label: '二手价评估结果', width: '170px', prop: 'secondHandPriceEvaluation', visible: { 2: true, 3: true, 1: true },
     formatter: (v) => offline_result.value.find(item => item.value == v)?.label || '-'
   },
   {
-    label: '毛利率',
-    prop: 'grossMargin',
-    visible: { 2: true, 3: true, 1: true },
+    label: '毛利率', prop: 'grossMargin', visible: { 2: true, 3: true, 1: true },
     formatter: (v) => v || '-'
   },
   {
-    label: '毛利率评估结果', width: '170px',
-    prop: 'grossMarginEvaluation',
-    visible: { 2: true, 3: true, 1: true },
+    label: '毛利率评估结果', width: '170px', prop: 'grossMarginEvaluation', visible: { 2: true, 3: true, 1: true },
     formatter: (v) => offline_result.value.find(item => item.value == v)?.label || '-'
   }
 ];
@@ -299,26 +356,28 @@ function handleSelectionChange (selection) {
 }
 
 /** 新增按钮操作 */
-function handleAddMain (form) {
-  mainForm.value = { ...form }
-
-  title.value = "添加" + channelMap[mainForm.value.channel];
-  if (mainForm.value.channel == '1') {
-    distribuopen.value = true;
-    cskaopen.value = false;
-    jdopen.value = false;
-    mechanismDistribuRef.value?.resetForm();
-  } else if (mainForm.value.channel == '2') {
-    jdopen.value = true;
-    distribuopen.value = false;
-    cskaopen.value = false;
-    mechanismJDRef.value?.resetForm();
-  } else if (mainForm.value.channel == '3') {
-    cskaopen.value = true;
-    jdopen.value = false;
-    distribuopen.value = false;
-    mechanismCSKARef.value?.resetForm();
-  }
+function handleAddMain () {
+  proxy.$refs.mainRef.validate((valid) => {
+    if (valid) {
+      title.value = "添加" + channelMap[mainForm.value.channel];
+      if (mainForm.value.channel == '1') {
+        distribuopen.value = true;
+        cskaopen.value = false;
+        jdopen.value = false;
+        mechanismDistribuRef.value?.resetForm();
+      } else if (mainForm.value.channel == '2') {
+        jdopen.value = true;
+        distribuopen.value = false;
+        cskaopen.value = false;
+        mechanismJDRef.value?.resetForm();
+      } else if (mainForm.value.channel == '3') {
+        cskaopen.value = true;
+        jdopen.value = false;
+        distribuopen.value = false;
+        mechanismCSKARef.value?.resetForm();
+      }
+    }
+  });
 }
 
 function submitForm (form) {
@@ -333,16 +392,7 @@ function submitForm (form) {
     mechanismList.value[currentIndex.value] = form;
   }
 }
-function submitProForm (form) {
-  productopen.value = false;
-  if (title.value.includes("添加")) {
-    console.log('添加', currentItemIndex.value);
-    mechanismList.value[currentIndex.value].priceContractApplicationGrandsons.push(form);
-  } else {
-    console.log('修改', currentItemIndex.value);
-    mechanismList.value[currentIndex.value].priceContractApplicationGrandsons[currentItemIndex.value] = form;
-  }
-}
+
 function handleUpdate (index) {
   currentIndex.value = index;
   currentItemIndex.value = null
@@ -367,24 +417,10 @@ function handleUpdate (index) {
     mechanismCSKARef.value?.emiteditDate(mechanismList.value[index]);
     mechanismCSKARef.value?.emitMainDate(mainForm.value);
   }
-
-}
-function handleProUpdate (index, itemIndex) {
-  currentIndex.value = index;
-  currentItemIndex.value = itemIndex;
-  title.value = "修改商品";
-  productopen.value = true;
-  editproductForm.value = mechanismList.value[index].priceContractApplicationGrandsons[itemIndex];
-  console.log(mechanismList.value[index].priceContractApplicationGrandsons[itemIndex]);
-
 }
 function handleDelete (index) {
   mechanismList.value.splice(index, 1);
 }
-function handleProDelete (index, itemIndex) {
-  mechanismList.value[index].priceContractApplicationGrandsons.splice(itemIndex, 1);
-}
-
 function handleAddProduct (index) {
   currentIndex.value = index;
   currentItemIndex.value = null
@@ -392,30 +428,157 @@ function handleAddProduct (index) {
   expandedKeys.value = [mechanismList.value[index].uniqueId]
   title.value = "添加商品";
   productopen.value = true;
-  productRef.value?.emitDate(currentMianForm.value);
   productRef.value?.resetForm();
+  productRef.value?.emitProDate(currentMianForm.value);
+  productRef.value?.emitMainDate(mainForm.value);
+}
+function handleProUpdate (index, itemIndex) {
+  currentIndex.value = index;
+  currentItemIndex.value = itemIndex;
+  title.value = "修改商品";
+  productopen.value = true;
+  editproductForm.value = mechanismList.value[index].priceContractApplicationGrandsons[itemIndex];
+  productRef.value?.emitProDate(mechanismList.value[index]);
+  productRef.value?.emitMainDate(mainForm.value);
+}
+function submitProForm (form) {
+  productopen.value = false;
+  if (title.value.includes("添加")) {
+    console.log('添加', currentItemIndex.value);
+    mechanismList.value[currentIndex.value].priceContractApplicationGrandsons.push(form);
+  } else {
+    console.log('修改', currentItemIndex.value);
+    mechanismList.value[currentIndex.value].priceContractApplicationGrandsons[currentItemIndex.value] = form;
+  }
+}
+function handleProDelete (index, itemIndex) {
+  mechanismList.value[index].priceContractApplicationGrandsons.splice(itemIndex, 1);
 }
 function handleSubmitForm (type) {
-  if (mechanismList.value.length == 0) {
-    proxy.$modal.msgError('请添加机制');
-    return;
-  }
-  if (type == 'submit') {
-    console.log('提交成功');
-    const obj = {
-      ...mainForm.value,
-      priceContractApplicationSons: mechanismList.value.map(item => ({
-        ...item
-      }))
+  proxy.$refs.mainRef.validate((valid) => {
+    if (valid) {
+      if (mechanismList.value.length == 0) {
+        proxy.$modal.msgError('请添加机制');
+        return;
+      }
+      if (type == 'submit') {
+        console.log('提交成功');
+        const obj = {
+          ...mainForm.value,
+          priceContractApplicationSons: mechanismList.value.map(item => ({
+            ...item
+          }))
+        }
+        getDetail(obj).then(res => {
+          console.log(res);
+          proxy.$modal.msgSuccess('提交成功');
+        })
+      } else if (type == 'calculate') {
+        console.log('测算成功');
+        calculate(obj).then(res => {
+          console.log(res);
+          proxy.$modal.msgSuccess('测算成功');
+        })
+      }
     }
-    getDetail(obj).then(res => {
-      console.log(res);
-      proxy.$modal.msgSuccess('提交成功');
-    })
-  } else if (type == 'calculate') {
-    console.log('测算成功');
+  })
+}
 
-    proxy.$modal.msgSuccess('测算成功');
+const handleFileUploadProgress = (event, file, fileList) => {
+  upload.isUploading = true;
+  uploadLoading.value = true;
+};
+/** 文件上传成功处理 */
+const handleFileSuccess = (response, file, fileList) => {
+  uploadLoading.value = true
+  if (response.code == 200) {
+    console.log(response);
+    let obj = {}
+    obj.fileSuffix = response.fileSuffix;
+    obj.fileType = response.fileType;
+    obj.filePath = response.url;
+    obj.def1 = response.originalFilename;
+    mainForm.value.priceContractApplicationMainFiles.push(obj);
+    upload.isUploading = false;
+    uploadLoading.value = false;
+  } else {
+    proxy.$modal.msgError('暂不支持此文件格式');
   }
+};
+
+function handleFileError (error, uploadFile, uploadFiles) {
+  proxy.$modal.msgError(error.msg);
+  upload.isUploading = false;
+  uploadLoading.value = false;
+}
+async function handlePreview (row) {
+  if (row.fileType.includes('sheet')) {
+    officePreview.value.fileType = 'excel';
+  } else if (row.fileType.includes('document')) {
+    officePreview.value.fileType = 'word';
+  } else if (row.fileType.includes('pdf')) {
+    officePreview.value.fileType = 'pdf';
+  } else {
+    proxy.$modal.msgError('暂不支持此文件格式预览');
+    return
+  }
+  officePreview.value.open = true;
+  officePreview.value.docxFile = await proxy.createBlobUrl(row.filePath)
+}
+async function handleDownload (row) {
+  const filePath = await proxy.createBlobUrl(row.filePath)
+  window.open(filePath)
+}
+function handleImgDelete (index) {
+  mainForm.value.priceContractApplicationMainFiles.splice(index, 1);
 }
 </script>
+<style scoped lang="scss">
+.preview {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  background: var(--el-color-primary-light-9);
+  border-radius: 5px;
+  cursor: pointer;
+
+  &:hover {
+    .preview-button {
+      opacity: 1;
+    }
+  }
+}
+
+.preview-file {
+  padding: 5px 10px;
+  display: flex;
+  align-items: center;
+  font-size: 14px;
+  color: var(--el-color-primary);
+}
+
+.preview-button {
+  opacity: 0;
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+
+  &-item {
+    height: 100%;
+    flex: 1;
+    text-align: center;
+    color: #fff;
+    background: #64646494;
+
+    &:hover {
+      background: #00000094;
+    }
+  }
+}
+</style>
