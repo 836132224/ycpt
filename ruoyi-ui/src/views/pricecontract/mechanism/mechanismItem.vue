@@ -53,10 +53,10 @@
     </el-form>
     <el-row :gutter="10" class="mb8" style="margin-top: 10px;">
       <el-col :span="1.5">
-        <el-button type="primary" plain icon="Plus" @click="handleSubmitForm('resolve')">提交审批</el-button>
+        <el-button type="primary" plain icon="CircleCheck" @click="handleSubmitForm('resolve')">提交审批</el-button>
       </el-col>
       <el-col :span="1.5">
-        <el-button type="primary" plain icon="CircleCheck" @click="handleSubmitForm('reject')">驳回审批</el-button>
+        <el-button type="danger" plain icon="CircleClose" @click="handleSubmitForm('reject')">驳回审批</el-button>
       </el-col>
     </el-row>
     <el-table :data="mechanismList" row-key="uniqueId" ref="tableRef" :expand-row-keys="expandedKeys" height="60vh">

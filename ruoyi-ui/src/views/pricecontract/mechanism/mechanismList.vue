@@ -55,7 +55,7 @@
       <el-table-column label="最终评判结果" align="center" prop="finalJudgmentResult" />
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template #default="scope">
-          <el-button link type="primary" icon="Edit" @click="handleView(scope.row)"
+          <el-button link type="primary" icon="View" @click="handleView(scope.row)"
             v-hasPermi="['pricecontract:main:edit']">查看</el-button>
         </template>
       </el-table-column>
@@ -104,10 +104,10 @@
 
 <script setup name="Main">
 import { listMain, getMain, delMain, addMain, updateMain } from "@/api/pricecontract/main";
-
+import { useRouter } from 'vue-router';
 const { proxy } = getCurrentInstance();
 const { price_contract_channel, price_contract_terminal_sales_area } = proxy.useDict('price_contract_channel', 'price_contract_terminal_sales_area');
-
+const router = useRouter();
 const mainList = ref([]);
 const open = ref(false);
 const loading = ref(true);
@@ -270,7 +270,9 @@ function handleExport () {
 }
 function handleView (row) {
   console.log(row);
-
+  router.push({
+    path: '/pricecontract/mechanism-item/mechanism/' + row.id,
+  })
 }
 
 getList();

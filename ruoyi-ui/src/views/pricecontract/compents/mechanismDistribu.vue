@@ -23,11 +23,6 @@
               <el-input v-model="form.appliedSupplyPrice" placeholder="请输入申请单位供货价" type="number" :min="0" />
             </el-form-item>
           </el-col>
-          <!-- <el-col :span="12">
-            <el-form-item label="申请供货折扣" prop="appliedSupplyDiscount">
-              <el-input v-model="form.appliedSupplyDiscount" placeholder="请输入申请供货折扣" />
-            </el-form-item>
-          </el-col> -->
           <el-col :span="12">
             <el-form-item label="返利方式" prop="rebateMethod">
               <el-select v-model="form.rebateMethod" placeholder="请选择返利方式">
@@ -50,16 +45,6 @@
               <el-input v-model="form.rebateCashAmount" placeholder="请输入返现金额" type="number" :min="0" />
             </el-form-item>
           </el-col>
-          <!-- <el-col :span="12">
-            <el-form-item label="供货底价" prop="supplyFloorPrice">
-              <el-input v-model="form.supplyFloorPrice" placeholder="请输入供货底价" />
-            </el-form-item>
-          </el-col> -->
-          <!-- <el-col :span="12">
-            <el-form-item label="供货底价折扣率" prop="supplyFloorDiscountRate">
-              <el-input v-model="form.supplyFloorDiscountRate" placeholder="请输入供货底价折扣率" />
-            </el-form-item>
-          </el-col> -->
           <el-col :span="12">
             <el-form-item label="经销商毛保比例" prop="distributorGrossMarginGuarantee">
               <el-input v-model="form.distributorGrossMarginGuarantee" placeholder="请输入经销商毛保比例" type="number" :min="0"
@@ -80,16 +65,10 @@
               </el-input>
             </el-form-item>
           </el-col>
-          <!-- <el-col :span="12">
-            <el-form-item label="满足毛保要求的最低价" prop="minPriceForGmg">
-              <el-input v-model="form.minPriceForGmg" placeholder="请输入满足毛保要求的最低价" />
-            </el-form-item>
-          </el-col> -->
           <el-col :span="12">
             <el-form-item label="申请终端销售价-日常" prop="appliedDailyRetailPrice">
               <el-input v-model="form.appliedDailyRetailPrice" placeholder="请输入申请终端销售价-日常" type="number" :min="0" />
             </el-form-item>
-
           </el-col>
           <el-col :span="12">
             <el-form-item label="申请终端销售机制-日常" prop="appliedDailyMechanism">
@@ -100,7 +79,6 @@
             <el-form-item label="申请终端销售价-大促" prop="appliedPromoRetailPrice">
               <el-input v-model="form.appliedPromoRetailPrice" placeholder="请输入申请终端销售价-大促" type="number" :min="0" />
             </el-form-item>
-
           </el-col>
           <el-col :span="12">
             <el-form-item label="申请终端销售机制-大促" prop="appliedPromoMechanism">
@@ -124,26 +102,6 @@
               <el-input v-model="form.remarks" type="textarea" placeholder="请输入内容" />
             </el-form-item>
           </el-col>
-          <!-- <el-col :span="12">
-            <el-form-item label="A价评估结果" prop="priceAEvaluation">
-              <el-input v-model="form.priceAEvaluation" placeholder="请输入A价评估结果" />
-            </el-form-item>
-          </el-col>
-          <el-col :span="12">
-            <el-form-item label="二手价评估结果" prop="secondHandPriceEvaluation">
-              <el-input v-model="form.secondHandPriceEvaluation" placeholder="请输入二手价评估结果" />
-            </el-form-item>
-          </el-col>
-          <el-col :span="12">
-            <el-form-item label="毛利率" prop="grossMargin">
-              <el-input v-model="form.grossMargin" placeholder="请输入毛利率" />
-            </el-form-item>
-          </el-col>
-          <el-col :span="12">
-            <el-form-item label="毛利率评估结果" prop="grossMarginEvaluation">
-              <el-input v-model="form.grossMarginEvaluation" placeholder="请输入毛利率评估结果" />
-            </el-form-item>
-          </el-col> -->
         </el-row>
       </el-form>
       <template #footer>
@@ -235,6 +193,9 @@ function submitForm () {
   proxy.$refs.sonRef.validate((valid) => {
     if (valid) {
       form.value.uniqueId = Date.now()
+      form.value.rebateGoodsRatio = Number(form.value.rebateGoodsRatio / 100)
+      form.value.distributorGrossMarginGuarantee = Number(form.value.distributorGrossMarginGuarantee / 100)
+      form.value.channelPartnerGrossMarginGuarantee = Number(form.value.channelPartnerGrossMarginGuarantee / 100)
       emits("submitForm", form.value)
     }
   });

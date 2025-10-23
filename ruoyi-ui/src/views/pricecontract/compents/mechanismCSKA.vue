@@ -23,19 +23,12 @@
               <el-input v-model="form.appliedSupplyPrice" placeholder="请输入申请单位供货价" type="number" :min="0" />
             </el-form-item>
           </el-col>
-          <!-- <el-col :span="12">
-            <el-form-item label="申请供货折扣" prop="appliedSupplyDiscount">
-              <el-input v-model="form.appliedSupplyDiscount" placeholder="请输入申请供货折扣" />
-            </el-form-item>
-          </el-col> -->
-
           <el-col :span="12">
             <el-form-item label="配赠类型" prop="incentiveType">
               <el-select v-model="form.incentiveType" placeholder="请选择配赠类型" style="width: 100%" clearable>
                 <el-option v-for="item in offline_gift_type" :key="item.value" :label="item.label"
                   :value="item.value" />
               </el-select>
-              <!-- <el-input v-model="form.incentiveType" placeholder="请输入配赠类型" /> -->
             </el-form-item>
           </el-col>
           <el-col :span="12">
@@ -47,7 +40,6 @@
               </el-input>
             </el-form-item>
           </el-col>
-
           <el-col :span="12">
             <el-form-item label="返利方式" prop="rebateMethod">
               <el-select v-model="form.rebateMethod" placeholder="请选择返利方式" style="width: 100%" clearable>
@@ -70,17 +62,6 @@
               <el-input v-model="form.rebateCashAmount" placeholder="请输入返现金额" type="number" :min="0" />
             </el-form-item>
           </el-col>
-
-          <!-- <el-col :span="12">
-            <el-form-item label="供货底价" prop="supplyFloorPrice">
-              <el-input v-model="form.supplyFloorPrice" placeholder="请输入供货底价" />
-            </el-form-item>
-          </el-col> -->
-          <!-- <el-col :span="12">
-            <el-form-item label="供货底价折扣率" prop="supplyFloorDiscountRate">
-              <el-input v-model="form.supplyFloorDiscountRate" placeholder="请输入供货底价折扣率" />
-            </el-form-item>
-          </el-col> -->
           <el-col :span="12" v-if="mainForm.terminalSalesArea != '2'">
             <el-form-item label="经销商毛保比例" prop="distributorGrossMarginGuarantee">
               <el-input v-model="form.distributorGrossMarginGuarantee" placeholder="请输入经销商毛保比例" type="number" :min="0"
@@ -101,21 +82,13 @@
               </el-input>
             </el-form-item>
           </el-col>
-          <!-- <el-col :span="12">
-            <el-form-item label="满足毛保要求的最低价" prop="minPriceForGmg">
-              <el-input v-model="form.minPriceForGmg" placeholder="请输入满足毛保要求的最低价" />
-            </el-form-item>
-          </el-col> -->
           <el-col :span="12">
             <el-form-item label="执行开始时间" prop="effectiveStartTime">
               <el-date-picker clearable v-model="form.effectiveStartTime" type="date" value-format="YYYY-MM-DD"
                 placeholder="请选择执行开始时间" style="width: 100%" />
-
             </el-form-item>
           </el-col>
           <el-col :span="12">
-
-
             <el-form-item label="执行结束时间" prop="effectiveEndTime">
               <el-date-picker clearable v-model="form.effectiveEndTime" type="date" value-format="YYYY-MM-DD"
                 placeholder="请选择执行结束时间" style="width: 100%" />
@@ -131,21 +104,6 @@
               <el-input v-model="form.remarks" type="textarea" placeholder="请输入内容" />
             </el-form-item>
           </el-col>
-          <!-- <el-col :span="12">
-            <el-form-item label="二手价评估结果" prop="secondHandPriceEvaluation">
-              <el-input v-model="form.secondHandPriceEvaluation" placeholder="请输入二手价评估结果" />
-            </el-form-item>
-          </el-col>
-          <el-col :span="12">
-            <el-form-item label="毛利率" prop="grossMargin">
-              <el-input v-model="form.grossMargin" placeholder="请输入毛利率" />
-            </el-form-item>
-          </el-col>
-          <el-col :span="12">
-            <el-form-item label="毛利率评估结果" prop="grossMarginEvaluation">
-              <el-input v-model="form.grossMarginEvaluation" placeholder="请输入毛利率评估结果" />
-            </el-form-item>
-          </el-col> -->
         </el-row>
       </el-form>
       <template #footer>
@@ -288,14 +246,14 @@ function resetForm () {
   }
   proxy.resetForm("sonRef");
 }
-// watch(() => editForm.value, (newVal, oldVal) => {
-//   console.log(newVal, 'kkkkkkkkk');
-//   form.value = newVal
-// })
 function submitForm () {
   proxy.$refs.sonRef.validate((valid) => {
     if (valid) {
       form.value.uniqueId = Date.now()
+      form.value.incentiveRatio = Number(form.value.incentiveRatio / 100)
+      form.value.rebateGoodsRatio = Number(form.value.rebateGoodsRatio / 100)
+      form.value.distributorGrossMarginGuarantee = Number(form.value.distributorGrossMarginGuarantee / 100)
+      form.value.channelPartnerGrossMarginGuarantee = Number(form.value.channelPartnerGrossMarginGuarantee / 100)
       emits("submitForm", form.value)
     }
   });

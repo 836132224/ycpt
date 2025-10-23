@@ -22,7 +22,6 @@
             </el-form-item>
           </el-col>
           <el-col :span="12">
-
             <el-form-item label="终端销售渠道" prop="terminalSalesChannel">
               <el-tooltip class="box-item" effect="customized" content="京东自营店铺挂链销售/京东大药房" placement="top">
                 <el-input v-model="form.terminalSalesChannel" placeholder="请输入终端销售渠道" />
@@ -33,35 +32,12 @@
             <el-form-item label="原供货价" prop="originalSupplyPrice">
               <el-input v-model="form.originalSupplyPrice" placeholder="请输入原供货价" type="number" :min="0" />
             </el-form-item>
-
           </el-col>
-          <!-- <el-col :span="12">
-            <el-form-item label="原供货折扣" prop="originalSupplyDiscount">
-              <el-input v-model="form.originalSupplyDiscount" placeholder="请输入原供货折扣" type="number" />
-            </el-form-item>
-          </el-col> -->
           <el-col :span="12">
             <el-form-item label="申请单位供货价" prop="appliedSupplyPrice">
               <el-input v-model="form.appliedSupplyPrice" placeholder="请输入申请单位供货价" type="number" :min="0" />
             </el-form-item>
           </el-col>
-          <!-- <el-col :span="12">
-
-            <el-form-item label="申请供货折扣" prop="appliedSupplyDiscount">
-              <el-input v-model="form.appliedSupplyDiscount" placeholder="请输入申请供货折扣" type="number" />
-            </el-form-item>
-
-          </el-col> -->
-          <!-- <el-col :span="12">
-            <el-form-item label="供货底价" prop="supplyFloorPrice">
-              <el-input v-model="form.supplyFloorPrice" placeholder="请输入供货底价" type="number" />
-            </el-form-item>
-          </el-col> -->
-          <!-- <el-col :span="12">
-            <el-form-item label="供货底价折扣率" prop="supplyFloorDiscountRate">
-              <el-input v-model="form.supplyFloorDiscountRate" placeholder="请输入供货底价折扣率" type="number" />
-            </el-form-item>
-          </el-col> -->
           <el-col :span="12">
             <el-form-item label="经销商毛保比例" prop="distributorGrossMarginGuarantee">
               <el-input v-model="form.distributorGrossMarginGuarantee" placeholder="请输入经销商毛保比例" type="number" :min="0"
@@ -76,19 +52,16 @@
             <el-form-item label="申请终端销售价-日常" prop="appliedDailyRetailPrice">
               <el-input v-model="form.appliedDailyRetailPrice" placeholder="请输入申请终端销售价-日常" type="number" :min="0" />
             </el-form-item>
-
           </el-col>
           <el-col :span="12">
             <el-form-item label="申请终端销售机制-日常" prop="appliedDailyMechanism">
               <el-input v-model="form.appliedDailyMechanism" placeholder="请输入申请终端销售机制-日常" />
             </el-form-item>
-
           </el-col>
           <el-col :span="12">
             <el-form-item label="申请终端销售价-大促" prop="appliedPromoRetailPrice">
               <el-input v-model="form.appliedPromoRetailPrice" placeholder="请输入申请终端销售价-大促" type="number" :min="0" />
             </el-form-item>
-
           </el-col>
           <el-col :span="12">
             <el-form-item label="申请终端销售机制-大促" prop="appliedPromoMechanism">
@@ -100,43 +73,18 @@
               <el-date-picker clearable v-model="form.effectiveStartTime" type="date" value-format="YYYY-MM-DD"
                 placeholder="请选择执行开始时间" style="width: 100%;" />
             </el-form-item>
-
           </el-col>
           <el-col :span="12">
             <el-form-item label="执行结束时间" prop="effectiveEndTime">
               <el-date-picker clearable v-model="form.effectiveEndTime" type="date" value-format="YYYY-MM-DD"
                 placeholder="请选择执行结束时间" style="width: 100%;" />
-
             </el-form-item>
-
           </el-col>
           <el-col :span="12">
             <el-form-item label="备注" prop="remarks">
               <el-input v-model="form.remarks" type="textarea" placeholder="请输入内容" />
             </el-form-item>
           </el-col>
-          <!-- <el-col :span="12">
-            <el-form-item label="A价评估结果" prop="priceAEvaluation">
-              <el-input v-model="form.priceAEvaluation" placeholder="请输入A价评估结果" />
-            </el-form-item>
-          </el-col>
-          <el-col :span="12">
-            <el-form-item label="二手价评估结果" prop="secondHandPriceEvaluation">
-              <el-input v-model="form.secondHandPriceEvaluation" placeholder="请输入二手价评估结果" />
-            </el-form-item>
-          </el-col>
-          <el-col :span="12">
-
-            <el-form-item label="毛利率" prop="grossMargin">
-              <el-input v-model="form.grossMargin" placeholder="请输入毛利率" />
-            </el-form-item>
-          </el-col>
-          <el-col :span="12">
-
-            <el-form-item label="毛利率评估结果" prop="grossMarginEvaluation">
-              <el-input v-model="form.grossMarginEvaluation" placeholder="请输入毛利率评估结果" />
-            </el-form-item> 
-          </el-col>-->
         </el-row>
       </el-form>
       <template #footer>
@@ -235,6 +183,7 @@ function submitForm () {
   proxy.$refs.sonRef.validate((valid) => {
     if (valid) {
       form.value.uniqueId = Date.now()
+      form.value.distributorGrossMarginGuarantee = Number(form.value.distributorGrossMarginGuarantee / 100)
       emits("submitForm", form.value)
     }
   });
