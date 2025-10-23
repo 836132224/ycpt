@@ -195,6 +195,16 @@ public class PriceContractApplicationSon extends BaseEntity
     @Excel(name = "预留字段10")
     private String def10;
 
+    private  List<String> commentList;
+
+    public List<String> getCommentList() {
+        return commentList;
+    }
+
+    public void setCommentList(List<String> commentList) {
+        this.commentList = commentList;
+    }
+
     /** 子表-合同价格申请商品明细集合 */
     private List<PriceContractApplicationGrandson> priceContractApplicationGrandsons;
 

@@ -4,6 +4,9 @@ import org.apache.commons.lang3.builder.ToStringBuilder;
 import org.apache.commons.lang3.builder.ToStringStyle;
 import com.ruoyi.common.annotation.Excel;
 import com.ruoyi.common.core.domain.BaseEntity;
+import org.w3c.dom.stylesheets.LinkStyle;
+
+import java.util.List;
 
 /**
  * 流程审批日志对象 price_approval_log
@@ -86,6 +89,16 @@ public class PriceApprovalLog extends BaseEntity
 
     /** 任务id */
     private String taskId;
+
+    private List<String> commentList;
+
+    public List<String> getCommentList() {
+        return commentList;
+    }
+
+    public void setCommentList(List<String> commentList) {
+        this.commentList = commentList;
+    }
 
     public String getId() {
         return id;

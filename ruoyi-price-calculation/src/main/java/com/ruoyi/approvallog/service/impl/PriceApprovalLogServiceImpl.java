@@ -1,9 +1,6 @@
 package com.ruoyi.approvallog.service.impl;
 
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 import com.ruoyi.approvallog.domain.PriceApprovalLog;
 import com.ruoyi.approvallog.mapper.PriceApprovalLogMapper;
@@ -14,6 +11,8 @@ import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.common.utils.SecurityUtils;
 import com.ruoyi.feishu.config.FeishuConfig;
 import com.ruoyi.feishu.service.FeishuApprovalService;
+import com.ruoyi.pricecontract.domain.PriceContractApplicationMain;
+import com.ruoyi.pricecontractson.domain.PriceContractApplicationSon;
 import com.ruoyi.system.mapper.SysUserMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.*;
@@ -176,15 +175,25 @@ public class PriceApprovalLogServiceImpl implements IPriceApprovalLogService
     }
 
     @Override
-    public List<PriceApprovalLog> getApprovalComment(String detailId) {
+    public PriceContractApplicationSon getApprovalComment(String detailId) {
         //1、根据明细id查询所有审批日志id集合
         List<PriceApprovalLog> priceApprovalLogList = priceApprovalLogMapper.selectByLogId(detailId);
+        PriceContractApplicationSon priceContractApplicationSon = new PriceContractApplicationSon();
+        priceContractApplicationSon.setId(Long.valueOf(detailId));
+        List<String> resultList = new ArrayList<>();
         for (int i = 0; i < priceApprovalLogList.size(); i++) {
             PriceApprovalLog priceApprovalLog = priceApprovalLogList.get(i);
             //2、根据审批日志查询审批结果和审批意见
+            String userId = priceApprovalLog.getUserId();
+            SysUser sysUser = sysUserMapper.selectUserById(userId);
+            String nickName = sysUser.getNickName();
             String judgmentResult = priceApprovalLog.getJudgmentResult();
             String approvalComments = priceApprovalLog.getApprovalComments();
-
+            String combinedResult = nickName + judgmentResult + "：" + approvalComments;
+            resultList.add(combinedResult);
+            priceApprovalLog.setCommentList(resultList);
         }
+        priceContractApplicationSon.setCommentList(resultList);
+        return priceContractApplicationSon;
     }
 }
