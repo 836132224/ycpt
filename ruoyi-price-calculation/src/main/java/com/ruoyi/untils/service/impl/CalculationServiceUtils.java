@@ -695,7 +695,7 @@ public class CalculationServiceUtils
      * @return 转换后的 BigDecimal 值
      * @throws IllegalArgumentException 如果无法转换
      */
-    private BigDecimal convertToBigDecimal(Object obj) {
+    public BigDecimal convertToBigDecimal(Object obj) {
         if (obj instanceof BigDecimal) {
             return (BigDecimal) obj;
         } else if (obj instanceof Number) {

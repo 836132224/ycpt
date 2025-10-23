@@ -5,7 +5,6 @@ import com.ruoyi.common.annotation.Log;
 import com.ruoyi.common.core.controller.BaseController;
 import com.ruoyi.common.core.domain.AjaxResult;
 import com.ruoyi.common.core.domain.entity.SysDictData;
-import com.ruoyi.common.core.domain.entity.SysDictType;
 import com.ruoyi.common.core.page.TableDataInfo;
 import com.ruoyi.common.enums.BusinessType;
 import com.ruoyi.common.utils.ApprovalNumberUtil;
@@ -26,7 +25,7 @@ import com.ruoyi.pricecontrolrule.service.IPriceControlRuleService;
 import com.ruoyi.system.service.ISysDictDataService;
 import com.ruoyi.system.service.ISysDictTypeService;
 import com.ruoyi.untils.SequenceGenerator;
-import org.apache.ibatis.annotations.Param;
+import com.ruoyi.untils.service.impl.CalculationServiceUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
@@ -80,8 +79,8 @@ public class PriceContractApplicationMainController extends BaseController
     @Autowired
     private ISysDictDataService sysDictDataService;
 
-
-
+    @Autowired
+    private CalculationServiceUtils calculationServiceUtils;
 
 
 
@@ -439,10 +438,11 @@ public class PriceContractApplicationMainController extends BaseController
                         supplyBasePriceRatio =supplyBasePrice.divide(retailPriceSum, 4, RoundingMode.HALF_UP);
                         minPriceForGmgTemp = supplyBasePrice.divide(BigDecimal.ONE.subtract(distributorGrossMarginGuarantee), 2, RoundingMode.HALF_UP);
                         break;
-                    case "3": // CS/CA
-                        supplyBasePrice = originalSupplyPrice.divide(BigDecimal.ONE.add(incentiveRatio).add(rebateGoodsRatio), 2, RoundingMode.HALF_UP)
+                    case "3": // CS/KA
+                        supplyBasePrice = appliedSupplyPrice.divide(BigDecimal.ONE.add(incentiveRatio).add(rebateGoodsRatio), 10, RoundingMode.HALF_UP)
                                 .subtract(rebateCashAmount)
                                 .setScale(2, RoundingMode.HALF_UP);
+
                         supplyBasePriceRatio = supplyBasePrice.divide(retailPriceSum.add(giftRetailPriceSum), 4, RoundingMode.HALF_UP);
                         minPriceForGmgTemp = supplyBasePrice.divide(BigDecimal.ONE.multiply(distributorGrossMarginGuarantee), 2, RoundingMode.HALF_UP)
                                 .divide(BigDecimal.ONE.subtract(channelPartnerGrossMarginGuarantee), 2, RoundingMode.HALF_UP);
@@ -476,6 +476,64 @@ public class PriceContractApplicationMainController extends BaseController
                 // 原供货折扣、申请供货折扣
                 son.setOriginalSupplyDiscount(originalSupplyPrice.divide(retailPriceSum, 2, RoundingMode.HALF_UP));
                 son.setAppliedSupplyDiscount(appliedSupplyPrice.divide(retailPriceSum, 2, RoundingMode.HALF_UP));
+
+
+
+                // 毛利率计算
+                //  毛利率=（收入-成本）/收入
+                // ①收入=（申请单位供货价*数量-返现金额）/（1+税率）
+
+                //(appliedSupplyPrice.multiply(mainMaterialNum).subtract(rebateCashAmount)).divide((BigDecimal.ONE.add()).setScale(2, RoundingMode.HALF_UP));
+
+                // 获取系统配置系数
+                Map<Long, BigDecimal> configCoefficients = new HashMap<>();
+                SysDictData sysDictData = new SysDictData();
+                sysDictData.setDictType("grossprofit_rules");
+                List<SysDictData> sysDictDataList = sysDictDataService.selectDictDataList(sysDictData);
+
+                for (SysDictData sysDictData1 : sysDictDataList) {
+                    configCoefficients.put(sysDictData1.getDictCode(), calculationServiceUtils.convertToBigDecimal(sysDictData1.getDictValue()));
+                }
+                // 获取系统配置系数
+
+                // 税金及附加系数
+                BigDecimal taxRateCoefficient = configCoefficients.get(158L);
+                // 线下运输费费比
+                BigDecimal  transportationCostRatio = configCoefficients.get(220L);
+
+
+
+
+                // ②成本= 产品成本+运输费+税费 = 成本单价*数量(含赠品及货返品)+收入*运输费费比（0.6%）+收入*税费费比（1.3%）
+
+
+
+
+
+
+
+
+                switch (mainChannel) {
+                    case "1":
+
+                        // 分销
+                        break;
+                    case "2":
+                        // 京东
+                        break;
+                    case "3":
+                        // CS/KA
+                        break;
+                    default:
+                        throw new RuntimeException("当前渠道：" + mainChannel + "未维护二手价评估计算公式,请联系财务信息部李旗!");
+                }
+
+
+
+
+
+
+
             }
         }
         return  priceContractApplicationMain;
