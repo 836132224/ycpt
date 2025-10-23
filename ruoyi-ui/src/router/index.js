@@ -91,6 +91,21 @@ export const constantRoutes = [{
 
 // 动态路由，基于用户权限动态去加载
 export const dynamicRoutes = [{
+    path: '/pricecontract/mechanism-item',
+    component: Layout,
+    hidden: true,
+    // permissions: ['approval:main:list'],
+    children: [{
+      path: 'mechanism/:mechanismNo([a-zA-Z0-9-]+)',
+      component: () => import('@/views/pricecontract/mechanism/mechanismItem.vue'),
+      name: 'MechanismItem',
+      meta: {
+        title: '机制详情',
+        activeMenu: '/pricecontract/mechanism'
+      }
+    }]
+  },
+  {
     path: '/cost/apportion-item',
     component: Layout,
     hidden: true,
@@ -104,7 +119,8 @@ export const dynamicRoutes = [{
         activeMenu: '/cost/apportion'
       }
     }]
-  }, {
+  },
+  {
     path: '/system/user-auth',
     component: Layout,
     hidden: true,

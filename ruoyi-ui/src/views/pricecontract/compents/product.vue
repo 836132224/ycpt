@@ -220,12 +220,12 @@ async function handleChange () {
   if (mainform.value.channel != '3') {
     form.value.priceA = String(res.rows[0].aPriceControl)
   } else {
-    form.value.priceA = 0
+    form.value.priceA = "0"
   }
   if (!(mainform.value.channel == '3' && mainform.value.terminalSalesArea == '2')) {
     form.value.secondHandPrice = String(res.rows[0].promotionPriceControl)
   } else {
-    form.value.secondHandPrice = 0
+    form.value.secondHandPrice = "0"
   }
 }
 function handleChangeNature () {

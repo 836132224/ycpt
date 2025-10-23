@@ -487,8 +487,15 @@ function handleSubmitForm (type) {
         }
         calculate(obj).then(res => {
           console.log(res);
+          mainForm.value = res;
+          mechanismList.value = res.priceContractApplicationSons.map(item => ({
+            ...item
+          }))
           proxy.$modal.msgSuccess('测算成功');
         })
+      } else if (type == 'save') {
+        console.log('暂存');
+
       }
     }
   })
