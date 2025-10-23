@@ -216,203 +216,212 @@ public class PriceContractApplicationMainController extends BaseController
     }
 
 
-    @Log(title = "合同价格数据提交", businessType = BusinessType.INSERT)
     @PostMapping("/calculate")
-    public AjaxResult calculateDetails(@RequestBody PriceContractApplicationMain priceContractApplicationMain)
+    public PriceContractApplicationMain calculateDetails(@RequestBody PriceContractApplicationMain priceContractApplicationMain)
     {
 
-        // 获取主表 渠道
+        // 获取主表渠道和终端销售区域
         String mainChannel = priceContractApplicationMain.getChannel();
-
-        // 获取主表 终端销售区域
         String mainTerminalSalesArea = priceContractApplicationMain.getTerminalSalesArea();
-
-
-
-
-
 
         // 机制子列表
         List<PriceContractApplicationSon> sons = priceContractApplicationMain.getPriceContractApplicationSons();
         if (sons != null && !sons.isEmpty()) {
-            //循环机制列表
             for (PriceContractApplicationSon son : sons) {
-                //所有商品明细列表
-                List<PriceContractApplicationGrandson> allMaterials =   new ArrayList<PriceContractApplicationGrandson>();
-                // 外层商品列表
+                // 商品明细列表（主品+赠品）
+                List<PriceContractApplicationGrandson> allMaterials = new ArrayList<>();
                 List<PriceContractApplicationGrandson> grandsons = son.getPriceContractApplicationGrandsons();
-                allMaterials.addAll(grandsons);
-
                 if (grandsons != null && !grandsons.isEmpty()) {
-                    for (PriceContractApplicationGrandson grandson : grandsons) {
-                        // 内层商品列表
+                    allMaterials.addAll(grandsons);
+                    grandsons.forEach(grandson -> {
                         List<PriceContractApplicationGrandson> gifts = grandson.getPriceContractApplicationGrandsons();
-                        if(gifts != null && !gifts.isEmpty())
+                        if (gifts != null && !gifts.isEmpty()) {
                             allMaterials.addAll(gifts);
                         }
+                    });
                 }
 
-                //循环所有商品明细列表，获取A价和二手价及产品统一标准名称
+                // 获取A价、二手价、产品统一标准名称、最小生产单位
                 for (PriceContractApplicationGrandson material : allMaterials) {
-                    //获取物料的A价,和二手价
                     PriceControlRule priceControlRule = new PriceControlRule();
                     priceControlRule.setMaterialCode(material.getProductCode());
-                    PriceControlRule priceControlRules = priceControlRuleService.selectPriceControlRuleList(priceControlRule).stream().findFirst().orElse(null);
-                    material.setPriceA(priceControlRules != null ? priceControlRules.getaPriceControl() : BigDecimal.ZERO);
-                    material.setSecondHandPrice(priceControlRules != null ? priceControlRules.getPromotionPriceControl() : BigDecimal.ZERO);
-
-                    //获取物料的"产品统一标准名称"
-                    String materialNameTy = priceControlRules.getMaterialNameTy() == null ? "" : priceControlRules.getMaterialNameTy();
-                    material.setMaterialNameTy(materialNameTy);
-
-                    BigDecimal minNumberTmp = priceControlRules.getMinNumber();
-                    //最小生产单位
-                    BigDecimal minNumber = (minNumberTmp == null || minNumberTmp.compareTo(BigDecimal.ZERO) == 0) ? BigDecimal.ONE : minNumberTmp;
+                    PriceControlRule rule = priceControlRuleService.selectPriceControlRuleList(priceControlRule).stream().findFirst().orElse(null);
+                    material.setPriceA(rule != null ? rule.getaPriceControl() : BigDecimal.ZERO);
+                    material.setSecondHandPrice(rule != null ? rule.getPromotionPriceControl() : BigDecimal.ZERO);
+                    material.setMaterialNameTy(rule != null && rule.getMaterialNameTy() != null ? rule.getMaterialNameTy() : "");
+                    BigDecimal minNumber = (rule == null || rule.getMinNumber() == null || rule.getMinNumber().compareTo(BigDecimal.ZERO) == 0) ? BigDecimal.ONE : rule.getMinNumber();
                     material.setMinNumber(minNumber);
                 }
 
-                // 主品明细清单 1.主品
-                List<PriceContractApplicationGrandson> mainMaterials = allMaterials.stream().filter(item -> "1".equals(item.getProductNature())).collect(Collectors.toList());
-                // 赠品明细清单 2.赠品
-                List<PriceContractApplicationGrandson> giftMaterials = allMaterials.stream().filter(item -> "2".equals(item.getProductNature())).collect(Collectors.toList());
-                // 货返品明细清单 3.货返品
-                List<PriceContractApplicationGrandson> returnOfgoodsMaterials = allMaterials.stream().filter(item -> "3".equals(item.getProductNature())).collect(Collectors.toList());
+                // 分类主品、赠品、货返品
+                List<PriceContractApplicationGrandson> mainMaterials = allMaterials.stream()
+                        .filter(item -> "1".equals(item.getProductNature()))
+                        .collect(Collectors.toList());
+                List<PriceContractApplicationGrandson> giftMaterials = allMaterials.stream()
+                        .filter(item -> "2".equals(item.getProductNature()))
+                        .collect(Collectors.toList());
+                List<PriceContractApplicationGrandson> returnOfgoodsMaterials = allMaterials.stream()
+                        .filter(item -> "3".equals(item.getProductNature()))
+                        .collect(Collectors.toList());
 
-                //主品列表中找到零售单价(retailPrice)最高的物料
+                // 主品中零售价最高的物料
                 PriceContractApplicationGrandson maxPriceMaterial = mainMaterials.stream()
                         .filter(Objects::nonNull)
-                        .max(Comparator.comparing(
-                                PriceContractApplicationGrandson::getRetailPrice,
-                                Comparator.nullsFirst(BigDecimal::compareTo)
-                        ))
+                        .max(Comparator.comparing(PriceContractApplicationGrandson::getRetailPrice, Comparator.nullsFirst(BigDecimal::compareTo)))
                         .orElse(null);
 
-                // ①非同品赠品二手价
-                // 赠品物料中非当前类型物料(mainMaterialNum)的二手价总和
-                BigDecimal giftSecondHandPrice = BigDecimal.ZERO;
-                for (PriceContractApplicationGrandson giftMaterial : giftMaterials) {
-                    if (!maxPriceMaterial.getDef10().equals(giftMaterial.getDef10())) {
-                        giftSecondHandPrice = giftSecondHandPrice.add(giftMaterial.getSecondHandPrice());
-                    }
-                }
+                // 非同品赠品二手价及其小计
+                BigDecimal giftSecondHandPrice = giftMaterials.stream()
+                        .filter(gift -> !maxPriceMaterial.getMaterialNameTy().equals(gift.getMaterialNameTy()))
+                        .map(PriceContractApplicationGrandson::getSecondHandPrice)
+                        .reduce(BigDecimal.ZERO, BigDecimal::add);
 
-                // ②同品数量小计
-                BigDecimal sameProductNum = BigDecimal.ZERO;
-                for (PriceContractApplicationGrandson mainMaterial : mainMaterials) {
-                    if (maxPriceMaterial.getDef10().equals(mainMaterial.getDef10())) {
-                        sameProductNum = sameProductNum.add(mainMaterial.getQuantity());
-                    }
-                }
+                BigDecimal giftSecondHandPriceSubtotal = giftMaterials.stream()
+                        .filter(gift -> !maxPriceMaterial.getMaterialNameTy().equals(gift.getMaterialNameTy()))
+                        .map(gift -> gift.getSecondHandPrice().multiply(gift.getQuantity()))
+                        .reduce(BigDecimal.ZERO, BigDecimal::add);
 
-
+                // 同品数量小计
+                BigDecimal sameProductNum = mainMaterials.stream()
+                        .filter(main -> maxPriceMaterial.getMaterialNameTy().equals(main.getMaterialNameTy()))
+                        .map(PriceContractApplicationGrandson::getQuantity)
+                        .reduce(BigDecimal.ZERO, BigDecimal::add);
 
 
-
-                //所有商品零售价求和
-                BigDecimal retailPriceSum = allMaterials.stream().map(item -> item.getRetailPrice()).reduce(BigDecimal.ZERO, BigDecimal::add);
-                //所有商品A价求和
-                BigDecimal priceASum = allMaterials.stream().map(item -> item.getPriceA()).reduce(BigDecimal.ZERO, BigDecimal::add);
-                //所有商品二手价求和
-                BigDecimal SecondHandPriceSum = allMaterials.stream().map(item -> item.getSecondHandPrice()).reduce(BigDecimal.ZERO, BigDecimal::add);
-                //主品数量求和
-                BigDecimal mainMaterialNum = mainMaterials.stream().map(item -> item.getQuantity()).reduce(BigDecimal.ZERO, BigDecimal::add);
-
-                //所有(商品数量*规格系数)求和
-                BigDecimal totalSpecCoefficientJdNum = allMaterials.stream().map(item -> item.getQuantity().multiply(item.getMinNumber())).reduce(BigDecimal.ZERO, BigDecimal::add);
-
-                //同品(商品数量*规格系数)求和
-                BigDecimal sameProductSpecCoefficientJdNum = mainMaterials.stream().filter(item -> maxPriceMaterial.getDef10().equals(item.getDef10())).map(item -> item.getQuantity().multiply(item.getMinNumber())).reduce(BigDecimal.ZERO, BigDecimal::add);
-
-
-
-
-                //原供货价 originalSupplyPrice
-                BigDecimal originalSupplyPrice = son.getOriginalSupplyPrice();
-
-                //申请单位供货价 appliedSupplyPrice
+                // 取各类参数
+                //原供货价
+                BigDecimal originalSupplyPrice = son.getOriginalSupplyPrice() == null ? BigDecimal.ZERO : son.getOriginalSupplyPrice();
+                //申请单位供货价
                 BigDecimal appliedSupplyPrice = son.getAppliedSupplyPrice();
-
-                // 配赠比例 incentiveRatio
+                //配赠比例
                 BigDecimal incentiveRatio = son.getIncentiveRatio();
+                //返货比例
+                BigDecimal rebateGoodsRatio = son.getRebateGoodsRatio() == null ? BigDecimal.ZERO : son.getRebateGoodsRatio();
+                //返现金额
+                BigDecimal rebateCashAmount = son.getRebateCashAmount() == null? BigDecimal.ZERO : son.getRebateCashAmount();
+                //经销商毛保比例
+                BigDecimal distributorGrossMarginGuarantee = son.getDistributorGrossMarginGuarantee();
+                //渠道商毛保比例
+                BigDecimal channelPartnerGrossMarginGuarantee = son.getChannelPartnerGrossMarginGuarantee();
+                //A价评估结果
+                String priceAEvaluation = son.getPriceAEvaluation();
+                //二手价评估结果
+                String secondHandPriceEvaluation = son.getSecondHandPriceEvaluation();
+                //申请终端销售价-大促
+                BigDecimal appliedPromoRetailPrice = son.getAppliedPromoRetailPrice();
 
-                // 返货比例 rebateGoodsRatio
-                BigDecimal rebateGoodsRatio = son.getRebateGoodsRatio();
+                BigDecimal mainMaterialNum = mainMaterials.stream().map(PriceContractApplicationGrandson::getQuantity).reduce(BigDecimal.ZERO, BigDecimal::add);
+                // 货返品数量计算
+                for (PriceContractApplicationGrandson returnOfgoodsMaterial : returnOfgoodsMaterials) {
+                    String productCode = returnOfgoodsMaterial.getProductCode();
+                    PriceContractFreeGift priceContractFreeGift = new PriceContractFreeGift();
+                    priceContractFreeGift.setProductBarcode(productCode);
+                    priceContractFreeGift.setCustomerCode(son.getCustomerCode());
+                    PriceContractFreeGift freeGift = priceContractFreeGiftService.selectPriceContractFreeGiftList(priceContractFreeGift).stream().findFirst().orElse(null);
+                    if (freeGift == null || returnOfgoodsMaterials.isEmpty()) {
+                        throw new RuntimeException("货品编码为："+ productCode +"的货品未检索到赠品价值,请联系赵永霞维护!");
+                    }
+                    BigDecimal returnOfgoodsPrice = freeGift.getPrice();
+                    BigDecimal returnOfgoodsNum = appliedSupplyPrice.multiply(mainMaterialNum).multiply(rebateGoodsRatio)
+                            .divide(returnOfgoodsPrice, 2, RoundingMode.HALF_UP);
+                    returnOfgoodsMaterial.setQuantity(returnOfgoodsNum);
+                }
 
-                //返现金额  rebateCashAmount
-                BigDecimal rebateCashAmount = son.getRebateCashAmount();
 
 
 
+                // 各类金额/数量求和
+                BigDecimal retailPriceSum = allMaterials.stream().map(PriceContractApplicationGrandson::getRetailPrice).reduce(BigDecimal.ZERO, BigDecimal::add);
+                BigDecimal priceASum = allMaterials.stream().map(PriceContractApplicationGrandson::getPriceA).reduce(BigDecimal.ZERO, BigDecimal::add);
+                BigDecimal secondHandPriceSum = allMaterials.stream().map(PriceContractApplicationGrandson::getSecondHandPrice).reduce(BigDecimal.ZERO, BigDecimal::add);
+                BigDecimal totalSecondHandPriceNum = allMaterials.stream().map(item -> item.getSecondHandPrice().multiply(item.getQuantity())).reduce(BigDecimal.ZERO, BigDecimal::add);
+                BigDecimal totalSpecCoefficientJdNum = allMaterials.stream().map(item -> item.getQuantity().multiply(item.getMinNumber())).reduce(BigDecimal.ZERO, BigDecimal::add);
+                BigDecimal sameMainProductSpecCoefficientNum = mainMaterials.stream()
+                        .filter(item -> maxPriceMaterial.getMaterialNameTy().equals(item.getMaterialNameTy()))
+                        .map(item -> item.getQuantity().multiply(item.getMinNumber()))
+                        .reduce(BigDecimal.ZERO, BigDecimal::add);
+                BigDecimal sameGiftProductSpecCoefficientNum = giftMaterials.stream()
+                        .filter(item -> maxPriceMaterial.getMaterialNameTy().equals(item.getMaterialNameTy()))
+                        .map(item -> item.getQuantity().multiply(item.getMinNumber()))
+                        .reduce(BigDecimal.ZERO, BigDecimal::add);
+                BigDecimal mainRetailPriceSum = mainMaterials.stream().map(PriceContractApplicationGrandson::getRetailPrice).reduce(BigDecimal.ZERO, BigDecimal::add);
+                BigDecimal giftRetailPriceSum = giftMaterials.stream().map(PriceContractApplicationGrandson::getRetailPrice).reduce(BigDecimal.ZERO, BigDecimal::add);
 
-                // 货返品 数量计算 （申请单位供货价*数量（主品数量）*返货比例）/赠品价值
-                BigDecimal returnOfgoodsPrice = BigDecimal.ZERO;
-                 for (PriceContractApplicationGrandson returnOfgoodsMaterial : returnOfgoodsMaterials) {
-                     String productCode = returnOfgoodsMaterial.getProductCode();
-                     PriceContractFreeGift priceContractFreeGift = new PriceContractFreeGift();
-                     //货品编码
-                     priceContractFreeGift.setProductBarcode(productCode);
-                     //客户编码
-                     priceContractFreeGift.setCustomerCode(son.getCustomerCode());
 
-                     //获取赠品价值清单数据
-                     PriceContractFreeGift priceContractFreeGifts = priceContractFreeGiftService.selectPriceContractFreeGiftList(priceContractFreeGift).stream().findFirst().orElse(null);
-                     if(priceContractFreeGifts == null || returnOfgoodsMaterials.isEmpty()) {
-                         throw new RuntimeException("货品编码为："+ productCode +"的货品未检索到赠品价值,请联系赵永霞维护!");
-                     } else {
-                         //赠品价值清单求和
-                         returnOfgoodsPrice.add(priceContractFreeGifts.getPrice());
-                         BigDecimal returnOfgoodsNum = BigDecimal.ZERO;
-                         //货返品数量计算 （申请单位供货价*主品数量求和*返货比例）/赠品价值
-                         returnOfgoodsNum = (appliedSupplyPrice.multiply(mainMaterialNum).multiply(rebateGoodsRatio)).divide(returnOfgoodsPrice, 2, RoundingMode.HALF_UP);
-                         //设置货返品数量
-                         returnOfgoodsMaterial.setQuantity(returnOfgoodsNum);
-                     }
-                 }
 
-                 //计算供货底价
-
-                //主品的最小生产规格数量
+                // 供货底价相关计算
                 BigDecimal mainMaterialminNumber = maxPriceMaterial.getMinNumber();
+                BigDecimal supplyBasePrice;
+                BigDecimal supplyBasePriceRatio;
+                BigDecimal minPriceForGmgTemp;
 
-                BigDecimal supplyBasePrice = BigDecimal.ZERO;
+                switch (mainChannel) {
+                    case "1": // 分销
+                        supplyBasePrice = appliedSupplyPrice.multiply(mainMaterialNum)
+                                .subtract(giftSecondHandPriceSubtotal)
+                                .subtract(appliedSupplyPrice.multiply(mainMaterialNum).multiply(rebateGoodsRatio))
+                                .subtract(rebateCashAmount)
+                                .divide(sameProductNum, 2, RoundingMode.HALF_UP)
+                                .multiply(mainMaterialminNumber)
+                                .setScale(2, RoundingMode.HALF_UP);
 
-                //根据不同渠道计算供货底价
+                        supplyBasePriceRatio =supplyBasePrice.divide(retailPriceSum, 4, RoundingMode.HALF_UP);
+
+                        minPriceForGmgTemp = mainTerminalSalesArea.equals("1")
+                                ? supplyBasePrice.divide(BigDecimal.ONE.multiply(distributorGrossMarginGuarantee), 2, RoundingMode.HALF_UP)
+                                .divide(BigDecimal.ONE.subtract(channelPartnerGrossMarginGuarantee), 2, RoundingMode.HALF_UP)
+                                : BigDecimal.ZERO;
+
+                        break;
+                    case "2": // 京东
+                        supplyBasePrice = appliedSupplyPrice.multiply(mainMaterialNum)
+                                .subtract(giftSecondHandPriceSubtotal)
+                                .divide(sameMainProductSpecCoefficientNum.add(sameGiftProductSpecCoefficientNum), 2, RoundingMode.HALF_UP)
+                                .multiply(mainMaterialminNumber)
+                                .setScale(2, RoundingMode.HALF_UP);
+                        supplyBasePriceRatio =supplyBasePrice.divide(retailPriceSum, 4, RoundingMode.HALF_UP);
+                        minPriceForGmgTemp = supplyBasePrice.divide(BigDecimal.ONE.subtract(distributorGrossMarginGuarantee), 2, RoundingMode.HALF_UP);
+                        break;
+                    case "3": // CS/CA
+                        supplyBasePrice = originalSupplyPrice.divide(BigDecimal.ONE.add(incentiveRatio).add(rebateGoodsRatio), 2, RoundingMode.HALF_UP)
+                                .subtract(rebateCashAmount)
+                                .setScale(2, RoundingMode.HALF_UP);
+                        supplyBasePriceRatio = supplyBasePrice.divide(retailPriceSum.add(giftRetailPriceSum), 4, RoundingMode.HALF_UP);
+                        minPriceForGmgTemp = supplyBasePrice.divide(BigDecimal.ONE.multiply(distributorGrossMarginGuarantee), 2, RoundingMode.HALF_UP)
+                                .divide(BigDecimal.ONE.subtract(channelPartnerGrossMarginGuarantee), 2, RoundingMode.HALF_UP);
+                        break;
+                    default:
+                        throw new RuntimeException("当前渠道：" + mainChannel + "未维护供计算公式,请联系财务信息部李旗!");
+                }
+
+                son.setSupplyFloorPrice(supplyBasePrice);
+                son.setSupplyFloorDiscountRate(supplyBasePriceRatio);
+                son.setMinPriceForGmg(minPriceForGmgTemp);
+
+                // A价评估结果
+                priceAEvaluation = appliedPromoRetailPrice.compareTo(priceASum) >= 0 ? "1" : "2";
+                son.setPriceAEvaluation(priceAEvaluation);
+
+                // 二手价评估结果
                 switch (mainChannel) {
                     case "1":
-                        //分销： （（申请单位供货价*主品数量-①非同品赠品二手价-申请单位供货价*主品数量*返货比例-返现金额）/②同品数量小计 ）* 最小生产规格数量
-                        supplyBasePrice = ((appliedSupplyPrice.multiply(mainMaterialNum).subtract(giftSecondHandPrice).subtract((appliedSupplyPrice.multiply(mainMaterialNum).multiply(rebateGoodsRatio))).subtract(rebateCashAmount)).divide(sameProductNum)).multiply(mainMaterialminNumber).setScale(2, RoundingMode.HALF_UP);
-                        break;
                     case "2":
-                        // 京东： (（申请单位供货价格*数量）/数量（主品数量*规格系数+赠品数量*规格系统))*主品规格系数
-                        supplyBasePrice = (appliedSupplyPrice.multiply(mainMaterialNum)).divide(totalSpecCoefficientJdNum).multiply(mainMaterialminNumber).setScale(2, RoundingMode.HALF_UP);
+                        secondHandPriceEvaluation = minPriceForGmgTemp.compareTo(secondHandPriceSum) >= 0 ? "1" : "2";
                         break;
                     case "3":
-                        // CS/CA： 原供货价/（1+配赠比例+返货比例）-返现金额
-                        supplyBasePrice = originalSupplyPrice.divide((BigDecimal.ONE.add(incentiveRatio).add(rebateGoodsRatio))).subtract(rebateCashAmount).setScale(2, RoundingMode.HALF_UP);
+                        secondHandPriceEvaluation = minPriceForGmgTemp.compareTo(totalSecondHandPriceNum) >= 0 ? "1" : "2";
+                        break;
                     default:
-                        throw new RuntimeException("当前渠道：" + mainChannel + "未维护供货底价计算公式,请联系系统管理员!");
+                        throw new RuntimeException("当前渠道：" + mainChannel + "未维护二手价评估计算公式,请联系财务信息部李旗!");
                 }
+                son.setSecondHandPriceEvaluation(secondHandPriceEvaluation);
 
-                // 设置 供货底价
-                son.setSupplyFloorPrice(supplyBasePrice);
-
-
-
-
-
-
-                //原供货折扣 (原供货价/零售价)
-                BigDecimal originalSupplyDiscount = originalSupplyPrice.divide(retailPriceSum, 2, RoundingMode.HALF_UP);
-                son.setOriginalSupplyDiscount(originalSupplyDiscount);
-
-                //申请供货折扣 (申请单位供货价/零售价)
-                BigDecimal appliedSupplyDiscount = appliedSupplyPrice.divide(retailPriceSum, 2, RoundingMode.HALF_UP);
-                son.setAppliedSupplyDiscount(appliedSupplyDiscount);
-
+                // 原供货折扣、申请供货折扣
+                son.setOriginalSupplyDiscount(originalSupplyPrice.divide(retailPriceSum, 2, RoundingMode.HALF_UP));
+                son.setAppliedSupplyDiscount(appliedSupplyPrice.divide(retailPriceSum, 2, RoundingMode.HALF_UP));
             }
-
         }
-        return  null;
+        return  priceContractApplicationMain;
 
     }
 

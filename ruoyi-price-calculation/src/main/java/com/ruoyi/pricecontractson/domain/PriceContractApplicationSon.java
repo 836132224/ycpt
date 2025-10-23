@@ -21,6 +21,11 @@ public class PriceContractApplicationSon extends BaseEntity
 {
     private static final long serialVersionUID = 1L;
 
+
+    /** 唯一ID */
+    private  String uniqueId;
+
+
     /** 合同价格子表-主键ID */
     @JsonFormat(shape = JsonFormat.Shape.STRING)
     private Long id;
@@ -639,6 +644,13 @@ public class PriceContractApplicationSon extends BaseEntity
         return def10;
     }
 
+    public String getUniqueId() {
+        return uniqueId;
+    }
+
+    public void setUniqueId(String uniqueId) {
+        this.uniqueId = uniqueId;
+    }
 
     public List<PriceContractApplicationGrandson> getPriceContractApplicationGrandsons() {
         return priceContractApplicationGrandsons;
