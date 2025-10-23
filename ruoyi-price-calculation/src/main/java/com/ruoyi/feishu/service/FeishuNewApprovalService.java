@@ -21,4 +21,7 @@ public interface FeishuNewApprovalService {
 
     AjaxResult subscribeXxApproval();
 
+    AjaxResult unXxsubscribeApproval();
+
+
 }

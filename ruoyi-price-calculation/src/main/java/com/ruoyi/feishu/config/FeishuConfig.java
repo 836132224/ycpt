@@ -23,6 +23,9 @@ public class FeishuConfig {
     private String testUrl;
     private String prodUrl;
 
+    private String xxtestUrl;
+    private String xxprodUrl;
+
     private String redirectUrl = "https://yc.xajuzi.com/oauth/callback";
     private String authUrl = "https://open.feishu.cn/open-apis/authen/v1/access_token";
     private String userInfoUrl = "https://open.feishu.cn/open-apis/contact/v1/user/batch_get_id";
@@ -30,6 +33,22 @@ public class FeishuConfig {
     private String approvalDetail = "https://yc.xajuzi.com/priceCalculation/liveBroadcast";
 
     private String approvalApi = "https://open.feishu.cn/open-apis/approval/v4";
+
+    public String getXxtestUrl() {
+        return xxtestUrl;
+    }
+
+    public void setXxtestUrl(String xxtestUrl) {
+        this.xxtestUrl = xxtestUrl;
+    }
+
+    public String getXxprodUrl() {
+        return xxprodUrl;
+    }
+
+    public void setXxprodUrl(String xxprodUrl) {
+        this.xxprodUrl = xxprodUrl;
+    }
 
     public String getApprovalCodeXX() {
         return approvalCodeXX;

@@ -69,4 +69,35 @@ public class ApprovalAsyncService {
             log.error("异步处理新审批代码逻辑时发生异常", e);
         }
     }
+
+    @Async
+    public void asynXX(FeishuEvent request) {
+        try {
+            log.info("开始异步处理新审批代码逻辑");
+            Thread.sleep(20000); // 等待20秒
+            String approvalCode = request.getEvent().getApproval_code();
+            String instanceCode = request.getEvent().getInstance_code();
+            log.info("处理新审批代码: approvalCode={}, instanceCode={}", approvalCode, instanceCode);
+
+            String approvalCodeXx = feishuConfig.getApprovalCodeXX();
+            String instanceId = request.getEvent().getInstance_code();
+            // 构造请求参数
+            MultiValueMap<String, String> params = new LinkedMultiValueMap<>();
+            params.add("instanceCode", instanceId);
+
+            //正式环境
+            String url = feishuConfig.getXxprodUrl();
+            //测试环境
+            String testUrl = feishuConfig.getXxprodUrl();
+
+            ResponseEntity<String> result = restTemplate.postForEntity(url, params, String.class);
+            log.info("调用正式环境接口返回：" + result.getBody());
+            ResponseEntity<String> testResult = restTemplate.postForEntity(testUrl, params, String.class);
+            log.info("调用测试环境接口返回：" + testResult.getBody());
+
+            log.info("异步处理新审批代码逻辑完成");
+        } catch (Exception e) {
+            log.error("异步处理新审批代码逻辑时发生异常", e);
+        }
+    }
 }

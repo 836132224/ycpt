@@ -76,6 +76,9 @@ public class PriceApprovalLogServiceImpl implements IPriceApprovalLogService
     @Override
     public int insertPriceApprovalLog(PriceApprovalLog priceApprovalLog)
     {
+        priceApprovalLog.setUserId(SecurityUtils.getUserId());
+        priceApprovalLog.setCreateBy(SecurityUtils.getUsername());
+        priceApprovalLog.setUpdateTime(DateUtils.getNowDate());
         priceApprovalLog.setCreateTime(DateUtils.getNowDate());
         return priceApprovalLogMapper.insertPriceApprovalLog(priceApprovalLog);
     }
@@ -142,6 +145,27 @@ public class PriceApprovalLogServiceImpl implements IPriceApprovalLogService
     }
 
     @Override
+    public AjaxResult rejectApprovalTask(PriceApprovalLog priceApprovalLog) {
+        // 1、处理飞书审批任务
+        String approvalId = priceApprovalLog.getApprovalId();
+        //用户id
+        String userId = SecurityUtils.getUserId();
+        SysUser sysUser = sysUserMapper.selectUserById(userId);
+        //用户的openId
+        String feishuUserId = sysUser.getFeishuUserId();
+        //taskId
+        String taskId = priceApprovalLog.getTaskId();
+        //审批意见
+        String approvalComments = priceApprovalLog.getApprovalComments();
+
+        String approvalCode = feishuConfig.getApprovalCodeXX();
+        // 2、通过飞书审批任务
+        rejectTask(taskId, feishuUserId, approvalCode,approvalId,approvalComments);
+        insertPriceApprovalLog(priceApprovalLog);
+        return AjaxResult.success("审批已拒绝");
+    }
+
+    @Override
     public void approveTask(String taskId, String operatorOpenId,
                             String approvalCode, String instanceCode,
                             String approvalComments) {
@@ -174,6 +198,41 @@ public class PriceApprovalLogServiceImpl implements IPriceApprovalLogService
         }
     }
 
+    public void rejectTask(String taskId, String operatorOpenId,
+                           String approvalCode, String instanceCode,
+                           String approvalComments) {
+        // 1. 构建请求体
+        Map<String, Object> body = new HashMap<>();
+        body.put("approval_code", approvalCode);
+        body.put("instance_code", instanceCode);
+        body.put("user_id", operatorOpenId);
+        body.put("task_id", taskId);
+        body.put("comment", approvalComments);
+
+        // 2. 调用飞书拒绝审批接口
+        HttpHeaders headers = new HttpHeaders();
+        headers.set("Authorization", "Bearer " + feishuApprovalService.getAccessToken());
+        headers.setContentType(MediaType.APPLICATION_JSON);
+
+        String url = "https://open.feishu.cn/open-apis/approval/v4/tasks/reject";
+        ResponseEntity<String> response = restTemplate.exchange(
+                url,
+                HttpMethod.POST,
+                new HttpEntity<>(body, headers),
+                String.class
+        );
+
+        // 3. 处理响应
+        if (!response.getStatusCode().is2xxSuccessful()) {
+            throw new RuntimeException("拒绝审批操作失败: " + response.getBody());
+        }
+    }
+
+    /**
+     * 根据机制id获取审批意见汇总结果
+     * @param detailId
+     * @return
+     */
     @Override
     public PriceContractApplicationSon getApprovalComment(String detailId) {
         //1、根据明细id查询所有审批日志id集合
@@ -181,6 +240,7 @@ public class PriceApprovalLogServiceImpl implements IPriceApprovalLogService
         PriceContractApplicationSon priceContractApplicationSon = new PriceContractApplicationSon();
         priceContractApplicationSon.setId(Long.valueOf(detailId));
         List<String> resultList = new ArrayList<>();
+        priceContractApplicationSon.setPriceApprovalLogs(priceApprovalLogList);
         for (int i = 0; i < priceApprovalLogList.size(); i++) {
             PriceApprovalLog priceApprovalLog = priceApprovalLogList.get(i);
             //2、根据审批日志查询审批结果和审批意见
@@ -188,11 +248,16 @@ public class PriceApprovalLogServiceImpl implements IPriceApprovalLogService
             SysUser sysUser = sysUserMapper.selectUserById(userId);
             String nickName = sysUser.getNickName();
             String judgmentResult = priceApprovalLog.getJudgmentResult();
+            if ("0".equals(judgmentResult)){
+                judgmentResult = "通过";
+            }else {
+                judgmentResult = "拒绝";
+            }
             String approvalComments = priceApprovalLog.getApprovalComments();
-            String combinedResult = nickName + judgmentResult + "：" + approvalComments;
+            String combinedResult = "【" +nickName+"】" + judgmentResult + "：" + approvalComments;
             resultList.add(combinedResult);
-            priceApprovalLog.setCommentList(resultList);
         }
+
         priceContractApplicationSon.setCommentList(resultList);
         return priceContractApplicationSon;
     }

@@ -142,7 +142,8 @@ app:
     # 正式环境URL
     prod-url: https://yc.xajuzi.com/prod-api/cost/details/getInstance
     test-url: https://pricetest.xajuzi.com/prod-api/cost/details/getInstance
-
+    xxprod-url: https://yc.xajuzi.com/prod-api/cost/details/getInstanceData
+    xxtest-url: https://pricetest.xajuzi.com/prod-api/cost/details/getInstanceData
 # 数据源配置
 datasource:
     aliases:

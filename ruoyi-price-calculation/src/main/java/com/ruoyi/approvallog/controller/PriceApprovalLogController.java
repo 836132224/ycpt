@@ -75,7 +75,7 @@ public class PriceApprovalLogController extends BaseController
     /**
      * 新增流程审批日志
      */
-    @PreAuthorize("@ss.hasPermi('system:log:add')")
+//    @PreAuthorize("@ss.hasPermi('system:log:add')")
     @Log(title = "流程审批日志", businessType = BusinessType.INSERT)
     @PostMapping
     public AjaxResult add(@RequestBody PriceApprovalLog priceApprovalLog)
@@ -124,6 +124,26 @@ public class PriceApprovalLogController extends BaseController
         return priceApprovalLogService.detailApprovalTask(priceApprovalLog);
     }
 
+    @PostMapping("/rejectApprovalTask")
+    public AjaxResult rejectApprovalTask(@RequestBody PriceApprovalLog priceApprovalLog){
+        if (Objects.isNull(priceApprovalLog.getApprovalId())){
+            return error("审批实例code为空，请联系财务信息部李旗！");
+        }else if (Objects.isNull(priceApprovalLog.getApprovalNo())){
+            return error("审批编号为空，请联系财务信息部李旗！");
+        }else if (Objects.isNull(priceApprovalLog.getTaskId())){
+            return error("审批任务id为空，请联系财务信息部李旗！");
+        }else if (Objects.isNull(priceApprovalLog.getDetailId())){
+            return error("合同价格明细表id为空，请联系财务信息部李旗！");
+        }
+        return priceApprovalLogService.rejectApprovalTask(priceApprovalLog);
+    }
+
+
+    /**
+     * 获取审批结果、意见及意见汇总
+     * @param detailId
+     * @return
+     */
     @GetMapping("/getApprovalComment")
     public AjaxResult getApprovalComment(String detailId){
         PriceContractApplicationSon priceApprovalLogs =  priceApprovalLogService.getApprovalComment(detailId);

@@ -1,6 +1,7 @@
 package com.ruoyi.pricecontractson.domain;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
+import com.ruoyi.approvallog.domain.PriceApprovalLog;
 import com.ruoyi.common.annotation.Excel;
 import com.ruoyi.common.core.domain.BaseEntity;
 import com.ruoyi.pricecontractgrandson.domain.PriceContractApplicationGrandson;
@@ -201,6 +202,16 @@ public class PriceContractApplicationSon extends BaseEntity
     private String def10;
 
     private  List<String> commentList;
+
+    private  List<PriceApprovalLog> priceApprovalLogs;
+
+    public List<PriceApprovalLog> getPriceApprovalLogs() {
+        return priceApprovalLogs;
+    }
+
+    public void setPriceApprovalLogs(List<PriceApprovalLog> priceApprovalLogs) {
+        this.priceApprovalLogs = priceApprovalLogs;
+    }
 
     public List<String> getCommentList() {
         return commentList;

@@ -151,8 +151,6 @@ public class FeishuWebhookController {
                 log.info("飞书审批流程222222");
                 // 异步处理新审批代码逻辑
                 approvalAsyncService.asyncProcessNewApprovalCode(request);
-//
-//
                 // 立即返回成功，避免飞书 webhook 超时
                 long el = System.currentTimeMillis();
                 log.info("内存处理飞书审批事件耗时: {}ms", el - sl);
@@ -162,9 +160,14 @@ public class FeishuWebhookController {
             }else if (approvalCode.equals(feishuConfig.getApprovalCodeXX())) {
                 log.info("线下价格管理系统审批事件:{}", request);
                 // 异步处理新审批代码逻辑
-
+                approvalAsyncService.asynXX(request);
                 // 立即返回成功，避免飞书 webhook 超时
+                long el = System.currentTimeMillis();
+                log.info("内存处理飞书审批事件耗时: {}ms", el - sl);
                 response.put("code", 200);
+                response.put("msg", "success");
+                // 立即返回成功，避免飞书 webhook 超时
+                return response;
             }
 
 
@@ -195,6 +198,16 @@ public class FeishuWebhookController {
     @Anonymous
     public AjaxResult subscribeXx() {
         return feishuNewApprovalService.subscribeXxApproval();
+    }
+
+
+    /**
+     * 取消订阅
+     */
+    @PostMapping("/unsubscribe")
+    @Anonymous
+    public AjaxResult unXxsubscribe() {
+        return feishuNewApprovalService.unXxsubscribeApproval();
     }
 
     /**

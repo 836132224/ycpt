@@ -18,7 +18,7 @@ public class PriceApprovalLog extends BaseEntity
 {
     private static final long serialVersionUID = 1L;
 
-    private String id;
+    private Long id;
 
     /** 审批编号 */
     @Excel(name = "审批编号")
@@ -100,11 +100,11 @@ public class PriceApprovalLog extends BaseEntity
         this.commentList = commentList;
     }
 
-    public String getId() {
+    public Long getId() {
         return id;
     }
 
-    public void setId(String id) {
+    public void setId(Long id) {
         this.id = id;
     }
 

@@ -61,7 +61,7 @@
     </select>
     <select id="selectByLogId" resultMap="PriceApprovalLogResult">
         <include refid="selectPriceApprovalLogVo"/>
-        where detail_id = #{detailId}
+        where detail_id = #{detailId} and del_flag = '0'
     </select>
 
     <insert id="insertPriceApprovalLog" parameterType="PriceApprovalLog">

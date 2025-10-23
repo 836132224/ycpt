@@ -77,5 +77,7 @@ public interface IPriceApprovalLogService
                             String approvalCode, String instanceCode,
                             String approvalComments);
 
+    public AjaxResult rejectApprovalTask(PriceApprovalLog priceApprovalLog);
+
     PriceContractApplicationSon getApprovalComment(String detailId);
 }
