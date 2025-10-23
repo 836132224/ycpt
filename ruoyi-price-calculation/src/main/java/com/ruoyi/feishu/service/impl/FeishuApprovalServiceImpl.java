@@ -31,6 +31,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.checkerframework.checker.units.qual.A;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.*;
+import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestTemplate;
@@ -61,8 +62,6 @@ public class FeishuApprovalServiceImpl implements FeishuApprovalService {
 
     private FeishuApprovalApi  feishuApprovalApi;
 
-    @Autowired
-    private FeishuApprovalService feishuApprovalService;
 
     @Autowired
     private ObjectMapper objectMapper;
@@ -457,6 +456,7 @@ public class FeishuApprovalServiceImpl implements FeishuApprovalService {
                 .toJavaList(JSONObject.class);
     }
 
+
     @Override
     public JSONObject submitFormData(Map<String, Object> params) {
         //填充飞书审批表单
@@ -503,7 +503,7 @@ public class FeishuApprovalServiceImpl implements FeishuApprovalService {
 
         String form = JSONArray.toJSONString(formData);
         // 提交审批
-        JSONObject jsonObject = feishuApprovalService.submitXxApproval(userId, form);
+        JSONObject jsonObject = submitXxApproval(userId, form);
         PriceContractApplicationMain priceContractApplicationMain = new PriceContractApplicationMain();
         priceContractApplicationMain.setApproveNo(approvalNo);
         priceContractApplicationMain.setFinalJudgmentResult("1");
@@ -814,7 +814,7 @@ public class FeishuApprovalServiceImpl implements FeishuApprovalService {
         String url = feishuConfig.getApprovalApi() + "/instances/" + instanceId;
 
         HttpHeaders headers = new HttpHeaders();
-        headers.set("Authorization", "Bearer " + feishuApprovalService.getAccessToken());
+        headers.set("Authorization", "Bearer " + getAccessToken());
 
         HttpEntity<?> entity = new HttpEntity<>(headers);
 
