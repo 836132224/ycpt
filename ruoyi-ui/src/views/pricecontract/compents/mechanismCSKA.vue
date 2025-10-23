@@ -306,7 +306,7 @@ function cancel () {
 const loading = ref(false)
 const options = ref([])
 const remoteMethod = (query) => {
-  if (query.trim().length >= 2) {
+  if (query.trim().length >= 5) {
     loading.value = true
     setTimeout(async () => {
       loading.value = false

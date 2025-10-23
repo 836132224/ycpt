@@ -283,7 +283,7 @@ function resetForm () {
 const loading = ref(false)
 const options = ref([])
 const remoteMethod = (query) => {
-  if (query.trim().length >= 2) {
+  if (query.trim().length >= 5) {
     loading.value = true
     setTimeout(async () => {
       loading.value = false
@@ -303,12 +303,12 @@ function handleChange () {
   form.value.customerCode = options.value.find(item => item.label == form.value.customerName)?.value
 }
 
-function emitDate (val) {
+function emiteditDate (val) {
   form.value = Object.assign({}, form.value, val)
 }
 defineExpose({
   resetForm,
-  emitDate
+  emiteditDate
 })
 </script>
 <style></style>
