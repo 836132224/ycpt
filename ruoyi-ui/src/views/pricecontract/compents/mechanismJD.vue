@@ -254,6 +254,7 @@ function handleChange () {
 
 function emiteditDate (val) {
   form.value = Object.assign({}, form.value, val)
+  form.value.distributorGrossMarginGuarantee = Number(form.value.distributorGrossMarginGuarantee * 100).toFixed(2)
 }
 defineExpose({
   resetForm,

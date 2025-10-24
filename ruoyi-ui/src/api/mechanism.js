@@ -33,3 +33,12 @@ export function calculate(data) {
     data: data
   })
 }
+
+// /pricecontract/main/updateDetail
+export function updateDetail(data) {
+  return request({
+    url: '/pricecontract/main/updateDetail',
+    method: 'put',
+    data: data
+  })
+}

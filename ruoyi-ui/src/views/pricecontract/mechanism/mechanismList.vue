@@ -104,6 +104,7 @@
 
 <script setup name="Main">
 import { listMain, getMain, delMain, addMain, updateMain } from "@/api/pricecontract/main";
+import { ro } from "element-plus/es/locales.mjs";
 import { useRouter } from 'vue-router';
 const { proxy } = getCurrentInstance();
 const { price_contract_channel, price_contract_terminal_sales_area } = proxy.useDict('price_contract_channel', 'price_contract_terminal_sales_area');
@@ -214,9 +215,9 @@ function handleSelectionChange (selection) {
 
 /** 新增按钮操作 */
 function handleAdd () {
-  reset();
-  open.value = true;
-  title.value = "添加合同价格申请主表";
+  router.push({
+    path: '/priceOffline/mechanism',
+  })
 }
 
 /** 修改按钮操作 */

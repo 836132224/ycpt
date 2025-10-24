@@ -1,6 +1,6 @@
 <template>
   <div class="app-container">
-    <el-form ref="mainRef" :model="mainForm" :rules="mainRules" label-width="120px">
+    <el-form ref="mainRef" :model="mainForm" label-width="120px">
       <el-row :gutter="20">
         <el-col :xs="24" :sm="24" :md="12" :lg="6" :xl="6">
           <el-form-item label="申请人">
@@ -51,7 +51,7 @@
         </el-col>
       </el-row>
     </el-form>
-    <el-row :gutter="10" class="mb8" style="margin-top: 10px;">
+    <el-row :gutter="10" class="mb8" style="margin-top: 10px;" v-if="mainForm.def1 != ''">
       <el-col :span="1.5">
         <el-button type="primary" plain icon="CircleCheck" @click="handleSubmitForm('resolve')">提交审批</el-button>
       </el-col>
@@ -80,12 +80,12 @@
           {{ value.formatter(scope.row[value.prop]) }}
         </template>
       </el-table-column>
-      <el-table-column label="是否同意" align="center" width="100" fixed="right">
+      <el-table-column label="是否同意" align="center" width="100" fixed="right" v-if="mainForm.def1 != ''">
         <template #default="scope">
           <el-switch v-model="scope.row.isAgree" size="small" active-text="同意" inactive-text="拒绝" />
         </template>
       </el-table-column>
-      <el-table-column label="意见" align="center" width="100" fixed="right">
+      <el-table-column label="意见" align="center" width="150" fixed="right" v-if="mainForm.def1 != ''">
         <template #default="scope">
           <el-input v-model="scope.row.opinion" type="textarea" placeholder="请输入意见" />
         </template>
@@ -96,11 +96,15 @@
 </template>
 
 <script setup name="Mechanism">
+import { listMain, getMain, delMain, addMain, updateMain } from "@/api/pricecontract/main";
 import { getDetail, calculate } from '@/api/mechanism'
 import FileIcon from '@/assets/icons/file.png';
 import vueOffice from "../../cost/componts/vueOffice.vue";
 import useUserStore from '@/store/modules/user'
 import { ref, watch } from "vue";
+import { useRouter, useRoute } from 'vue-router';
+const route = useRoute();
+
 const userStore = useUserStore();
 const { proxy } = getCurrentInstance();
 const { price_contract_product_nature, price_contract_business_scenario, offline_result, price_contract_channel, price_contract_terminal_sales_area, offline_gift_type, offline_rebate_method } = proxy.useDict('price_contract_product_nature', 'price_contract_business_scenario', 'offline_result', 'price_contract_channel', 'price_contract_terminal_sales_area', 'offline_gift_type', 'offline_rebate_method');
@@ -115,25 +119,15 @@ const officePreview = ref({
 })
 
 
-const mainForm = ref({
-  channel: '',
-  terminalSalesArea: '',
-  businessBackground: '',
-  priceContractApplicationMainFiles: []
-})
+const mainForm = ref({})
 
-const mainRules = ref({
-  channel: [{ required: true, message: '请选择渠道', trigger: 'change' }],
-  terminalSalesArea: [{ required: true, message: '请选择终端销售区域', trigger: 'change' }],
-  businessBackground: [{ required: true, message: '请输入业务背景', trigger: 'blur' }],
-});
 const allColumns = [
   {
-    label: '业务场景', width: '170px', fixed: 'left', prop: 'businessScenario', visible: { 2: true, 3: false, 1: false },
+    label: '业务场景', width: '170px', prop: 'businessScenario', visible: { 2: true, 3: false, 1: false },
     formatter: (v) => price_contract_business_scenario.value.find(item => item.value == v)?.label
   },
   {
-    label: '客户名称', width: '300px', fixed: 'left', prop: 'customerName', visible: { 2: true, 3: true, 1: true },
+    label: '客户名称', width: '300px', prop: 'customerName', visible: { 2: true, 3: true, 1: true },
     formatter: (v) => v
   },
   {
@@ -142,19 +136,19 @@ const allColumns = [
   },
   {
     label: '原供货价', prop: 'originalSupplyPrice', visible: { 2: true, 3: false, 1: false },
-    formatter: (v) => v
+    formatter: (v) => proxy.$formatNumber(Number(v)?.toFixed(2))
   },
   {
     label: '原供货折扣', width: '170px', prop: 'originalSupplyDiscount', visible: { 2: true, 3: false, 1: false },
-    formatter: (v) => v
+    formatter: (v) => Number(v * 100)?.toFixed(2) + '%'
   },
   {
     label: '申请单位供货价', width: '170px', prop: 'appliedSupplyPrice', visible: { 2: true, 3: true, 1: true },
-    formatter: (v) => v
+    formatter: (v) => proxy.$formatNumber(Number(v)?.toFixed(2))
   },
   {
     label: '申请供货折扣', width: '170px', prop: 'appliedSupplyDiscount', visible: { 2: true, 3: true, 1: true },
-    formatter: (v) => v
+    formatter: (v) => Number(v * 100)?.toFixed(2) + '%'
   },
   {
     label: '配赠类型', prop: 'incentiveType', width: '100px', visible: { 2: false, 3: true, 1: false },
@@ -162,7 +156,7 @@ const allColumns = [
   },
   {
     label: '配赠比例', prop: 'incentiveRatio', visible: { 2: false, 3: true, 1: false },
-    formatter: (v) => v
+    formatter: (v) => Number(v * 100)?.toFixed(2) + '%'
   },
   {
     label: '返利方式', prop: 'rebateMethod', visible: { 2: false, 3: true, 1: true },
@@ -170,11 +164,11 @@ const allColumns = [
   },
   {
     label: '返货比例', prop: 'rebateGoodsRatio', visible: { 2: false, 3: true, 1: true },
-    formatter: (v) => v
+    formatter: (v) => Number(v * 100)?.toFixed(2) + '%'
   },
   {
     label: '返现金额', prop: 'rebateCashAmount', visible: { 2: false, 3: true, 1: true },
-    formatter: (v) => v
+    formatter: (v) => proxy.$formatNumber(Number(v)?.toFixed(2))
   },
   {
     label: '申请终端销售政策', width: '170px', prop: 'appliedTerminalPolicy', visible: { 2: false, 3: true, 1: false },
@@ -182,27 +176,27 @@ const allColumns = [
   },
   {
     label: '供货底价', prop: 'supplyFloorPrice', visible: { 2: true, 3: true, 1: true },
-    formatter: (v) => v
+    formatter: (v) => proxy.$formatNumber(Number(v)?.toFixed(2))
   },
   {
     label: '供货底价折扣率', width: '170px', prop: 'supplyFloorDiscountRate', visible: { 2: true, 3: true, 1: true },
-    formatter: (v) => v
+    formatter: (v) => Number(v * 100)?.toFixed(2) + '%'
   },
   {
     label: '经销商毛保比例', width: '170px', prop: 'distributorGrossMarginGuarantee', visible: { 2: true, 3: true, 1: true },
-    formatter: (v) => v
+    formatter: (v) => Number(v * 100)?.toFixed(2) + '%'
   },
   {
     label: '渠道商毛保比例', width: '170px', prop: 'channelPartnerGrossMarginGuarantee', visible: { 2: false, 3: true, 1: true },
-    formatter: (v) => v
+    formatter: (v) => Number(v * 100)?.toFixed(2) + '%'
   },
   {
     label: '满足毛保要求的最低价格', width: '170px', prop: 'minPriceForGmg', visible: { 2: false, 3: true, 1: true },
-    formatter: (v) => v
+    formatter: (v) => proxy.$formatNumber(Number(v)?.toFixed(2))
   },
   {
     label: '申请终端销售价-日常', width: '170px', prop: 'appliedDailyRetailPrice', visible: { 2: true, 3: false, 1: true },
-    formatter: (v) => v
+    formatter: (v) => proxy.$formatNumber(Number(v)?.toFixed(2))
   },
   {
     label: '申请终端销售机制-日常', width: '170px', prop: 'appliedDailyMechanism', visible: { 2: true, 3: false, 1: true },
@@ -210,7 +204,7 @@ const allColumns = [
   },
   {
     label: '申请终端销售价-大促', width: '170px', prop: 'appliedPromoRetailPrice', visible: { 2: true, 3: false, 1: true },
-    formatter: (v) => v
+    formatter: (v) => proxy.$formatNumber(Number(v)?.toFixed(2))
   },
   {
     label: '申请终端销售机制-大促', width: '170px', prop: 'appliedPromoMechanism', visible: { 2: true, 3: false, 1: true },
@@ -238,7 +232,7 @@ const allColumns = [
   },
   {
     label: '毛利率', prop: 'grossMargin', visible: { 2: true, 3: true, 1: true },
-    formatter: (v) => v
+    formatter: (v) => Number(v * 100)?.toFixed(2) + '%'
   },
   {
     label: '毛利率评估结果', width: '170px', prop: 'grossMarginEvaluation', visible: { 2: true, 3: true, 1: true },
@@ -256,25 +250,31 @@ const tableColumns = [
   {
     label: '产品性质', prop: 'productNature', visible: { 2: true, 3: true, 1: true }, formatter: (v) => price_contract_product_nature.value.find(item => item.value == v)?.label
   },
-  { label: '零售价', prop: 'retailPrice', visible: { 2: true, 3: true, 1: true }, formatter: (v) => v || '' },
+  { label: '零售价', prop: 'retailPrice', visible: { 2: true, 3: true, 1: true }, formatter: (v) => proxy.$formatNumber(Number(v)?.toFixed(2)) || '' },
   { label: '数量', prop: 'quantity', visible: { 2: true, 3: true, 1: true }, formatter: (v) => v || '' },
   { label: '库存总量', prop: 'totalInventory', visible: { 2: true, 3: false, 1: false }, formatter: (v) => v || '' },
   { label: '目标销售量', prop: 'targetSalesVolume', visible: { 2: true, 3: false, 1: false }, formatter: (v) => v || '', formatter: (v) => v || '' },
-  { label: 'A价', prop: 'priceA', visible: { 2: true, 3: false, 1: true }, formatter: (v) => v || '' },
-  { label: '二手价', prop: 'secondHandPrice', visible: { 2: true, 3: true, 1: true }, formatter: (v) => v || '' },
+  { label: 'A价', prop: 'priceA', visible: { 2: true, 3: false, 1: true }, formatter: (v) => proxy.$formatNumber(Number(v)?.toFixed(2)) || '' },
+  { label: '二手价', prop: 'secondHandPrice', visible: { 2: true, 3: true, 1: true }, formatter: (v) => proxy.$formatNumber(Number(v)?.toFixed(2)) || '' },
 ]
 const filterColumns = computed(() => {
   return tableColumns.filter(col => col.visible[mainForm.value.channel]);
 });
-watch(() => mainForm.value.channel, (newVal, oldVal) => {
-  if (newVal != oldVal) {
-    mechanismList.value = []
+watch(() => route, (newVal, oldVal) => {
+  if (newVal) {
+    getDetailInfo()
   }
-});
+}, { deep: true, immediate: true });
 
-
-
-
+function getDetailInfo () {
+  listMain({ id: route.params.mechanismId }).then(res => {
+    console.log(res.rows[0]);
+    mainForm.value = res.rows[0];
+    mechanismList.value = res.rows[0].priceContractApplicationSons.map(item => ({
+      ...item
+    }))
+  })
+}
 
 
 

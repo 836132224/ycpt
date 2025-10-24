@@ -96,7 +96,7 @@ export const dynamicRoutes = [{
     hidden: true,
     permissions: ['pricecontract:main:edit'],
     children: [{
-      path: 'mechanism/:mechanismNo([a-zA-Z0-9-]+)',
+      path: 'mechanism/:mechanismId([a-zA-Z0-9-]+)',
       component: () => import('@/views/pricecontract/mechanism/mechanismItem.vue'),
       name: 'MechanismItem',
       meta: {

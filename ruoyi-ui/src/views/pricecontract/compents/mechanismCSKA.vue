@@ -42,8 +42,9 @@
           </el-col>
           <el-col :span="12">
             <el-form-item label="返利方式" prop="rebateMethod">
-              <el-select v-model="form.rebateMethod" placeholder="请选择返利方式" style="width: 100%" clearable>
-                <el-option v-for="item in offline_rebate_method" :key="item.value" :label="item.label"
+              <el-select v-model="form.rebateMethod" placeholder="请选择返利方式" style="width: 100%" clearable
+                v-if="isShowRebateGoodsRatio">
+                <el-option v-for="item in offline_rebate_method_list" :key="item.value" :label="item.label"
                   :value="item.value" />
               </el-select>
             </el-form-item>
@@ -120,7 +121,7 @@
 <script setup>
 import { listMapping } from "@/api/pricegrossprotect/pricegrossprotect.js";
 import { getNameList, getCustomerList } from '@/api/mechanism'
-import { watch } from 'vue';
+import { watch, onMounted, nextTick } from 'vue';
 
 
 const { proxy } = getCurrentInstance();
@@ -128,6 +129,7 @@ const { offline_gift_type, offline_rebate_method } = proxy.useDict('offline_gift
 const emits = defineEmits(["submitForm"])
 const title = defineModel("title", "新增CSKA")
 const open = defineModel("open", false)
+const isShowRebateGoodsRatio = ref(false)
 const mainForm = ref({
   terminalSalesArea: null,
 })
@@ -282,8 +284,8 @@ async function handleChange () {
     const res = await listMapping({ pageNum: 1, pageSize: 10, customerName: form.value.customerName })
     if (res.rows.length > 0) {
       console.log(res.rows);
-      form.value.distributorGrossMarginGuarantee = res.rows[0].dealerGrossPercent || 0
-      form.value.channelPartnerGrossMarginGuarantee = res.rows[0].channelGrossPercent || 0
+      form.value.distributorGrossMarginGuarantee = (res.rows[0].dealerGrossPercent * 100).toFixed(2)
+      form.value.channelPartnerGrossMarginGuarantee = (res.rows[0].channelGrossPercent * 100).toFixed(2)
     } else {
       form.value.distributorGrossMarginGuarantee = 0
       form.value.channelPartnerGrossMarginGuarantee = 0
@@ -292,12 +294,25 @@ async function handleChange () {
 }
 function emiteditDate (val) {
   form.value = Object.assign({}, form.value, val)
+  form.value.incentiveRatio = Number(form.value.incentiveRatio * 100).toFixed(2)
+  form.value.rebateGoodsRatio = Number(form.value.rebateGoodsRatio * 100).toFixed(2)
+  form.value.distributorGrossMarginGuarantee = Number(form.value.distributorGrossMarginGuarantee * 100).toFixed(2)
+  form.value.channelPartnerGrossMarginGuarantee = Number(form.value.channelPartnerGrossMarginGuarantee * 100).toFixed(2)
 }
 function emitMainDate (val) {
   mainForm.value = Object.assign({}, mainForm.value, val)
   console.log(mainForm.value, 'mainForm.value', val);
 
 }
+const offline_rebate_method_list = ref([])
+onMounted(() => {
+  setTimeout(() => {
+    offline_rebate_method_list.value = offline_rebate_method.value.filter(item => item.value != '2' && item.value != '4').map(res => ({
+      ...res,
+    }))
+    isShowRebateGoodsRatio.value = offline_rebate_method_list.value.length > 0
+  }, 200)
+})
 defineExpose({
   resetForm,
   emiteditDate,

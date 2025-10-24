@@ -31,7 +31,7 @@
               </el-select>
             </el-form-item>
           </el-col>
-          <el-col :span="12" v-if="form.rebateMethod === '1'">
+          <el-col :span="12" v-if="form.rebateMethod == '1' || form.rebateMethod == '4'">
             <el-form-item label="返货比例" prop="rebateGoodsRatio">
               <el-input v-model="form.rebateGoodsRatio" placeholder="请输入返货比例" type="number" :min="0" :max="100">
                 <template #suffix>
@@ -40,7 +40,7 @@
               </el-input>
             </el-form-item>
           </el-col>
-          <el-col :span="12" v-if="form.rebateMethod === '2'">
+          <el-col :span="12" v-if="form.rebateMethod == '2' || form.rebateMethod == '4'">
             <el-form-item label="返现金额" prop="rebateCashAmount">
               <el-input v-model="form.rebateCashAmount" placeholder="请输入返现金额" type="number" :min="0" />
             </el-form-item>
@@ -261,6 +261,9 @@ const remoteMethod = (query) => {
 }
 function handleChange () {
   form.value.customerCode = options.value.find(item => item.label == form.value.customerName)?.value
+  form.value.rebateGoodsRatio = Number(form.value.rebateGoodsRatio * 100).toFixed(2)
+  form.value.distributorGrossMarginGuarantee = Number(form.value.distributorGrossMarginGuarantee * 100).toFixed(2)
+  form.value.channelPartnerGrossMarginGuarantee = Number(form.value.channelPartnerGrossMarginGuarantee * 100).toFixed(2)
 }
 function emiteditDate (val) {
   form.value = Object.assign({}, form.value, val)

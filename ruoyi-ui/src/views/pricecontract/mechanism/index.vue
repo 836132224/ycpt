@@ -43,9 +43,8 @@
               <el-upload :action="upload.url" accept=".doc,.docx,.xlsx,.xls,.jpg,.jpeg,.png,.pdf" :auto-upload="true"
                 :on-progress="handleFileUploadProgress" :on-success="handleFileSuccess" ref="uploadRef"
                 :on-error="handleFileError" :headers="upload.headers" :show-file-list="false" multiple>
-                <!--  仅支持上传文件后缀为.doc,.docx,.xlsx,.xls,.jpg,.jpeg,.png,.pdf格式文件 -->
                 <el-tooltip class="box-item" effect="customized"
-                  content="仅支持上传文件后缀为.doc,.docx,.xlsx,.xls,.jpg,.jpeg,.png,.pdf格式文件 " placement="top">
+                  content="仅支持上传文件后缀为.doc,.docx,.xlsx,.xls,.jpg,.jpeg,.png,.pdf的文件 " placement="top">
                   <el-button type="primary" icon="Upload" round :loading="uploadLoading"></el-button>
                 </el-tooltip>
               </el-upload>
@@ -90,7 +89,7 @@
         <el-button type="primary" :plain="saveIsplain" icon="CircleCheck" :loading="submitLoading"
           @click="handleSubmitForm('save')">保存</el-button>
       </el-col>
-      <el-col :span="1.5" v-if="!mainForm.approveNo">
+      <el-col :span="1.5" v-if="!mainForm.def1">
         <el-button type="primary" plain icon="CircleCheck" @click="handleSubmitForm('submit')"
           :loading="submitLoading">提交</el-button>
       </el-col>
@@ -146,7 +145,8 @@
 </template>
 
 <script setup name="Mechanism">
-import { getDetail, calculate } from '@/api/mechanism'
+import { getDetail, calculate, updateDetail } from '@/api/mechanism'
+import { listMain, getMain, delMain, addMain, updateMain } from "@/api/pricecontract/main";
 import mechanismCSKA from "@/views/pricecontract/compents/mechanismCSKA.vue";
 import mechanismDistribu from "@/views/pricecontract/compents/mechanismDistribu.vue";
 import mechanismJD from "@/views/pricecontract/compents/mechanismJD.vue";
@@ -484,12 +484,20 @@ function handleSubmitForm (type) {
         console.log('提交成功');
         const obj = {
           ...mainForm.value,
+          type: '1',
           priceContractApplicationSons: mechanismList.value.map(item => ({
             ...item
           }))
         }
         getDetail(obj).then(res => {
           console.log(res);
+          listMain({ id: res.msg }).then(res => {
+            console.log(res.rows[0]);
+            mainForm.value = res.rows[0];
+            mechanismList.value = res.rows[0].priceContractApplicationSons.map(item => ({
+              ...item
+            }))
+          })
           proxy.$modal.msgSuccess('提交成功');
         }).finally(() => {
           submitLoading.value = false
@@ -515,12 +523,43 @@ function handleSubmitForm (type) {
         })
       } else if (type == 'save') {
         console.log('暂存');
+        const obj = {
+          ...mainForm.value,
+          type: '0',
+          priceContractApplicationSons: mechanismList.value.map(item => ({
+            ...item
+          }))
+        }
+        console.log(obj);
+        // return
         if (mainForm.value.id) {
-          console.log('暂存修改');
-          submitLoading.value = false
+          updateDetail(obj).then(res => {
+            console.log(res);
+            listMain({ id: res.msg }).then(res => {
+              console.log(res.rows[0]);
+              mainForm.value = res.rows[0];
+              mechanismList.value = res.rows[0].priceContractApplicationSons.map(item => ({
+                ...item
+              }))
+            })
+            proxy.$modal.msgSuccess('暂存成功');
+          }).finally(() => {
+            submitLoading.value = false
+          })
         } else {
-          console.log('暂存新增');
-          submitLoading.value = false
+          getDetail(obj).then(res => {
+            console.log(res.msg);
+            listMain({ id: res.msg }).then(res => {
+              console.log(res.rows[0]);
+              mainForm.value = res.rows[0];
+              mechanismList.value = res.rows[0].priceContractApplicationSons.map(item => ({
+                ...item
+              }))
+            })
+            proxy.$modal.msgSuccess('保存成功');
+          }).finally(() => {
+            submitLoading.value = false
+          })
         }
       }
     }
