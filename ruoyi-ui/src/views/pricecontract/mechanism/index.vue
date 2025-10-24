@@ -156,8 +156,9 @@ import vueOffice from "../../cost/componts/vueOffice.vue";
 import useUserStore from '@/store/modules/user'
 import { ref, watch } from "vue";
 import { getToken } from "@/utils/auth"
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 const route = useRoute()
+const router = useRouter()
 const userStore = useUserStore();
 const { proxy } = getCurrentInstance();
 const { price_contract_product_nature, price_contract_business_scenario, offline_result, price_contract_channel, price_contract_terminal_sales_area, offline_gift_type, offline_rebate_method } = proxy.useDict('price_contract_product_nature', 'price_contract_business_scenario', 'offline_result', 'price_contract_channel', 'price_contract_terminal_sales_area', 'offline_gift_type', 'offline_rebate_method');
@@ -500,6 +501,9 @@ function handleSubmitForm (type) {
         getDetail(obj).then(res => {
           console.log(res);
           getInfo(res.msg)
+          router.push({
+            path: '/priceOffline/mechanismList'
+          })
           proxy.$modal.msgSuccess('提交成功');
         }).finally(() => {
           submitLoading.value = false
