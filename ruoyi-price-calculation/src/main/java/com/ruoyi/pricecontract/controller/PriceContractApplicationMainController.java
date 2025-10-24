@@ -2,6 +2,7 @@ package com.ruoyi.pricecontract.controller;
 
 import cn.hutool.core.util.IdUtil;
 import com.alibaba.fastjson2.JSONObject;
+import com.ruoyi.common.annotation.Anonymous;
 import com.ruoyi.common.annotation.Log;
 import com.ruoyi.common.core.controller.BaseController;
 import com.ruoyi.common.core.domain.AjaxResult;
@@ -335,6 +336,7 @@ public class PriceContractApplicationMainController extends BaseController
 
     @Log(title = "合同价格数据更新", businessType = BusinessType.UPDATE)
     @PutMapping("/updateDetail")
+    @Anonymous
     public AjaxResult updateDetail(@RequestBody PriceContractApplicationMain priceContractApplicationMain)
     {
         Long id = priceContractApplicationMain.getId();
@@ -345,62 +347,181 @@ public class PriceContractApplicationMainController extends BaseController
         // 上传附件列表
         List<PriceContractApplicationMainFile> mainFiles = priceContractApplicationMain.getPriceContractApplicationMainFiles();
         if (mainFiles != null && !mainFiles.isEmpty()) {
+            // 先查询现有的附件列表
+            PriceContractApplicationMainFile fileQuery = new PriceContractApplicationMainFile();
+            fileQuery.setContractApplicationMainId(id);
+            List<PriceContractApplicationMainFile> existingFiles = priceContractApplicationMainFileService.selectPriceContractApplicationMainFileList(fileQuery);
+            List<Long> existingFileIds = existingFiles.stream().map(PriceContractApplicationMainFile::getId).filter(Objects::nonNull).collect(Collectors.toList());
+            List<Long> updatedFileIds = new ArrayList<>();
+
             for (PriceContractApplicationMainFile file : mainFiles) {
                 file.setContractApplicationMainId(id);
-                priceContractApplicationMainFileService.updatePriceContractApplicationMainFile(file);
+                // 不处理sort字段
+
+                if (file.getId() != null && file.getId() > 0) {
+                    // 更新现有附件
+                    priceContractApplicationMainFileService.updatePriceContractApplicationMainFile(file);
+                    updatedFileIds.add(file.getId());
+                } else {
+                    // 新增附件
+                    priceContractApplicationMainFileService.insertPriceContractApplicationMainFile(file);
+                    if (file.getId() != null) {
+                        updatedFileIds.add(file.getId());
+                    }
+                }
             }
+
+            // 删除未更新的旧附件
+            existingFileIds.removeAll(updatedFileIds);
+            if (!existingFileIds.isEmpty()) {
+                priceContractApplicationMainFileService.deletePriceContractApplicationMainFileByIds(existingFileIds.toArray(new Long[0]));
+            }
+        } else {
+            // 如果没有附件数据，则删除所有现有的附件
+            priceContractApplicationMainFileService.deletePriceContractApplicationMainFileById(id);
         }
 
         // 机制子列表
         List<PriceContractApplicationSon> sons = priceContractApplicationMain.getPriceContractApplicationSons();
         if (sons != null && !sons.isEmpty()) {
+            // 先查询现有的机制子列表
+            PriceContractApplicationSon sonQuery = new PriceContractApplicationSon();
+            sonQuery.setContractApplicationMainId(id);
+            List<PriceContractApplicationSon> existingSons = priceContractApplicationSonService.selectPriceContractApplicationSonList(sonQuery);
+            List<Long> existingSonIds = existingSons.stream().map(PriceContractApplicationSon::getId).filter(Objects::nonNull).collect(Collectors.toList());
+            List<Long> updatedSonIds = new ArrayList<>();
+
             for (PriceContractApplicationSon son : sons) {
-                Long sonId = son.getId();
                 son.setContractApplicationMainId(id);
+                // 不处理sort字段
 
+                if (son.getId() != null && son.getId() > 0) {
+                    // 更新现有机制子表数据
+                    priceContractApplicationSonService.updatePriceContractApplicationSon(son);
+                    updatedSonIds.add(son.getId());
 
-                // 商品明细列表
-                List<PriceContractApplicationGrandson> grandsons = son.getPriceContractApplicationGrandsons();
-                if (grandsons != null && !grandsons.isEmpty()) {
-                    for (PriceContractApplicationGrandson grandson : grandsons) {
-                        Long grandsonId = grandson.getId();
-                        grandson.setId(grandsonId);
-                        grandson.setSonId(sonId);
-                        grandson.setMainId(id);
-                        priceContractApplicationGrandsonService.updatePriceContractApplicationGrandson(grandson);
+                    // 处理商品明细列表
+                    handleGrandsonData(son);
+                } else {
+                    // 新增机制子表数据
+                    priceContractApplicationSonService.insertPriceContractApplicationSon(son);
+                    // 处理商品明细列表
+                    handleGrandsonData(son);
+                    if (son.getId() != null) {
+                        updatedSonIds.add(son.getId());
+                    }
+                }
+            }
 
-                        // 商品明细赠品/货返品
-                        List<PriceContractApplicationGrandson> gifts = grandson.getPriceContractApplicationGrandsons();
-                        if (gifts != null && !gifts.isEmpty()) {
-                            for (PriceContractApplicationGrandson gift : gifts) {
-                                Long giftId = gift.getId();
-                                gift.setId(giftId);
-                                gift.setSonId(sonId);
-                                gift.setMainId(id);
-                                gift.setParentId(grandsonId);
-                                priceContractApplicationGrandsonService.updatePriceContractApplicationGrandson(gift);
-                            }
-                        }
+            // 删除未更新的旧机制子表数据
+            existingSonIds.removeAll(updatedSonIds);
+            if (!existingSonIds.isEmpty()) {
+                priceContractApplicationSonService.deletePriceContractApplicationSonByIds(existingSonIds.toArray(new Long[0]));
+            }
+        } else {
+            // 如果没有机制子表数据，则删除所有现有的机制子表数据
+            priceContractApplicationSonService.deletePriceContractApplicationSonById(id);
+        }
+
+        //执行主表数据更新操作
+        priceContractApplicationMainService.updatePriceContractApplicationMain(priceContractApplicationMain);
+
+        return  AjaxResult.success(String.valueOf(id));
+    }
+
+    /**
+     * 处理商品明细数据（包括新增、更新和删除）
+     */
+    private void handleGrandsonData(PriceContractApplicationSon son) {
+        Long sonId = son.getId();
+        Long mainId = son.getContractApplicationMainId();
+
+        List<PriceContractApplicationGrandson> grandsons = son.getPriceContractApplicationGrandsons();
+        if (grandsons != null && !grandsons.isEmpty()) {
+            // 查询现有的商品明细列表
+            PriceContractApplicationGrandson grandsonQuery = new PriceContractApplicationGrandson();
+            grandsonQuery.setSonId(sonId);
+            List<PriceContractApplicationGrandson> existingGrandsons = priceContractApplicationGrandsonService.selectPriceContractApplicationGrandsonList(grandsonQuery);
+            List<Long> existingGrandsonIds = existingGrandsons.stream().map(PriceContractApplicationGrandson::getId).filter(Objects::nonNull).collect(Collectors.toList());
+            List<Long> updatedGrandsonIds = new ArrayList<>();
+
+            for (PriceContractApplicationGrandson grandson : grandsons) {
+                grandson.setSonId(sonId);
+                grandson.setMainId(mainId);
+                // 不处理sort字段
+
+                if (grandson.getId() != null && grandson.getId() > 0) {
+                    // 更新现有商品明细
+                    priceContractApplicationGrandsonService.updatePriceContractApplicationGrandson(grandson);
+                    updatedGrandsonIds.add(grandson.getId());
+                } else {
+                    // 新增商品明细
+                    priceContractApplicationGrandsonService.insertPriceContractApplicationGrandson(grandson);
+                    if (grandson.getId() != null) {
+                        updatedGrandsonIds.add(grandson.getId());
                     }
                 }
 
-                // 机制列表插入操作
-                priceContractApplicationSonService.updatePriceContractApplicationSon(son);
+                // 处理商品明细赠品/货返品
+                handleGiftData(grandson);
             }
+
+            // 删除未更新的旧商品明细数据
+            existingGrandsonIds.removeAll(updatedGrandsonIds);
+            if (!existingGrandsonIds.isEmpty()) {
+                priceContractApplicationGrandsonService.deletePriceContractApplicationGrandsonByIds(existingGrandsonIds.toArray(new Long[0]));
+            }
+        } else {
+            // 如果没有商品明细数据，则删除所有现有的商品明细
+            priceContractApplicationGrandsonService.deletePriceContractApplicationGrandsonById(sonId);
         }
+    }
 
-        priceContractApplicationMain.setId(id);
-        //执行主表数据插入操作
-        priceContractApplicationMainService.updatePriceContractApplicationMain(priceContractApplicationMain);
+    /**
+     * 处理赠品/货返品数据（包括新增、更新和删除）
+     */
+    private void handleGiftData(PriceContractApplicationGrandson grandson) {
+        Long grandsonId = grandson.getId();
+        Long sonId = grandson.getSonId();
+        Long mainId = grandson.getMainId();
 
-        //更新A价评估结果
-        // priceContractApplicationSonService.selectPriceContractApplicationSonList();
-        /// priceContractApplicationSonService(applicationMainId);
-        //更新二手价评估结果
-        //更新毛利率评估结果
+        List<PriceContractApplicationGrandson> gifts = grandson.getPriceContractApplicationGrandsons();
+        if (gifts != null && !gifts.isEmpty()) {
+            // 查询现有的赠品列表
+            PriceContractApplicationGrandson giftQuery = new PriceContractApplicationGrandson();
+            giftQuery.setParentId(grandsonId);
+            List<PriceContractApplicationGrandson> existingGifts = priceContractApplicationGrandsonService.selectPriceContractApplicationGrandsonList(giftQuery);
+            List<Long> existingGiftIds = existingGifts.stream().map(PriceContractApplicationGrandson::getId).filter(Objects::nonNull).collect(Collectors.toList());
+            List<Long> updatedGiftIds = new ArrayList<>();
 
-        return  AjaxResult.success(String.valueOf(id));
+            for (PriceContractApplicationGrandson gift : gifts) {
+                gift.setSonId(sonId);
+                gift.setMainId(mainId);
+                gift.setParentId(grandsonId);
+                // 不处理sort字段
 
+                if (gift.getId() != null && gift.getId() > 0) {
+                    // 更新现有赠品/货返品
+                    priceContractApplicationGrandsonService.updatePriceContractApplicationGrandson(gift);
+                    updatedGiftIds.add(gift.getId());
+                } else {
+                    // 新增赠品/货返品
+                    priceContractApplicationGrandsonService.insertPriceContractApplicationGrandson(gift);
+                    if (gift.getId() != null) {
+                        updatedGiftIds.add(gift.getId());
+                    }
+                }
+            }
+
+            // 删除未更新的旧赠品数据
+            existingGiftIds.removeAll(updatedGiftIds);
+            if (!existingGiftIds.isEmpty()) {
+                priceContractApplicationGrandsonService.deletePriceContractApplicationGrandsonByIds(existingGiftIds.toArray(new Long[0]));
+            }
+        } else {
+            // 如果没有赠品数据，则删除所有现有的赠品
+            priceContractApplicationGrandsonService.deletePriceContractApplicationGrandsonById(grandsonId);
+        }
     }
 
 
