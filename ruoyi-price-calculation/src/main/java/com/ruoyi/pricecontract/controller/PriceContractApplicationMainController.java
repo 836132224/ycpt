@@ -205,6 +205,7 @@ public class PriceContractApplicationMainController extends BaseController
     @PostMapping("/detail")
     public AjaxResult addDetails(@RequestBody PriceContractApplicationMain priceContractApplicationMain)
     {
+        String type = priceContractApplicationMain.getType();
         // 主表ID生成
         long applicationMainId = IdUtil.getSnowflakeNextId();
         Map<String, Object> params = new HashMap<>();
@@ -242,27 +243,30 @@ public class PriceContractApplicationMainController extends BaseController
         params.put("channel", channelLabel);
         params.put("terminalSalesArea", areaLabel);
         params.put("url", url);
+        if(type.equals(1)){
+            JSONObject jsonObject = feishuApprovalService.submitFormData(params);
+            // 获取返回码，0表示成功
+            int code = jsonObject.getIntValue("code");
+            if (code != 0) {
+                String errorMsg = jsonObject.getString("msg");
+                return AjaxResult.error("提交审批失败：" + (errorMsg != null ? errorMsg : "未知错误"));
+            }
 
-        JSONObject jsonObject = feishuApprovalService.submitFormData(params);
-        // 获取返回码，0表示成功
-        int code = jsonObject.getIntValue("code");
-        if (code != 0) {
-            String errorMsg = jsonObject.getString("msg");
-            return AjaxResult.error("提交审批失败：" + (errorMsg != null ? errorMsg : "未知错误"));
+            // 提取数据部分
+            JSONObject data = jsonObject.getJSONObject("data");
+            if (data == null) {
+                return AjaxResult.error("提交审批失败：返回数据为空");
+            }
+
+            String instanceCode = data.getString("instance_code");
+            if (StringUtils.isEmpty(instanceCode)) {
+                return AjaxResult.error("提交审批失败：审批实例编码为空");
+            }
+
+            priceContractApplicationMain.setDef1(instanceCode);
         }
 
-        // 提取数据部分
-        JSONObject data = jsonObject.getJSONObject("data");
-        if (data == null) {
-            return AjaxResult.error("提交审批失败：返回数据为空");
-        }
 
-        String instanceCode = data.getString("instance_code");
-        if (StringUtils.isEmpty(instanceCode)) {
-            return AjaxResult.error("提交审批失败：审批实例编码为空");
-        }
-
-        priceContractApplicationMain.setDef1(instanceCode);
         // 上传附件列表
         List<PriceContractApplicationMainFile> mainFiles = priceContractApplicationMain.getPriceContractApplicationMainFiles();
         if (mainFiles != null && !mainFiles.isEmpty()) {

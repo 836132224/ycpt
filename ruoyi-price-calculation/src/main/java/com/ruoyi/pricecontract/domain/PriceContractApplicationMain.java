@@ -95,6 +95,16 @@ public class PriceContractApplicationMain extends BaseEntity
     @Excel(name = "预留字段10")
     private String def10;
 
+    private String type;
+
+    public String getType() {
+        return type;
+    }
+
+    public void setType(String type) {
+        this.type = type;
+    }
+
     /** 合同价格申请主表附件集合 */
     private List<PriceContractApplicationMainFile> priceContractApplicationMainFiles;
 
