@@ -1,13 +1,17 @@
 package com.ruoyi.pricecontract.controller;
 
 import cn.hutool.core.util.IdUtil;
+import com.alibaba.fastjson2.JSONObject;
 import com.ruoyi.common.annotation.Log;
 import com.ruoyi.common.core.controller.BaseController;
 import com.ruoyi.common.core.domain.AjaxResult;
 import com.ruoyi.common.core.domain.entity.SysDictData;
+import com.ruoyi.common.core.domain.entity.SysDictType;
+import com.ruoyi.common.core.domain.entity.SysUser;
 import com.ruoyi.common.core.page.TableDataInfo;
 import com.ruoyi.common.enums.BusinessType;
 import com.ruoyi.common.utils.ApprovalNumberUtil;
+import com.ruoyi.common.utils.SecurityUtils;
 import com.ruoyi.common.utils.poi.ExcelUtil;
 import com.ruoyi.contractfile.domain.PriceContractApplicationMainFile;
 import com.ruoyi.contractfile.service.IPriceContractApplicationMainFileService;
@@ -24,8 +28,11 @@ import com.ruoyi.pricecontrolrule.domain.PriceControlRule;
 import com.ruoyi.pricecontrolrule.service.IPriceControlRuleService;
 import com.ruoyi.system.service.ISysDictDataService;
 import com.ruoyi.system.service.ISysDictTypeService;
+import com.ruoyi.system.service.ISysUserService;
 import com.ruoyi.untils.SequenceGenerator;
 import com.ruoyi.untils.service.impl.CalculationServiceUtils;
+import org.apache.commons.lang3.StringUtils;
+import org.apache.ibatis.annotations.Param;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
@@ -80,6 +87,13 @@ public class PriceContractApplicationMainController extends BaseController
     private ISysDictDataService sysDictDataService;
 
     @Autowired
+    private ISysUserService sysUserService;
+
+
+
+
+
+    @Autowired
     private CalculationServiceUtils calculationServiceUtils;
 
 
@@ -95,9 +109,15 @@ public class PriceContractApplicationMainController extends BaseController
     @GetMapping("/list")
     public TableDataInfo list(PriceContractApplicationMain priceContractApplicationMain)
     {
+        String userId = SecurityUtils.getUserId();
+        SysUser sysUser = sysUserService.selectUserById(userId);
+        String openId = sysUser.getFeishuUserId();
+
+
         startPage();
         List<PriceContractApplicationMain> list = priceContractApplicationMainService.selectPriceContractApplicationMainList(priceContractApplicationMain);
         for (PriceContractApplicationMain main : list) {
+
             // 填充附件信息
             PriceContractApplicationMainFile priceContractApplicationMainFile = new PriceContractApplicationMainFile();
             priceContractApplicationMainFile.setContractApplicationMainId(main.getId());
@@ -208,7 +228,27 @@ public class PriceContractApplicationMainController extends BaseController
         params.put("channel", channelLabel);
         params.put("terminalSalesArea", areaLabel);
         params.put("url", url);
-        feishuApprovalService.submitFormData(params);
+
+        JSONObject jsonObject = feishuApprovalService.submitFormData(params);
+        // 获取返回码，0表示成功
+        int code = jsonObject.getIntValue("code");
+        if (code != 0) {
+            String errorMsg = jsonObject.getString("msg");
+            return AjaxResult.error("提交审批失败：" + (errorMsg != null ? errorMsg : "未知错误"));
+        }
+
+        // 提取数据部分
+        JSONObject data = jsonObject.getJSONObject("data");
+        if (data == null) {
+            return AjaxResult.error("提交审批失败：返回数据为空");
+        }
+
+        String instanceCode = data.getString("instance_code");
+        if (StringUtils.isEmpty(instanceCode)) {
+            return AjaxResult.error("提交审批失败：审批实例编码为空");
+        }
+
+        priceContractApplicationMain.setDef1(instanceCode);
         // 上传附件列表
         List<PriceContractApplicationMainFile> mainFiles = priceContractApplicationMain.getPriceContractApplicationMainFiles();
         if (mainFiles != null && !mainFiles.isEmpty()) {
@@ -443,9 +483,24 @@ public class PriceContractApplicationMainController extends BaseController
                                 .subtract(rebateCashAmount)
                                 .setScale(2, RoundingMode.HALF_UP);
 
-                        supplyBasePriceRatio = supplyBasePrice.divide(retailPriceSum.add(giftRetailPriceSum), 4, RoundingMode.HALF_UP);
-                        minPriceForGmgTemp = supplyBasePrice.divide(BigDecimal.ONE.multiply(distributorGrossMarginGuarantee), 2, RoundingMode.HALF_UP)
-                                .divide(BigDecimal.ONE.subtract(channelPartnerGrossMarginGuarantee), 2, RoundingMode.HALF_UP);
+                        // 防止除零异常
+                        BigDecimal totalRetailPrice = retailPriceSum.add(giftRetailPriceSum);
+                        if (totalRetailPrice != null && totalRetailPrice.compareTo(BigDecimal.ZERO) != 0) {
+                            supplyBasePriceRatio = supplyBasePrice.divide(totalRetailPrice, 4, RoundingMode.HALF_UP);
+                        } else {
+                            supplyBasePriceRatio = BigDecimal.ZERO;
+                        }
+
+                        // 防止除零异常
+                        BigDecimal distributorFactor = BigDecimal.ONE.multiply(distributorGrossMarginGuarantee);
+                        BigDecimal channelPartnerFactor = BigDecimal.ONE.subtract(channelPartnerGrossMarginGuarantee);
+                        if (distributorFactor != null && distributorFactor.compareTo(BigDecimal.ZERO) != 0 &&
+                                channelPartnerFactor != null && channelPartnerFactor.compareTo(BigDecimal.ZERO) != 0) {
+                            minPriceForGmgTemp = supplyBasePrice.divide(distributorFactor, 2, RoundingMode.HALF_UP)
+                                    .divide(channelPartnerFactor, 2, RoundingMode.HALF_UP);
+                        } else {
+                            minPriceForGmgTemp = BigDecimal.ZERO;
+                        }
                         break;
                     default:
                         throw new RuntimeException("当前渠道：" + mainChannel + "未维护供计算公式,请联系财务信息部李旗!");

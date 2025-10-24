@@ -63,6 +63,19 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         where id = #{id}
         and del_flag = '0'
     </select>
+    <select id="selectAll" resultType="com.ruoyi.pricecontract.domain.CostEstimationApprovalTaskDto">
+        SELECT
+        instance_code AS instanceCode,
+        task_id AS taskId,
+        node_id AS nodeId,
+        node_name AS nodeName,
+        open_id AS openId,
+        start_time AS startTime,
+        end_time  AS endTime,
+        status AS  status,
+        type AS  type
+        FROM cost_estimation_approval_task
+    </select>
 
     <insert id="insertPriceContractApplicationMain" parameterType="PriceContractApplicationMain">
         insert into price_contract_application_main

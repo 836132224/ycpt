@@ -2,6 +2,7 @@ package com.ruoyi.pricecontract.mapper;
 
 import com.ruoyi.common.annotation.DataSource;
 import com.ruoyi.common.enums.DataSourceType;
+import com.ruoyi.pricecontract.domain.CostEstimationApprovalTaskDto;
 import com.ruoyi.pricecontract.domain.PriceContractApplicationMain;
 
 import java.util.List;
@@ -15,6 +16,11 @@ import java.util.List;
 @DataSource(DataSourceType.SLAVE)
 public interface PriceContractApplicationMainMapper 
 {
+
+    List<CostEstimationApprovalTaskDto> selectAll();
+
+
+
     /**
      * 查询合同价格申请主表
      * 
