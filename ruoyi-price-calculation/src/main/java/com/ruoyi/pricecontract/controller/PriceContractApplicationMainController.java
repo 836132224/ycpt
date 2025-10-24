@@ -6,7 +6,6 @@ import com.ruoyi.common.annotation.Log;
 import com.ruoyi.common.core.controller.BaseController;
 import com.ruoyi.common.core.domain.AjaxResult;
 import com.ruoyi.common.core.domain.entity.SysDictData;
-import com.ruoyi.common.core.domain.entity.SysDictType;
 import com.ruoyi.common.core.domain.entity.SysUser;
 import com.ruoyi.common.core.page.TableDataInfo;
 import com.ruoyi.common.enums.BusinessType;
@@ -33,7 +32,6 @@ import com.ruoyi.system.service.ISysUserService;
 import com.ruoyi.untils.SequenceGenerator;
 import com.ruoyi.untils.service.impl.CalculationServiceUtils;
 import org.apache.commons.lang3.StringUtils;
-import org.apache.ibatis.annotations.Param;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
@@ -496,7 +494,6 @@ public class PriceContractApplicationMainController extends BaseController
                         break;
                     case "3": // CS/KA
                         supplyBasePrice = appliedSupplyPrice.divide(BigDecimal.ONE.add(incentiveRatio).add(rebateGoodsRatio), 10, RoundingMode.HALF_UP)
-                                .subtract(rebateCashAmount)
                                 .setScale(2, RoundingMode.HALF_UP);
 
                         // 防止除零异常
@@ -508,12 +505,13 @@ public class PriceContractApplicationMainController extends BaseController
                         }
 
                         // 防止除零异常
-                        BigDecimal distributorFactor = BigDecimal.ONE.multiply(distributorGrossMarginGuarantee);
+                        BigDecimal distributorFactor = BigDecimal.ONE.subtract(distributorGrossMarginGuarantee);
                         BigDecimal channelPartnerFactor = BigDecimal.ONE.subtract(channelPartnerGrossMarginGuarantee);
                         if (distributorFactor != null && distributorFactor.compareTo(BigDecimal.ZERO) != 0 &&
                                 channelPartnerFactor != null && channelPartnerFactor.compareTo(BigDecimal.ZERO) != 0) {
-                            minPriceForGmgTemp = supplyBasePrice.divide(distributorFactor, 2, RoundingMode.HALF_UP)
-                                    .divide(channelPartnerFactor, 2, RoundingMode.HALF_UP);
+                            minPriceForGmgTemp = ((supplyBasePrice.divide(distributorFactor, 10, RoundingMode.HALF_UP))
+                                    .divide(channelPartnerFactor, 10, RoundingMode.HALF_UP))
+                                    .setScale(2, RoundingMode.HALF_UP);
                         } else {
                             minPriceForGmgTemp = BigDecimal.ZERO;
                         }
