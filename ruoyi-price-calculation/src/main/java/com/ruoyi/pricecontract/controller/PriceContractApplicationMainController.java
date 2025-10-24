@@ -206,6 +206,9 @@ public class PriceContractApplicationMainController extends BaseController
     public AjaxResult addDetails(@RequestBody PriceContractApplicationMain priceContractApplicationMain)
     {
         String type = priceContractApplicationMain.getType();
+        if (Objects.isNull(type)){
+            return AjaxResult.error("保存或者提交功能缺少必要字段，请联系财务信息部罗莹莹！");
+        }
         // 主表ID生成
         long applicationMainId = IdUtil.getSnowflakeNextId();
         Map<String, Object> params = new HashMap<>();
@@ -326,6 +329,77 @@ public class PriceContractApplicationMainController extends BaseController
         //更新毛利率评估结果
 
         return  AjaxResult.success(String.valueOf(applicationMainId));
+
+    }
+
+
+    @Log(title = "合同价格数据更新", businessType = BusinessType.UPDATE)
+    @PutMapping("/updateDetail")
+    public AjaxResult updateDetail(@RequestBody PriceContractApplicationMain priceContractApplicationMain)
+    {
+        Long id = priceContractApplicationMain.getId();
+        if (Objects.isNull(id)){
+            return AjaxResult.error("请选择要编辑的数据");
+        }
+
+        // 上传附件列表
+        List<PriceContractApplicationMainFile> mainFiles = priceContractApplicationMain.getPriceContractApplicationMainFiles();
+        if (mainFiles != null && !mainFiles.isEmpty()) {
+            for (PriceContractApplicationMainFile file : mainFiles) {
+                file.setContractApplicationMainId(id);
+                priceContractApplicationMainFileService.updatePriceContractApplicationMainFile(file);
+            }
+        }
+
+        // 机制子列表
+        List<PriceContractApplicationSon> sons = priceContractApplicationMain.getPriceContractApplicationSons();
+        if (sons != null && !sons.isEmpty()) {
+            for (PriceContractApplicationSon son : sons) {
+                Long sonId = son.getId();
+                son.setContractApplicationMainId(id);
+
+
+                // 商品明细列表
+                List<PriceContractApplicationGrandson> grandsons = son.getPriceContractApplicationGrandsons();
+                if (grandsons != null && !grandsons.isEmpty()) {
+                    for (PriceContractApplicationGrandson grandson : grandsons) {
+                        Long grandsonId = grandson.getId();
+                        grandson.setId(grandsonId);
+                        grandson.setSonId(sonId);
+                        grandson.setMainId(id);
+                        priceContractApplicationGrandsonService.updatePriceContractApplicationGrandson(grandson);
+
+                        // 商品明细赠品/货返品
+                        List<PriceContractApplicationGrandson> gifts = grandson.getPriceContractApplicationGrandsons();
+                        if (gifts != null && !gifts.isEmpty()) {
+                            for (PriceContractApplicationGrandson gift : gifts) {
+                                Long giftId = gift.getId();
+                                gift.setId(giftId);
+                                gift.setSonId(sonId);
+                                gift.setMainId(id);
+                                gift.setParentId(grandsonId);
+                                priceContractApplicationGrandsonService.updatePriceContractApplicationGrandson(gift);
+                            }
+                        }
+                    }
+                }
+
+                // 机制列表插入操作
+                priceContractApplicationSonService.updatePriceContractApplicationSon(son);
+            }
+        }
+
+        priceContractApplicationMain.setId(id);
+        //执行主表数据插入操作
+        priceContractApplicationMainService.updatePriceContractApplicationMain(priceContractApplicationMain);
+
+        //更新A价评估结果
+        // priceContractApplicationSonService.selectPriceContractApplicationSonList();
+        /// priceContractApplicationSonService(applicationMainId);
+        //更新二手价评估结果
+        //更新毛利率评估结果
+
+        return  AjaxResult.success(String.valueOf(id));
 
     }
 
