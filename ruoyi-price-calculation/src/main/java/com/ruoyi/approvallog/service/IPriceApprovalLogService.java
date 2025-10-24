@@ -71,11 +71,9 @@ public interface IPriceApprovalLogService
      * @param operatorOpenId
      * @param approvalCode
      * @param instanceCode
-     * @param approvalComments
      */
     public void approveTask(String taskId, String operatorOpenId,
-                            String approvalCode, String instanceCode,
-                            String approvalComments);
+                            String approvalCode, String instanceCode);
 
     public AjaxResult rejectApprovalTask(PriceApprovalLog priceApprovalLog);
 

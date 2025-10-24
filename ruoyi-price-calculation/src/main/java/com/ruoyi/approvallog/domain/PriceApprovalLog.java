@@ -1,5 +1,6 @@
 package com.ruoyi.approvallog.domain;
 
+import com.alibaba.fastjson2.JSONObject;
 import org.apache.commons.lang3.builder.ToStringBuilder;
 import org.apache.commons.lang3.builder.ToStringStyle;
 import com.ruoyi.common.annotation.Excel;
@@ -27,6 +28,7 @@ public class PriceApprovalLog extends BaseEntity
     /** 合同价格明细表id */
     @Excel(name = "合同价格明细表id")
     private Long detailId;
+
 
     /** 用户id */
     @Excel(name = "用户id")
@@ -90,7 +92,17 @@ public class PriceApprovalLog extends BaseEntity
     /** 任务id */
     private String taskId;
 
+    private List<JSONObject> detailIdList;
+
     private List<String> commentList;
+
+    public List<JSONObject> getDetailIdList() {
+        return detailIdList;
+    }
+
+    public void setDetailIdList(List<JSONObject> detailIdList) {
+        this.detailIdList = detailIdList;
+    }
 
     public List<String> getCommentList() {
         return commentList;

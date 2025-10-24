@@ -127,6 +127,7 @@ public class PriceContractApplicationMainController extends BaseController
                         // 如果当前用户的openId等于任务节点的openId并且任务节点状态为PENDING，则设置def2为1
                         if (taskDtoOpenId.equals(openId) && costEstimationApprovalTaskDto.getStatus().equals("PENDING")){
                             main.setDef2("1");
+                            main.setDef3(costEstimationApprovalTaskDto.getTaskId());
                             break;
                         }else {
                             main.setDef2("0");

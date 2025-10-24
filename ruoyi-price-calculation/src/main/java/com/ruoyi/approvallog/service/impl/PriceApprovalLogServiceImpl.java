@@ -2,6 +2,7 @@ package com.ruoyi.approvallog.service.impl;
 
 import java.util.*;
 
+import com.alibaba.fastjson2.JSONObject;
 import com.ruoyi.approvallog.domain.PriceApprovalLog;
 import com.ruoyi.approvallog.mapper.PriceApprovalLogMapper;
 import com.ruoyi.approvallog.service.IPriceApprovalLogService;
@@ -14,6 +15,8 @@ import com.ruoyi.feishu.service.FeishuApprovalService;
 import com.ruoyi.pricecontract.domain.PriceContractApplicationMain;
 import com.ruoyi.pricecontractson.domain.PriceContractApplicationSon;
 import com.ruoyi.system.mapper.SysUserMapper;
+import netscape.javascript.JSObject;
+import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.*;
 import org.springframework.stereotype.Service;
@@ -131,16 +134,26 @@ public class PriceApprovalLogServiceImpl implements IPriceApprovalLogService
         String feishuUserId = sysUser.getFeishuUserId();
         //taskId
         String taskId = priceApprovalLog.getTaskId();
-        //审批意见
-        String approvalComments = priceApprovalLog.getApprovalComments();
 
         String approvalCode = feishuConfig.getApprovalCodeXX();
         // 2、通过飞书审批任务
-        approveTask(taskId, feishuUserId, approvalCode,approvalId,approvalComments);
-        priceApprovalLog.setUserId(userId);
-        priceApprovalLog.setCreateBy(sysUser.getUserName());
-        priceApprovalLog.setCreateTime(DateUtils.getNowDate());
-        priceApprovalLogMapper.insertPriceApprovalLog(priceApprovalLog);
+        approveTask(taskId, feishuUserId, approvalCode,approvalId);
+        PriceApprovalLog approvalLog = new PriceApprovalLog();
+        List<JSONObject> detailIdList = priceApprovalLog.getDetailIdList();
+        for (int i = 0; i < detailIdList.size(); i++) {
+            JSONObject jsonObject = detailIdList.get(i);
+            String detailId = jsonObject.getString("detailId");
+            String approvalComments = jsonObject.getString("approvalComments");
+            String judgmentResult = jsonObject.getString("judgmentResult");
+            BeanUtils.copyProperties(priceApprovalLog,approvalLog);
+            approvalLog.setApprovalComments(approvalComments);
+            approvalLog.setJudgmentResult(judgmentResult);
+            approvalLog.setDetailId(Long.valueOf(detailId));
+            approvalLog.setUserId(userId);
+            approvalLog.setCreateBy(sysUser.getUserName());
+            approvalLog.setCreateTime(DateUtils.getNowDate());
+            priceApprovalLogMapper.insertPriceApprovalLog(approvalLog);
+        }
         return AjaxResult.success("审批已通过");
     }
 
@@ -155,20 +168,32 @@ public class PriceApprovalLogServiceImpl implements IPriceApprovalLogService
         String feishuUserId = sysUser.getFeishuUserId();
         //taskId
         String taskId = priceApprovalLog.getTaskId();
-        //审批意见
-        String approvalComments = priceApprovalLog.getApprovalComments();
 
         String approvalCode = feishuConfig.getApprovalCodeXX();
         // 2、通过飞书审批任务
-        rejectTask(taskId, feishuUserId, approvalCode,approvalId,approvalComments);
-        insertPriceApprovalLog(priceApprovalLog);
+        rejectTask(taskId, feishuUserId, approvalCode,approvalId);
+        PriceApprovalLog approvalLog = new PriceApprovalLog();
+        List<JSONObject> detailIdList = priceApprovalLog.getDetailIdList();
+        for (int i = 0; i < detailIdList.size(); i++) {
+            JSONObject jsonObject = detailIdList.get(i);
+            String detailId = jsonObject.getString("detailId");
+            String approvalComments = jsonObject.getString("approvalComments");
+            String judgmentResult = jsonObject.getString("judgmentResult");
+            BeanUtils.copyProperties(priceApprovalLog,approvalLog);
+            approvalLog.setApprovalComments(approvalComments);
+            approvalLog.setJudgmentResult(judgmentResult);
+            approvalLog.setDetailId(Long.valueOf(detailId));
+            approvalLog.setUserId(userId);
+            approvalLog.setCreateBy(sysUser.getUserName());
+            approvalLog.setCreateTime(DateUtils.getNowDate());
+            priceApprovalLogMapper.insertPriceApprovalLog(approvalLog);
+        }
         return AjaxResult.success("审批已拒绝");
     }
 
     @Override
     public void approveTask(String taskId, String operatorOpenId,
-                            String approvalCode, String instanceCode,
-                            String approvalComments) {
+                            String approvalCode, String instanceCode) {
         // 1. 获取审批任务详情
         // JSONObject taskDetail = getTaskDetail(taskId);
 
@@ -178,7 +203,7 @@ public class PriceApprovalLogServiceImpl implements IPriceApprovalLogService
         body.put("instance_code", instanceCode);
         body.put("user_id", operatorOpenId);
         body.put("task_id", taskId);
-        body.put("comment", approvalComments);
+        body.put("comment", "");
 
         // 3. 调用飞书同意审批接口
         HttpHeaders headers = new HttpHeaders();
@@ -199,15 +224,14 @@ public class PriceApprovalLogServiceImpl implements IPriceApprovalLogService
     }
 
     public void rejectTask(String taskId, String operatorOpenId,
-                           String approvalCode, String instanceCode,
-                           String approvalComments) {
+                           String approvalCode, String instanceCode) {
         // 1. 构建请求体
         Map<String, Object> body = new HashMap<>();
         body.put("approval_code", approvalCode);
         body.put("instance_code", instanceCode);
         body.put("user_id", operatorOpenId);
         body.put("task_id", taskId);
-        body.put("comment", approvalComments);
+        body.put("comment", "");
 
         // 2. 调用飞书拒绝审批接口
         HttpHeaders headers = new HttpHeaders();
