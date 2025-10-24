@@ -250,7 +250,7 @@ public class PriceContractApplicationMainController extends BaseController
         params.put("channel", channelLabel);
         params.put("terminalSalesArea", areaLabel);
         params.put("url", url);
-        if(type.equals(1)){
+        if(type.equals("1")){
             JSONObject jsonObject = feishuApprovalService.submitFormData(params);
             // 获取返回码，0表示成功
             int code = jsonObject.getIntValue("code");
@@ -382,7 +382,7 @@ public class PriceContractApplicationMainController extends BaseController
         params.put("channel", channelLabel);
         params.put("terminalSalesArea", areaLabel);
         params.put("url", url);
-        if(type.equals(1)){
+        if(type.equals("1")){
             JSONObject jsonObject = feishuApprovalService.submitFormData(params);
             // 获取返回码，0表示成功
             int code = jsonObject.getIntValue("code");
