@@ -94,13 +94,13 @@ export const dynamicRoutes = [{
     path: '/pricecontract/mechanism-item',
     component: Layout,
     hidden: true,
-    permissions: ['pricecontract:main:edit'],
+    permissions: ['pricecontract:main:list'],
     children: [{
       path: 'mechanism/:mechanismId([a-zA-Z0-9-]+)',
       component: () => import('@/views/pricecontract/mechanism/mechanismItem.vue'),
       name: 'MechanismItem',
       meta: {
-        title: '机制详情',
+        title: '合同价格申请详情',
         activeMenu: '/pricecontract/mechanism'
       }
     }]

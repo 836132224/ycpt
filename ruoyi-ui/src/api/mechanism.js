@@ -42,3 +42,21 @@ export function updateDetail(data) {
     data: data
   })
 }
+
+// /system/log/detailApprovalTask
+export function detailApprovalTask(data) {
+  return request({
+    url: '/system/log/detailApprovalTask',
+    method: 'post',
+    data: data
+  })
+}
+
+// /system/log/rejectApprovalTask
+export function rejectApprovalTask(data) {
+  return request({
+    url: '/system/log/rejectApprovalTask',
+    method: 'post',
+    data: data
+  })
+}

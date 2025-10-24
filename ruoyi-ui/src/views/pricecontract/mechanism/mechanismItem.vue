@@ -1,57 +1,63 @@
 <template>
-  <div class="app-container">
+  <div class="app-container" v-loading="pageLoading">
     <el-form ref="mainRef" :model="mainForm" label-width="120px">
       <el-row :gutter="20">
-        <el-col :xs="24" :sm="24" :md="12" :lg="6" :xl="6">
+        <el-col :xs="24" :sm="24" :md="4" :lg="4" :xl="4">
           <el-form-item label="申请人">
             {{ userStore.userInfo.nickName }}
           </el-form-item>
         </el-col>
-        <el-col :xs="24" :sm="24" :md="12" :lg="6" :xl="6">
+        <el-col :xs="24" :sm="24" :md="4" :lg="4" :xl="4">
           <el-form-item label="申请部门">
             {{ userStore.userInfo.dept.deptName }}
           </el-form-item>
         </el-col>
-        <el-col :xs="24" :sm="24" :md="12" :lg="6" :xl="6">
+        <el-col :xs="24" :sm="24" :md="4" :lg="4" :xl="4">
           <el-form-item label="渠道" prop="channel">
             {{price_contract_channel.find(item => item.value == mainForm.channel)?.label}}
           </el-form-item>
         </el-col>
-        <el-col :xs="24" :sm="24" :md="12" :lg="6" :xl="6">
+        <el-col :xs="24" :sm="24" :md="4" :lg="4" :xl="4">
           <el-form-item label="终端销售区域" prop="terminalSalesArea">
             {{price_contract_terminal_sales_area.find(item => item.value == mainForm.terminalSalesArea)?.label}}
           </el-form-item>
         </el-col>
-        <el-col :xs="24" :sm="24" :md="12" :lg="6" :xl="6">
+        <el-col :xs="24" :sm="24" :md="6" :lg="6" :xl="6">
           <el-form-item label="业务背景" prop="businessBackground">
-            <el-input v-model="mainForm.businessBackground" type="textarea" placeholder="请输入内容" />
-          </el-form-item>
-        </el-col>
-        <el-col :xs="24" :sm="24" :md="12" :lg="6" :xl="6">
-          <el-form-item label="附件" prop="priceContractApplicationMainFiles">
-            <div style="display: flex;flex-wrap: wrap;max-height: 10vh;overflow-y: auto;">
-              <div v-for="(value, index) in mainForm.priceContractApplicationMainFiles" style="margin:10px  10px;">
-                <div class="preview">
-                  <div class="preview-file">
-                    <img :src="FileIcon" alt="" style="width: 20px;height: 20px;">
-                    <span>{{ value.def1 }}</span>
-                  </div>
-                  <div class="preview-button">
-                    <el-icon @click="handlePreview(value)" class="preview-button-item">
-                      <View />
-                    </el-icon>
-                    <el-icon @click="handleDownload(value)" class="preview-button-item">
-                      <Download />
-                    </el-icon>
-                  </div>
-                </div>
-              </div>
+            <div style="width: 100%;height: 50px;overflow: auto;">
+              {{ mainForm.businessBackground }}
             </div>
           </el-form-item>
         </el-col>
       </el-row>
+      <div style="display: flex;align-items: center;margin-bottom: 15px;">
+        <div>
+          附件
+        </div>
+        <div style="flex: 1;border: 1px solid #e4e7ed;margin-left: 10px;min-height: 5vh;">
+          <div style="display: flex;flex-wrap: wrap;max-height: 10vh;overflow-y: auto;">
+            <div v-for="(value, index) in mainForm.priceContractApplicationMainFiles" style="margin:10px  10px;">
+              <div class="preview">
+                <div class="preview-file">
+                  <img :src="FileIcon" alt="" style="width: 20px;height: 20px;">
+                  <span>{{ value.def1 }}</span>
+                </div>
+                <div class="preview-button">
+                  <el-icon @click="handlePreview(value)" class="preview-button-item">
+                    <View />
+                  </el-icon>
+                  <el-icon @click="handleDownload(value)" class="preview-button-item">
+                    <Download />
+                  </el-icon>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
     </el-form>
-    <el-row :gutter="10" class="mb8" style="margin-top: 10px;" v-if="mainForm.def1 != ''">
+    <el-row :gutter="10" class="mb8" style="margin-top: 10px;justify-content: flex-end;"
+      v-if="mainForm.def1 != '' && mainForm.def3 != ''">
       <el-col :span="1.5">
         <el-button type="primary" plain icon="CircleCheck" @click="handleSubmitForm('resolve')">提交审批</el-button>
       </el-col>
@@ -64,7 +70,7 @@
       <el-table-column type="expand" fixed="left">
         <template #default="props">
           <el-table :data="props.row.priceContractApplicationGrandsons" :border="true" row-key="uniqueId"
-            ref="tableProRef">
+            ref="tableProRef" style="width: 97vw;position: sticky;left: 10px;">
             <el-table-column v-for="value in filterColumns" :label="value.label" :prop="value.prop" :width="value.width"
               :fixed="value.fixed" show-overflow-tooltip align="center">
               <template #default="scope">
@@ -80,14 +86,15 @@
           {{ value.formatter(scope.row[value.prop]) }}
         </template>
       </el-table-column>
-      <el-table-column label="是否同意" align="center" width="100" fixed="right" v-if="mainForm.def1 != ''">
+      <el-table-column label="是否同意" align="center" width="150" fixed="right" v-if="mainForm.def1 != ''">
         <template #default="scope">
-          <el-switch v-model="scope.row.isAgree" size="small" active-text="同意" inactive-text="拒绝" />
+          <el-switch v-model="scope.row.approvalComments" active-text="同意" inactive-text="拒绝" active-value="1"
+            inactive-value="2" />
         </template>
       </el-table-column>
       <el-table-column label="意见" align="center" width="150" fixed="right" v-if="mainForm.def1 != ''">
         <template #default="scope">
-          <el-input v-model="scope.row.opinion" type="textarea" placeholder="请输入意见" />
+          <el-input v-model="scope.row.judgmentResult" type="textarea" placeholder="请输入意见" />
         </template>
       </el-table-column>
     </el-table>
@@ -97,7 +104,7 @@
 
 <script setup name="Mechanism">
 import { listMain, getMain, delMain, addMain, updateMain } from "@/api/pricecontract/main";
-import { getDetail, calculate } from '@/api/mechanism'
+import { detailApprovalTask, rejectApprovalTask } from '@/api/mechanism'
 import FileIcon from '@/assets/icons/file.png';
 import vueOffice from "../../cost/componts/vueOffice.vue";
 import useUserStore from '@/store/modules/user'
@@ -110,6 +117,7 @@ const { proxy } = getCurrentInstance();
 const { price_contract_product_nature, price_contract_business_scenario, offline_result, price_contract_channel, price_contract_terminal_sales_area, offline_gift_type, offline_rebate_method } = proxy.useDict('price_contract_product_nature', 'price_contract_business_scenario', 'offline_result', 'price_contract_channel', 'price_contract_terminal_sales_area', 'offline_gift_type', 'offline_rebate_method');
 const mechanismList = ref([]);
 const expandedKeys = ref([]);
+const pageLoading = ref(true);
 const officePreview = ref({
   open: false,
   docxFile: null,
@@ -127,11 +135,11 @@ const allColumns = [
     formatter: (v) => price_contract_business_scenario.value.find(item => item.value == v)?.label
   },
   {
-    label: '客户名称', width: '300px', prop: 'customerName', visible: { 2: true, 3: true, 1: true },
+    label: '客户名称', width: '170px', prop: 'customerName', visible: { 2: true, 3: true, 1: true },
     formatter: (v) => v
   },
   {
-    label: '终端销售渠道', width: '170px', prop: 'terminalSalesChannel', visible: { 2: true, 3: true, 1: true },
+    label: '终端销售渠道', width: '100px', prop: 'terminalSalesChannel', visible: { 2: true, 3: true, 1: true },
     formatter: (v) => v
   },
   {
@@ -139,15 +147,15 @@ const allColumns = [
     formatter: (v) => proxy.$formatNumber(Number(v)?.toFixed(2))
   },
   {
-    label: '原供货折扣', width: '170px', prop: 'originalSupplyDiscount', visible: { 2: true, 3: false, 1: false },
+    label: '原供货折扣', width: '80px', prop: 'originalSupplyDiscount', visible: { 2: true, 3: false, 1: false },
     formatter: (v) => Number(v * 100)?.toFixed(2) + '%'
   },
   {
-    label: '申请单位供货价', width: '170px', prop: 'appliedSupplyPrice', visible: { 2: true, 3: true, 1: true },
+    label: '申请单位供货价', width: '80px', prop: 'appliedSupplyPrice', visible: { 2: true, 3: true, 1: true },
     formatter: (v) => proxy.$formatNumber(Number(v)?.toFixed(2))
   },
   {
-    label: '申请供货折扣', width: '170px', prop: 'appliedSupplyDiscount', visible: { 2: true, 3: true, 1: true },
+    label: '申请供货折扣', width: '80px', prop: 'appliedSupplyDiscount', visible: { 2: true, 3: true, 1: true },
     formatter: (v) => Number(v * 100)?.toFixed(2) + '%'
   },
   {
@@ -171,7 +179,7 @@ const allColumns = [
     formatter: (v) => proxy.$formatNumber(Number(v)?.toFixed(2))
   },
   {
-    label: '申请终端销售政策', width: '170px', prop: 'appliedTerminalPolicy', visible: { 2: false, 3: true, 1: false },
+    label: '申请终端销售政策', width: '150px', prop: 'appliedTerminalPolicy', visible: { 2: false, 3: true, 1: false },
     formatter: (v) => v
   },
   {
@@ -179,23 +187,23 @@ const allColumns = [
     formatter: (v) => proxy.$formatNumber(Number(v)?.toFixed(2))
   },
   {
-    label: '供货底价折扣率', width: '170px', prop: 'supplyFloorDiscountRate', visible: { 2: true, 3: true, 1: true },
+    label: '供货底价折扣率', width: '80px', prop: 'supplyFloorDiscountRate', visible: { 2: true, 3: true, 1: true },
     formatter: (v) => Number(v * 100)?.toFixed(2) + '%'
   },
   {
-    label: '经销商毛保比例', width: '170px', prop: 'distributorGrossMarginGuarantee', visible: { 2: true, 3: true, 1: true },
+    label: '经销商毛保比例', width: '80px', prop: 'distributorGrossMarginGuarantee', visible: { 2: true, 3: true, 1: true },
     formatter: (v) => Number(v * 100)?.toFixed(2) + '%'
   },
   {
-    label: '渠道商毛保比例', width: '170px', prop: 'channelPartnerGrossMarginGuarantee', visible: { 2: false, 3: true, 1: true },
+    label: '渠道商毛保比例', width: '80px', prop: 'channelPartnerGrossMarginGuarantee', visible: { 2: false, 3: true, 1: true },
     formatter: (v) => Number(v * 100)?.toFixed(2) + '%'
   },
   {
-    label: '满足毛保要求的最低价格', width: '170px', prop: 'minPriceForGmg', visible: { 2: false, 3: true, 1: true },
+    label: '满足毛保要求的最低价格', width: '80px', prop: 'minPriceForGmg', visible: { 2: false, 3: true, 1: true },
     formatter: (v) => proxy.$formatNumber(Number(v)?.toFixed(2))
   },
   {
-    label: '申请终端销售价-日常', width: '170px', prop: 'appliedDailyRetailPrice', visible: { 2: true, 3: false, 1: true },
+    label: '申请终端销售价-日常', width: '80px', prop: 'appliedDailyRetailPrice', visible: { 2: true, 3: false, 1: true },
     formatter: (v) => proxy.$formatNumber(Number(v)?.toFixed(2))
   },
   {
@@ -203,7 +211,7 @@ const allColumns = [
     formatter: (v) => v
   },
   {
-    label: '申请终端销售价-大促', width: '170px', prop: 'appliedPromoRetailPrice', visible: { 2: true, 3: false, 1: true },
+    label: '申请终端销售价-大促', width: '80px', prop: 'appliedPromoRetailPrice', visible: { 2: true, 3: false, 1: true },
     formatter: (v) => proxy.$formatNumber(Number(v)?.toFixed(2))
   },
   {
@@ -211,11 +219,11 @@ const allColumns = [
     formatter: (v) => v
   },
   {
-    label: '执行开始时间', width: '170px', prop: 'effectiveStartTime', visible: { 2: true, 3: true, 1: true },
+    label: '执行开始时间', width: '100px', prop: 'effectiveStartTime', visible: { 2: true, 3: true, 1: true },
     formatter: (v) => v
   },
   {
-    label: '执行结束时间', width: '170px', prop: 'effectiveEndTime', visible: { 2: true, 3: true, 1: true },
+    label: '执行结束时间', width: '100px', prop: 'effectiveEndTime', visible: { 2: true, 3: true, 1: true },
     formatter: (v) => v
   },
   {
@@ -223,11 +231,11 @@ const allColumns = [
     formatter: (v) => v
   },
   {
-    label: 'A价评估结果', width: '170px', prop: 'priceAEvaluation', visible: { 2: true, 3: false, 1: true },
+    label: 'A价评估结果', width: '100px', prop: 'priceAEvaluation', visible: { 2: true, 3: false, 1: true },
     formatter: (v) => offline_result.value.find(item => item.value == v)?.label
   },
   {
-    label: '二手价评估结果', width: '170px', prop: 'secondHandPriceEvaluation', visible: { 2: true, 3: true, 1: true },
+    label: '二手价评估结果', width: '100px', prop: 'secondHandPriceEvaluation', visible: { 2: true, 3: true, 1: true },
     formatter: (v) => offline_result.value.find(item => item.value == v)?.label
   },
   {
@@ -235,7 +243,7 @@ const allColumns = [
     formatter: (v) => Number(v * 100)?.toFixed(2) + '%'
   },
   {
-    label: '毛利率评估结果', width: '170px', prop: 'grossMarginEvaluation', visible: { 2: true, 3: true, 1: true },
+    label: '毛利率评估结果', width: '100px', prop: 'grossMarginEvaluation', visible: { 2: true, 3: true, 1: true },
     formatter: (v) => offline_result.value.find(item => item.value == v)?.label
   }
 ];
@@ -267,22 +275,59 @@ watch(() => route, (newVal, oldVal) => {
 }, { deep: true, immediate: true });
 
 function getDetailInfo () {
+  pageLoading.value = true
   listMain({ id: route.params.mechanismId }).then(res => {
     console.log(res.rows[0]);
     mainForm.value = res.rows[0];
+    res.rows[0].priceContractApplicationSons.forEach(item => item.approvalComments = '1')
     mechanismList.value = res.rows[0].priceContractApplicationSons.map(item => ({
       ...item
     }))
+    pageLoading.value = false
   })
 }
 
 
 
 function handleSubmitForm (type) {
+  const isTrue = mechanismList.value.every(item => item.approvalComments == 1 || item.approvalComments == 2)
+  if (!isTrue) {
+    proxy.$modal.msgError('请选择审批结果');
+    return
+  }
+  const approvalId = mainForm.value.def1
+  const approvalNo = mainForm.value.approveNo
+  const taskId = mainForm.value.def3
+  const detailIdList = mechanismList.value.map(item => {
+    return {
+      approvalComments: item.approvalComments,
+      judgmentResult: item.judgmentResult,
+      detailId: item.id
+    }
+  })
+  console.log(detailIdList);
   if (type == 'resolve') {
-    console.log('同意');
+    detailApprovalTask({
+      approvalId,
+      approvalNo,
+      taskId,
+      detailIdList
+    }).then(res => {
+      const obj = { path: "/priceOffline/mechanismList" };
+      proxy.$tab.closeOpenPage(obj);
+      console.log(res);
+    })
   } else {
-    console.log('驳回');
+    rejectApprovalTask({
+      approvalId,
+      approvalNo,
+      taskId,
+      detailIdList
+    }).then(res => {
+      const obj = { path: "/priceOffline/mechanismList" };
+      proxy.$tab.closeOpenPage(obj);
+      console.log(res);
+    })
   }
 }
 

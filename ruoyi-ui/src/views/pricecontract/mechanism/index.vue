@@ -100,7 +100,7 @@
       <el-table-column type="expand" fixed="left">
         <template #default="props">
           <el-table :data="props.row.priceContractApplicationGrandsons" :border="true" row-key="uniqueId"
-            ref="tableProRef">
+            ref="tableProRef" style="width: 97vw;position: sticky;left: 10px;">
             <el-table-column v-for="value in filterColumns" :label="value.label" :prop="value.prop" :width="value.width"
               :fixed="value.fixed" show-overflow-tooltip align="center">
               <template #default="scope">
@@ -230,11 +230,11 @@ const allColumns = [
     formatter: (v) => price_contract_business_scenario.value.find(item => item.value == v)?.label
   },
   {
-    label: '客户名称', width: '300px', prop: 'customerName', visible: { 2: true, 3: true, 1: true },
+    label: '客户名称', width: '170px', prop: 'customerName', visible: { 2: true, 3: true, 1: true },
     formatter: (v) => v
   },
   {
-    label: '终端销售渠道', width: '170px', prop: 'terminalSalesChannel', visible: { 2: true, 3: true, 1: true },
+    label: '终端销售渠道', width: '100px', prop: 'terminalSalesChannel', visible: { 2: true, 3: true, 1: true },
     formatter: (v) => v
   },
   {
@@ -242,15 +242,15 @@ const allColumns = [
     formatter: (v) => proxy.$formatNumber(Number(v)?.toFixed(2))
   },
   {
-    label: '原供货折扣', width: '170px', prop: 'originalSupplyDiscount', visible: { 2: true, 3: false, 1: false },
+    label: '原供货折扣', width: '80px', prop: 'originalSupplyDiscount', visible: { 2: true, 3: false, 1: false },
     formatter: (v) => Number(v * 100)?.toFixed(2) + '%'
   },
   {
-    label: '申请单位供货价', width: '170px', prop: 'appliedSupplyPrice', visible: { 2: true, 3: true, 1: true },
+    label: '申请单位供货价', width: '80px', prop: 'appliedSupplyPrice', visible: { 2: true, 3: true, 1: true },
     formatter: (v) => proxy.$formatNumber(Number(v)?.toFixed(2))
   },
   {
-    label: '申请供货折扣', width: '170px', prop: 'appliedSupplyDiscount', visible: { 2: true, 3: true, 1: true },
+    label: '申请供货折扣', width: '80px', prop: 'appliedSupplyDiscount', visible: { 2: true, 3: true, 1: true },
     formatter: (v) => Number(v * 100)?.toFixed(2) + '%'
   },
   {
@@ -274,7 +274,7 @@ const allColumns = [
     formatter: (v) => proxy.$formatNumber(Number(v)?.toFixed(2))
   },
   {
-    label: '申请终端销售政策', width: '170px', prop: 'appliedTerminalPolicy', visible: { 2: false, 3: true, 1: false },
+    label: '申请终端销售政策', width: '150px', prop: 'appliedTerminalPolicy', visible: { 2: false, 3: true, 1: false },
     formatter: (v) => v
   },
   {
@@ -282,23 +282,23 @@ const allColumns = [
     formatter: (v) => proxy.$formatNumber(Number(v)?.toFixed(2))
   },
   {
-    label: '供货底价折扣率', width: '170px', prop: 'supplyFloorDiscountRate', visible: { 2: true, 3: true, 1: true },
+    label: '供货底价折扣率', width: '80px', prop: 'supplyFloorDiscountRate', visible: { 2: true, 3: true, 1: true },
     formatter: (v) => Number(v * 100)?.toFixed(2) + '%'
   },
   {
-    label: '经销商毛保比例', width: '170px', prop: 'distributorGrossMarginGuarantee', visible: { 2: true, 3: true, 1: true },
+    label: '经销商毛保比例', width: '80px', prop: 'distributorGrossMarginGuarantee', visible: { 2: true, 3: true, 1: true },
     formatter: (v) => Number(v * 100)?.toFixed(2) + '%'
   },
   {
-    label: '渠道商毛保比例', width: '170px', prop: 'channelPartnerGrossMarginGuarantee', visible: { 2: false, 3: true, 1: true },
+    label: '渠道商毛保比例', width: '80px', prop: 'channelPartnerGrossMarginGuarantee', visible: { 2: false, 3: true, 1: true },
     formatter: (v) => Number(v * 100)?.toFixed(2) + '%'
   },
   {
-    label: '满足毛保要求的最低价格', width: '170px', prop: 'minPriceForGmg', visible: { 2: false, 3: true, 1: true },
+    label: '满足毛保要求的最低价格', width: '80px', prop: 'minPriceForGmg', visible: { 2: false, 3: true, 1: true },
     formatter: (v) => proxy.$formatNumber(Number(v)?.toFixed(2))
   },
   {
-    label: '申请终端销售价-日常', width: '170px', prop: 'appliedDailyRetailPrice', visible: { 2: true, 3: false, 1: true },
+    label: '申请终端销售价-日常', width: '80px', prop: 'appliedDailyRetailPrice', visible: { 2: true, 3: false, 1: true },
     formatter: (v) => proxy.$formatNumber(Number(v)?.toFixed(2))
   },
   {
@@ -306,7 +306,7 @@ const allColumns = [
     formatter: (v) => v
   },
   {
-    label: '申请终端销售价-大促', width: '170px', prop: 'appliedPromoRetailPrice', visible: { 2: true, 3: false, 1: true },
+    label: '申请终端销售价-大促', width: '80px', prop: 'appliedPromoRetailPrice', visible: { 2: true, 3: false, 1: true },
     formatter: (v) => proxy.$formatNumber(Number(v)?.toFixed(2))
   },
   {
@@ -314,11 +314,11 @@ const allColumns = [
     formatter: (v) => v
   },
   {
-    label: '执行开始时间', width: '170px', prop: 'effectiveStartTime', visible: { 2: true, 3: true, 1: true },
+    label: '执行开始时间', width: '100px', prop: 'effectiveStartTime', visible: { 2: true, 3: true, 1: true },
     formatter: (v) => v
   },
   {
-    label: '执行结束时间', width: '170px', prop: 'effectiveEndTime', visible: { 2: true, 3: true, 1: true },
+    label: '执行结束时间', width: '100px', prop: 'effectiveEndTime', visible: { 2: true, 3: true, 1: true },
     formatter: (v) => v
   },
   {
@@ -326,11 +326,11 @@ const allColumns = [
     formatter: (v) => v
   },
   {
-    label: 'A价评估结果', width: '170px', prop: 'priceAEvaluation', visible: { 2: true, 3: false, 1: true },
+    label: 'A价评估结果', width: '100px', prop: 'priceAEvaluation', visible: { 2: true, 3: false, 1: true },
     formatter: (v) => offline_result.value.find(item => item.value == v)?.label
   },
   {
-    label: '二手价评估结果', width: '170px', prop: 'secondHandPriceEvaluation', visible: { 2: true, 3: true, 1: true },
+    label: '二手价评估结果', width: '100px', prop: 'secondHandPriceEvaluation', visible: { 2: true, 3: true, 1: true },
     formatter: (v) => offline_result.value.find(item => item.value == v)?.label
   },
   {
@@ -338,7 +338,7 @@ const allColumns = [
     formatter: (v) => Number(v * 100)?.toFixed(2) + '%'
   },
   {
-    label: '毛利率评估结果', width: '170px', prop: 'grossMarginEvaluation', visible: { 2: true, 3: true, 1: true },
+    label: '毛利率评估结果', width: '100px', prop: 'grossMarginEvaluation', visible: { 2: true, 3: true, 1: true },
     formatter: (v) => offline_result.value.find(item => item.value == v)?.label
   }
 ];
