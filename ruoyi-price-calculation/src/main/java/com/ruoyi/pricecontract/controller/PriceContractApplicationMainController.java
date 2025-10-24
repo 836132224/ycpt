@@ -94,7 +94,6 @@ public class PriceContractApplicationMainController extends BaseController
     @Autowired
     private CalculationServiceUtils calculationServiceUtils;
 
-
     @Autowired
     private IMaterialArchiveService materialArchiveService;
 
@@ -590,7 +589,40 @@ public class PriceContractApplicationMainController extends BaseController
     @PostMapping("/calculate")
     public PriceContractApplicationMain calculateDetails(@RequestBody PriceContractApplicationMain priceContractApplicationMain)
     {
+        return this.calculate(priceContractApplicationMain, true);
+    }
 
+
+
+    /**
+     * 修改合同价格申请主表
+     */
+    @PreAuthorize("@ss.hasPermi('pricecontract:main:edit')")
+    @Log(title = "合同价格申请主表", businessType = BusinessType.UPDATE)
+    @PutMapping
+    public AjaxResult edit(@RequestBody PriceContractApplicationMain priceContractApplicationMain)
+    {
+        return toAjax(priceContractApplicationMainService.updatePriceContractApplicationMain(priceContractApplicationMain));
+    }
+
+    /**
+     * 删除合同价格申请主表
+     */
+    @PreAuthorize("@ss.hasPermi('pricecontract:main:remove')")
+    @Log(title = "合同价格申请主表", businessType = BusinessType.DELETE)
+	@DeleteMapping("/{ids}")
+    public AjaxResult remove(@PathVariable Long[] ids)
+    {
+        return toAjax(priceContractApplicationMainService.deletePriceContractApplicationMainByIds(ids));
+    }
+
+
+    /**
+     * 合同申请提报计算方法
+     * @param priceContractApplicationMain
+     * @return
+     */
+    private PriceContractApplicationMain calculate(PriceContractApplicationMain priceContractApplicationMain, boolean HasGross) {
         // 获取主表渠道和终端销售区域
         String mainChannel = priceContractApplicationMain.getChannel();
         String mainTerminalSalesArea = priceContractApplicationMain.getTerminalSalesArea();
@@ -667,6 +699,12 @@ public class PriceContractApplicationMainController extends BaseController
                         .filter(main -> maxPriceMaterial.getMaterialNameTy().equals(main.getMaterialNameTy()))
                         .map(PriceContractApplicationGrandson::getQuantity)
                         .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+                // 所有物料 成本单价* 数量 之和
+                BigDecimal totalCost = allMaterials.stream()
+                        .map(item -> item.getInventoryCost().multiply(item.getQuantity()))
+                        .reduce(BigDecimal.ZERO, BigDecimal::add);
+
 
 
                 // 取各类参数
@@ -820,10 +858,6 @@ public class PriceContractApplicationMainController extends BaseController
 
 
                 // 毛利率计算
-                //  毛利率=（收入-成本）/收入
-                // ①收入=（申请单位供货价*数量-返现金额）/（1+税率）
-
-                //(appliedSupplyPrice.multiply(mainMaterialNum).subtract(rebateCashAmount)).divide((BigDecimal.ONE.add()).setScale(2, RoundingMode.HALF_UP));
 
                 // 获取系统配置系数
                 Map<Long, BigDecimal> configCoefficients = new HashMap<>();
@@ -835,68 +869,53 @@ public class PriceContractApplicationMainController extends BaseController
                     configCoefficients.put(sysDictData1.getDictCode(), calculationServiceUtils.convertToBigDecimal(sysDictData1.getDictValue()));
                 }
                 // 获取系统配置系数
-                // 税金及附加系数
+                // 税率费比
                 BigDecimal taxRateCoefficient = configCoefficients.get(158L);
                 // 线下运输费费比
                 BigDecimal  transportationCostRatio = configCoefficients.get(220L);
-
-                // ②成本= 产品成本+运输费+税费 = 成本单价*数量(含赠品及货返品)+收入*运输费费比（0.6%）+收入*税费费比（1.3%）
-
-
-
-
-
-
+                // 毛利率
+                BigDecimal grossProfitMargin = BigDecimal.ZERO;
 
                 switch (mainChannel) {
                     case "1":
-
                         // 分销
+                        //  毛利率=（收入-成本）/收入
+                        // ①收入=（申请单位供货价*数量-返现金额）/（1+税率）
+                        BigDecimal income = (appliedSupplyPrice.multiply(mainMaterialNum).subtract(rebateCashAmount)).divide(BigDecimal.ONE.add(taxRateCoefficient), 2, RoundingMode.HALF_UP);
+                        // ②成本= 产品成本+运输费+税费 = 成本单价*数量(含赠品及货返品)+收入*运输费费比（0.6%）+收入*税费费比（1.3%）
+                        BigDecimal cost = totalCost.add(income.multiply(transportationCostRatio)).add(income.multiply(taxRateCoefficient));
+                        // 毛利率=（收入-成本）/收入
+                        grossProfitMargin = income.subtract(cost).divide(income, 4, RoundingMode.HALF_UP);
                         break;
                     case "2":
                         // 京东
                         break;
                     case "3":
                         // CS/KA
+                        //毛利率=（收入-成本）/收入
+                        //①收入=申请供货单价*数量合计/（1+税率）
+                        BigDecimal incomeKa = appliedSupplyPrice.multiply(mainMaterialNum).divide(BigDecimal.ONE.add(taxRateCoefficient), 2, RoundingMode.HALF_UP);
+                        //②成本=产品成本+运输费+税费= 成本单价*数量*（1+配赠比例+返利比例）+收入*运输费费比+收入*税费费比
+                        BigDecimal costKa = totalCost.multiply(BigDecimal.ONE.add(incentiveRatio).add(rebateGoodsRatio)).add(incomeKa.multiply(transportationCostRatio)).add(incomeKa.multiply(taxRateCoefficient));
+                        //毛利率=（收入-成本）/收入
+                        grossProfitMargin = incomeKa.subtract(costKa).divide(incomeKa, 4, RoundingMode.HALF_UP);
                         break;
                     default:
                         throw new RuntimeException("当前渠道：" + mainChannel + "未维护二手价评估计算公式,请联系财务信息部李旗!");
                 }
+                logger.info("毛利率：" + grossProfitMargin);
 
-
-
-
-
-
-
+                //设置毛利率
+                if (HasGross) {
+                    son.setGrossMargin(grossProfitMargin);
+                } else {
+                    son.setGrossMargin(null);
+                }
             }
         }
+
         return  priceContractApplicationMain;
 
     }
 
-
-
-
-    /**
-     * 修改合同价格申请主表
-     */
-    @PreAuthorize("@ss.hasPermi('pricecontract:main:edit')")
-    @Log(title = "合同价格申请主表", businessType = BusinessType.UPDATE)
-    @PutMapping
-    public AjaxResult edit(@RequestBody PriceContractApplicationMain priceContractApplicationMain)
-    {
-        return toAjax(priceContractApplicationMainService.updatePriceContractApplicationMain(priceContractApplicationMain));
-    }
-
-    /**
-     * 删除合同价格申请主表
-     */
-    @PreAuthorize("@ss.hasPermi('pricecontract:main:remove')")
-    @Log(title = "合同价格申请主表", businessType = BusinessType.DELETE)
-	@DeleteMapping("/{ids}")
-    public AjaxResult remove(@PathVariable Long[] ids)
-    {
-        return toAjax(priceContractApplicationMainService.deletePriceContractApplicationMainByIds(ids));
-    }
 }
