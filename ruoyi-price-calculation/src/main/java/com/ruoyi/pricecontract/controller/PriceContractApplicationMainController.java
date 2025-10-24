@@ -124,7 +124,8 @@ public class PriceContractApplicationMainController extends BaseController
                     for (int i = 0; i < taskList.size(); i++) {
                         CostEstimationApprovalTaskDto costEstimationApprovalTaskDto = taskList.get(i);
                         String taskDtoOpenId = costEstimationApprovalTaskDto.getOpenId();
-                        if (taskDtoOpenId.equals(openId)){
+                        // 如果当前用户的openId等于任务节点的openId并且任务节点状态为PENDING，则设置def2为1
+                        if (taskDtoOpenId.equals(openId) && costEstimationApprovalTaskDto.getStatus().equals("PENDING")){
                             main.setDef2("1");
                             break;
                         }else {
@@ -341,10 +342,69 @@ public class PriceContractApplicationMainController extends BaseController
     @Anonymous
     public AjaxResult updateDetail(@RequestBody PriceContractApplicationMain priceContractApplicationMain)
     {
+        String type = priceContractApplicationMain.getType();
+        if (Objects.isNull(type)){
+            return AjaxResult.error("更新或者提交功能缺少必要字段，请联系财务信息部罗莹莹！");
+        }
         Long id = priceContractApplicationMain.getId();
         if (Objects.isNull(id)){
             return AjaxResult.error("请选择要编辑的数据");
         }
+        Map<String, Object> params = new HashMap<>();
+        String approvalNo = priceContractApplicationMain.getApproveNo();
+        //渠道
+        String channel = priceContractApplicationMain.getChannel();
+        SysDictData channelDict = new SysDictData();
+        channelDict.setDictType("price_contract_channel");
+        List<SysDictData> channelList = sysDictDataService.selectDictDataList(channelDict);
+        // 使用Stream API优化字典查找
+        String channelLabel = channelList.stream()
+                .filter(data -> channel.equals(data.getDictValue()))
+                .map(SysDictData::getDictLabel)
+                .findFirst()
+                .orElse(channel); // 如果没找到，使用原始值
+
+        //终端销售区域
+        String terminalSalesArea = priceContractApplicationMain.getTerminalSalesArea();
+        SysDictData areaDict = new SysDictData();
+        areaDict.setDictType("price_contract_terminal_sales_area");
+        List<SysDictData> areaList = sysDictDataService.selectDictDataList(areaDict);
+        // 使用Stream API优化字典查找
+        String areaLabel = areaList.stream()
+                .filter(data -> terminalSalesArea.equals(data.getDictValue()))
+                .map(SysDictData::getDictLabel)
+                .findFirst()
+                .orElse(terminalSalesArea); // 如果没找到，使用原始值
+
+        //跳转页面链接
+        String url = "www.baidu.com";
+        params.put("approvalNo", approvalNo);
+        params.put("channel", channelLabel);
+        params.put("terminalSalesArea", areaLabel);
+        params.put("url", url);
+        if(type.equals(1)){
+            JSONObject jsonObject = feishuApprovalService.submitFormData(params);
+            // 获取返回码，0表示成功
+            int code = jsonObject.getIntValue("code");
+            if (code != 0) {
+                String errorMsg = jsonObject.getString("msg");
+                return AjaxResult.error("提交审批失败：" + (errorMsg != null ? errorMsg : "未知错误"));
+            }
+
+            // 提取数据部分
+            JSONObject data = jsonObject.getJSONObject("data");
+            if (data == null) {
+                return AjaxResult.error("提交审批失败：返回数据为空");
+            }
+
+            String instanceCode = data.getString("instance_code");
+            if (StringUtils.isEmpty(instanceCode)) {
+                return AjaxResult.error("提交审批失败：审批实例编码为空");
+            }
+
+            priceContractApplicationMain.setDef1(instanceCode);
+        }
+
 
         // 上传附件列表
         List<PriceContractApplicationMainFile> mainFiles = priceContractApplicationMain.getPriceContractApplicationMainFiles();
