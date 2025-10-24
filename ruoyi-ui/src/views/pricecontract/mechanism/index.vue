@@ -490,79 +490,31 @@ function handleProDelete (index, itemIndex) {
   mechanismList.value[index].priceContractApplicationGrandsons.splice(itemIndex, 1);
 }
 function handleSubmitForm (type) {
-  proxy.$refs.mainRef.validate((valid) => {
+  proxy.$refs.mainRef.validate(async (valid) => {
     if (valid) {
       if (mechanismList.value.length == 0) {
         proxy.$modal.msgError('请添加机制');
         return;
       }
       submitLoading.value = true
-      if (type == 'submit') {
-        console.log('提交成功');
-        const obj = {
-          ...mainForm.value,
-          type: '1',
-          priceContractApplicationSons: mechanismList.value.map(item => ({
-            ...item
-          }))
-        }
-        getDetail(obj).then(res => {
-          console.log(res);
-          getInfo(res.msg)
-          router.push({
-            path: '/priceOffline/mechanismList'
-          })
-          proxy.$modal.msgSuccess('提交成功');
-        }).finally(() => {
-          submitLoading.value = false
-        })
-      } else if (type == 'calculate') {
-        console.log('测算成功');
+      if (type == 'calculate') {
         const obj = {
           ...mainForm.value,
           priceContractApplicationSons: mechanismList.value.map(item => ({
             ...item
           }))
         }
-        calculate(obj).then(res => {
-          console.log(res);
-          mainForm.value = res;
-          mechanismList.value = res.priceContractApplicationSons.map(item => ({
-            ...item
-          }))
-          saveIsplain.value = false
-          proxy.$modal.msgSuccess('测算成功');
-        }).finally(() => {
-          submitLoading.value = false
-        })
-      } else if (type == 'save') {
-        console.log('暂存');
-        const obj = {
-          ...mainForm.value,
-          type: '0',
-          priceContractApplicationSons: mechanismList.value.map(item => ({
-            ...item
-          }))
-        }
-        console.log(obj);
-        // return
-        if (mainForm.value.id) {
-          updateDetail(obj).then(res => {
-            console.log(res);
-            getInfo(res.msg)
-            proxy.$modal.msgSuccess('暂存成功');
-          }).finally(() => {
-            submitLoading.value = false
-          })
-        } else {
-          getDetail(obj).then(res => {
-            console.log(res.msg);
-            getInfo(res.msg)
-            proxy.$modal.msgSuccess('保存成功');
-          }).finally(() => {
-            submitLoading.value = false
-          })
-        }
+        const res = await calculate(obj)
+        mainForm.value = res;
+        mechanismList.value = res.priceContractApplicationSons.map(item => ({
+          ...item
+        }))
+        saveIsplain.value = false
+        proxy.$modal.msgSuccess('测算成功');
+        submitLoading.value = false
+      } else {
+        console.log(type, 'submittype');
+        await submitSuccess(type)
       }
     }
   })
@@ -575,6 +527,37 @@ function getInfo (id) {
       ...item
     }))
   })
+}
+function submitSuccess (type) {
+  const obj = {
+    ...mainForm.value,
+    type: type == 'submit' ? '1' : '0',
+    priceContractApplicationSons: mechanismList.value.map(item => ({
+      ...item
+    }))
+  }
+  if (mainForm.value.id) {
+    updateDetail(obj).then(async (res) => {
+      console.log(res);
+      await getInfo(res.msg)
+      proxy.$modal.msgSuccess(type == 'submit' ? '提交成功' : '保存成功');
+    }).finally(() => {
+      submitLoading.value = false
+    })
+  } else {
+    getDetail(obj).then(async (res) => {
+      console.log(res);
+      if (type == 'submit') {
+        router.push({
+          path: '/priceOffline/mechanismList',
+        })
+      }
+      await getInfo(res.msg)
+      proxy.$modal.msgSuccess(type == 'submit' ? '提交成功' : '保存成功');
+    }).finally(() => {
+      submitLoading.value = false
+    })
+  }
 }
 const handleFileUploadProgress = (event, file, fileList) => {
   upload.isUploading = true;
