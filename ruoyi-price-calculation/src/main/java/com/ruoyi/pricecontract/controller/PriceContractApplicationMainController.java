@@ -16,6 +16,8 @@ import com.ruoyi.common.utils.poi.ExcelUtil;
 import com.ruoyi.contractfile.domain.PriceContractApplicationMainFile;
 import com.ruoyi.contractfile.service.IPriceContractApplicationMainFileService;
 import com.ruoyi.feishu.service.FeishuApprovalService;
+import com.ruoyi.materialarchive.domain.MaterialArchive;
+import com.ruoyi.materialarchive.service.IMaterialArchiveService;
 import com.ruoyi.pricecontract.domain.CostEstimationApprovalTaskDto;
 import com.ruoyi.pricecontract.domain.PriceContractApplicationMain;
 import com.ruoyi.pricecontract.service.IPriceContractApplicationMainService;
@@ -89,12 +91,12 @@ public class PriceContractApplicationMainController extends BaseController
     @Autowired
     private ISysUserService sysUserService;
 
-
-
+    @Autowired
+    private CalculationServiceUtils calculationServiceUtils;
 
 
     @Autowired
-    private CalculationServiceUtils calculationServiceUtils;
+    private IMaterialArchiveService materialArchiveService;
 
 
 
@@ -560,6 +562,16 @@ public class PriceContractApplicationMainController extends BaseController
                     material.setMaterialNameTy(rule != null && rule.getMaterialNameTy() != null ? rule.getMaterialNameTy() : "");
                     BigDecimal minNumber = (rule == null || rule.getMinNumber() == null || rule.getMinNumber().compareTo(BigDecimal.ZERO) == 0) ? BigDecimal.ONE : rule.getMinNumber();
                     material.setMinNumber(minNumber);
+                    //二手价 、 存货成本物料档案信息
+                    MaterialArchive materialArchive = materialArchiveService.selectAll(material.getProductCode()).stream().findFirst().orElse(null);
+                    if ( materialArchive != null && materialArchive.getInventoryCost() != null && !StringUtils.isBlank(materialArchive.getInventoryCost().toString())) {
+                        //设置存货成本
+                        material.setInventoryCost(materialArchive.getInventoryCost());
+                    } else {
+                        throw new IllegalArgumentException("商品:" + materialArchive.getInventoryCost() + "未检索到物料成本,请联系赵永霞进行维护");
+                    }
+
+
                 }
 
                 // 分类主品、赠品、货返品
@@ -763,17 +775,12 @@ public class PriceContractApplicationMainController extends BaseController
                     configCoefficients.put(sysDictData1.getDictCode(), calculationServiceUtils.convertToBigDecimal(sysDictData1.getDictValue()));
                 }
                 // 获取系统配置系数
-
                 // 税金及附加系数
                 BigDecimal taxRateCoefficient = configCoefficients.get(158L);
                 // 线下运输费费比
                 BigDecimal  transportationCostRatio = configCoefficients.get(220L);
 
-
-
-
                 // ②成本= 产品成本+运输费+税费 = 成本单价*数量(含赠品及货返品)+收入*运输费费比（0.6%）+收入*税费费比（1.3%）
-
 
 
 

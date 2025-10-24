@@ -134,6 +134,17 @@ public class PriceContractApplicationGrandson extends BaseEntity
     /** 最小生产单位 */
     private BigDecimal minNumber;
 
+    /** 库存成本 */
+    private BigDecimal inventoryCost;
+
+
+    public BigDecimal getInventoryCost() {
+        return inventoryCost;
+    }
+
+    public void setInventoryCost(BigDecimal inventoryCost) {
+        this.inventoryCost = inventoryCost;
+    }
 
     public String getUniqueId() {
         return uniqueId;
