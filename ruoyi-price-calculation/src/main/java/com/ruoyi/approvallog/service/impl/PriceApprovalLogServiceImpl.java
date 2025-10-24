@@ -218,8 +218,11 @@ public class PriceApprovalLogServiceImpl implements IPriceApprovalLogService
                 String.class
         );
         // 4. 处理响应
-        if (!response.getStatusCode().is2xxSuccessful()) {
-            throw new RuntimeException("审批操作失败: " + response.getBody());
+        String responseBody = response.getBody();
+        JSONObject jsonObject = JSONObject.parseObject(responseBody);
+        String code = jsonObject.getString("code");
+        if ("1390010".equals(code)){
+            throw new RuntimeException("飞书审批任务未形成，请稍候审批");
         }
     }
 
