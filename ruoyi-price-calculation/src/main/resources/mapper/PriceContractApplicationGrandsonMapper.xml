@@ -19,6 +19,10 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <result property="targetSalesVolume"    column="target_sales_volume"    />
         <result property="priceA"    column="price_a"    />
         <result property="secondHandPrice"    column="second_hand_price"    />
+        <result property="originalSupplyPrice"    column="original_supply_price"    />
+        <result property="originalSupplyDiscount"    column="original_supply_discount"    />
+        <result property="appliedSupplyPrice"    column="applied_supply_price"    />
+        <result property="appliedSupplyDiscount"    column="applied_supply_discount"    />
         <result property="createBy"    column="create_by"    />
         <result property="createTime"    column="create_time"    />
         <result property="updateBy"    column="update_by"    />
@@ -57,6 +61,10 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="targetSalesVolume != null "> and target_sales_volume = #{targetSalesVolume}</if>
             <if test="priceA != null "> and price_a = #{priceA}</if>
             <if test="secondHandPrice != null "> and second_hand_price = #{secondHandPrice}</if>
+            <if test="originalSupplyPrice != null "> and original_supply_price = #{originalSupplyPrice}</if>
+            <if test="originalSupplyDiscount != null "> and original_supply_discount = #{originalSupplyDiscount}</if>
+            <if test="appliedSupplyPrice != null "> and applied_supply_price = #{appliedSupplyPrice}</if>
+            <if test="appliedSupplyDiscount != null "> and applied_supply_discount = #{appliedSupplyDiscount}</if>
             <if test="def1 != null  and def1 != ''"> and def1 = #{def1}</if>
             <if test="def2 != null  and def2 != ''"> and def2 = #{def2}</if>
             <if test="def3 != null  and def3 != ''"> and def3 = #{def3}</if>
@@ -93,8 +101,10 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="targetSalesVolume != null">target_sales_volume,</if>
             <if test="priceA != null">price_a,</if>
             <if test="secondHandPrice != null">second_hand_price,</if>
-<!--            price_a,-->
-<!--            second_hand_price,-->
+            <if test="originalSupplyPrice != null">original_supply_price,</if>
+            <if test="originalSupplyDiscount != null">original_supply_discount,</if>
+            <if test="appliedSupplyPrice != null">applied_supply_price,</if>
+            <if test="appliedSupplyDiscount != null">applied_supply_discount,</if>
             <if test="createBy != null and createBy != ''">create_by,</if>
             <if test="createTime != null">create_time,</if>
             <if test="updateBy != null and updateBy != ''">update_by,</if>
@@ -126,8 +136,10 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="targetSalesVolume != null">#{targetSalesVolume},</if>
             <if test="priceA != null">#{priceA},</if>
             <if test="secondHandPrice != null">#{secondHandPrice},</if>
-<!--            IFNULL((SELECT a_price_control from price.price_control_rule where del_flag = '0' and material_code = #{productCode} and promotion_level_key = '4' limit 1), 0),-->
-<!--            IFNULL((SELECT promotion_price_control from price.price_control_rule where del_flag = '0' and material_code = #{productCode} and promotion_level_key = '4' limit 1), 0),-->
+            <if test="originalSupplyPrice != null">#{originalSupplyPrice},</if>
+            <if test="originalSupplyDiscount != null">#{originalSupplyDiscount},</if>
+            <if test="appliedSupplyPrice != null">#{appliedSupplyPrice},</if>
+            <if test="appliedSupplyDiscount != null">#{appliedSupplyDiscount},</if>
             <if test="createBy != null and createBy != ''">#{createBy},</if>
             <if test="createTime != null">#{createTime},</if>
             <if test="updateBy != null and updateBy != ''">#{updateBy},</if>
@@ -162,6 +174,10 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="targetSalesVolume != null">target_sales_volume = #{targetSalesVolume},</if>
             <if test="priceA != null">price_a = #{priceA},</if>
             <if test="secondHandPrice != null">second_hand_price = #{secondHandPrice},</if>
+            <if test="originalSupplyPrice != null">original_supply_price = #{originalSupplyPrice},</if>
+            <if test="originalSupplyDiscount != null">original_supply_discount = #{originalSupplyDiscount},</if>
+            <if test="appliedSupplyPrice != null">applied_supply_price = #{appliedSupplyPrice},</if>
+            <if test="appliedSupplyDiscount != null">applied_supply_discount = #{appliedSupplyDiscount},</if>
             <!--<if test="createBy != null and createBy != ''">create_by = #{createBy},</if>
             <if test="createTime != null">create_time = #{createTime},</if>-->
             <if test="updateBy != null and updateBy != ''">update_by = #{updateBy},</if>

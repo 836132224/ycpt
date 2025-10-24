@@ -81,6 +81,23 @@ public class PriceContractApplicationGrandson extends BaseEntity
     @Excel(name = "二手价")
     private BigDecimal secondHandPrice;
 
+    /** 原供货价 */
+    @Excel(name = "原供货价")
+    private BigDecimal originalSupplyPrice;
+
+    /** 原供货折扣 */
+    @Excel(name = "原供货折扣")
+    private BigDecimal originalSupplyDiscount;
+
+    /** 申请单位供货价 */
+    @Excel(name = "申请单位供货价")
+    private BigDecimal appliedSupplyPrice;
+
+    /** 申请供货折扣 */
+    @Excel(name = "申请供货折扣")
+    private BigDecimal appliedSupplyDiscount;
+
+
     /** 删除标识（0:正常 1：删除） */
     private Long delFlag;
 
@@ -294,7 +311,40 @@ public class PriceContractApplicationGrandson extends BaseEntity
         return secondHandPrice;
     }
 
-    public void setDelFlag(Long delFlag) 
+
+    public BigDecimal getOriginalSupplyPrice() {
+        return originalSupplyPrice;
+    }
+
+    public void setOriginalSupplyPrice(BigDecimal originalSupplyPrice) {
+        this.originalSupplyPrice = originalSupplyPrice;
+    }
+
+    public BigDecimal getOriginalSupplyDiscount() {
+        return originalSupplyDiscount;
+    }
+
+    public void setOriginalSupplyDiscount(BigDecimal originalSupplyDiscount) {
+        this.originalSupplyDiscount = originalSupplyDiscount;
+    }
+
+    public BigDecimal getAppliedSupplyPrice() {
+        return appliedSupplyPrice;
+    }
+
+    public void setAppliedSupplyPrice(BigDecimal appliedSupplyPrice) {
+        this.appliedSupplyPrice = appliedSupplyPrice;
+    }
+
+    public BigDecimal getAppliedSupplyDiscount() {
+        return appliedSupplyDiscount;
+    }
+
+    public void setAppliedSupplyDiscount(BigDecimal appliedSupplyDiscount) {
+        this.appliedSupplyDiscount = appliedSupplyDiscount;
+    }
+
+    public void setDelFlag(Long delFlag)
     {
         this.delFlag = delFlag;
     }
