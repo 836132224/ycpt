@@ -38,7 +38,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <include refid="selectPriceContractApplicationMainVo"/>
         <where>
             and del_flag = '0'
-            <if test ="id != null l  and id != ''"> and id = #{id}</if>
+            <if test ="id != null and id != ''"> and id = #{id}</if>
             <if test="approveNo != null  and approveNo != ''"> and approve_no = #{approveNo}</if>
             <if test="approveDeptId != null  and approveDeptId != ''"> and approve_dept_id = #{approveDeptId}</if>
             <if test="approveDeptName != null  and approveDeptName != ''"> and approve_dept_name like concat('%', #{approveDeptName}, '%')</if>
