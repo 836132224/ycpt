@@ -368,8 +368,7 @@ watch(() => route, (newRoute, oldRoute) => {
     console.log(newRoute, 'watch');
     getInfo(newRoute.query.id)
   } else {
-    mainForm.value = {}
-    mechanismList.value = []
+    reset()
   }
 }, { immediate: true, deep: true });
 // 多选框选中数据
@@ -378,7 +377,16 @@ function handleSelectionChange (selection) {
   single.value = selection.length != 1;
   multiple.value = !selection.length;
 }
-
+function reset () {
+  mainForm.value = {
+    channel: '',
+    terminalSalesArea: '',
+    businessBackground: '',
+    priceContractApplicationMainFiles: []
+  }
+  proxy.resetForm("mainRef");
+  mechanismList.value = []
+}
 /** 新增按钮操作 */
 function handleAddMain () {
   proxy.$refs.mainRef.validate((valid) => {
