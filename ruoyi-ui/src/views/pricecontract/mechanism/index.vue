@@ -484,11 +484,11 @@ function handleProDelete (index, itemIndex) {
 function handleSubmitForm (type) {
   proxy.$refs.mainRef.validate((valid) => {
     if (valid) {
-      submitLoading.value = true
       if (mechanismList.value.length == 0) {
         proxy.$modal.msgError('请添加机制');
         return;
       }
+      submitLoading.value = true
       if (type == 'submit') {
         console.log('提交成功');
         const obj = {
