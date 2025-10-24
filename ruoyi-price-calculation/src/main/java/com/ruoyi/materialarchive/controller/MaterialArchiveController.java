@@ -64,7 +64,6 @@ public class MaterialArchiveController extends BaseController
     }
 
     @GetMapping("/nameList")
-    @Anonymous
     public AjaxResult nameList(String inventoryCode)
     {
         List<MaterialArchive> list = materialArchiveService.selectAll(inventoryCode);
