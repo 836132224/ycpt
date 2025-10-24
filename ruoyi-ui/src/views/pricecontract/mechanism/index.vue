@@ -14,7 +14,7 @@
         </el-col>
         <el-col :xs="24" :sm="24" :md="6" :lg="6" :xl="6">
           <el-form-item label="渠道" prop="channel">
-            <el-select v-model="mainForm.channel" placeholder="请选择渠道" clearable>
+            <el-select v-model="mainForm.channel" placeholder="请选择渠道" clearable @change="handleChannelChange">
               <el-option v-for="dict in price_contract_channel" :key="dict.value" :label="dict.label"
                 :value="dict.value"></el-option>
             </el-select>
@@ -156,6 +156,8 @@ import vueOffice from "../../cost/componts/vueOffice.vue";
 import useUserStore from '@/store/modules/user'
 import { ref, watch } from "vue";
 import { getToken } from "@/utils/auth"
+import { useRoute } from 'vue-router'
+const route = useRoute()
 const userStore = useUserStore();
 const { proxy } = getCurrentInstance();
 const { price_contract_product_nature, price_contract_business_scenario, offline_result, price_contract_channel, price_contract_terminal_sales_area, offline_gift_type, offline_rebate_method } = proxy.useDict('price_contract_product_nature', 'price_contract_business_scenario', 'offline_result', 'price_contract_channel', 'price_contract_terminal_sales_area', 'offline_gift_type', 'offline_rebate_method');
@@ -360,11 +362,12 @@ const tableColumns = [
 const filterColumns = computed(() => {
   return tableColumns.filter(col => col.visible[mainForm.value.channel]);
 });
-watch(() => mainForm.value.channel, (newVal, oldVal) => {
-  if (newVal != oldVal) {
-    mechanismList.value = []
+watch(() => route, (newRoute, oldRoute) => {
+  if (newRoute) {
+    console.log(newRoute, 'watch');
+    getInfo(newRoute.query.id)
   }
-});
+}, { immediate: true, deep: true });
 // 多选框选中数据
 function handleSelectionChange (selection) {
   ids.value = selection.map(item => item.id);
@@ -409,7 +412,9 @@ function submitForm (form) {
     mechanismList.value[currentIndex.value] = form;
   }
 }
-
+function handleChannelChange (val) {
+  mechanismList.value = []
+}
 function handleUpdate (index) {
   currentIndex.value = index;
   currentItemIndex.value = null
@@ -491,13 +496,7 @@ function handleSubmitForm (type) {
         }
         getDetail(obj).then(res => {
           console.log(res);
-          listMain({ id: res.msg }).then(res => {
-            console.log(res.rows[0]);
-            mainForm.value = res.rows[0];
-            mechanismList.value = res.rows[0].priceContractApplicationSons.map(item => ({
-              ...item
-            }))
-          })
+          getInfo(res.msg)
           proxy.$modal.msgSuccess('提交成功');
         }).finally(() => {
           submitLoading.value = false
@@ -535,13 +534,7 @@ function handleSubmitForm (type) {
         if (mainForm.value.id) {
           updateDetail(obj).then(res => {
             console.log(res);
-            listMain({ id: res.msg }).then(res => {
-              console.log(res.rows[0]);
-              mainForm.value = res.rows[0];
-              mechanismList.value = res.rows[0].priceContractApplicationSons.map(item => ({
-                ...item
-              }))
-            })
+            getInfo(res.msg)
             proxy.$modal.msgSuccess('暂存成功');
           }).finally(() => {
             submitLoading.value = false
@@ -549,13 +542,7 @@ function handleSubmitForm (type) {
         } else {
           getDetail(obj).then(res => {
             console.log(res.msg);
-            listMain({ id: res.msg }).then(res => {
-              console.log(res.rows[0]);
-              mainForm.value = res.rows[0];
-              mechanismList.value = res.rows[0].priceContractApplicationSons.map(item => ({
-                ...item
-              }))
-            })
+            getInfo(res.msg)
             proxy.$modal.msgSuccess('保存成功');
           }).finally(() => {
             submitLoading.value = false
@@ -565,7 +552,15 @@ function handleSubmitForm (type) {
     }
   })
 }
-
+function getInfo (id) {
+  listMain({ id }).then(res => {
+    console.log(res.rows[0]);
+    mainForm.value = res.rows[0];
+    mechanismList.value = res.rows[0].priceContractApplicationSons.map(item => ({
+      ...item
+    }))
+  })
+}
 const handleFileUploadProgress = (event, file, fileList) => {
   upload.isUploading = true;
   uploadLoading.value = true;

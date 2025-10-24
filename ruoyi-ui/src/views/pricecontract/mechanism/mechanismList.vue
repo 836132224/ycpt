@@ -55,50 +55,15 @@
       <el-table-column label="最终评判结果" align="center" prop="finalJudgmentResult" />
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template #default="scope">
-          <el-button link type="primary" icon="View" @click="handleView(scope.row)"
-            v-hasPermi="['pricecontract:main:edit']">查看</el-button>
+          <el-button link type="primary" icon="View" @click="handleView(scope.row)">查看</el-button>
+          <el-button link type="primary" icon="View" @click="handleEdit(scope.row)"
+            v-if="scope.row.def1 == ''">编辑</el-button>
         </template>
       </el-table-column>
     </el-table>
 
     <pagination v-show="total > 0" :total="total" v-model:page="queryParams.pageNum"
       v-model:limit="queryParams.pageSize" @pagination="getList" />
-
-    <!-- 添加或修改合同价格申请主表对话框 -->
-    <el-dialog :title="title" v-model="open" width="80%" append-to-body>
-      <el-form ref="mainRef" :model="form" :rules="rules" label-width="120px">
-        <el-form-item label="审批编号" prop="approveNo">
-          <el-input v-model="form.approveNo" placeholder="请输入审批编号" />
-        </el-form-item>
-        <el-form-item label="申请部门名称" prop="approveDeptName">
-          <el-input v-model="form.approveDeptName" placeholder="请输入申请部门名称" />
-        </el-form-item>
-        <el-form-item label="渠道" prop="channel">
-          <el-select v-model="form.channel" placeholder="请选择渠道">
-            <el-option v-for="dict in price_contract_channel" :key="dict.value" :label="dict.label"
-              :value="dict.value"></el-option>
-          </el-select>
-        </el-form-item>
-        <el-form-item label="终端销售区域" prop="terminalSalesArea">
-          <el-select v-model="form.terminalSalesArea" placeholder="请选择终端销售区域">
-            <el-option v-for="dict in price_contract_terminal_sales_area" :key="dict.value" :label="dict.label"
-              :value="dict.value"></el-option>
-          </el-select>
-        </el-form-item>
-        <el-form-item label="业务背景" prop="businessBackground">
-          <el-input v-model="form.businessBackground" type="textarea" placeholder="请输入内容" />
-        </el-form-item>
-        <el-form-item label="最终评判结果" prop="finalJudgmentResult">
-          <el-input v-model="form.finalJudgmentResult" placeholder="请输入最终评判结果" />
-        </el-form-item>
-      </el-form>
-      <template #footer>
-        <div class="dialog-footer">
-          <el-button type="primary" @click="submitForm">确 定</el-button>
-          <el-button @click="cancel">取 消</el-button>
-        </div>
-      </template>
-    </el-dialog>
   </div>
 </template>
 
@@ -275,6 +240,14 @@ function handleView (row) {
     path: '/pricecontract/mechanism-item/mechanism/' + row.id,
   })
 }
-
+function handleEdit (row) {
+  console.log(row);
+  router.push({
+    path: '/priceOffline/mechanism',
+    query: {
+      id: row.id
+    }
+  })
+}
 getList();
 </script>
