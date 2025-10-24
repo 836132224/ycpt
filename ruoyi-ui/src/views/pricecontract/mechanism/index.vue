@@ -363,9 +363,12 @@ const filterColumns = computed(() => {
   return tableColumns.filter(col => col.visible[mainForm.value.channel]);
 });
 watch(() => route, (newRoute, oldRoute) => {
-  if (newRoute) {
+  if (newRoute?.query.id) {
     console.log(newRoute, 'watch');
     getInfo(newRoute.query.id)
+  } else {
+    mainForm.value = {}
+    mechanismList.value = []
   }
 }, { immediate: true, deep: true });
 // 多选框选中数据
