@@ -56,6 +56,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="def9 != null  and def9 != ''"> and def9 = #{def9}</if>
             <if test="def10 != null  and def10 != ''"> and def10 = #{def10}</if>
         </where>
+        order by create_time desc
     </select>
     
     <select id="selectPriceContractApplicationMainById" parameterType="Long" resultMap="PriceContractApplicationMainResult">
@@ -63,7 +64,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         where id = #{id}
         and del_flag = '0'
     </select>
-    <select id="selectAll" resultType="com.ruoyi.pricecontract.domain.CostEstimationApprovalTaskDto">
+    <select id="selectInstanceDetail" resultType="com.ruoyi.pricecontract.domain.CostEstimationApprovalTaskDto">
         SELECT
         instance_code AS instanceCode,
         task_id AS taskId,
@@ -75,6 +76,12 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         status AS  status,
         type AS  type
         FROM cost_estimation_approval_task
+        <where>
+            1 = 1
+            <if test="instanceCode != null">
+                AND instance_code = #{instanceCode}
+            </if>
+        </where>
     </select>
 
     <insert id="insertPriceContractApplicationMain" parameterType="PriceContractApplicationMain">

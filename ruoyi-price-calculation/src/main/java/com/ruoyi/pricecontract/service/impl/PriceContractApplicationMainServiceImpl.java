@@ -4,6 +4,7 @@ import cn.hutool.core.util.IdUtil;
 import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.common.utils.SecurityUtils;
 import com.ruoyi.common.utils.StringUtils;
+import com.ruoyi.pricecontract.domain.CostEstimationApprovalTaskDto;
 import com.ruoyi.pricecontract.domain.PriceContractApplicationMain;
 import com.ruoyi.pricecontract.mapper.PriceContractApplicationMainMapper;
 import com.ruoyi.pricecontract.service.IPriceContractApplicationMainService;
@@ -86,6 +87,10 @@ public class PriceContractApplicationMainServiceImpl implements IPriceContractAp
         return priceContractApplicationMainMapper.insertPriceContractApplicationMain(priceContractApplicationMain);
     }
 
+    @Override
+    public List<CostEstimationApprovalTaskDto> selectInstanceDetail(String instanceCode) {
+        return priceContractApplicationMainMapper.selectInstanceDetail(instanceCode);
+    }
 
 
     /**

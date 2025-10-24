@@ -101,9 +101,17 @@ public class PriceContractApplicationMain extends BaseEntity
     /** 合同价格申请子表集合 */
     private List<PriceContractApplicationSon> priceContractApplicationSons;
 
+    private List<CostEstimationApprovalTaskDto> taskList;
 
+    public List<CostEstimationApprovalTaskDto> getTaskList() {
+        return taskList;
+    }
 
-    public void setId(Long id) 
+    public void setTaskList(List<CostEstimationApprovalTaskDto> taskList) {
+        this.taskList = taskList;
+    }
+
+    public void setId(Long id)
     {
         this.id = id;
     }

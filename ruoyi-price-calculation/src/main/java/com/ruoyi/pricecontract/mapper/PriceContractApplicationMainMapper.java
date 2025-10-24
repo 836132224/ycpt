@@ -17,7 +17,7 @@ import java.util.List;
 public interface PriceContractApplicationMainMapper 
 {
 
-    List<CostEstimationApprovalTaskDto> selectAll();
+    List<CostEstimationApprovalTaskDto> selectInstanceDetail(String instanceCode);
 
 
 

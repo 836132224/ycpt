@@ -1,5 +1,6 @@
 package com.ruoyi.pricecontract.service;
 
+import com.ruoyi.pricecontract.domain.CostEstimationApprovalTaskDto;
 import com.ruoyi.pricecontract.domain.PriceContractApplicationMain;
 
 import java.util.List;
@@ -35,6 +36,14 @@ public interface IPriceContractApplicationMainService
      * @return 结果
      */
     public int insertPriceContractApplicationMain(PriceContractApplicationMain priceContractApplicationMain);
+
+    /**
+     * 查询审批详情
+     * @param instanceCode
+     * @return
+     */
+    List<CostEstimationApprovalTaskDto> selectInstanceDetail(String instanceCode);
+
 
 
 

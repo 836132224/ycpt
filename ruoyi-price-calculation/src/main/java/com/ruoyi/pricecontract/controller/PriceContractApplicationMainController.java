@@ -16,6 +16,7 @@ import com.ruoyi.common.utils.poi.ExcelUtil;
 import com.ruoyi.contractfile.domain.PriceContractApplicationMainFile;
 import com.ruoyi.contractfile.service.IPriceContractApplicationMainFileService;
 import com.ruoyi.feishu.service.FeishuApprovalService;
+import com.ruoyi.pricecontract.domain.CostEstimationApprovalTaskDto;
 import com.ruoyi.pricecontract.domain.PriceContractApplicationMain;
 import com.ruoyi.pricecontract.service.IPriceContractApplicationMainService;
 import com.ruoyi.pricecontractfreegift.domain.PriceContractFreeGift;
@@ -113,11 +114,26 @@ public class PriceContractApplicationMainController extends BaseController
         SysUser sysUser = sysUserService.selectUserById(userId);
         String openId = sysUser.getFeishuUserId();
 
-
         startPage();
         List<PriceContractApplicationMain> list = priceContractApplicationMainService.selectPriceContractApplicationMainList(priceContractApplicationMain);
         for (PriceContractApplicationMain main : list) {
-
+            if (!SecurityUtils.isAdmin(userId)){
+                List<CostEstimationApprovalTaskDto> taskList = priceContractApplicationMainService.selectInstanceDetail(main.getDef1());
+                if (taskList != null && taskList.size() > 0){
+                    for (int i = 0; i < taskList.size(); i++) {
+                        CostEstimationApprovalTaskDto costEstimationApprovalTaskDto = taskList.get(i);
+                        String taskDtoOpenId = costEstimationApprovalTaskDto.getOpenId();
+                        if (taskDtoOpenId.equals(openId)){
+                            main.setDef2("1");
+                            break;
+                        }else {
+                            main.setDef2("0");
+                        }
+                    }
+                }else {
+                    main.setDef2("0");
+                }
+            }
             // 填充附件信息
             PriceContractApplicationMainFile priceContractApplicationMainFile = new PriceContractApplicationMainFile();
             priceContractApplicationMainFile.setContractApplicationMainId(main.getId());
