@@ -86,13 +86,15 @@
           {{ value.formatter(scope.row[value.prop]) }}
         </template>
       </el-table-column>
-      <el-table-column label="是否同意" align="center" width="150" fixed="right" v-if="mainForm.def1 != ''">
+      <el-table-column label="是否同意" align="center" width="150" fixed="right"
+        v-if="mainForm.def1 != '' && mainForm.def3 != ''">
         <template #default="scope">
-          <el-switch v-model="scope.row.approvalComments" active-text="同意" inactive-text="拒绝" active-value="1"
-            inactive-value="2" />
+          <el-switch v-model="scope.row.approvalComments" active-value="1" inactive-value="2" />
+          <span style="margin-left: 5px;"> {{ scope.row.approvalComments == 1 ? '同意' : '拒绝' }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="意见" align="center" width="150" fixed="right" v-if="mainForm.def1 != ''">
+      <el-table-column label="意见" align="center" width="150" fixed="right"
+        v-if="mainForm.def1 != '' && mainForm.def3 != ''">
         <template #default="scope">
           <el-input v-model="scope.row.judgmentResult" type="textarea" placeholder="请输入意见" />
         </template>
@@ -144,7 +146,7 @@ const allColumns = [
   },
   {
     label: '原供货价', prop: 'originalSupplyPrice', visible: { 2: true, 3: false, 1: false },
-    formatter: (v) => proxy.$formatNumber(Number(v)?.toFixed(2))
+    formatter: (v) => Number(v)?.toFixed(2)
   },
   {
     label: '原供货折扣', width: '80px', prop: 'originalSupplyDiscount', visible: { 2: true, 3: false, 1: false },
@@ -152,7 +154,7 @@ const allColumns = [
   },
   {
     label: '申请单位供货价', width: '80px', prop: 'appliedSupplyPrice', visible: { 2: true, 3: true, 1: true },
-    formatter: (v) => proxy.$formatNumber(Number(v)?.toFixed(2))
+    formatter: (v) => Number(v)?.toFixed(2)
   },
   {
     label: '申请供货折扣', width: '80px', prop: 'appliedSupplyDiscount', visible: { 2: true, 3: true, 1: true },
@@ -176,7 +178,7 @@ const allColumns = [
   },
   {
     label: '返现金额', prop: 'rebateCashAmount', visible: { 2: false, 3: true, 1: true },
-    formatter: (v) => proxy.$formatNumber(Number(v)?.toFixed(2))
+    formatter: (v) => Number(v)?.toFixed(2)
   },
   {
     label: '申请终端销售政策', width: '150px', prop: 'appliedTerminalPolicy', visible: { 2: false, 3: true, 1: false },
@@ -184,7 +186,7 @@ const allColumns = [
   },
   {
     label: '供货底价', prop: 'supplyFloorPrice', visible: { 2: true, 3: true, 1: true },
-    formatter: (v) => proxy.$formatNumber(Number(v)?.toFixed(2))
+    formatter: (v) => Number(v)?.toFixed(2)
   },
   {
     label: '供货底价折扣率', width: '80px', prop: 'supplyFloorDiscountRate', visible: { 2: true, 3: true, 1: true },
@@ -200,11 +202,11 @@ const allColumns = [
   },
   {
     label: '满足毛保要求的最低价格', width: '80px', prop: 'minPriceForGmg', visible: { 2: false, 3: true, 1: true },
-    formatter: (v) => proxy.$formatNumber(Number(v)?.toFixed(2))
+    formatter: (v) => Number(v)?.toFixed(2)
   },
   {
     label: '申请终端销售价-日常', width: '80px', prop: 'appliedDailyRetailPrice', visible: { 2: true, 3: false, 1: true },
-    formatter: (v) => proxy.$formatNumber(Number(v)?.toFixed(2))
+    formatter: (v) => Number(v)?.toFixed(2)
   },
   {
     label: '申请终端销售机制-日常', width: '170px', prop: 'appliedDailyMechanism', visible: { 2: true, 3: false, 1: true },
@@ -212,7 +214,7 @@ const allColumns = [
   },
   {
     label: '申请终端销售价-大促', width: '80px', prop: 'appliedPromoRetailPrice', visible: { 2: true, 3: false, 1: true },
-    formatter: (v) => proxy.$formatNumber(Number(v)?.toFixed(2))
+    formatter: (v) => Number(v)?.toFixed(2)
   },
   {
     label: '申请终端销售机制-大促', width: '170px', prop: 'appliedPromoMechanism', visible: { 2: true, 3: false, 1: true },
@@ -258,12 +260,12 @@ const tableColumns = [
   {
     label: '产品性质', prop: 'productNature', visible: { 2: true, 3: true, 1: true }, formatter: (v) => price_contract_product_nature.value.find(item => item.value == v)?.label
   },
-  { label: '零售价', prop: 'retailPrice', visible: { 2: true, 3: true, 1: true }, formatter: (v) => proxy.$formatNumber(Number(v)?.toFixed(2)) || '' },
+  { label: '零售价', prop: 'retailPrice', visible: { 2: true, 3: true, 1: true }, formatter: (v) => Number(v)?.toFixed(2) },
   { label: '数量', prop: 'quantity', visible: { 2: true, 3: true, 1: true }, formatter: (v) => v || '' },
   { label: '库存总量', prop: 'totalInventory', visible: { 2: true, 3: false, 1: false }, formatter: (v) => v || '' },
   { label: '目标销售量', prop: 'targetSalesVolume', visible: { 2: true, 3: false, 1: false }, formatter: (v) => v || '', formatter: (v) => v || '' },
-  { label: 'A价', prop: 'priceA', visible: { 2: true, 3: false, 1: true }, formatter: (v) => proxy.$formatNumber(Number(v)?.toFixed(2)) || '' },
-  { label: '二手价', prop: 'secondHandPrice', visible: { 2: true, 3: true, 1: true }, formatter: (v) => proxy.$formatNumber(Number(v)?.toFixed(2)) || '' },
+  { label: 'A价', prop: 'priceA', visible: { 2: true, 3: false, 1: true }, formatter: (v) => Number(v)?.toFixed(2) },
+  { label: '二手价', prop: 'secondHandPrice', visible: { 2: true, 3: true, 1: true }, formatter: (v) => Number(v)?.toFixed(2) },
 ]
 const filterColumns = computed(() => {
   return tableColumns.filter(col => col.visible[mainForm.value.channel]);

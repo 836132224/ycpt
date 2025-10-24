@@ -126,7 +126,8 @@
       </el-table-column>
       <el-table-column label="操作" align="center" width="200" fixed="right">
         <template #default="scope">
-          <el-button link type="primary" icon="Plus" @click="handleAddProduct(scope.$index)">添加商品</el-button>
+          <el-button link type="primary" icon="Plus" @click="handleAddProduct(scope.$index)">添加</el-button>
+          <el-button link type="primary" icon="Plus" @click="handleCopyProduct(scope.$index)">复用</el-button>
           <el-button link type="primary" icon="Edit" @click="handleUpdate(scope.$index)">修改</el-button>
           <el-button link type="primary" icon="Delete" @click="handleDelete(scope.$index)">删除</el-button>
         </template>
@@ -239,7 +240,7 @@ const allColumns = [
   },
   {
     label: '原供货价', prop: 'originalSupplyPrice', visible: { 2: true, 3: false, 1: false },
-    formatter: (v) => proxy.$formatNumber(Number(v)?.toFixed(2))
+    formatter: (v) => Number(v)?.toFixed(2)
   },
   {
     label: '原供货折扣', width: '80px', prop: 'originalSupplyDiscount', visible: { 2: true, 3: false, 1: false },
@@ -247,7 +248,7 @@ const allColumns = [
   },
   {
     label: '申请单位供货价', width: '80px', prop: 'appliedSupplyPrice', visible: { 2: true, 3: true, 1: true },
-    formatter: (v) => proxy.$formatNumber(Number(v)?.toFixed(2))
+    formatter: (v) => Number(v)?.toFixed(2)
   },
   {
     label: '申请供货折扣', width: '80px', prop: 'appliedSupplyDiscount', visible: { 2: true, 3: true, 1: true },
@@ -271,7 +272,7 @@ const allColumns = [
   },
   {
     label: '返现金额', prop: 'rebateCashAmount', visible: { 2: false, 3: true, 1: true },
-    formatter: (v) => proxy.$formatNumber(Number(v)?.toFixed(2))
+    formatter: (v) => Number(v)?.toFixed(2)
   },
   {
     label: '申请终端销售政策', width: '150px', prop: 'appliedTerminalPolicy', visible: { 2: false, 3: true, 1: false },
@@ -279,7 +280,7 @@ const allColumns = [
   },
   {
     label: '供货底价', prop: 'supplyFloorPrice', visible: { 2: true, 3: true, 1: true },
-    formatter: (v) => proxy.$formatNumber(Number(v)?.toFixed(2))
+    formatter: (v) => Number(v)?.toFixed(2)
   },
   {
     label: '供货底价折扣率', width: '80px', prop: 'supplyFloorDiscountRate', visible: { 2: true, 3: true, 1: true },
@@ -295,11 +296,11 @@ const allColumns = [
   },
   {
     label: '满足毛保要求的最低价格', width: '80px', prop: 'minPriceForGmg', visible: { 2: false, 3: true, 1: true },
-    formatter: (v) => proxy.$formatNumber(Number(v)?.toFixed(2))
+    formatter: (v) => Number(v)?.toFixed(2)
   },
   {
     label: '申请终端销售价-日常', width: '80px', prop: 'appliedDailyRetailPrice', visible: { 2: true, 3: false, 1: true },
-    formatter: (v) => proxy.$formatNumber(Number(v)?.toFixed(2))
+    formatter: (v) => Number(v)?.toFixed(2)
   },
   {
     label: '申请终端销售机制-日常', width: '170px', prop: 'appliedDailyMechanism', visible: { 2: true, 3: false, 1: true },
@@ -307,7 +308,7 @@ const allColumns = [
   },
   {
     label: '申请终端销售价-大促', width: '80px', prop: 'appliedPromoRetailPrice', visible: { 2: true, 3: false, 1: true },
-    formatter: (v) => proxy.$formatNumber(Number(v)?.toFixed(2))
+    formatter: (v) => Number(v)?.toFixed(2)
   },
   {
     label: '申请终端销售机制-大促', width: '170px', prop: 'appliedPromoMechanism', visible: { 2: true, 3: false, 1: true },
@@ -353,12 +354,12 @@ const tableColumns = [
   {
     label: '产品性质', prop: 'productNature', visible: { 2: true, 3: true, 1: true }, formatter: (v) => price_contract_product_nature.value.find(item => item.value == v)?.label
   },
-  { label: '零售价', prop: 'retailPrice', visible: { 2: true, 3: true, 1: true }, formatter: (v) => proxy.$formatNumber(Number(v)?.toFixed(2)) || '' },
+  { label: '零售价', prop: 'retailPrice', visible: { 2: true, 3: true, 1: true }, formatter: (v) => Number(v)?.toFixed(2) },
   { label: '数量', prop: 'quantity', visible: { 2: true, 3: true, 1: true }, formatter: (v) => v || '' },
   { label: '库存总量', prop: 'totalInventory', visible: { 2: true, 3: false, 1: false }, formatter: (v) => v || '' },
   { label: '目标销售量', prop: 'targetSalesVolume', visible: { 2: true, 3: false, 1: false }, formatter: (v) => v || '', formatter: (v) => v || '' },
-  { label: 'A价', prop: 'priceA', visible: { 2: true, 3: false, 1: true }, formatter: (v) => proxy.$formatNumber(Number(v)?.toFixed(2)) || '' },
-  { label: '二手价', prop: 'secondHandPrice', visible: { 2: true, 3: true, 1: true }, formatter: (v) => proxy.$formatNumber(Number(v)?.toFixed(2)) || '' },
+  { label: 'A价', prop: 'priceA', visible: { 2: true, 3: false, 1: true }, formatter: (v) => Number(v)?.toFixed(2) },
+  { label: '二手价', prop: 'secondHandPrice', visible: { 2: true, 3: true, 1: true }, formatter: (v) => Number(v)?.toFixed(2) },
 ]
 const filterColumns = computed(() => {
   return tableColumns.filter(col => col.visible[mainForm.value.channel]);
@@ -606,6 +607,18 @@ async function handleDownload (row) {
 }
 function handleImgDelete (index) {
   mainForm.value.priceContractApplicationMainFiles.splice(index, 1);
+}
+function handleCopyProduct (index) {
+  const newItem = {
+    ...mechanismList.value[index],
+    uniqueId: Date.now() + Math.random().toString(36).substr(2, 9),
+    priceContractApplicationGrandsons: mechanismList.value[index].priceContractApplicationGrandsons.map(item => ({
+      ...item,
+      uniqueId: Date.now() + Math.random().toString(36).substr(2, 9)
+    }))
+  }
+  console.log(newItem);
+  mechanismList.value.push(newItem);
 }
 </script>
 <style scoped lang="scss">
