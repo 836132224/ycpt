@@ -467,9 +467,9 @@ function handleAddProduct (index) {
   expandedKeys.value = [mechanismList.value[index].uniqueId]
   title.value = "添加商品";
   productopen.value = true;
-  productRef.value?.resetForm();
   productRef.value?.emitProDate(currentMianForm.value);
   productRef.value?.emitMainDate(mainForm.value);
+  productRef.value?.reset();
 }
 function handleProUpdate (index, itemIndex) {
   currentIndex.value = index;
@@ -479,6 +479,7 @@ function handleProUpdate (index, itemIndex) {
   editproductForm.value = mechanismList.value[index].priceContractApplicationGrandsons[itemIndex];
   productRef.value?.emitProDate(mechanismList.value[index]);
   productRef.value?.emitMainDate(mainForm.value);
+  productRef.value?.emitEditItem(editproductForm.value);
 }
 function submitProForm (form) {
   productopen.value = false;
@@ -497,7 +498,24 @@ function handleSubmitForm (type) {
   proxy.$refs.mainRef.validate(async (valid) => {
     if (valid) {
       if (mechanismList.value.length == 0) {
-        proxy.$modal.msgError('请添加机制');
+        proxy.$modal.msgError('请添加机制！');
+        return;
+      }
+      const priceContractApplicationGrandsonsList = mechanismList.value.every(item => item.priceContractApplicationGrandsons.length == 0)
+      if (priceContractApplicationGrandsonsList) {
+        proxy.$modal.msgError('请添加产品！');
+        return;
+      }
+      const isrebateMethod = mechanismList.value.every(item => item.priceContractApplicationGrandsons.filter(child => child.productNature == 1).length > 0)
+      if (!isrebateMethod) {
+        proxy.$modal.msgError('产品的产品性质为主品的数量不得为0！');
+        return;
+      }
+      const rebateMethod = mechanismList.value.filter(item => item.rebateMethod == 1 || item.rebateMethod == 4)
+      const isTrue = rebateMethod.every(item => item.priceContractApplicationGrandsons.filter(child => child.productNature == '3').length > 0)
+      console.log(isTrue);
+      if (!isTrue) {
+        proxy.$modal.msgError('当返利方式选了返货/返货返现，产品详情表必须添加产品性质为货返品的产品！');
         return;
       }
       submitLoading.value = true

@@ -16,7 +16,9 @@
           </el-col>
           <el-col :span="12">
             <el-form-item label="终端销售渠道" prop="terminalSalesChannel">
-              <el-input v-model="form.terminalSalesChannel" placeholder="请输入终端销售渠道" />
+              <el-tooltip class="box-item" effect="customized" content="请如实填写产品的最终销售渠道" placement="top">
+                <el-input v-model="form.terminalSalesChannel" placeholder="请输入终端销售渠道" />
+              </el-tooltip>
             </el-form-item>
           </el-col>
           <el-col :span="12">
@@ -38,7 +40,11 @@
           </el-col>
           <el-col :span="12" v-if="form.rebateMethod == '2' || form.rebateMethod == '4'">
             <el-form-item label="返现金额" prop="rebateCashAmount">
-              <el-input v-model="form.rebateCashAmount" placeholder="请输入返现金额" type="number" :min="0" />
+              <el-tooltip class="box-item" effect="customized" content="此处填写该销售政策下的返现金额，如：1. 当政策为买1个A产品赠送1个B产品，且A产品全年提货量达10000盒时，每盒返货1元，那么此处填写1；
+2. 当政策为买1个A产品及2个B产品赠送2个C产品，且全年提货量A产品达到10000盒、B产品达到20000盒时，每盒A产品返货1元，每盒B产品返货0.5元，那么此处填写2元（即1*1+0.5*2计算结果）"
+                placement="top">
+                <el-input v-model="form.rebateCashAmount" placeholder="请输入返现金额" type="number" :min="0" />
+              </el-tooltip>
             </el-form-item>
           </el-col>
           <el-col :span="12">

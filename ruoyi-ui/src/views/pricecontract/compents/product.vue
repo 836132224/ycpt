@@ -3,14 +3,16 @@
     <!-- 新增或修改JD对话框 -->
     <el-dialog :title="title" v-model="open" width="80%" append-to-body draggable destroy-on-close
       :close-on-click-modal="false">
-      <el-form ref="sonRef" :model="form" :rules="rules" label-width="120px">
+      <el-form ref="productRef" :model="form" :rules="rules" label-width="120px">
         <el-row>
           <el-col :span="12">
             <el-form-item label="产品编码" prop="productCode">
-              <el-select v-model="form.productCode" filterable remote placeholder="请输入产品编码"
-                :remote-method="remoteMethod" :loading="loading" style="width: 100%" @change="handleChange" clearable>
-                <el-option v-for="item in options" :key="item.value" :label="item.value" :value="item.value" />
-              </el-select>
+              <el-tooltip class="box-item" effect="customized" content="请准确填写所申请的物料编码" placement="top">
+                <el-select v-model="form.productCode" filterable remote placeholder="请输入产品编码"
+                  :remote-method="remoteMethod" :loading="loading" style="width: 100%" @change="handleChange" clearable>
+                  <el-option v-for="item in options" :key="item.value" :label="item.value" :value="item.value" />
+                </el-select>
+              </el-tooltip>
             </el-form-item>
           </el-col>
           <el-col :span="12">
@@ -26,11 +28,13 @@
           </el-col>
           <el-col :span="12">
             <el-form-item label="产品性质" prop="productNature">
-              <el-select v-model="form.productNature" placeholder="请选择产品性质" style="width: 100%" clearable
-                @change="handleChangeNature">
-                <el-option v-for="item in price_contract_product_nature" :key="item.value" :label="item.label"
-                  :value="item.value" />
-              </el-select>
+              <el-tooltip class="box-item" effect="customized" content="当销售政策中包含返货时，请选填“货返品”" placement="top">
+                <el-select v-model="form.productNature" placeholder="请选择产品性质" style="width: 100%" clearable
+                  @change="handleChangeNature">
+                  <el-option v-for="item in price_contract_product_nature" :key="item.value" :label="item.label"
+                    :value="item.value" />
+                </el-select>
+              </el-tooltip>
             </el-form-item>
 
           </el-col>
@@ -46,7 +50,9 @@
           </el-col>
           <el-col :span="12" v-if="mainform.channel == '2'">
             <el-form-item label="原供货价" prop="originalSupplyPrice">
-              <el-input v-model="form.originalSupplyPrice" placeholder="请输入原供货价" type="number" :min="0" />
+              <el-tooltip class="box-item" effect="customized" content="仅申请调价时填写此项" placement="top">
+                <el-input v-model="form.originalSupplyPrice" placeholder="请输入原供货价" type="number" :min="0" />
+              </el-tooltip>
             </el-form-item>
           </el-col>
           <el-col :span="12" v-if="mainform.channel == '2'">
@@ -124,6 +130,8 @@ const editForm = defineModel("editForm", {
   type: Object,
   default: () => ({})
 })
+const emits = defineEmits(["submitForm"])
+const shouldShowContent = ref(false)
 const mainform = ref({
   terminalSalesArea: null,
   channel: null,
@@ -156,51 +164,45 @@ const data = reactive({
       }, trigger: 'blur'
     }],
     appliedSupplyDiscount: [{ required: true, message: '请输入申请供货折扣', trigger: 'blur' }],
-
-  },
-  form: {
-    productCode: null,
-    productName: null,
-    productSpec: null,
-    productNature: null,
-    retailPrice: null,
-    quantity: null,
-    totalInventory: null,
-    targetSalesVolume: null,
-    priceA: null,
-    secondHandPrice: null,
-    originalSupplyPrice: null, // 原供货价
-    originalSupplyDiscount: null, // 原供货折扣
-    appliedSupplyPrice: 0, // 申请单位供货价
-    appliedSupplyDiscount: null, // 申请供货折扣
   },
 });
-const emits = defineEmits(["submitForm"])
-const shouldShowContent = ref(false)
-const { rules, form } = toRefs(data);
-watch(() => editForm.value, (newEdit) => {
-  if (newEdit) {
-    form.value = { ...newEdit }
-  }
-}, { deep: true, immediate: true })
+const form = ref({
+  productCode: null,
+  productName: null,
+  productSpec: null,
+  productNature: null,
+  retailPrice: null,
+  quantity: null,
+  totalInventory: null,
+  targetSalesVolume: null,
+  priceA: null,
+  secondHandPrice: null,
+  originalSupplyPrice: null, // 原供货价
+  originalSupplyDiscount: null, // 原供货折扣
+  appliedSupplyPrice: null, // 申请单位供货价
+  appliedSupplyDiscount: null, // 申请供货折扣
+})
+const { rules } = toRefs(data);
 const originalSupplyDiscount = computed(() => {
-  if (form.value.originalSupplyPrice > 0 && form.value.retailPrice > 0) {
-    if (form.value.productNature == 1) {
+  if (form.value.productNature == 1) {
+    if (form.value.originalSupplyPrice > 0 && form.value.retailPrice > 0) {
       return ((form.value.originalSupplyPrice / form.value.retailPrice) * 100).toFixed(2)
-    } else return 0
+    } return null
   }
-  return null
+  return 0
 })
 const appliedSupplyDiscount = computed(() => {
-  if (form.value.appliedSupplyPrice > 0 && form.value.retailPrice > 0) {
-    return ((form.value.appliedSupplyPrice / form.value.retailPrice) * 100).toFixed(2)
+  if (form.value.productNature == 1) {
+    if (form.value.appliedSupplyPrice > 0 && form.value.retailPrice > 0) {
+      return ((form.value.appliedSupplyPrice / form.value.retailPrice) * 100).toFixed(2)
+    } return null
   }
-  return null
+  return 0
 })
 function submitForm () {
   form.value.originalSupplyDiscount = (originalSupplyDiscount.value / 100).toFixed(4)
   form.value.appliedSupplyDiscount = (appliedSupplyDiscount.value / 100).toFixed(4)
-  proxy.$refs.sonRef.validate((valid) => {
+  proxy.$refs.productRef.validate((valid) => {
     if (valid) {
       form.value.uniqueId = Date.now()
 
@@ -211,7 +213,7 @@ function submitForm () {
 function cancel () {
   open.value = false
 }
-function resetForm () {
+function reset () {
   form.value = {
     productCode: null,
     productName: null,
@@ -228,7 +230,7 @@ function resetForm () {
     appliedSupplyPrice: 0, // 申请单位供货价
     appliedSupplyDiscount: null, // 申请供货折扣
   }
-  proxy.resetForm("sonRef");
+  proxy.resetForm("productRef");
 }
 
 const loading = ref(false)
@@ -299,15 +301,20 @@ function handleChangeNature () {
 }
 function emitProDate (val) {
   mainProform.value = Object.assign({}, mainProform.value, val)
+  console.log(form.value);
+
 }
 function emitMainDate (val) {
   mainform.value = Object.assign({}, mainform.value, val)
 }
-
+function emitEditItem (val) {
+  form.value = Object.assign({}, form.value, val)
+}
 defineExpose({
-  resetForm,
+  reset,
   emitProDate,
-  emitMainDate
+  emitMainDate,
+  emitEditItem
 })
 </script>
 <style>

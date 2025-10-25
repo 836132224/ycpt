@@ -16,15 +16,19 @@
           </el-col>
           <el-col :span="12">
             <el-form-item label="终端销售渠道" prop="terminalSalesChannel">
-              <el-input v-model="form.terminalSalesChannel" placeholder="请输入终端销售渠道" />
+              <el-tooltip class="box-item" effect="customized" content="请如实填写产品的最终销售渠道" placement="top">
+                <el-input v-model="form.terminalSalesChannel" placeholder="请输入终端销售渠道" />
+              </el-tooltip>
             </el-form-item>
           </el-col>
           <el-col :span="12">
             <el-form-item label="配赠类型" prop="incentiveType">
-              <el-select v-model="form.incentiveType" placeholder="请选择配赠类型" style="width: 100%" clearable>
-                <el-option v-for="item in offline_gift_type" :key="item.value" :label="item.label"
-                  :value="item.value" />
-              </el-select>
+              <el-tooltip class="box-item" effect="customized" content="请如实选填配赠类型" placement="top">
+                <el-select v-model="form.incentiveType" placeholder="请选择配赠类型" style="width: 100%" clearable>
+                  <el-option v-for="item in offline_gift_type" :key="item.value" :label="item.label"
+                    :value="item.value" />
+                </el-select>
+              </el-tooltip>
             </el-form-item>
           </el-col>
           <el-col :span="12">
@@ -104,7 +108,10 @@
           </el-col>
           <el-col :span="12">
             <el-form-item label="申请终端销售政策" prop="appliedTerminalPolicy">
-              <el-input v-model="form.appliedTerminalPolicy" type="textarea" placeholder="请输入内容" />
+              <!--  -->
+              <el-tooltip class="box-item" effect="customized" content="如同时申请终端销售政策，请填写此项" placement="top">
+                <el-input v-model="form.appliedTerminalPolicy" type="textarea" placeholder="请输入内容" />
+              </el-tooltip>
             </el-form-item>
           </el-col>
           <el-col :span="12">
