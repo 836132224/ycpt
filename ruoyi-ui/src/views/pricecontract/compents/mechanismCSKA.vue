@@ -263,6 +263,7 @@ function resetForm () {
     grossMargin: null,
     grossMarginEvaluation: null,
     priceContractApplicationGrandsons: [],
+    secondHandPriceSum: null,
   }
   incentive1.value = null
   incentive2.value = null

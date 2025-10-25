@@ -263,7 +263,7 @@ const allColumns = [
     formatter: (v) => Number(v * 100)?.toFixed(2) + '%'
   },
   {
-    label: '返现金额', prop: 'rebateCashAmount', visible: { 2: false, 3: true, 1: true },
+    label: '返现金额', prop: 'rebateCashAmount', visible: { 2: false, 3: false, 1: true },
     formatter: (v) => Number(v)?.toFixed(2)
   },
   {

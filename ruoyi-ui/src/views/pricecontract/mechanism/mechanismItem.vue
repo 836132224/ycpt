@@ -13,13 +13,23 @@
           </el-form-item>
         </el-col>
         <el-col :xs="24" :sm="24" :md="4" :lg="4" :xl="4">
-          <el-form-item label="渠道" prop="channel">
+          <el-form-item label="渠道">
             {{price_contract_channel.find(item => item.value == mainForm.channel)?.label}}
           </el-form-item>
         </el-col>
         <el-col :xs="24" :sm="24" :md="4" :lg="4" :xl="4">
-          <el-form-item label="终端销售区域" prop="terminalSalesArea">
+          <el-form-item label="终端销售区域">
             {{price_contract_terminal_sales_area.find(item => item.value == mainForm.terminalSalesArea)?.label}}
+          </el-form-item>
+        </el-col>
+        <el-col :xs="24" :sm="24" :md="4" :lg="4" :xl="4">
+          <el-form-item label="审批编号">
+            {{ mainForm.approvalNo }}
+          </el-form-item>
+        </el-col>
+        <el-col :xs="24" :sm="24" :md="4" :lg="4" :xl="4">
+          <el-form-item label="最终评判结果">
+            {{ mainForm.finalJudgmentResult == 1 ? '通过' : mainForm.finalJudgmentResult == 2 ? '不通过' : '未评判' }}
           </el-form-item>
         </el-col>
         <el-col :xs="24" :sm="24" :md="6" :lg="6" :xl="6">
@@ -111,7 +121,6 @@ import vueOffice from "../../cost/componts/vueOffice.vue";
 import useUserStore from '@/store/modules/user'
 import { ref, watch } from "vue";
 import { useRouter, useRoute } from 'vue-router';
-import { fa } from "element-plus/es/locales.mjs";
 const route = useRoute();
 
 const userStore = useUserStore();

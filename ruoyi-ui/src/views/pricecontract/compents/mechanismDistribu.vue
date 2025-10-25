@@ -246,7 +246,8 @@ function resetForm () {
     secondHandPriceEvaluation: null,
     grossMargin: null,
     grossMarginEvaluation: null,
-    priceContractApplicationGrandsons: []
+    priceContractApplicationGrandsons: [],
+    secondHandPriceSum: null,
   }
   proxy.resetForm("sonRef");
 }

@@ -205,6 +205,7 @@ function resetForm () {
     incentiveRatio: null,
     rebateMethod: null,
     rebateGoodsRatio: null,
+    secondHandPriceSum: null,
     rebateCashAmount: null,
     appliedTerminalPolicy: null,
     supplyFloorPrice: null,
