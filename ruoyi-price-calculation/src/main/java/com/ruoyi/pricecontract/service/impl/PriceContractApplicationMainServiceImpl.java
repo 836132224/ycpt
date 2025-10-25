@@ -1,17 +1,24 @@
 package com.ruoyi.pricecontract.service.impl;
 
 import cn.hutool.core.util.IdUtil;
+import com.ruoyi.common.core.domain.entity.SysUser;
+import com.ruoyi.common.core.domain.model.LoginUser;
 import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.common.utils.SecurityUtils;
 import com.ruoyi.common.utils.StringUtils;
+import com.ruoyi.feishu.config.FeishuConfig;
+import com.ruoyi.framework.web.service.SysPermissionService;
 import com.ruoyi.pricecontract.domain.CostEstimationApprovalTaskDto;
 import com.ruoyi.pricecontract.domain.PriceContractApplicationMain;
 import com.ruoyi.pricecontract.mapper.PriceContractApplicationMainMapper;
 import com.ruoyi.pricecontract.service.IPriceContractApplicationMainService;
+import com.ruoyi.system.service.ISysUserService;
 import com.ruoyi.untils.SequenceGenerator;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.net.URLEncoder;
 import java.util.List;
 
 /**
@@ -21,6 +28,7 @@ import java.util.List;
  * @date 2025-10-15
  */
 @Service
+@Slf4j
 public class PriceContractApplicationMainServiceImpl implements IPriceContractApplicationMainService 
 {
     @Autowired
@@ -28,6 +36,15 @@ public class PriceContractApplicationMainServiceImpl implements IPriceContractAp
 
     @Autowired
     private SequenceGenerator sequenceGenerator;
+
+    @Autowired
+    private ISysUserService sysUserService;
+
+    @Autowired
+    private SysPermissionService permissionService;
+
+    @Autowired
+    private FeishuConfig feishuConfig;
 
 
     /**
@@ -130,5 +147,43 @@ public class PriceContractApplicationMainServiceImpl implements IPriceContractAp
     public int deletePriceContractApplicationMainById(Long id)
     {
         return priceContractApplicationMainMapper.deletePriceContractApplicationMainById(id);
+    }
+
+    @Override
+    public String genertateUrl(long applicationMainId) {
+        try {
+            String userId = SecurityUtils.getUserId();
+            SysUser user = sysUserService.selectUserById(userId);
+            LoginUser loginUser = new LoginUser();
+            loginUser.setUser(user);
+            loginUser.setDeptId(user.getDeptId());
+            loginUser.setUserId(user.getUserId());
+            loginUser.setPermissions(permissionService.getMenuPermission(user));
+
+            String appId = feishuConfig.getAppId();
+
+            // 1. 首先构建基础的OAuth URL
+            String baseOAuthUrl = String.format(
+                    "https://open.feishu.cn/open-apis/authen/v1/authorize?app_id=%s&redirect_uri=%s",
+                    appId,
+                    URLEncoder.encode(
+                            String.format("https://yc.xajuzi.com/pricecontract/mechanism-item/mechanism/%s",
+                                    applicationMainId),
+                            "UTF-8"
+                    )
+            );
+
+            // 2. 使用applink包装OAuth URL
+            String appLinkUrl = String.format(
+                    "https://applink.feishu.cn/client/web_url/open?app_id=%s&url=%s",
+                    appId,
+                    URLEncoder.encode(baseOAuthUrl, "UTF-8")
+            );
+
+            return appLinkUrl;
+        } catch (Exception e) {
+            log.error("生成飞书授权链接失败", e);
+            return null;
+        }
     }
 }
