@@ -34,6 +34,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <result property="effectiveEndTime"    column="effective_end_time"    />
         <result property="remarks"    column="remarks"    />
         <result property="priceAEvaluation"    column="price_a_evaluation"    />
+        <result property="secondHandPriceSum"    column="second_hand_price_sum"    />
         <result property="secondHandPriceEvaluation"    column="second_hand_price_evaluation"    />
         <result property="grossMargin"    column="gross_margin"    />
         <result property="grossMarginEvaluation"    column="gross_margin_evaluation"    />
@@ -55,7 +56,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     </resultMap>
 
     <sql id="selectPriceContractApplicationSonVo">
-        select id, contract_application_main_id, business_scenario, customer_code, customer_name, terminal_sales_channel, original_supply_price, original_supply_discount, applied_supply_price, applied_supply_discount, incentive_type, incentive_ratio, rebate_method, rebate_goods_ratio, rebate_cash_amount, applied_terminal_policy, supply_floor_price, supply_floor_discount_rate, distributor_gross_margin_guarantee, channel_partner_gross_margin_guarantee, min_price_for_gmg, applied_daily_retail_price, applied_daily_mechanism, applied_promo_retail_price, applied_promo_mechanism, effective_start_time, effective_end_time, remarks, price_a_evaluation, second_hand_price_evaluation, gross_margin, gross_margin_evaluation, create_by, create_time, update_by, update_time, del_flag, def1, def2, def3, def4, def5, def6, def7, def8, def9, def10 from price_contract_application_son
+        select id, contract_application_main_id, business_scenario, customer_code, customer_name, terminal_sales_channel, original_supply_price, original_supply_discount, applied_supply_price, applied_supply_discount, incentive_type, incentive_ratio, rebate_method, rebate_goods_ratio, rebate_cash_amount, applied_terminal_policy, supply_floor_price, supply_floor_discount_rate, distributor_gross_margin_guarantee, channel_partner_gross_margin_guarantee, min_price_for_gmg, applied_daily_retail_price, applied_daily_mechanism, applied_promo_retail_price, applied_promo_mechanism, effective_start_time, effective_end_time, remarks, price_a_evaluation, second_hand_price_sum, second_hand_price_evaluation, gross_margin, gross_margin_evaluation, create_by, create_time, update_by, update_time, del_flag, def1, def2, def3, def4, def5, def6, def7, def8, def9, def10 from price_contract_application_son
     </sql>
 
     <select id="selectPriceContractApplicationSonList" parameterType="PriceContractApplicationSon" resultMap="PriceContractApplicationSonResult">
