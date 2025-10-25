@@ -146,6 +146,12 @@ public class PriceContractApplicationSon extends BaseEntity
     @Excel(name = "A价评估结果")
     private String priceAEvaluation;
 
+
+    /** 二手价合计 */
+    @Excel(name = "二手价合计")
+    private BigDecimal secondHandPriceSum;
+
+
     /** 二手价评估结果 */
     @Excel(name = "二手价评估结果")
     private String secondHandPriceEvaluation;
@@ -515,7 +521,15 @@ public class PriceContractApplicationSon extends BaseEntity
         return priceAEvaluation;
     }
 
-    public void setSecondHandPriceEvaluation(String secondHandPriceEvaluation) 
+    public BigDecimal getSecondHandPriceSum() {
+        return secondHandPriceSum;
+    }
+
+    public void setSecondHandPriceSum(BigDecimal secondHandPriceSum) {
+        this.secondHandPriceSum = secondHandPriceSum;
+    }
+
+    public void setSecondHandPriceEvaluation(String secondHandPriceEvaluation)
     {
         this.secondHandPriceEvaluation = secondHandPriceEvaluation;
     }

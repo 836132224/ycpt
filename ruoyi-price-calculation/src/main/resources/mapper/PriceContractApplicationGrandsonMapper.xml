@@ -41,7 +41,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     </resultMap>
 
     <sql id="selectPriceContractApplicationGrandsonVo">
-        select id, son_id, main_id, parent_id, product_code, product_name, product_spec, product_nature, retail_price, quantity, total_inventory, target_sales_volume, price_a, second_hand_price, create_by, create_time, update_by, update_time, del_flag, def1, def2, def3, def4, def5, def6, def7, def8, def9, def10 from price_contract_application_grandson
+        select id, son_id, main_id, parent_id, product_code, product_name, product_spec, product_nature, retail_price, quantity, total_inventory, target_sales_volume, price_a, second_hand_price,original_supply_price, original_supply_discount, applied_supply_price, applied_supply_discount, create_by, create_time, update_by, update_time, del_flag, def1, def2, def3, def4, def5, def6, def7, def8, def9, def10 from price_contract_application_grandson
     </sql>
 
     <select id="selectPriceContractApplicationGrandsonList" parameterType="PriceContractApplicationGrandson" resultMap="PriceContractApplicationGrandsonResult">
