@@ -167,7 +167,7 @@ public class PriceContractApplicationMainServiceImpl implements IPriceContractAp
                     "https://open.feishu.cn/open-apis/authen/v1/authorize?app_id=%s&redirect_uri=%s",
                     appId,
                     URLEncoder.encode(
-                            String.format("https://yc.xajuzi.com/pricecontract/mechanism-item/mechanism/%s",
+                            String.format("https://yc.xajuzi.com/prod-api/pricecontract/main/?applicationMainId=%s",
                                     applicationMainId),
                             "UTF-8"
                     )
