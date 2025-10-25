@@ -156,7 +156,7 @@ public class PriceContractApplicationMainController extends BaseController
             String targetUrl = String.format(
                     "https://applink.feishu.cn/client/web_url/open?app_id=cli_a76b450c2fe3100c&url=%s",
                     URLEncoder.encode(
-                            String.format("https://yc.xajuzi.com/pricecontract/main/watchView/%s",
+                            String.format("https://yc.xajuzi.com/pricecontract/mechanism-item/mechanism/%s",
                                     id),
                             StandardCharsets.UTF_8.toString()
                     )
