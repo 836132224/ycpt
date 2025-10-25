@@ -3,6 +3,7 @@ package com.ruoyi.pricecontractgrandson.mapper;
 import com.ruoyi.common.annotation.DataSource;
 import com.ruoyi.common.enums.DataSourceType;
 import com.ruoyi.pricecontractgrandson.domain.PriceContractApplicationGrandson;
+import org.apache.ibatis.annotations.Param;
 
 import java.util.List;
 
@@ -62,4 +63,7 @@ public interface PriceContractApplicationGrandsonMapper
      * @return 结果
      */
     public int deletePriceContractApplicationGrandsonByIds(Long[] ids);
+
+    int deletePriceContractApplicationGrandsonBySonId(@Param("sonId") Long sonId);
+    int deletePriceContractApplicationGrandsonByParentId(@Param("parentId") Long parentId);
 }

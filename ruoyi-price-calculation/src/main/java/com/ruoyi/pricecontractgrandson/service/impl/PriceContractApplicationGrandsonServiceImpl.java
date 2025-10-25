@@ -109,4 +109,14 @@ public class PriceContractApplicationGrandsonServiceImpl implements IPriceContra
     {
         return priceContractApplicationGrandsonMapper.deletePriceContractApplicationGrandsonById(id);
     }
+
+    @Override
+    public int deletePriceContractApplicationGrandsonBySonId(Long sonId) {
+        return priceContractApplicationGrandsonMapper.deletePriceContractApplicationGrandsonBySonId(sonId);
+    }
+
+    @Override
+    public int deletePriceContractApplicationGrandsonByParentId(Long parentId) {
+        return priceContractApplicationGrandsonMapper.deletePriceContractApplicationGrandsonByParentId(parentId);
+    }
 }

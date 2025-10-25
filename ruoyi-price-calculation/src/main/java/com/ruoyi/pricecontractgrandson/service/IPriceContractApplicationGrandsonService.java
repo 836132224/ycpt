@@ -59,4 +59,18 @@ public interface IPriceContractApplicationGrandsonService
      * @return 结果
      */
     public int deletePriceContractApplicationGrandsonById(Long id);
+
+    /**
+     * 根据sonId删除商品明细
+     * @param sonId 机制子表ID
+     * @return 删除条数
+     */
+    int deletePriceContractApplicationGrandsonBySonId(Long sonId);
+
+    /**
+     * 根据parentId删除赠品数据
+     * @param parentId 父商品ID
+     * @return 删除条数
+     */
+    int deletePriceContractApplicationGrandsonByParentId(Long parentId);
 }

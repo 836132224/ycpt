@@ -213,4 +213,16 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             #{id}
         </foreach>
     </delete>
+
+    <delete id="deletePriceContractApplicationGrandsonBySonId">
+        UPDATE price_contract_application_grandson
+        SET del_flag = '1'
+        WHERE son_id = #{sonId}
+    </delete>
+
+    <delete id="deletePriceContractApplicationGrandsonByParentId">
+        UPDATE price_contract_application_grandson
+        SET del_flag = '1'
+        WHERE parent_id = #{parentId}
+    </delete>
 </mapper>
