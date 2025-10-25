@@ -119,6 +119,7 @@ public class PriceContractApplicationMainController extends BaseController
 
 
     @GetMapping("/watchView")
+    @Anonymous
     public void handleFeishuCallback(@RequestParam("applicationMainId") String applicationMainId,
                                      @RequestParam("code") String code,
                                      HttpServletResponse response) throws IOException {
