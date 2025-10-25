@@ -29,11 +29,22 @@
           </el-col>
           <el-col :span="12">
             <el-form-item label="配赠比例" prop="incentiveRatio">
-              <el-input v-model="form.incentiveRatio" placeholder="请输入配赠比例" type="number" :min="0" :max="100">
-                <template #suffix>
-                  %
-                </template>
-              </el-input>
+              <div style="width: 100%;display: flex;align-items: center;">
+                <div v-if="isShowcalculate" style="flex: 1;width: 100%;display: flex;align-items: center;">
+                  <el-input type="number" v-model="incentive1" @keyup.enter="calculateIncentiveRatio" :min="0" />
+                  <span style="margin: 0 1px;font-weight: 600;">:</span>
+                  <el-input type="number" v-model="incentive2" @keyup.enter="calculateIncentiveRatio" :min="0" />
+                  <span style="margin: 0 1px;">=</span>
+                </div>
+                <el-input v-model="form.incentiveRatio" type="number" :min="0" :max="100" style="flex: 1;">
+                  <template #suffix>
+                    %
+                  </template>
+                </el-input>
+                <el-button type="primary" link @click="isShowcalculate = !isShowcalculate">
+                  {{ isShowcalculate ? '返回' : '计算' }}
+                </el-button>
+              </div>
             </el-form-item>
           </el-col>
           <el-col :span="12">
@@ -118,6 +129,7 @@
 import { listMapping } from "@/api/pricegrossprotect/pricegrossprotect.js";
 import { getNameList, getCustomerList } from '@/api/mechanism'
 import { watch, onMounted, nextTick } from 'vue';
+import { ca } from "element-plus/es/locales.mjs";
 
 
 const { proxy } = getCurrentInstance();
@@ -126,6 +138,7 @@ const emits = defineEmits(["submitForm"])
 const title = defineModel("title", "新增CSKA")
 const open = defineModel("open", false)
 const isShowRebateGoodsRatio = ref(false)
+const isShowcalculate = ref(false)
 const mainForm = ref({
   terminalSalesArea: null,
 })
@@ -137,6 +150,8 @@ const validateRoi = (rule, value, callback) => {
     callback()
   }
 }
+const incentive1 = ref(null)
+const incentive2 = ref(null)
 const data = reactive({
   rules: {
     customerName: [{ required: true, message: '请输入客户名称', trigger: 'change' }],
@@ -240,8 +255,10 @@ function resetForm () {
     secondHandPriceEvaluation: null,
     grossMargin: null,
     grossMarginEvaluation: null,
-    priceContractApplicationGrandsons: []
+    priceContractApplicationGrandsons: [],
   }
+  incentive1.value = null
+  incentive2.value = null
   proxy.resetForm("sonRef");
 }
 function submitForm () {
@@ -317,6 +334,12 @@ watch(() => mainForm.value.channel, (val) => {
     isShowRebateGoodsRatio.value = offline_rebate_method_list.value.length > 0
   }
 }, { deep: true, immediate: true })
+function calculateIncentiveRatio () {
+  console.log(form.value.incentiveRatio);
+  if (incentive1.value && incentive2.value) {
+    form.value.incentiveRatio = ((Number(incentive1.value) / Number(incentive2.value)) * 100).toFixed(2)
+  }
+}
 defineExpose({
   resetForm,
   emiteditDate,

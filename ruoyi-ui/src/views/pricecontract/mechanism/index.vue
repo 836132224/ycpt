@@ -323,6 +323,10 @@ const allColumns = [
     formatter: (v) => offline_result.value.find(item => item.value == v)?.label
   },
   {
+    label: '二手价合计', width: '100px', prop: 'secondHandPriceSum ', visible: { 2: true, 3: true, 1: true },
+    formatter: (v) => Number(v)?.toFixed(2)
+  },
+  {
     label: '二手价评估结果', width: '100px', prop: 'secondHandPriceEvaluation', visible: { 2: true, 3: true, 1: true },
     formatter: (v) => offline_result.value.find(item => item.value == v)?.label
   },
