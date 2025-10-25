@@ -394,16 +394,19 @@ function handleAddMain () {
         cskaopen.value = false;
         jdopen.value = false;
         mechanismDistribuRef.value?.resetForm();
+        mechanismCSKARef.value?.emitMainDate(mainForm.value);
       } else if (mainForm.value.channel == '2') {
         jdopen.value = true;
         distribuopen.value = false;
         cskaopen.value = false;
         mechanismJDRef.value?.resetForm();
+        mechanismCSKARef.value?.emitMainDate(mainForm.value);
       } else if (mainForm.value.channel == '3') {
         cskaopen.value = true;
         jdopen.value = false;
         distribuopen.value = false;
         mechanismCSKARef.value?.resetForm();
+        mechanismCSKARef.value?.emitMainDate(mainForm.value);
       }
     }
   });

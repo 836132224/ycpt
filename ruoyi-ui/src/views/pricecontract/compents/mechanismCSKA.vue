@@ -301,14 +301,22 @@ function emitMainDate (val) {
 
 }
 const offline_rebate_method_list = ref([])
-onMounted(() => {
-  setTimeout(() => {
+// onMounted(() => {
+//   setTimeout(() => {
+
+//   }, 200)
+// })
+watch(() => mainForm.value.channel, (val) => {
+  console.log(val);
+
+  if (val == 3) {
     offline_rebate_method_list.value = offline_rebate_method.value.filter(item => item.value != '2' && item.value != '4').map(res => ({
       ...res,
     }))
+    console.log(offline_rebate_method_list);
     isShowRebateGoodsRatio.value = offline_rebate_method_list.value.length > 0
-  }, 200)
-})
+  }
+}, { deep: true, immediate: true })
 defineExpose({
   resetForm,
   emiteditDate,

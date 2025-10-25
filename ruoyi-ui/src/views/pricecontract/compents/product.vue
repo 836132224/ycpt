@@ -145,7 +145,16 @@ const data = reactive({
     secondHandPrice: [{ required: true, message: '请输入二手价', trigger: 'blur' }],
     originalSupplyPrice: [{ required: true, message: '请输入原供货价', trigger: 'blur' }],
     originalSupplyDiscount: [{ required: true, message: '请输入原供货折扣', trigger: 'blur' }],
-    appliedSupplyPrice: [{ required: true, message: '请输入申请单位供货价', trigger: 'blur' }],
+    appliedSupplyPrice: [{ required: true, message: '请输入申请单位供货价', trigger: 'blur' }, {
+      validator: (rule, value, callback) => {
+        if (value > 0) {
+          callback()
+        } else {
+          if (form.value.productNature == 1) callback(new Error('请输入申请单位供货价'))
+          else callback()
+        }
+      }, trigger: 'blur'
+    }],
     appliedSupplyDiscount: [{ required: true, message: '请输入申请供货折扣', trigger: 'blur' }],
 
   },
@@ -162,7 +171,7 @@ const data = reactive({
     secondHandPrice: null,
     originalSupplyPrice: null, // 原供货价
     originalSupplyDiscount: null, // 原供货折扣
-    appliedSupplyPrice: null, // 申请单位供货价
+    appliedSupplyPrice: 0, // 申请单位供货价
     appliedSupplyDiscount: null, // 申请供货折扣
   },
 });
@@ -176,7 +185,9 @@ watch(() => editForm.value, (newEdit) => {
 }, { deep: true, immediate: true })
 const originalSupplyDiscount = computed(() => {
   if (form.value.originalSupplyPrice > 0 && form.value.retailPrice > 0) {
-    return ((form.value.originalSupplyPrice / form.value.retailPrice) * 100).toFixed(2)
+    if (form.value.productNature == 1) {
+      return ((form.value.originalSupplyPrice / form.value.retailPrice) * 100).toFixed(2)
+    } else return 0
   }
   return null
 })
@@ -212,6 +223,10 @@ function resetForm () {
     targetSalesVolume: null,
     priceA: null,
     secondHandPrice: null,
+    originalSupplyPrice: null, // 原供货价
+    originalSupplyDiscount: null, // 原供货折扣
+    appliedSupplyPrice: 0, // 申请单位供货价
+    appliedSupplyDiscount: null, // 申请供货折扣
   }
   proxy.resetForm("sonRef");
 }
