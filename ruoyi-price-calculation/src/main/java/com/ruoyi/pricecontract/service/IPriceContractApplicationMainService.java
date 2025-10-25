@@ -70,4 +70,6 @@ public interface IPriceContractApplicationMainService
      * @return 结果
      */
     public int deletePriceContractApplicationMainById(Long id);
+
+    String genertateUrl(long applicationMainId);
 }
