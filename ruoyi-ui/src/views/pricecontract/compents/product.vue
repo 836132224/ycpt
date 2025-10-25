@@ -1,8 +1,9 @@
 <template>
   <div>
     <!-- 新增或修改JD对话框 -->
-    <el-dialog :title="title" v-model="open" width="80%" append-to-body draggable destroy-on-close>
-      <el-form ref="sonRef" :model="form" :rules="rules" label-width="100px">
+    <el-dialog :title="title" v-model="open" width="80%" append-to-body draggable destroy-on-close
+      :close-on-click-modal="false">
+      <el-form ref="sonRef" :model="form" :rules="rules" label-width="120px">
         <el-row>
           <el-col :span="12">
             <el-form-item label="产品编码" prop="productCode">
@@ -43,7 +44,34 @@
               <el-input v-model="form.quantity" placeholder="请输入数量" type="number" :min="0" />
             </el-form-item>
           </el-col>
-          <!--  -->
+          <el-col :span="12" v-if="mainform.channel == '2'">
+            <el-form-item label="原供货价" prop="originalSupplyPrice">
+              <el-input v-model="form.originalSupplyPrice" placeholder="请输入原供货价" type="number" :min="0" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12" v-if="mainform.channel == '2'">
+            <el-form-item label="原供货折扣" prop="originalSupplyDiscount">
+              <el-input v-model="originalSupplyDiscount" disabled>
+                <template #suffix>
+                  %
+                </template>
+              </el-input>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="申请单位供货价" prop="appliedSupplyPrice">
+              <el-input v-model="form.appliedSupplyPrice" placeholder="请输入申请单位供货价" type="number" :min="0" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="申请供货折扣" prop="appliedSupplyDiscount">
+              <el-input v-model="appliedSupplyDiscount" disabled>
+                <template #suffix>
+                  %
+                </template>
+              </el-input>
+            </el-form-item>
+          </el-col>
           <el-col :span="12" v-if="mainform.channel == '2'">
             <el-form-item label="库存总量" prop="totalInventory">
               <el-tooltip class="box-item" effect="customized" content="若因效期问题调整价格，请填写该项；库存总量含电商仓、菜鸟仓、产成品大库的库存可销售数量"
@@ -115,6 +143,11 @@ const data = reactive({
     targetSalesVolume: [{ required: true, message: '请输入目标销售量', trigger: 'blur' }],
     priceA: [{ required: true, message: '请输入A价', trigger: 'blur' }],
     secondHandPrice: [{ required: true, message: '请输入二手价', trigger: 'blur' }],
+    originalSupplyPrice: [{ required: true, message: '请输入原供货价', trigger: 'blur' }],
+    originalSupplyDiscount: [{ required: true, message: '请输入原供货折扣', trigger: 'blur' }],
+    appliedSupplyPrice: [{ required: true, message: '请输入申请单位供货价', trigger: 'blur' }],
+    appliedSupplyDiscount: [{ required: true, message: '请输入申请供货折扣', trigger: 'blur' }],
+
   },
   form: {
     productCode: null,
@@ -127,23 +160,39 @@ const data = reactive({
     targetSalesVolume: null,
     priceA: null,
     secondHandPrice: null,
-  }
+    originalSupplyPrice: null, // 原供货价
+    originalSupplyDiscount: null, // 原供货折扣
+    appliedSupplyPrice: null, // 申请单位供货价
+    appliedSupplyDiscount: null, // 申请供货折扣
+  },
 });
 const emits = defineEmits(["submitForm"])
 const shouldShowContent = ref(false)
 const { rules, form } = toRefs(data);
-watch(() => [editForm.value, mainform.value], ([newEdit, newMain]) => {
+watch(() => editForm.value, (newEdit) => {
   if (newEdit) {
     form.value = { ...newEdit }
   }
-  if (newMain) {
-    shouldShowContent.value = (newMain.businessScenario == 1 || newMain.businessScenario == 2)
-  }
 }, { deep: true, immediate: true })
+const originalSupplyDiscount = computed(() => {
+  if (form.value.originalSupplyPrice > 0 && form.value.retailPrice > 0) {
+    return ((form.value.originalSupplyPrice / form.value.retailPrice) * 100).toFixed(2)
+  }
+  return null
+})
+const appliedSupplyDiscount = computed(() => {
+  if (form.value.appliedSupplyPrice > 0 && form.value.retailPrice > 0) {
+    return ((form.value.appliedSupplyPrice / form.value.retailPrice) * 100).toFixed(2)
+  }
+  return null
+})
 function submitForm () {
+  form.value.originalSupplyDiscount = (originalSupplyDiscount.value / 100).toFixed(4)
+  form.value.appliedSupplyDiscount = (appliedSupplyDiscount.value / 100).toFixed(4)
   proxy.$refs.sonRef.validate((valid) => {
     if (valid) {
       form.value.uniqueId = Date.now()
+
       emits("submitForm", form.value)
     }
   });

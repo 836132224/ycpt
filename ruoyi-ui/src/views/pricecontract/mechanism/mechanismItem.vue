@@ -56,8 +56,7 @@
         </div>
       </div>
     </el-form>
-    <el-row :gutter="10" class="mb8" style="margin-top: 10px;justify-content: flex-end;"
-      v-if="mainForm.def1 != '' && mainForm.def3 != ''">
+    <el-row :gutter="10" class="mb8" style="margin-top: 10px;justify-content: flex-end;" v-if="isShowSubmitButton">
       <el-col :span="1.5">
         <el-button type="primary" plain icon="CircleCheck" @click="handleSubmitForm('resolve')">提交审批</el-button>
       </el-col>
@@ -65,7 +64,7 @@
         <el-button type="danger" plain icon="CircleClose" @click="handleSubmitForm('reject')">驳回审批</el-button>
       </el-col>
     </el-row>
-    <el-table :data="mechanismList" row-key="uniqueId" ref="tableRef" :expand-row-keys="expandedKeys" height="60vh">
+    <el-table :data="mechanismList" row-key="id" ref="tableRef" :expand-row-keys="expandedKeys" height="60vh">
       <el-table-column type="selection" width="55" align="center" />
       <el-table-column type="expand" fixed="left">
         <template #default="props">
@@ -112,6 +111,7 @@ import vueOffice from "../../cost/componts/vueOffice.vue";
 import useUserStore from '@/store/modules/user'
 import { ref, watch } from "vue";
 import { useRouter, useRoute } from 'vue-router';
+import { fa } from "element-plus/es/locales.mjs";
 const route = useRoute();
 
 const userStore = useUserStore();
@@ -145,19 +145,11 @@ const allColumns = [
     formatter: (v) => v
   },
   {
-    label: '原供货价', prop: 'originalSupplyPrice', visible: { 2: true, 3: false, 1: false },
+    label: '申请供货价', width: '80px', prop: 'appliedSupplyPrice', visible: { 2: true, 3: true, 1: true },
     formatter: (v) => Number(v)?.toFixed(2)
   },
   {
-    label: '原供货折扣', width: '80px', prop: 'originalSupplyDiscount', visible: { 2: true, 3: false, 1: false },
-    formatter: (v) => Number(v * 100)?.toFixed(2) + '%'
-  },
-  {
-    label: '申请单位供货价', width: '80px', prop: 'appliedSupplyPrice', visible: { 2: true, 3: true, 1: true },
-    formatter: (v) => Number(v)?.toFixed(2)
-  },
-  {
-    label: '申请供货折扣', width: '80px', prop: 'appliedSupplyDiscount', visible: { 2: true, 3: true, 1: true },
+    label: '申请供货折扣率', width: '80px', prop: 'appliedSupplyDiscount', visible: { 2: true, 3: true, 1: true },
     formatter: (v) => Number(v * 100)?.toFixed(2) + '%'
   },
   {
@@ -262,6 +254,10 @@ const tableColumns = [
   },
   { label: '零售价', prop: 'retailPrice', visible: { 2: true, 3: true, 1: true }, formatter: (v) => Number(v)?.toFixed(2) },
   { label: '数量', prop: 'quantity', visible: { 2: true, 3: true, 1: true }, formatter: (v) => v || '' },
+  { label: '原供货价', prop: 'originalSupplyPrice', visible: { 2: true, 3: false, 1: false }, formatter: (v) => Number(v)?.toFixed(2) },
+  { label: '原供货折扣', prop: 'originalSupplyDiscount', visible: { 2: true, 3: false, 1: false }, formatter: (v) => Number(v * 100)?.toFixed(2) + '%' },
+  { label: '申请单位供货价', prop: 'appliedSupplyPrice', visible: { 2: true, 3: true, 1: true }, formatter: (v) => Number(v)?.toFixed(2) },
+  { label: '申请供货折扣', prop: 'appliedSupplyDiscount', visible: { 2: true, 3: true, 1: true }, formatter: (v) => Number(v * 100)?.toFixed(2) + '%' },
   { label: '库存总量', prop: 'totalInventory', visible: { 2: true, 3: false, 1: false }, formatter: (v) => v || '' },
   { label: '目标销售量', prop: 'targetSalesVolume', visible: { 2: true, 3: false, 1: false }, formatter: (v) => v || '', formatter: (v) => v || '' },
   { label: 'A价', prop: 'priceA', visible: { 2: true, 3: false, 1: true }, formatter: (v) => Number(v)?.toFixed(2) },
@@ -282,6 +278,7 @@ function getDetailInfo () {
     console.log(res.rows[0]);
     mainForm.value = res.rows[0];
     res.rows[0].priceContractApplicationSons.forEach(item => item.approvalComments = '1')
+    expandedKeys.value = res.rows[0].priceContractApplicationSons.map(item => item.id)
     mechanismList.value = res.rows[0].priceContractApplicationSons.map(item => ({
       ...item
     }))
@@ -333,7 +330,9 @@ function handleSubmitForm (type) {
   }
 }
 
-
+const isShowSubmitButton = computed(() => {
+  return mainForm.value ? (mainForm.value.def1 != '' && mainForm.value.def3 != '') : false
+})
 
 
 async function handlePreview (row) {

@@ -1,7 +1,8 @@
 <template>
   <div>
     <!-- 新增或修改分销对话框 -->
-    <el-dialog :title="title" v-model="open" width="80%" append-to-body draggable destroy-on-close>
+    <el-dialog :title="title" v-model="open" width="80%" append-to-body draggable destroy-on-close
+      :close-on-click-modal="false">
       <el-form ref="sonRef" :model="form" :rules="rules" label-width="170px">
         <el-row :gutter="20">
           <el-col :span="12">
@@ -16,11 +17,6 @@
           <el-col :span="12">
             <el-form-item label="终端销售渠道" prop="terminalSalesChannel">
               <el-input v-model="form.terminalSalesChannel" placeholder="请输入终端销售渠道" />
-            </el-form-item>
-          </el-col>
-          <el-col :span="12">
-            <el-form-item label="申请单位供货价" prop="appliedSupplyPrice">
-              <el-input v-model="form.appliedSupplyPrice" placeholder="请输入申请单位供货价" type="number" :min="0" />
             </el-form-item>
           </el-col>
           <el-col :span="12">

@@ -210,7 +210,7 @@ const upload = reactive({
 
 const mainForm = ref({
   channel: '',
-  terminalSalesArea: '',
+  terminalSalesArea: '1',
   businessBackground: '',
   priceContractApplicationMainFiles: []
 })
@@ -239,19 +239,11 @@ const allColumns = [
     formatter: (v) => v
   },
   {
-    label: '原供货价', prop: 'originalSupplyPrice', visible: { 2: true, 3: false, 1: false },
+    label: '申请供货价', width: '80px', prop: 'appliedSupplyPrice', visible: { 2: true, 3: true, 1: true },
     formatter: (v) => Number(v)?.toFixed(2)
   },
   {
-    label: '原供货折扣', width: '80px', prop: 'originalSupplyDiscount', visible: { 2: true, 3: false, 1: false },
-    formatter: (v) => Number(v * 100)?.toFixed(2) + '%'
-  },
-  {
-    label: '申请单位供货价', width: '80px', prop: 'appliedSupplyPrice', visible: { 2: true, 3: true, 1: true },
-    formatter: (v) => Number(v)?.toFixed(2)
-  },
-  {
-    label: '申请供货折扣', width: '80px', prop: 'appliedSupplyDiscount', visible: { 2: true, 3: true, 1: true },
+    label: '申请供货折扣率', width: '80px', prop: 'appliedSupplyDiscount', visible: { 2: true, 3: true, 1: true },
     formatter: (v) => Number(v * 100)?.toFixed(2) + '%'
   },
   {
@@ -356,6 +348,10 @@ const tableColumns = [
   },
   { label: '零售价', prop: 'retailPrice', visible: { 2: true, 3: true, 1: true }, formatter: (v) => Number(v)?.toFixed(2) },
   { label: '数量', prop: 'quantity', visible: { 2: true, 3: true, 1: true }, formatter: (v) => v || '' },
+  { label: '原供货价', prop: 'originalSupplyPrice', visible: { 2: true, 3: false, 1: false }, formatter: (v) => Number(v)?.toFixed(2) },
+  { label: '原供货折扣', prop: 'originalSupplyDiscount', visible: { 2: true, 3: false, 1: false }, formatter: (v) => Number(v * 100)?.toFixed(2) + '%' },
+  { label: '申请单位供货价', prop: 'appliedSupplyPrice', visible: { 2: true, 3: true, 1: true }, formatter: (v) => Number(v)?.toFixed(2) },
+  { label: '申请供货折扣', prop: 'appliedSupplyDiscount', visible: { 2: true, 3: true, 1: true }, formatter: (v) => Number(v * 100)?.toFixed(2) + '%' },
   { label: '库存总量', prop: 'totalInventory', visible: { 2: true, 3: false, 1: false }, formatter: (v) => v || '' },
   { label: '目标销售量', prop: 'targetSalesVolume', visible: { 2: true, 3: false, 1: false }, formatter: (v) => v || '', formatter: (v) => v || '' },
   { label: 'A价', prop: 'priceA', visible: { 2: true, 3: false, 1: true }, formatter: (v) => Number(v)?.toFixed(2) },
@@ -381,7 +377,7 @@ function handleSelectionChange (selection) {
 function reset () {
   mainForm.value = {
     channel: '',
-    terminalSalesArea: '',
+    terminalSalesArea: '1',
     businessBackground: '',
     priceContractApplicationMainFiles: []
   }

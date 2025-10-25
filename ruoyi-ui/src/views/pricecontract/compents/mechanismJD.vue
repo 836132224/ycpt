@@ -1,7 +1,8 @@
 <template>
   <div>
     <!-- 新增或修改JD对话框 -->
-    <el-dialog :title="title" v-model="open" width="80%" append-to-body draggable destroy-on-close>
+    <el-dialog :title="title" v-model="open" width="80%" append-to-body draggable destroy-on-close
+      :close-on-click-modal="false">
       <el-form ref="sonRef" :model="form" :rules="rules" label-width="170px">
         <el-row>
           <el-col :span="12">
@@ -26,16 +27,6 @@
               <el-tooltip class="box-item" effect="customized" content="京东自营店铺挂链销售/京东大药房" placement="top">
                 <el-input v-model="form.terminalSalesChannel" placeholder="请输入终端销售渠道" />
               </el-tooltip>
-            </el-form-item>
-          </el-col>
-          <el-col :span="12">
-            <el-form-item label="原供货价" prop="originalSupplyPrice">
-              <el-input v-model="form.originalSupplyPrice" placeholder="请输入原供货价" type="number" :min="0" />
-            </el-form-item>
-          </el-col>
-          <el-col :span="12">
-            <el-form-item label="申请单位供货价" prop="appliedSupplyPrice">
-              <el-input v-model="form.appliedSupplyPrice" placeholder="请输入申请单位供货价" type="number" :min="0" />
             </el-form-item>
           </el-col>
           <el-col :span="12">
