@@ -63,7 +63,11 @@
           </el-col>
           <el-col :span="12">
             <el-form-item label="申请终端销售价-日常" prop="appliedDailyRetailPrice">
-              <el-input v-model="form.appliedDailyRetailPrice" placeholder="请输入申请终端销售价-日常" type="number" :min="0" />
+              <el-input v-model="form.appliedDailyRetailPrice" placeholder="请输入申请终端销售价-日常" type="number" :min="0">
+                <template #prefix>
+                  ￥
+                </template>
+              </el-input>
             </el-form-item>
           </el-col>
           <el-col :span="12">
@@ -73,7 +77,11 @@
           </el-col>
           <el-col :span="12">
             <el-form-item label="申请终端销售价-大促" prop="appliedPromoRetailPrice">
-              <el-input v-model="form.appliedPromoRetailPrice" placeholder="请输入申请终端销售价-大促" type="number" :min="0" />
+              <el-input v-model="form.appliedPromoRetailPrice" placeholder="请输入申请终端销售价-大促" type="number" :min="0">
+                <template #prefix>
+                  ￥
+                </template>
+              </el-input>
             </el-form-item>
           </el-col>
           <el-col :span="12">

@@ -504,14 +504,15 @@ function handleSubmitForm (type) {
             ...item
           }))
         }
-        const res = await calculate(obj)
+        const res = await calculate(obj).finally(() => {
+          submitLoading.value = false
+        })
         mainForm.value = res;
         mechanismList.value = res.priceContractApplicationSons.map(item => ({
           ...item
         }))
         saveIsplain.value = false
         proxy.$modal.msgSuccess('测算成功');
-        submitLoading.value = false
       } else {
         console.log(type, 'submittype');
         await submitSuccess(type)
