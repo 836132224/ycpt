@@ -1,6 +1,8 @@
 package com.ruoyi.framework.aspectj;
 
+import com.ruoyi.common.core.domain.AjaxResult;
 import com.ruoyi.common.core.domain.model.LoginUser;
+import com.ruoyi.common.core.page.TableDataInfo;
 import com.ruoyi.common.utils.SecurityUtils;
 import org.aspectj.lang.ProceedingJoinPoint;
 import org.aspectj.lang.annotation.Around;
@@ -12,6 +14,8 @@ import org.springframework.stereotype.Component;
 
 import java.lang.reflect.Field;
 import java.math.BigInteger;
+import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 /**
@@ -30,7 +34,8 @@ public class FieldPermissionAspect
      */
     @Pointcut("execution(* com.ruoyi..service.*.select*(..))" +
             "|| execution(* com.ruoyi..service.*.find*(..))" +
-            "|| execution(* com.ruoyi..service.*.query*(..))")
+            "|| execution(* com.ruoyi..service.*.query*(..))"+
+            "|| execution(* com.ruoyi..controller.*.*(..))")
 
     public void returnsEntity() {
     }
@@ -55,10 +60,35 @@ public class FieldPermissionAspect
 
         // 获取当前用户权限
         Set<String> userPermissions = loginUser.getPermissions();
-        // 处理数据
-        processResultData1(data, userPermissions);
+        try {
+            if (data instanceof AjaxResult) {
+                @SuppressWarnings("unchecked")
+                Map<String, Object> map = (Map<String, Object>) data;
+                Object inner = map.get("data");
+                if (inner != null) {
+                    processResultData1(inner, userPermissions);
+                    map.put("data", inner);
+                }
+                return map;
+            } else if (data instanceof TableDataInfo) {
+                TableDataInfo table = (TableDataInfo) data;
+                Object rows = table.getRows();
+                if (rows != null) {
+                    processResultData1(rows, userPermissions);
+                    // rows 通常是 List，已在方法内被修改，无需再次 set（但为保险起见再设置一次）
+                    table.setRows((List<?>) rows);
+                }
+                return table;
+            } else {
+                // 其它情况（Page、List、单实体）直接处理
+                processResultData1(data, userPermissions);
+                return data;
+            }
+        } catch (Exception e) {
+            log.error("字段权限处理异常，返回原始数据", e);
+            return data;
+        }
 
-        return data;
     }
 
     private void processResultData1(Object obj, Set<String> userPermissions) {
