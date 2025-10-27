@@ -2,6 +2,8 @@ package com.ruoyi.pricecontract.controller;
 
 import cn.hutool.core.util.IdUtil;
 import com.alibaba.fastjson2.JSONObject;
+import com.ruoyi.approvallog.domain.PriceApprovalLog;
+import com.ruoyi.approvallog.service.IPriceApprovalLogService;
 import com.ruoyi.common.annotation.Anonymous;
 import com.ruoyi.common.annotation.Log;
 import com.ruoyi.common.core.controller.BaseController;
@@ -116,6 +118,9 @@ public class PriceContractApplicationMainController extends BaseController
     @Autowired
     private TokenService tokenService;
 
+    @Autowired
+    private IPriceApprovalLogService priceApprovalLogService;
+
 
 
     @GetMapping("/watchView")
@@ -217,12 +222,12 @@ public class PriceContractApplicationMainController extends BaseController
 
             // 填充子表的商品明细信息
             for (PriceContractApplicationSon son : priceContractApplicationSons) {
+                PriceContractApplicationSon approvalComment = priceApprovalLogService.getApprovalComment(String.valueOf(son.getId()));
                 // 查询主商品明细
                 PriceContractApplicationGrandson priceContractApplicationGrandson = new PriceContractApplicationGrandson();
                 priceContractApplicationGrandson.setSonId(son.getId());
                 priceContractApplicationGrandson.setParentId(0L);
                 List<PriceContractApplicationGrandson> grandsons = priceContractApplicationGrandsonService.selectPriceContractApplicationGrandsonList(priceContractApplicationGrandson);
-
                 // 填充每个主商品的赠品/货返品信息
                 for (PriceContractApplicationGrandson grandson : grandsons) {
                     PriceContractApplicationGrandson giftQuery = new PriceContractApplicationGrandson();
@@ -230,7 +235,10 @@ public class PriceContractApplicationMainController extends BaseController
                     List<PriceContractApplicationGrandson> gifts = priceContractApplicationGrandsonService.selectPriceContractApplicationGrandsonList(giftQuery);
                     grandson.setPriceContractApplicationGrandsons(gifts);
                 }
-
+                PriceApprovalLog priceApprovalLog = approvalComment.getPriceApprovalLog();
+                List<String> commentList = approvalComment.getCommentList();
+                son.setPriceApprovalLog(priceApprovalLog);
+                son.setCommentList(commentList);
                 son.setPriceContractApplicationGrandsons(grandsons);
             }
             main.setPriceContractApplicationSons(priceContractApplicationSons);

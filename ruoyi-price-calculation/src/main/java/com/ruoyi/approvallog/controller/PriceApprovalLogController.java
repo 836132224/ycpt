@@ -6,6 +6,7 @@ import javax.servlet.http.HttpServletResponse;
 
 import com.ruoyi.approvallog.domain.PriceApprovalLog;
 import com.ruoyi.approvallog.service.IPriceApprovalLogService;
+import com.ruoyi.common.annotation.Anonymous;
 import com.ruoyi.pricecontractson.domain.PriceContractApplicationSon;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -143,6 +144,7 @@ public class PriceApprovalLogController extends BaseController
      * @return
      */
     @GetMapping("/getApprovalComment")
+    @Anonymous
     public AjaxResult getApprovalComment(String detailId){
         PriceContractApplicationSon priceApprovalLogs =  priceApprovalLogService.getApprovalComment(detailId);
         return AjaxResult.success(priceApprovalLogs);

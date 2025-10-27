@@ -207,12 +207,22 @@ public class PriceContractApplicationSon extends BaseEntity
     @Excel(name = "预留字段10")
     private String def10;
 
+    private PriceApprovalLog priceApprovalLog;
+
     private  List<String> commentList;
 
     private  List<PriceApprovalLog> priceApprovalLogs;
 
     public List<PriceApprovalLog> getPriceApprovalLogs() {
         return priceApprovalLogs;
+    }
+
+    public PriceApprovalLog getPriceApprovalLog() {
+        return priceApprovalLog;
+    }
+
+    public void setPriceApprovalLog(PriceApprovalLog priceApprovalLog) {
+        this.priceApprovalLog = priceApprovalLog;
     }
 
     public void setPriceApprovalLogs(List<PriceApprovalLog> priceApprovalLogs) {
