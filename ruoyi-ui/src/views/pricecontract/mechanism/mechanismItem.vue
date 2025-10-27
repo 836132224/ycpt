@@ -24,47 +24,46 @@
         </el-col>
         <el-col :xs="24" :sm="24" :md="4" :lg="4" :xl="4">
           <el-form-item label="审批编号">
-            {{ mainForm.approvalNo }}
+            {{ mainForm.approveNo }}
           </el-form-item>
         </el-col>
         <el-col :xs="24" :sm="24" :md="4" :lg="4" :xl="4">
           <el-form-item label="最终评判结果">
-            {{ mainForm.finalJudgmentResult == 1 ? '通过' : mainForm.finalJudgmentResult == 2 ? '不通过' : '未评判' }}
+            {{ mainForm.finalJudgmentResult == 1 ? '通过' : mainForm.finalJudgmentResult == 2 ? '驳回' : '' }}
           </el-form-item>
         </el-col>
         <el-col :xs="24" :sm="24" :md="6" :lg="6" :xl="6">
           <el-form-item label="业务背景" prop="businessBackground">
-            <div style="width: 100%;height: 50px;overflow: auto;">
+            <div style="width: 100%;max-height: 5vh;overflow-y: auto;">
               {{ mainForm.businessBackground }}
             </div>
           </el-form-item>
         </el-col>
       </el-row>
-      <div style="display: flex;align-items: center;margin-bottom: 15px;">
-        <div>
-          附件
-        </div>
-        <div style="flex: 1;border: 1px solid #e4e7ed;margin-left: 10px;min-height: 5vh;">
-          <div style="display: flex;flex-wrap: wrap;max-height: 10vh;overflow-y: auto;">
-            <div v-for="(value, index) in mainForm.priceContractApplicationMainFiles" style="margin:10px  10px;">
-              <div class="preview">
-                <div class="preview-file">
-                  <img :src="FileIcon" alt="" style="width: 20px;height: 20px;">
-                  <span>{{ value.def1 }}</span>
-                </div>
-                <div class="preview-button">
-                  <el-icon @click="handlePreview(value)" class="preview-button-item">
-                    <View />
-                  </el-icon>
-                  <el-icon @click="handleDownload(value)" class="preview-button-item">
-                    <Download />
-                  </el-icon>
+      <el-col :xs="24" :sm="24" :md="24" :lg="24" :xl="24">
+        <el-form-item label="附件">
+          <div style="width: 100%;border: 1px solid #e4e7ed;margin-left: 10px;min-height: 5vh;">
+            <div style="display: flex;flex-wrap: wrap;max-height: 10vh;overflow-y: auto;font-size: 12px;">
+              <div v-for="(value, index) in mainForm.priceContractApplicationMainFiles" style="margin:5px  10px;">
+                <div class="preview">
+                  <div class="preview-file">
+                    <img :src="FileIcon" alt="" style="width: 20px;height: 20px;">
+                    <span style=" font-size: 12px;">{{ value.def1 }}</span>
+                  </div>
+                  <div class="preview-button">
+                    <el-icon @click="handlePreview(value)" class="preview-button-item">
+                      <View />
+                    </el-icon>
+                    <el-icon @click="handleDownload(value)" class="preview-button-item">
+                      <Download />
+                    </el-icon>
+                  </div>
                 </div>
               </div>
             </div>
           </div>
-        </div>
-      </div>
+        </el-form-item>
+      </el-col>
     </el-form>
     <el-row :gutter="10" class="mb8" style="margin-top: 10px;justify-content: flex-end;" v-if="isShowSubmitButton">
       <el-col :span="1.5">
@@ -74,7 +73,8 @@
         <el-button type="danger" plain icon="CircleClose" @click="handleSubmitForm('reject')">驳回审批</el-button>
       </el-col>
     </el-row>
-    <el-table :data="mechanismList" row-key="id" ref="tableRef" :expand-row-keys="expandedKeys" height="60vh">
+    <el-table :data="mechanismList" row-key="id" ref="tableRef" :expand-row-keys="expandedKeys" height="60vh"
+      style="margin-top: 10px;">
       <el-table-column type="selection" width="55" align="center" />
       <el-table-column type="expand" fixed="left">
         <template #default="props">
@@ -108,9 +108,24 @@
           <el-input v-model="scope.row.approvalComments" type="textarea" placeholder="请输入意见" />
         </template>
       </el-table-column>
-      <el-table-column label="意见汇总" align="center" width="150" fixed="right">
+      <el-table-column label="意见汇总" align="left" width="150" fixed="right">
         <template #default="scope">
-          {{ scope.row.commentList }}
+          <div style="max-height: 10vh;overflow-y: auto;">
+            <el-tooltip placement="top">
+              <template #content>
+                <p v-for="(item, index) in scope.row.commentList" :key="index">
+                <div>{{ item.split(' ')[0] }}</div>
+                <div>{{ item.split(' ')[1] }} {{ item.split(' ')[2] }} {{ item.split(' ')[3] }}</div>
+                </p>
+              </template>
+              <div>
+                <p v-for="(item, index) in scope.row.commentList" :key="index" style="font-size: 12px;">
+                <div>{{ item.split(' ')[0] }}</div>
+                <div>{{ item.split(' ')[1] }} {{ item.split(' ')[2] }} {{ item.split(' ')[3] }}</div>
+                </p>
+              </div>
+            </el-tooltip>
+          </div>
         </template>
       </el-table-column>
     </el-table>
@@ -183,7 +198,7 @@ const allColumns = [
     formatter: (v) => Number(v * 100)?.toFixed(2) + '%'
   },
   {
-    label: '返现金额', prop: 'rebateCashAmount', visible: { 2: false, 3: true, 1: true },
+    label: '返现金额', prop: 'rebateCashAmount', visible: { 2: false, 3: false, 1: true },
     formatter: (v) => Number(v)?.toFixed(2)
   },
   {
@@ -243,7 +258,7 @@ const allColumns = [
     formatter: (v) => offline_result.value.find(item => item.value == v)?.label
   },
   {
-    label: '二手价合计', width: '100px', prop: 'secondHandPriceSum ', visible: { 2: true, 3: true, 1: true },
+    label: '二手价合计', width: '100px', prop: 'secondHandPriceSum', visible: { 2: true, 3: true, 1: true },
     formatter: (v) => Number(v)?.toFixed(2)
   },
   {
@@ -257,27 +272,31 @@ const allColumns = [
   {
     label: '毛利率评估结果', width: '100px', prop: 'grossMarginEvaluation', visible: { 2: true, 3: true, 1: true },
     formatter: (v) => offline_result.value.find(item => item.value == v)?.label
-  }
+  },
+  // {
+  //   label: '意见汇总', width: '100px', prop: 'summary', visible: { 2: true, 3: true, 1: true },
+  //   formatter: (v) => v
+  // }
 ];
 // 根据当前渠道筛选可见列
 const filteredColumns = computed(() => {
   return allColumns.filter(col => col.visible[mainForm.value.channel]);
 });
 const tableColumns = [
-  { label: '产品编码', width: '200px', prop: 'productCode', visible: { 2: true, 3: true, 1: true }, formatter: (v) => v || '' },
-  { label: '产品名称', width: '200px', prop: 'productName', visible: { 2: true, 3: true, 1: true }, formatter: (v) => v || '' },
-  { label: '产品规格', prop: 'productSpec', visible: { 2: true, 3: true, 1: true }, formatter: (v) => v || '' },
+  { label: '产品编码', width: '130px', prop: 'productCode', visible: { 2: true, 3: true, 1: true }, formatter: (v) => v },
+  { label: '产品名称', width: '200px', prop: 'productName', visible: { 2: true, 3: true, 1: true }, formatter: (v) => v },
+  { label: '产品规格', width: '110px', prop: 'productSpec', visible: { 2: true, 3: true, 1: true }, formatter: (v) => v },
   {
     label: '产品性质', prop: 'productNature', visible: { 2: true, 3: true, 1: true }, formatter: (v) => price_contract_product_nature.value.find(item => item.value == v)?.label
   },
   { label: '零售价', prop: 'retailPrice', visible: { 2: true, 3: true, 1: true }, formatter: (v) => Number(v)?.toFixed(2) },
-  { label: '数量', prop: 'quantity', visible: { 2: true, 3: true, 1: true }, formatter: (v) => v || '' },
+  { label: '数量', prop: 'quantity', visible: { 2: true, 3: true, 1: true }, formatter: (v) => v },
   { label: '原供货价', prop: 'originalSupplyPrice', visible: { 2: true, 3: false, 1: false }, formatter: (v) => Number(v)?.toFixed(2) },
   { label: '原供货折扣', prop: 'originalSupplyDiscount', visible: { 2: true, 3: false, 1: false }, formatter: (v) => Number(v * 100)?.toFixed(2) + '%' },
   { label: '申请单位供货价', prop: 'appliedSupplyPrice', visible: { 2: true, 3: true, 1: true }, formatter: (v) => Number(v)?.toFixed(2) },
-  { label: '申请供货折扣', prop: 'appliedSupplyDiscount', visible: { 2: true, 3: true, 1: true }, formatter: (v) => Number(v * 100)?.toFixed(2) + '%' },
-  { label: '库存总量', prop: 'totalInventory', visible: { 2: true, 3: false, 1: false }, formatter: (v) => v || '' },
-  { label: '目标销售量', prop: 'targetSalesVolume', visible: { 2: true, 3: false, 1: false }, formatter: (v) => v || '', formatter: (v) => v || '' },
+  { label: '申请单位供货折扣率', prop: 'appliedSupplyDiscount', visible: { 2: true, 3: true, 1: true }, formatter: (v) => Number(v * 100)?.toFixed(2) + '%' },
+  { label: '库存总量', prop: 'totalInventory', visible: { 2: true, 3: false, 1: false }, formatter: (v) => v },
+  { label: '目标销售量', prop: 'targetSalesVolume', visible: { 2: true, 3: false, 1: false }, formatter: (v) => v, },
   { label: 'A价', prop: 'priceA', visible: { 2: true, 3: false, 1: true }, formatter: (v) => Number(v)?.toFixed(2) },
   { label: '二手价', prop: 'secondHandPrice', visible: { 2: true, 3: true, 1: true }, formatter: (v) => Number(v)?.toFixed(2) },
 ]
@@ -392,7 +411,7 @@ async function handleDownload (row) {
 }
 
 .preview-file {
-  padding: 5px 10px;
+  padding: 0px 10px;
   display: flex;
   align-items: center;
   font-size: 14px;
@@ -420,5 +439,9 @@ async function handleDownload (row) {
       background: #00000094;
     }
   }
+}
+
+::v-deep .el-form-item {
+  margin-bottom: 0px !important;
 }
 </style>

@@ -52,7 +52,31 @@
         </template>
       </el-table-column>
       <el-table-column label="业务背景" align="center" prop="businessBackground" />
-      <el-table-column label="最终评判结果" align="center" prop="finalJudgmentResult" />
+      <el-table-column label="最终评判结果" align="center" prop="finalJudgmentResult">
+        <template #default="scope">
+          <dict-tag :options="offline_result" :value="scope.row.finalJudgmentResult" />
+        </template>
+      </el-table-column>
+      <el-table-column label="意见汇总" align="left" width="150" v-if="false">
+        <template #default="scope">
+          <div style="max-height: 10vh;overflow-y: auto;">
+            <el-tooltip placement="top">
+              <template #content>
+                <p v-for="(item, index) in scope.row.commentList" :key="index">
+                <div>{{ item.split(' ')[0] }}</div>
+                <div>{{ item.split(' ')[1] }} {{ item.split(' ')[2] }} {{ item.split(' ')[3] }}</div>
+                </p>
+              </template>
+              <div>
+                <p v-for="(item, index) in scope.row.commentList" :key="index">
+                <div>{{ item.split(' ')[0] }}</div>
+                <div>{{ item.split(' ')[1] }} {{ item.split(' ')[2] }} {{ item.split(' ')[3] }}</div>
+                </p>
+              </div>
+            </el-tooltip>
+          </div>
+        </template>
+      </el-table-column>
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template #default="scope">
           <el-button link type="primary" icon="View" @click="handleView(scope.row)">查看</el-button>
@@ -72,7 +96,7 @@ import { listMain, getMain, delMain, addMain, updateMain } from "@/api/pricecont
 import { ro } from "element-plus/es/locales.mjs";
 import { useRouter } from 'vue-router';
 const { proxy } = getCurrentInstance();
-const { price_contract_channel, price_contract_terminal_sales_area } = proxy.useDict('price_contract_channel', 'price_contract_terminal_sales_area');
+const { price_contract_channel, price_contract_terminal_sales_area, offline_result } = proxy.useDict('price_contract_channel', 'price_contract_terminal_sales_area', 'offline_result');
 const router = useRouter();
 const mainList = ref([]);
 const open = ref(false);
