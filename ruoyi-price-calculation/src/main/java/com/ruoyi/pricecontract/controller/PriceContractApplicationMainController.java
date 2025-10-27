@@ -286,6 +286,11 @@ public class PriceContractApplicationMainController extends BaseController
     @PostMapping("/detail")
     public AjaxResult addDetails(@RequestBody PriceContractApplicationMain priceContractApplicationMain)
     {
+        // 计算价格
+        priceContractApplicationMain = this.calculate(priceContractApplicationMain, true);
+
+
+
         String type = priceContractApplicationMain.getType();
         if (Objects.isNull(type)){
             return AjaxResult.error("保存或者提交功能缺少必要字段，请联系财务信息部罗莹莹！");
@@ -420,6 +425,9 @@ public class PriceContractApplicationMainController extends BaseController
     @Anonymous
     public AjaxResult updateDetail(@RequestBody PriceContractApplicationMain priceContractApplicationMain)
     {
+
+        priceContractApplicationMain = this.calculate(priceContractApplicationMain, true);
+
         try {
             String type = priceContractApplicationMain.getType();
             if (Objects.isNull(type)){
@@ -813,6 +821,36 @@ public class PriceContractApplicationMainController extends BaseController
                         .filter(item -> "3".equals(item.getProductNature()))
                         .collect(Collectors.toList());
 
+                //返货比例
+                BigDecimal rebateGoodsRatio = son.getRebateGoodsRatio() == null ? BigDecimal.ZERO : son.getRebateGoodsRatio();
+
+                // 所有主品 申请供货单价*数量 之和
+                BigDecimal totalAppliedSupplyPriceNum = mainMaterials.stream()
+                        .map(item -> item.getAppliedSupplyPrice().multiply(item.getQuantity()))
+                        .reduce(BigDecimal.ZERO, BigDecimal::add);
+                // 设置子表的申请供货价
+                son.setAppliedSupplyPrice(totalAppliedSupplyPriceNum);
+
+                //申请单位供货价
+                BigDecimal appliedSupplyPrice = son.getAppliedSupplyPrice() == null ? BigDecimal.ZERO : son.getAppliedSupplyPrice();
+
+
+                // 货返品数量计算
+                for (PriceContractApplicationGrandson returnOfgoodsMaterial : returnOfgoodsMaterials) {
+                    String productCode = returnOfgoodsMaterial.getProductCode();
+                    PriceContractFreeGift priceContractFreeGift = new PriceContractFreeGift();
+                    priceContractFreeGift.setProductBarcode(productCode);
+                    priceContractFreeGift.setCustomerCode(son.getCustomerCode());
+                    PriceContractFreeGift freeGift = priceContractFreeGiftService.selectPriceContractFreeGiftList(priceContractFreeGift).stream().findFirst().orElse(null);
+                    if (freeGift == null || returnOfgoodsMaterials.isEmpty() || freeGift.getPrice() == null || freeGift.getPrice().compareTo(BigDecimal.ZERO) == 0) {
+                        throw new RuntimeException("货品编码为："+ productCode +"的货品未检索到赠品价值,请联系赵永霞维护!");
+                    }
+
+                    BigDecimal returnOfgoodsPrice = freeGift.getPrice();
+                    BigDecimal returnOfgoodsNum = appliedSupplyPrice.multiply(rebateGoodsRatio)
+                            .divide(returnOfgoodsPrice, 2, RoundingMode.HALF_UP);
+                    returnOfgoodsMaterial.setQuantity(returnOfgoodsNum);
+                }
 
                 // 主品中零售价最高的物料
                 PriceContractApplicationGrandson maxPriceMaterial = mainMaterials.stream()
@@ -843,28 +881,16 @@ public class PriceContractApplicationMainController extends BaseController
                         .map(item -> item.getInventoryCost().multiply(item.getQuantity()))
                         .reduce(BigDecimal.ZERO, BigDecimal::add);
 
-                // 所有主品 申请供货单价*数量 之和
-                BigDecimal totalAppliedSupplyPriceNum = mainMaterials.stream()
-                        .map(item -> item.getAppliedSupplyPrice().multiply(item.getQuantity()))
-                        .reduce(BigDecimal.ZERO, BigDecimal::add);
-
-                // 设置子表的申请供货价
-                son.setOriginalSupplyPrice(totalAppliedSupplyPriceNum);
-
-
-
 
 
 
                 // 取各类参数
                 //原供货价
                 BigDecimal originalSupplyPrice = son.getOriginalSupplyPrice() == null ? BigDecimal.ZERO : son.getOriginalSupplyPrice();
-                //申请单位供货价
-                BigDecimal appliedSupplyPrice = son.getAppliedSupplyPrice() == null ? BigDecimal.ZERO : son.getAppliedSupplyPrice();
+
                 //配赠比例
                 BigDecimal incentiveRatio = son.getIncentiveRatio() == null ? BigDecimal.ZERO : son.getIncentiveRatio();
-                //返货比例
-                BigDecimal rebateGoodsRatio = son.getRebateGoodsRatio() == null ? BigDecimal.ZERO : son.getRebateGoodsRatio();
+
                 //返现金额
                 BigDecimal rebateCashAmount = son.getRebateCashAmount() == null? BigDecimal.ZERO : son.getRebateCashAmount();
                 //经销商毛保比例
@@ -879,26 +905,6 @@ public class PriceContractApplicationMainController extends BaseController
                 BigDecimal appliedPromoRetailPrice = son.getAppliedPromoRetailPrice() == null ? BigDecimal.ZERO : son.getAppliedPromoRetailPrice();
 
                 BigDecimal mainMaterialNum = mainMaterials.stream().map(PriceContractApplicationGrandson::getQuantity).reduce(BigDecimal.ZERO, BigDecimal::add);
-
-
-                // 货返品数量计算
-                for (PriceContractApplicationGrandson returnOfgoodsMaterial : returnOfgoodsMaterials) {
-                    String productCode = returnOfgoodsMaterial.getProductCode();
-                    PriceContractFreeGift priceContractFreeGift = new PriceContractFreeGift();
-                    priceContractFreeGift.setProductBarcode(productCode);
-                    priceContractFreeGift.setCustomerCode(son.getCustomerCode());
-                    PriceContractFreeGift freeGift = priceContractFreeGiftService.selectPriceContractFreeGiftList(priceContractFreeGift).stream().findFirst().orElse(null);
-                    if (freeGift == null || returnOfgoodsMaterials.isEmpty()) {
-                        throw new RuntimeException("货品编码为："+ productCode +"的货品未检索到赠品价值,请联系赵永霞维护!");
-                    }
-
-                    BigDecimal returnOfgoodsPrice = freeGift.getPrice();
-                    BigDecimal returnOfgoodsNum = appliedSupplyPrice.multiply(rebateGoodsRatio)
-                            .divide(returnOfgoodsPrice, 2, RoundingMode.HALF_UP);
-                    returnOfgoodsMaterial.setQuantity(returnOfgoodsNum);
-                }
-
-
 
 
                 // 所有商品零售价求和
@@ -960,7 +966,7 @@ public class PriceContractApplicationMainController extends BaseController
 
                         supplyBasePriceRatio =supplyBasePrice.divide(totalRetailPriceNum, 4, RoundingMode.HALF_UP);
                         minPriceForGmgTemp = mainTerminalSalesArea.equals("1")
-                                ? supplyBasePrice.divide(BigDecimal.ONE.multiply(distributorGrossMarginGuarantee), 2, RoundingMode.HALF_UP)
+                                ? supplyBasePrice.divide(BigDecimal.ONE.subtract(distributorGrossMarginGuarantee), 2, RoundingMode.HALF_UP)
                                 .divide(BigDecimal.ONE.subtract(channelPartnerGrossMarginGuarantee), 2, RoundingMode.HALF_UP)
                                 : BigDecimal.ZERO;
 
