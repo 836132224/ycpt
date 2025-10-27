@@ -76,4 +76,5 @@ public interface PriceContractApplicationMainMapper
      */
     int updateStatus(PriceContractApplicationMain priceContractApplicationMain);
 
+    int updateStatusByDef1(PriceContractApplicationMain main);
 }

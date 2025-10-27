@@ -22,6 +22,7 @@ import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.feishu.config.FeishuConfig;
 import com.ruoyi.feishu.service.FeishuApprovalService;
+import com.ruoyi.pricecontract.service.IPriceContractApplicationMainService;
 import com.ruoyi.system.mapper.SysUserMapper;
 import lombok.extern.slf4j.Slf4j;
 import org.checkerframework.checker.units.qual.A;

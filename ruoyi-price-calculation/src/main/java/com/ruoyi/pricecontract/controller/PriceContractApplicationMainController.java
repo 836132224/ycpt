@@ -407,6 +407,7 @@ public class PriceContractApplicationMainController extends BaseController
 
         priceContractApplicationMain.setId(applicationMainId);
         //执行主表数据插入操作
+        priceContractApplicationMain.setFinalJudgmentResult("0");
         priceContractApplicationMainService.insertPriceContractApplicationMain(priceContractApplicationMain);
 
         //更新A价评估结果
@@ -598,6 +599,7 @@ public class PriceContractApplicationMainController extends BaseController
 
             //执行主表数据更新操作
             log.info("更新主表数据");
+            priceContractApplicationMain.setFinalJudgmentResult("0");
             priceContractApplicationMainService.updatePriceContractApplicationMain(priceContractApplicationMain);
 
             log.info("合同价格数据更新完成，ID: {}", id);
