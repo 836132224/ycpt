@@ -254,10 +254,70 @@ public class PriceContractApplicationMainController extends BaseController
     @PostMapping("/export")
     public void export(HttpServletResponse response, PriceContractApplicationMain priceContractApplicationMain)
     {
+        String userId = SecurityUtils.getUserId();
+        SysUser sysUser = sysUserService.selectUserById(userId);
+        String openId = sysUser.getFeishuUserId();
+
+        startPage();
         List<PriceContractApplicationMain> list = priceContractApplicationMainService.selectPriceContractApplicationMainList(priceContractApplicationMain);
+        for (PriceContractApplicationMain main : list) {
+            if (!SecurityUtils.isAdmin(userId)){
+                List<CostEstimationApprovalTaskDto> taskList = priceContractApplicationMainService.selectInstanceDetail(main.getDef1());
+                if (taskList != null && taskList.size() > 0){
+                    for (int i = 0; i < taskList.size(); i++) {
+                        CostEstimationApprovalTaskDto costEstimationApprovalTaskDto = taskList.get(i);
+                        String taskDtoOpenId = costEstimationApprovalTaskDto.getOpenId();
+                        // 如果当前用户的openId等于任务节点的openId并且任务节点状态为PENDING，则设置def2为1
+                        if (taskDtoOpenId.equals(openId) && costEstimationApprovalTaskDto.getStatus().equals("PENDING")){
+                            main.setDef2("1");
+                            main.setDef3(costEstimationApprovalTaskDto.getTaskId());
+                            break;
+                        }else {
+                            main.setDef2("0");
+                        }
+                    }
+                }else {
+                    main.setDef2("0");
+                }
+            }
+            // 填充附件信息
+            PriceContractApplicationMainFile priceContractApplicationMainFile = new PriceContractApplicationMainFile();
+            priceContractApplicationMainFile.setContractApplicationMainId(main.getId());
+            main.setPriceContractApplicationMainFiles(priceContractApplicationMainFileService.selectPriceContractApplicationMainFileList(priceContractApplicationMainFile));
+
+            // 查询子表数据
+            PriceContractApplicationSon priceContractApplicationSon = new PriceContractApplicationSon();
+            priceContractApplicationSon.setContractApplicationMainId(main.getId());
+            List<PriceContractApplicationSon> priceContractApplicationSons = priceContractApplicationSonService.selectPriceContractApplicationSonList(priceContractApplicationSon);
+
+            // 填充子表的商品明细信息
+            for (PriceContractApplicationSon son : priceContractApplicationSons) {
+                PriceContractApplicationSon approvalComment = priceApprovalLogService.getApprovalComment(String.valueOf(son.getId()));
+                // 查询主商品明细
+                PriceContractApplicationGrandson priceContractApplicationGrandson = new PriceContractApplicationGrandson();
+                priceContractApplicationGrandson.setSonId(son.getId());
+                priceContractApplicationGrandson.setParentId(0L);
+                List<PriceContractApplicationGrandson> grandsons = priceContractApplicationGrandsonService.selectPriceContractApplicationGrandsonList(priceContractApplicationGrandson);
+                // 填充每个主商品的赠品/货返品信息
+                for (PriceContractApplicationGrandson grandson : grandsons) {
+                    PriceContractApplicationGrandson giftQuery = new PriceContractApplicationGrandson();
+                    giftQuery.setParentId(grandson.getId());
+                    List<PriceContractApplicationGrandson> gifts = priceContractApplicationGrandsonService.selectPriceContractApplicationGrandsonList(giftQuery);
+                    grandson.setPriceContractApplicationGrandsons(gifts);
+                }
+                PriceApprovalLog priceApprovalLog = approvalComment.getPriceApprovalLog();
+                List<String> commentList = approvalComment.getCommentList();
+                son.setPriceApprovalLog(priceApprovalLog);
+                son.setCommentList(commentList);
+                son.setPriceContractApplicationGrandsons(grandsons);
+            }
+            main.setPriceContractApplicationSons(priceContractApplicationSons);
+        }
+
         ExcelUtil<PriceContractApplicationMain> util = new ExcelUtil<PriceContractApplicationMain>(PriceContractApplicationMain.class);
         util.exportExcel(response, list, "合同价格申请主表数据");
     }
+
 
     /**
      * 获取合同价格申请主表详细信息

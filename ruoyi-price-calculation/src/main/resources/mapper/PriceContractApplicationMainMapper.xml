@@ -28,42 +28,79 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <result property="def8"    column="def8"    />
         <result property="def9"    column="def9"    />
         <result property="def10"    column="def10"    />
+        <result property="nickName"    column="nick_name"    />
     </resultMap>
 
     <sql id="selectPriceContractApplicationMainVo">
-        select id, approve_no, approve_dept_id, approve_dept_name, channel, terminal_sales_area, business_background, final_judgment_result, create_by, create_time, update_by, update_time, del_flag, def1, def2, def3, def4, def5, def6, def7, def8, def9, def10 from price_contract_application_main
+        select
+            a.id,
+            a.approve_no,
+            a.approve_dept_id,
+            a.approve_dept_name,
+            a.channel,
+            a.terminal_sales_area,
+            a.business_background,
+            a.final_judgment_result,
+            a.create_by,
+            a.create_time,
+            a.update_by,
+            a.update_time,
+            a.del_flag,
+            a.def1,
+            a.def2,
+            a.def3,
+            a.def4,
+            a.def5,
+            a.def6,
+            a.def7,
+            a.def8,
+            a.def9,
+            a.def10,
+            b.nick_name
+        from price_contract_application_main a
     </sql>
 
     <select id="selectPriceContractApplicationMainList" parameterType="PriceContractApplicationMain" resultMap="PriceContractApplicationMainResult">
         <include refid="selectPriceContractApplicationMainVo"/>
+        left join
+        <if test="params.dataSourceAlias != null and params.dataSourceAlias != ''">
+            ${params.dataSourceAlias}
+        </if>
+        sys_user b
+        on a.create_by = b.user_name and b.del_flag = '0'
         <where>
-            and del_flag = '0'
-            <if test ="id != null and id != ''"> and id = #{id}</if>
-            <if test="approveNo != null  and approveNo != ''"> and approve_no = #{approveNo}</if>
-            <if test="approveDeptId != null  and approveDeptId != ''"> and approve_dept_id = #{approveDeptId}</if>
-            <if test="approveDeptName != null  and approveDeptName != ''"> and approve_dept_name like concat('%', #{approveDeptName}, '%')</if>
-            <if test="channel != null  and channel != ''"> and channel = #{channel}</if>
-            <if test="terminalSalesArea != null  and terminalSalesArea != ''"> and terminal_sales_area = #{terminalSalesArea}</if>
-            <if test="businessBackground != null  and businessBackground != ''"> and business_background = #{businessBackground}</if>
-            <if test="finalJudgmentResult != null  and finalJudgmentResult != ''"> and final_judgment_result = #{finalJudgmentResult}</if>
-            <if test="def1 != null  and def1 != ''"> and def1 = #{def1}</if>
-            <if test="def2 != null  and def2 != ''"> and def2 = #{def2}</if>
-            <if test="def3 != null  and def3 != ''"> and def3 = #{def3}</if>
-            <if test="def4 != null  and def4 != ''"> and def4 = #{def4}</if>
-            <if test="def5 != null  and def5 != ''"> and def5 = #{def5}</if>
-            <if test="def6 != null  and def6 != ''"> and def6 = #{def6}</if>
-            <if test="def7 != null  and def7 != ''"> and def7 = #{def7}</if>
-            <if test="def8 != null  and def8 != ''"> and def8 = #{def8}</if>
-            <if test="def9 != null  and def9 != ''"> and def9 = #{def9}</if>
-            <if test="def10 != null  and def10 != ''"> and def10 = #{def10}</if>
+            and a.del_flag = '0'
+            <if test ="id != null and id != ''"> and a.id = #{id}</if>
+            <if test="approveNo != null  and approveNo != ''"> and a.approve_no = #{approveNo}</if>
+            <if test="approveDeptId != null  and approveDeptId != ''"> and a.approve_dept_id = #{approveDeptId}</if>
+            <if test="approveDeptName != null  and approveDeptName != ''"> and a.approve_dept_name like concat('%', #{approveDeptName}, '%')</if>
+            <if test="channel != null  and channel != ''"> and a.channel = #{channel}</if>
+            <if test="terminalSalesArea != null  and terminalSalesArea != ''"> and a.terminal_sales_area = #{terminalSalesArea}</if>
+            <if test="businessBackground != null  and businessBackground != ''"> and a.business_background = #{businessBackground}</if>
+            <if test="finalJudgmentResult != null  and finalJudgmentResult != ''"> and a.final_judgment_result = #{finalJudgmentResult}</if>
+            <if test="def1 != null  and def1 != ''"> and a.def1 = #{def1}</if>
+            <if test="def2 != null  and def2 != ''"> and a.def2 = #{def2}</if>
+            <if test="def3 != null  and def3 != ''"> and a.def3 = #{def3}</if>
+            <if test="def4 != null  and def4 != ''"> and a.def4 = #{def4}</if>
+            <if test="def5 != null  and def5 != ''"> and a.def5 = #{def5}</if>
+            <if test="def6 != null  and def6 != ''"> and a.def6 = #{def6}</if>
+            <if test="def7 != null  and def7 != ''"> and a.def7 = #{def7}</if>
+            <if test="def8 != null  and def8 != ''"> and a.def8 = #{def8}</if>
+            <if test="def9 != null  and def9 != ''"> and a.def9 = #{def9}</if>
+            <if test="def10 != null  and def10 != ''"> and a.def10 = #{def10}</if>
         </where>
-        order by create_time desc
+        order by a.create_time desc
     </select>
     
     <select id="selectPriceContractApplicationMainById" parameterType="Long" resultMap="PriceContractApplicationMainResult">
         <include refid="selectPriceContractApplicationMainVo"/>
-        where id = #{id}
-        and del_flag = '0'
+        <if test="params.dataSourceAlias != null and params.dataSourceAlias != ''">
+            ${params.dataSourceAlias}
+        </if>
+        sys_user b
+        on a.create_by = b.user_name and b.del_flag = '0'
+        where a.id = #{id}
+        and a.del_flag = '0'
     </select>
     <select id="selectInstanceDetail" resultType="com.ruoyi.pricecontract.domain.CostEstimationApprovalTaskDto">
         SELECT
@@ -187,7 +224,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         where def1 = #{def1}
     </update>
 
-    <delete id="deletePriceContractApplicationMainByIds" parameterType="String">
+    <update id="deletePriceContractApplicationMainByIds" parameterType="String">
         update price_contract_application_main
         set del_flag = '1',
         update_time = now()
@@ -195,6 +232,6 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <foreach item="id" collection="array" open="(" separator="," close=")">
             #{id}
         </foreach>
-    </delete>
+    </update>
 
 </mapper>
