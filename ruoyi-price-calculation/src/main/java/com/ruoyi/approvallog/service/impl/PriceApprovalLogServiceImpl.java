@@ -276,7 +276,7 @@ public class PriceApprovalLogServiceImpl implements IPriceApprovalLogService
             SysUser sysUser = sysUserMapper.selectUserById(userId);
             String nickName = sysUser.getNickName();
             String judgmentResult = priceApprovalLog.getJudgmentResult();
-            if ("0".equals(judgmentResult)){
+            if ("1".equals(judgmentResult)){
                 judgmentResult = "通过";
             }else {
                 judgmentResult = "拒绝";
