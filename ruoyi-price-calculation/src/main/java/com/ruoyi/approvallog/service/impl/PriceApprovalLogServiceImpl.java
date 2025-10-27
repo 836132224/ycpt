@@ -1,5 +1,6 @@
 package com.ruoyi.approvallog.service.impl;
 
+import java.text.SimpleDateFormat;
 import java.util.*;
 
 import com.alibaba.fastjson2.JSONObject;
@@ -281,7 +282,10 @@ public class PriceApprovalLogServiceImpl implements IPriceApprovalLogService
                 judgmentResult = "拒绝";
             }
             String approvalComments = priceApprovalLog.getApprovalComments();
-            String combinedResult = "【" +nickName+"】" + judgmentResult + "：" + approvalComments;
+            Date createTime = priceApprovalLog.getCreateTime();
+            SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
+            String time = sdf.format(createTime);
+            String combinedResult = "【" + judgmentResult +"】" + approvalComments  + "  " + nickName + "  " + time;
             resultList.add(combinedResult);
         }
 
