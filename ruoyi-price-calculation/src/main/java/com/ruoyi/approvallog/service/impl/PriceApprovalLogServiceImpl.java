@@ -285,7 +285,7 @@ public class PriceApprovalLogServiceImpl implements IPriceApprovalLogService
             Date createTime = priceApprovalLog.getCreateTime();
             SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
             String time = sdf.format(createTime);
-            String combinedResult = "【" + judgmentResult +"】" + approvalComments  + "  " + nickName + "  " + time;
+            String combinedResult = "【" + judgmentResult +"】" + approvalComments + " " + nickName + " " + time;
             resultList.add(combinedResult);
         }
 
