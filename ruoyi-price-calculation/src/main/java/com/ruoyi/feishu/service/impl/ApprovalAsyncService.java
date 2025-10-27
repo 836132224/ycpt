@@ -1,7 +1,11 @@
 package com.ruoyi.feishu.service.impl;
 
+import com.alibaba.fastjson2.JSONObject;
 import com.ruoyi.feishu.config.FeishuConfig;
 import com.ruoyi.feishu.dto.FeishuEvent;
+import com.ruoyi.feishu.service.FeishuApprovalService;
+import com.ruoyi.pricecontract.domain.PriceContractApplicationMain;
+import com.ruoyi.pricecontract.service.IPriceContractApplicationMainService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
@@ -24,6 +28,12 @@ public class ApprovalAsyncService {
 
     @Autowired
     private FeishuConfig feishuConfig;
+
+    @Autowired
+    private FeishuApprovalService feishuApprovalService;
+
+    @Autowired
+    private IPriceContractApplicationMainService priceContractApplicationMainService;
 
     private final ScheduledExecutorService scheduler = Executors.newScheduledThreadPool(1);
 
@@ -84,7 +94,26 @@ public class ApprovalAsyncService {
             // 构造请求参数
             MultiValueMap<String, String> params = new LinkedMultiValueMap<>();
             params.add("instanceCode", instanceId);
-
+            JSONObject json = feishuApprovalService.getApprovalStatus(instanceCode);
+            String status = json.getJSONObject("data").getString("status");
+            PriceContractApplicationMain main = new PriceContractApplicationMain();
+            main.setDef1(instanceId);
+            if (status.equals("PENDING")){
+                main.setFinalJudgmentResult("0");
+                int result = priceContractApplicationMainService.updateStatusByDef1(main);
+            }else if (status.equals("APPROVED")){
+                main.setFinalJudgmentResult("1");
+                int result = priceContractApplicationMainService.updateStatusByDef1(main);
+            }else if (status.equals("REJECTED")){
+                main.setFinalJudgmentResult("2");
+                int result = priceContractApplicationMainService.updateStatusByDef1(main);
+            }else if (status.equals("CANCELED")){
+                main.setFinalJudgmentResult("3");
+                int result = priceContractApplicationMainService.updateStatusByDef1(main);
+            }else if (status.equals("DELETED")){
+                main.setFinalJudgmentResult("4");
+                int result = priceContractApplicationMainService.updateStatusByDef1(main);
+            }
             //正式环境
             String url = feishuConfig.getXxprodUrl();
             //测试环境

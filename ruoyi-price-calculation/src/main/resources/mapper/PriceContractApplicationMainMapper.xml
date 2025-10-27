@@ -180,6 +180,12 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         update_time = now()
         where approve_no = #{approveNo}
     </update>
+    <update id="updateStatusByDef1">
+        update price_contract_application_main
+        set final_judgment_result = #{finalJudgmentResult},
+        update_time = now()
+        where def1 = #{def1}
+    </update>
 
     <delete id="deletePriceContractApplicationMainByIds" parameterType="String">
         update price_contract_application_main

@@ -72,4 +72,6 @@ public interface IPriceContractApplicationMainService
     public int deletePriceContractApplicationMainById(Long id);
 
     String genertateUrl(long applicationMainId);
+
+    int updateStatusByDef1(PriceContractApplicationMain main);
 }
