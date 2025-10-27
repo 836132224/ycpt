@@ -29,7 +29,9 @@
         </el-col>
         <el-col :xs="24" :sm="24" :md="4" :lg="4" :xl="4">
           <el-form-item label="最终评判结果">
-            {{ mainForm.finalJudgmentResult == 1 ? '通过' : mainForm.finalJudgmentResult == 2 ? '驳回' : '' }}
+            <el-tag :type="finalJudgmentResult.find(item => item.value == mainForm.finalJudgmentResult)?.color"
+              v-if="finalJudgmentResult.find(item => item.value == mainForm.finalJudgmentResult)?.label.length > 0">
+              {{finalJudgmentResult.find(item => item.value == mainForm.finalJudgmentResult).label}}</el-tag>
           </el-form-item>
         </el-col>
         <el-col :xs="24" :sm="24" :md="6" :lg="6" :xl="6">
@@ -157,7 +159,13 @@ const officePreview = ref({
   currprevImg: []
 })
 
-
+const finalJudgmentResult = [
+  { value: '0', label: '审批中', color: 'primary' },
+  { value: '1', label: '已通过', color: 'success' },
+  { value: '2', label: '已拒绝', color: 'danger' },
+  { value: '3', label: '已取消', color: 'warning' },
+  { value: '4', label: '已删除', color: 'danger' },
+]
 const mainForm = ref({})
 
 const allColumns = [

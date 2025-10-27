@@ -54,7 +54,9 @@
       <el-table-column label="业务背景" align="center" prop="businessBackground" />
       <el-table-column label="最终评判结果" align="center" prop="finalJudgmentResult">
         <template #default="scope">
-          {{ finalJudgmentResultMap[scope.row.finalJudgmentResult] || '' }}
+          <el-tag :type="finalJudgmentResult.find(item => item.value == scope.row.finalJudgmentResult)?.color"
+            v-if="finalJudgmentResult.find(item => item.value == scope.row.finalJudgmentResult)?.label.length > 0">
+            {{finalJudgmentResult.find(item => item.value == scope.row.finalJudgmentResult).label}}</el-tag>
         </template>
       </el-table-column>
       <el-table-column label="意见汇总" align="left" width="150" v-if="false">
@@ -107,13 +109,13 @@ const single = ref(true);
 const multiple = ref(true);
 const total = ref(0);
 const title = ref("");
-const finalJudgmentResultMap = {
-  0: '审批中',
-  1: '已通过',
-  2: '已拒绝',
-  3: '已取消',
-  4: '已删除'
-}
+const finalJudgmentResult = [
+  { value: '0', label: '审批中', color: 'primary' },
+  { value: '1', label: '已通过', color: 'success' },
+  { value: '2', label: '已拒绝', color: 'danger' },
+  { value: '3', label: '已取消', color: 'warning' },
+  { value: '4', label: '已删除', color: 'danger' },
+]
 const data = reactive({
   form: {},
   queryParams: {
