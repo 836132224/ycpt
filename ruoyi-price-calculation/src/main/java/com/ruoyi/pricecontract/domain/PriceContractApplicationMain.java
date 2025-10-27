@@ -29,7 +29,7 @@ public class PriceContractApplicationMain extends BaseEntity
     private String approveNo;
 
     /** 申请部门ID */
-    @Excel(name = "申请部门ID")
+    @Excel(name = "申请部门ID" )
     private String approveDeptId;
 
     /** 申请部门名称 */
@@ -88,7 +88,7 @@ public class PriceContractApplicationMain extends BaseEntity
     private String type;
 
     /** 创建人名称 */
-    @Excel(name = "创建人" ,type = Excel.Type.EXPORT)
+    @Excel(name = "创建人" ,type = Excel.Type.EXPORT,sort =1)
     private String nickName;
 
 
