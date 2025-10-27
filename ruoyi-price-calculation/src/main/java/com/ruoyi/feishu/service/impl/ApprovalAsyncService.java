@@ -102,17 +102,17 @@ public class ApprovalAsyncService {
                 main.setFinalJudgmentResult("0");
                 int result = priceContractApplicationMainService.updateStatusByDef1(main);
             }else if (status.equals("APPROVED")){
-
                 main.setFinalJudgmentResult("1");
                 int result = priceContractApplicationMainService.updateStatusByDef1(main);
             }else if (status.equals("REJECTED")){
-
                 main.setFinalJudgmentResult("2");
                 int result = priceContractApplicationMainService.updateStatusByDef1(main);
             }else if (status.equals("CANCELED")){
                 main.setFinalJudgmentResult("3");
+                int result = priceContractApplicationMainService.updateStatusByDef1(main);
             }else if (status.equals("DELETED")){
                 main.setFinalJudgmentResult("4");
+                int result = priceContractApplicationMainService.updateStatusByDef1(main);
             }
             //正式环境
             String url = feishuConfig.getXxprodUrl();

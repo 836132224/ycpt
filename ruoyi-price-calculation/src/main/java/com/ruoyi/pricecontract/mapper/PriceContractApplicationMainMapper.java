@@ -76,5 +76,10 @@ public interface PriceContractApplicationMainMapper
      */
     int updateStatus(PriceContractApplicationMain priceContractApplicationMain);
 
+    /**
+     * 根据审批实例code更新审批状态
+     * @param main
+     * @return
+     */
     int updateStatusByDef1(PriceContractApplicationMain main);
 }
