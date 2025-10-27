@@ -107,7 +107,7 @@
                 {{ value.formatter(scope.row[value.prop]) }}
               </template>
             </el-table-column>
-            <el-table-column label="操作" align="center" width="200" fixed="right">
+            <el-table-column label="操作" align="center" width="100" fixed="right">
               <template #default="scope">
                 <el-button link type="primary" icon="Edit"
                   @click="handleProUpdate(props.$index, scope.$index)">修改</el-button>
@@ -348,9 +348,9 @@ const filteredColumns = computed(() => {
   return allColumns.filter(col => col.visible[mainForm.value.channel]);
 });
 const tableColumns = [
-  { label: '产品编码', width: '200px', fixed: 'left', prop: 'productCode', visible: { 2: true, 3: true, 1: true }, formatter: (v) => v || '' },
-  { label: '产品名称', width: '300px', fixed: 'left', prop: 'productName', visible: { 2: true, 3: true, 1: true }, formatter: (v) => v || '' },
-  { label: '产品规格', prop: 'productSpec', visible: { 2: true, 3: true, 1: true }, formatter: (v) => v || '' },
+  { label: '产品编码', width: '130px', prop: 'productCode', visible: { 2: true, 3: true, 1: true }, formatter: (v) => v || '' },
+  { label: '产品名称', width: '200px', prop: 'productName', visible: { 2: true, 3: true, 1: true }, formatter: (v) => v || '' },
+  { label: '产品规格', width: '110px', prop: 'productSpec', visible: { 2: true, 3: true, 1: true }, formatter: (v) => v || '' },
   {
     label: '产品性质', prop: 'productNature', visible: { 2: true, 3: true, 1: true }, formatter: (v) => price_contract_product_nature.value.find(item => item.value == v)?.label
   },

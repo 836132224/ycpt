@@ -79,7 +79,7 @@
       <el-table-column type="expand" fixed="left">
         <template #default="props">
           <el-table :data="props.row.priceContractApplicationGrandsons" :border="true" row-key="uniqueId"
-            ref="tableProRef" style="width: 97vw;position: sticky;left: 10px;">
+            ref="tableProRef" style="width: 100vw;position: sticky;left: 10px;">
             <el-table-column v-for="value in filterColumns" :label="value.label" :prop="value.prop" :width="value.width"
               :fixed="value.fixed" show-overflow-tooltip align="center">
               <template #default="scope">
@@ -98,14 +98,19 @@
       <el-table-column label="是否同意" align="center" width="150" fixed="right"
         v-if="mainForm.def1 != '' && mainForm.def3 != ''">
         <template #default="scope">
-          <el-switch v-model="scope.row.approvalComments" active-value="1" inactive-value="2" />
-          <span style="margin-left: 5px;"> {{ scope.row.approvalComments == 1 ? '同意' : '拒绝' }}</span>
+          <el-switch v-model="scope.row.judgmentResult" active-value="1" inactive-value="2" />
+          <span style="margin-left: 5px;"> {{ scope.row.judgmentResult == 1 ? '同意' : '拒绝' }}</span>
         </template>
       </el-table-column>
       <el-table-column label="意见" align="center" width="150" fixed="right"
         v-if="mainForm.def1 != '' && mainForm.def3 != ''">
         <template #default="scope">
-          <el-input v-model="scope.row.judgmentResult" type="textarea" placeholder="请输入意见" />
+          <el-input v-model="scope.row.approvalComments" type="textarea" placeholder="请输入意见" />
+        </template>
+      </el-table-column>
+      <el-table-column label="意见汇总" align="center" width="150" fixed="right">
+        <template #default="scope">
+          {{ scope.row.commentList }}
         </template>
       </el-table-column>
     </el-table>
@@ -259,8 +264,8 @@ const filteredColumns = computed(() => {
   return allColumns.filter(col => col.visible[mainForm.value.channel]);
 });
 const tableColumns = [
-  { label: '产品编码', width: '200px', fixed: 'left', prop: 'productCode', visible: { 2: true, 3: true, 1: true }, formatter: (v) => v || '' },
-  { label: '产品名称', width: '300px', fixed: 'left', prop: 'productName', visible: { 2: true, 3: true, 1: true }, formatter: (v) => v || '' },
+  { label: '产品编码', width: '200px', prop: 'productCode', visible: { 2: true, 3: true, 1: true }, formatter: (v) => v || '' },
+  { label: '产品名称', width: '200px', prop: 'productName', visible: { 2: true, 3: true, 1: true }, formatter: (v) => v || '' },
   { label: '产品规格', prop: 'productSpec', visible: { 2: true, 3: true, 1: true }, formatter: (v) => v || '' },
   {
     label: '产品性质', prop: 'productNature', visible: { 2: true, 3: true, 1: true }, formatter: (v) => price_contract_product_nature.value.find(item => item.value == v)?.label
@@ -290,7 +295,7 @@ function getDetailInfo () {
   listMain({ id: route.params.mechanismId }).then(res => {
     console.log(res.rows[0]);
     mainForm.value = res.rows[0];
-    res.rows[0].priceContractApplicationSons.forEach(item => item.approvalComments = '1')
+    res.rows[0].priceContractApplicationSons.forEach(item => item.judgmentResult = '1')
     expandedKeys.value = res.rows[0].priceContractApplicationSons.map(item => item.id)
     mechanismList.value = res.rows[0].priceContractApplicationSons.map(item => ({
       ...item
@@ -302,7 +307,7 @@ function getDetailInfo () {
 
 
 function handleSubmitForm (type) {
-  const isTrue = mechanismList.value.every(item => item.approvalComments == 1 || item.approvalComments == 2)
+  const isTrue = mechanismList.value.every(item => item.judgmentResult == 1 || item.judgmentResult == 2)
   if (!isTrue) {
     proxy.$modal.msgError('请选择审批结果');
     return
