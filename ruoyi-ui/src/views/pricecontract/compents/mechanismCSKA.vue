@@ -7,7 +7,7 @@
         <el-row :gutter="20">
           <el-col :span="12">
             <el-form-item label="客户名称" prop="customerName">
-              <el-select v-model="form.customerName" filterable remote reserve-keyword placeholder="请输入客户名称"
+              <el-select v-model="form.customerName" filterable remote reserve-keyword placeholder="请填写客户全称"
                 :remote-method="remoteMethod" :loading="loading" style="width: 100%" @change="handleChange" clearable
                 allow-create default-first-option>
                 <el-option v-for="item in options" :key="item.value" :label="item.label" :value="item.label" />
@@ -23,12 +23,10 @@
           </el-col>
           <el-col :span="12">
             <el-form-item label="配赠类型" prop="incentiveType">
-              <el-tooltip class="box-item" effect="customized" content="请如实选填配赠类型" placement="top">
-                <el-select v-model="form.incentiveType" placeholder="请选择配赠类型" style="width: 100%" clearable>
-                  <el-option v-for="item in offline_gift_type" :key="item.value" :label="item.label"
-                    :value="item.value" />
-                </el-select>
-              </el-tooltip>
+              <el-select v-model="form.incentiveType" placeholder="请如实选择配赠类型" style="width: 100%" clearable>
+                <el-option v-for="item in offline_gift_type" :key="item.value" :label="item.label"
+                  :value="item.value" />
+              </el-select>
             </el-form-item>
           </el-col>
           <el-col :span="12">
@@ -108,10 +106,7 @@
           </el-col>
           <el-col :span="12">
             <el-form-item label="申请终端销售政策" prop="appliedTerminalPolicy">
-              <!--  -->
-              <el-tooltip class="box-item" effect="customized" content="如同时申请终端销售政策，请填写此项" placement="top">
-                <el-input v-model="form.appliedTerminalPolicy" type="textarea" placeholder="请输入内容" />
-              </el-tooltip>
+              <el-input v-model="form.appliedTerminalPolicy" type="textarea" placeholder="如同时申请终端销售政策，请填写此项" />
             </el-form-item>
           </el-col>
           <el-col :span="12">

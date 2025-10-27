@@ -7,12 +7,10 @@
         <el-row>
           <el-col :span="12">
             <el-form-item label="产品编码" prop="productCode">
-              <el-tooltip class="box-item" effect="customized" content="请准确填写所申请的物料编码" placement="top">
-                <el-select v-model="form.productCode" filterable remote placeholder="请输入产品编码"
-                  :remote-method="remoteMethod" :loading="loading" style="width: 100%" @change="handleChange" clearable>
-                  <el-option v-for="item in options" :key="item.value" :label="item.value" :value="item.value" />
-                </el-select>
-              </el-tooltip>
+              <el-select v-model="form.productCode" filterable remote placeholder="请准确填写所申请的物料编码"
+                :remote-method="remoteMethod" :loading="loading" style="width: 100%" @change="handleChange" clearable>
+                <el-option v-for="item in options" :key="item.value" :label="item.value" :value="item.value" />
+              </el-select>
             </el-form-item>
           </el-col>
           <el-col :span="12">
@@ -50,13 +48,11 @@
           </el-col>
           <el-col :span="12" v-if="mainform.channel == '2'">
             <el-form-item label="原供货价" prop="originalSupplyPrice">
-              <el-tooltip class="box-item" effect="customized" content="仅申请调价时填写此项" placement="top">
-                <el-input v-model="form.originalSupplyPrice" placeholder="请输入原供货价" type="number" :min="0" />
-              </el-tooltip>
+              <el-input v-model="form.originalSupplyPrice" placeholder="仅申请调价时填写此项" type="number" :min="0" />
             </el-form-item>
           </el-col>
           <el-col :span="12" v-if="mainform.channel == '2'">
-            <el-form-item label="原供货折扣" prop="originalSupplyDiscount">
+            <el-form-item label="原供货折扣率" prop="originalSupplyDiscount">
               <el-input v-model="originalSupplyDiscount" disabled>
                 <template #suffix>
                   %
@@ -70,7 +66,7 @@
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item label="申请供货折扣" prop="appliedSupplyDiscount">
+            <el-form-item label="申请单位供货折扣率" prop="appliedSupplyDiscount">
               <el-input v-model="appliedSupplyDiscount" disabled>
                 <template #suffix>
                   %

@@ -54,7 +54,7 @@
       <el-table-column label="业务背景" align="center" prop="businessBackground" />
       <el-table-column label="最终评判结果" align="center" prop="finalJudgmentResult">
         <template #default="scope">
-          <dict-tag :options="offline_result" :value="scope.row.finalJudgmentResult" />
+          {{ finalJudgmentResultMap[scope.row.finalJudgmentResult] || '' }}
         </template>
       </el-table-column>
       <el-table-column label="意见汇总" align="left" width="150" v-if="false">
@@ -107,7 +107,13 @@ const single = ref(true);
 const multiple = ref(true);
 const total = ref(0);
 const title = ref("");
-
+const finalJudgmentResultMap = {
+  0: '审批中',
+  1: '已通过',
+  2: '已拒绝',
+  3: '已取消',
+  4: '已删除'
+}
 const data = reactive({
   form: {},
   queryParams: {

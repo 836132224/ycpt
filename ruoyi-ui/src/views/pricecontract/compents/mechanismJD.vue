@@ -7,7 +7,7 @@
         <el-row>
           <el-col :span="12">
             <el-form-item label="业务场景" prop="businessScenario">
-              <el-select v-model="form.businessScenario" placeholder="请选择业务场景" style="width: 100%" clearable>
+              <el-select v-model="form.businessScenario" placeholder="请按实际情况选择" style="width: 100%" clearable>
                 <el-option v-for="item in price_contract_business_scenario" :key="item.value" :label="item.label"
                   :value="item.value" />
               </el-select>
@@ -15,7 +15,7 @@
           </el-col>
           <el-col :span="12">
             <el-form-item label="客户名称" prop="customerName">
-              <el-select v-model="form.customerName" filterable remote placeholder="请输入客户名称"
+              <el-select v-model="form.customerName" filterable remote placeholder="请填写客户全称"
                 :remote-method="remoteMethod" :loading="loading" style="width: 100%" @change="handleChange" clearable
                 allow-create default-first-option>
                 <el-option v-for="item in options" :key="item.value" :label="item.label" :value="item.label" />
