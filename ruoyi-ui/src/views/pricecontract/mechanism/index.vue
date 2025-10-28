@@ -77,23 +77,21 @@
 
       </div>
     </el-form>
-    <el-row :gutter="10" class="mb8" style="margin-top: 10px;justify-content: flex-end;">
-      <el-col :span="1.5">
-        <el-button type="primary" plain icon="Plus" @click="handleAddMain">新增</el-button>
-      </el-col>
-      <el-col :span="1.5">
-        <el-button type="primary" plain icon="Cpu" @click="handleSubmitForm('calculate')"
-          :loading="submitLoading">测算</el-button>
-      </el-col>
-      <el-col :span="1.5">
-        <el-button type="primary" :plain="saveIsplain" icon="CircleCheck" :loading="submitLoading"
-          @click="handleSubmitForm('save')">保存</el-button>
-      </el-col>
-      <el-col :span="1.5" v-if="!mainForm.def1">
-        <el-button type="primary" plain icon="CircleCheck" @click="handleSubmitForm('submit')"
-          :loading="submitLoading">提交</el-button>
-      </el-col>
-    </el-row>
+    <!--  style="--el-switch-on-color: #13ce66; --el-switch-off-color: #ff4949" -->
+    <div style="float: left;margin-bottom: 10px;">
+      <el-switch v-model="isExpandedShowall" inline-prompt size="large" active-text="全部展开" inactive-text="全部收起"
+        @change="handleExpandedShowall" />
+    </div>
+    <div style="float: right;margin-bottom: 10px;">
+      <el-button type="primary" plain icon="Plus" @click="handleAddMain">新增</el-button>
+      <el-button type="primary" plain icon="Cpu" @click="handleSubmitForm('calculate')"
+        :loading="submitLoading">测算</el-button>
+      <el-button type="primary" :plain="saveIsplain" icon="CircleCheck" :loading="submitLoading"
+        @click="handleSubmitForm('save')">保存</el-button>
+      <el-button type="primary" plain icon="CircleCheck" @click="handleSubmitForm('submit')" :loading="submitLoading"
+        v-if="!mainForm.def1">提交</el-button>
+    </div>
+
     <el-table :data="mechanismList" @selection-change="handleSelectionChange" row-key="uniqueId" ref="tableRef"
       :expand-row-keys="expandedKeys" height="60vh" v-if="mainForm.channel">
       <el-table-column type="selection" width="55" align="center" />
@@ -102,7 +100,7 @@
           <el-table :data="props.row.priceContractApplicationGrandsons" :border="true" row-key="uniqueId"
             ref="tableProRef" style="width: 97vw;position: sticky;left: 10px;">
             <el-table-column v-for="value in filterColumns" :label="value.label" :prop="value.prop" :width="value.width"
-              :fixed="value.fixed" show-overflow-tooltip align="center">
+              :fixed="value.fixed" show-overflow-tooltip :align="value.align || 'center'">
               <template #default="scope">
                 {{ value.formatter(scope.row[value.prop]) }}
               </template>
@@ -211,6 +209,7 @@ const expandedKeys = ref([]);
 const uploadLoading = ref(false)
 const saveIsplain = ref(true)
 const submitLoading = ref(false)
+const isExpandedShowall = ref(false)
 const officePreview = ref({
   open: false,
   docxFile: null,
@@ -267,7 +266,7 @@ const allColumns = [
   },
   {
     label: '申请供货价', width: '80px', prop: 'appliedSupplyPrice', visible: { 2: true, 3: true, 1: true },
-    formatter: (v) => Number(v)?.toFixed(1)
+    formatter: (v) => Number(v)?.toFixed(2)
   },
   {
     label: '申请供货折扣率', width: '80px', prop: 'appliedSupplyDiscount', visible: { 2: true, 3: true, 1: true },
@@ -291,7 +290,7 @@ const allColumns = [
   },
   {
     label: '返现金额', prop: 'rebateCashAmount', visible: { 2: false, 3: false, 1: true },
-    formatter: (v) => Number(v)?.toFixed(1)
+    formatter: (v) => Number(v)?.toFixed(2)
   },
   {
     label: '申请终端销售政策', width: '150px', prop: 'appliedTerminalPolicy', visible: { 2: false, 3: true, 1: false },
@@ -299,7 +298,7 @@ const allColumns = [
   },
   {
     label: '供货底价', prop: 'supplyFloorPrice', visible: { 2: true, 3: true, 1: true },
-    formatter: (v) => Number(v)?.toFixed(1)
+    formatter: (v) => Number(v)?.toFixed(2)
   },
   {
     label: '供货底价折扣率', width: '80px', prop: 'supplyFloorDiscountRate', visible: { 2: true, 3: true, 1: true },
@@ -315,11 +314,11 @@ const allColumns = [
   },
   {
     label: '满足毛保要求的最低价格', width: '80px', prop: 'minPriceForGmg', visible: { 2: false, 3: true, 1: true },
-    formatter: (v) => Number(v)?.toFixed(1)
+    formatter: (v) => Number(v)?.toFixed(2)
   },
   {
     label: '申请终端销售价-日常', width: '80px', prop: 'appliedDailyRetailPrice', visible: { 2: true, 3: false, 1: true },
-    formatter: (v) => Number(v)?.toFixed(1)
+    formatter: (v) => Number(v)?.toFixed(2)
   },
   {
     label: '申请终端销售机制-日常', width: '170px', prop: 'appliedDailyMechanism', visible: { 2: true, 3: false, 1: true },
@@ -327,7 +326,7 @@ const allColumns = [
   },
   {
     label: '申请终端销售价-大促', width: '80px', prop: 'appliedPromoRetailPrice', visible: { 2: true, 3: false, 1: true },
-    formatter: (v) => Number(v)?.toFixed(1)
+    formatter: (v) => Number(v)?.toFixed(2)
   },
   {
     label: '申请终端销售机制-大促', width: '170px', prop: 'appliedPromoMechanism', visible: { 2: true, 3: false, 1: true },
@@ -351,7 +350,7 @@ const allColumns = [
   },
   // {
   //   label: '二手价合计', width: '100px', prop: 'secondHandPriceSum', visible: { 2: true, 3: true, 1: true },
-  //   formatter: (v) => Number(v)?.toFixed(1)
+  //   formatter: (v) => Number(v)?.toFixed(2)
   // },
   {
     label: '二手价评估结果', width: '100px', prop: 'secondHandPriceEvaluation', visible: { 2: true, 3: true, 1: true },
@@ -368,25 +367,29 @@ const allColumns = [
 ];
 // 根据当前渠道筛选可见列
 const filteredColumns = computed(() => {
-  return allColumns.filter(col => col.visible[mainForm.value.channel]);
+  // return allColumns.filter(col => col.visible[mainForm.value.channel]);
+  return allColumns.filter(col => {
+    const hasPermission = userStore.permissions.includes(`disable:PriceContractApplicationSon:${col.prop}`);
+    return col.visible[mainForm.value.channel] && !hasPermission
+  })
 });
 const tableColumns = [
   { label: '产品编码', width: '130px', prop: 'productCode', visible: { 2: true, 3: true, 1: true }, formatter: (v) => v },
-  { label: '产品名称', width: '300px', prop: 'productName', visible: { 2: true, 3: true, 1: true }, formatter: (v) => v },
+  { label: '产品名称', width: '300px', align: 'left', prop: 'productName', visible: { 2: true, 3: true, 1: true }, formatter: (v) => v },
   { label: '产品规格', width: '110px', prop: 'productSpec', visible: { 2: true, 3: true, 1: true }, formatter: (v) => v },
   {
     label: '产品性质', prop: 'productNature', visible: { 2: true, 3: true, 1: true }, formatter: (v) => price_contract_product_nature.value.find(item => item.value == v)?.label
   },
-  { label: '零售价', prop: 'retailPrice', visible: { 2: true, 3: true, 1: true }, formatter: (v) => Number(v)?.toFixed(1) },
+  { label: '零售价', prop: 'retailPrice', visible: { 2: true, 3: true, 1: true }, formatter: (v) => Number(v)?.toFixed(2) },
   { label: '数量', prop: 'quantity', visible: { 2: true, 3: true, 1: true }, formatter: (v) => Number(v)?.toFixed(2) },
-  { label: '原供货价', prop: 'originalSupplyPrice', visible: { 2: true, 3: false, 1: false }, formatter: (v) => Number(v)?.toFixed(1) },
+  { label: '原供货价', prop: 'originalSupplyPrice', visible: { 2: true, 3: false, 1: false }, formatter: (v) => Number(v)?.toFixed(2) },
   { label: '原供货折扣', prop: 'originalSupplyDiscount', visible: { 2: true, 3: false, 1: false }, formatter: (v) => Number(v * 100)?.toFixed(1) + '%' },
-  { label: '申请单位供货价', prop: 'appliedSupplyPrice', visible: { 2: true, 3: true, 1: true }, formatter: (v) => Number(v)?.toFixed(1) },
+  { label: '申请单位供货价', prop: 'appliedSupplyPrice', visible: { 2: true, 3: true, 1: true }, formatter: (v) => Number(v)?.toFixed(2) },
   { label: '申请单位供货折扣率', prop: 'appliedSupplyDiscount', visible: { 2: true, 3: true, 1: true }, formatter: (v) => Number(v * 100)?.toFixed(1) + '%' },
   { label: '库存总量', prop: 'totalInventory', visible: { 2: true, 3: false, 1: false }, formatter: (v) => v },
   { label: '目标销售量', prop: 'targetSalesVolume', visible: { 2: true, 3: false, 1: false }, formatter: (v) => v, },
-  { label: 'A价', prop: 'priceA', visible: { 2: true, 3: false, 1: true }, formatter: (v) => Number(v)?.toFixed(1) },
-  { label: '二手价', prop: 'secondHandPrice', visible: { 2: true, 3: true, 1: true }, formatter: (v) => Number(v)?.toFixed(1) },
+  { label: 'A价', prop: 'priceA', visible: { 2: true, 3: false, 1: true }, formatter: (v) => Number(v)?.toFixed(2) },
+  { label: '二手价', prop: 'secondHandPrice', visible: { 2: true, 3: true, 1: true }, formatter: (v) => Number(v)?.toFixed(2) },
 ]
 const filterColumns = computed(() => {
   return tableColumns.filter(col => col.visible[mainForm.value.channel]);
@@ -537,13 +540,15 @@ function handleSubmitForm (type) {
         proxy.$modal.msgError('产品的产品性质为主品的数量不得为0！');
         return;
       }
-      const rebateMethod = mechanismList.value.filter(item => item.rebateMethod == 1 || item.rebateMethod == 4)
-      const isTrue = rebateMethod.every(item => item.priceContractApplicationGrandsons.filter(child => child.productNature == '3').length > 0)
-      console.log(isTrue);
-      // if (!isTrue) {
-      //   proxy.$modal.msgError('当返利方式选了返货/返货返现，产品详情表必须添加产品性质为货返品的产品！');
-      //   return;
-      // }
+      if (mainForm.value.channel == '1') {
+        const rebateMethod = mechanismList.value.filter(item => item.rebateMethod == 1 || item.rebateMethod == 4)
+        const isTrue = rebateMethod.every(item => item.priceContractApplicationGrandsons.filter(child => child.productNature == '3').length > 0)
+        console.log(isTrue);
+        if (!isTrue) {
+          proxy.$modal.msgError('当返利方式选了返货/返货返现，产品详情表必须添加产品性质为货返品的产品！');
+          return;
+        }
+      }
       submitLoading.value = true
       if (type == 'calculate') {
         const obj = {
@@ -573,7 +578,8 @@ function getInfo (id) {
     console.log(res.rows[0]);
     mainForm.value = res.rows[0];
     mechanismList.value = res.rows[0].priceContractApplicationSons.map(item => ({
-      ...item
+      ...item,
+      uniqueId: item.id
     }))
   })
 }
@@ -672,6 +678,13 @@ function handleCopyProduct (index) {
   }
   console.log(newItem);
   mechanismList.value.push(newItem);
+}
+function handleExpandedShowall () {
+  if (isExpandedShowall.value) {
+    expandedKeys.value = mechanismList.value.map(item => item.uniqueId)
+  } else {
+    expandedKeys.value = []
+  }
 }
 </script>
 <style scoped lang="scss">

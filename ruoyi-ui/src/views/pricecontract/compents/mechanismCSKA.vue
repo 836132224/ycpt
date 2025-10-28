@@ -29,7 +29,7 @@
               </el-select>
             </el-form-item>
           </el-col>
-          <el-col :span="12">
+          <el-col :span="12" v-if="form.incentiveType != '4'">
             <el-form-item label="配赠比例" prop="incentiveRatio">
               <div style="width: 100%;display: flex;align-items: center;">
                 <div v-if="isShowcalculate" style="flex: 1;width: 100%;display: flex;align-items: center;">

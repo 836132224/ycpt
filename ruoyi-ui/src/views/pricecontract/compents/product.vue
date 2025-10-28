@@ -3,7 +3,7 @@
     <!-- 新增或修改JD对话框 -->
     <el-dialog :title="title" v-model="open" width="80%" append-to-body draggable destroy-on-close
       :close-on-click-modal="false">
-      <el-form ref="productRef" :model="form" :rules="rules" label-width="120px">
+      <el-form ref="productRef" :model="form" :rules="rules" label-width="155px">
         <el-row>
           <el-col :span="12">
             <el-form-item label="产品编码" prop="productCode">
@@ -60,12 +60,13 @@
               </el-input>
             </el-form-item>
           </el-col>
-          <el-col :span="12">
+
+          <el-col :span="12" v-if="form.productNature == 1">
             <el-form-item label="申请单位供货价" prop="appliedSupplyPrice">
               <el-input v-model="form.appliedSupplyPrice" placeholder="请输入申请单位供货价" type="number" :min="0" />
             </el-form-item>
           </el-col>
-          <el-col :span="12">
+          <el-col :span="12" v-if="form.productNature == 1">
             <el-form-item label="申请单位供货折扣率" prop="appliedSupplyDiscount">
               <el-input v-model="appliedSupplyDiscount" disabled>
                 <template #suffix>
@@ -74,6 +75,7 @@
               </el-input>
             </el-form-item>
           </el-col>
+
           <el-col :span="12" v-if="mainform.channel == '2'">
             <el-form-item label="库存总量" prop="totalInventory">
               <el-tooltip class="box-item" effect="customized" content="若因效期问题调整价格，请填写该项；库存总量含电商仓、菜鸟仓、产成品大库的库存可销售数量"
@@ -216,7 +218,7 @@ function reset () {
     productSpec: null,
     productNature: null,
     retailPrice: null,
-    quantity: null,
+    quantity: 1,
     totalInventory: null,
     targetSalesVolume: null,
     priceA: null,
@@ -291,9 +293,8 @@ async function handleChange () {
   }
 }
 function handleChangeNature () {
-  if (form.value.productNature == 3) {
-    form.value.quantity = null
-  }
+  if (form.value.productNature == 3) form.value.quantity = null
+  else form.value.quantity = 1
 }
 function emitProDate (val) {
   mainProform.value = Object.assign({}, mainProform.value, val)

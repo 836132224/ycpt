@@ -183,7 +183,7 @@ const allColumns = [
     formatter: (v) => price_contract_business_scenario.value.find(item => item.value == v)?.label
   },
   {
-    label: '客户名称', width: '170px', prop: 'parent_customerName', visible: { 2: true, 3: true, 1: true },
+    label: '客户名称', width: '170px', fixed: 'left', prop: 'parent_customerName', visible: { 2: true, 3: true, 1: true },
     formatter: (v) => v
   },
   {
@@ -191,24 +191,24 @@ const allColumns = [
     formatter: (v) => v
   },
   { label: '产品编码', width: '130px', prop: 'productCode', visible: { 2: true, 3: true, 1: true }, formatter: (v) => v },
-  { label: '产品名称', width: '300px', prop: 'productName', visible: { 2: true, 3: true, 1: true }, formatter: (v) => v },
+  { label: '产品名称', width: '300px', fixed: 'left', prop: 'productName', visible: { 2: true, 3: true, 1: true }, formatter: (v) => v },
   { label: '产品规格', width: '110px', prop: 'productSpec', visible: { 2: true, 3: true, 1: true }, formatter: (v) => v },
   {
     label: '产品性质', prop: 'productNature', visible: { 2: true, 3: true, 1: true }, formatter: (v) => price_contract_product_nature.value.find(item => item.value == v)?.label
   },
-  { label: '零售价', prop: 'retailPrice', visible: { 2: true, 3: true, 1: true }, formatter: (v) => Number(v)?.toFixed(1) },
+  { label: '零售价', prop: 'retailPrice', visible: { 2: true, 3: true, 1: true }, formatter: (v) => Number(v)?.toFixed(2) },
   { label: '数量', prop: 'quantity', visible: { 2: true, 3: true, 1: true }, formatter: (v) => Number(v)?.toFixed(2) },
-  { label: '原供货价', prop: 'originalSupplyPrice', visible: { 2: true, 3: false, 1: false }, formatter: (v) => Number(v)?.toFixed(1) },
+  { label: '原供货价', prop: 'originalSupplyPrice', visible: { 2: true, 3: false, 1: false }, formatter: (v) => Number(v)?.toFixed(2) },
   { label: '原供货折扣', prop: 'originalSupplyDiscount', visible: { 2: true, 3: false, 1: false }, formatter: (v) => Number(v * 100)?.toFixed(1) + '%' },
-  { label: '申请单位供货价', prop: 'appliedSupplyPrice', visible: { 2: true, 3: true, 1: true }, formatter: (v) => Number(v)?.toFixed(1) },
+  { label: '申请单位供货价', prop: 'appliedSupplyPrice', visible: { 2: true, 3: true, 1: true }, formatter: (v) => Number(v)?.toFixed(2) },
   { label: '申请单位供货折扣率', prop: 'appliedSupplyDiscount', visible: { 2: true, 3: true, 1: true }, formatter: (v) => Number(v * 100)?.toFixed(1) + '%' },
   { label: '库存总量', prop: 'totalInventory', visible: { 2: true, 3: false, 1: false }, formatter: (v) => v },
   { label: '目标销售量', prop: 'targetSalesVolume', visible: { 2: true, 3: false, 1: false }, formatter: (v) => v, },
-  { label: 'A价', prop: 'priceA', visible: { 2: true, 3: false, 1: true }, formatter: (v) => Number(v)?.toFixed(1) },
-  { label: '二手价', prop: 'secondHandPrice', visible: { 2: true, 3: true, 1: true }, formatter: (v) => Number(v)?.toFixed(1) },
+  { label: 'A价', prop: 'priceA', visible: { 2: true, 3: false, 1: true }, formatter: (v) => Number(v)?.toFixed(2) },
+  { label: '二手价', prop: 'secondHandPrice', visible: { 2: true, 3: true, 1: true }, formatter: (v) => Number(v)?.toFixed(2) },
   {
     label: '申请供货价', width: '80px', prop: 'parent_appliedSupplyPrice', visible: { 2: true, 3: true, 1: true },
-    formatter: (v) => Number(v)?.toFixed(1)
+    formatter: (v) => Number(v)?.toFixed(2)
   },
   {
     label: '申请供货折扣率', width: '80px', prop: 'parent_appliedSupplyDiscount', visible: { 2: true, 3: true, 1: true },
@@ -232,7 +232,7 @@ const allColumns = [
   },
   {
     label: '返现金额', prop: 'parent_rebateCashAmount', visible: { 2: false, 3: false, 1: true },
-    formatter: (v) => Number(v)?.toFixed(1)
+    formatter: (v) => Number(v)?.toFixed(2)
   },
   {
     label: '申请终端销售政策', width: '150px', prop: 'parent_appliedTerminalPolicy', visible: { 2: false, 3: true, 1: false },
@@ -240,7 +240,7 @@ const allColumns = [
   },
   {
     label: '供货底价', prop: 'parent_supplyFloorPrice', visible: { 2: true, 3: true, 1: true },
-    formatter: (v) => Number(v)?.toFixed(1)
+    formatter: (v) => Number(v)?.toFixed(2)
   },
   {
     label: '供货底价折扣率', width: '80px', prop: 'parent_supplyFloorDiscountRate', visible: { 2: true, 3: true, 1: true },
@@ -256,11 +256,11 @@ const allColumns = [
   },
   {
     label: '满足毛保要求的最低价格', width: '80px', prop: 'parent_minPriceForGmg', visible: { 2: false, 3: true, 1: true },
-    formatter: (v) => Number(v)?.toFixed(1)
+    formatter: (v) => Number(v)?.toFixed(2)
   },
   {
     label: '申请终端销售价-日常', width: '80px', prop: 'parent_appliedDailyRetailPrice', visible: { 2: true, 3: false, 1: true },
-    formatter: (v) => Number(v)?.toFixed(1)
+    formatter: (v) => Number(v)?.toFixed(2)
   },
   {
     label: '申请终端销售机制-日常', width: '170px', prop: 'parent_appliedDailyMechanism', visible: { 2: true, 3: false, 1: true },
@@ -268,7 +268,7 @@ const allColumns = [
   },
   {
     label: '申请终端销售价-大促', width: '80px', prop: 'parent_appliedPromoRetailPrice', visible: { 2: true, 3: false, 1: true },
-    formatter: (v) => Number(v)?.toFixed(1)
+    formatter: (v) => Number(v)?.toFixed(2)
   },
   {
     label: '申请终端销售机制-大促', width: '170px', prop: 'parent_appliedPromoMechanism', visible: { 2: true, 3: false, 1: true },
@@ -292,7 +292,8 @@ const allColumns = [
   },
   {
     label: '二手价合计', width: '100px', prop: 'parent_secondHandPriceSum', visible: { 2: true, 3: true, 1: true },
-    formatter: (v) => Number(v)?.toFixed(1)
+    formatter: (v) => Number(v)?.toFixed(2),
+
   },
   {
     label: '二手价评估结果', width: '100px', prop: 'parent_secondHandPriceEvaluation', visible: { 2: true, 3: true, 1: true },
@@ -300,7 +301,7 @@ const allColumns = [
   },
   {
     label: '毛利率', width: '90px', prop: 'parent_grossMargin', visible: { 2: true, 3: true, 1: true },
-    formatter: (v) => Number(v * 100)?.toFixed(1) + '%', fixed: 'right'
+    formatter: (v) => Number(v)?.toFixed(2) + '%', fixed: 'right'
   },
   {
     label: '毛利率评估结果', width: '100px', prop: 'parent_grossMarginEvaluation', visible: { 2: true, 3: true, 1: true },
@@ -312,11 +313,10 @@ const allColumns = [
 
 // 根据当前渠道筛选可见列
 const filteredColumns = computed(() => {
-  if (userStore.roles.includes('financialanalysismanager')) {
-    return allColumns.filter(col => col.visible[mainForm.value.channel])
-  } else {
-    return allColumns.filter(col => col.visible[mainForm.value.channel] && col.prop != 'parent_grossMargin')
-  }
+  return allColumns.filter(col => {
+    const hasPermission = userStore.permissions.includes(`disable:PriceContractApplicationSon:${col.prop}`);
+    return col.visible[mainForm.value.channel] && !hasPermission
+  })
 });
 watch(() => route.params.mechanismId, value => {
   console.log(value, 'wwwwww');
@@ -341,6 +341,7 @@ function getDetailInfo () {
       });
     });
     mechanismList.value.forEach(item => {
+      item.parent_grossMargin = Number(item.parent_grossMargin * 100).toFixed(1)
       item.parent_judgmentResult = item.parent_judgmentResult ? item.parent_judgmentResult : '1'
       item.parent_grossMarginEvaluation = item.parent_grossMarginEvaluation ? item.parent_grossMarginEvaluation : '1'
     })
@@ -350,7 +351,29 @@ function getDetailInfo () {
   })
 }
 
+const removeDuplicates = (list) => {
+  return Array.from(
+    list.reduce((map, item) => {
+      const existing = map.get(item.detailId);
 
+      if (!existing) {
+        map.set(item.detailId, { ...item });
+      } else {
+        // 合并逻辑：优先使用有值的字段
+        const merged = {
+          ...existing,
+          approvalComments: existing.approvalComments || item.approvalComments,
+          grossMargin: existing.grossMargin ?? item.grossMargin,
+          grossMarginEvaluation: existing.grossMarginEvaluation || item.grossMarginEvaluation,
+          judgmentResult: existing.judgmentResult || item.judgmentResult
+        };
+        map.set(item.detailId, merged);
+      }
+
+      return map;
+    }, new Map()).values()
+  );
+};
 
 function handleSubmitForm (type) {
   const isTrue = mechanismList.value.every(item => item.parent_judgmentResult == 1 || item.parent_judgmentResult == 2)
@@ -361,15 +384,19 @@ function handleSubmitForm (type) {
   const approvalId = mainForm.value.def1
   const approvalNo = mainForm.value.approveNo
   const taskId = mainForm.value.def3
-  const detailIdList = mechanismList.value.map(item => {
+  const list = mechanismList.value.map(item => {
     return {
       approvalComments: item.parent_approvalComments,
       judgmentResult: item.parent_judgmentResult,
-      detailId: item.id,
+      detailId: item.parent_id,
       grossMargin: Number(item.parent_grossMargin / 100),
       grossMarginEvaluation: item.parent_grossMarginEvaluation,
     }
   })
+  const uniqueList = removeDuplicates(list)
+  const detailIdList = Array.from(
+    new Map(uniqueList.map(item => [item.detailId, item])).values()
+  );
   console.log(detailIdList);
   if (type == 'resolve') {
     detailApprovalTask({
