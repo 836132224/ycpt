@@ -75,10 +75,10 @@
         <el-button type="danger" plain icon="CircleClose" @click="handleSubmitForm('reject')">驳回审批</el-button>
       </el-col>
     </el-row>
-    <el-table :data="mechanismList" row-key="id" ref="tableRef" height="60vh" style="margin-top: 10px;"
+    <el-table :data="mechanismList" row-key="id" ref="tableRef" height="50vh" style="margin-top: 10px;"
       :span-method="objectSpanMethod">
       <el-table-column v-for="value in filteredColumns" :label="value.label" :prop="value.prop" :width="value.width"
-        show-overflow-tooltip align="center">
+        show-overflow-tooltip align="center" :fixed="value.fixed">
         <template #default="scope">
           <div v-if="value.prop != 'parent_grossMargin' && value.prop != 'parent_grossMarginEvaluation'">
             {{ value.formatter(scope.row[value.prop]) }}
@@ -142,13 +142,13 @@
   </div>
 </template>
 
-<script setup name="Mechanism">
+<script setup name="MechanismItem">
 import { listMain, getMain, delMain, addMain, updateMain } from "@/api/pricecontract/main";
 import { detailApprovalTask, rejectApprovalTask } from '@/api/mechanism'
 import FileIcon from '@/assets/icons/file.png';
 import vueOffice from "../../cost/componts/vueOffice.vue";
 import useUserStore from '@/store/modules/user'
-import { ref, watch } from "vue";
+import { onMounted, ref, watch } from "vue";
 import { useRouter, useRoute } from 'vue-router';
 const route = useRoute();
 
@@ -296,12 +296,12 @@ const allColumns = [
     formatter: (v) => offline_result.value.find(item => item.value == v)?.label
   },
   {
-    label: '毛利率', prop: 'parent_grossMargin', visible: { 2: true, 3: true, 1: true },
-    formatter: (v) => Number(v * 100)?.toFixed(2) + '%'
+    label: '毛利率', width: '90px', prop: 'parent_grossMargin', visible: { 2: true, 3: true, 1: true },
+    formatter: (v) => Number(v * 100)?.toFixed(2) + '%', fixed: 'right'
   },
   {
     label: '毛利率评估结果', width: '100px', prop: 'parent_grossMarginEvaluation', visible: { 2: true, 3: true, 1: true },
-    formatter: (v) => offline_result.value.find(item => item.value == v)?.label
+    formatter: (v) => offline_result.value.find(item => item.value == v)?.label, fixed: 'right'
   },
 ];
 
@@ -316,18 +316,14 @@ const filteredColumns = computed(() => {
   }
 });
 
-watch(() => route, (newVal, oldVal) => {
-  if (newVal) {
-    getDetailInfo()
-  }
-}, { deep: true, immediate: true });
-
+onMounted(() => {
+  getDetailInfo()
+})
 function getDetailInfo () {
   pageLoading.value = true
   listMain({ id: route.params.mechanismId }).then(res => {
     console.log(res.rows[0]);
     mainForm.value = res.rows[0];
-    res.rows[0].priceContractApplicationSons.forEach(item => item.judgmentResult = '1')
     expandedKeys.value = res.rows[0].priceContractApplicationSons.map(item => item.id)
     mechanismList.value = res.rows[0].priceContractApplicationSons.flatMap(parent => {
       return parent.priceContractApplicationGrandsons.map(grandson => {
@@ -341,6 +337,11 @@ function getDetailInfo () {
         return merged;
       });
     });
+    mechanismList.value.forEach(item => {
+      item.parent_grossMargin = Number(item.parent_grossMargin * 100).toFixed(2)
+      item.judgmentResult = '1'
+      item.parent_grossMarginEvaluation = '1'
+    })
     console.log(mechanismList.value);
     pageLoading.value = false
     computeSpanMethod()

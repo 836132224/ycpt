@@ -371,9 +371,7 @@ const filterColumns = computed(() => {
 watch(() => route, (newRoute, oldRoute) => {
   if (newRoute?.query.id) {
     console.log(newRoute, 'watch');
-    getInfo(newRoute.query.id)
-  } else {
-    reset()
+    getInfo(route.query.id)
   }
 }, { immediate: true, deep: true });
 // 多选框选中数据
@@ -392,6 +390,7 @@ function reset () {
   proxy.resetForm("mainRef");
   mechanismList.value = []
 }
+reset()
 /** 新增按钮操作 */
 function handleAddMain () {
   proxy.$refs.mainRef.validate((valid) => {

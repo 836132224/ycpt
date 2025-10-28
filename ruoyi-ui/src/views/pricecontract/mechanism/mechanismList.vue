@@ -94,7 +94,7 @@
   </div>
 </template>
 
-<script setup name="Main">
+<script setup name="MechanismList">
 import { listMain, getMain, delMain, addMain, updateMain } from "@/api/pricecontract/main";
 import { ro } from "element-plus/es/locales.mjs";
 import { useRouter } from 'vue-router';
