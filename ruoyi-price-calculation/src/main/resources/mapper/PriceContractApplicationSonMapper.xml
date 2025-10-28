@@ -91,6 +91,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="effectiveEndTime != null "> and effective_end_time = #{effectiveEndTime}</if>
             <if test="remarks != null  and remarks != ''"> and remarks = #{remarks}</if>
             <if test="priceAEvaluation != null  and priceAEvaluation != ''"> and price_a_evaluation = #{priceAEvaluation}</if>
+            <if test="secondHandPriceSum != null  and secondHandPriceSum != ''"> and second_hand_price_sum = #{secondHandPriceSum}</if>
             <if test="secondHandPriceEvaluation != null  and secondHandPriceEvaluation != ''"> and second_hand_price_evaluation = #{secondHandPriceEvaluation}</if>
             <if test="grossMargin != null "> and gross_margin = #{grossMargin}</if>
             <if test="grossMarginEvaluation != null  and grossMarginEvaluation != ''"> and gross_margin_evaluation = #{grossMarginEvaluation}</if>
@@ -145,6 +146,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="effectiveEndTime != null">effective_end_time,</if>
             <if test="remarks != null">remarks,</if>
             <if test="priceAEvaluation != null">price_a_evaluation,</if>
+            <if test="secondHandPriceSum != null">second_hand_price_sum,</if>
             <if test="secondHandPriceEvaluation != null">second_hand_price_evaluation,</if>
             <if test="grossMargin != null">gross_margin,</if>
             <if test="grossMarginEvaluation != null">gross_margin_evaluation,</if>
@@ -194,6 +196,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="effectiveEndTime != null">#{effectiveEndTime},</if>
             <if test="remarks != null">#{remarks},</if>
             <if test="priceAEvaluation != null">#{priceAEvaluation},</if>
+            <if test="secondHandPriceSum != null">#{secondHandPriceSum},</if>
             <if test="secondHandPriceEvaluation != null">#{secondHandPriceEvaluation},</if>
             <if test="grossMargin != null">#{grossMargin},</if>
             <if test="grossMarginEvaluation != null">#{grossMarginEvaluation},</if>
@@ -246,6 +249,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="effectiveEndTime != null">effective_end_time = #{effectiveEndTime},</if>
             <if test="remarks != null">remarks = #{remarks},</if>
             <if test="priceAEvaluation != null">price_a_evaluation = #{priceAEvaluation},</if>
+            <if test="secondHandPriceSum != null">second_hand_price_sum = #{secondHandPriceSum},</if>
             <if test="secondHandPriceEvaluation != null">second_hand_price_evaluation = #{secondHandPriceEvaluation},</if>
             <if test="grossMargin != null">gross_margin = #{grossMargin},</if>
             <if test="grossMarginEvaluation != null">gross_margin_evaluation = #{grossMarginEvaluation},</if>
