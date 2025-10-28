@@ -9,7 +9,7 @@
         </el-col>
         <el-col :xs="24" :sm="24" :md="6" :lg="6" :xl="6">
           <el-form-item label="申请部门">
-            <el-input v-model="userStore.userInfo.dept.approveDeptName" disabled />
+            <el-input v-model="userStore.userInfo.dept.deptName" disabled />
           </el-form-item>
         </el-col>
         <el-col :xs="24" :sm="24" :md="6" :lg="6" :xl="6">
