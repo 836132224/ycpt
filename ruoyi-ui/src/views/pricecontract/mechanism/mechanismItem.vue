@@ -80,29 +80,34 @@
       <el-table-column v-for="value in filteredColumns" :label="value.label" :prop="value.prop" :width="value.width"
         show-overflow-tooltip align="center">
         <template #default="scope">
-          {{ value.formatter(scope.row[value.prop]) }}
-        </template>
-      </el-table-column>
-      <el-table-column label="毛利率" align="center" width="100" fixed="right"
-        v-if="mainForm.def1 != '' && mainForm.def3 != ''" prop="grossMargin">
-        <template #default="scope">
-          <el-input v-model="scope.row.grossMargin" placeholder="请输入毛利率">
-
-          </el-input>
-        </template>
-      </el-table-column>
-      <el-table-column label="毛利率评估结果" align="center" width="80" fixed="right"
-        v-if="mainForm.def1 != '' && mainForm.def3 != ''" prop="grossMarginEvaluation">
-        <template #default="scope">
-          <el-switch v-model="scope.row.grossMarginEvaluation" size="small" active-value="1" inactive-value="2" />
-          <div style="margin-left: 5px;"> {{ scope.row.grossMarginEvaluation == 1 ? '通过' : '不通过' }}</div>
+          <div v-if="value.prop != 'parent_grossMargin' && value.prop != 'parent_grossMarginEvaluation'">
+            {{ value.formatter(scope.row[value.prop]) }}
+          </div>
+          <div v-else-if="value.prop == 'parent_grossMargin'">
+            <div v-if="mainForm.def1 != '' && mainForm.def3 != ''">
+              <el-input v-model="scope.row.parent_grossMargin" />%
+            </div>
+            <div v-else>
+              {{ value.formatter(scope.row[value.prop]) }}
+            </div>
+          </div>
+          <div v-else-if="value.prop == 'parent_grossMarginEvaluation'">
+            <div v-if="mainForm.def1 != '' && mainForm.def3 != ''">
+              <el-switch v-model="scope.row.parent_grossMarginEvaluation" size="small" active-value="1"
+                inactive-value="2" />
+              <div> {{ scope.row.parent_grossMarginEvaluation == 1 ? '通过' : '不通过' }}</div>
+            </div>
+            <div v-else>
+              {{ value.formatter(scope.row[value.prop]) }}
+            </div>
+          </div>
         </template>
       </el-table-column>
       <el-table-column label="是否同意" align="center" width="80" fixed="right"
         v-if="mainForm.def1 != '' && mainForm.def3 != ''" prop="judgmentResult">
         <template #default="scope">
           <el-switch v-model="scope.row.judgmentResult" size="small" active-value="1" inactive-value="2" />
-          <div style="margin-left: 5px;"> {{ scope.row.judgmentResult == 1 ? '同意' : '拒绝' }}</div>
+          <div> {{ scope.row.judgmentResult == 1 ? '同意' : '拒绝' }}</div>
         </template>
       </el-table-column>
       <el-table-column label="意见" align="center" width="100" fixed="right"
@@ -133,61 +138,6 @@
         </template>
       </el-table-column>
     </el-table>
-    <!--<el-table :data="mechanismList" row-key="id" ref="tableRef" :expand-row-keys="expandedKeys" height="60vh"
-      style="margin-top: 10px;">
-      <el-table-column type="selection" width="55" align="center" />
-      <el-table-column type="expand" fixed="left">
-        <template #default="props">
-          <el-table :data="props.row.priceContractApplicationGrandsons" :border="true" row-key="uniqueId"
-            ref="tableProRef" style="width: 100vw;position: sticky;left: 10px;">
-            <el-table-column v-for="value in filterColumns" :label="value.label" :prop="value.prop" :width="value.width"
-              :fixed="value.fixed" show-overflow-tooltip align="center">
-              <template #default="scope">
-                {{ value.formatter(scope.row[value.prop]) }}
-              </template>
-</el-table-column>
-</el-table>
-</template>
-</el-table-column>
-<el-table-column v-for="value in filteredColumns" :label="value.label" :prop="value.prop" :width="value.width"
-  show-overflow-tooltip align="center" :fixed="value.fixed">
-  <template #default="scope">
-          {{ value.formatter(scope.row[value.prop]) }}
-        </template>
-</el-table-column>
-<el-table-column label="是否同意" align="center" width="150" fixed="right"
-  v-if="mainForm.def1 != '' && mainForm.def3 != ''">
-  <template #default="scope">
-          <el-switch v-model="scope.row.judgmentResult" active-value="1" inactive-value="2" />
-          <span style="margin-left: 5px;"> {{ scope.row.judgmentResult == 1 ? '同意' : '拒绝' }}</span>
-        </template>
-</el-table-column>
-<el-table-column label="意见" align="center" width="150" fixed="right" v-if="mainForm.def1 != '' && mainForm.def3 != ''">
-  <template #default="scope">
-          <el-input v-model="scope.row.approvalComments" type="textarea" placeholder="请输入意见" />
-        </template>
-</el-table-column>
-<el-table-column label="意见汇总" align="left" width="150" fixed="right">
-  <template #default="scope">
-          <div style="max-height: 10vh;overflow-y: auto;">
-            <el-tooltip placement="top">
-              <template #content>
-                <p v-for="(item, index) in scope.row.commentList" :key="index">
-                <div>{{ item.split(' ')[0] }}</div>
-                <div>{{ item.split(' ')[1] }} {{ item.split(' ')[2] }} {{ item.split(' ')[3] }}</div>
-                </p>
-              </template>
-  <div>
-    <p v-for="(item, index) in scope.row.commentList" :key="index" style="font-size: 12px;">
-    <div>{{ item.split(' ')[0] }}</div>
-    <div>{{ item.split(' ')[1] }} {{ item.split(' ')[2] }} {{ item.split(' ')[3] }}</div>
-    </p>
-  </div>
-  </el-tooltip>
-  </div>
-  </template>
-</el-table-column>
-</el-table> -->
     <vueOffice v-model:officePreview="officePreview"></vueOffice>
   </div>
 </template>
@@ -224,125 +174,6 @@ const finalJudgmentResult = [
   { value: '4', label: '已删除', color: 'danger' },
 ]
 const mainForm = ref({})
-
-// const allColumns = [
-//   {
-//     label: '业务场景', width: '170px', prop: 'businessScenario', visible: { 2: true, 3: false, 1: false },
-//     formatter: (v) => price_contract_business_scenario.value.find(item => item.value == v)?.label
-//   },
-//   {
-//     label: '客户名称', width: '170px', prop: 'customerName', visible: { 2: true, 3: true, 1: true },
-//     formatter: (v) => v
-//   },
-//   {
-//     label: '终端销售渠道', width: '100px', prop: 'terminalSalesChannel', visible: { 2: true, 3: true, 1: true },
-//     formatter: (v) => v
-//   },
-//   {
-//     label: '申请供货价', width: '80px', prop: 'appliedSupplyPrice', visible: { 2: true, 3: true, 1: true },
-//     formatter: (v) => Number(v)?.toFixed(2)
-//   },
-//   {
-//     label: '申请供货折扣率', width: '80px', prop: 'appliedSupplyDiscount', visible: { 2: true, 3: true, 1: true },
-//     formatter: (v) => Number(v * 100)?.toFixed(2) + '%'
-//   },
-//   {
-//     label: '配赠类型', prop: 'incentiveType', width: '100px', visible: { 2: false, 3: true, 1: false },
-//     formatter: (v) => offline_gift_type.value.find(item => item.value == v)?.label
-//   },
-//   {
-//     label: '配赠比例', prop: 'incentiveRatio', visible: { 2: false, 3: true, 1: false },
-//     formatter: (v) => Number(v * 100)?.toFixed(2) + '%'
-//   },
-//   {
-//     label: '返利方式', prop: 'rebateMethod', visible: { 2: false, 3: true, 1: true },
-//     formatter: (v) => offline_rebate_method.value.find(item => item.value == v)?.label
-//   },
-//   {
-//     label: '返货比例', prop: 'rebateGoodsRatio', visible: { 2: false, 3: true, 1: true },
-//     formatter: (v) => Number(v * 100)?.toFixed(2) + '%'
-//   },
-//   {
-//     label: '返现金额', prop: 'rebateCashAmount', visible: { 2: false, 3: false, 1: true },
-//     formatter: (v) => Number(v)?.toFixed(2)
-//   },
-//   {
-//     label: '申请终端销售政策', width: '150px', prop: 'appliedTerminalPolicy', visible: { 2: false, 3: true, 1: false },
-//     formatter: (v) => v
-//   },
-//   {
-//     label: '供货底价', prop: 'supplyFloorPrice', visible: { 2: true, 3: true, 1: true },
-//     formatter: (v) => Number(v)?.toFixed(2)
-//   },
-//   {
-//     label: '供货底价折扣率', width: '80px', prop: 'supplyFloorDiscountRate', visible: { 2: true, 3: true, 1: true },
-//     formatter: (v) => Number(v * 100)?.toFixed(2) + '%'
-//   },
-//   {
-//     label: '经销商毛保比例', width: '80px', prop: 'distributorGrossMarginGuarantee', visible: { 2: true, 3: true, 1: true },
-//     formatter: (v) => Number(v * 100)?.toFixed(2) + '%'
-//   },
-//   {
-//     label: '渠道商毛保比例', width: '80px', prop: 'channelPartnerGrossMarginGuarantee', visible: { 2: false, 3: true, 1: true },
-//     formatter: (v) => Number(v * 100)?.toFixed(2) + '%'
-//   },
-//   {
-//     label: '满足毛保要求的最低价格', width: '80px', prop: 'minPriceForGmg', visible: { 2: false, 3: true, 1: true },
-//     formatter: (v) => Number(v)?.toFixed(2)
-//   },
-//   {
-//     label: '申请终端销售价-日常', width: '80px', prop: 'appliedDailyRetailPrice', visible: { 2: true, 3: false, 1: true },
-//     formatter: (v) => Number(v)?.toFixed(2)
-//   },
-//   {
-//     label: '申请终端销售机制-日常', width: '170px', prop: 'appliedDailyMechanism', visible: { 2: true, 3: false, 1: true },
-//     formatter: (v) => v
-//   },
-//   {
-//     label: '申请终端销售价-大促', width: '80px', prop: 'appliedPromoRetailPrice', visible: { 2: true, 3: false, 1: true },
-//     formatter: (v) => Number(v)?.toFixed(2)
-//   },
-//   {
-//     label: '申请终端销售机制-大促', width: '170px', prop: 'appliedPromoMechanism', visible: { 2: true, 3: false, 1: true },
-//     formatter: (v) => v
-//   },
-//   {
-//     label: '执行开始时间', width: '100px', prop: 'effectiveStartTime', visible: { 2: true, 3: true, 1: true },
-//     formatter: (v) => v
-//   },
-//   {
-//     label: '执行结束时间', width: '100px', prop: 'effectiveEndTime', visible: { 2: true, 3: true, 1: true },
-//     formatter: (v) => v
-//   },
-//   {
-//     label: '备注', prop: 'remarks', visible: { 2: true, 3: true, 1: true },
-//     formatter: (v) => v
-//   },
-//   {
-//     label: 'A价评估结果', width: '100px', prop: 'priceAEvaluation', visible: { 2: true, 3: false, 1: true },
-//     formatter: (v) => offline_result.value.find(item => item.value == v)?.label
-//   },
-//   {
-//     label: '二手价合计', width: '100px', prop: 'secondHandPriceSum', visible: { 2: true, 3: true, 1: true },
-//     formatter: (v) => Number(v)?.toFixed(2)
-//   },
-//   {
-//     label: '二手价评估结果', width: '100px', prop: 'secondHandPriceEvaluation', visible: { 2: true, 3: true, 1: true },
-//     formatter: (v) => offline_result.value.find(item => item.value == v)?.label
-//   },
-//   {
-//     label: '毛利率', prop: 'grossMargin', visible: { 2: true, 3: true, 1: true },
-//     formatter: (v) => Number(v * 100)?.toFixed(2) + '%'
-//   },
-//   {
-//     label: '毛利率评估结果', width: '100px', prop: 'grossMarginEvaluation', visible: { 2: true, 3: true, 1: true },
-//     formatter: (v) => offline_result.value.find(item => item.value == v)?.label
-//   },
-//   // {
-//   //   label: '意见汇总', width: '100px', prop: 'summary', visible: { 2: true, 3: true, 1: true },
-//   //   formatter: (v) => v
-//   // }
-// ];
 const allColumns = [
   {
     label: '业务场景', width: '170px', prop: 'parent_businessScenario', visible: { 2: true, 3: false, 1: false },
@@ -478,29 +309,13 @@ const allColumns = [
 
 // 根据当前渠道筛选可见列
 const filteredColumns = computed(() => {
-  return allColumns.filter(col => col.visible[mainForm.value.channel]);
+  if (userStore.roles.includes('financialanalysismanager')) {
+    return allColumns.filter(col => col.visible[mainForm.value.channel])
+  } else {
+    return allColumns.filter(col => col.visible[mainForm.value.channel] && col.prop != 'parent_grossMargin')
+  }
 });
-// const tableColumns = [
-//   { label: '产品编码', width: '130px', prop: 'productCode', visible: { 2: true, 3: true, 1: true }, formatter: (v) => v },
-//   { label: '产品名称', width: '200px', prop: 'productName', visible: { 2: true, 3: true, 1: true }, formatter: (v) => v },
-//   { label: '产品规格', width: '110px', prop: 'productSpec', visible: { 2: true, 3: true, 1: true }, formatter: (v) => v },
-//   {
-//     label: '产品性质', prop: 'productNature', visible: { 2: true, 3: true, 1: true }, formatter: (v) => price_contract_product_nature.value.find(item => item.value == v)?.label
-//   },
-//   { label: '零售价', prop: 'retailPrice', visible: { 2: true, 3: true, 1: true }, formatter: (v) => Number(v)?.toFixed(2) },
-//   { label: '数量', prop: 'quantity', visible: { 2: true, 3: true, 1: true }, formatter: (v) => v },
-//   { label: '原供货价', prop: 'originalSupplyPrice', visible: { 2: true, 3: false, 1: false }, formatter: (v) => Number(v)?.toFixed(2) },
-//   { label: '原供货折扣', prop: 'originalSupplyDiscount', visible: { 2: true, 3: false, 1: false }, formatter: (v) => Number(v * 100)?.toFixed(2) + '%' },
-//   { label: '申请单位供货价', prop: 'appliedSupplyPrice', visible: { 2: true, 3: true, 1: true }, formatter: (v) => Number(v)?.toFixed(2) },
-//   { label: '申请单位供货折扣率', prop: 'appliedSupplyDiscount', visible: { 2: true, 3: true, 1: true }, formatter: (v) => Number(v * 100)?.toFixed(2) + '%' },
-//   { label: '库存总量', prop: 'totalInventory', visible: { 2: true, 3: false, 1: false }, formatter: (v) => v },
-//   { label: '目标销售量', prop: 'targetSalesVolume', visible: { 2: true, 3: false, 1: false }, formatter: (v) => v, },
-//   { label: 'A价', prop: 'priceA', visible: { 2: true, 3: false, 1: true }, formatter: (v) => Number(v)?.toFixed(2) },
-//   { label: '二手价', prop: 'secondHandPrice', visible: { 2: true, 3: true, 1: true }, formatter: (v) => Number(v)?.toFixed(2) },
-// ]
-// const filterColumns = computed(() => {
-//   return tableColumns.filter(col => col.visible[mainForm.value.channel]);
-// });
+
 watch(() => route, (newVal, oldVal) => {
   if (newVal) {
     getDetailInfo()
@@ -514,24 +329,15 @@ function getDetailInfo () {
     mainForm.value = res.rows[0];
     res.rows[0].priceContractApplicationSons.forEach(item => item.judgmentResult = '1')
     expandedKeys.value = res.rows[0].priceContractApplicationSons.map(item => item.id)
-    // mechanismList.value = res.rows[0].priceContractApplicationSons.map(item => ({
-    //   ...item
-    // }))
     mechanismList.value = res.rows[0].priceContractApplicationSons.flatMap(parent => {
       return parent.priceContractApplicationGrandsons.map(grandson => {
-        // 创建一个新对象，合并父子数据
         const merged = {};
-
-        // 添加父级字段（可以添加前缀避免冲突）
         Object.keys(parent).forEach(key => {
           if (key !== 'priceContractApplicationGrandsons') {
             merged[`parent_${key}`] = parent[key];
           }
         });
-
-        // 添加子级字段
         Object.assign(merged, grandson);
-
         return merged;
       });
     });
@@ -556,7 +362,9 @@ function handleSubmitForm (type) {
     return {
       approvalComments: item.approvalComments,
       judgmentResult: item.judgmentResult,
-      detailId: item.id
+      detailId: item.id,
+      grossMargin: Number(item.parent_grossMargin / 100).toFixed(4),
+      grossMarginEvaluation: item.parent_grossMarginEvaluation,
     }
   })
   console.log(detailIdList);
@@ -614,9 +422,6 @@ const spanArr = ref([])
 // 计算行合并的方法
 const computeSpanMethod = () => {
   const spanArrTemp = []
-  let pos = 0
-
-  // 按 parent_id 分组
   const groups = {}
   mechanismList.value.forEach((item, index) => {
     const parentId = item.parent_id
@@ -629,18 +434,14 @@ const computeSpanMethod = () => {
   mechanismList.value.forEach(() => {
     spanArrTemp.push(0)
   })
-  // 设置合并行数
   Object.values(groups).forEach(group => {
     console.log(group);
     if (group.length > 1) {
-      // 第一个元素设置合并行数
       spanArrTemp[group[0]] = group.length
-      // 其他元素设置为0，表示被合并
       for (let i = 1; i < group.length; i++) {
         spanArrTemp[group[i]] = 0
       }
     } else {
-      // 单独一行，不合并
       spanArrTemp[group[0]] = 1
     }
   })
@@ -650,17 +451,12 @@ const computeSpanMethod = () => {
 
 // 表格合并方法
 const objectSpanMethod = ({ row, column, rowIndex, columnIndex }) => {
-  // console.log(row, column, rowIndex, columnIndex);
-  // console.log(column.property);
-
   if (!column.property.includes('parent_')) {
-    // 选择列不合并
     return {
       rowspan: 1,
       colspan: 1
     }
   }
-
   if (spanArr.value[rowIndex] > 0) {
     return {
       rowspan: spanArr.value[rowIndex],
@@ -672,7 +468,6 @@ const objectSpanMethod = ({ row, column, rowIndex, columnIndex }) => {
       colspan: 0
     }
   }
-
   return {
     rowspan: 1,
     colspan: 1
