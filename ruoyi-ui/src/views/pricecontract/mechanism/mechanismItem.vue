@@ -315,7 +315,7 @@ const filteredColumns = computed(() => {
   if (userStore.roles.includes('financialanalysismanager')) {
     return allColumns.filter(col => col.visible[mainForm.value.channel])
   } else {
-    return allColumns.filter(col => col.visible[mainForm.value.channel])
+    return allColumns.filter(col => col.visible[mainForm.value.channel] && col.prop != 'parent_grossMargin')
   }
 });
 watch(() => route.params.mechanismId, value => {
