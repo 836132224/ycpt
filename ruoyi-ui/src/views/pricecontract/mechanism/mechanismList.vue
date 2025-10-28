@@ -38,8 +38,9 @@
     </el-row>
 
     <el-table v-loading="loading" :data="mainList" @selection-change="handleSelectionChange">
-      <el-table-column type="selection" width="55" align="center" />
+      <!-- <el-table-column type="selection" width="55" align="center" /> -->
       <el-table-column label="审批编号" align="center" prop="approveNo" />
+      <el-table-column label="申请人" align="center" prop="nickName" />
       <el-table-column label="申请部门名称" align="center" prop="approveDeptName" />
       <el-table-column label="渠道" align="center" prop="channel">
         <template #default="scope">
@@ -150,6 +151,22 @@ function getList () {
   loading.value = true;
   listMain(queryParams.value).then(response => {
     mainList.value = response.rows;
+    // mainList.value = response.rows.flatMap(parent => {
+    //   return parent.priceContractApplicationSons.map(grandson => {
+    //     // 创建一个新对象，合并父子数据
+    //     const merged = {};
+    //     // 添加父级字段（可以添加前缀避免冲突）
+    //     Object.keys(parent).forEach(key => {
+    //       if (key !== 'priceContractApplicationSons') {
+    //         merged[`parent_${key}`] = parent[key];
+    //       }
+    //     });
+    //     // 添加子级字段
+    //     Object.assign(merged, grandson);
+    //     return merged;
+    //   });
+    // });
+    console.log(mainList.value);
     total.value = response.total;
     loading.value = false;
   });
@@ -264,7 +281,7 @@ function handleDelete (row) {
 function handleExport () {
   proxy.download('pricecontract/main/export', {
     ...queryParams.value
-  }, `main_${new Date().getTime()}.xlsx`)
+  }, `合同价格测算表_${new Date().getTime()}.xlsx`)
 }
 function handleView (row) {
   console.log(row);

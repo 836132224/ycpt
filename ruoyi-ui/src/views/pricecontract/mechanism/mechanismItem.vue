@@ -83,6 +83,21 @@
           {{ value.formatter(scope.row[value.prop]) }}
         </template>
       </el-table-column>
+      <el-table-column label="毛利率" align="center" width="100" fixed="right"
+        v-if="mainForm.def1 != '' && mainForm.def3 != ''" prop="grossMargin">
+        <template #default="scope">
+          <el-input v-model="scope.row.grossMargin" placeholder="请输入毛利率">
+
+          </el-input>
+        </template>
+      </el-table-column>
+      <el-table-column label="毛利率评估结果" align="center" width="80" fixed="right"
+        v-if="mainForm.def1 != '' && mainForm.def3 != ''" prop="grossMarginEvaluation">
+        <template #default="scope">
+          <el-switch v-model="scope.row.grossMarginEvaluation" size="small" active-value="1" inactive-value="2" />
+          <div style="margin-left: 5px;"> {{ scope.row.grossMarginEvaluation == 1 ? '通过' : '不通过' }}</div>
+        </template>
+      </el-table-column>
       <el-table-column label="是否同意" align="center" width="80" fixed="right"
         v-if="mainForm.def1 != '' && mainForm.def3 != ''" prop="judgmentResult">
         <template #default="scope">
@@ -636,7 +651,7 @@ const computeSpanMethod = () => {
 // 表格合并方法
 const objectSpanMethod = ({ row, column, rowIndex, columnIndex }) => {
   // console.log(row, column, rowIndex, columnIndex);
-  console.log(column.property);
+  // console.log(column.property);
 
   if (!column.property.includes('parent_')) {
     // 选择列不合并
