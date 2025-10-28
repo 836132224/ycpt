@@ -142,6 +142,31 @@
     <priceContractProduct v-model:title="title" v-model:open="productopen" v-model:editForm="editproductForm"
       @submitForm="submitProForm" ref="productRef" />
     <vueOffice v-model:officePreview="officePreview"></vueOffice>
+
+    <!-- 导入对话框 -->
+    <el-dialog :title="upload.title" v-model="upload.open" width="400px" append-to-body>
+      <el-upload ref="uploadFileRef" :limit="1" accept=".xlsx, .xls" :headers="upload.headers"
+        :action="upload.url + '?updateSupport=' + (upload.updateSupport ? 1 : 0)" :disabled="upload.isUploading"
+        :on-progress="handleFileUploadProgress" :on-success="handleFileSuccess" :on-error="handleFileError"
+        :auto-upload="true" :show-file-list="true" drag>
+        <el-icon class="el-icon--upload"><upload-filled /></el-icon>
+        <div class="el-upload__text">将文件拖到此处，或<em>点击上传</em></div>
+        <template #tip>
+          <div class="el-upload__tip text-center">
+            <span>仅允许导入xls、xlsx格式文件。</span>
+            <el-link type="primary" :underline="false" style="font-size:12px;vertical-align: baseline;"
+              @click="importTemp">下载模板</el-link>
+          </div>
+        </template>
+      </el-upload>
+      <template #footer>
+        <div class="dialog-footer">
+          <el-button type="primary" @click="submitFileForm">确 定</el-button>
+          <el-button @click="cancelUpload">关 闭</el-button>
+        </div>
+      </template>
+    </el-dialog>
+
   </div>
 </template>
 
@@ -193,6 +218,8 @@ const officePreview = ref({
   imageOpen: false,
   currprevImg: []
 })
+// 导入相关变量
+const uploadFileRef = ref(null);
 const upload = reactive({
   // 是否显示弹出层（用户导入）
   open: false,
@@ -322,18 +349,18 @@ const allColumns = [
     label: 'A价评估结果', width: '100px', prop: 'priceAEvaluation', visible: { 2: true, 3: false, 1: true },
     formatter: (v) => offline_result.value.find(item => item.value == v)?.label
   },
-  {
-    label: '二手价合计', width: '100px', prop: 'secondHandPriceSum', visible: { 2: true, 3: true, 1: true },
-    formatter: (v) => Number(v)?.toFixed(1)
-  },
+  // {
+  //   label: '二手价合计', width: '100px', prop: 'secondHandPriceSum', visible: { 2: true, 3: true, 1: true },
+  //   formatter: (v) => Number(v)?.toFixed(1)
+  // },
   {
     label: '二手价评估结果', width: '100px', prop: 'secondHandPriceEvaluation', visible: { 2: true, 3: true, 1: true },
     formatter: (v) => offline_result.value.find(item => item.value == v)?.label
   },
-  {
-    label: '毛利率', prop: 'grossMargin', visible: { 2: true, 3: true, 1: true },
-    formatter: (v) => Number(v * 100)?.toFixed(1) + '%'
-  },
+  // {
+  //   label: '毛利率', prop: 'grossMargin', visible: { 2: true, 3: true, 1: true },
+  //   formatter: (v) => Number(v * 100)?.toFixed(1) + '%'
+  // },
   {
     label: '毛利率评估结果', width: '100px', prop: 'grossMarginEvaluation', visible: { 2: true, 3: true, 1: true },
     formatter: (v) => offline_result.value.find(item => item.value == v)?.label
