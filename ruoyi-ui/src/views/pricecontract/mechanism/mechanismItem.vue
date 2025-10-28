@@ -353,7 +353,7 @@ function getDetailInfo () {
 
 
 function handleSubmitForm (type) {
-  const isTrue = mechanismList.value.every(item => item.judgmentResult == 1 || item.judgmentResult == 2)
+  const isTrue = mechanismList.value.every(item => item.parent_judgmentResult == 1 || item.parent_judgmentResult == 2)
   if (!isTrue) {
     proxy.$modal.msgError('请选择审批结果');
     return
