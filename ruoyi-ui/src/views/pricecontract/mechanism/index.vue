@@ -540,10 +540,10 @@ function handleSubmitForm (type) {
       const rebateMethod = mechanismList.value.filter(item => item.rebateMethod == 1 || item.rebateMethod == 4)
       const isTrue = rebateMethod.every(item => item.priceContractApplicationGrandsons.filter(child => child.productNature == '3').length > 0)
       console.log(isTrue);
-      if (!isTrue) {
-        proxy.$modal.msgError('当返利方式选了返货/返货返现，产品详情表必须添加产品性质为货返品的产品！');
-        return;
-      }
+      // if (!isTrue) {
+      //   proxy.$modal.msgError('当返利方式选了返货/返货返现，产品详情表必须添加产品性质为货返品的产品！');
+      //   return;
+      // }
       submitLoading.value = true
       if (type == 'calculate') {
         const obj = {
