@@ -125,12 +125,12 @@ public class PriceContractApplicationSonController extends BaseController
     {
 
         // excel 读取表头
-        ExcelUtil<PriceContractApplicationSonImport> util = new ExcelUtil<PriceContractApplicationSonImport>(PriceContractApplicationSonImport.class);
-        util.createSubHead();
-
-        if (headList.size() < 2) {
-            throw new IllegalArgumentException("导入文件格式不正确，请检查是否包含子表头");
-        }
+//        ExcelUtil<PriceContractApplicationSonImport> util = new ExcelUtil<PriceContractApplicationSonImport>(PriceContractApplicationSonImport.class);
+//        util.createSubHead();
+//
+//        if (headList.size() < 2) {
+//            throw new IllegalArgumentException("导入文件格式不正确，请检查是否包含子表头");
+//        }
 
 
 
