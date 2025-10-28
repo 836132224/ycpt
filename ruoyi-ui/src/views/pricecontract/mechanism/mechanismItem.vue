@@ -69,6 +69,12 @@
     </el-form>
     <el-row :gutter="10" class="mb8" style="margin-top: 10px;justify-content: flex-end;" v-if="isShowSubmitButton">
       <el-col :span="1.5">
+        <el-button type="primary" plain icon="CircleCheck" @click="handleBatch('1')">批量同意</el-button>
+      </el-col>
+      <el-col :span="1.5">
+        <el-button type="danger" plain icon="CircleClose" @click="handleBatch('2')">批量拒绝</el-button>
+      </el-col>
+      <el-col :span="1.5">
         <el-button type="primary" plain icon="CircleCheck" @click="handleSubmitForm('resolve')">提交审批</el-button>
       </el-col>
       <el-col :span="1.5">
@@ -76,7 +82,8 @@
       </el-col>
     </el-row>
     <el-table :data="mechanismList" row-key="id" ref="tableRef" height="50vh" style="margin-top: 10px;"
-      :span-method="objectSpanMethod">
+      :span-method="objectSpanMethod" @selection-change="handleSelectionChange">
+      <el-table-column type="selection" width="55" align="center" />
       <el-table-column v-for="value in filteredColumns" :label="value.label" :prop="value.prop" :width="value.width"
         show-overflow-tooltip align="center" :fixed="value.fixed">
         <template #default="scope">
@@ -87,48 +94,44 @@
             <div v-if="mainForm.def1 != '' && mainForm.def3 != ''">
               <el-input v-model="scope.row.parent_grossMargin" />%
             </div>
-            <div v-else>
-              {{ value.formatter(scope.row[value.prop]) }}
-            </div>
+            <div v-else> {{ value.formatter(scope.row[value.prop]) }} </div>
           </div>
           <div v-else-if="value.prop == 'parent_grossMarginEvaluation'">
-            <div v-if="mainForm.def1 != '' && mainForm.def3 != ''">
+            <div
+              v-if="mainForm.def1 != '' && mainForm.def3 != '' && userStore.roles.includes('financialanalysismanager')">
               <el-switch v-model="scope.row.parent_grossMarginEvaluation" size="small" active-value="1"
                 inactive-value="2" />
-              <div> {{ scope.row.parent_grossMarginEvaluation == 1 ? '通过' : '不通过' }}</div>
+              <div> {{ value.formatter(scope.row[value.prop]) }} </div>
             </div>
-            <div v-else>
-              {{ value.formatter(scope.row[value.prop]) }}
-            </div>
+            <div v-else> {{ value.formatter(scope.row[value.prop]) }} </div>
           </div>
         </template>
       </el-table-column>
       <el-table-column label="是否同意" align="center" width="80" fixed="right"
-        v-if="mainForm.def1 != '' && mainForm.def3 != ''" prop="judgmentResult">
+        v-if="mainForm.def1 != '' && mainForm.def3 != ''" prop="parent_judgmentResult">
         <template #default="scope">
-          <el-switch v-model="scope.row.judgmentResult" size="small" active-value="1" inactive-value="2" />
-          <div> {{ scope.row.judgmentResult == 1 ? '同意' : '拒绝' }}</div>
+          <el-switch v-model="scope.row.parent_judgmentResult" size="small" active-value="1" inactive-value="2" />
+          <div> {{ scope.row.parent_judgmentResult == 1 ? '同意' : '拒绝' }}</div>
         </template>
       </el-table-column>
       <el-table-column label="意见" align="center" width="100" fixed="right"
-        v-if="mainForm.def1 != '' && mainForm.def3 != ''" prop="approvalComments">
+        v-if="mainForm.def1 != '' && mainForm.def3 != ''" prop="parent_approvalComments">
         <template #default="scope">
-          <el-input v-model="scope.row.approvalComments" type="textarea" placeholder="请输入意见" />
+          <el-input v-model="scope.row.parent_approvalComments" type="textarea" placeholder="请输入意见" />
         </template>
       </el-table-column>
-      <el-table-column label="意见汇总" align="left" width="100" fixed="right"
-        v-if="mainForm.def1 != '' && mainForm.def3 != ''" prop="commentList">
+      <el-table-column label="意见汇总" align="left" width="100" fixed="right" prop="parent_commentList">
         <template #default="scope">
           <div style="max-height: 10vh;overflow-y: auto;">
             <el-tooltip placement="top">
               <template #content>
-                <p v-for="(item, index) in scope.row.commentList" :key="index">
+                <p v-for="(item, index) in scope.row.parent_commentList" :key="index">
                 <div>{{ item.split(' ')[0] }}</div>
                 <div>{{ item.split(' ')[1] }} {{ item.split(' ')[2] }} {{ item.split(' ')[3] }}</div>
                 </p>
               </template>
               <div>
-                <p v-for="(item, index) in scope.row.commentList" :key="index" style="font-size: 10px;">
+                <p v-for="(item, index) in scope.row.parent_commentList" :key="index" style="font-size: 10px;">
                 <div>{{ item.split(' ')[0] }}</div>
                 <div>{{ item.split(' ')[1] }} {{ item.split(' ')[2] }} {{ item.split(' ')[3] }}</div>
                 </p>
@@ -315,10 +318,10 @@ const filteredColumns = computed(() => {
     return allColumns.filter(col => col.visible[mainForm.value.channel] && col.prop != 'parent_grossMargin')
   }
 });
-
-onMounted(() => {
-  getDetailInfo()
-})
+watch(() => route.params.mechanismId, value => {
+  console.log(value, 'wwwwww');
+  if (value) getDetailInfo()
+}, { deep: true, immediate: true })
 function getDetailInfo () {
   pageLoading.value = true
   listMain({ id: route.params.mechanismId }).then(res => {
@@ -339,8 +342,8 @@ function getDetailInfo () {
     });
     mechanismList.value.forEach(item => {
       item.parent_grossMargin = Number(item.parent_grossMargin * 100).toFixed(2)
-      item.judgmentResult = '1'
-      item.parent_grossMarginEvaluation = '1'
+      item.parent_judgmentResult = item.parent_judgmentResult ? item.parent_judgmentResult : '1'
+      item.parent_grossMarginEvaluation = item.parent_grossMarginEvaluation ? item.parent_grossMarginEvaluation : '1'
     })
     console.log(mechanismList.value);
     pageLoading.value = false
@@ -361,8 +364,8 @@ function handleSubmitForm (type) {
   const taskId = mainForm.value.def3
   const detailIdList = mechanismList.value.map(item => {
     return {
-      approvalComments: item.approvalComments,
-      judgmentResult: item.judgmentResult,
+      approvalComments: item.parent_approvalComments,
+      judgmentResult: item.parent_judgmentResult,
       detailId: item.id,
       grossMargin: Number(item.parent_grossMargin / 100).toFixed(4),
       grossMarginEvaluation: item.parent_grossMarginEvaluation,
@@ -431,12 +434,10 @@ const computeSpanMethod = () => {
     }
     groups[parentId].push(index)
   })
-  console.log(groups);
   mechanismList.value.forEach(() => {
     spanArrTemp.push(0)
   })
   Object.values(groups).forEach(group => {
-    console.log(group);
     if (group.length > 1) {
       spanArrTemp[group[0]] = group.length
       for (let i = 1; i < group.length; i++) {
@@ -447,12 +448,11 @@ const computeSpanMethod = () => {
     }
   })
   spanArr.value = spanArrTemp
-  console.log(spanArr.value);
 }
 
 // 表格合并方法
 const objectSpanMethod = ({ row, column, rowIndex, columnIndex }) => {
-  if (!column.property.includes('parent_')) {
+  if (!column.property?.includes('parent_')) {
     return {
       rowspan: 1,
       colspan: 1
@@ -473,6 +473,23 @@ const objectSpanMethod = ({ row, column, rowIndex, columnIndex }) => {
     rowspan: 1,
     colspan: 1
   }
+}
+const ids = ref([])
+function handleSelectionChange (selection) {
+  console.log(selection);
+  ids.value = selection.map(item => item.parent_id)
+  ids.value = [...new Set(ids.value)]
+}
+function handleBatch (type) {
+  if (ids.value.length == 0) {
+    proxy.$modal.msgError('请先勾选');
+    return
+  }
+  mechanismList.value.forEach(item => {
+    if (ids.value.includes(item.parent_id)) {
+      item.parent_judgmentResult = type
+    }
+  })
 }
 </script>
 <style scoped lang="scss">

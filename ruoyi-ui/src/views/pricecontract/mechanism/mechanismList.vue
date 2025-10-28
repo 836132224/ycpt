@@ -39,7 +39,13 @@
 
     <el-table v-loading="loading" :data="mainList" @selection-change="handleSelectionChange">
       <!-- <el-table-column type="selection" width="55" align="center" /> -->
-      <el-table-column label="审批编号" align="center" prop="approveNo" />
+      <el-table-column label="审批编号" align="center" prop="approveNo">
+        <template #default="scope">
+          <el-button link type="primary" @click="handleView(scope.row)">
+            {{ scope.row.approveNo }}
+          </el-button>
+        </template>
+      </el-table-column>
       <el-table-column label="申请人" align="center" prop="nickName" />
       <el-table-column label="申请部门名称" align="center" prop="approveDeptName" />
       <el-table-column label="渠道" align="center" prop="channel">
@@ -82,7 +88,7 @@
       </el-table-column>
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template #default="scope">
-          <el-button link type="primary" icon="View" @click="handleView(scope.row)">查看</el-button>
+          <!-- <el-button link type="primary" icon="View" @click="handleView(scope.row)">查看</el-button> -->
           <el-button link type="primary" icon="View" @click="handleEdit(scope.row)"
             v-if="scope.row.def1 == ''">编辑</el-button>
         </template>
@@ -283,7 +289,7 @@ function handleExport () {
   }, `合同价格测算表_${new Date().getTime()}.xlsx`)
 }
 function handleView (row) {
-  console.log(row);
+  console.log(row, 'to view');
   router.push({
     path: '/pricecontract/mechanism-item/mechanism/' + row.id,
   })
