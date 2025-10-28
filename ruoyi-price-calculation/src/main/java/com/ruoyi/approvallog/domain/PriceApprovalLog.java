@@ -92,6 +92,26 @@ public class PriceApprovalLog extends BaseEntity
     /** 任务id */
     private String taskId;
 
+    private String grossMargin;
+
+    private String grossMarginEvaluation;
+
+    public String getGrossMargin() {
+        return grossMargin;
+    }
+
+    public void setGrossMargin(String grossMargin) {
+        this.grossMargin = grossMargin;
+    }
+
+    public String getGrossMarginEvaluation() {
+        return grossMarginEvaluation;
+    }
+
+    public void setGrossMarginEvaluation(String grossMarginEvaluation) {
+        this.grossMarginEvaluation = grossMarginEvaluation;
+    }
+
     private List<JSONObject> detailIdList;
 
     private List<String> commentList;

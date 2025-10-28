@@ -1,5 +1,6 @@
 package com.ruoyi.approvallog.service.impl;
 
+import java.math.BigDecimal;
 import java.text.SimpleDateFormat;
 import java.util.*;
 
@@ -14,7 +15,9 @@ import com.ruoyi.common.utils.SecurityUtils;
 import com.ruoyi.feishu.config.FeishuConfig;
 import com.ruoyi.feishu.service.FeishuApprovalService;
 import com.ruoyi.pricecontract.domain.PriceContractApplicationMain;
+import com.ruoyi.pricecontract.service.IPriceContractApplicationMainService;
 import com.ruoyi.pricecontractson.domain.PriceContractApplicationSon;
+import com.ruoyi.pricecontractson.service.IPriceContractApplicationSonService;
 import com.ruoyi.system.mapper.SysUserMapper;
 import netscape.javascript.JSObject;
 import org.springframework.beans.BeanUtils;
@@ -46,6 +49,9 @@ public class PriceApprovalLogServiceImpl implements IPriceApprovalLogService
 
     @Autowired
     private FeishuConfig feishuConfig;
+
+    @Autowired
+    private IPriceContractApplicationSonService priceContractApplicationSonService;
 
     /**
      * 查询流程审批日志
@@ -144,6 +150,22 @@ public class PriceApprovalLogServiceImpl implements IPriceApprovalLogService
         for (int i = 0; i < detailIdList.size(); i++) {
             JSONObject jsonObject = detailIdList.get(i);
             String detailId = jsonObject.getString("detailId");
+            BigDecimal grossMargin = jsonObject.getBigDecimal("grossMargin");
+            if (grossMargin == null) {
+                grossMargin = BigDecimal.ZERO;
+            }
+            //毛利率评估结果
+            String grossMarginEvaluation = jsonObject.getString("grossMarginEvaluation");
+            if (grossMarginEvaluation == null) {
+                grossMarginEvaluation = "";
+            }
+
+            PriceContractApplicationSon priceContractApplicationSon = new PriceContractApplicationSon();
+            priceContractApplicationSon.setId(Long.valueOf(detailId));
+            priceContractApplicationSon.setGrossMargin(grossMargin);
+            priceContractApplicationSon.setGrossMarginEvaluation(grossMarginEvaluation);
+            priceContractApplicationSonService.updatePriceContractApplicationSon(priceContractApplicationSon);
+
             String approvalComments = jsonObject.getString("approvalComments");
             String judgmentResult = jsonObject.getString("judgmentResult");
             BeanUtils.copyProperties(priceApprovalLog,approvalLog);
@@ -178,6 +200,21 @@ public class PriceApprovalLogServiceImpl implements IPriceApprovalLogService
         for (int i = 0; i < detailIdList.size(); i++) {
             JSONObject jsonObject = detailIdList.get(i);
             String detailId = jsonObject.getString("detailId");
+            BigDecimal grossMargin = jsonObject.getBigDecimal("grossMargin");
+            if (grossMargin == null) {
+                grossMargin = BigDecimal.ZERO;
+            }
+            //毛利率评估结果
+            String grossMarginEvaluation = jsonObject.getString("grossMarginEvaluation");
+            if (grossMarginEvaluation == null) {
+                grossMarginEvaluation = "";
+            }
+
+            PriceContractApplicationSon priceContractApplicationSon = new PriceContractApplicationSon();
+            priceContractApplicationSon.setId(Long.valueOf(detailId));
+            priceContractApplicationSon.setGrossMargin(grossMargin);
+            priceContractApplicationSon.setGrossMarginEvaluation(grossMarginEvaluation);
+            priceContractApplicationSonService.updatePriceContractApplicationSon(priceContractApplicationSon);
             String approvalComments = jsonObject.getString("approvalComments");
             String judgmentResult = jsonObject.getString("judgmentResult");
             BeanUtils.copyProperties(priceApprovalLog,approvalLog);
