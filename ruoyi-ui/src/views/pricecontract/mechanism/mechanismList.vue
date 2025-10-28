@@ -59,7 +59,8 @@
         </template>
       </el-table-column>
       <el-table-column label="业务背景" align="center" prop="businessBackground" />
-      <el-table-column label="最终评判结果" align="center" prop="finalJudgmentResult">
+      <!-- <el-table-column label="最终评判结果" align="center" prop="" /> -->
+      <el-table-column label="审批状态" align="center" prop="finalJudgmentResult">
         <template #default="scope">
           <el-tag :type="finalJudgmentResult.find(item => item.value == scope.row.finalJudgmentResult)?.color"
             v-if="finalJudgmentResult.find(item => item.value == scope.row.finalJudgmentResult)?.label.length > 0">
