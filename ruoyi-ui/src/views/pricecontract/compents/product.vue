@@ -182,7 +182,7 @@ const { rules } = toRefs(data);
 const originalSupplyDiscount = computed(() => {
   if (form.value.productNature == 1) {
     if (form.value.originalSupplyPrice > 0 && form.value.retailPrice > 0) {
-      return ((form.value.originalSupplyPrice / form.value.retailPrice) * 100).toFixed(2)
+      return ((form.value.originalSupplyPrice / form.value.retailPrice) * 100).toFixed(1)
     } return null
   }
   return 0
@@ -190,7 +190,7 @@ const originalSupplyDiscount = computed(() => {
 const appliedSupplyDiscount = computed(() => {
   if (form.value.productNature == 1) {
     if (form.value.appliedSupplyPrice > 0 && form.value.retailPrice > 0) {
-      return ((form.value.appliedSupplyPrice / form.value.retailPrice) * 100).toFixed(2)
+      return ((form.value.appliedSupplyPrice / form.value.retailPrice) * 100).toFixed(1)
     } return null
   }
   return 0

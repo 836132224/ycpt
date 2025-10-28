@@ -300,8 +300,8 @@ async function handleChange () {
     const res = await listMapping({ pageNum: 1, pageSize: 10, customerName: form.value.customerName })
     if (res.rows.length > 0) {
       console.log(res.rows);
-      form.value.distributorGrossMarginGuarantee = (res.rows[0].dealerGrossPercent * 100).toFixed(2)
-      form.value.channelPartnerGrossMarginGuarantee = (res.rows[0].channelGrossPercent * 100).toFixed(2)
+      form.value.distributorGrossMarginGuarantee = (res.rows[0].dealerGrossPercent * 100).toFixed(1)
+      form.value.channelPartnerGrossMarginGuarantee = (res.rows[0].channelGrossPercent * 100).toFixed(1)
     } else {
       form.value.distributorGrossMarginGuarantee = 0
       form.value.channelPartnerGrossMarginGuarantee = 0
@@ -310,10 +310,10 @@ async function handleChange () {
 }
 function emiteditDate (val) {
   form.value = Object.assign({}, form.value, val)
-  form.value.incentiveRatio = Number(form.value.incentiveRatio * 100).toFixed(2)
-  form.value.rebateGoodsRatio = Number(form.value.rebateGoodsRatio * 100).toFixed(2)
-  form.value.distributorGrossMarginGuarantee = Number(form.value.distributorGrossMarginGuarantee * 100).toFixed(2)
-  form.value.channelPartnerGrossMarginGuarantee = Number(form.value.channelPartnerGrossMarginGuarantee * 100).toFixed(2)
+  form.value.incentiveRatio = Number(form.value.incentiveRatio * 100).toFixed(1)
+  form.value.rebateGoodsRatio = Number(form.value.rebateGoodsRatio * 100).toFixed(1)
+  form.value.distributorGrossMarginGuarantee = Number(form.value.distributorGrossMarginGuarantee * 100).toFixed(1)
+  form.value.channelPartnerGrossMarginGuarantee = Number(form.value.channelPartnerGrossMarginGuarantee * 100).toFixed(1)
 }
 function emitMainDate (val) {
   mainForm.value = Object.assign({}, mainForm.value, val)
@@ -340,7 +340,7 @@ watch(() => mainForm.value.channel, (val) => {
 function calculateIncentiveRatio () {
   console.log(form.value.incentiveRatio);
   if (incentive1.value && incentive2.value) {
-    form.value.incentiveRatio = ((Number(incentive1.value) / Number(incentive2.value)) * 100).toFixed(2)
+    form.value.incentiveRatio = ((Number(incentive1.value) / Number(incentive2.value)) * 100).toFixed(1)
   }
 }
 defineExpose({

@@ -272,14 +272,13 @@ const remoteMethod = (query) => {
 }
 function handleChange () {
   form.value.customerCode = options.value.find(item => item.label == form.value.customerName)?.value
-  form.value.rebateGoodsRatio = Number(form.value.rebateGoodsRatio * 100).toFixed(2)
-  form.value.distributorGrossMarginGuarantee = Number(form.value.distributorGrossMarginGuarantee * 100).toFixed(2)
-  form.value.channelPartnerGrossMarginGuarantee = Number(form.value.channelPartnerGrossMarginGuarantee * 100).toFixed(2)
 }
 function emiteditDate (val) {
   form.value = Object.assign({}, form.value, val)
   console.log();
-
+  form.value.rebateGoodsRatio = Number(form.value.rebateGoodsRatio * 100).toFixed(1)
+  form.value.distributorGrossMarginGuarantee = Number(form.value.distributorGrossMarginGuarantee * 100).toFixed(1)
+  form.value.channelPartnerGrossMarginGuarantee = Number(form.value.channelPartnerGrossMarginGuarantee * 100).toFixed(1)
 }
 defineExpose({
   resetForm,

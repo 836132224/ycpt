@@ -240,11 +240,11 @@ const allColumns = [
   },
   {
     label: '申请供货价', width: '80px', prop: 'appliedSupplyPrice', visible: { 2: true, 3: true, 1: true },
-    formatter: (v) => Number(v)?.toFixed(2)
+    formatter: (v) => Number(v)?.toFixed(1)
   },
   {
     label: '申请供货折扣率', width: '80px', prop: 'appliedSupplyDiscount', visible: { 2: true, 3: true, 1: true },
-    formatter: (v) => Number(v * 100)?.toFixed(2) + '%'
+    formatter: (v) => Number(v * 100)?.toFixed(1) + '%'
   },
   {
     label: '配赠类型', prop: 'incentiveType', width: '100px', visible: { 2: false, 3: true, 1: false },
@@ -252,7 +252,7 @@ const allColumns = [
   },
   {
     label: '配赠比例', prop: 'incentiveRatio', visible: { 2: false, 3: true, 1: false },
-    formatter: (v) => Number(v * 100)?.toFixed(2) + '%'
+    formatter: (v) => Number(v * 100)?.toFixed(1) + '%'
   },
   {
     label: '返利方式', prop: 'rebateMethod', visible: { 2: false, 3: true, 1: true },
@@ -260,11 +260,11 @@ const allColumns = [
   },
   {
     label: '返货比例', prop: 'rebateGoodsRatio', visible: { 2: false, 3: true, 1: true },
-    formatter: (v) => Number(v * 100)?.toFixed(2) + '%'
+    formatter: (v) => Number(v * 100)?.toFixed(1) + '%'
   },
   {
     label: '返现金额', prop: 'rebateCashAmount', visible: { 2: false, 3: false, 1: true },
-    formatter: (v) => Number(v)?.toFixed(2)
+    formatter: (v) => Number(v)?.toFixed(1)
   },
   {
     label: '申请终端销售政策', width: '150px', prop: 'appliedTerminalPolicy', visible: { 2: false, 3: true, 1: false },
@@ -272,27 +272,27 @@ const allColumns = [
   },
   {
     label: '供货底价', prop: 'supplyFloorPrice', visible: { 2: true, 3: true, 1: true },
-    formatter: (v) => Number(v)?.toFixed(2)
+    formatter: (v) => Number(v)?.toFixed(1)
   },
   {
     label: '供货底价折扣率', width: '80px', prop: 'supplyFloorDiscountRate', visible: { 2: true, 3: true, 1: true },
-    formatter: (v) => Number(v * 100)?.toFixed(2) + '%'
+    formatter: (v) => Number(v * 100)?.toFixed(1) + '%'
   },
   {
     label: '经销商毛保比例', width: '80px', prop: 'distributorGrossMarginGuarantee', visible: { 2: true, 3: true, 1: true },
-    formatter: (v) => Number(v * 100)?.toFixed(2) + '%'
+    formatter: (v) => Number(v * 100)?.toFixed(1) + '%'
   },
   {
     label: '渠道商毛保比例', width: '80px', prop: 'channelPartnerGrossMarginGuarantee', visible: { 2: false, 3: true, 1: true },
-    formatter: (v) => Number(v * 100)?.toFixed(2) + '%'
+    formatter: (v) => Number(v * 100)?.toFixed(1) + '%'
   },
   {
     label: '满足毛保要求的最低价格', width: '80px', prop: 'minPriceForGmg', visible: { 2: false, 3: true, 1: true },
-    formatter: (v) => Number(v)?.toFixed(2)
+    formatter: (v) => Number(v)?.toFixed(1)
   },
   {
     label: '申请终端销售价-日常', width: '80px', prop: 'appliedDailyRetailPrice', visible: { 2: true, 3: false, 1: true },
-    formatter: (v) => Number(v)?.toFixed(2)
+    formatter: (v) => Number(v)?.toFixed(1)
   },
   {
     label: '申请终端销售机制-日常', width: '170px', prop: 'appliedDailyMechanism', visible: { 2: true, 3: false, 1: true },
@@ -300,7 +300,7 @@ const allColumns = [
   },
   {
     label: '申请终端销售价-大促', width: '80px', prop: 'appliedPromoRetailPrice', visible: { 2: true, 3: false, 1: true },
-    formatter: (v) => Number(v)?.toFixed(2)
+    formatter: (v) => Number(v)?.toFixed(1)
   },
   {
     label: '申请终端销售机制-大促', width: '170px', prop: 'appliedPromoMechanism', visible: { 2: true, 3: false, 1: true },
@@ -324,7 +324,7 @@ const allColumns = [
   },
   {
     label: '二手价合计', width: '100px', prop: 'secondHandPriceSum', visible: { 2: true, 3: true, 1: true },
-    formatter: (v) => Number(v)?.toFixed(2)
+    formatter: (v) => Number(v)?.toFixed(1)
   },
   {
     label: '二手价评估结果', width: '100px', prop: 'secondHandPriceEvaluation', visible: { 2: true, 3: true, 1: true },
@@ -332,16 +332,12 @@ const allColumns = [
   },
   {
     label: '毛利率', prop: 'grossMargin', visible: { 2: true, 3: true, 1: true },
-    formatter: (v) => Number(v * 100)?.toFixed(2) + '%'
+    formatter: (v) => Number(v * 100)?.toFixed(1) + '%'
   },
   {
     label: '毛利率评估结果', width: '100px', prop: 'grossMarginEvaluation', visible: { 2: true, 3: true, 1: true },
     formatter: (v) => offline_result.value.find(item => item.value == v)?.label
   },
-  {
-    label: '意见汇总', width: '100px', prop: 'summary', visible: { 2: true, 3: true, 1: true },
-    formatter: (v) => v
-  }
 ];
 // 根据当前渠道筛选可见列
 const filteredColumns = computed(() => {
@@ -354,16 +350,16 @@ const tableColumns = [
   {
     label: '产品性质', prop: 'productNature', visible: { 2: true, 3: true, 1: true }, formatter: (v) => price_contract_product_nature.value.find(item => item.value == v)?.label
   },
-  { label: '零售价', prop: 'retailPrice', visible: { 2: true, 3: true, 1: true }, formatter: (v) => Number(v)?.toFixed(2) },
-  { label: '数量', prop: 'quantity', visible: { 2: true, 3: true, 1: true }, formatter: (v) => v },
-  { label: '原供货价', prop: 'originalSupplyPrice', visible: { 2: true, 3: false, 1: false }, formatter: (v) => Number(v)?.toFixed(2) },
-  { label: '原供货折扣', prop: 'originalSupplyDiscount', visible: { 2: true, 3: false, 1: false }, formatter: (v) => Number(v * 100)?.toFixed(2) + '%' },
-  { label: '申请单位供货价', prop: 'appliedSupplyPrice', visible: { 2: true, 3: true, 1: true }, formatter: (v) => Number(v)?.toFixed(2) },
-  { label: '申请单位供货折扣率', prop: 'appliedSupplyDiscount', visible: { 2: true, 3: true, 1: true }, formatter: (v) => Number(v * 100)?.toFixed(2) + '%' },
+  { label: '零售价', prop: 'retailPrice', visible: { 2: true, 3: true, 1: true }, formatter: (v) => Number(v)?.toFixed(1) },
+  { label: '数量', prop: 'quantity', visible: { 2: true, 3: true, 1: true }, formatter: (v) => Number(v)?.toFixed(2) },
+  { label: '原供货价', prop: 'originalSupplyPrice', visible: { 2: true, 3: false, 1: false }, formatter: (v) => Number(v)?.toFixed(1) },
+  { label: '原供货折扣', prop: 'originalSupplyDiscount', visible: { 2: true, 3: false, 1: false }, formatter: (v) => Number(v * 100)?.toFixed(1) + '%' },
+  { label: '申请单位供货价', prop: 'appliedSupplyPrice', visible: { 2: true, 3: true, 1: true }, formatter: (v) => Number(v)?.toFixed(1) },
+  { label: '申请单位供货折扣率', prop: 'appliedSupplyDiscount', visible: { 2: true, 3: true, 1: true }, formatter: (v) => Number(v * 100)?.toFixed(1) + '%' },
   { label: '库存总量', prop: 'totalInventory', visible: { 2: true, 3: false, 1: false }, formatter: (v) => v },
   { label: '目标销售量', prop: 'targetSalesVolume', visible: { 2: true, 3: false, 1: false }, formatter: (v) => v, },
-  { label: 'A价', prop: 'priceA', visible: { 2: true, 3: false, 1: true }, formatter: (v) => Number(v)?.toFixed(2) },
-  { label: '二手价', prop: 'secondHandPrice', visible: { 2: true, 3: true, 1: true }, formatter: (v) => Number(v)?.toFixed(2) },
+  { label: 'A价', prop: 'priceA', visible: { 2: true, 3: false, 1: true }, formatter: (v) => Number(v)?.toFixed(1) },
+  { label: '二手价', prop: 'secondHandPrice', visible: { 2: true, 3: true, 1: true }, formatter: (v) => Number(v)?.toFixed(1) },
 ]
 const filterColumns = computed(() => {
   return tableColumns.filter(col => col.visible[mainForm.value.channel]);
