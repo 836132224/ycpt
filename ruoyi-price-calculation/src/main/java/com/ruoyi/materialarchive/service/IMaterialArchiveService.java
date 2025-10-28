@@ -95,6 +95,12 @@ public interface IMaterialArchiveService
      */
     List<MaterialArchive> selectAll(String inventoryCode);
 
+    List<MaterialArchive> selectAllByCode(String inventoryCode);
+
+
+
+
+
     /**
      * 查询旺店通物料档案信息
      * @return

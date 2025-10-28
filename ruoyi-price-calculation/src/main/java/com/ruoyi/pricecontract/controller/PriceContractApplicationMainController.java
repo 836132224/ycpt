@@ -8,7 +8,6 @@ import com.ruoyi.common.annotation.Anonymous;
 import com.ruoyi.common.annotation.Log;
 import com.ruoyi.common.core.controller.BaseController;
 import com.ruoyi.common.core.domain.AjaxResult;
-import com.ruoyi.common.core.domain.entity.SysDept;
 import com.ruoyi.common.core.domain.entity.SysDictData;
 import com.ruoyi.common.core.domain.entity.SysUser;
 import com.ruoyi.common.core.domain.model.LoginUser;
@@ -249,7 +248,8 @@ public class PriceContractApplicationMainController extends BaseController
             }
             main.setPriceContractApplicationSons(priceContractApplicationSons);
         }
-        return getDataTable(list);
+
+        return  getDataTable(list);
     }
 
     /**
@@ -1302,7 +1302,7 @@ public class PriceContractApplicationMainController extends BaseController
                         // 分销
                         //  毛利率=（收入-成本）/收入
                         // ①收入=（申请单位供货价*数量-返现金额）/（1+税率）
-                        BigDecimal income = (appliedSupplyPrice.multiply(mainMaterialNum).subtract(rebateCashAmount)).divide(BigDecimal.ONE.add(taxRateCoefficient), 2, RoundingMode.HALF_UP);
+                        BigDecimal income = (appliedSupplyPrice.subtract(rebateCashAmount)).divide(BigDecimal.ONE.add(taxRateCoefficient), 2, RoundingMode.HALF_UP);
                         // ②成本= 产品成本+运输费+税费 = 成本单价*数量(含赠品及货返品)+收入*运输费费比（0.6%）+收入*税费费比（1.3%）
                         BigDecimal cost = totalCost.add(income.multiply(transportationCostRatio)).add(income.multiply(taxRateCoefficient));
                         // 毛利率=（收入-成本）/收入
@@ -1315,7 +1315,7 @@ public class PriceContractApplicationMainController extends BaseController
                         // CS/KA
                         //毛利率=（收入-成本）/收入
                         //①收入=申请供货单价*数量合计/（1+税率）
-                        BigDecimal incomeKa = appliedSupplyPrice.multiply(mainMaterialNum).divide(BigDecimal.ONE.add(taxRateCoefficient), 2, RoundingMode.HALF_UP);
+                        BigDecimal incomeKa = appliedSupplyPrice.divide(BigDecimal.ONE.add(taxRateCoefficient), 2, RoundingMode.HALF_UP);
                         //②成本=产品成本+运输费+税费= 成本单价*数量*（1+配赠比例+返利比例）+收入*运输费费比+收入*税费费比
                         BigDecimal costKa = totalCost.multiply(BigDecimal.ONE.add(incentiveRatio).add(rebateGoodsRatio)).add(incomeKa.multiply(transportationCostRatio)).add(incomeKa.multiply(taxRateCoefficient));
                         //毛利率=（收入-成本）/收入
@@ -1338,5 +1338,6 @@ public class PriceContractApplicationMainController extends BaseController
         return  priceContractApplicationMain;
 
     }
+
 
 }

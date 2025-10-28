@@ -17,14 +17,15 @@ import com.ruoyi.materialarchive.mapper.MaterialArchiveMapper;
 import com.ruoyi.materialarchive.service.IMaterialArchiveService;
 import com.ruoyi.system.mapper.SysDictDataMapper;
 import lombok.extern.slf4j.Slf4j;
-import org.aspectj.weaver.ast.Var;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 
 import java.math.BigDecimal;
-import java.util.*;
-import java.util.function.Function;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 /**
@@ -333,6 +334,16 @@ public class MaterialArchiveServiceImpl implements IMaterialArchiveService
     public List<MaterialArchive> selectAll(String inventoryCode) {
         return materialArchiveMapper.selectAll(inventoryCode);
     }
+
+
+    @Override
+    public List<MaterialArchive> selectAllByCode(String inventoryCode) {
+        return materialArchiveMapper.selectAllByCode(inventoryCode);
+    }
+
+
+
+
 
     @Override
     public List<MaterialArchive> selectFromWdt(String inventoryCode) {

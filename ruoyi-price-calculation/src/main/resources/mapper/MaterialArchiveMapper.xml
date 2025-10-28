@@ -90,6 +90,12 @@
         <include refid="selectMaterialArchiveVo"/>
         where inventory_code like concat('%', #{inventoryCode}, '%') and del_flag = 0
     </select>
+
+
+    <select id="selectAllByCode" resultMap="MaterialArchiveResult">
+        <include refid="selectMaterialArchiveVo"/>
+        where inventory_code = #{inventoryCode}  and del_flag = 0
+    </select>
 <!--    <select id="selectFromWdt" resultType="com.ruoyi.materialarchive.domain.MaterialArchive">-->
 <!--        SELECT-->
 <!--            货品编号 as inventoryCode,-->

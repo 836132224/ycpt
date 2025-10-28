@@ -1,25 +1,30 @@
 package com.ruoyi.pricecontractson.controller;
 
-import java.util.List;
-import javax.servlet.http.HttpServletResponse;
-import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
 import com.ruoyi.common.annotation.Log;
 import com.ruoyi.common.core.controller.BaseController;
 import com.ruoyi.common.core.domain.AjaxResult;
-import com.ruoyi.common.enums.BusinessType;
-import com.ruoyi.pricecontractson.domain.PriceContractApplicationSon;
-import com.ruoyi.pricecontractson.service.IPriceContractApplicationSonService;
-import com.ruoyi.common.utils.poi.ExcelUtil;
 import com.ruoyi.common.core.page.TableDataInfo;
+import com.ruoyi.common.enums.BusinessType;
+import com.ruoyi.common.utils.poi.ExcelUtil;
+import com.ruoyi.materialarchive.domain.MaterialArchive;
+import com.ruoyi.materialarchive.service.IMaterialArchiveService;
+import com.ruoyi.pricecontractgrandson.domain.PriceContractApplicationGrandsonImport;
+import com.ruoyi.pricecontractson.domain.PriceContractApplicationSon;
+import com.ruoyi.pricecontractson.domain.PriceContractApplicationSonImport;
+import com.ruoyi.pricecontractson.service.IPriceContractApplicationSonService;
+import com.ruoyi.pricecontrolrule.domain.PriceControlRule;
+import com.ruoyi.pricecontrolrule.service.IPriceControlRuleService;
+import org.apache.commons.lang3.StringUtils;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
+
+import javax.servlet.http.HttpServletResponse;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
+
 
 /**
  * 合同价格申请子Controller
@@ -33,6 +38,15 @@ public class PriceContractApplicationSonController extends BaseController
 {
     @Autowired
     private IPriceContractApplicationSonService priceContractApplicationSonService;
+
+
+    @Autowired
+    private IMaterialArchiveService materialArchiveService;
+
+    @Autowired
+    private IPriceControlRuleService priceControlRuleService;
+
+
 
     /**
      * 查询合同价格申请子列表
@@ -101,4 +115,128 @@ public class PriceContractApplicationSonController extends BaseController
     {
         return toAjax(priceContractApplicationSonService.deletePriceContractApplicationSonByIds(ids));
     }
+
+
+
+
+
+    @PostMapping("/importData")
+    public AjaxResult importData(MultipartFile file, String channel) throws Exception
+    {
+
+        // excel 读取表头
+        ExcelUtil<PriceContractApplicationSonImport> util = new ExcelUtil<PriceContractApplicationSonImport>(PriceContractApplicationSonImport.class);
+        util.createSubHead();
+
+        if (headList.size() < 2) {
+            throw new IllegalArgumentException("导入文件格式不正确，请检查是否包含子表头");
+        }
+
+
+
+
+        ExcelUtil<PriceContractApplicationSonImport> utilMain = new ExcelUtil<PriceContractApplicationSonImport>(PriceContractApplicationSonImport.class);
+        ExcelUtil<PriceContractApplicationGrandsonImport> utilSon = new ExcelUtil<PriceContractApplicationGrandsonImport>(PriceContractApplicationGrandsonImport.class);
+
+        List<PriceContractApplicationSonImport> list = utilMain.importExcel(file.getInputStream());
+        List<PriceContractApplicationGrandsonImport> list2 = utilSon.importExcel(file.getInputStream());
+
+
+
+
+
+        List<PriceContractApplicationSonImport> newList = new ArrayList<>();
+        int list2Index = 0; // 指向 list2 的当前索引
+
+        for (int i = 0; i < list.size(); ) {
+            // 1. 获取当前分组的 key
+            String currentKey = buildKey(list.get(i));
+            int j = i;
+
+            // 2. 找到连续相同 key 的区间 [i, j)
+            while (j < list.size()) {
+                String nextKey = buildKey(list.get(j));
+                if (!Objects.equals(currentKey, nextKey)) break;
+                j++;
+            }
+
+            // 3. 该分组的大小
+            int groupSize = j - i;
+            // 4. 从 list2 中连续取 groupSize 个元素
+            List<PriceContractApplicationGrandsonImport> grandsons = new ArrayList<>();
+            for (int k = 0; k < groupSize && list2Index < list2.size(); k++) {
+                PriceContractApplicationGrandsonImport grandson = list2.get(list2Index++);
+
+                PriceControlRule priceControlRule = new PriceControlRule();
+                priceControlRule.setMaterialCode(grandson.getProductCode());
+
+                //  获取二手价、A价
+                PriceControlRule rule = priceControlRuleService.selectPriceControlRuleList(priceControlRule).stream().findFirst().orElse(null);
+                if (rule != null) {
+                    // 设置二手价
+                    grandson.setSecondHandPrice(rule.getPromotionPriceControl());
+                    // 设置A价
+                    grandson.setPriceA(rule.getaPriceControl());
+                } else {
+                    throw new IllegalArgumentException("商品:" + grandson.getProductCode() + "未检索到A价、二手价,请联系李姝璇进行维护");
+                }
+
+                //二手价 、 存货成本物料档案信息
+                MaterialArchive materialArchive = materialArchiveService.selectAllByCode(grandson.getProductCode()).stream().findFirst().orElse(null);
+                if ( materialArchive != null && materialArchive.getInventoryCost() != null && !StringUtils.isBlank(materialArchive.getInventoryCost().toString())) {
+                    //设置物料名称
+                    grandson.setProductName(materialArchive.getInventoryName());
+                    //设置规格
+                    grandson.setProductSpec(materialArchive.getInventorySpec());
+                    // 设置零售价
+                    grandson.setRetailPrice(materialArchive.getUnitPrice());
+                } else {
+                    throw new IllegalArgumentException("商品:" + grandson.getProductCode() + "未检索到物料成本,请联系赵永霞进行维护");
+                }
+
+
+                // 回填父对象的价格字段到孙对象
+                // copyPriceFieldsToGrandson(grandson, list.get(i));
+                grandsons.add(grandson);
+            }
+
+            // 5. 将孙列表设置到分组的第一个父对象
+            PriceContractApplicationSonImport base = list.get(i);
+            base.setPriceContractApplicationGrandsons(grandsons);
+            newList.add(base);
+            // 6. 移动到下一组
+            i = j;
+        }
+        return success(newList);
+    }
+
+
+
+    private String buildKey(PriceContractApplicationSonImport item) {
+        if (item == null) return null;
+        String code = item.getCustomerCode();
+        if (code != null && !code.trim().isEmpty()) return code.trim();
+        String name = item.getCustomerName();
+        return name == null ? "" : name.trim();
+    }
+
+    /**
+     * 直接回填价格字段
+     */
+//    private void copyPriceFieldsToGrandson(
+//            PriceContractApplicationGrandsonImport grandson,
+//            PriceContractApplicationSonImport parent) {
+//        if (grandson == null || parent == null) return;
+//        // 回填需要的字段
+//        grandson.setOriginalSupplyPrice(parent.getOriginalSupplyPrice());
+//        grandson.setOriginalSupplyDiscount(parent.getOriginalSupplyDiscount());
+//        grandson.setAppliedSupplyPrice(parent.getAppliedSupplyPrice());
+//        grandson.setAppliedSupplyDiscount(parent.getAppliedSupplyDiscount());
+//
+//        // 其他需要回填的字段（如示例需求）
+//        // grandson.setRebateMethod(parent.getRebateMethod());
+//        // ... 其他字段
+//    }
+
+
 }
