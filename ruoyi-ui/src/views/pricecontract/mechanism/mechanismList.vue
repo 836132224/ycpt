@@ -96,7 +96,6 @@
 
 <script setup name="MechanismList">
 import { listMain, getMain, delMain, addMain, updateMain } from "@/api/pricecontract/main";
-import { ro } from "element-plus/es/locales.mjs";
 import { useRouter } from 'vue-router';
 const { proxy } = getCurrentInstance();
 const { price_contract_channel, price_contract_terminal_sales_area, offline_result } = proxy.useDict('price_contract_channel', 'price_contract_terminal_sales_area', 'offline_result');
