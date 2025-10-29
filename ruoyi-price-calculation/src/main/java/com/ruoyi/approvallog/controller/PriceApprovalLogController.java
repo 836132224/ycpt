@@ -131,8 +131,8 @@ public class PriceApprovalLogController extends BaseController
             return error("审批编号为空，请联系财务信息部李旗！");
         }else if (Objects.isNull(priceApprovalLog.getTaskId())){
             return error("审批任务id为空，请联系财务信息部李旗！");
-        }else if (Objects.isNull(priceApprovalLog.getDetailId())){
-            return error("合同价格明细表id为空，请联系财务信息部李旗！");
+        }else if (Objects.isNull(priceApprovalLog.getDetailIdList())){
+            return error("合同价格明细数据为空，请联系财务信息部李旗！");
         }
         return priceApprovalLogService.rejectApprovalTask(priceApprovalLog);
     }

@@ -27,20 +27,61 @@ public class PriceContractApplicationGrandson extends BaseEntity
     @JsonFormat(shape = JsonFormat.Shape.STRING)
     private Long id;
 
+    @Excel(name = "审批编号")
+    private String approveNo;
+
     /** 合同价格子表-主键ID(外键) */
     @JsonFormat(shape = JsonFormat.Shape.STRING)
-    @Excel(name = "合同价格子表-主键ID(外键)")
+    @Excel(name = "机制ID")
     private Long sonId;
 
-    /** 合同价格主表-主键ID(外键) */
-    @JsonFormat(shape = JsonFormat.Shape.STRING)
-    @Excel(name = "合同价格主表-主键ID(外键)")
-    private Long mainId;
+    @Excel(name = "机制名称")
+    private String activityName;
 
-    /** 合同价格商品明细表父ID */
-    @JsonFormat(shape = JsonFormat.Shape.STRING)
-    @Excel(name = "合同价格商品明细表父ID")
-    private Long parentId;
+    /** 预留字段4 */
+    @Excel(name = "审批创建日期")
+    private String def4;
+
+    /** 预留字段5 */
+    @Excel(name = "审批结束日期")
+    private String def5;
+
+    /** 最终评判结果 */
+    @Excel(name = "机制审批结果")
+    private String finalJudgmentResult;
+
+    @Excel(name = "填报人姓名")
+    private String nickName;
+
+    /** 申请部门名称 */
+    @Excel(name = "申请部门")
+    private String approveDeptName;
+
+    /** 渠道 */
+    @Excel(name = "渠道")
+    private String channel;
+
+    /** 终端销售区域 */
+    @Excel(name = "终端销售区域")
+    private String terminalSalesArea;
+
+    /** 终端销售渠道 */
+    @Excel(name = "终端销售渠道")
+    private String terminalSalesChannel;
+
+    /** 客户名称 */
+    @Excel(name = "客户名称")
+    private String customerName;
+
+    /** 执行开始时间 */
+    @JsonFormat(pattern = "yyyy-MM-dd")
+    @Excel(name = "执行开始时间", width = 30, dateFormat = "yyyy-MM-dd")
+    private Date effectiveStartTime;
+
+    /** 执行结束时间 */
+    @JsonFormat(pattern = "yyyy-MM-dd")
+    @Excel(name = "执行结束时间", width = 30, dateFormat = "yyyy-MM-dd")
+    private Date effectiveEndTime;
 
     /** 产品编码 */
     @Excel(name = "产品编码")
@@ -55,7 +96,7 @@ public class PriceContractApplicationGrandson extends BaseEntity
     private String productSpec;
 
     /** 产品性质 */
-    @Excel(name = "产品性质")
+    @Excel(name = "产品性质", dictType = "price_contract_product_nature")
     private String productNature;
 
     /** 零售价 */
@@ -65,22 +106,6 @@ public class PriceContractApplicationGrandson extends BaseEntity
     /** 数量 */
     @Excel(name = "数量")
     private BigDecimal quantity;
-
-    /** 库存总量 */
-    @Excel(name = "库存总量")
-    private BigDecimal totalInventory;
-
-    /** 目标销售量 */
-    @Excel(name = "目标销售量")
-    private BigDecimal targetSalesVolume;
-
-    /** A价 */
-    @Excel(name = "A价")
-    private BigDecimal priceA;
-
-    /** 二手价 */
-    @Excel(name = "二手价")
-    private BigDecimal secondHandPrice;
 
     /** 原供货价 */
     @Excel(name = "原供货价")
@@ -95,101 +120,15 @@ public class PriceContractApplicationGrandson extends BaseEntity
     private BigDecimal appliedSupplyPrice;
 
     /** 申请供货折扣 */
-    @Excel(name = "申请供货折扣")
+    @Excel(name = "申请单位供货折扣")
     private BigDecimal appliedSupplyDiscount;
 
-
-    /** 删除标识（0:正常 1：删除） */
-    private Long delFlag;
-
-    /** 预留字段1 */
-    @Excel(name = "预留字段1")
-    private String def1;
-
-    /** 预留字段2 */
-    @Excel(name = "预留字段2")
-    private String def2;
-
-    /** 预留字段3 */
-    @Excel(name = "预留字段3")
-    private String def3;
-
-    /** 预留字段4 */
-    @Excel(name = "预留字段4")
-    private String def4;
-
-    /** 预留字段5 */
-    @Excel(name = "预留字段5")
-    private String def5;
-
-    /** 预留字段6 */
-    @Excel(name = "预留字段6")
-    private String def6;
-
-    /** 预留字段7 */
-    @Excel(name = "预留字段7")
-    private String def7;
-
-    /** 预留字段8 */
-    @Excel(name = "预留字段8")
-    private String def8;
-
-    /** 预留字段9 */
-    @Excel(name = "预留字段9")
-    private String def9;
-
-    /** 预留字段10 */
-    @Excel(name = "预留字段10")
-    private String def10;
-
-    /** 子表-合同价格申请商品明细集合 */
-    private List<PriceContractApplicationGrandson> priceContractApplicationGrandsons;
-
-
-    /** 产品统一标准名称 */
-    private String materialNameTy;
-
-    /** 最小生产单位 */
-    private BigDecimal minNumber;
-
-    /** 库存成本 */
-    private BigDecimal inventoryCost;
-
-
-    /**
-     * 子表字段
-     * @return
-     */
-    /** 业务场景 */
-    @Excel(name = "业务场景")
-    private String businessScenario;
-
-    /** 客户编码 */
-    @Excel(name = "客户编码")
-    private String customerCode;
-
-    /** 客户名称 */
-    @Excel(name = "客户名称")
-    private String customerName;
-
-    /** 终端销售渠道 */
-    @Excel(name = "终端销售渠道")
-    private String terminalSalesChannel;
-
-    /** 原供货价 */
-    @Excel(name = "原供货价")
-    private BigDecimal sonOriginalSupplyPrice;
-
-    /** 原供货折扣 */
-    @Excel(name = "原供货折扣")
-    private BigDecimal sonOriginalSupplyDiscount;
-
     /** 申请单位供货价 */
-    @Excel(name = "申请单位供货价")
+    @Excel(name = "申请供货价")
     private BigDecimal sonAppliedSupplyPrice;
 
     /** 申请供货折扣 */
-    @Excel(name = "申请供货折扣")
+    @Excel(name = "申请供货折扣率")
     private BigDecimal sonAppliedSupplyDiscount;
 
     /** 配赠类型 */
@@ -252,19 +191,13 @@ public class PriceContractApplicationGrandson extends BaseEntity
     @Excel(name = "申请终端销售机制-大促")
     private String appliedPromoMechanism;
 
-    /** 执行开始时间 */
-    @JsonFormat(pattern = "yyyy-MM-dd")
-    @Excel(name = "执行开始时间", width = 30, dateFormat = "yyyy-MM-dd")
-    private Date effectiveStartTime;
+    /** A价 */
+    @Excel(name = "A价")
+    private BigDecimal priceA;
 
-    /** 执行结束时间 */
-    @JsonFormat(pattern = "yyyy-MM-dd")
-    @Excel(name = "执行结束时间", width = 30, dateFormat = "yyyy-MM-dd")
-    private Date effectiveEndTime;
-
-    /** 备注 */
-    @Excel(name = "备注")
-    private String remarks;
+    /** 二手价 */
+    @Excel(name = "二手价")
+    private BigDecimal secondHandPrice;
 
     /** A价评估结果 */
     @Excel(name = "A价评估结果")
@@ -288,39 +221,131 @@ public class PriceContractApplicationGrandson extends BaseEntity
     @Excel(name = "毛利率评估结果")
     private String grossMarginEvaluation;
 
+    /** 合同价格主表-主键ID(外键) */
+    @JsonFormat(shape = JsonFormat.Shape.STRING)
+//    @Excel(name = "合同价格主表-主键ID(外键)")
+    private Long mainId;
+
+    /** 合同价格商品明细表父ID */
+    @JsonFormat(shape = JsonFormat.Shape.STRING)
+//    @Excel(name = "合同价格商品明细表父ID")
+    private Long parentId;
+
+
+
+    /** 库存总量 */
+    @Excel(name = "库存总量")
+    private BigDecimal totalInventory;
+
+    /** 目标销售量 */
+    @Excel(name = "目标销售量")
+    private BigDecimal targetSalesVolume;
+
+
+    /** 删除标识（0:正常 1：删除） */
+    private Long delFlag;
+
+    /** 预留字段1 */
+    @Excel(name = "机制名称")
+    private String def1;
+
+    /** 预留字段2 */
+//    @Excel(name = "预留字段2")
+    private String def2;
+
+    /** 预留字段3 */
+//    @Excel(name = "预留字段3")
+    private String def3;
+
+
+
+    /** 预留字段6 */
+//    @Excel(name = "预留字段6")
+    private String def6;
+
+    /** 预留字段7 */
+//    @Excel(name = "预留字段7")
+    private String def7;
+
+    /** 预留字段8 */
+//    @Excel(name = "预留字段8")
+    private String def8;
+
+    /** 预留字段9 */
+//    @Excel(name = "预留字段9")
+    private String def9;
+
+    /** 预留字段10 */
+//    @Excel(name = "预留字段10")
+    private String def10;
+
+    /** 子表-合同价格申请商品明细集合 */
+    private List<PriceContractApplicationGrandson> priceContractApplicationGrandsons;
+
+
+    /** 产品统一标准名称 */
+    private String materialNameTy;
+
+    /** 最小生产单位 */
+    private BigDecimal minNumber;
+
+    /** 库存成本 */
+    private BigDecimal inventoryCost;
+
+
+    /**
+     * 子表字段
+     * @return
+     */
+    /** 业务场景 */
+//    @Excel(name = "业务场景")
+    private String businessScenario;
+
+    /** 客户编码 */
+//    @Excel(name = "客户编码")
+    private String customerCode;
+
+
+    /** 原供货价 */
+//    @Excel(name = "原供货价")
+    private BigDecimal sonOriginalSupplyPrice;
+
+    /** 原供货折扣 */
+//    @Excel(name = "原供货折扣率")
+    private BigDecimal sonOriginalSupplyDiscount;
+
+
+
+
+
+
+    /** 备注 */
+//    @Excel(name = "备注")
+    private String remarks;
+
+
     /**
      * 主表字段
      * @return
      */
 
-    @Excel(name = "审批编号")
-    private String approveNo;
-
     /** 申请部门ID */
-    @Excel(name = "申请部门ID" )
+//    @Excel(name = "申请部门ID" )
     private String approveDeptId;
 
-    /** 申请部门名称 */
-    @Excel(name = "申请部门名称")
-    private String approveDeptName;
 
-    /** 渠道 */
-    @Excel(name = "渠道")
-    private String channel;
 
-    /** 终端销售区域 */
-    @Excel(name = "终端销售区域")
-    private String terminalSalesArea;
+
+
+
 
     /** 业务背景 */
     @Excel(name = "业务背景")
     private String businessBackground;
 
-    /** 最终评判结果 */
-    @Excel(name = "最终评判结果")
-    private String finalJudgmentResult;
 
-    private String nickName;
+
+
 
     private String mainDef1;
 
@@ -331,8 +356,6 @@ public class PriceContractApplicationGrandson extends BaseEntity
     private String mainDef4;
 
     private String mainDef5;
-
-    private String activityName;
 
     public String getActivityName() {
         return activityName;

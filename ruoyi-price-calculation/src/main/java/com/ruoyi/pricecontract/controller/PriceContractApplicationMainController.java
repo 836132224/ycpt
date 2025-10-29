@@ -379,6 +379,43 @@ public class PriceContractApplicationMainController extends BaseController {
         return getDataTable(grandsonList);
     }
 
+    @PreAuthorize("@ss.hasPermi('pricecontract:main:export')")
+    @Log(title = "合同价格申请主表", businessType = BusinessType.EXPORT)
+    @PostMapping("/export")
+    public void export(HttpServletResponse response, PriceContractApplicationGrandson priceContractApplicationGrandson){
+        startPage();
+        List<PriceContractApplicationGrandson> grandsonList = priceContractApplicationGrandsonService.selectdetailList(priceContractApplicationGrandson);
+        for (int i = 0; i < grandsonList.size(); i++) {
+            PriceContractApplicationGrandson grandson = grandsonList.get(i);
+            Long sonId = grandson.getSonId();
+            //根据id查询所有孙表数据并过滤出所有主品的名称
+            PriceContractApplicationGrandson sunzi = new PriceContractApplicationGrandson();
+            sunzi.setSonId(sonId);
+            sunzi.setProductNature("1");
+            List<PriceContractApplicationGrandson> grandList = priceContractApplicationGrandsonService.selectPriceContractApplicationGrandsonList(sunzi);
+
+            // 获取所有主品名称并用&连接
+            StringBuffer productNames = new StringBuffer();
+            if (grandList != null && !grandList.isEmpty()) {
+                for (int j = 0; j < grandList.size(); j++) {
+                    PriceContractApplicationGrandson grandsons = grandList.get(j);
+                    // 只处理主品（productNature为"1"表示主品）
+                    if ("1".equals(grandsons.getProductNature())) {
+                        if (productNames.length() > 0) {
+                            productNames.append("&");
+                        }
+                        productNames.append(grandsons.getProductName());
+                    }
+                }
+                String mainProductNames = productNames.toString();
+                grandson.setDef1(mainProductNames);
+            }
+        }
+
+        ExcelUtil<PriceContractApplicationGrandson> util = new ExcelUtil<PriceContractApplicationGrandson>(PriceContractApplicationGrandson.class);
+        util.exportExcel(response, grandsonList, "合同价格申请主表数据");
+    }
+
     /**
      * 导出合同价格申请主表列表
      */
@@ -449,95 +486,95 @@ public class PriceContractApplicationMainController extends BaseController {
 //        ExcelUtil<PriceContractApplicationMain> util = new ExcelUtil<PriceContractApplicationMain>(PriceContractApplicationMain.class);
 //        util.exportExcel(response, list, "合同价格申请主表数据");
 //    }
-    @PreAuthorize("@ss.hasPermi('pricecontract:main:export')")
-    @Log(title = "合同价格申请主表", businessType = BusinessType.EXPORT)
-    @PostMapping("/export")
-    public void export(HttpServletResponse response, PriceContractApplicationMain priceContractApplicationMain) {
-        // 复用列表查询逻辑，确保筛选条件完全一致
-        String userId = SecurityUtils.getUserId();
-        SysUser sysUser = sysUserService.selectUserById(userId);
-        String openId = sysUser.getFeishuUserId();
-
-        List<PriceContractApplicationMain> list = priceContractApplicationMainService.selectPriceContractApplicationMainList(priceContractApplicationMain);
-        List<PriceContractApplicationExportDTO> exportList = new ArrayList<>();
-
-        for (PriceContractApplicationMain main : list) {
-            if (!SecurityUtils.isAdmin(userId)) {
-                List<CostEstimationApprovalTaskDto> taskList = priceContractApplicationMainService.selectInstanceDetail(main.getDef1());
-                if (taskList != null && taskList.size() > 0) {
-                    for (int i = 0; i < taskList.size(); i++) {
-                        CostEstimationApprovalTaskDto costEstimationApprovalTaskDto = taskList.get(i);
-                        String taskDtoOpenId = costEstimationApprovalTaskDto.getOpenId();
-                        // 如果当前用户的openId等于任务节点的openId并且任务节点状态为PENDING，则设置def2为1
-                        if (taskDtoOpenId.equals(openId) && costEstimationApprovalTaskDto.getStatus().equals("PENDING")) {
-                            main.setDef2("1");
-                            main.setDef3(costEstimationApprovalTaskDto.getTaskId());
-                            break;
-                        } else {
-                            main.setDef2("0");
-                        }
-                    }
-                } else {
-                    main.setDef2("0");
-                }
-            }
-            // 填充附件信息
-            PriceContractApplicationMainFile priceContractApplicationMainFile = new PriceContractApplicationMainFile();
-            priceContractApplicationMainFile.setContractApplicationMainId(main.getId());
-            main.setPriceContractApplicationMainFiles(priceContractApplicationMainFileService.selectPriceContractApplicationMainFileList(priceContractApplicationMainFile));
-
-            // 查询子表数据
-            PriceContractApplicationSon priceContractApplicationSon = new PriceContractApplicationSon();
-            priceContractApplicationSon.setContractApplicationMainId(main.getId());
-            List<PriceContractApplicationSon> priceContractApplicationSons = priceContractApplicationSonService.selectPriceContractApplicationSonList(priceContractApplicationSon);
-
-            // 填充子表的商品明细信息
-            for (PriceContractApplicationSon son : priceContractApplicationSons) {
-                try {
-                    PriceContractApplicationSon approvalComment = priceApprovalLogService.getApprovalComment(String.valueOf(son.getId()));
-                    if (approvalComment != null) {
-                        PriceApprovalLog priceApprovalLog = approvalComment.getPriceApprovalLog();
-                        List<String> commentList = approvalComment.getCommentList();
-                        son.setPriceApprovalLog(priceApprovalLog);
-                        son.setCommentList(commentList);
-                    }
-                } catch (Exception e) {
-                    log.warn("获取审批意见失败，sonId: {}", son.getId(), e);
-                }
-
-                // 查询主商品明细
-                PriceContractApplicationGrandson priceContractApplicationGrandson = new PriceContractApplicationGrandson();
-                priceContractApplicationGrandson.setSonId(son.getId());
-                priceContractApplicationGrandson.setParentId(0L);
-                List<PriceContractApplicationGrandson> grandsons = priceContractApplicationGrandsonService.selectPriceContractApplicationGrandsonList(priceContractApplicationGrandson);
-
-                // 填充每个主商品的赠品/货返品信息
-                for (PriceContractApplicationGrandson grandson : grandsons) {
-                    PriceContractApplicationGrandson giftQuery = new PriceContractApplicationGrandson();
-                    giftQuery.setParentId(grandson.getId());
-                    List<PriceContractApplicationGrandson> gifts = priceContractApplicationGrandsonService.selectPriceContractApplicationGrandsonList(giftQuery);
-                    grandson.setPriceContractApplicationGrandsons(gifts);
-                }
-
-                son.setPriceContractApplicationGrandsons(grandsons);
-            }
-            main.setPriceContractApplicationSons(priceContractApplicationSons);
-
-            // 使用完整填充后的数据进行导出
-            List<PriceContractApplicationSon> sons = main.getPriceContractApplicationSons();
-            if (sons != null) {
-                for (PriceContractApplicationSon son : sons) {
-                    List<PriceContractApplicationGrandson> grandsons = son.getPriceContractApplicationGrandsons();
-                    if (grandsons != null) {
-                        convertToExportDTO(exportList, main, son, grandsons);
-                    }
-                }
-            }
-        }
-
-        ExcelUtil<PriceContractApplicationExportDTO> util = new ExcelUtil<>(PriceContractApplicationExportDTO.class);
-        util.exportExcel(response, exportList, "合同价格申请主表数据");
-    }
+//    @PreAuthorize("@ss.hasPermi('pricecontract:main:export')")
+//    @Log(title = "合同价格申请主表", businessType = BusinessType.EXPORT)
+//    @PostMapping("/export")
+//    public void export(HttpServletResponse response, PriceContractApplicationMain priceContractApplicationMain) {
+//        // 复用列表查询逻辑，确保筛选条件完全一致
+//        String userId = SecurityUtils.getUserId();
+//        SysUser sysUser = sysUserService.selectUserById(userId);
+//        String openId = sysUser.getFeishuUserId();
+//
+//        List<PriceContractApplicationMain> list = priceContractApplicationMainService.selectPriceContractApplicationMainList(priceContractApplicationMain);
+//        List<PriceContractApplicationExportDTO> exportList = new ArrayList<>();
+//
+//        for (PriceContractApplicationMain main : list) {
+//            if (!SecurityUtils.isAdmin(userId)) {
+//                List<CostEstimationApprovalTaskDto> taskList = priceContractApplicationMainService.selectInstanceDetail(main.getDef1());
+//                if (taskList != null && taskList.size() > 0) {
+//                    for (int i = 0; i < taskList.size(); i++) {
+//                        CostEstimationApprovalTaskDto costEstimationApprovalTaskDto = taskList.get(i);
+//                        String taskDtoOpenId = costEstimationApprovalTaskDto.getOpenId();
+//                        // 如果当前用户的openId等于任务节点的openId并且任务节点状态为PENDING，则设置def2为1
+//                        if (taskDtoOpenId.equals(openId) && costEstimationApprovalTaskDto.getStatus().equals("PENDING")) {
+//                            main.setDef2("1");
+//                            main.setDef3(costEstimationApprovalTaskDto.getTaskId());
+//                            break;
+//                        } else {
+//                            main.setDef2("0");
+//                        }
+//                    }
+//                } else {
+//                    main.setDef2("0");
+//                }
+//            }
+//            // 填充附件信息
+//            PriceContractApplicationMainFile priceContractApplicationMainFile = new PriceContractApplicationMainFile();
+//            priceContractApplicationMainFile.setContractApplicationMainId(main.getId());
+//            main.setPriceContractApplicationMainFiles(priceContractApplicationMainFileService.selectPriceContractApplicationMainFileList(priceContractApplicationMainFile));
+//
+//            // 查询子表数据
+//            PriceContractApplicationSon priceContractApplicationSon = new PriceContractApplicationSon();
+//            priceContractApplicationSon.setContractApplicationMainId(main.getId());
+//            List<PriceContractApplicationSon> priceContractApplicationSons = priceContractApplicationSonService.selectPriceContractApplicationSonList(priceContractApplicationSon);
+//
+//            // 填充子表的商品明细信息
+//            for (PriceContractApplicationSon son : priceContractApplicationSons) {
+//                try {
+//                    PriceContractApplicationSon approvalComment = priceApprovalLogService.getApprovalComment(String.valueOf(son.getId()));
+//                    if (approvalComment != null) {
+//                        PriceApprovalLog priceApprovalLog = approvalComment.getPriceApprovalLog();
+//                        List<String> commentList = approvalComment.getCommentList();
+//                        son.setPriceApprovalLog(priceApprovalLog);
+//                        son.setCommentList(commentList);
+//                    }
+//                } catch (Exception e) {
+//                    log.warn("获取审批意见失败，sonId: {}", son.getId(), e);
+//                }
+//
+//                // 查询主商品明细
+//                PriceContractApplicationGrandson priceContractApplicationGrandson = new PriceContractApplicationGrandson();
+//                priceContractApplicationGrandson.setSonId(son.getId());
+//                priceContractApplicationGrandson.setParentId(0L);
+//                List<PriceContractApplicationGrandson> grandsons = priceContractApplicationGrandsonService.selectPriceContractApplicationGrandsonList(priceContractApplicationGrandson);
+//
+//                // 填充每个主商品的赠品/货返品信息
+//                for (PriceContractApplicationGrandson grandson : grandsons) {
+//                    PriceContractApplicationGrandson giftQuery = new PriceContractApplicationGrandson();
+//                    giftQuery.setParentId(grandson.getId());
+//                    List<PriceContractApplicationGrandson> gifts = priceContractApplicationGrandsonService.selectPriceContractApplicationGrandsonList(giftQuery);
+//                    grandson.setPriceContractApplicationGrandsons(gifts);
+//                }
+//
+//                son.setPriceContractApplicationGrandsons(grandsons);
+//            }
+//            main.setPriceContractApplicationSons(priceContractApplicationSons);
+//
+//            // 使用完整填充后的数据进行导出
+//            List<PriceContractApplicationSon> sons = main.getPriceContractApplicationSons();
+//            if (sons != null) {
+//                for (PriceContractApplicationSon son : sons) {
+//                    List<PriceContractApplicationGrandson> grandsons = son.getPriceContractApplicationGrandsons();
+//                    if (grandsons != null) {
+//                        convertToExportDTO(exportList, main, son, grandsons);
+//                    }
+//                }
+//            }
+//        }
+//
+//        ExcelUtil<PriceContractApplicationExportDTO> util = new ExcelUtil<>(PriceContractApplicationExportDTO.class);
+//        util.exportExcel(response, exportList, "合同价格申请主表数据");
+//    }
 
 
     /**
