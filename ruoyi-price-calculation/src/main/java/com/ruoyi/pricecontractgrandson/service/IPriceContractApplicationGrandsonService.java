@@ -73,4 +73,7 @@ public interface IPriceContractApplicationGrandsonService
      * @return 删除条数
      */
     int deletePriceContractApplicationGrandsonByParentId(Long parentId);
+
+    List<PriceContractApplicationGrandson> selectdetailList(PriceContractApplicationGrandson priceContractApplicationGrandson);
+
 }

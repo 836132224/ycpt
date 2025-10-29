@@ -66,4 +66,6 @@ public interface PriceContractApplicationGrandsonMapper
 
     int deletePriceContractApplicationGrandsonBySonId(@Param("sonId") Long sonId);
     int deletePriceContractApplicationGrandsonByParentId(@Param("parentId") Long parentId);
+
+    List<PriceContractApplicationGrandson> selectdetailList(PriceContractApplicationGrandson priceContractApplicationGrandson);
 }

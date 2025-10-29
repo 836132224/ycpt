@@ -83,6 +83,97 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         where id = #{id}
         and del_flag = '0'
     </select>
+    <select id="selectdetailList"
+            resultType="com.ruoyi.pricecontractgrandson.domain.PriceContractApplicationGrandson">
+        SELECT
+        pcag.main_id as mainId, -- 主表id
+        pcam.approve_no as approveNo, -- 审批编号
+        pcag.son_id as sonId, -- 机制id
+        pcam.def4 as def4, -- 审批创建日期
+        pcam.def5 as def5, -- 审批结束日期
+        pcam.final_judgment_result as finalJudgmentResult, -- 机制审批结果
+        u.nick_name as nickName,  -- 填报人姓名
+        pcam.approve_dept_name as approveDeptName, -- 申请部门名称
+        pcam.channel as channel, -- 渠道
+        pcam.terminal_sales_area as terminalSalesArea, -- 终端销售区域
+        pcas.terminal_sales_channel as terminalSalesChannel, -- 终端销售渠道（修正了重复的别名）
+        pcas.customer_code as customerCode, -- 客户编码
+        pcas.customer_name as customerName, -- 客户名称
+        pcas.effective_start_time as effectiveStartTime, -- 执行开始时间
+        pcas.effective_end_time as effectiveEndTime, -- 执行结束时间
+        pcag.product_code as productCode, -- 产品编码
+        pcag.product_name as productName, -- 产品名称
+        pcag.product_spec as productSpec, -- 产品规格
+        pcag.product_nature as productNature, -- 产品性质
+        pcag.retail_price as retailPrice, -- 零售价
+        pcag.quantity as quantity, -- 数量
+        pcag.original_supply_price as originalSupplyPrice, -- 原供货价
+        pcag.original_supply_discount as originalSupplyDiscount, -- 原供货价折扣
+        pcag.applied_supply_price as appliedSupplyPrice, -- 申请单位供货价
+        pcag.applied_supply_discount as appliedSupplyDiscount, -- 申请单位供货折扣率
+        pcas.applied_supply_price as sonAppliedSupplyPrice, -- 申请供货价
+        pcas.applied_supply_discount as sonAppliedSupplyDiscount, -- 申请供货折扣率（修正了重复的别名）
+        pcas.incentive_type as incentiveType, -- 配赠类型
+        pcas.incentive_ratio as incentiveRatio, -- 配置比例
+        pcas.rebate_method as rebateMethod, -- 返利方式
+        pcas.rebate_goods_ratio as rebateGoodsRatio, -- 返货比例
+        pcas.rebate_cash_amount as rebateCashAmount, -- 返现金额
+        pcas.applied_terminal_policy as appliedTerminalPolicy, -- 申请终端销售政策
+        pcas.supply_floor_price as supplyFloorPrice, -- 供货底价
+        pcas.applied_supply_discount as supplyFloorDiscount, -- 供货底价折扣率（修正了重复的别名）
+        pcas.distributor_gross_margin_guarantee as distributorGrossMarginGuarantee, -- 经销商毛保比例
+        pcas.channel_partner_gross_margin_guarantee as channelPartnerGrossMarginGuarantee, -- 渠道商毛保比例
+        pcas.min_price_for_gmg as minPriceForGmg, -- 满足毛保比例要求的最低价格
+        pcas.applied_daily_retail_price as appliedDailyRetailPrice, -- 申请终端销售价-日常
+        pcas.applied_daily_mechanism as appliedDailyMechanism, -- 申请终端销售机制-日常
+        pcas.applied_promo_retail_price as appliedPromoRetailPrice, -- 申请终端销售价-大促
+        pcas.applied_promo_mechanism as appliedPromoMechanism, -- 申请终端销售机制-大促
+        pcag.price_a as priceA, -- A价
+        pcag.second_hand_price as secondHandPrice, -- 二手价
+        pcas.price_a_evaluation as priceAEvaluation, -- A价评估结果
+        pcas.second_hand_price_sum as secondHandPriceSum, -- 二手价合计
+        pcas.second_hand_price_evaluation as secondHandPriceEvaluation, -- 二手价评估结果
+        pcas.gross_margin as grossMargin, -- 毛利率
+        pcas.gross_margin_evaluation as grossMarginEvaluation -- 毛利率评估结果
+        FROM `price_contract_application_grandson` pcag
+        LEFT JOIN price_contract_application_son pcas
+        ON pcag.son_id = pcas.id
+        LEFT JOIN price_contract_application_main pcam
+        ON pcas.contract_application_main_id = pcam.id
+        LEFT JOIN mysql_38.price_calculation.sys_user u
+        ON pcam.create_by = u.user_name
+        <where>
+            1 = 1
+            and pcag.del_flag = '0'
+            <if test="sonId != null "> and pcag.son_id = #{sonId}</if>
+            <if test="mainId != null "> and pcag.main_id = #{mainId}</if>
+            <if test="parentId != null "> and pcag.parent_id = #{parentId}</if>
+            <if test="productCode != null  and productCode != ''"> and pcag.product_code = #{productCode}</if>
+            <if test="productName != null  and productName != ''"> and pcag.product_name like concat('%', #{productName}, '%')</if>
+            <if test="productSpec != null  and productSpec != ''"> and pcag.product_spec = #{productSpec}</if>
+            <if test="productNature != null  and productNature != ''"> and pcag.product_nature = #{productNature}</if>
+            <if test="retailPrice != null "> and pcag.retail_price = #{retailPrice}</if>
+            <if test="quantity != null "> and pcag.quantity = #{quantity}</if>
+            <if test="totalInventory != null "> and pcag.total_inventory = #{totalInventory}</if>
+            <if test="targetSalesVolume != null "> and pcag.target_sales_volume = #{targetSalesVolume}</if>
+            <if test="priceA != null "> and pcag.price_a = #{priceA}</if>
+            <if test="secondHandPrice != null "> and pcag.second_hand_price = #{secondHandPrice}</if>
+            <if test="originalSupplyPrice != null "> and pcag.original_supply_price = #{originalSupplyPrice}</if>
+            <if test="originalSupplyDiscount != null "> and pcag.original_supply_discount = #{originalSupplyDiscount}</if>
+            <if test="appliedSupplyPrice != null "> and pcag.applied_supply_price = #{appliedSupplyPrice}</if>
+            <if test="appliedSupplyDiscount != null "> and pcag.applied_supply_discount = #{appliedSupplyDiscount}</if>
+            <if test="def1 != null  and def1 != ''"> and pcag.def1 = #{def1}</if>
+            <if test="def2 != null  and def2 != ''"> and pcag.def2 = #{def2}</if>
+            <if test="def3 != null  and def3 != ''"> and pcag.def3 = #{def3}</if>
+            <if test="def4 != null  and def4 != ''"> and pcag.def4 = #{def4}</if>
+            <if test="def5 != null  and def5 != ''"> and pcag.def5 = #{def5}</if>
+            <if test="def6 != null  and def6 != ''"> and pcag.def6 = #{def6}</if>
+            <if test="def7 != null  and def7 != ''"> and pcag.def7 = #{def7}</if>
+            <if test="def8 != null  and def8 != ''"> and pcag.def8 = #{def8}</if>
+            <if test="def9 != null  and def9 != ''"> and pcag.def9 = #{def9}</if>
+            <if test="def10 != null  and def10 != ''"> and def10 = #{def10}</if>
+        </where>
+    </select>
 
     <insert id="insertPriceContractApplicationGrandson" parameterType="PriceContractApplicationGrandson">
         insert into price_contract_application_grandson

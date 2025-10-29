@@ -64,14 +64,13 @@ import static com.ruoyi.framework.datasource.DynamicDataSourceContextHolder.log;
 
 /**
  * 合同价格申请主表Controller
- * 
+ *
  * @author 殷瑜泰
  * @date 2025-10-15
  */
 @RestController
 @RequestMapping("/pricecontract/main")
-public class PriceContractApplicationMainController extends BaseController
-{
+public class PriceContractApplicationMainController extends BaseController {
     @Autowired
     private IPriceContractApplicationMainService priceContractApplicationMainService;
 
@@ -146,7 +145,7 @@ public class PriceContractApplicationMainController extends BaseController
             // 3. 查询用户信息
             SysUser user = sysUserService.selectUserByFeishuUserId(openId);
             LoginUser loginUser = new LoginUser();
-            if(Objects.nonNull(user)){
+            if (Objects.nonNull(user)) {
                 // 4. 将token返回给前端
                 loginUser.setUser(user);
                 loginUser.setDeptId(user.getDeptId());
@@ -183,14 +182,12 @@ public class PriceContractApplicationMainController extends BaseController
     }
 
 
-
     /**
      * 查询合同价格申请主表列表
      */
     @PreAuthorize("@ss.hasPermi('pricecontract:main:list')")
     @GetMapping("/list")
-    public TableDataInfo list(PriceContractApplicationMain priceContractApplicationMain)
-    {
+    public TableDataInfo list(PriceContractApplicationMain priceContractApplicationMain) {
         String userId = SecurityUtils.getUserId();
         SysUser sysUser = sysUserService.selectUserById(userId);
         String openId = sysUser.getFeishuUserId();
@@ -198,22 +195,22 @@ public class PriceContractApplicationMainController extends BaseController
         startPage();
         List<PriceContractApplicationMain> list = priceContractApplicationMainService.selectPriceContractApplicationMainList(priceContractApplicationMain);
         for (PriceContractApplicationMain main : list) {
-            if (!SecurityUtils.isAdmin(userId)){
+            if (!SecurityUtils.isAdmin(userId)) {
                 List<CostEstimationApprovalTaskDto> taskList = priceContractApplicationMainService.selectInstanceDetail(main.getDef1());
-                if (taskList != null && taskList.size() > 0){
+                if (taskList != null && taskList.size() > 0) {
                     for (int i = 0; i < taskList.size(); i++) {
                         CostEstimationApprovalTaskDto costEstimationApprovalTaskDto = taskList.get(i);
                         String taskDtoOpenId = costEstimationApprovalTaskDto.getOpenId();
                         // 如果当前用户的openId等于任务节点的openId并且任务节点状态为PENDING，则设置def2为1
-                        if (taskDtoOpenId.equals(openId) && costEstimationApprovalTaskDto.getStatus().equals("PENDING")){
+                        if (taskDtoOpenId.equals(openId) && costEstimationApprovalTaskDto.getStatus().equals("PENDING")) {
                             main.setDef2("1");
                             main.setDef3(costEstimationApprovalTaskDto.getTaskId());
                             break;
-                        }else {
+                        } else {
                             main.setDef2("0");
                         }
                     }
-                }else {
+                } else {
                     main.setDef2("0");
                 }
             }
@@ -255,20 +252,92 @@ public class PriceContractApplicationMainController extends BaseController
 
 
 //    @PreAuthorize("@ss.hasPermi('pricecontract:main:sonList')")
+//    @GetMapping("/sonList")
+//    public TableDataInfo list(PriceContractApplicationGrandson priceContractApplicationGrandson)
+//    {
+//        String userId = SecurityUtils.getUserId();
+//        SysUser sysUser = sysUserService.selectUserById(userId);
+//        String openId = sysUser.getFeishuUserId();
+//
+//        startPage();
+//        List<PriceContractApplicationGrandson> grandsonList = priceContractApplicationGrandsonService.selectPriceContractApplicationGrandsonList(priceContractApplicationGrandson);
+//        for (int i = 0; i < grandsonList.size(); i++) {
+//            PriceContractApplicationGrandson grandson = grandsonList.get(i);
+//            Long sonId = grandson.getSonId();
+//            //根据id查询所有孙表数据并过滤出所有主品的名称
+//            PriceContractApplicationGrandson  sunzi = new PriceContractApplicationGrandson();
+//            sunzi.setSonId(sonId);
+//            sunzi.setProductNature("1");
+//            List<PriceContractApplicationGrandson> grandList = priceContractApplicationGrandsonService.selectPriceContractApplicationGrandsonList(sunzi);
+//
+//            // 获取所有主品名称并用&连接
+//            StringBuffer productNames = new StringBuffer();
+//            if (grandList != null && !grandList.isEmpty()) {
+//                for (int j = 0; j < grandList.size(); j++) {
+//                    PriceContractApplicationGrandson grandsons = grandList.get(j);
+//                    // 只处理主品（productNature为"1"表示主品）
+//                    if ("1".equals(grandsons.getProductNature())) {
+//                        if (productNames.length() > 0) {
+//                            productNames.append("&");
+//                        }
+//                        productNames.append(grandsons.getProductName());
+//                    }
+//                }
+//            }
+//            String mainProductNames = productNames.toString();
+//
+//
+//            if(Objects.nonNull(sonId)){
+//                PriceContractApplicationSon son = priceContractApplicationSonService.selectPriceContractApplicationSonById(sonId);
+//                if (Objects.nonNull(son)){
+//                    BeanUtils.copyProperties(son, grandson);
+//                }
+//                Long mainId = son.getContractApplicationMainId();
+//                PriceContractApplicationMain priceContractApplicationMain = priceContractApplicationMainService.selectPriceContractApplicationMainById(mainId);
+//                if (Objects.nonNull(priceContractApplicationMain)){
+//                    BeanUtils.copyProperties(priceContractApplicationMain, grandson);
+//                }
+//                SysUser user = sysUserService.selectUserByUserName(priceContractApplicationMain.getCreateBy());
+//                String nickName = user.getNickName();
+//                grandson.setNickName(nickName);
+//                //原始审批编号
+//                grandson.setMainDef1(priceContractApplicationMain.getDef1());
+//                //是否有审批任务
+//                grandson.setMainDef2(priceContractApplicationMain.getDef2());
+//                //审批任务id
+//                grandson.setMainDef3(priceContractApplicationMain.getDef3());
+//                //审批创建时间
+//                grandson.setMainDef4(priceContractApplicationMain.getDef4());
+//                //审批结束时间
+//                grandson.setMainDef5(priceContractApplicationMain.getDef5());
+//                //机制名称
+//                grandson.setDef1(mainProductNames);
+//                //申请供货价
+//                grandson.setSonAppliedSupplyPrice(son.getAppliedSupplyPrice());
+//                //申请供货折扣率
+//                grandson.setSonAppliedSupplyDiscount(son.getAppliedSupplyDiscount());
+//
+//
+//            }
+//
+//
+//        }
+//
+//        return getDataTable(grandsonList);
+//    }
+
+
     @GetMapping("/sonList")
-    public TableDataInfo list(PriceContractApplicationGrandson priceContractApplicationGrandson)
-    {
+    public TableDataInfo list(PriceContractApplicationGrandson priceContractApplicationGrandson) {
         String userId = SecurityUtils.getUserId();
         SysUser sysUser = sysUserService.selectUserById(userId);
-        String openId = sysUser.getFeishuUserId();
-
         startPage();
-        List<PriceContractApplicationGrandson> grandsonList = priceContractApplicationGrandsonService.selectPriceContractApplicationGrandsonList(priceContractApplicationGrandson);
+        List<PriceContractApplicationGrandson> grandsonList = priceContractApplicationGrandsonService.selectdetailList(priceContractApplicationGrandson);
         for (int i = 0; i < grandsonList.size(); i++) {
             PriceContractApplicationGrandson grandson = grandsonList.get(i);
             Long sonId = grandson.getSonId();
             //根据id查询所有孙表数据并过滤出所有主品的名称
-            PriceContractApplicationGrandson  sunzi = new PriceContractApplicationGrandson();
+            PriceContractApplicationGrandson sunzi = new PriceContractApplicationGrandson();
             sunzi.setSonId(sonId);
             sunzi.setProductNature("1");
             List<PriceContractApplicationGrandson> grandList = priceContractApplicationGrandsonService.selectPriceContractApplicationGrandsonList(sunzi);
@@ -286,41 +355,8 @@ public class PriceContractApplicationMainController extends BaseController
                         productNames.append(grandsons.getProductName());
                     }
                 }
-            }
-            String mainProductNames = productNames.toString();
-
-
-            if(Objects.nonNull(sonId)){
-                PriceContractApplicationSon son = priceContractApplicationSonService.selectPriceContractApplicationSonById(sonId);
-                if (Objects.nonNull(son)){
-                    BeanUtils.copyProperties(son, grandson);
-                }
-                Long mainId = son.getContractApplicationMainId();
-                PriceContractApplicationMain priceContractApplicationMain = priceContractApplicationMainService.selectPriceContractApplicationMainById(mainId);
-                if (Objects.nonNull(priceContractApplicationMain)){
-                    BeanUtils.copyProperties(priceContractApplicationMain, grandson);
-                }
-                SysUser user = sysUserService.selectUserByUserName(priceContractApplicationMain.getCreateBy());
-                String nickName = user.getNickName();
-                grandson.setNickName(nickName);
-                //原始审批编号
-                grandson.setMainDef1(priceContractApplicationMain.getDef1());
-                //是否有审批任务
-                grandson.setMainDef2(priceContractApplicationMain.getDef2());
-                //审批任务id
-                grandson.setMainDef3(priceContractApplicationMain.getDef3());
-                //审批创建时间
-                grandson.setMainDef4(priceContractApplicationMain.getDef4());
-                //审批结束时间
-                grandson.setMainDef5(priceContractApplicationMain.getDef5());
-                //机制名称
+                String mainProductNames = productNames.toString();
                 grandson.setDef1(mainProductNames);
-                //申请供货价
-                grandson.setSonAppliedSupplyPrice(son.getAppliedSupplyPrice());
-                //申请供货折扣率
-                grandson.setSonAppliedSupplyDiscount(son.getAppliedSupplyDiscount());
-
-
             }
 
 
@@ -399,12 +435,10 @@ public class PriceContractApplicationMainController extends BaseController
 //        ExcelUtil<PriceContractApplicationMain> util = new ExcelUtil<PriceContractApplicationMain>(PriceContractApplicationMain.class);
 //        util.exportExcel(response, list, "合同价格申请主表数据");
 //    }
-
     @PreAuthorize("@ss.hasPermi('pricecontract:main:export')")
     @Log(title = "合同价格申请主表", businessType = BusinessType.EXPORT)
     @PostMapping("/export")
-    public void export(HttpServletResponse response, PriceContractApplicationMain priceContractApplicationMain)
-    {
+    public void export(HttpServletResponse response, PriceContractApplicationMain priceContractApplicationMain) {
         // 复用列表查询逻辑，确保筛选条件完全一致
         String userId = SecurityUtils.getUserId();
         SysUser sysUser = sysUserService.selectUserById(userId);
@@ -414,22 +448,22 @@ public class PriceContractApplicationMainController extends BaseController
         List<PriceContractApplicationExportDTO> exportList = new ArrayList<>();
 
         for (PriceContractApplicationMain main : list) {
-            if (!SecurityUtils.isAdmin(userId)){
+            if (!SecurityUtils.isAdmin(userId)) {
                 List<CostEstimationApprovalTaskDto> taskList = priceContractApplicationMainService.selectInstanceDetail(main.getDef1());
-                if (taskList != null && taskList.size() > 0){
+                if (taskList != null && taskList.size() > 0) {
                     for (int i = 0; i < taskList.size(); i++) {
                         CostEstimationApprovalTaskDto costEstimationApprovalTaskDto = taskList.get(i);
                         String taskDtoOpenId = costEstimationApprovalTaskDto.getOpenId();
                         // 如果当前用户的openId等于任务节点的openId并且任务节点状态为PENDING，则设置def2为1
-                        if (taskDtoOpenId.equals(openId) && costEstimationApprovalTaskDto.getStatus().equals("PENDING")){
+                        if (taskDtoOpenId.equals(openId) && costEstimationApprovalTaskDto.getStatus().equals("PENDING")) {
                             main.setDef2("1");
                             main.setDef3(costEstimationApprovalTaskDto.getTaskId());
                             break;
-                        }else {
+                        } else {
                             main.setDef2("0");
                         }
                     }
-                }else {
+                } else {
                     main.setDef2("0");
                 }
             }
@@ -492,7 +526,6 @@ public class PriceContractApplicationMainController extends BaseController
     }
 
 
-
     /**
      * 将数据转换为导出DTO
      */
@@ -541,17 +574,17 @@ public class PriceContractApplicationMainController extends BaseController
         dto.setTerminalSalesArea(main.getTerminalSalesArea());
         dto.setBusinessBackground(main.getBusinessBackground());
         String status = main.getFinalJudgmentResult();
-        if (status.equals("") || Objects.isNull(status)){
+        if (status.equals("") || Objects.isNull(status)) {
             status = "未发起";
-        }else if (status.equals("0")){
+        } else if (status.equals("0")) {
             status = "审批中";
-        }else if (status.equals("1")){
+        } else if (status.equals("1")) {
             status = "已通过";
-        }else if (status.equals("2")){
+        } else if (status.equals("2")) {
             status = "已拒绝";
-        }else if (status.equals("3")){
+        } else if (status.equals("3")) {
             status = "已取消";
-        }else if (status.equals("4")){
+        } else if (status.equals("4")) {
             status = "已删除";
         }
         dto.setFinalJudgmentResult(status);
@@ -566,16 +599,12 @@ public class PriceContractApplicationMainController extends BaseController
     }
 
 
-
-
-
     /**
      * 获取合同价格申请主表详细信息
      */
     @PreAuthorize("@ss.hasPermi('pricecontract:main:query')")
     @GetMapping(value = "/{id}")
-    public AjaxResult getInfo(@PathVariable("id") Long id)
-    {
+    public AjaxResult getInfo(@PathVariable("id") Long id) {
         return success(priceContractApplicationMainService.selectPriceContractApplicationMainById(id));
     }
 
@@ -585,8 +614,7 @@ public class PriceContractApplicationMainController extends BaseController
     @PreAuthorize("@ss.hasPermi('pricecontract:main:add')")
     @Log(title = "合同价格申请主表", businessType = BusinessType.INSERT)
     @PostMapping
-    public AjaxResult add(@RequestBody PriceContractApplicationMain priceContractApplicationMain)
-    {
+    public AjaxResult add(@RequestBody PriceContractApplicationMain priceContractApplicationMain) {
         return toAjax(priceContractApplicationMainService.insertPriceContractApplicationMain(priceContractApplicationMain));
     }
 
@@ -594,15 +622,13 @@ public class PriceContractApplicationMainController extends BaseController
     // @PreAuthorize("@ss.hasPermi('pricecontract:main:add')")
     @Log(title = "合同价格数据提交", businessType = BusinessType.INSERT)
     @PostMapping("/detail")
-    public AjaxResult addDetails(@RequestBody PriceContractApplicationMain priceContractApplicationMain)
-    {
+    public AjaxResult addDetails(@RequestBody PriceContractApplicationMain priceContractApplicationMain) {
         // 计算价格
         priceContractApplicationMain = this.calculate(priceContractApplicationMain, true);
 
 
-
         String type = priceContractApplicationMain.getType();
-        if (Objects.isNull(type)){
+        if (Objects.isNull(type)) {
             return AjaxResult.error("保存或者提交功能缺少必要字段，请联系财务信息部罗莹莹！");
         }
         // 主表ID生成
@@ -643,7 +669,7 @@ public class PriceContractApplicationMainController extends BaseController
         params.put("channel", channelLabel);
         params.put("terminalSalesArea", areaLabel);
         params.put("url", url);
-        if(type.equals("1")){
+        if (type.equals("1")) {
             JSONObject jsonObject = feishuApprovalService.submitFormData(params);
             // 获取返回码，0表示成功
             int code = jsonObject.getIntValue("code");
@@ -729,7 +755,7 @@ public class PriceContractApplicationMainController extends BaseController
         //更新二手价评估结果
         //更新毛利率评估结果
 
-        return  AjaxResult.success(String.valueOf(applicationMainId));
+        return AjaxResult.success(String.valueOf(applicationMainId));
 
     }
 
@@ -737,18 +763,17 @@ public class PriceContractApplicationMainController extends BaseController
     @Log(title = "合同价格数据更新", businessType = BusinessType.UPDATE)
     @PutMapping("/updateDetail")
     @Anonymous
-    public AjaxResult updateDetail(@RequestBody PriceContractApplicationMain priceContractApplicationMain)
-    {
+    public AjaxResult updateDetail(@RequestBody PriceContractApplicationMain priceContractApplicationMain) {
 
         priceContractApplicationMain = this.calculate(priceContractApplicationMain, true);
 
         try {
             String type = priceContractApplicationMain.getType();
-            if (Objects.isNull(type)){
+            if (Objects.isNull(type)) {
                 return AjaxResult.error("更新或者提交功能缺少必要字段，请联系财务信息部罗莹莹！");
             }
             Long id = priceContractApplicationMain.getId();
-            if (Objects.isNull(id)){
+            if (Objects.isNull(id)) {
                 return AjaxResult.error("请选择要编辑的数据");
             }
 
@@ -788,7 +813,7 @@ public class PriceContractApplicationMainController extends BaseController
             params.put("terminalSalesArea", areaLabel);
             params.put("url", url);
 
-            if("1".equals(type)){
+            if ("1".equals(type)) {
                 JSONObject jsonObject = feishuApprovalService.submitFormData(params);
                 // 获取返回码，0表示成功
                 int code = jsonObject.getIntValue("code");
@@ -1048,11 +1073,9 @@ public class PriceContractApplicationMainController extends BaseController
 
 
     @PostMapping("/calculate")
-    public PriceContractApplicationMain calculateDetails(@RequestBody PriceContractApplicationMain priceContractApplicationMain)
-    {
+    public PriceContractApplicationMain calculateDetails(@RequestBody PriceContractApplicationMain priceContractApplicationMain) {
         return this.calculate(priceContractApplicationMain, true);
     }
-
 
 
     /**
@@ -1061,8 +1084,7 @@ public class PriceContractApplicationMainController extends BaseController
     @PreAuthorize("@ss.hasPermi('pricecontract:main:edit')")
     @Log(title = "合同价格申请主表", businessType = BusinessType.UPDATE)
     @PutMapping
-    public AjaxResult edit(@RequestBody PriceContractApplicationMain priceContractApplicationMain)
-    {
+    public AjaxResult edit(@RequestBody PriceContractApplicationMain priceContractApplicationMain) {
         return toAjax(priceContractApplicationMainService.updatePriceContractApplicationMain(priceContractApplicationMain));
     }
 
@@ -1071,15 +1093,15 @@ public class PriceContractApplicationMainController extends BaseController
      */
     @PreAuthorize("@ss.hasPermi('pricecontract:main:remove')")
     @Log(title = "合同价格申请主表", businessType = BusinessType.DELETE)
-	@DeleteMapping("/{ids}")
-    public AjaxResult remove(@PathVariable Long[] ids)
-    {
+    @DeleteMapping("/{ids}")
+    public AjaxResult remove(@PathVariable Long[] ids) {
         return toAjax(priceContractApplicationMainService.deletePriceContractApplicationMainByIds(ids));
     }
 
 
     /**
      * 合同申请提报计算方法
+     *
      * @param priceContractApplicationMain
      * @return
      */
@@ -1117,7 +1139,7 @@ public class PriceContractApplicationMainController extends BaseController
                     material.setMinNumber(minNumber);
                     //二手价 、 存货成本物料档案信息
                     MaterialArchive materialArchive = materialArchiveService.selectAll(material.getProductCode()).stream().findFirst().orElse(null);
-                    if ( materialArchive != null && materialArchive.getInventoryCost() != null && !StringUtils.isBlank(materialArchive.getInventoryCost().toString())) {
+                    if (materialArchive != null && materialArchive.getInventoryCost() != null && !StringUtils.isBlank(materialArchive.getInventoryCost().toString())) {
                         //设置存货成本
                         material.setInventoryCost(materialArchive.getInventoryCost());
                     } else {
@@ -1160,7 +1182,7 @@ public class PriceContractApplicationMainController extends BaseController
                     priceContractFreeGift.setCustomerCode(son.getCustomerCode());
                     PriceContractFreeGift freeGift = priceContractFreeGiftService.selectPriceContractFreeGiftList(priceContractFreeGift).stream().findFirst().orElse(null);
                     if (freeGift == null || returnOfgoodsMaterials.isEmpty() || freeGift.getPrice() == null || freeGift.getPrice().compareTo(BigDecimal.ZERO) == 0) {
-                        throw new RuntimeException("货品编码为："+ productCode +"的货品未检索到赠品价值,请联系赵永霞维护!");
+                        throw new RuntimeException("货品编码为：" + productCode + "的货品未检索到赠品价值,请联系赵永霞维护!");
                     }
 
                     BigDecimal returnOfgoodsPrice = freeGift.getPrice();
@@ -1199,8 +1221,6 @@ public class PriceContractApplicationMainController extends BaseController
                         .reduce(BigDecimal.ZERO, BigDecimal::add);
 
 
-
-
                 // 取各类参数
                 //原供货价
                 BigDecimal originalSupplyPrice = son.getOriginalSupplyPrice() == null ? BigDecimal.ZERO : son.getOriginalSupplyPrice();
@@ -1209,7 +1229,7 @@ public class PriceContractApplicationMainController extends BaseController
                 BigDecimal incentiveRatio = son.getIncentiveRatio() == null ? BigDecimal.ZERO : son.getIncentiveRatio();
 
                 //返现金额
-                BigDecimal rebateCashAmount = son.getRebateCashAmount() == null? BigDecimal.ZERO : son.getRebateCashAmount();
+                BigDecimal rebateCashAmount = son.getRebateCashAmount() == null ? BigDecimal.ZERO : son.getRebateCashAmount();
                 //经销商毛保比例
                 BigDecimal distributorGrossMarginGuarantee = son.getDistributorGrossMarginGuarantee();
                 //渠道商毛保比例
@@ -1281,7 +1301,7 @@ public class PriceContractApplicationMainController extends BaseController
 //                                .multiply(mainMaterialminNumber)
 //                                .setScale(2, RoundingMode.HALF_UP);
 
-                        supplyBasePriceRatio =supplyBasePrice.divide(totalRetailPriceNum, 4, RoundingMode.HALF_UP);
+                        supplyBasePriceRatio = supplyBasePrice.divide(totalRetailPriceNum, 4, RoundingMode.HALF_UP);
                         minPriceForGmgTemp = mainTerminalSalesArea.equals("1")
                                 ? supplyBasePrice.divide(BigDecimal.ONE.subtract(distributorGrossMarginGuarantee), 2, RoundingMode.HALF_UP)
                                 .divide(BigDecimal.ONE.subtract(channelPartnerGrossMarginGuarantee), 2, RoundingMode.HALF_UP)
@@ -1298,7 +1318,7 @@ public class PriceContractApplicationMainController extends BaseController
 //                                .multiply(mainMaterialminNumber)
 //                                .setScale(2, RoundingMode.HALF_UP);
 
-                        supplyBasePriceRatio =supplyBasePrice.divide(totalRetailPriceNum, 4, RoundingMode.HALF_UP);
+                        supplyBasePriceRatio = supplyBasePrice.divide(totalRetailPriceNum, 4, RoundingMode.HALF_UP);
 
                         minPriceForGmgTemp = supplyBasePrice.divide(BigDecimal.ONE.subtract(distributorGrossMarginGuarantee), 2, RoundingMode.HALF_UP);
                         break;
@@ -1359,7 +1379,6 @@ public class PriceContractApplicationMainController extends BaseController
                 son.setAppliedSupplyDiscount(appliedSupplyPrice.divide(totalRetailPriceNum, 4, RoundingMode.HALF_UP));
 
 
-
                 // 毛利率计算
 
                 // 获取系统配置系数
@@ -1376,7 +1395,7 @@ public class PriceContractApplicationMainController extends BaseController
                 BigDecimal taxRateCoefficient = configCoefficients.get(158L);
                 BigDecimal tax = BigDecimal.valueOf(0.13);
                 // 线下运输费费比
-                BigDecimal  transportationCostRatio = configCoefficients.get(220L);
+                BigDecimal transportationCostRatio = configCoefficients.get(220L);
                 // 毛利率
                 BigDecimal grossProfitMargin = BigDecimal.ZERO;
 
@@ -1419,7 +1438,7 @@ public class PriceContractApplicationMainController extends BaseController
             }
         }
 
-        return  priceContractApplicationMain;
+        return priceContractApplicationMain;
 
     }
 
