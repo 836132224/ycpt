@@ -314,7 +314,7 @@ const allColumns = [
 // 根据当前渠道筛选可见列
 const filteredColumns = computed(() => {
   return allColumns.filter(col => {
-    const hasPermission = userStore.permissions.includes(`disable:PriceContractApplicationSon:${col.prop}`);
+    const hasPermission = userStore.permissions.includes(`disable:PriceContractApplicationSon:${col.prop}`) || userStore.permissions.includes(`disable:PriceContractApplicationExportDTO:${col.prop}`);
     return col.visible[mainForm.value.channel] && !hasPermission
   })
 });

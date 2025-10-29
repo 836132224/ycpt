@@ -69,3 +69,12 @@ export function sonList(data) {
     params: data
   })
 }
+
+// /pricecontract/son/importData
+export function importData(data) {
+  return request({
+    url: '/pricecontract/son/importData',
+    method: 'post',
+    data: data
+  })
+}

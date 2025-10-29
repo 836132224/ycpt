@@ -38,61 +38,22 @@
     </el-row>
 
     <el-table v-loading="loading" :data="mainList" @selection-change="handleSelectionChange">
-      <!-- <el-table-column type="selection" width="55" align="center" /> -->
-      <el-table-column label="审批编号" align="center" prop="approveNo">
+      <el-table-column v-for="item in filteredColumns" :key="item.prop" :label="item.label" :prop="item.prop"
+        :width="item.width" show-overflow-tooltip align="center">
         <template #default="scope">
-          <el-button link type="primary" @click="handleView(scope.row)">
-            {{ scope.row.approveNo }}
-          </el-button>
+          <span v-if="item.prop == 'approveNo'">
+            <el-button link type="primary" @click="handleView(scope.row)">
+              {{ scope.row.approveNo }}
+            </el-button>
+          </span>
+          <span v-else> {{ item.formatter(scope.row[item.prop]) }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="申请人" align="center" prop="nickName" />
-      <el-table-column label="申请部门名称" align="center" prop="approveDeptName" />
-      <el-table-column label="渠道" align="center" prop="channel">
+      <el-table-column label="操作" align="center" class-name="small-padding fixed-width" fixed="right">
         <template #default="scope">
-          <dict-tag :options="price_contract_channel" :value="scope.row.channel" />
-        </template>
-      </el-table-column>
-      <el-table-column label="终端销售区域" align="center" prop="terminalSalesArea">
-        <template #default="scope">
-          <dict-tag :options="price_contract_terminal_sales_area" :value="scope.row.terminalSalesArea" />
-        </template>
-      </el-table-column>
-      <el-table-column label="业务背景" align="center" prop="businessBackground" />
-      <!-- <el-table-column label="最终评判结果" align="center" prop="" /> -->
-      <el-table-column label="审批状态" align="center" prop="finalJudgmentResult">
-        <template #default="scope">
-          <el-tag :type="finalJudgmentResult.find(item => item.value == scope.row.finalJudgmentResult)?.color"
-            v-if="finalJudgmentResult.find(item => item.value == scope.row.finalJudgmentResult)?.label.length > 0">
-            {{finalJudgmentResult.find(item => item.value == scope.row.finalJudgmentResult).label}}</el-tag>
-        </template>
-      </el-table-column>
-      <el-table-column label="意见汇总" align="left" width="150" v-if="false">
-        <template #default="scope">
-          <div style="max-height: 10vh;overflow-y: auto;">
-            <el-tooltip placement="top">
-              <template #content>
-                <p v-for="(item, index) in scope.row.commentList" :key="index">
-                <div>{{ item.split(' ')[0] }}</div>
-                <div>{{ item.split(' ')[1] }} {{ item.split(' ')[2] }} {{ item.split(' ')[3] }}</div>
-                </p>
-              </template>
-              <div>
-                <p v-for="(item, index) in scope.row.commentList" :key="index">
-                <div>{{ item.split(' ')[0] }}</div>
-                <div>{{ item.split(' ')[1] }} {{ item.split(' ')[2] }} {{ item.split(' ')[3] }}</div>
-                </p>
-              </div>
-            </el-tooltip>
-          </div>
-        </template>
-      </el-table-column>
-      <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
-        <template #default="scope">
-          <!-- <el-button link type="primary" icon="View" @click="handleView(scope.row)">查看</el-button> -->
-          <el-button link type="primary" icon="View" @click="handleEdit(scope.row, 'edit')"
+          <el-button link type="primary" icon="Edit" @click="handleEdit(scope.row, 'edit')"
             v-if="scope.row.def1 == ''">编辑</el-button>
-          <el-button link type="primary" icon="View" @click="handleEdit(scope.row, 'copy')">复用</el-button>
+          <el-button link type="primary" icon="Plus" @click="handleEdit(scope.row, 'copy')">复用</el-button>
         </template>
       </el-table-column>
     </el-table>
@@ -105,8 +66,10 @@
 <script setup name="MechanismList">
 import { sonList } from "@/api/mechanism";
 import { useRouter } from 'vue-router';
+import useUserStore from '@/store/modules/user'
+const userStore = useUserStore();
 const { proxy } = getCurrentInstance();
-const { price_contract_channel, price_contract_terminal_sales_area, offline_result } = proxy.useDict('price_contract_channel', 'price_contract_terminal_sales_area', 'offline_result');
+const { price_contract_product_nature, price_contract_business_scenario, offline_result, price_contract_channel, price_contract_terminal_sales_area, offline_gift_type, offline_rebate_method } = proxy.useDict('price_contract_product_nature', 'price_contract_business_scenario', 'offline_result', 'price_contract_channel', 'price_contract_terminal_sales_area', 'offline_gift_type', 'offline_rebate_method');
 const router = useRouter();
 const mainList = ref([]);
 const loading = ref(true);
@@ -147,7 +110,148 @@ const data = reactive({
 });
 
 const { queryParams } = toRefs(data);
+const allColumns = [
+  { label: '审批编号', prop: 'approveNo', width: '130px', visible: { 2: true, 3: true, 1: true }, formatter: (v) => v },
+  { label: '机制ID', prop: 'sonId', width: '100px', visible: { 2: true, 3: true, 1: true }, formatter: (v) => v },
+  { label: '机制名称', prop: 'def1', visible: { 2: true, 3: true, 1: true }, formatter: (v) => v },
+  { label: '审批创建时间', prop: 'mainDef4', width: '100px', visible: { 2: true, 3: true, 1: true }, formatter: (v) => v },
+  { label: '审批结束时间', prop: 'mainDef5', width: '100px', visible: { 2: true, 3: true, 1: true }, formatter: (v) => v },
+  {
+    label: '机制审批结果', prop: 'finalJudgmentResult', visible: { 2: true, 3: true, 1: true },
+    formatter: (v) => finalJudgmentResult.find(item => item.value == v)?.label
+  },
+  { label: '申请人', prop: 'nickName', visible: { 2: true, 3: true, 1: true }, formatter: (v) => v },
+  { label: '申请部门', prop: 'approveDeptName', width: '100px', visible: { 2: true, 3: true, 1: true }, formatter: (v) => v },
+  { label: '渠道', prop: 'channel', visible: { 2: true, 3: true, 1: true }, formatter: (v) => price_contract_channel.value.find(item => item.value == v)?.label },
 
+  { label: '产品编码', width: '130px', prop: 'productCode', visible: { 2: true, 3: true, 1: true }, formatter: (v) => v },
+  { label: '产品名称', width: '300px', fixed: 'left', prop: 'productName', visible: { 2: true, 3: true, 1: true }, formatter: (v) => v },
+  { label: '产品规格', width: '110px', prop: 'productSpec', visible: { 2: true, 3: true, 1: true }, formatter: (v) => v },
+  {
+    label: '产品性质', prop: 'productNature', visible: { 2: true, 3: true, 1: true }, formatter: (v) => price_contract_product_nature.value.find(item => item.value == v)?.label
+  },
+  { label: '零售价', prop: 'retailPrice', visible: { 2: true, 3: true, 1: true }, formatter: (v) => Number(v)?.toFixed(2) },
+  { label: '数量', prop: 'quantity', visible: { 2: true, 3: true, 1: true }, formatter: (v) => Number(v)?.toFixed(2) },
+  { label: 'A价', prop: 'priceA', visible: { 2: true, 3: false, 1: true }, formatter: (v) => Number(v)?.toFixed(2) },
+  { label: '二手价', prop: 'secondHandPrice', visible: { 2: true, 3: true, 1: true }, formatter: (v) => Number(v)?.toFixed(2) },
+  { label: '原供货价', prop: 'originalSupplyPrice', visible: { 2: true, 3: false, 1: false }, formatter: (v) => Number(v)?.toFixed(2) },
+  { label: '原供货折扣', prop: 'originalSupplyDiscount', visible: { 2: true, 3: false, 1: false }, formatter: (v) => Number(v * 100)?.toFixed(1) + '%' },
+  { label: '申请单位供货价', prop: 'appliedSupplyPrice', visible: { 2: true, 3: true, 1: true }, formatter: (v) => Number(v)?.toFixed(2) },
+  { label: '申请单位供货折扣率', prop: 'appliedSupplyDiscount', visible: { 2: true, 3: true, 1: true }, formatter: (v) => Number(v * 100)?.toFixed(1) + '%' },
+  { label: '终端销售区域', prop: 'terminalSalesArea', visible: { 2: true, 3: true, 1: true }, formatter: (v) => price_contract_terminal_sales_area.value.find(item => item.value == v)?.label },
+  {
+    label: '客户名称', width: '170px', fixed: 'left', prop: 'customerName', visible: { 2: true, 3: true, 1: true },
+    formatter: (v) => v
+  },
+  {
+    label: '终端销售渠道', width: '100px', prop: 'terminalSalesChannel', visible: { 2: true, 3: true, 1: true },
+    formatter: (v) => v
+  },
+  {
+    label: '申请供货价', width: '80px', prop: 'sonOriginalSupplyPrice', visible: { 2: true, 3: true, 1: true },
+    formatter: (v) => Number(v)?.toFixed(2)
+  },
+  {
+    label: '申请供货折扣率', width: '80px', prop: 'sonOriginalSupplyDiscount', visible: { 2: true, 3: true, 1: true },
+    formatter: (v) => Number(v * 100)?.toFixed(1) + '%'
+  },
+  {
+    label: '配赠类型', prop: 'incentiveType', width: '100px', visible: { 2: false, 3: true, 1: false },
+    formatter: (v) => offline_gift_type.value.find(item => item.value == v)?.label
+  },
+  {
+    label: '配赠比例', width: '100px', prop: 'incentiveRatio', visible: { 2: false, 3: true, 1: false },
+    formatter: (v) => Number(v * 100)?.toFixed(1) + '%'
+  },
+  {
+    label: '返利方式', prop: 'rebateMethod', visible: { 2: false, 3: true, 1: true },
+    formatter: (v) => offline_rebate_method.value.find(item => item.value == v)?.label
+  },
+  {
+    label: '返货比例', prop: 'rebateGoodsRatio', visible: { 2: false, 3: true, 1: true },
+    formatter: (v) => Number(v * 100)?.toFixed(1) + '%'
+  },
+  {
+    label: '返现金额', prop: 'rebateCashAmount', visible: { 2: false, 3: false, 1: true },
+    formatter: (v) => Number(v)?.toFixed(2)
+  },
+  {
+    label: '申请终端销售政策', width: '150px', prop: 'appliedTerminalPolicy', visible: { 2: false, 3: true, 1: false },
+    formatter: (v) => v
+  },
+  {
+    label: '供货底价', prop: 'supplyFloorPrice', visible: { 2: true, 3: true, 1: true },
+    formatter: (v) => Number(v)?.toFixed(2)
+  },
+  {
+    label: '供货底价折扣率', width: '80px', prop: 'supplyFloorDiscountRate', visible: { 2: true, 3: true, 1: true },
+    formatter: (v) => Number(v * 100)?.toFixed(1) + '%'
+  },
+  {
+    label: '经销商毛保比例', width: '80px', prop: 'distributorGrossMarginGuarantee', visible: { 2: true, 3: true, 1: true },
+    formatter: (v) => Number(v * 100)?.toFixed(1) + '%'
+  },
+  {
+    label: '渠道商毛保比例', width: '80px', prop: 'channelPartnerGrossMarginGuarantee', visible: { 2: false, 3: true, 1: true },
+    formatter: (v) => Number(v * 100)?.toFixed(1) + '%'
+  },
+  {
+    label: '满足毛保要求的最低价格', width: '80px', prop: 'minPriceForGmg', visible: { 2: false, 3: true, 1: true },
+    formatter: (v) => Number(v)?.toFixed(2)
+  },
+  {
+    label: '申请终端销售价-日常', width: '80px', prop: 'appliedDailyRetailPrice', visible: { 2: true, 3: false, 1: true },
+    formatter: (v) => Number(v)?.toFixed(2)
+  },
+  {
+    label: '申请终端销售机制-日常', width: '170px', prop: 'appliedDailyMechanism', visible: { 2: true, 3: false, 1: true },
+    formatter: (v) => v
+  },
+  {
+    label: '申请终端销售价-大促', width: '80px', prop: 'appliedPromoRetailPrice', visible: { 2: true, 3: false, 1: true },
+    formatter: (v) => Number(v)?.toFixed(2)
+  },
+  {
+    label: '申请终端销售机制-大促', width: '170px', prop: 'appliedPromoMechanism', visible: { 2: true, 3: false, 1: true },
+    formatter: (v) => v
+  },
+  {
+    label: '执行开始时间', width: '100px', prop: 'effectiveStartTime', visible: { 2: true, 3: true, 1: true },
+    formatter: (v) => v
+  },
+  {
+    label: '执行结束时间', width: '100px', prop: 'effectiveEndTime', visible: { 2: true, 3: true, 1: true },
+    formatter: (v) => v
+  },
+  {
+    label: 'A价评估结果', width: '100px', prop: 'priceAEvaluation', visible: { 2: true, 3: false, 1: true },
+    formatter: (v) => offline_result.value.find(item => item.value == v)?.label
+  },
+  {
+    label: '二手价合计', width: '100px', prop: 'secondHandPriceSum', visible: { 2: true, 3: true, 1: true },
+    formatter: (v) => Number(v)?.toFixed(2),
+
+  },
+  {
+    label: '二手价评估结果', width: '100px', prop: 'secondHandPriceEvaluation', visible: { 2: true, 3: true, 1: true },
+    formatter: (v) => offline_result.value.find(item => item.value == v)?.label
+  },
+  {
+    label: '毛利率', width: '90px', prop: 'grossMargin', visible: { 2: true, 3: true, 1: true },
+    formatter: (v) => Number(v)?.toFixed(2) + '%', fixed: 'right'
+  },
+  {
+    label: '毛利率评估结果', width: '100px', prop: 'grossMarginEvaluation', visible: { 2: true, 3: true, 1: true },
+    formatter: (v) => offline_result.value.find(item => item.value == v)?.label, fixed: 'right'
+  },
+];
+// 根据当前渠道筛选可见列
+const filteredColumns = computed(() => {
+  return allColumns.filter(col => {
+    const hasPermission = userStore.permissions.includes(`disable:PriceContractApplicationSon:${col.prop}`);
+    return !hasPermission
+  })
+});
 /** 查询合同价格申请主表列表 */
 function getList () {
   loading.value = true;
@@ -193,14 +297,14 @@ function handleExport () {
 function handleView (row) {
   console.log(row, 'to view');
   router.push({
-    path: '/pricecontract/mechanism-item/mechanism/' + row.id,
+    path: '/pricecontract/mechanism-item/mechanism/' + row.mainId,
   })
 }
 function handleEdit (row, type) {
   router.push({
     path: '/priceOffline/mechanism',
     query: {
-      id: row.id,
+      id: row.mainId,
       handleType: type
     }
   })

@@ -84,6 +84,7 @@
     </div>
     <div style="float: right;margin-bottom: 10px;">
       <el-button type="primary" plain icon="Plus" @click="handleAddMain">新增</el-button>
+      <el-button type="primary" plain icon="Plus" @click="handleImport">导入</el-button>
       <el-button type="primary" plain icon="Cpu" @click="handleSubmitForm('calculate')"
         :loading="submitLoading">测算</el-button>
       <el-button type="primary" :plain="saveIsplain" icon="CircleCheck" :loading="submitLoading"
@@ -142,11 +143,11 @@
     <vueOffice v-model:officePreview="officePreview"></vueOffice>
 
     <!-- 导入对话框 -->
-    <el-dialog :title="upload.title" v-model="upload.open" width="400px" append-to-body>
-      <el-upload ref="uploadFileRef" :limit="1" accept=".xlsx, .xls" :headers="upload.headers"
-        :action="upload.url + '?updateSupport=' + (upload.updateSupport ? 1 : 0)" :disabled="upload.isUploading"
-        :on-progress="handleFileUploadProgress" :on-success="handleFileSuccess" :on-error="handleFileError"
-        :auto-upload="true" :show-file-list="true" drag>
+    <el-dialog :title="fileForm.title" v-model="fileForm.open" width="400px" append-to-body>
+      <el-upload ref="uploadFileRef" :limit="1" accept=".xlsx, .xls" :headers="fileForm.headers"
+        :action="fileForm.url + '?updateSupport=' + (fileForm.updateSupport ? 1 : 0) + '&channel=' + mainForm.channel"
+        :disabled="fileForm.isUploading" :on-progress="handleProgress" :on-success="handleSuccess"
+        :on-error="handleError" :auto-upload="true" :show-file-list="true" drag>
         <el-icon class="el-icon--upload"><upload-filled /></el-icon>
         <div class="el-upload__text">将文件拖到此处，或<em>点击上传</em></div>
         <template #tip>
@@ -219,6 +220,21 @@ const officePreview = ref({
 })
 // 导入相关变量
 const uploadFileRef = ref(null);
+const uploadRef = ref(null);
+const fileForm = ref({
+  // 是否显示弹出层（用户导入）
+  open: false,
+  // 弹出层标题（用户导入）
+  title: "",
+  // 是否禁用上传
+  isUploading: false,
+  // 是否更新已经存在的用户数据
+  updateSupport: 0,
+  // 设置上传的请求头部
+  headers: { Authorization: "Bearer " + getToken() },
+  // 上传的地址
+  url: import.meta.env.VITE_APP_BASE_API + "/pricecontract/son/importData"
+})
 const upload = reactive({
   // 是否显示弹出层（用户导入）
   open: false,
@@ -233,7 +249,6 @@ const upload = reactive({
   // 上传的地址
   url: import.meta.env.VITE_APP_BASE_API + "/common/upload"
 });
-
 const mainForm = ref({
   channel: '',
   terminalSalesArea: '1',
@@ -348,18 +363,18 @@ const allColumns = [
     label: 'A价评估结果', width: '100px', prop: 'priceAEvaluation', visible: { 2: true, 3: false, 1: true },
     formatter: (v) => offline_result.value.find(item => item.value == v)?.label
   },
-  // {
-  //   label: '二手价合计', width: '100px', prop: 'secondHandPriceSum', visible: { 2: true, 3: true, 1: true },
-  //   formatter: (v) => Number(v)?.toFixed(2)
-  // },
+  {
+    label: '二手价合计', width: '100px', prop: 'secondHandPriceSum', visible: { 2: true, 3: true, 1: true },
+    formatter: (v) => Number(v)?.toFixed(2)
+  },
   {
     label: '二手价评估结果', width: '100px', prop: 'secondHandPriceEvaluation', visible: { 2: true, 3: true, 1: true },
     formatter: (v) => offline_result.value.find(item => item.value == v)?.label
   },
-  // {
-  //   label: '毛利率', prop: 'grossMargin', visible: { 2: true, 3: true, 1: true },
-  //   formatter: (v) => Number(v * 100)?.toFixed(1) + '%'
-  // },
+  {
+    label: '毛利率', prop: 'grossMargin', visible: { 2: true, 3: true, 1: true },
+    formatter: (v) => Number(v * 100)?.toFixed(1) + '%'
+  },
   {
     label: '毛利率评估结果', width: '100px', prop: 'grossMarginEvaluation', visible: { 2: true, 3: true, 1: true },
     formatter: (v) => offline_result.value.find(item => item.value == v)?.label
@@ -369,7 +384,7 @@ const allColumns = [
 const filteredColumns = computed(() => {
   // return allColumns.filter(col => col.visible[mainForm.value.channel]);
   return allColumns.filter(col => {
-    const hasPermission = userStore.permissions.includes(`disable:PriceContractApplicationSon:${col.prop}`);
+    const hasPermission = userStore.permissions.includes(`disable:PriceContractApplicationSon:${col.prop}`) || userStore.permissions.includes(`disable:PriceContractApplicationExportDTO:${col.prop}`);
     return col.visible[mainForm.value.channel] && !hasPermission
   })
 });
@@ -397,7 +412,7 @@ const filterColumns = computed(() => {
 watch(() => route, (newRoute, oldRoute) => {
   if (newRoute?.query.id) {
     console.log(newRoute, 'watch');
-    getInfo(route.query.id)
+    getInfo(route.query.id, newRoute?.query.handleType)
   }
 }, { immediate: true, deep: true });
 // 多选框选中数据
@@ -573,14 +588,32 @@ function handleSubmitForm (type) {
     }
   })
 }
-function getInfo (id) {
+function getInfo (id, handleType) {
   listMain({ id }).then(res => {
     console.log(res.rows[0]);
     mainForm.value = res.rows[0];
-    mechanismList.value = res.rows[0].priceContractApplicationSons.map(item => ({
-      ...item,
-      uniqueId: item.id
-    }))
+    if (handleType == 'copy') {
+      mechanismList.value = res.rows[0].priceContractApplicationSons.map(item => {
+        return {
+          ...item,
+          uniqueId: item.id,
+          id: null,
+          priceContractApplicationGrandsons: item.priceContractApplicationGrandsons.map(child => ({
+            ...child,
+            uniqueId: child.id,
+            id: null,
+          }))
+        }
+      })
+    } else {
+      mechanismList.value = res.rows[0].priceContractApplicationSons.map(item => {
+        return {
+          ...item,
+          uniqueId: item.id
+        }
+      })
+    }
+    console.log(mechanismList.value, 'getInfo');
   })
 }
 function submitSuccess (type) {
@@ -685,6 +718,70 @@ function handleExpandedShowall () {
   } else {
     expandedKeys.value = []
   }
+}
+function handleImport () {
+  proxy.$refs.mainRef.validate((valid) => {
+    if (valid) {
+      fileForm.value.open = true
+      console.log();
+
+    }
+  })
+}
+const fileFormLoading = ref(false)
+function handleProgress (event, file, fileList) {
+  fileForm.value.isUploading = true;
+  fileFormLoading.value = true;
+};
+function handleSuccess (response, file, fileList) {
+  fileFormLoading.value = false
+  if (response.code == 200) {
+    console.log(response.code, 'success', response);
+    response.data.forEach(item => {
+      const newItem = {
+        ...item,
+        uniqueId: Date.now() + Math.random().toString(36).substr(2, 9),
+        priceContractApplicationGrandsons: item.priceContractApplicationGrandsons.map(item => ({
+          ...item,
+          uniqueId: Date.now() + Math.random().toString(36).substr(2, 9)
+        }))
+      }
+      mechanismList.value.push(newItem);
+    })
+    console.log(mechanismList.value, 'importTemp');
+  } else {
+    proxy.$modal.msgError(response.msg);
+  }
+
+}
+function handleError (error, uploadFile, uploadFiles) {
+  proxy.$modal.msgError(error.msg);
+  fileForm.value.isUploading = false;
+  fileFormLoading.value = false;
+}
+function importTemp () {
+  if (mainForm.value.channel == '1') {
+    // 分销
+    window.open('https://pricecalculation.oss-cn-beijing.aliyuncs.com/pricecontract/mechanism/1.xlsx')
+  } else if (mainForm.value.channel == '2') {
+    // jd
+    window.open('https://pricecalculation.oss-cn-beijing.aliyuncs.com/pricecontract/mechanism/2.xlsx')
+  } else if (mainForm.value.channel == '3') {
+    // cska
+    window.open('https://pricecalculation.oss-cn-beijing.aliyuncs.com/pricecontract/mechanism/2.xlsx')
+  }
+}
+function submitFileForm () {
+  fileForm.value.open = false
+  fileForm.value.isUploading = false;
+  fileFormLoading.value = false;
+  proxy.$refs["uploadFileRef"].clearFiles();
+}
+function cancelUpload () {
+  fileForm.value.open = false
+  fileForm.value.isUploading = false;
+  fileFormLoading.value = false;
+  proxy.$refs["uploadFileRef"].clearFiles();
 }
 </script>
 <style scoped lang="scss">
