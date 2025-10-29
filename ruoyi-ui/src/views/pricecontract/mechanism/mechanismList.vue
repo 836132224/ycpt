@@ -41,11 +41,9 @@
       <el-table-column v-for="item in filteredColumns" :key="item.prop" :label="item.label" :prop="item.prop"
         :width="item.width" show-overflow-tooltip align="center">
         <template #default="scope">
-          <span v-if="item.prop == 'approveNo'">
-            <el-button link type="primary" @click="handleView(scope.row)">
-              {{ scope.row.approveNo }}
-            </el-button>
-          </span>
+          <el-button link type="primary" @click="handleView(scope.row)" v-if="item.prop == 'approveNo'">
+            {{ scope.row.approveNo }}
+          </el-button>
           <span v-else> {{ item.formatter(scope.row[item.prop]) }}</span>
         </template>
       </el-table-column>
