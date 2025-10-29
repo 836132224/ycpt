@@ -1,5 +1,6 @@
 package com.ruoyi.pricecontractson.controller;
 
+import cn.hutool.poi.excel.ExcelReader;
 import com.ruoyi.common.annotation.Log;
 import com.ruoyi.common.core.controller.BaseController;
 import com.ruoyi.common.core.domain.AjaxResult;
@@ -123,15 +124,44 @@ public class PriceContractApplicationSonController extends BaseController
     @PostMapping("/importData")
     public AjaxResult importData(MultipartFile file, String channel) throws Exception
     {
+        if(StringUtils.isBlank(channel)){
+            throw new IllegalArgumentException("渠道类型不存在请核对!");        }
+        //线下分销
+        String  offlineDistributionModel =  "[客户编码, 客户名称, 终端销售渠道, 物料编码, 产品性质, 数量, 申请单位供货价, 返利方式, 返货比例（%）, 返现金额, 经销商毛保比例(%), 渠道商毛保比例(%), 申请终端销售价-日常, 申请终端销售机制-日常, 申请终端销售价-大促, 申请终端销售机制-大促, 执行开始时间, 执行结束时间, 备注]";
+        //京东
+        String  jdModel =  "[客户编码, 客户名称, 业务场景, 终端销售渠道, 物料编码, 产品性质, 数量, 原供货价, 申请单位供货价, 经销商毛保比例(%), 库存总量, 目标销售量, 申请终端销售价-日常, 申请终端销售机制-日常, 申请终端销售价-大促, 申请终端销售机制-大促, 执行开始时间, 执行结束时间, 备注]";
+        //cska
+        String  cskaModel =  "[客户编码, 客户名称, 终端销售渠道, 物料编码, 产品性质, 数量, 申请单位供货价, 返利方式, 返货比例（%）, 返现金额, 经销商毛保比例(%), 渠道商毛保比例(%), 申请终端销售价-日常, 申请终端销售机制-日常, 申请终端销售价-大促, 申请终端销售机制-大促, 执行开始时间, 执行结束时间, 备注]";
 
-        // excel 读取表头
-//        ExcelUtil<PriceContractApplicationSonImport> util = new ExcelUtil<PriceContractApplicationSonImport>(PriceContractApplicationSonImport.class);
-//        util.createSubHead();
-//
-//        if (headList.size() < 2) {
-//            throw new IllegalArgumentException("导入文件格式不正确，请检查是否包含子表头");
-//        }
 
+        ExcelReader  reader =  cn.hutool.poi.excel.ExcelUtil.getReader(file.getInputStream());
+        // 读取Excel
+        String exclehead = reader.readRow(0).toString();
+
+        System.err.println(exclehead);
+
+        switch (channel){
+            // 线上分销
+            case "1":
+                if(!exclehead.equals(offlineDistributionModel)){
+                    //模版和系统预设模板不一致，提示错误
+                    throw new IllegalArgumentException("上传模版和系统预设模板不一致,模板表头应为：" + offlineDistributionModel);
+                }
+                break;
+            // 京东
+            case "2":
+                if(!exclehead.equals(jdModel)){
+                    //模版和系统预设模板不一致，提示错误
+                    throw new IllegalArgumentException("上传模版和系统预设模板不一致,模板表头应为：" + offlineDistributionModel);
+                }
+                break;
+             //CS/KA
+            case "3":
+                break;
+
+            default:
+                throw new IllegalArgumentException("渠道类型不存在请核对!");
+        }
 
 
 
@@ -140,9 +170,6 @@ public class PriceContractApplicationSonController extends BaseController
 
         List<PriceContractApplicationSonImport> list = utilMain.importExcel(file.getInputStream());
         List<PriceContractApplicationGrandsonImport> list2 = utilSon.importExcel(file.getInputStream());
-
-
-
 
 
         List<PriceContractApplicationSonImport> newList = new ArrayList<>();
