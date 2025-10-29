@@ -241,9 +241,13 @@ public class PriceContractApplicationMainController extends BaseController {
                 }
                 PriceApprovalLog priceApprovalLog = approvalComment.getPriceApprovalLog();
                 List<String> commentList = approvalComment.getCommentList();
+                //获取机制审批意见集合
+                List<PriceApprovalLog> priceApprovalLogs = approvalComment.getPriceApprovalLogs();
                 son.setPriceApprovalLog(priceApprovalLog);
                 son.setCommentList(commentList);
                 son.setPriceContractApplicationGrandsons(grandsons);
+                son.setPriceApprovalLogs(priceApprovalLogs);
+                son.setFlag(approvalComment.getFlag());
             }
             main.setPriceContractApplicationSons(priceContractApplicationSons);
         }

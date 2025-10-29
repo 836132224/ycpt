@@ -306,6 +306,7 @@ public class PriceApprovalLogServiceImpl implements IPriceApprovalLogService
         priceContractApplicationSon.setId(Long.valueOf(detailId));
         List<String> resultList = new ArrayList<>();
         priceContractApplicationSon.setPriceApprovalLogs(priceApprovalLogList);
+        String flag = "";
         for (int i = 0; i < priceApprovalLogList.size(); i++) {
             PriceApprovalLog priceApprovalLog = priceApprovalLogList.get(i);
             //2、根据审批日志查询审批结果和审批意见
@@ -313,11 +314,15 @@ public class PriceApprovalLogServiceImpl implements IPriceApprovalLogService
             SysUser sysUser = sysUserMapper.selectUserById(userId);
             String nickName = sysUser.getNickName();
             String judgmentResult = priceApprovalLog.getJudgmentResult();
+
             if ("1".equals(judgmentResult)){
                 judgmentResult = "通过";
+                flag = "1";
             }else {
                 judgmentResult = "拒绝";
+                flag = "0";
             }
+
             String approvalComments = priceApprovalLog.getApprovalComments();
             Date createTime = priceApprovalLog.getCreateTime();
             SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
@@ -325,7 +330,7 @@ public class PriceApprovalLogServiceImpl implements IPriceApprovalLogService
             String combinedResult = "【" + judgmentResult +"】" + approvalComments + " " + nickName + " " + time;
             resultList.add(combinedResult);
         }
-
+        priceContractApplicationSon.setFlag(flag);
         priceContractApplicationSon.setCommentList(resultList);
         return priceContractApplicationSon;
     }
