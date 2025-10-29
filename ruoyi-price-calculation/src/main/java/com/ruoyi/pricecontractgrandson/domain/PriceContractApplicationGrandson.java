@@ -7,6 +7,7 @@ import org.apache.commons.lang3.builder.ToStringBuilder;
 import org.apache.commons.lang3.builder.ToStringStyle;
 
 import java.math.BigDecimal;
+import java.util.Date;
 import java.util.List;
 
 /**
@@ -154,6 +155,544 @@ public class PriceContractApplicationGrandson extends BaseEntity
     /** 库存成本 */
     private BigDecimal inventoryCost;
 
+
+    /**
+     * 子表字段
+     * @return
+     */
+    /** 业务场景 */
+    @Excel(name = "业务场景")
+    private String businessScenario;
+
+    /** 客户编码 */
+    @Excel(name = "客户编码")
+    private String customerCode;
+
+    /** 客户名称 */
+    @Excel(name = "客户名称")
+    private String customerName;
+
+    /** 终端销售渠道 */
+    @Excel(name = "终端销售渠道")
+    private String terminalSalesChannel;
+
+    /** 原供货价 */
+    @Excel(name = "原供货价")
+    private BigDecimal sonOriginalSupplyPrice;
+
+    /** 原供货折扣 */
+    @Excel(name = "原供货折扣")
+    private BigDecimal sonOriginalSupplyDiscount;
+
+    /** 申请单位供货价 */
+    @Excel(name = "申请单位供货价")
+    private BigDecimal sonAppliedSupplyPrice;
+
+    /** 申请供货折扣 */
+    @Excel(name = "申请供货折扣")
+    private BigDecimal sonAppliedSupplyDiscount;
+
+    /** 配赠类型 */
+    @Excel(name = "配赠类型")
+    private String incentiveType;
+
+    /** 配赠比例 */
+    @Excel(name = "配赠比例")
+    private BigDecimal incentiveRatio;
+
+    /** 返利方式 */
+    @Excel(name = "返利方式")
+    private String rebateMethod;
+
+    /** 返货比例 */
+    @Excel(name = "返货比例")
+    private BigDecimal rebateGoodsRatio;
+
+    /** 返现金额 */
+    @Excel(name = "返现金额")
+    private BigDecimal rebateCashAmount;
+
+    /** 申请终端销售政策 */
+    @Excel(name = "申请终端销售政策")
+    private String appliedTerminalPolicy;
+
+    /** 供货底价 */
+    @Excel(name = "供货底价")
+    private BigDecimal supplyFloorPrice;
+
+    /** 供货底价折扣率 */
+    @Excel(name = "供货底价折扣率")
+    private BigDecimal supplyFloorDiscountRate;
+
+    /** 经销商毛保比例 */
+    @Excel(name = "经销商毛保比例")
+    private BigDecimal distributorGrossMarginGuarantee;
+
+    /** 渠道商毛保比例 */
+    @Excel(name = "渠道商毛保比例")
+    private BigDecimal channelPartnerGrossMarginGuarantee;
+
+    /** 满足毛保要求的最低价格 */
+    @Excel(name = "满足毛保要求的最低价格")
+    private BigDecimal minPriceForGmg;
+
+    /** 申请终端销售价-日常 */
+    @Excel(name = "申请终端销售价-日常")
+    private BigDecimal appliedDailyRetailPrice;
+
+    /** 申请终端销售机制-日常 */
+    @Excel(name = "申请终端销售机制-日常")
+    private String appliedDailyMechanism;
+
+    /** 申请终端销售价-大促 */
+    @Excel(name = "申请终端销售价-大促")
+    private BigDecimal appliedPromoRetailPrice;
+
+    /** 申请终端销售机制-大促 */
+    @Excel(name = "申请终端销售机制-大促")
+    private String appliedPromoMechanism;
+
+    /** 执行开始时间 */
+    @JsonFormat(pattern = "yyyy-MM-dd")
+    @Excel(name = "执行开始时间", width = 30, dateFormat = "yyyy-MM-dd")
+    private Date effectiveStartTime;
+
+    /** 执行结束时间 */
+    @JsonFormat(pattern = "yyyy-MM-dd")
+    @Excel(name = "执行结束时间", width = 30, dateFormat = "yyyy-MM-dd")
+    private Date effectiveEndTime;
+
+    /** 备注 */
+    @Excel(name = "备注")
+    private String remarks;
+
+    /** A价评估结果 */
+    @Excel(name = "A价评估结果")
+    private String priceAEvaluation;
+
+
+    /** 二手价合计 */
+    @Excel(name = "二手价合计")
+    private BigDecimal secondHandPriceSum;
+
+
+    /** 二手价评估结果 */
+    @Excel(name = "二手价评估结果")
+    private String secondHandPriceEvaluation;
+
+    /** 毛利率 */
+    @Excel(name = "毛利率")
+    private BigDecimal grossMargin;
+
+    /** 毛利率评估结果 */
+    @Excel(name = "毛利率评估结果")
+    private String grossMarginEvaluation;
+
+    /**
+     * 主表字段
+     * @return
+     */
+
+    @Excel(name = "审批编号")
+    private String approveNo;
+
+    /** 申请部门ID */
+    @Excel(name = "申请部门ID" )
+    private String approveDeptId;
+
+    /** 申请部门名称 */
+    @Excel(name = "申请部门名称")
+    private String approveDeptName;
+
+    /** 渠道 */
+    @Excel(name = "渠道")
+    private String channel;
+
+    /** 终端销售区域 */
+    @Excel(name = "终端销售区域")
+    private String terminalSalesArea;
+
+    /** 业务背景 */
+    @Excel(name = "业务背景")
+    private String businessBackground;
+
+    /** 最终评判结果 */
+    @Excel(name = "最终评判结果")
+    private String finalJudgmentResult;
+
+    private String nickName;
+
+    private String mainDef1;
+
+    private String mainDef2;
+
+    private String mainDef3;
+
+    private String mainDef4;
+
+    private String mainDef5;
+
+    private String activityName;
+
+    public String getActivityName() {
+        return activityName;
+    }
+
+    public void setActivityName(String activityName) {
+        this.activityName = activityName;
+    }
+
+    public String getMainDef1() {
+        return mainDef1;
+    }
+
+    public void setMainDef1(String mainDef1) {
+        this.mainDef1 = mainDef1;
+    }
+
+    public String getMainDef2() {
+        return mainDef2;
+    }
+
+    public void setMainDef2(String mainDef2) {
+        this.mainDef2 = mainDef2;
+    }
+
+    public String getMainDef3() {
+        return mainDef3;
+    }
+
+    public void setMainDef3(String mainDef3) {
+        this.mainDef3 = mainDef3;
+    }
+
+    public String getMainDef4() {
+        return mainDef4;
+    }
+
+    public void setMainDef4(String mainDef4) {
+        this.mainDef4 = mainDef4;
+    }
+
+    public String getMainDef5() {
+        return mainDef5;
+    }
+
+    public void setMainDef5(String mainDef5) {
+        this.mainDef5 = mainDef5;
+    }
+
+    public String getNickName() {
+        return nickName;
+    }
+
+    public void setNickName(String nickName) {
+        this.nickName = nickName;
+    }
+
+    public String getApproveNo() {
+        return approveNo;
+    }
+
+    public void setApproveNo(String approveNo) {
+        this.approveNo = approveNo;
+    }
+
+    public String getApproveDeptId() {
+        return approveDeptId;
+    }
+
+    public void setApproveDeptId(String approveDeptId) {
+        this.approveDeptId = approveDeptId;
+    }
+
+    public String getApproveDeptName() {
+        return approveDeptName;
+    }
+
+    public void setApproveDeptName(String approveDeptName) {
+        this.approveDeptName = approveDeptName;
+    }
+
+    public String getChannel() {
+        return channel;
+    }
+
+    public void setChannel(String channel) {
+        this.channel = channel;
+    }
+
+    public String getTerminalSalesArea() {
+        return terminalSalesArea;
+    }
+
+    public void setTerminalSalesArea(String terminalSalesArea) {
+        this.terminalSalesArea = terminalSalesArea;
+    }
+
+    public String getBusinessBackground() {
+        return businessBackground;
+    }
+
+    public void setBusinessBackground(String businessBackground) {
+        this.businessBackground = businessBackground;
+    }
+
+    public String getFinalJudgmentResult() {
+        return finalJudgmentResult;
+    }
+
+    public void setFinalJudgmentResult(String finalJudgmentResult) {
+        this.finalJudgmentResult = finalJudgmentResult;
+    }
+
+    public String getBusinessScenario() {
+        return businessScenario;
+    }
+
+    public void setBusinessScenario(String businessScenario) {
+        this.businessScenario = businessScenario;
+    }
+
+    public String getCustomerCode() {
+        return customerCode;
+    }
+
+    public void setCustomerCode(String customerCode) {
+        this.customerCode = customerCode;
+    }
+
+    public String getCustomerName() {
+        return customerName;
+    }
+
+    public void setCustomerName(String customerName) {
+        this.customerName = customerName;
+    }
+
+    public String getTerminalSalesChannel() {
+        return terminalSalesChannel;
+    }
+
+    public void setTerminalSalesChannel(String terminalSalesChannel) {
+        this.terminalSalesChannel = terminalSalesChannel;
+    }
+
+    public BigDecimal getSonOriginalSupplyPrice() {
+        return sonOriginalSupplyPrice;
+    }
+
+    public void setSonOriginalSupplyPrice(BigDecimal sonOriginalSupplyPrice) {
+        this.sonOriginalSupplyPrice = sonOriginalSupplyPrice;
+    }
+
+    public BigDecimal getSonOriginalSupplyDiscount() {
+        return sonOriginalSupplyDiscount;
+    }
+
+    public void setSonOriginalSupplyDiscount(BigDecimal sonOriginalSupplyDiscount) {
+        this.sonOriginalSupplyDiscount = sonOriginalSupplyDiscount;
+    }
+
+    public BigDecimal getSonAppliedSupplyPrice() {
+        return sonAppliedSupplyPrice;
+    }
+
+    public void setSonAppliedSupplyPrice(BigDecimal sonAppliedSupplyPrice) {
+        this.sonAppliedSupplyPrice = sonAppliedSupplyPrice;
+    }
+
+    public BigDecimal getSonAppliedSupplyDiscount() {
+        return sonAppliedSupplyDiscount;
+    }
+
+    public void setSonAppliedSupplyDiscount(BigDecimal sonAppliedSupplyDiscount) {
+        this.sonAppliedSupplyDiscount = sonAppliedSupplyDiscount;
+    }
+
+    public String getIncentiveType() {
+        return incentiveType;
+    }
+
+    public void setIncentiveType(String incentiveType) {
+        this.incentiveType = incentiveType;
+    }
+
+    public BigDecimal getIncentiveRatio() {
+        return incentiveRatio;
+    }
+
+    public void setIncentiveRatio(BigDecimal incentiveRatio) {
+        this.incentiveRatio = incentiveRatio;
+    }
+
+    public String getRebateMethod() {
+        return rebateMethod;
+    }
+
+    public void setRebateMethod(String rebateMethod) {
+        this.rebateMethod = rebateMethod;
+    }
+
+    public BigDecimal getRebateGoodsRatio() {
+        return rebateGoodsRatio;
+    }
+
+    public void setRebateGoodsRatio(BigDecimal rebateGoodsRatio) {
+        this.rebateGoodsRatio = rebateGoodsRatio;
+    }
+
+    public BigDecimal getRebateCashAmount() {
+        return rebateCashAmount;
+    }
+
+    public void setRebateCashAmount(BigDecimal rebateCashAmount) {
+        this.rebateCashAmount = rebateCashAmount;
+    }
+
+    public String getAppliedTerminalPolicy() {
+        return appliedTerminalPolicy;
+    }
+
+    public void setAppliedTerminalPolicy(String appliedTerminalPolicy) {
+        this.appliedTerminalPolicy = appliedTerminalPolicy;
+    }
+
+    public BigDecimal getSupplyFloorPrice() {
+        return supplyFloorPrice;
+    }
+
+    public void setSupplyFloorPrice(BigDecimal supplyFloorPrice) {
+        this.supplyFloorPrice = supplyFloorPrice;
+    }
+
+    public BigDecimal getSupplyFloorDiscountRate() {
+        return supplyFloorDiscountRate;
+    }
+
+    public void setSupplyFloorDiscountRate(BigDecimal supplyFloorDiscountRate) {
+        this.supplyFloorDiscountRate = supplyFloorDiscountRate;
+    }
+
+    public BigDecimal getDistributorGrossMarginGuarantee() {
+        return distributorGrossMarginGuarantee;
+    }
+
+    public void setDistributorGrossMarginGuarantee(BigDecimal distributorGrossMarginGuarantee) {
+        this.distributorGrossMarginGuarantee = distributorGrossMarginGuarantee;
+    }
+
+    public BigDecimal getChannelPartnerGrossMarginGuarantee() {
+        return channelPartnerGrossMarginGuarantee;
+    }
+
+    public void setChannelPartnerGrossMarginGuarantee(BigDecimal channelPartnerGrossMarginGuarantee) {
+        this.channelPartnerGrossMarginGuarantee = channelPartnerGrossMarginGuarantee;
+    }
+
+    public BigDecimal getMinPriceForGmg() {
+        return minPriceForGmg;
+    }
+
+    public void setMinPriceForGmg(BigDecimal minPriceForGmg) {
+        this.minPriceForGmg = minPriceForGmg;
+    }
+
+    public BigDecimal getAppliedDailyRetailPrice() {
+        return appliedDailyRetailPrice;
+    }
+
+    public void setAppliedDailyRetailPrice(BigDecimal appliedDailyRetailPrice) {
+        this.appliedDailyRetailPrice = appliedDailyRetailPrice;
+    }
+
+    public String getAppliedDailyMechanism() {
+        return appliedDailyMechanism;
+    }
+
+    public void setAppliedDailyMechanism(String appliedDailyMechanism) {
+        this.appliedDailyMechanism = appliedDailyMechanism;
+    }
+
+    public BigDecimal getAppliedPromoRetailPrice() {
+        return appliedPromoRetailPrice;
+    }
+
+    public void setAppliedPromoRetailPrice(BigDecimal appliedPromoRetailPrice) {
+        this.appliedPromoRetailPrice = appliedPromoRetailPrice;
+    }
+
+    public String getAppliedPromoMechanism() {
+        return appliedPromoMechanism;
+    }
+
+    public void setAppliedPromoMechanism(String appliedPromoMechanism) {
+        this.appliedPromoMechanism = appliedPromoMechanism;
+    }
+
+    public Date getEffectiveStartTime() {
+        return effectiveStartTime;
+    }
+
+    public void setEffectiveStartTime(Date effectiveStartTime) {
+        this.effectiveStartTime = effectiveStartTime;
+    }
+
+    public Date getEffectiveEndTime() {
+        return effectiveEndTime;
+    }
+
+    public void setEffectiveEndTime(Date effectiveEndTime) {
+        this.effectiveEndTime = effectiveEndTime;
+    }
+
+    public String getRemarks() {
+        return remarks;
+    }
+
+    public void setRemarks(String remarks) {
+        this.remarks = remarks;
+    }
+
+    public String getPriceAEvaluation() {
+        return priceAEvaluation;
+    }
+
+    public void setPriceAEvaluation(String priceAEvaluation) {
+        this.priceAEvaluation = priceAEvaluation;
+    }
+
+    public BigDecimal getSecondHandPriceSum() {
+        return secondHandPriceSum;
+    }
+
+    public void setSecondHandPriceSum(BigDecimal secondHandPriceSum) {
+        this.secondHandPriceSum = secondHandPriceSum;
+    }
+
+    public String getSecondHandPriceEvaluation() {
+        return secondHandPriceEvaluation;
+    }
+
+    public void setSecondHandPriceEvaluation(String secondHandPriceEvaluation) {
+        this.secondHandPriceEvaluation = secondHandPriceEvaluation;
+    }
+
+    public BigDecimal getGrossMargin() {
+        return grossMargin;
+    }
+
+    public void setGrossMargin(BigDecimal grossMargin) {
+        this.grossMargin = grossMargin;
+    }
+
+    public String getGrossMarginEvaluation() {
+        return grossMarginEvaluation;
+    }
+
+    public void setGrossMarginEvaluation(String grossMarginEvaluation) {
+        this.grossMarginEvaluation = grossMarginEvaluation;
+    }
 
     public BigDecimal getInventoryCost() {
         return inventoryCost;

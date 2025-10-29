@@ -191,4 +191,9 @@ public class PriceContractApplicationMainServiceImpl implements IPriceContractAp
     public int updateStatusByDef1(PriceContractApplicationMain main) {
         return priceContractApplicationMainMapper.updateStatusByDef1(main);
     }
+
+    @Override
+    public PriceContractApplicationMain selectMainListByMainId(Long mainId) {
+        return priceContractApplicationMainMapper.selectMainListByMainId(mainId);
+    }
 }

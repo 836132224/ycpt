@@ -74,4 +74,6 @@ public interface IPriceContractApplicationMainService
     String genertateUrl(long applicationMainId);
 
     int updateStatusByDef1(PriceContractApplicationMain main);
+
+    PriceContractApplicationMain selectMainListByMainId(Long mainId);
 }

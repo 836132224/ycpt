@@ -92,13 +92,32 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         order by a.create_time desc
     </select>
     
-    <select id="selectPriceContractApplicationMainById" parameterType="Long" resultMap="PriceContractApplicationMainResult">
-        <include refid="selectPriceContractApplicationMainVo"/>
-        <if test="params.dataSourceAlias != null and params.dataSourceAlias != ''">
-            ${params.dataSourceAlias}
-        </if>
-        sys_user b
-        on a.create_by = b.user_name and b.del_flag = '0'
+    <select id="selectPriceContractApplicationMainById" parameterType="Long" resultType="com.ruoyi.pricecontract.domain.PriceContractApplicationMain">
+        select
+        a.id,
+        a.approve_no as approveNo,
+        a.approve_dept_id as approveDeptId,
+        a.approve_dept_name as approveDeptName,
+        a.channel as  channel,
+        a.terminal_sales_area as terminalSalesArea,
+        a.business_background as businessBackground,
+        a.final_judgment_result as finalJudgmentResult,
+        a.create_by as createBy,
+        a.create_time as createTime,
+        a.update_by as updateBy,
+        a.update_time as updateTime,
+        a.del_flag as delFlag,
+        a.def1,
+        a.def2,
+        a.def3,
+        a.def4,
+        a.def5,
+        a.def6,
+        a.def7,
+        a.def8,
+        a.def9,
+        a.def10
+        from price_contract_application_main a
         where a.id = #{id}
         and a.del_flag = '0'
     </select>
@@ -120,6 +139,13 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
                 AND instance_code = #{instanceCode}
             </if>
         </where>
+    </select>
+    <select id="selectMainListByMainId" resultMap="PriceContractApplicationMainResult">
+        <include refid="selectPriceContractApplicationMainVo"/>
+        where
+        1 = 1
+        and del_flag = '0'
+        and id = #{mainId}
     </select>
 
     <insert id="insertPriceContractApplicationMain" parameterType="PriceContractApplicationMain">

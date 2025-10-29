@@ -4,6 +4,7 @@ import com.ruoyi.common.annotation.DataSource;
 import com.ruoyi.common.enums.DataSourceType;
 import com.ruoyi.pricecontract.domain.CostEstimationApprovalTaskDto;
 import com.ruoyi.pricecontract.domain.PriceContractApplicationMain;
+import org.apache.ibatis.annotations.Param;
 
 import java.util.List;
 
@@ -82,4 +83,6 @@ public interface PriceContractApplicationMainMapper
      * @return
      */
     int updateStatusByDef1(PriceContractApplicationMain main);
+
+    PriceContractApplicationMain selectMainListByMainId(@Param("mainId") Long mainId);
 }

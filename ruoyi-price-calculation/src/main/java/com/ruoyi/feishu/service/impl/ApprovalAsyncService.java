@@ -1,6 +1,7 @@
 package com.ruoyi.feishu.service.impl;
 
 import com.alibaba.fastjson2.JSONObject;
+import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.feishu.config.FeishuConfig;
 import com.ruoyi.feishu.dto.FeishuEvent;
 import com.ruoyi.feishu.service.FeishuApprovalService;
@@ -103,14 +104,18 @@ public class ApprovalAsyncService {
                 int result = priceContractApplicationMainService.updateStatusByDef1(main);
             }else if (status.equals("APPROVED")){
                 main.setFinalJudgmentResult("1");
+                main.setDef5(DateUtils.getNowDate().toString());
                 int result = priceContractApplicationMainService.updateStatusByDef1(main);
             }else if (status.equals("REJECTED")){
                 main.setFinalJudgmentResult("2");
+                main.setDef5(DateUtils.getNowDate().toString());
                 int result = priceContractApplicationMainService.updateStatusByDef1(main);
             }else if (status.equals("CANCELED")){
+                main.setDef5(DateUtils.getNowDate().toString());
                 main.setFinalJudgmentResult("3");
                 int result = priceContractApplicationMainService.updateStatusByDef1(main);
             }else if (status.equals("DELETED")){
+                main.setDef5(DateUtils.getNowDate().toString());
                 main.setFinalJudgmentResult("4");
                 int result = priceContractApplicationMainService.updateStatusByDef1(main);
             }
