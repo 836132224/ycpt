@@ -23,8 +23,10 @@ import org.springframework.web.multipart.MultipartFile;
 
 import javax.servlet.http.HttpServletResponse;
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 
 
@@ -178,98 +180,60 @@ public class PriceContractApplicationSonController extends BaseController
         List<PriceContractApplicationSonImport> list = utilMain.importExcel(file.getInputStream());
         List<PriceContractApplicationGrandsonImport> list2 = utilSon.importExcel(file.getInputStream());
 
-        // 对list值进行遍历判断是否符合要求
-        for (int i = 0; i < list.size(); i++) {
-            PriceContractApplicationSonImport priceContractApplicationSonImport = list.get(i);
-
-            //配赠类型,incentiveType
-            String incentiveType = priceContractApplicationSonImport.getIncentiveType();
-            // 当配赠类型为无时,配置比例置为
-            if ("4".equals(incentiveType)) {
-                priceContractApplicationSonImport.setIncentiveRatio(BigDecimal.ZERO);
-            }
-
-
-            //返利方式,rebateMethod
-            String rebateMethod = priceContractApplicationSonImport.getRebateMethod();
-
-            switch (rebateMethod) {
-                case "1": // 返货
-                    //返现金额重置为0
-                    priceContractApplicationSonImport.setRebateCashAmount(BigDecimal.ZERO);
-                    break;
-                case "2": // 返现
-                    priceContractApplicationSonImport.setRebateGoodsRatio(BigDecimal.ZERO);
-                    // 返货比例重置为0
-                    priceContractApplicationSonImport.setRebateCashAmount(BigDecimal.ZERO);
-                    break;
-                case "3": // 返货返现
-                    priceContractApplicationSonImport.setRebateGoodsRatio(BigDecimal.ZERO);
-                    break;
-                case "4": // 无
-                    priceContractApplicationSonImport.setRebateGoodsRatio(BigDecimal.ZERO);
-                    break;
-                default:
-            }
-        }
-
-
-
-
-
-
-
 
 
 
         List<PriceContractApplicationSonImport> newList = new ArrayList<>();
         int list2Index = 0; // 指向 list2 的当前索引
+        // 缓存以减少重复查询
+        Map<String, PriceControlRule> ruleCache = new java.util.HashMap<>();
+        Map<String, MaterialArchive> materialCache = new java.util.HashMap<>();
+
         for (int i = 0; i < list.size(); ) {
             // 1. 获取当前分组的 key
             String currentKey = buildKey(list.get(i));
-            int j = i;
+            int j = i + 1;
             // 2. 找到连续相同 key 的区间 [i, j)
-            while (j < list.size()) {
-                String nextKey = buildKey(list.get(j));
-                if (!Objects.equals(currentKey, nextKey)) break;
+            while (j < list.size() && Objects.equals(currentKey, buildKey(list.get(j)))) {
                 j++;
             }
             // 3. 该分组的大小
             int groupSize = j - i;
             // 4. 从 list2 中连续取 groupSize 个元素
-            List<PriceContractApplicationGrandsonImport> grandsons = new ArrayList<>();
-            for (int k = 0; k < groupSize && list2Index < list2.size(); k++) {
+            List<PriceContractApplicationGrandsonImport> grandsons = new ArrayList<>(groupSize);
+            for (int k = 0; k < groupSize; k++) {
+                if (list2Index >= list2.size()) break;
                 PriceContractApplicationGrandsonImport grandson = list2.get(list2Index++);
+                String productCode = grandson.getProductCode();
+                if (StringUtils.isBlank(productCode)) {
+                    throw new IllegalArgumentException("商品编码为空，请检查导入文件");
+                }
 
-                PriceControlRule priceControlRule = new PriceControlRule();
-                priceControlRule.setMaterialCode(grandson.getProductCode());
-
-                //  获取二手价、A价
-                PriceControlRule rule = priceControlRuleService.selectPriceControlRuleList(priceControlRule).stream().findFirst().orElse(null);
+                // 使用缓存获取 PriceControlRule
+                PriceControlRule rule = ruleCache.computeIfAbsent(productCode, code -> {
+                    PriceControlRule temp = new PriceControlRule();
+                    temp.setMaterialCode(code);
+                    return priceControlRuleService.selectPriceControlRuleList(temp).stream().findFirst().orElse(null);
+                });
                 if (rule != null) {
-                    // 设置二手价
                     grandson.setSecondHandPrice(rule.getPromotionPriceControl());
-                    // 设置A价
                     grandson.setPriceA(rule.getaPriceControl());
                 } else {
-                    throw new IllegalArgumentException("商品:" + grandson.getProductCode() + "未检索到A价、二手价,请联系李姝璇进行维护");
+                    throw new IllegalArgumentException("商品:" + productCode + "未检索到A价、二手价,请联系李姝璇进行维护");
                 }
 
-                //二手价 、 存货成本物料档案信息
-                MaterialArchive materialArchive = materialArchiveService.selectAllByCode(grandson.getProductCode()).stream().findFirst().orElse(null);
-                if ( materialArchive != null && materialArchive.getInventoryCost() != null && !StringUtils.isBlank(materialArchive.getInventoryCost().toString())) {
-                    //设置物料名称
+                // 使用缓存获取 MaterialArchive
+                MaterialArchive materialArchive = materialCache.computeIfAbsent(productCode, code ->
+                    materialArchiveService.selectAllByCode(code).stream().findFirst().orElse(null)
+                );
+                if (materialArchive != null && materialArchive.getInventoryCost() != null && !StringUtils.isBlank(materialArchive.getInventoryCost().toString())) {
                     grandson.setProductName(materialArchive.getInventoryName());
-                    //设置规格
                     grandson.setProductSpec(materialArchive.getInventorySpec());
-                    // 设置零售价
                     grandson.setRetailPrice(materialArchive.getUnitPrice());
                 } else {
-                    throw new IllegalArgumentException("商品:" + grandson.getProductCode() + "未检索到物料成本,请联系赵永霞进行维护");
+                    throw new IllegalArgumentException("商品:" + productCode + "未检索到物料成本,请联系赵永霞进行维护");
                 }
 
-                // 回填父对象的价格字段到孙对象
-                // copyPriceFieldsToGrandson(grandson, list.get(i));
                 grandsons.add(grandson);
             }
 
@@ -280,6 +244,49 @@ public class PriceContractApplicationSonController extends BaseController
             // 6. 移动到下一组
             i = j;
         }
+
+        for (PriceContractApplicationSonImport priceContractApplicationSonImport : newList) {
+            // 配赠类型,incentiveType
+            String incentiveType = priceContractApplicationSonImport.getIncentiveType();
+            if ("4".equals(incentiveType)) {
+                priceContractApplicationSonImport.setIncentiveRatio(BigDecimal.ZERO);
+            }
+            // 返利方式,rebateMethod
+            String rebateMethod = priceContractApplicationSonImport.getRebateMethod();
+            switch (rebateMethod) {
+                case "1": // 返货
+                    priceContractApplicationSonImport.setRebateCashAmount(BigDecimal.ZERO);
+                    break;
+                case "2": // 返现
+                    priceContractApplicationSonImport.setRebateGoodsRatio(BigDecimal.ZERO);
+                    break;
+                case "3": // 返货返现
+                    break;
+                case "4": // 无
+                    priceContractApplicationSonImport.setRebateGoodsRatio(BigDecimal.ZERO);
+                    priceContractApplicationSonImport.setRebateCashAmount(BigDecimal.ZERO);
+                    break;
+                default:
+                    break;
+            }
+
+            List<PriceContractApplicationGrandsonImport> priceContractApplicationGrandsons = priceContractApplicationSonImport.getPriceContractApplicationGrandsons();
+            if (priceContractApplicationGrandsons == null) continue;
+            for (PriceContractApplicationGrandsonImport grandson : priceContractApplicationGrandsons) {
+                BigDecimal retail = grandson.getRetailPrice();
+                // 防护：零售价为空或为0时，折扣率设为0，避免除以零
+                if (retail == null || retail.compareTo(BigDecimal.ZERO) == 0) {
+                    grandson.setOriginalSupplyDiscount(BigDecimal.ZERO);
+                    grandson.setAppliedSupplyDiscount(BigDecimal.ZERO);
+                    continue;
+                }
+                BigDecimal original = grandson.getOriginalSupplyPrice();
+                BigDecimal applied = grandson.getAppliedSupplyPrice();
+                grandson.setOriginalSupplyDiscount(original == null ? BigDecimal.ZERO : original.divide(retail, 10, RoundingMode.HALF_UP));
+                grandson.setAppliedSupplyDiscount(applied == null ? BigDecimal.ZERO : applied.divide(retail, 10, RoundingMode.HALF_UP));
+            }
+        }
+
         return success(newList);
     }
 
