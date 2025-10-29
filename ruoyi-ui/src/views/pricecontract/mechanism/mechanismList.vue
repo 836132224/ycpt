@@ -44,6 +44,14 @@
           <el-button link type="primary" @click="handleView(scope.row)" v-if="item.prop == 'approveNo'">
             {{ scope.row.approveNo }}
           </el-button>
+          <span v-else-if="item.prop == 'channel'">
+            <dict-tag :options="price_contract_channel" :value="scope.row.channel" />
+          </span>
+          <span v-else-if="item.prop == 'finalJudgmentResult'">
+            <el-tag :type="finalJudgmentResult.find(item => item.value == scope.row.finalJudgmentResult)?.color"
+              v-if="finalJudgmentResult.find(item => item.value == scope.row.finalJudgmentResult)?.label.length > 0">
+              {{finalJudgmentResult.find(item => item.value == scope.row.finalJudgmentResult).label}}</el-tag>
+          </span>
           <span v-else> {{ item.formatter(scope.row[item.prop]) }}</span>
         </template>
       </el-table-column>
@@ -112,10 +120,10 @@ const allColumns = [
   { label: '审批编号', prop: 'approveNo', width: '130px', visible: { 2: true, 3: true, 1: true }, formatter: (v) => v },
   { label: '机制ID', prop: 'sonId', width: '100px', visible: { 2: true, 3: true, 1: true }, formatter: (v) => v },
   { label: '机制名称', prop: 'def1', visible: { 2: true, 3: true, 1: true }, formatter: (v) => v },
-  { label: '审批创建时间', prop: 'mainDef4', width: '100px', visible: { 2: true, 3: true, 1: true }, formatter: (v) => v },
-  { label: '审批结束时间', prop: 'mainDef5', width: '100px', visible: { 2: true, 3: true, 1: true }, formatter: (v) => v },
+  { label: '审批创建时间', prop: 'def4', width: '100px', visible: { 2: true, 3: true, 1: true }, formatter: (v) => v },
+  { label: '审批结束时间', prop: 'def5', width: '100px', visible: { 2: true, 3: true, 1: true }, formatter: (v) => v },
   {
-    label: '机制审批结果', prop: 'finalJudgmentResult', visible: { 2: true, 3: true, 1: true },
+    label: '审批状态', prop: 'finalJudgmentResult', width: '90px', visible: { 2: true, 3: true, 1: true },
     formatter: (v) => finalJudgmentResult.find(item => item.value == v)?.label
   },
   { label: '申请人', prop: 'nickName', visible: { 2: true, 3: true, 1: true }, formatter: (v) => v },
