@@ -91,7 +91,6 @@
             {{ value.formatter(scope.row[value.prop]) }}
           </div>
           <div v-else-if="value.prop == 'parent_grossMargin'">
-
             <div v-if="mainForm.def1 != '' && mainForm.def3 != '' && !(userStore.permissions.includes(`disable:PriceContractApplicationSon:grossMargin`) ||
               userStore.permissions.includes(`disable:PriceContractApplicationExportDTO:grossMargin`))">
               <el-input v-model="scope.row.parent_grossMargin" />%
@@ -112,7 +111,7 @@
       <el-table-column label="是否同意" align="center" width="80" fixed="right"
         v-if="mainForm.def1 != '' && mainForm.def3 != ''" prop="parent_judgmentResult">
         <template #default="scope">
-          <div v-if="scope.row.parent_flag == '1'">
+          <div v-if="scope.row.parent_flag == '1' || scope.row.parent_flag == ''">
             <el-switch v-model="scope.row.parent_judgmentResult" size="small" active-value="1" inactive-value="2" />
             <div> {{ scope.row.parent_judgmentResult == 1 ? '同意' : '拒绝' }}</div>
           </div>
@@ -122,7 +121,7 @@
         v-if="mainForm.def1 != '' && mainForm.def3 != ''" prop="parent_approvalComments">
         <template #default="scope">
           <el-input v-model="scope.row.parent_approvalComments" type="textarea" placeholder="请输入意见"
-            v-if="scope.row.parent_flag == 1" />
+            v-if="scope.row.parent_flag == 1 || scope.row.parent_flag == ''" />
         </template>
       </el-table-column>
       <el-table-column label="意见汇总" align="left" width="100" fixed="right" prop="parent_commentList">
@@ -345,7 +344,7 @@ function getDetailInfo () {
     });
     mechanismList.value.forEach(item => {
       item.parent_grossMargin = Number(item.parent_grossMargin * 100).toFixed(1)
-      if (item.parent_flag == '1') {
+      if (item.parent_flag == '1' || item.parent_flag == '') {
         item.parent_judgmentResult = item.parent_judgmentResult ? item.parent_judgmentResult : '1'
         item.parent_grossMarginEvaluation = item.parent_grossMarginEvaluation ? item.parent_grossMarginEvaluation : '1'
       }
