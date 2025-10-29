@@ -124,7 +124,8 @@ public class PriceContractApplicationSonController extends BaseController
     @PostMapping("/importData")
     public AjaxResult importData(MultipartFile file, String channel) throws Exception
     {
-
+        if(StringUtils.isBlank(channel)){
+            throw new IllegalArgumentException("渠道类型不存在请核对!");        }
         //线下分销
         String  offlineDistributionModel =  "[客户编码, 客户名称, 终端销售渠道, 物料编码, 产品性质, 数量, 申请单位供货价, 返利方式, 返货比例（%）, 返现金额, 经销商毛保比例(%), 渠道商毛保比例(%), 申请终端销售价-日常, 申请终端销售机制-日常, 申请终端销售价-大促, 申请终端销售机制-大促, 执行开始时间, 执行结束时间, 备注]";
         //京东
