@@ -90,7 +90,7 @@ public class PriceContractApplicationSonImport extends BaseEntity
     private String incentiveType;
 
     /** 配赠比例 */
-    @Excel(name = "配赠比例")
+    @Excel(name = "配赠比例(%)")
     private BigDecimal incentiveRatio;
 
 

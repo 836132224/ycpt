@@ -22,6 +22,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 import javax.servlet.http.HttpServletResponse;
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -135,7 +136,7 @@ public class PriceContractApplicationSonController extends BaseController
         //京东
         String jdModel = "[客户编码, 客户名称, 业务场景, 终端销售渠道, 物料编码, 产品性质, 数量, 原供货价, 申请单位供货价, 经销商毛保比例(%), 库存总量, 目标销售量, 申请终端销售价-日常, 申请终端销售机制-日常, 申请终端销售价-大促, 申请终端销售机制-大促, 执行开始时间, 执行结束时间, 备注]";
         //cska
-        String cskaModel = "[客户编码, 客户名称, 终端销售渠道, 物料编码, 产品性质, 数量, 申请单位供货价, 配赠类型, 返货比例(%), 返利方式, 返货比例(%), 申请终端销售政策, 经销商毛保比例(%), 渠道商毛保比例(%), 执行开始时间, 执行结束时间, 备注]";
+        String cskaModel = "[客户编码, 客户名称, 终端销售渠道, 物料编码, 产品性质, 数量, 申请单位供货价, 配赠类型, 配赠比例(%), 返利方式, 返货比例(%), 申请终端销售政策, 经销商毛保比例(%), 渠道商毛保比例(%), 执行开始时间, 执行结束时间, 备注]";
 
         ExcelReader  reader =  cn.hutool.poi.excel.ExcelUtil.getReader(file.getInputStream());
         // 读取Excel
@@ -176,6 +177,49 @@ public class PriceContractApplicationSonController extends BaseController
         // 从文件重新读取数据（每次从新的 InputStream 读取）
         List<PriceContractApplicationSonImport> list = utilMain.importExcel(file.getInputStream());
         List<PriceContractApplicationGrandsonImport> list2 = utilSon.importExcel(file.getInputStream());
+
+        // 对list值进行遍历判断是否符合要求
+        for (int i = 0; i < list.size(); i++) {
+            PriceContractApplicationSonImport priceContractApplicationSonImport = list.get(i);
+
+            //配赠类型,incentiveType
+            String incentiveType = priceContractApplicationSonImport.getIncentiveType();
+            // 当配赠类型为无时,配置比例置为
+            if ("4".equals(incentiveType)) {
+                priceContractApplicationSonImport.setIncentiveRatio(BigDecimal.ZERO);
+            }
+
+
+            //返利方式,rebateMethod
+            String rebateMethod = priceContractApplicationSonImport.getRebateMethod();
+
+            switch (rebateMethod) {
+                case "1": // 返货
+                    //返现金额重置为0
+                    priceContractApplicationSonImport.setRebateCashAmount(BigDecimal.ZERO);
+                    break;
+                case "2": // 返现
+                    priceContractApplicationSonImport.setRebateGoodsRatio(BigDecimal.ZERO);
+                    // 返货比例重置为0
+                    priceContractApplicationSonImport.setRebateCashAmount(BigDecimal.ZERO);
+                    break;
+                case "3": // 返货返现
+                    priceContractApplicationSonImport.setRebateGoodsRatio(BigDecimal.ZERO);
+                    break;
+                case "4": // 无
+                    priceContractApplicationSonImport.setRebateGoodsRatio(BigDecimal.ZERO);
+                    break;
+                default:
+            }
+        }
+
+
+
+
+
+
+
+
 
 
         List<PriceContractApplicationSonImport> newList = new ArrayList<>();
