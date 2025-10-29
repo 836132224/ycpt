@@ -125,20 +125,22 @@ public class PriceContractApplicationSonController extends BaseController
     public AjaxResult importData(MultipartFile file, String channel) throws Exception
     {
         if(StringUtils.isBlank(channel)){
-            throw new IllegalArgumentException("渠道类型不存在请核对!");        }
-        //线下分销
-        String  offlineDistributionModel =  "[客户编码, 客户名称, 终端销售渠道, 物料编码, 产品性质, 数量, 申请单位供货价, 返利方式, 返货比例（%）, 返现金额, 经销商毛保比例(%), 渠道商毛保比例(%), 申请终端销售价-日常, 申请终端销售机制-日常, 申请终端销售价-大促, 申请终端销售机制-大促, 执行开始时间, 执行结束时间, 备注]";
-        //京东
-        String  jdModel =  "[客户编码, 客户名称, 业务场景, 终端销售渠道, 物料编码, 产品性质, 数量, 原供货价, 申请单位供货价, 经销商毛保比例(%), 库存总量, 目标销售量, 申请终端销售价-日常, 申请终端销售机制-日常, 申请终端销售价-大促, 申请终端销售机制-大促, 执行开始时间, 执行结束时间, 备注]";
-        //cska
-        String  cskaModel =  "[客户编码, 客户名称, 终端销售渠道, 物料编码, 产品性质, 数量, 申请单位供货价, 返利方式, 返货比例（%）, 返现金额, 经销商毛保比例(%), 渠道商毛保比例(%), 申请终端销售价-日常, 申请终端销售机制-日常, 申请终端销售价-大促, 申请终端销售机制-大促, 执行开始时间, 执行结束时间, 备注]";
+            throw new IllegalArgumentException("渠道类型不存在请核对!");
+        }
 
+
+        // 预设模板（保持原有展示格式）
+        //线下分销
+        String offlineDistributionModel = "[客户编码, 客户名称, 终端销售渠道, 物料编码, 产品性质, 数量, 申请单位供货价, 返利方式, 返货比例(%), 返现金额, 经销商毛保比例(%), 渠道商毛保比例(%), 申请终端销售价-日常, 申请终端销售机制-日常, 申请终端销售价-大促, 申请终端销售机制-大促, 执行开始时间, 执行结束时间, 备注]";
+        //京东
+        String jdModel = "[客户编码, 客户名称, 业务场景, 终端销售渠道, 物料编码, 产品性质, 数量, 原供货价, 申请单位供货价, 经销商毛保比例(%), 库存总量, 目标销售量, 申请终端销售价-日常, 申请终端销售机制-日常, 申请终端销售价-大促, 申请终端销售机制-大促, 执行开始时间, 执行结束时间, 备注]";
+        //cska
+        String cskaModel = "[客户编码, 客户名称, 终端销售渠道, 物料编码, 产品性质, 数量, 申请单位供货价, 配赠类型, 返货比例(%), 返利方式, 返货比例(%), 申请终端销售政策, 经销商毛保比例(%), 渠道商毛保比例(%), 执行开始时间, 执行结束时间, 备注]";
 
         ExcelReader  reader =  cn.hutool.poi.excel.ExcelUtil.getReader(file.getInputStream());
         // 读取Excel
         String exclehead = reader.readRow(0).toString();
-
-        System.err.println(exclehead);
+        //System.err.println(exclehead);
 
         switch (channel){
             // 线上分销
@@ -152,11 +154,15 @@ public class PriceContractApplicationSonController extends BaseController
             case "2":
                 if(!exclehead.equals(jdModel)){
                     //模版和系统预设模板不一致，提示错误
-                    throw new IllegalArgumentException("上传模版和系统预设模板不一致,模板表头应为：" + offlineDistributionModel);
+                    throw new IllegalArgumentException("上传模版和系统预设模板不一致,模板表头应为：" + jdModel);
                 }
                 break;
              //CS/KA
             case "3":
+                if(!exclehead.equals(cskaModel)){
+                    //模版和系统预设模板不一致，提示错误
+                    throw new IllegalArgumentException("上传模版和系统预设模板不一致,模板表头应为：" + cskaModel);
+                }
                 break;
 
             default:
@@ -165,28 +171,25 @@ public class PriceContractApplicationSonController extends BaseController
 
 
 
-        ExcelUtil<PriceContractApplicationSonImport> utilMain = new ExcelUtil<PriceContractApplicationSonImport>(PriceContractApplicationSonImport.class);
-        ExcelUtil<PriceContractApplicationGrandsonImport> utilSon = new ExcelUtil<PriceContractApplicationGrandsonImport>(PriceContractApplicationGrandsonImport.class);
-
+        ExcelUtil<PriceContractApplicationSonImport> utilMain = new ExcelUtil<>(PriceContractApplicationSonImport.class);
+        ExcelUtil<PriceContractApplicationGrandsonImport> utilSon = new ExcelUtil<>(PriceContractApplicationGrandsonImport.class);
+        // 从文件重新读取数据（每次从新的 InputStream 读取）
         List<PriceContractApplicationSonImport> list = utilMain.importExcel(file.getInputStream());
         List<PriceContractApplicationGrandsonImport> list2 = utilSon.importExcel(file.getInputStream());
 
 
         List<PriceContractApplicationSonImport> newList = new ArrayList<>();
         int list2Index = 0; // 指向 list2 的当前索引
-
         for (int i = 0; i < list.size(); ) {
             // 1. 获取当前分组的 key
             String currentKey = buildKey(list.get(i));
             int j = i;
-
             // 2. 找到连续相同 key 的区间 [i, j)
             while (j < list.size()) {
                 String nextKey = buildKey(list.get(j));
                 if (!Objects.equals(currentKey, nextKey)) break;
                 j++;
             }
-
             // 3. 该分组的大小
             int groupSize = j - i;
             // 4. 从 list2 中连续取 groupSize 个元素
@@ -220,7 +223,6 @@ public class PriceContractApplicationSonController extends BaseController
                 } else {
                     throw new IllegalArgumentException("商品:" + grandson.getProductCode() + "未检索到物料成本,请联系赵永霞进行维护");
                 }
-
 
                 // 回填父对象的价格字段到孙对象
                 // copyPriceFieldsToGrandson(grandson, list.get(i));

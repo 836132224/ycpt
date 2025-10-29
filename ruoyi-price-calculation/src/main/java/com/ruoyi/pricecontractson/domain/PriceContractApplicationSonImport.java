@@ -39,7 +39,7 @@ public class PriceContractApplicationSonImport extends BaseEntity
     private String rebateMethod;
 
     /** 返货比例 */
-    @Excel(name = "返货比例（%）")
+    @Excel(name = "返货比例(%)")
     private BigDecimal rebateGoodsRatio;
 
     /** 返现金额 */
@@ -85,6 +85,15 @@ public class PriceContractApplicationSonImport extends BaseEntity
     @Excel(name = "业务场景", dictType = "price_contract_business_scenario")
     private String businessScenario;
 
+    /** 配赠类型 */
+    @Excel(name = "配赠类型",dictType = "offline_gift_type")
+    private String incentiveType;
+
+    /** 配赠比例 */
+    @Excel(name = "配赠比例")
+    private BigDecimal incentiveRatio;
+
+
 
 
     /** 子表-合同价格申请商品明细集合 */
@@ -124,13 +133,7 @@ public class PriceContractApplicationSonImport extends BaseEntity
     @Excel(name = "申请供货折扣")
     private BigDecimal appliedSupplyDiscount;
 
-    /** 配赠类型 */
-    @Excel(name = "配赠类型")
-    private String incentiveType;
 
-    /** 配赠比例 */
-    @Excel(name = "配赠比例")
-    private BigDecimal incentiveRatio;
 
     /** 申请终端销售政策 */
     @Excel(name = "申请终端销售政策")
