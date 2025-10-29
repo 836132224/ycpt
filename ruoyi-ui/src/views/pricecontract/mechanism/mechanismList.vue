@@ -90,8 +90,9 @@
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template #default="scope">
           <!-- <el-button link type="primary" icon="View" @click="handleView(scope.row)">查看</el-button> -->
-          <el-button link type="primary" icon="View" @click="handleEdit(scope.row)"
+          <el-button link type="primary" icon="View" @click="handleEdit(scope.row, 'edit')"
             v-if="scope.row.def1 == ''">编辑</el-button>
+          <el-button link type="primary" icon="View" @click="handleEdit(scope.row, 'copy')">复用</el-button>
         </template>
       </el-table-column>
     </el-table>
@@ -102,20 +103,18 @@
 </template>
 
 <script setup name="MechanismList">
-import { listMain, getMain, delMain, addMain, updateMain } from "@/api/pricecontract/main";
+import { sonList } from "@/api/mechanism";
 import { useRouter } from 'vue-router';
 const { proxy } = getCurrentInstance();
 const { price_contract_channel, price_contract_terminal_sales_area, offline_result } = proxy.useDict('price_contract_channel', 'price_contract_terminal_sales_area', 'offline_result');
 const router = useRouter();
 const mainList = ref([]);
-const open = ref(false);
 const loading = ref(true);
 const showSearch = ref(true);
 const ids = ref([]);
 const single = ref(true);
 const multiple = ref(true);
 const total = ref(0);
-const title = ref("");
 const finalJudgmentResult = [
   { value: '0', label: '审批中', color: 'primary' },
   { value: '1', label: '已通过', color: 'success' },
@@ -124,7 +123,6 @@ const finalJudgmentResult = [
   { value: '4', label: '已删除', color: 'danger' },
 ]
 const data = reactive({
-  form: {},
   queryParams: {
     pageNum: 1,
     pageSize: 10,
@@ -146,72 +144,18 @@ const data = reactive({
     def9: null,
     def10: null
   },
-  rules: {
-  }
 });
 
-const { queryParams, form, rules } = toRefs(data);
+const { queryParams } = toRefs(data);
 
 /** 查询合同价格申请主表列表 */
 function getList () {
   loading.value = true;
-  listMain(queryParams.value).then(response => {
+  sonList(queryParams.value).then(response => {
     mainList.value = response.rows;
-    // mainList.value = response.rows.flatMap(parent => {
-    //   return parent.priceContractApplicationSons.map(grandson => {
-    //     // 创建一个新对象，合并父子数据
-    //     const merged = {};
-    //     // 添加父级字段（可以添加前缀避免冲突）
-    //     Object.keys(parent).forEach(key => {
-    //       if (key !== 'priceContractApplicationSons') {
-    //         merged[`parent_${key}`] = parent[key];
-    //       }
-    //     });
-    //     // 添加子级字段
-    //     Object.assign(merged, grandson);
-    //     return merged;
-    //   });
-    // });
-    console.log(mainList.value);
     total.value = response.total;
     loading.value = false;
   });
-}
-
-// 取消按钮
-function cancel () {
-  open.value = false;
-  reset();
-}
-
-// 表单重置
-function reset () {
-  form.value = {
-    id: null,
-    approveNo: null,
-    approveDeptId: null,
-    approveDeptName: null,
-    channel: null,
-    terminalSalesArea: null,
-    businessBackground: null,
-    finalJudgmentResult: null,
-    createBy: null,
-    createTime: null,
-    updateBy: null,
-    updateTime: null,
-    delFlag: null,
-    def1: null,
-    def2: null,
-    def3: null,
-    def4: null,
-    def5: null,
-    def6: null,
-    def7: null,
-    def8: null,
-    def9: null,
-    def10: null
-  };
-  proxy.resetForm("mainRef");
 }
 
 /** 搜索按钮操作 */
@@ -240,49 +184,6 @@ function handleAdd () {
   })
 }
 
-/** 修改按钮操作 */
-function handleUpdate (row) {
-  reset();
-  const _id = row.id || ids.value
-  getMain(_id).then(response => {
-    form.value = response.data;
-    open.value = true;
-    title.value = "修改合同价格申请主表";
-  });
-}
-
-/** 提交按钮 */
-function submitForm () {
-  proxy.$refs["mainRef"].validate(valid => {
-    if (valid) {
-      if (form.value.id != null) {
-        updateMain(form.value).then(response => {
-          proxy.$modal.msgSuccess("修改成功");
-          open.value = false;
-          getList();
-        });
-      } else {
-        addMain(form.value).then(response => {
-          proxy.$modal.msgSuccess("新增成功");
-          open.value = false;
-          getList();
-        });
-      }
-    }
-  });
-}
-
-/** 删除按钮操作 */
-function handleDelete (row) {
-  const _ids = row.id || ids.value;
-  proxy.$modal.confirm('是否确认删除合同价格申请主表编号为"' + _ids + '"的数据项？').then(function () {
-    return delMain(_ids);
-  }).then(() => {
-    getList();
-    proxy.$modal.msgSuccess("删除成功");
-  }).catch(() => { });
-}
-
 /** 导出按钮操作 */
 function handleExport () {
   proxy.download('pricecontract/main/export', {
@@ -295,14 +196,15 @@ function handleView (row) {
     path: '/pricecontract/mechanism-item/mechanism/' + row.id,
   })
 }
-function handleEdit (row) {
-  console.log(row);
+function handleEdit (row, type) {
   router.push({
     path: '/priceOffline/mechanism',
     query: {
-      id: row.id
+      id: row.id,
+      handleType: type
     }
   })
 }
+// getSonList()
 getList();
 </script>
