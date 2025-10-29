@@ -383,7 +383,12 @@ const allColumns = [
 ];
 // 根据当前渠道筛选可见列
 const filteredColumns = computed(() => {
-  // return allColumns.filter(col => col.visible[mainForm.value.channel]);
+  if (mainForm.value.terminalSalesArea == 2) {
+    return allColumns.filter(col => {
+      const hasPermission = userStore.permissions.includes(`disable:PriceContractApplicationSon:${col.prop}`) || userStore.permissions.includes(`disable:PriceContractApplicationExportDTO:${col.prop}`);
+      return col.visible[mainForm.value.channel] && !hasPermission && col.prop != 'distributorGrossMarginGuarantee' && col.prop != 'channelPartnerGrossMarginGuarantee' && col.prop != 'minPriceForGmg' && col.prop != 'secondHandPriceEvaluation'
+    })
+  }
   return allColumns.filter(col => {
     const hasPermission = userStore.permissions.includes(`disable:PriceContractApplicationSon:${col.prop}`) || userStore.permissions.includes(`disable:PriceContractApplicationExportDTO:${col.prop}`);
     return col.visible[mainForm.value.channel] && !hasPermission
@@ -408,6 +413,11 @@ const tableColumns = [
   { label: '二手价', prop: 'secondHandPrice', visible: { 2: true, 3: true, 1: true }, formatter: (v) => Number(v)?.toFixed(2) },
 ]
 const filterColumns = computed(() => {
+  if (mainForm.value.terminalSalesArea == 2) {
+    return tableColumns.filter(col => {
+      return col.visible[mainForm.value.channel] && col.prop != 'secondHandPrice'
+    })
+  }
   return tableColumns.filter(col => col.visible[mainForm.value.channel]);
 });
 watch(() => route, (newRoute, oldRoute) => {

@@ -309,13 +309,11 @@ const allColumns = [
   },
 ];
 
-
-
 // 根据当前渠道筛选可见列
 const filteredColumns = computed(() => {
   return allColumns.filter(col => {
     const hasPermission = userStore.permissions.includes(`disable:PriceContractApplicationSon:${col.prop}`) || userStore.permissions.includes(`disable:PriceContractApplicationExportDTO:${col.prop}`);
-    return col.visible[mainForm.value.channel] && !hasPermission
+    return col.visible[mainForm.value.channel] && !hasPermission && col.prop != 'parent_distributorGrossMarginGuarantee' && col.prop != 'parent_channelPartnerGrossMarginGuarantee' && col.prop != 'parent_minPriceForGmg' && col.prop != 'parent_secondHandPriceEvaluation' && col.prop != 'secondHandPrice'
   })
 });
 watch(() => route.params.mechanismId, value => {
