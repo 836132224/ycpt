@@ -57,6 +57,7 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
+import java.text.SimpleDateFormat;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -249,6 +250,17 @@ public class PriceContractApplicationMainController extends BaseController {
                 son.setPriceApprovalLogs(priceApprovalLogs);
                 son.setFlag(approvalComment.getFlag());
             }
+
+            // 【新增】对子项按照flag进行排序：flag为1的放前面，为0的放后面
+            if (priceContractApplicationSons != null && !priceContractApplicationSons.isEmpty()) {
+                priceContractApplicationSons.sort((son1, son2) -> {
+                    String flag1 = son1.getFlag() != null ? son1.getFlag() : "0";
+                    String flag2 = son2.getFlag() != null ? son2.getFlag() : "0";
+                    // flag为1的排在前面（降序），为0的排在后面
+                    return flag2.compareTo(flag1);
+                });
+            }
+
             main.setPriceContractApplicationSons(priceContractApplicationSons);
         }
         return getDataTable(list);
@@ -693,7 +705,10 @@ public class PriceContractApplicationMainController extends BaseController {
 
             priceContractApplicationMain.setDef1(instanceCode);
             //设置审批创建时间
-            priceContractApplicationMain.setDef4(DateUtils.getNowDate().toString());
+            Date nowDate = DateUtils.getNowDate();
+            SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
+            String now = sdf.format(nowDate);
+            priceContractApplicationMain.setDef4(now);
 
         }
 
