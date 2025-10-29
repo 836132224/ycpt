@@ -347,6 +347,9 @@ function getDetailInfo () {
       if (item.parent_flag == '1' || item.parent_flag == '') {
         item.parent_judgmentResult = item.parent_judgmentResult ? item.parent_judgmentResult : '1'
         item.parent_grossMarginEvaluation = item.parent_grossMarginEvaluation ? item.parent_grossMarginEvaluation : '1'
+      } else {
+        item.parent_judgmentResult = item.parent_judgmentResult ? item.parent_judgmentResult : '2'
+        item.parent_grossMarginEvaluation = item.parent_grossMarginEvaluation ? item.parent_grossMarginEvaluation : '2'
       }
     })
     console.log(mechanismList.value);
