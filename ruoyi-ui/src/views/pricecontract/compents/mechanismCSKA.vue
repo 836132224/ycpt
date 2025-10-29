@@ -268,8 +268,10 @@ function submitForm () {
   proxy.$refs.sonRef.validate((valid) => {
     if (valid) {
       form.value.uniqueId = Date.now()
-      form.value.incentiveRatio = Number(form.value.incentiveRatio / 100)
-      form.value.rebateGoodsRatio = Number(form.value.rebateGoodsRatio / 100)
+      if (form.value.incentiveType != '4') form.value.incentiveRatio = Number(form.value.incentiveRatio / 100)
+      else form.value.incentiveRatio = 0
+      if (form.value.rebateMethod == '1') form.value.rebateGoodsRatio = Number(form.value.rebateGoodsRatio / 100)
+      else form.value.rebateGoodsRatio = 0
       form.value.distributorGrossMarginGuarantee = Number(form.value.distributorGrossMarginGuarantee / 100)
       form.value.channelPartnerGrossMarginGuarantee = Number(form.value.channelPartnerGrossMarginGuarantee / 100)
       emits("submitForm", form.value)

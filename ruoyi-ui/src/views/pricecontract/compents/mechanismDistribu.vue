@@ -203,7 +203,15 @@ function submitForm () {
   proxy.$refs.sonRef.validate((valid) => {
     if (valid) {
       form.value.uniqueId = Date.now()
-      form.value.rebateGoodsRatio = Number(form.value.rebateGoodsRatio / 100)
+      if (form.value.rebateMethod == '3') {
+        form.value.rebateGoodsRatio = 0
+        form.value.rebateCashAmount = 0
+      } else if (form.value.rebateMethod == '2') {
+        form.value.rebateGoodsRatio = 0
+      } else if (form.value.rebateMethod == '1') {
+        form.value.rebateCashAmount = 0
+      }
+      form.value.rebateGoodsRatio = form.value.rebateGoodsRatio == 0 ? 0 : Number(form.value.rebateGoodsRatio / 100)
       form.value.distributorGrossMarginGuarantee = Number(form.value.distributorGrossMarginGuarantee / 100)
       form.value.channelPartnerGrossMarginGuarantee = Number(form.value.channelPartnerGrossMarginGuarantee / 100)
       emits("submitForm", form.value)

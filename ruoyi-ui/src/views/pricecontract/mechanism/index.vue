@@ -143,7 +143,8 @@
     <vueOffice v-model:officePreview="officePreview"></vueOffice>
 
     <!-- 导入对话框 -->
-    <el-dialog :title="fileForm.title" v-model="fileForm.open" width="400px" append-to-body>
+    <el-dialog :title="fileForm.title" v-model="fileForm.open" width="400px" append-to-body draggable destroy-on-close
+      :close-on-click-modal="false">
       <el-upload ref="uploadFileRef" :limit="1" accept=".xlsx, .xls" :headers="fileForm.headers"
         :action="fileForm.url + '?updateSupport=' + (fileForm.updateSupport ? 1 : 0) + '&channel=' + mainForm.channel"
         :disabled="fileForm.isUploading" :on-progress="handleProgress" :on-success="handleSuccess"
@@ -759,17 +760,26 @@ function handleError (error, uploadFile, uploadFiles) {
   fileForm.value.isUploading = false;
   fileFormLoading.value = false;
 }
-function importTemp () {
+async function importTemp () {
   if (mainForm.value.channel == '1') {
     // 分销
-    window.open('https://pricecalculation.oss-cn-beijing.aliyuncs.com/pricecontract/mechanism/1.xlsx')
+    await downloadTemp('线下分销导入模版.xlsx', 'https://yc.xajuzi.com/prod-api/profile/upload/2025/10/29/线下分销导入模版_20251029142533A009.xlsx')
   } else if (mainForm.value.channel == '2') {
     // jd
-    window.open('https://pricecalculation.oss-cn-beijing.aliyuncs.com/pricecontract/mechanism/2.xlsx')
+    await downloadTemp('京东导入模版.xlsx', 'https://yc.xajuzi.com/prod-api/profile/upload/2025/10/29/京东导入模版_20251029142533A010.xlsx')
   } else if (mainForm.value.channel == '3') {
     // cska
-    window.open('https://pricecalculation.oss-cn-beijing.aliyuncs.com/pricecontract/mechanism/2.xlsx')
+    await downloadTemp('CSKA导入模版.xlsx', 'https://yc.xajuzi.com/prod-api/profile/upload/2025/10/29/CSKA导入模版_20251029142533A011.xlsx')
   }
+}
+async function downloadTemp (fileName, filePath) {
+  let eleLink = document.createElement('a')
+  eleLink.download = fileName
+  eleLink.style.display = 'none'
+  eleLink.href = await proxy.createBlobUrl(filePath)
+  document.body.appendChild(eleLink)
+  eleLink.click()
+  document.body.removeChild(eleLink)
 }
 function submitFileForm () {
   fileForm.value.open = false
