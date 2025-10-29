@@ -75,7 +75,8 @@
         <el-button type="danger" plain icon="CircleClose" @click="handleBatch('2')">批量拒绝</el-button>
       </el-col>
       <el-col :span="1.5">
-        <el-button type="primary" icon="CircleCheck" @click="handleSubmitForm('resolve')">提交审批</el-button>
+        <el-button type="primary" icon="CircleCheck" @click="handleSubmitForm('resolve')"
+          v-if="!isRejected">提交审批</el-button>
       </el-col>
       <el-col :span="1.5">
         <el-button type="danger" icon="CircleClose" @click="handleSubmitForm('reject')">驳回审批</el-button>
@@ -358,7 +359,9 @@ function getDetailInfo () {
     computeSpanMethod()
   })
 }
-
+const isRejected = computed(() => {
+  return mechanismList.value.every(item => item.parent_judgmentResult == 2)
+})
 const removeDuplicates = (list) => {
   return Array.from(
     list.reduce((map, item) => {
