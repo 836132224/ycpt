@@ -83,8 +83,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         where id = #{id}
         and del_flag = '0'
     </select>
-    <select id="selectdetailList"
-            resultType="com.ruoyi.pricecontractgrandson.domain.PriceContractApplicationGrandson">
+    <select id="selectdetailList"  resultType="com.ruoyi.pricecontractgrandson.domain.PriceContractApplicationGrandson">
         SELECT
         pcag.main_id as mainId, -- 主表id
         pcam.approve_no as approveNo, -- 审批编号
@@ -173,6 +172,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="def9 != null  and def9 != ''"> and pcag.def9 = #{def9}</if>
             <if test="def10 != null  and def10 != ''"> and def10 = #{def10}</if>
         </where>
+        order by pcag.create_time desc
     </select>
 
     <insert id="insertPriceContractApplicationGrandson" parameterType="PriceContractApplicationGrandson">

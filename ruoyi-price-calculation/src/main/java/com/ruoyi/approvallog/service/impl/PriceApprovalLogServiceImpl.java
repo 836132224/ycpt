@@ -159,7 +159,7 @@ public class PriceApprovalLogServiceImpl implements IPriceApprovalLogService
             if (grossMarginEvaluation == null) {
                 grossMarginEvaluation = "";
             }
-
+            //审批意见
             PriceContractApplicationSon priceContractApplicationSon = new PriceContractApplicationSon();
             priceContractApplicationSon.setId(Long.valueOf(detailId));
             priceContractApplicationSon.setGrossMargin(grossMargin);

@@ -358,8 +358,6 @@ public class PriceContractApplicationMainController extends BaseController {
                 String mainProductNames = productNames.toString();
                 grandson.setDef1(mainProductNames);
             }
-
-
         }
 
         return getDataTable(grandsonList);
