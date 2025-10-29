@@ -60,3 +60,12 @@ export function rejectApprovalTask(data) {
     data: data
   })
 }
+
+// /pricecontract/main/sonList
+export function sonList(data) {
+  return request({
+    url: '/pricecontract/main/sonList',
+    method: 'get',
+    params: data
+  })
+}
