@@ -115,6 +115,7 @@
             <el-switch v-model="scope.row.parent_judgmentResult" size="small" active-value="1" inactive-value="2" />
             <div> {{ scope.row.parent_judgmentResult == 1 ? '同意' : '拒绝' }}</div>
           </div>
+          <div v-else></div>
         </template>
       </el-table-column>
       <el-table-column label="意见" align="center" width="100" fixed="right"
