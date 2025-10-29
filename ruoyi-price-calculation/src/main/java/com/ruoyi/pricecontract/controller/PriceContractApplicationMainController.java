@@ -254,80 +254,80 @@ public class PriceContractApplicationMainController extends BaseController
     }
 
 
-//    @PreAuthorize("@ss.hasPermi('pricecontract:main:list')")
-//    @GetMapping("/list")
-//    public TableDataInfo list(PriceContractApplicationGrandson priceContractApplicationGrandson)
-//    {
-//        String userId = SecurityUtils.getUserId();
-//        SysUser sysUser = sysUserService.selectUserById(userId);
-//        String openId = sysUser.getFeishuUserId();
-//
-//        startPage();
-//        List<PriceContractApplicationGrandson> grandsonList = priceContractApplicationGrandsonService.selectPriceContractApplicationGrandsonList(priceContractApplicationGrandson);
-//        for (int i = 0; i < grandsonList.size(); i++) {
-//            PriceContractApplicationGrandson grandson = grandsonList.get(i);
-//            Long sonId = grandson.getSonId();
-//            //根据id查询所有孙表数据并过滤出所有主品的名称
-//            PriceContractApplicationGrandson  sunzi = new PriceContractApplicationGrandson();
-//            sunzi.setSonId(sonId);
-//            sunzi.setProductNature("1");
-//            List<PriceContractApplicationGrandson> grandList = priceContractApplicationGrandsonService.selectPriceContractApplicationGrandsonList(sunzi);
-//
-//            // 获取所有主品名称并用&连接
-//            StringBuffer productNames = new StringBuffer();
-//            if (grandList != null && !grandList.isEmpty()) {
-//                for (int j = 0; j < grandList.size(); j++) {
-//                    PriceContractApplicationGrandson grandsons = grandList.get(j);
-//                    // 只处理主品（productNature为"1"表示主品）
-//                    if ("1".equals(grandsons.getProductNature())) {
-//                        if (productNames.length() > 0) {
-//                            productNames.append("&");
-//                        }
-//                        productNames.append(grandsons.getProductName());
-//                    }
-//                }
-//            }
-//            String mainProductNames = productNames.toString();
-//
-//
-//            if(Objects.nonNull(sonId)){
-//                PriceContractApplicationSon son = priceContractApplicationSonService.selectPriceContractApplicationSonById(sonId);
-//                if (Objects.nonNull(son)){
-//                    BeanUtils.copyProperties(son, grandson);
-//                }
-//                Long mainId = son.getContractApplicationMainId();
-//                PriceContractApplicationMain priceContractApplicationMain = priceContractApplicationMainService.selectPriceContractApplicationMainById(mainId);
-//                if (Objects.nonNull(priceContractApplicationMain)){
-//                    BeanUtils.copyProperties(priceContractApplicationMain, grandson);
-//                }
-//                SysUser user = sysUserService.selectUserByUserName(priceContractApplicationMain.getCreateBy());
-//                String nickName = user.getNickName();
-//                grandson.setNickName(nickName);
-//                //原始审批编号
-//                grandson.setMainDef1(priceContractApplicationMain.getDef1());
-//                //是否有审批任务
-//                grandson.setMainDef2(priceContractApplicationMain.getDef2());
-//                //审批任务id
-//                grandson.setMainDef3(priceContractApplicationMain.getDef3());
-//                //审批创建时间
-//                grandson.setMainDef4(priceContractApplicationMain.getDef4());
-//                //审批结束时间
-//                grandson.setMainDef5(priceContractApplicationMain.getDef5());
-//                //机制名称
-//                grandson.setDef1(mainProductNames);
-//                //申请供货价
-//                grandson.setSonAppliedSupplyPrice(son.getAppliedSupplyPrice());
-//                //申请供货折扣率
-//                grandson.setSonAppliedSupplyDiscount(son.getAppliedSupplyDiscount());
-//
-//
-//            }
-//
-//
-//        }
-//
-//        return getDataTable(grandsonList);
-//    }
+//    @PreAuthorize("@ss.hasPermi('pricecontract:main:sonList')")
+    @GetMapping("/sonList")
+    public TableDataInfo list(PriceContractApplicationGrandson priceContractApplicationGrandson)
+    {
+        String userId = SecurityUtils.getUserId();
+        SysUser sysUser = sysUserService.selectUserById(userId);
+        String openId = sysUser.getFeishuUserId();
+
+        startPage();
+        List<PriceContractApplicationGrandson> grandsonList = priceContractApplicationGrandsonService.selectPriceContractApplicationGrandsonList(priceContractApplicationGrandson);
+        for (int i = 0; i < grandsonList.size(); i++) {
+            PriceContractApplicationGrandson grandson = grandsonList.get(i);
+            Long sonId = grandson.getSonId();
+            //根据id查询所有孙表数据并过滤出所有主品的名称
+            PriceContractApplicationGrandson  sunzi = new PriceContractApplicationGrandson();
+            sunzi.setSonId(sonId);
+            sunzi.setProductNature("1");
+            List<PriceContractApplicationGrandson> grandList = priceContractApplicationGrandsonService.selectPriceContractApplicationGrandsonList(sunzi);
+
+            // 获取所有主品名称并用&连接
+            StringBuffer productNames = new StringBuffer();
+            if (grandList != null && !grandList.isEmpty()) {
+                for (int j = 0; j < grandList.size(); j++) {
+                    PriceContractApplicationGrandson grandsons = grandList.get(j);
+                    // 只处理主品（productNature为"1"表示主品）
+                    if ("1".equals(grandsons.getProductNature())) {
+                        if (productNames.length() > 0) {
+                            productNames.append("&");
+                        }
+                        productNames.append(grandsons.getProductName());
+                    }
+                }
+            }
+            String mainProductNames = productNames.toString();
+
+
+            if(Objects.nonNull(sonId)){
+                PriceContractApplicationSon son = priceContractApplicationSonService.selectPriceContractApplicationSonById(sonId);
+                if (Objects.nonNull(son)){
+                    BeanUtils.copyProperties(son, grandson);
+                }
+                Long mainId = son.getContractApplicationMainId();
+                PriceContractApplicationMain priceContractApplicationMain = priceContractApplicationMainService.selectPriceContractApplicationMainById(mainId);
+                if (Objects.nonNull(priceContractApplicationMain)){
+                    BeanUtils.copyProperties(priceContractApplicationMain, grandson);
+                }
+                SysUser user = sysUserService.selectUserByUserName(priceContractApplicationMain.getCreateBy());
+                String nickName = user.getNickName();
+                grandson.setNickName(nickName);
+                //原始审批编号
+                grandson.setMainDef1(priceContractApplicationMain.getDef1());
+                //是否有审批任务
+                grandson.setMainDef2(priceContractApplicationMain.getDef2());
+                //审批任务id
+                grandson.setMainDef3(priceContractApplicationMain.getDef3());
+                //审批创建时间
+                grandson.setMainDef4(priceContractApplicationMain.getDef4());
+                //审批结束时间
+                grandson.setMainDef5(priceContractApplicationMain.getDef5());
+                //机制名称
+                grandson.setDef1(mainProductNames);
+                //申请供货价
+                grandson.setSonAppliedSupplyPrice(son.getAppliedSupplyPrice());
+                //申请供货折扣率
+                grandson.setSonAppliedSupplyDiscount(son.getAppliedSupplyDiscount());
+
+
+            }
+
+
+        }
+
+        return getDataTable(grandsonList);
+    }
 
     /**
      * 导出合同价格申请主表列表
