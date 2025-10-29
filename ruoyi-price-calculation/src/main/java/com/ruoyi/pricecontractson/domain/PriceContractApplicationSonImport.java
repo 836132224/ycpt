@@ -80,6 +80,13 @@ public class PriceContractApplicationSonImport extends BaseEntity
     @Excel(name = "备注")
     private String remarks;
 
+
+    /** 业务场景 */
+    @Excel(name = "业务场景", dictType = "price_contract_business_scenario")
+    private String businessScenario;
+
+
+
     /** 子表-合同价格申请商品明细集合 */
     private List<PriceContractApplicationGrandsonImport> priceContractApplicationGrandsons;
 
@@ -99,9 +106,7 @@ public class PriceContractApplicationSonImport extends BaseEntity
     @JsonFormat(shape = JsonFormat.Shape.STRING)
     @Excel(name = "合同主表-主键ID", readConverterExp = "外=键")
     private Long contractApplicationMainId;
-    /** 业务场景 */
-    @Excel(name = "业务场景")
-    private String businessScenario;
+
 
     /** 原供货价 */
     @Excel(name = "原供货价")
