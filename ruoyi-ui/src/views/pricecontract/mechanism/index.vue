@@ -90,7 +90,7 @@
       <el-button type="primary" :plain="saveIsplain" icon="CircleCheck" :loading="submitLoading"
         @click="handleSubmitForm('save')">保存</el-button>
       <el-button type="primary" plain icon="CircleCheck" @click="handleSubmitForm('submit')" :loading="submitLoading"
-        v-if="!mainForm.def1">提交</el-button>
+        v-if="mainForm.def1 == ''">提交</el-button>
     </div>
 
     <el-table :data="mechanismList" @selection-change="handleSelectionChange" row-key="uniqueId" ref="tableRef"
@@ -254,6 +254,7 @@ const mainForm = ref({
   channel: '',
   terminalSalesArea: '1',
   businessBackground: '',
+  def1: '',
   priceContractApplicationMainFiles: []
 })
 const currentMianForm = ref({});
@@ -431,6 +432,7 @@ function reset () {
     channel: '',
     terminalSalesArea: '1',
     businessBackground: '',
+    def1: '',
     priceContractApplicationMainFiles: []
   }
   proxy.resetForm("mainRef");
@@ -598,15 +600,26 @@ function getInfo (id, handleType) {
     console.log(res.rows[0]);
     mainForm.value = res.rows[0];
     if (handleType == 'copy') {
+      mainForm.value.def1 = ''
+      mainForm.value.def2 = null
+      mainForm.value.finalJudgmentResult = null
+      mainForm.value.approveNo = null
+      mainForm.value.approveDeptId = null
+      mainForm.value.id = null
+      mainForm.value.def4 = null
       mechanismList.value = res.rows[0].priceContractApplicationSons.map(item => {
         return {
           ...item,
           uniqueId: item.id,
           id: null,
+          contractApplicationMainId: null,
+          createTime: null,
           priceContractApplicationGrandsons: item.priceContractApplicationGrandsons.map(child => ({
             ...child,
             uniqueId: child.id,
             id: null,
+            mainId: null,
+            sonId: null,
           }))
         }
       })
@@ -633,9 +646,8 @@ function submitSuccess (type) {
     updateDetail(obj).then(async (res) => {
       console.log(res);
       if (type == 'submit') {
-        router.push({
-          path: '/priceOffline/mechanismList',
-        })
+        const obj = { path: "/priceOffline/mechanismList" };
+        proxy.$tab.closeOpenPage(obj);
       }
       await getInfo(res.msg)
       proxy.$modal.msgSuccess(type == 'submit' ? '提交成功' : '保存成功');
@@ -646,9 +658,8 @@ function submitSuccess (type) {
     getDetail(obj).then(async (res) => {
       console.log(res);
       if (type == 'submit') {
-        router.push({
-          path: '/priceOffline/mechanismList',
-        })
+        const obj = { path: "/priceOffline/mechanismList" };
+        proxy.$tab.closeOpenPage(obj);
       }
       await getInfo(res.msg)
       proxy.$modal.msgSuccess(type == 'submit' ? '提交成功' : '保存成功');
