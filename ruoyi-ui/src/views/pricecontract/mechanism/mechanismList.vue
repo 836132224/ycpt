@@ -73,7 +73,7 @@
       <template #footer>
         <div class="dialog-footer">
           <el-button @click="dialogVisible = false">取消</el-button>
-          <el-button type="primary" @click="handleCancelApproval(scope.row)">
+          <el-button type="primary" @click="handleCancelApproval()">
             确认
           </el-button>
         </div>
