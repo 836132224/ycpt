@@ -16,11 +16,18 @@ import com.ruoyi.common.core.page.TableDataInfo;
 import com.ruoyi.common.enums.BusinessType;
 import com.ruoyi.common.utils.ApprovalNumberUtil;
 import com.ruoyi.common.utils.DateUtils;
+import com.ruoyi.common.utils.RedisSequenceGenerator;
 import com.ruoyi.common.utils.SecurityUtils;
 import com.ruoyi.common.utils.poi.ExcelUtil;
+import com.ruoyi.common.utils.uuid.IdUtils;
 import com.ruoyi.contractfile.domain.PriceContractApplicationMainFile;
 import com.ruoyi.contractfile.service.IPriceContractApplicationMainFileService;
+import com.ruoyi.feishu.config.FeishuConfig;
 import com.ruoyi.feishu.domain.UserBasicInfo;
+import com.ruoyi.feishu.domain.messageEntity.BaseFeishuMessage;
+import com.ruoyi.feishu.domain.messageEntity.CardMessage;
+import com.ruoyi.feishu.domain.messageEntity.TextMessage;
+import com.ruoyi.feishu.enums.FeishuMsgType;
 import com.ruoyi.feishu.service.FeishuApprovalService;
 import com.ruoyi.feishu.service.FeishuAuthService;
 import com.ruoyi.framework.web.service.SysPermissionService;
@@ -39,6 +46,8 @@ import com.ruoyi.pricecontractson.domain.PriceContractApplicationSon;
 import com.ruoyi.pricecontractson.service.IPriceContractApplicationSonService;
 import com.ruoyi.pricecontrolrule.domain.PriceControlRule;
 import com.ruoyi.pricecontrolrule.service.IPriceControlRuleService;
+import com.ruoyi.pricegrossprotect.domain.PriceGrossprotectPercentMapping;
+import com.ruoyi.pricegrossprotect.service.IPriceGrossprotectPercentMappingService;
 import com.ruoyi.system.service.ISysDeptService;
 import com.ruoyi.system.service.ISysDictDataService;
 import com.ruoyi.system.service.ISysDictTypeService;
@@ -128,6 +137,12 @@ public class PriceContractApplicationMainController extends BaseController {
 
     @Autowired
     private ISysDeptService sysDeptService;
+
+    @Autowired
+    private IPriceGrossprotectPercentMappingService priceGrossprotectPercentMappingService;
+
+    @Autowired
+    private FeishuConfig feishuConfig;
 
 
     @GetMapping("/watchView")
@@ -789,7 +804,8 @@ public class PriceContractApplicationMainController extends BaseController {
                 long sonId = IdUtil.getSnowflakeNextId();
                 son.setId(sonId);
                 son.setContractApplicationMainId(applicationMainId);
-
+                //新客户自动保存
+                insertCustomer(son);
 
                 // 商品明细列表
                 List<PriceContractApplicationGrandson> grandsons = son.getPriceContractApplicationGrandsons();
@@ -834,6 +850,26 @@ public class PriceContractApplicationMainController extends BaseController {
 
         return AjaxResult.success(String.valueOf(applicationMainId));
 
+    }
+
+    public void insertCustomer(PriceContractApplicationSon  son){
+        //新客户自动保存
+        String customerCode = son.getCustomerCode();
+        if (Objects.isNull(customerCode)){
+            PriceGrossprotectPercentMapping priceGrossprotectPercentMapping = new PriceGrossprotectPercentMapping();
+            String customerCodeNew = IdUtils.simpleUUID().substring(0, 8);
+            priceGrossprotectPercentMapping.setCustomerCode(customerCodeNew);
+            priceGrossprotectPercentMapping.setCustomerName(son.getCustomerName());
+            priceGrossprotectPercentMapping.setCustomerSimpleName(son.getCustomerName());
+            priceGrossprotectPercentMapping.setChannelGrossPercent(son.getChannelPartnerGrossMarginGuarantee());
+            priceGrossprotectPercentMapping.setDealerGrossPercent(son.getDistributorGrossMarginGuarantee());
+            priceGrossprotectPercentMapping.setCreateBy(SecurityUtils.getUsername());
+            priceGrossprotectPercentMapping.setCreateTime(DateUtils.getNowDate());
+            //新增客户发送消息给白羽
+            TextMessage textMessage = new TextMessage("37gadf6e", "【白羽】老师，您收到了一条毛保比例映射客户信息,客户名称：【"+ son.getCustomerName() +"】请及时处理！");
+            materialArchiveService.sendMessage(textMessage);
+            priceGrossprotectPercentMappingService.insertPriceGrossprotectPercentMapping(priceGrossprotectPercentMapping);
+        }
     }
 
 
@@ -983,7 +1019,7 @@ public class PriceContractApplicationMainController extends BaseController {
                     PriceContractApplicationSon son = sons.get(i);
                     son.setContractApplicationMainId(id);
                     // 不处理sort字段
-
+                    insertCustomer(son);
                     // 调试日志
                     log.info("处理机制子表[{}]: ID={}, 商品明细数量: {}", i, son.getId(),
                             son.getPriceContractApplicationGrandsons() != null ? son.getPriceContractApplicationGrandsons().size() : "null");
@@ -1030,6 +1066,22 @@ public class PriceContractApplicationMainController extends BaseController {
         } catch (Exception e) {
             log.error("更新合同价格数据时发生错误", e);
             return AjaxResult.error("更新失败：" + e.getMessage());
+        }
+    }
+
+
+    @PostMapping("/cancelApproval")
+    public AjaxResult cancelApproval(String instanceCode){
+        if (Objects.isNull(instanceCode)){
+            return AjaxResult.error("请传入审批实例编号");
+        }
+        String approvalCode = feishuConfig.getApprovalCodeXX();
+        String userId = SecurityUtils.getUserId();
+        boolean result = feishuApprovalService.cancelApprovalInstance(approvalCode, instanceCode, userId);
+        if (result){
+            return AjaxResult.success("撤销成功");
+        }else {
+            return AjaxResult.error("撤销失败");
         }
     }
 
