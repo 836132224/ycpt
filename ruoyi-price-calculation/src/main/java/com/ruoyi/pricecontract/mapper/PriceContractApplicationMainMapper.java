@@ -85,4 +85,7 @@ public interface PriceContractApplicationMainMapper
     int updateStatusByDef1(PriceContractApplicationMain main);
 
     PriceContractApplicationMain selectMainListByMainId(@Param("mainId") Long mainId);
+
+    PriceContractApplicationMain selectMainPrice(@Param("def1") String instanceCode);
+
 }

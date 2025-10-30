@@ -807,7 +807,7 @@ public class PriceContractApplicationMainController extends BaseController {
                 son.setGrossMargin((BigDecimal) son.getParams().get("grossMargin"));
 
                 //新客户自动保存
-                insertCustomer(son);
+                insertCustomer(son,priceContractApplicationMain.getChannel());
 
                 // 商品明细列表
                 List<PriceContractApplicationGrandson> grandsons = son.getPriceContractApplicationGrandsons();
@@ -854,10 +854,11 @@ public class PriceContractApplicationMainController extends BaseController {
 
     }
 
-    public void insertCustomer(PriceContractApplicationSon  son){
+    public void insertCustomer(PriceContractApplicationSon son,String channel){
         //新客户自动保存
         String customerCode = son.getCustomerCode();
-        if (Objects.isNull(customerCode)){
+        if (Objects.isNull(customerCode) && channel.equals("3") && Objects.nonNull(son.getChannelPartnerGrossMarginGuarantee())
+        && Objects.nonNull(son.getDistributorGrossMarginGuarantee())){
             PriceGrossprotectPercentMapping priceGrossprotectPercentMapping = new PriceGrossprotectPercentMapping();
             String customerCodeNew = IdUtils.simpleUUID().substring(0, 8);
             priceGrossprotectPercentMapping.setCustomerCode(customerCodeNew);
@@ -1023,7 +1024,7 @@ public class PriceContractApplicationMainController extends BaseController {
 
                     son.setGrossMargin((BigDecimal) son.getParams().get("grossMargin"));
                     // 不处理sort字段
-                    insertCustomer(son);
+                    insertCustomer(son,priceContractApplicationMain.getChannel());
                     // 调试日志
                     log.info("处理机制子表[{}]: ID={}, 商品明细数量: {}", i, son.getId(),
                             son.getPriceContractApplicationGrandsons() != null ? son.getPriceContractApplicationGrandsons().size() : "null");
@@ -1084,6 +1085,14 @@ public class PriceContractApplicationMainController extends BaseController {
         if (Objects.isNull(instanceCode)){
             return AjaxResult.error("请传入审批实例编号");
         }
+//        PriceContractApplicationMain main = priceContractApplicationMainService.selectMainPrice(instanceCode);
+//        String userName = main.getCreateBy();
+//        SysUser sysUser = sysUserService.selectUserByUserName(userName);
+//        String createBy = sysUser.getUserId();
+//        log.info("撤销审批，用户ID: {}", createBy);
+//        if (!createBy.equals(SecurityUtils.getUserId())){
+//            return AjaxResult.error("您没有权限撤销此审批");
+//        }
         String approvalCode = feishuConfig.getApprovalCodeXX();
         String userId = SecurityUtils.getUserId();
         boolean result = feishuApprovalService.cancelApprovalInstance(approvalCode, instanceCode, userId);

@@ -76,4 +76,6 @@ public interface IPriceContractApplicationMainService
     int updateStatusByDef1(PriceContractApplicationMain main);
 
     PriceContractApplicationMain selectMainListByMainId(Long mainId);
+
+    PriceContractApplicationMain selectMainPrice(String instanceCode);
 }
