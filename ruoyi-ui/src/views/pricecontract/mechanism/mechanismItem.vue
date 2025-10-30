@@ -319,7 +319,7 @@ const allColumns = [
 const filteredColumns = computed(() => {
   return allColumns.filter(col => {
     const hasPermission = userStore.permissions.includes(`disable:PriceContractApplicationSon:${col.info}`) || userStore.permissions.includes(`disable:PriceContractApplicationGrandson:${col.prop}`);
-    if (mainForm.value.terminalSalesArea == 2) return col.visible[mainForm.value.channel] && !hasPermission && col.info != 'distributorGrossMarginGuarantee' && col.info != 'channelPartnerGrossMarginGuarantee' && col.info != 'minPriceForGmg' && col.info != 'secondHandPriceEvaluation' && col.info != 'secondHandPrice'
+    if (mainForm.value.terminalSalesArea == 2) return col.visible[mainForm.value.channel] && !hasPermission && col.info != 'distributorGrossMarginGuarantee' && col.info != 'channelPartnerGrossMarginGuarantee' && col.info != 'minPriceForGmg' && col.info != 'secondHandPriceEvaluation' && col.info != 'secondHandPrice' && col.info != 'secondHandPriceSum'
     return col.visible[mainForm.value.channel] && !hasPermission
   })
 });
