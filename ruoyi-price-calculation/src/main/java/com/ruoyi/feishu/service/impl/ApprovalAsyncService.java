@@ -16,6 +16,8 @@ import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
 import org.springframework.web.client.RestTemplate;
 
+import java.text.SimpleDateFormat;
+import java.util.Date;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
@@ -92,6 +94,9 @@ public class ApprovalAsyncService {
 
             String approvalCodeXx = feishuConfig.getApprovalCodeXX();
             String instanceId = request.getEvent().getInstance_code();
+            Date now = DateUtils.getNowDate();
+            SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
+            String nowTime = sdf.format(now);
             // 构造请求参数
             MultiValueMap<String, String> params = new LinkedMultiValueMap<>();
             params.add("instanceCode", instanceId);
@@ -104,18 +109,14 @@ public class ApprovalAsyncService {
                 int result = priceContractApplicationMainService.updateStatusByDef1(main);
             }else if (status.equals("APPROVED")){
                 main.setFinalJudgmentResult("1");
-                main.setDef5(DateUtils.getNowDate().toString());
                 int result = priceContractApplicationMainService.updateStatusByDef1(main);
             }else if (status.equals("REJECTED")){
                 main.setFinalJudgmentResult("2");
-                main.setDef5(DateUtils.getNowDate().toString());
                 int result = priceContractApplicationMainService.updateStatusByDef1(main);
             }else if (status.equals("CANCELED")){
-                main.setDef5(DateUtils.getNowDate().toString());
                 main.setFinalJudgmentResult("3");
                 int result = priceContractApplicationMainService.updateStatusByDef1(main);
             }else if (status.equals("DELETED")){
-                main.setDef5(DateUtils.getNowDate().toString());
                 main.setFinalJudgmentResult("4");
                 int result = priceContractApplicationMainService.updateStatusByDef1(main);
             }

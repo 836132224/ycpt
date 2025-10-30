@@ -141,6 +141,9 @@ public class PriceApprovalLogServiceImpl implements IPriceApprovalLogService
         String feishuUserId = sysUser.getFeishuUserId();
         //taskId
         String taskId = priceApprovalLog.getTaskId();
+        if (Objects.isNull(taskId)){
+            throw new  RuntimeException("审批任务正在生成中，请稍等片刻后重新点击审批按钮。");
+        }
 
         String approvalCode = feishuConfig.getApprovalCodeXX();
         // 2、通过飞书审批任务
@@ -191,6 +194,9 @@ public class PriceApprovalLogServiceImpl implements IPriceApprovalLogService
         String feishuUserId = sysUser.getFeishuUserId();
         //taskId
         String taskId = priceApprovalLog.getTaskId();
+        if (Objects.isNull(taskId)){
+            throw new  RuntimeException("审批任务正在生成中，请稍等片刻后重新点击审批按钮。");
+        }
 
         String approvalCode = feishuConfig.getApprovalCodeXX();
         // 2、通过飞书审批任务
