@@ -428,7 +428,7 @@ public class PriceContractApplicationMainController extends BaseController {
                     }
                 }
                 String mainProductNames = productNames.toString();
-                grandson.setDef1(mainProductNames);
+                grandson.setActivityName(mainProductNames);
             }
         }
 
