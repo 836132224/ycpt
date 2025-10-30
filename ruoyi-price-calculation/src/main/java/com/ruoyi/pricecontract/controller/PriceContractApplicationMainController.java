@@ -347,6 +347,7 @@ public class PriceContractApplicationMainController extends BaseController {
     public TableDataInfo list(PriceContractApplicationGrandson priceContractApplicationGrandson) {
         String userId = SecurityUtils.getUserId();
         SysUser sysUser = sysUserService.selectUserById(userId);
+        String openId = sysUser.getFeishuUserId();
         startPage();
         List<PriceContractApplicationGrandson> grandsonList = priceContractApplicationGrandsonService.selectdetailList(priceContractApplicationGrandson);
         for (int i = 0; i < grandsonList.size(); i++) {
@@ -363,6 +364,25 @@ public class PriceContractApplicationMainController extends BaseController {
             if (grandList != null && !grandList.isEmpty()) {
                 for (int j = 0; j < grandList.size(); j++) {
                     PriceContractApplicationGrandson grandsons = grandList.get(j);
+                    if (!SecurityUtils.isAdmin(userId)) {
+                        List<CostEstimationApprovalTaskDto> taskList = priceContractApplicationMainService.selectInstanceDetail(grandsons.getMainDef1());
+                        if (taskList != null && taskList.size() > 0) {
+                            for (int k = 0; k < taskList.size(); k++) {
+                                CostEstimationApprovalTaskDto costEstimationApprovalTaskDto = taskList.get(k);
+                                String taskDtoOpenId = costEstimationApprovalTaskDto.getOpenId();
+                                // 如果当前用户的openId等于任务节点的openId并且任务节点状态为PENDING，则设置def2为1
+                                if (taskDtoOpenId.equals(openId) && costEstimationApprovalTaskDto.getStatus().equals("PENDING")) {
+                                    grandson.setMainDef2("1");
+                                    grandson.setMainDef3(costEstimationApprovalTaskDto.getTaskId());
+                                    break;
+                                } else {
+                                    grandson.setMainDef2("0");
+                                }
+                            }
+                        } else {
+                            grandson.setMainDef2("0");
+                        }
+                    }
                     // 只处理主品（productNature为"1"表示主品）
                     if ("1".equals(grandsons.getProductNature())) {
                         if (productNames.length() > 0) {

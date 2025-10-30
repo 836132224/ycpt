@@ -87,6 +87,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         SELECT
         pcag.main_id as mainId, -- 主表id
         pcam.approve_no as approveNo, -- 审批编号
+        pcam.def1 as mainDef1,   -- 原始审批编号
         pcag.son_id as sonId, -- 机制id
         pcam.def4 as def4, -- 审批创建日期
         pcam.def5 as def5, -- 审批结束日期
