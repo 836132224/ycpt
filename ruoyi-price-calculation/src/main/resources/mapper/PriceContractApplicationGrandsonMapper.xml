@@ -90,7 +90,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         pcam.def1 as mainDef1,   -- 原始审批编号
         pcag.son_id as sonId, -- 机制id
         pcam.def4 as def4, -- 审批创建日期
-        pcam.def5 as def5, -- 审批结束日期
+        pcam.update_time as def5, -- 审批结束日期
         pcam.final_judgment_result as finalJudgmentResult, -- 机制审批结果
         u.nick_name as nickName,  -- 填报人姓名
         pcam.approve_dept_name as approveDeptName, -- 申请部门名称
