@@ -1075,7 +1075,8 @@ public class PriceContractApplicationMainController extends BaseController {
      * @return
      */
     @PostMapping("/cancelApproval")
-    public AjaxResult cancelApproval(@RequestParam String instanceCode){
+    public AjaxResult cancelApproval(@RequestBody JSONObject jsonObject){
+        String instanceCode = jsonObject.getString("instanceCode");
         if (Objects.isNull(instanceCode)){
             return AjaxResult.error("请传入审批实例编号");
         }
