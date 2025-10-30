@@ -29,7 +29,7 @@
               <el-tooltip class="box-item" effect="customized" content="当销售政策中包含返货时，请选填“货返品”" placement="top">
                 <el-select v-model="form.productNature" placeholder="请选择产品性质" style="width: 100%" clearable
                   @change="handleChangeNature">
-                  <el-option v-for="item in price_contract_product_nature" :key="item.value" :label="item.label"
+                  <el-option v-for="item in productNatureList" :key="item.value" :label="item.label"
                     :value="item.value" />
                 </el-select>
               </el-tooltip>
@@ -307,6 +307,13 @@ function emitMainDate (val) {
 function emitEditItem (val) {
   form.value = Object.assign({}, form.value, val)
 }
+const productNatureList = computed(() => {
+  if (mainform.value.channel == '3') {
+    return price_contract_product_nature.value.filter(item => item.value != 3)
+  } else {
+    return price_contract_product_nature.value
+  }
+})
 defineExpose({
   reset,
   emitProDate,

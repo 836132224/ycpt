@@ -373,10 +373,10 @@ const allColumns = [
     label: '二手价评估结果', width: '100px', prop: 'secondHandPriceEvaluation', visible: { 2: true, 3: true, 1: true },
     formatter: (v) => offline_result.value.find(item => item.value == v)?.label
   },
-  {
-    label: '毛利率', prop: 'grossMargin', visible: { 2: true, 3: true, 1: true },
-    formatter: (v) => Number(v * 100)?.toFixed(1) + '%'
-  },
+  // {
+  //   label: '毛利率', prop: 'grossMargin', visible: { 2: true, 3: true, 1: true },
+  //   formatter: (v) => Number(v * 100)?.toFixed(1) + '%'
+  // },
   {
     label: '毛利率评估结果', width: '100px', prop: 'grossMarginEvaluation', visible: { 2: true, 3: true, 1: true },
     formatter: (v) => offline_result.value.find(item => item.value == v)?.label

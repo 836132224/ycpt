@@ -78,3 +78,11 @@ export function importData(data) {
     data: data
   })
 }
+// /pricecontract/main/cancelApproval
+export function cancelApproval(data) {
+  return request({
+    url: '/pricecontract/main/cancelApproval',
+    method: 'post',
+    data: data
+  })
+}

@@ -59,6 +59,8 @@
         <template #default="scope">
           <el-button link type="primary" icon="Edit" @click="handleEdit(scope.row, 'edit')"
             v-if="scope.row.finalJudgmentResult == '-1'">编辑</el-button>
+          <el-button link type="primary" icon="Plus" @click="handleCancel(scope.row)"
+            v-if="scope.row.finalJudgmentResult == '0'">撤回</el-button>
           <el-button link type="primary" icon="Plus" @click="handleEdit(scope.row, 'copy')">复用</el-button>
         </template>
       </el-table-column>
@@ -66,13 +68,26 @@
 
     <pagination v-show="total > 0" :total="total" v-model:page="queryParams.pageNum"
       v-model:limit="queryParams.pageSize" @pagination="getList" />
+    <el-dialog v-model="dialogVisible" title="是否确认撤回吗？" width="500" :before-close="handleClose">
+      <span>是否确认撤回？一旦撤回，无法恢复。</span>
+      <template #footer>
+        <div class="dialog-footer">
+          <el-button @click="dialogVisible = false">取消</el-button>
+          <el-button type="primary" @click="handleCancelApproval(scope.row)">
+            确认
+          </el-button>
+        </div>
+      </template>
+    </el-dialog>
+
   </div>
 </template>
 
 <script setup name="MechanismList">
-import { sonList } from "@/api/mechanism";
+import { sonList, cancelApproval } from "@/api/mechanism";
 import { useRouter } from 'vue-router';
 import useUserStore from '@/store/modules/user'
+import { ElMessageBox } from 'element-plus'
 const userStore = useUserStore();
 const { proxy } = getCurrentInstance();
 const { price_contract_product_nature, price_contract_business_scenario, offline_result, price_contract_channel, price_contract_terminal_sales_area, offline_gift_type, offline_rebate_method } = proxy.useDict('price_contract_product_nature', 'price_contract_business_scenario', 'offline_result', 'price_contract_channel', 'price_contract_terminal_sales_area', 'offline_gift_type', 'offline_rebate_method');
@@ -84,12 +99,14 @@ const ids = ref([]);
 const single = ref(true);
 const multiple = ref(true);
 const total = ref(0);
+const dialogVisible = ref(false);
 const finalJudgmentResult = [
   { value: '0', label: '审批中', color: 'primary' },
   { value: '1', label: '已通过', color: 'success' },
   { value: '2', label: '已拒绝', color: 'danger' },
   { value: '3', label: '已取消', color: 'warning' },
   { value: '4', label: '已删除', color: 'danger' },
+  { value: '6', label: '已撤回', color: 'danger' },
   { value: '-1', label: '待提交', color: 'primary' },
 ]
 const data = reactive({
@@ -316,6 +333,23 @@ function handleEdit (row, type) {
     }
   })
 }
-// getSonList()
+const instanceCode = ref('');
+function handleCancel (row) {
+  dialogVisible.value = true;
+  instanceCode.value = row.mainDef1;
+
+}
+function handleClose () {
+  dialogVisible.value = false;
+}
+function handleCancelApproval () {
+  cancelApproval({
+    instanceCode: instanceCode.value
+  }).then(response => {
+    getList();
+    ElMessage.success('撤回成功');
+    dialogVisible.value = false;
+  })
+}
 getList();
 </script>
