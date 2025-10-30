@@ -1071,7 +1071,7 @@ public class PriceContractApplicationMainController extends BaseController {
 
     /**
      * 撤销审批
-     * @param instanceCode
+     * @param jsonObject
      * @return
      */
     @PostMapping("/cancelApproval")
