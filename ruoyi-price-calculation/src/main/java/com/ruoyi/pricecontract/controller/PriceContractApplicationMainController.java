@@ -1022,7 +1022,6 @@ public class PriceContractApplicationMainController extends BaseController {
 
             //执行主表数据更新操作
             log.info("更新主表数据");
-            priceContractApplicationMain.setFinalJudgmentResult("0");
             priceContractApplicationMainService.updatePriceContractApplicationMain(priceContractApplicationMain);
 
             log.info("合同价格数据更新完成，ID: {}", id);
