@@ -347,7 +347,7 @@ function handleCancelApproval () {
     instanceCode: instanceCode.value
   }).then(response => {
     getList();
-    ElMessage.success('撤回成功');
+    proxy.$modal.msgSuccess('撤回成功');
     dialogVisible.value = false;
   })
 }
