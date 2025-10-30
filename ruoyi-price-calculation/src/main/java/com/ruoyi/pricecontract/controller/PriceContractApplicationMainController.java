@@ -912,7 +912,10 @@ public class PriceContractApplicationMainController extends BaseController {
 
                 priceContractApplicationMain.setDef1(instanceCode);
                 //设置审批创建时间
-                priceContractApplicationMain.setDef4(DateUtils.getNowDate().toString());
+                Date now = DateUtils.getNowDate();
+                SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
+                String nowTime = sdf.format(now);
+                priceContractApplicationMain.setDef4(nowTime);
                 priceContractApplicationMain.setFinalJudgmentResult("0");
             }else {
                 priceContractApplicationMain.setFinalJudgmentResult("1");
