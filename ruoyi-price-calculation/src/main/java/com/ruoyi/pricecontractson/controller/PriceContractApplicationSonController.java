@@ -274,7 +274,7 @@ public class PriceContractApplicationSonController extends BaseController
             if (priceContractApplicationGrandsons == null) continue;
             for (PriceContractApplicationGrandsonImport grandson : priceContractApplicationGrandsons) {
                 BigDecimal retail = grandson.getRetailPrice();
-                // 防护：零售价为空或为0时，折扣率设为0，避免除以零
+                // 零售价为空或为0时，折扣率设为0，避免除以零
                 if (retail == null || retail.compareTo(BigDecimal.ZERO) == 0) {
                     grandson.setOriginalSupplyDiscount(BigDecimal.ZERO);
                     grandson.setAppliedSupplyDiscount(BigDecimal.ZERO);

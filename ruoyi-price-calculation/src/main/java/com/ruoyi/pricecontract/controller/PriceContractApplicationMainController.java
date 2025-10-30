@@ -8,7 +8,6 @@ import com.ruoyi.common.annotation.Anonymous;
 import com.ruoyi.common.annotation.Log;
 import com.ruoyi.common.core.controller.BaseController;
 import com.ruoyi.common.core.domain.AjaxResult;
-import com.ruoyi.common.core.domain.entity.SysDept;
 import com.ruoyi.common.core.domain.entity.SysDictData;
 import com.ruoyi.common.core.domain.entity.SysUser;
 import com.ruoyi.common.core.domain.model.LoginUser;
@@ -16,7 +15,6 @@ import com.ruoyi.common.core.page.TableDataInfo;
 import com.ruoyi.common.enums.BusinessType;
 import com.ruoyi.common.utils.ApprovalNumberUtil;
 import com.ruoyi.common.utils.DateUtils;
-import com.ruoyi.common.utils.RedisSequenceGenerator;
 import com.ruoyi.common.utils.SecurityUtils;
 import com.ruoyi.common.utils.poi.ExcelUtil;
 import com.ruoyi.common.utils.uuid.IdUtils;
@@ -24,15 +22,13 @@ import com.ruoyi.contractfile.domain.PriceContractApplicationMainFile;
 import com.ruoyi.contractfile.service.IPriceContractApplicationMainFileService;
 import com.ruoyi.feishu.config.FeishuConfig;
 import com.ruoyi.feishu.domain.UserBasicInfo;
-import com.ruoyi.feishu.domain.messageEntity.BaseFeishuMessage;
-import com.ruoyi.feishu.domain.messageEntity.CardMessage;
 import com.ruoyi.feishu.domain.messageEntity.TextMessage;
-import com.ruoyi.feishu.enums.FeishuMsgType;
 import com.ruoyi.feishu.service.FeishuApprovalService;
 import com.ruoyi.feishu.service.FeishuAuthService;
 import com.ruoyi.framework.web.service.SysPermissionService;
 import com.ruoyi.framework.web.service.TokenService;
 import com.ruoyi.materialarchive.domain.MaterialArchive;
+import com.ruoyi.materialarchive.mapper.MaterialArchiveMapper;
 import com.ruoyi.materialarchive.service.IMaterialArchiveService;
 import com.ruoyi.pricecontract.domain.CostEstimationApprovalTaskDto;
 import com.ruoyi.pricecontract.domain.PriceContractApplicationMain;
@@ -122,6 +118,9 @@ public class PriceContractApplicationMainController extends BaseController {
 
     @Autowired
     private IMaterialArchiveService materialArchiveService;
+
+    @Autowired
+    private MaterialArchiveMapper materialArchiveMapper;
 
     @Autowired
     private FeishuAuthService feishuAuthService;
@@ -709,6 +708,7 @@ public class PriceContractApplicationMainController extends BaseController {
     @Log(title = "合同价格数据提交", businessType = BusinessType.INSERT)
     @PostMapping("/detail")
     public AjaxResult addDetails(@RequestBody PriceContractApplicationMain priceContractApplicationMain) {
+
         // 计算价格
         priceContractApplicationMain = this.calculate(priceContractApplicationMain, true);
 
@@ -804,6 +804,8 @@ public class PriceContractApplicationMainController extends BaseController {
                 long sonId = IdUtil.getSnowflakeNextId();
                 son.setId(sonId);
                 son.setContractApplicationMainId(applicationMainId);
+                son.setGrossMargin((BigDecimal) son.getParams().get("grossMargin"));
+
                 //新客户自动保存
                 insertCustomer(son);
 
@@ -1018,6 +1020,8 @@ public class PriceContractApplicationMainController extends BaseController {
                 for (int i = 0; i < sons.size(); i++) {
                     PriceContractApplicationSon son = sons.get(i);
                     son.setContractApplicationMainId(id);
+
+                    son.setGrossMargin((BigDecimal) son.getParams().get("grossMargin"));
                     // 不处理sort字段
                     insertCustomer(son);
                     // 调试日志
@@ -1218,7 +1222,7 @@ public class PriceContractApplicationMainController extends BaseController {
 
     @PostMapping("/calculate")
     public PriceContractApplicationMain calculateDetails(@RequestBody PriceContractApplicationMain priceContractApplicationMain) {
-        return this.calculate(priceContractApplicationMain, true);
+        return this.calculate(priceContractApplicationMain, false);
     }
 
 
@@ -1282,7 +1286,9 @@ public class PriceContractApplicationMainController extends BaseController {
                     BigDecimal minNumber = (rule == null || rule.getMinNumber() == null || rule.getMinNumber().compareTo(BigDecimal.ZERO) == 0) ? BigDecimal.ONE : rule.getMinNumber();
                     material.setMinNumber(minNumber);
                     //二手价 、 存货成本物料档案信息
-                    MaterialArchive materialArchive = materialArchiveService.selectAll(material.getProductCode()).stream().findFirst().orElse(null);
+                    // MaterialArchive materialArchive = materialArchiveService.selectAll(material.getProductCode()).stream().findFirst().orElse(null);
+                    MaterialArchive materialArchive = materialArchiveMapper.selectAll(material.getProductCode()).stream().findFirst().orElse(null);
+
                     if (materialArchive != null && materialArchive.getInventoryCost() != null && !StringUtils.isBlank(materialArchive.getInventoryCost().toString())) {
                         //设置存货成本
                         material.setInventoryCost(materialArchive.getInventoryCost());
@@ -1576,8 +1582,10 @@ public class PriceContractApplicationMainController extends BaseController {
                 //设置毛利率
                 if (HasGross) {
                     son.setGrossMargin(grossProfitMargin);
+                    son.getParams().put("grossMargin", grossProfitMargin);
                 } else {
                     son.setGrossMargin(null);
+                    son.getParams().put("grossMargin", grossProfitMargin);
                 }
             }
         }
