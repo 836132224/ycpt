@@ -1075,7 +1075,7 @@ public class PriceContractApplicationMainController extends BaseController {
      * @return
      */
     @PostMapping("/cancelApproval")
-    public AjaxResult cancelApproval(String instanceCode){
+    public AjaxResult cancelApproval(@RequestParam("instanceCode") String instanceCode){
         if (Objects.isNull(instanceCode)){
             return AjaxResult.error("请传入审批实例编号");
         }
@@ -1084,6 +1084,7 @@ public class PriceContractApplicationMainController extends BaseController {
         boolean result = feishuApprovalService.cancelApprovalInstance(approvalCode, instanceCode, userId);
         PriceContractApplicationMain priceContractApplicationMain = new PriceContractApplicationMain();
         priceContractApplicationMain.setDef1(instanceCode);
+        //机制状态为已撤回
         priceContractApplicationMain.setFinalJudgmentResult("6");
         priceContractApplicationMainService.updateStatusByDef1(priceContractApplicationMain);
         if (result){
