@@ -28,7 +28,7 @@
           </el-form-item>
         </el-col>
         <el-col :xs="24" :sm="24" :md="4" :lg="4" :xl="4">
-          <el-form-item label="最终评判结果">
+          <el-form-item label="审批状态">
             <el-tag :type="finalJudgmentResult.find(item => item.value == mainForm.finalJudgmentResult)?.color"
               v-if="finalJudgmentResult.find(item => item.value == mainForm.finalJudgmentResult)?.label.length > 0">
               {{finalJudgmentResult.find(item => item.value == mainForm.finalJudgmentResult).label}}</el-tag>
@@ -361,7 +361,7 @@ function getDetailInfo () {
   })
 }
 const isRejected = computed(() => {
-  return mechanismList.value.every(item => item.parent_judgmentResult == 2)
+  return mechanismList.value.every(item => item.parent_flag == 0)
 })
 const removeDuplicates = (list) => {
   return Array.from(
