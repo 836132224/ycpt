@@ -90,7 +90,7 @@ const finalJudgmentResult = [
   { value: '2', label: '已拒绝', color: 'danger' },
   { value: '3', label: '已取消', color: 'warning' },
   { value: '4', label: '已删除', color: 'danger' },
-  { value: '-1', label: '待审批', color: 'primary' },
+  { value: '-1', label: '待提交', color: 'primary' },
 ]
 const data = reactive({
   queryParams: {
