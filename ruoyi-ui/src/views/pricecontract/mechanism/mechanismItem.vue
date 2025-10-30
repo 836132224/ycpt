@@ -361,7 +361,7 @@ function getDetailInfo () {
   })
 }
 const isRejected = computed(() => {
-  return mechanismList.value.every(item => item.parent_flag == 0)
+  return mechanismList.value.every(item => item.parent_flag == '0')
 })
 const removeDuplicates = (list) => {
   return Array.from(

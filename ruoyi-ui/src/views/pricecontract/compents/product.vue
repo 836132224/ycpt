@@ -317,6 +317,7 @@ defineExpose({
 <style>
 .el-popper.is-customized {
   padding: 6px 12px;
+  max-width: 35vw;
   color: #ff4b4b;
   background: linear-gradient(90deg, rgb(252, 241, 182), rgb(254, 243, 183));
 }

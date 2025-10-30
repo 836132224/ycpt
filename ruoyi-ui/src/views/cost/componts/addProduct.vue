@@ -179,15 +179,3 @@ async function getBipDWList () {
 }
 getBipDWList()
 </script>
-<style>
-.el-popper.is-customized {
-  padding: 6px 12px;
-  color: #ff4b4b;
-  background: linear-gradient(90deg, rgb(252, 241, 182), rgb(254, 243, 183));
-}
-
-.el-popper.is-customized .el-popper__arrow::before {
-  background: linear-gradient(45deg, rgb(241, 230, 166), rgb(254, 243, 183));
-  right: 0;
-}
-</style>
