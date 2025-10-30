@@ -47,7 +47,7 @@ public class PriceContractApplicationGrandson extends BaseEntity
     private String def5;
 
     /** 最终评判结果 */
-    @Excel(name = "机制审批结果")
+    @Excel(name = "机制审批结果",dictType = "approval_status")
     private String finalJudgmentResult;
 
     @Excel(name = "填报人姓名")
@@ -58,11 +58,11 @@ public class PriceContractApplicationGrandson extends BaseEntity
     private String approveDeptName;
 
     /** 渠道 */
-    @Excel(name = "渠道")
+    @Excel(name = "渠道",dictType = "price_contract_channel")
     private String channel;
 
     /** 终端销售区域 */
-    @Excel(name = "终端销售区域")
+    @Excel(name = "终端销售区域", dictType = "price_contract_terminal_sales_area")
     private String terminalSalesArea;
 
     /** 终端销售渠道 */
@@ -132,7 +132,7 @@ public class PriceContractApplicationGrandson extends BaseEntity
     private BigDecimal sonAppliedSupplyDiscount;
 
     /** 配赠类型 */
-    @Excel(name = "配赠类型")
+    @Excel(name = "配赠类型", dictType = "offline_gift_type")
     private String incentiveType;
 
     /** 配赠比例 */
@@ -140,7 +140,7 @@ public class PriceContractApplicationGrandson extends BaseEntity
     private BigDecimal incentiveRatio;
 
     /** 返利方式 */
-    @Excel(name = "返利方式")
+    @Excel(name = "返利方式", dictType = "offline_rebate_method")
     private String rebateMethod;
 
     /** 返货比例 */
@@ -200,7 +200,7 @@ public class PriceContractApplicationGrandson extends BaseEntity
     private BigDecimal secondHandPrice;
 
     /** A价评估结果 */
-    @Excel(name = "A价评估结果")
+    @Excel(name = "A价评估结果",readConverterExp = "1=通过,2=不通过")
     private String priceAEvaluation;
 
 
@@ -234,11 +234,11 @@ public class PriceContractApplicationGrandson extends BaseEntity
 
 
     /** 库存总量 */
-    @Excel(name = "库存总量")
+//    @Excel(name = "库存总量")
     private BigDecimal totalInventory;
 
     /** 目标销售量 */
-    @Excel(name = "目标销售量")
+//    @Excel(name = "目标销售量")
     private BigDecimal targetSalesVolume;
 
 
@@ -246,7 +246,7 @@ public class PriceContractApplicationGrandson extends BaseEntity
     private Long delFlag;
 
     /** 预留字段1 */
-    @Excel(name = "机制名称")
+//    @Excel(name = "机制名称")
     private String def1;
 
     /** 预留字段2 */
@@ -340,7 +340,7 @@ public class PriceContractApplicationGrandson extends BaseEntity
 
 
     /** 业务背景 */
-    @Excel(name = "业务背景")
+//    @Excel(name = "业务背景")
     private String businessBackground;
 
 
