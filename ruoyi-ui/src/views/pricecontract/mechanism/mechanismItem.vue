@@ -455,8 +455,7 @@ async function handlePreview (row) {
   officePreview.value.docxFile = await proxy.createBlobUrl(row.filePath)
 }
 async function handleDownload (row) {
-  const filePath = await proxy.createBlobUrl(row.filePath)
-  window.open(filePath)
+  downloadTemp(row.def1, row.filePath)
 }
 // 计算合并配置
 const spanArr = ref([])
@@ -528,6 +527,15 @@ function handleBatch (type) {
       item.parent_judgmentResult = type
     }
   })
+}
+async function downloadTemp (fileName, filePath) {
+  let eleLink = document.createElement('a')
+  eleLink.download = fileName
+  eleLink.style.display = 'none'
+  eleLink.href = await proxy.createBlobUrl(filePath)
+  document.body.appendChild(eleLink)
+  eleLink.click()
+  document.body.removeChild(eleLink)
 }
 </script>
 <style scoped lang="scss">

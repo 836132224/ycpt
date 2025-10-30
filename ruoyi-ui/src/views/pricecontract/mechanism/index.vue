@@ -699,8 +699,7 @@ async function handlePreview (row) {
   officePreview.value.docxFile = await proxy.createBlobUrl(row.filePath)
 }
 async function handleDownload (row) {
-  const filePath = await proxy.createBlobUrl(row.filePath)
-  window.open(filePath)
+  downloadTemp(row.def1, row.filePath)
 }
 function handleImgDelete (index) {
   mainForm.value.priceContractApplicationMainFiles.splice(index, 1);
