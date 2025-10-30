@@ -766,7 +766,10 @@ public class PriceContractApplicationMainController extends BaseController {
             SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
             String now = sdf.format(nowDate);
             priceContractApplicationMain.setDef4(now);
+            priceContractApplicationMain.setFinalJudgmentResult("0");
 
+        }else{
+            priceContractApplicationMain.setFinalJudgmentResult("-1");
         }
 
 
@@ -820,7 +823,7 @@ public class PriceContractApplicationMainController extends BaseController {
 
         priceContractApplicationMain.setId(applicationMainId);
         //执行主表数据插入操作
-        priceContractApplicationMain.setFinalJudgmentResult("0");
+
         priceContractApplicationMainService.insertPriceContractApplicationMain(priceContractApplicationMain);
 
         //更新A价评估结果
@@ -910,6 +913,9 @@ public class PriceContractApplicationMainController extends BaseController {
                 priceContractApplicationMain.setDef1(instanceCode);
                 //设置审批创建时间
                 priceContractApplicationMain.setDef4(DateUtils.getNowDate().toString());
+                priceContractApplicationMain.setFinalJudgmentResult("0");
+            }else {
+                priceContractApplicationMain.setFinalJudgmentResult("1");
             }
 
             // 调试日志：记录接收到的数据
