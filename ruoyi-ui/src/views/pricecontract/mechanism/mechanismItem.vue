@@ -318,7 +318,7 @@ const allColumns = [
 // 根据当前渠道筛选可见列
 const filteredColumns = computed(() => {
   return allColumns.filter(col => {
-    const hasPermission = userStore.permissions.includes(`disable:PriceContractApplicationSon:${col.info}`) || userStore.permissions.includes(`disable:PriceContractApplicationGrandson:${col.prop}`);
+    const hasPermission = userStore.permissions.includes(`disable:PriceContractApplicationSon:${col.info}`) || userStore.permissions.includes(`disable:PriceContractApplicationGrandson:${col.info}`);
     if (mainForm.value.terminalSalesArea == 2) return col.visible[mainForm.value.channel] && !hasPermission && col.info != 'distributorGrossMarginGuarantee' && col.info != 'channelPartnerGrossMarginGuarantee' && col.info != 'minPriceForGmg' && col.info != 'secondHandPriceEvaluation' && col.info != 'secondHandPrice' && col.info != 'secondHandPriceSum'
     return col.visible[mainForm.value.channel] && !hasPermission
   })
