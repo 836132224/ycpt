@@ -56,7 +56,7 @@
           <span v-else> {{ item.formatter(scope.row[item.prop]) }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="操作" align="center" class-name="small-padding fixed-width" fixed="right">
+      <el-table-column label="操作" align="center" fixed="right" prop="operation_edit">
         <template #default="scope">
           <el-button link type="primary" icon="Edit" @click="handleEdit(scope.row, 'edit')"
             v-if="scope.row.finalJudgmentResult == '-1'">编辑</el-button>
@@ -387,8 +387,8 @@ const computeSpanMethod = () => {
   console.log(spanArr.value);
 }
 function objectSpanMethod ({ row, column, rowIndex, columnIndex }) {
-  console.log(column.property);
-  if (column.property === 'approveNo') {
+  console.log(column);
+  if (column.property === 'approveNo' || column.property === 'operation_edit') {
     if (spanArr.value[rowIndex] > 0) {
       return {
         rowspan: spanArr.value[rowIndex],
