@@ -54,6 +54,8 @@
               @click="openProgressDialog(scope.row)" style="cursor: pointer;">
               {{finalJudgmentResult.find(item => item.value == scope.row.finalJudgmentResult).label}}</el-tag>
           </span>
+          <dict-tag :options="offline_result" :value="scope.row[item.prop]"
+            v-else-if="item.prop == 'priceAEvaluation' || item.prop == 'secondHandPriceEvaluation' || item.prop == 'grossMarginEvaluation'" />
           <span v-else> {{ item.formatter(scope.row[item.prop]) }}</span>
         </template>
       </el-table-column>
