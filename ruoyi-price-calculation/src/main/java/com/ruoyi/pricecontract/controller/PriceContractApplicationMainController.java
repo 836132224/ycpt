@@ -869,7 +869,7 @@ public class PriceContractApplicationMainController extends BaseController {
             priceGrossprotectPercentMapping.setCreateBy(SecurityUtils.getUsername());
             priceGrossprotectPercentMapping.setCreateTime(DateUtils.getNowDate());
             //新增客户发送消息给白羽
-            TextMessage textMessage = new TextMessage("37gadf6e", "【白羽】，您收到了一条毛保比例映射客户信息,客户名称：【"+ son.getCustomerName() +"】请及时处理！");
+            TextMessage textMessage = new TextMessage("d38e7f2a", "【白羽】，您收到了一条毛保比例映射客户信息,客户名称：【"+ son.getCustomerName() +"】请及时处理！");
             materialArchiveService.sendMessage(textMessage);
             priceGrossprotectPercentMappingService.insertPriceGrossprotectPercentMapping(priceGrossprotectPercentMapping);
         }
