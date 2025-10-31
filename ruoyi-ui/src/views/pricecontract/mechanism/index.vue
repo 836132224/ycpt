@@ -486,9 +486,7 @@ function handleAddMain () {
     }
   });
 }
-function validateForm () {
 
-}
 function submitForm (form) {
   distribuopen.value = false;
   cskaopen.value = false;
@@ -799,13 +797,13 @@ function handleError (error, uploadFile, uploadFiles) {
 async function importTemp () {
   if (mainForm.value.channel == '1') {
     // 分销
-    await downloadTemp('线下分销导入模版.xlsx', 'https://yc.xajuzi.com/prod-api/profile/upload/2025/10/29/线下分销导入模版_20251029142533A009.xlsx')
+    await downloadTemp('线上分销导入模版.xlsx', 'https://yc.xajuzi.com/prod-api/profile/upload/2025/10/31/线上分销导入模版_20251031091411A001.xlsx')
   } else if (mainForm.value.channel == '2') {
     // jd
-    await downloadTemp('京东导入模版.xlsx', 'https://yc.xajuzi.com/prod-api/profile/upload/2025/10/29/京东导入模版_20251029142533A010.xlsx')
+    await downloadTemp('京东导入模版.xlsx', 'https://yc.xajuzi.com/prod-api/profile/upload/2025/10/31/京东导入模版_20251031093959A003.xlsx')
   } else if (mainForm.value.channel == '3') {
     // cska
-    await downloadTemp('CSKA导入模版.xlsx', 'https://yc.xajuzi.com/prod-api/profile/upload/2025/10/29/CSKA导入模版_20251029142533A011.xlsx')
+    await downloadTemp('CSKA导入模版.xlsx', 'https://yc.xajuzi.com/prod-api/profile/upload/2025/10/31/CSKA导入模版_20251031093713A002.xlsx')
   }
 }
 async function downloadTemp (fileName, filePath) {

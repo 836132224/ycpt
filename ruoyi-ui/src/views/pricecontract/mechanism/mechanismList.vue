@@ -37,7 +37,8 @@
       <right-toolbar v-model:showSearch="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
-    <el-table v-loading="loading" :data="mainList" @selection-change="handleSelectionChange">
+    <el-table v-loading="loading" :data="mainList" @selection-change="handleSelectionChange"
+      :span-method="objectSpanMethod">
       <el-table-column v-for="item in filteredColumns" :key="item.prop" :label="item.label" :prop="item.prop"
         :width="item.width" show-overflow-tooltip align="center">
         <template #default="scope">
@@ -85,13 +86,16 @@
 
 <script setup name="MechanismList">
 import { sonList, cancelApproval } from "@/api/mechanism";
-import { useRouter } from 'vue-router';
+import { useRouter, useRoute } from 'vue-router';
 import useUserStore from '@/store/modules/user'
 import { ElMessageBox } from 'element-plus'
 const userStore = useUserStore();
 const { proxy } = getCurrentInstance();
 const { price_contract_product_nature, price_contract_business_scenario, offline_result, price_contract_channel, price_contract_terminal_sales_area, offline_gift_type, offline_rebate_method } = proxy.useDict('price_contract_product_nature', 'price_contract_business_scenario', 'offline_result', 'price_contract_channel', 'price_contract_terminal_sales_area', 'offline_gift_type', 'offline_rebate_method');
 const router = useRouter();
+const route = useRoute();
+console.log(route);
+
 const mainList = ref([]);
 const loading = ref(true);
 const showSearch = ref(true);
@@ -283,6 +287,7 @@ function getList () {
     mainList.value = response.rows;
     total.value = response.total;
     loading.value = false;
+    computeSpanMethod()
   });
 }
 
@@ -350,6 +355,56 @@ function handleCancelApproval () {
     proxy.$modal.msgSuccess('撤回成功');
     dialogVisible.value = false;
   })
+}
+// 计算合并配置
+const spanArr = ref([])
+
+// 计算行合并的方法
+const computeSpanMethod = () => {
+  const spanArrTemp = []
+  const groups = {}
+  mainList.value.forEach((item, index) => {
+    const approveNo = item.approveNo
+    if (!groups[approveNo]) {
+      groups[approveNo] = []
+    }
+    groups[approveNo].push(index)
+  })
+  mainList.value.forEach(() => {
+    spanArrTemp.push(0)
+  })
+  Object.values(groups).forEach(group => {
+    if (group.length > 1) {
+      spanArrTemp[group[0]] = group.length
+      for (let i = 1; i < group.length; i++) {
+        spanArrTemp[group[i]] = 0
+      }
+    } else {
+      spanArrTemp[group[0]] = 1
+    }
+  })
+  spanArr.value = spanArrTemp
+  console.log(spanArr.value);
+}
+function objectSpanMethod ({ row, column, rowIndex, columnIndex }) {
+  console.log(column.property);
+  if (column.property === 'approveNo') {
+    if (spanArr.value[rowIndex] > 0) {
+      return {
+        rowspan: spanArr.value[rowIndex],
+        colspan: 1
+      }
+    } else if (spanArr.value[rowIndex] === 0) {
+      return {
+        rowspan: 0,
+        colspan: 0
+      }
+    }
+  }
+  return {
+    rowspan: 1,
+    colspan: 1
+  }
 }
 getList();
 </script>
