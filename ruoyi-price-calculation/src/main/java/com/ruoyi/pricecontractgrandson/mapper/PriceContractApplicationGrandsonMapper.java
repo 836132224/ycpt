@@ -1,5 +1,6 @@
 package com.ruoyi.pricecontractgrandson.mapper;
 
+import com.ruoyi.common.annotation.DataScope;
 import com.ruoyi.common.annotation.DataSource;
 import com.ruoyi.common.enums.DataSourceType;
 import com.ruoyi.pricecontractgrandson.domain.PriceContractApplicationGrandson;
@@ -67,5 +68,6 @@ public interface PriceContractApplicationGrandsonMapper
     int deletePriceContractApplicationGrandsonBySonId(@Param("sonId") Long sonId);
     int deletePriceContractApplicationGrandsonByParentId(@Param("parentId") Long parentId);
 
+    @DataScope(deptAlias = "d", userAlias = "u")
     List<PriceContractApplicationGrandson> selectdetailList(PriceContractApplicationGrandson priceContractApplicationGrandson);
 }

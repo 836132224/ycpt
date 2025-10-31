@@ -109,7 +109,7 @@ public class DataScopeAspect
             if (StringUtils.isNotNull(currentUser) && !currentUser.isAdmin())
             {
                 String permission = StringUtils.defaultIfEmpty(controllerDataScope.permission(), PermissionContextHolder.getContext());
-                 dataScopeFilter(joinPoint, currentUser, controllerDataScope.deptAlias(), controllerDataScope.userAlias(), controllerDataScope.dataSourceAlias(),controllerDataScope.conditions(),permission);
+                dataScopeFilter(joinPoint, currentUser, controllerDataScope.deptAlias(), controllerDataScope.userAlias(), controllerDataScope.dataSourceAlias(),controllerDataScope.conditions(),permission);
             } else {
 
                 // 解析数据源别名
@@ -213,8 +213,8 @@ public class DataScopeAspect
 
     private static boolean shouldSkipRole(SysRole role, List<String> conditions, String permission) {
         return conditions.contains(role.getDataScope())
-            || StringUtils.equals(role.getStatus(), UserConstants.ROLE_DISABLE)
-            || !StringUtils.containsAny(role.getPermissions(), Convert.toStrArray(permission));
+            || StringUtils.equals(role.getStatus(), UserConstants.ROLE_DISABLE);
+            //|| !StringUtils.containsAny(role.getPermissions(), Convert.toStrArray(permission));
     }
 
     private static void handleCustomScope(String deptAlias, String dataSourceAlias, boolean isSlave,
