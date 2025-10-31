@@ -94,7 +94,7 @@
           <div v-else-if="value.prop == 'parent_grossMargin'">
             <div v-if="mainForm.def1 != '' && mainForm.def3 != '' && !(userStore.permissions.includes(`disable:PriceContractApplicationSon:grossMargin`) ||
               userStore.permissions.includes(`disable:PriceContractApplicationExportDTO:grossMargin`))">
-              <el-input v-model="scope.row.parent_grossMargin" />%
+              <el-input v-model="scope.row.parent_grossMargin" @input="handleGrossMarginChange(scope.row)" />%
             </div>
             <div v-else> {{ value.formatter(scope.row[value.prop]) }} </div>
           </div>
@@ -102,7 +102,7 @@
             <div v-if="mainForm.def1 != '' && mainForm.def3 != '' && !(userStore.permissions.includes(`disable:PriceContractApplicationSon:grossMargin`) ||
               userStore.permissions.includes(`disable:PriceContractApplicationExportDTO:grossMargin`))">
               <el-switch v-model="scope.row.parent_grossMarginEvaluation" size="small" active-value="1"
-                inactive-value="2" />
+                inactive-value="2" @change="handleEvaluationChange(scope.row)" />
               <div> {{ value.formatter(scope.row[value.prop]) }} </div>
             </div>
             <div v-else> {{ value.formatter(scope.row[value.prop]) }} </div>
@@ -113,7 +113,8 @@
         v-if="mainForm.def1 != '' && mainForm.def3 != ''" prop="parent_judgmentResult">
         <template #default="scope">
           <div v-if="scope.row.parent_flag == '1' || scope.row.parent_flag == ''">
-            <el-switch v-model="scope.row.parent_judgmentResult" size="small" active-value="1" inactive-value="2" />
+            <el-switch v-model="scope.row.parent_judgmentResult" size="small" active-value="1" inactive-value="2"
+              @change="handleChange(scope.row)" />
             <div> {{ scope.row.parent_judgmentResult == 1 ? '同意' : '拒绝' }}</div>
           </div>
           <div v-else></div>
@@ -361,31 +362,29 @@ function getDetailInfo () {
   })
 }
 const isRejected = computed(() => {
-  return mechanismList.value.every(item => item.parent_flag == '0')
+  return mechanismList.value.every(item => item.parent_judgmentResult == '2')
 })
-const removeDuplicates = (list) => {
-  return Array.from(
-    list.reduce((map, item) => {
-      const existing = map.get(item.detailId);
-
-      if (!existing) {
-        map.set(item.detailId, { ...item });
-      } else {
-        // 合并逻辑：优先使用有值的字段
-        const merged = {
-          ...existing,
-          approvalComments: existing.approvalComments || item.approvalComments,
-          grossMargin: existing.grossMargin ?? item.grossMargin,
-          grossMarginEvaluation: existing.grossMarginEvaluation || item.grossMarginEvaluation,
-          judgmentResult: existing.judgmentResult || item.judgmentResult
-        };
-        map.set(item.detailId, merged);
-      }
-
-      return map;
-    }, new Map()).values()
-  );
-};
+function handleChange (val) {
+  mechanismList.value.forEach(item => {
+    if (item.parent_id == val.parent_id) {
+      item.parent_judgmentResult = val.parent_judgmentResult
+    }
+  })
+}
+function handleEvaluationChange (val) {
+  mechanismList.value.forEach(item => {
+    if (item.parent_id == val.parent_id) {
+      item.parent_grossMarginEvaluation = val.parent_grossMarginEvaluation
+    }
+  })
+}
+function handleGrossMarginChange (val) {
+  mechanismList.value.forEach(item => {
+    if (item.parent_id == val.parent_id) {
+      item.parent_grossMargin = val.parent_grossMargin
+    }
+  })
+}
 
 function handleSubmitForm (type) {
   const isTrue = mechanismList.value.every(item => item.parent_judgmentResult == 1 || item.parent_judgmentResult == 2)
@@ -396,7 +395,7 @@ function handleSubmitForm (type) {
   const approvalId = mainForm.value.def1
   const approvalNo = mainForm.value.approveNo
   const taskId = mainForm.value.def3
-  const list = mechanismList.value.map(item => {
+  const detailIdList = mechanismList.value.map(item => {
     return {
       approvalComments: item.parent_approvalComments,
       judgmentResult: item.parent_judgmentResult,
@@ -405,11 +404,7 @@ function handleSubmitForm (type) {
       grossMarginEvaluation: item.parent_grossMarginEvaluation,
     }
   })
-  const uniqueList = removeDuplicates(list)
-  const detailIdList = Array.from(
-    new Map(uniqueList.map(item => [item.detailId, item])).values()
-  );
-  console.log(detailIdList);
+  console.log(detailIdList, '提交~~~');
   if (type == 'resolve') {
     detailApprovalTask({
       approvalId,
