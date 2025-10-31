@@ -439,7 +439,7 @@ function handleSubmitForm (type) {
 }
 
 const isShowSubmitButton = computed(() => {
-  return mainForm.value ? (mainForm.value.def1 != '' && mainForm.value.def3 != '') : false
+  return mainForm.value ? (mainForm.value.def2 == 1) : false
 })
 
 
