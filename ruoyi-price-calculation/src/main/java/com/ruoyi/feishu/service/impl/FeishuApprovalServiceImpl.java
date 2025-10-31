@@ -519,7 +519,6 @@ public class FeishuApprovalServiceImpl implements FeishuApprovalService {
 
     }
 
-
     // Token刷新方法
     private String refreshAccessToken() {
         String url = feishuApiUrl + "/auth/v3/tenant_access_token/internal";

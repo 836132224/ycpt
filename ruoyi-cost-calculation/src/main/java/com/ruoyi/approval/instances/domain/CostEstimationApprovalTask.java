@@ -16,5 +16,7 @@ public class CostEstimationApprovalTask {
     private String status;
     private String type;
 
+    private String nickName;
+
     private List<CostEstimationApprovalTimeline> timelines;
 }

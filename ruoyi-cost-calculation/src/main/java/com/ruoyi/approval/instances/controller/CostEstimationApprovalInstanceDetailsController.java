@@ -10,6 +10,7 @@ import com.ruoyi.approval.instances.domain.CostEstimationApprovalInstanceDetail;
 import com.ruoyi.approval.instances.domain.CostEstimationApprovalTask;
 import com.ruoyi.approval.instances.domain.CostEstimationApprovalTimeline;
 import com.ruoyi.approval.instances.dto.ApprovalNode;
+import com.ruoyi.approval.instances.dto.ApprovalStatusDTO;
 import com.ruoyi.approval.instances.dto.InstanceNode;
 import com.ruoyi.approval.instances.service.ICostEstimationApprovalInstanceDetailsService;
 import com.ruoyi.approval.main.domain.CostEstimationApprovalMain;
@@ -336,6 +337,15 @@ public class CostEstimationApprovalInstanceDetailsController extends BaseControl
             log.error("审批订阅失败 | approvalCode: {}, response: {}", approvalCode, responseBody);
             return AjaxResult.error("订阅失败: " + responseBody);
         }
+    }
+
+    @GetMapping("/getProgress")
+    public AjaxResult getProgress(String instanceCode) {
+        if (StringUtils.isEmpty(instanceCode)){
+            return AjaxResult.error("审批实例code为空");
+        }
+        ApprovalStatusDTO approvalStatus = instanceService.getApprovalStatus(instanceCode);
+        return AjaxResult.success(approvalStatus);
     }
 
 

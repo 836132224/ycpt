@@ -875,13 +875,6 @@ public class PriceContractApplicationMainController extends BaseController {
         }
     }
 
-//    @GetMapping("/getApprovalProgess")
-//    public AjaxResult getApprovalProgess(String instanceCode) {
-//        if (Objects.isNull(instanceCode)){
-//            return AjaxResult.error("请传入要查询的流程实例");
-//        }
-//        return feishuApprovalService.getApprovalProgess(instanceCode);
-//    }
 
 
     @Log(title = "合同价格数据更新", businessType = BusinessType.UPDATE)
@@ -1039,6 +1032,7 @@ public class PriceContractApplicationMainController extends BaseController {
 
                     if (son.getId() != null && son.getId() > 0) {
                         // 更新现有机制子表数据
+                        son.setGrossMarginEvaluation(null);
                         priceContractApplicationSonService.updatePriceContractApplicationSon(son);
                         updatedSonIds.add(son.getId());
                         log.info("更新机制子表 ID: {}", son.getId());
@@ -1047,6 +1041,7 @@ public class PriceContractApplicationMainController extends BaseController {
                         handleGrandsonData(son, i);
                     } else {
                         // 新增机制子表数据
+                        son.setGrossMarginEvaluation(null);
                         priceContractApplicationSonService.insertPriceContractApplicationSon(son);
                         // 处理商品明细列表
                         handleGrandsonData(son, i);
