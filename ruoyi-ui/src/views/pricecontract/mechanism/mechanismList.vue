@@ -59,7 +59,7 @@
       <el-table-column label="操作" align="center" fixed="right" prop="operation_edit">
         <template #default="scope">
           <el-button link type="primary" icon="Edit" @click="handleEdit(scope.row, 'edit')"
-            v-if="scope.row.finalJudgmentResult == '-1'">编辑</el-button>
+            v-if="scope.row.finalJudgmentResult == '-1' && (scope.row.createBy === userStore.userInfo.userName)">编辑</el-button>
           <el-button link type="primary" icon="Plus" @click="handleCancel(scope.row)"
             v-if="scope.row.finalJudgmentResult == '0'">撤回</el-button>
           <el-button link type="primary" icon="Plus" @click="handleEdit(scope.row, 'copy')">复用</el-button>
