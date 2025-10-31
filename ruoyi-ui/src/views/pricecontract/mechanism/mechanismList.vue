@@ -51,7 +51,7 @@
           <span v-else-if="item.prop == 'finalJudgmentResult'">
             <el-tag :type="finalJudgmentResult.find(item => item.value == scope.row.finalJudgmentResult)?.color"
               v-if="finalJudgmentResult.find(item => item.value == scope.row.finalJudgmentResult)?.label.length > 0"
-              @click="openProgressDialog(scope.row)">
+              @click="openProgressDialog(scope.row)" style="cursor: pointer;">
               {{finalJudgmentResult.find(item => item.value == scope.row.finalJudgmentResult).label}}</el-tag>
           </span>
           <span v-else> {{ item.formatter(scope.row[item.prop]) }}</span>
