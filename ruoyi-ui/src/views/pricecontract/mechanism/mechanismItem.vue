@@ -120,8 +120,8 @@
           <div v-else></div>
         </template>
       </el-table-column>
-      <el-table-column label="意见" align="center" width="100" fixed="right"
-        v-if="mainForm.def1 != '' && mainForm.def3 != ''" prop="parent_approvalComments">
+      <el-table-column label="意见" align="center" width="100" fixed="right" v-if="isShowSubmitButton"
+        prop="parent_approvalComments">
         <template #default="scope">
           <el-input v-model="scope.row.parent_approvalComments" type="textarea" placeholder="请输入意见"
             v-if="scope.row.parent_flag == 1 || scope.row.parent_flag == ''" @input="handleCommentChange(scope.row)" />
