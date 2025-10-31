@@ -266,7 +266,7 @@ const allColumns = [
   },
   {
     label: '毛利率', width: '90px', prop: 'grossMargin', visible: { 2: true, 3: true, 1: true },
-    formatter: (v) => Number(v)?.toFixed(2) + '%', fixed: 'right'
+    formatter: (v) => Number(v * 100)?.toFixed(2) + '%', fixed: 'right'
   },
   {
     label: '毛利率评估结果', width: '100px', prop: 'grossMarginEvaluation', visible: { 2: true, 3: true, 1: true },
