@@ -210,7 +210,7 @@ public class PriceContractApplicationGrandson extends BaseEntity
 
 
     /** 二手价评估结果 */
-    @Excel(name = "二手价评估结果")
+    @Excel(name = "二手价评估结果",dictType = "offline_result")
     private String secondHandPriceEvaluation;
 
     /** 毛利率 */
@@ -218,7 +218,7 @@ public class PriceContractApplicationGrandson extends BaseEntity
     private BigDecimal grossMargin;
 
     /** 毛利率评估结果 */
-    @Excel(name = "毛利率评估结果")
+    @Excel(name = "毛利率评估结果",dictType = "offline_result")
     private String grossMarginEvaluation;
 
     /** 合同价格主表-主键ID(外键) */
