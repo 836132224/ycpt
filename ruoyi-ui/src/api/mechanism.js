@@ -86,3 +86,12 @@ export function cancelApproval(data) {
     data: data
   })
 }
+
+// /cost/details/getProgress
+export function getProgress(data) {
+  return request({
+    url: '/cost/details/getProgress',
+    method: 'get',
+    params: data
+  })
+}

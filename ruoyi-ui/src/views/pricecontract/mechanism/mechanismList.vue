@@ -50,7 +50,8 @@
           </span>
           <span v-else-if="item.prop == 'finalJudgmentResult'">
             <el-tag :type="finalJudgmentResult.find(item => item.value == scope.row.finalJudgmentResult)?.color"
-              v-if="finalJudgmentResult.find(item => item.value == scope.row.finalJudgmentResult)?.label.length > 0">
+              v-if="finalJudgmentResult.find(item => item.value == scope.row.finalJudgmentResult)?.label.length > 0"
+              @click="openProgressDialog(scope.row)">
               {{finalJudgmentResult.find(item => item.value == scope.row.finalJudgmentResult).label}}</el-tag>
           </span>
           <span v-else> {{ item.formatter(scope.row[item.prop]) }}</span>
@@ -80,15 +81,15 @@
         </div>
       </template>
     </el-dialog>
-
+    <StepItem v-model:stepListOpen="progressDialogVisible" v-model:stepList="progressList"></StepItem>
   </div>
 </template>
 
 <script setup name="MechanismList">
-import { sonList, cancelApproval } from "@/api/mechanism";
+import { sonList, cancelApproval, getProgress } from "@/api/mechanism";
 import { useRouter, useRoute } from 'vue-router';
 import useUserStore from '@/store/modules/user'
-import { ElMessageBox } from 'element-plus'
+import StepItem from '@/views/pricecontract/compents/stepItem.vue'
 const userStore = useUserStore();
 const { proxy } = getCurrentInstance();
 const { price_contract_product_nature, price_contract_business_scenario, offline_result, price_contract_channel, price_contract_terminal_sales_area, offline_gift_type, offline_rebate_method } = proxy.useDict('price_contract_product_nature', 'price_contract_business_scenario', 'offline_result', 'price_contract_channel', 'price_contract_terminal_sales_area', 'offline_gift_type', 'offline_rebate_method');
@@ -104,6 +105,10 @@ const single = ref(true);
 const multiple = ref(true);
 const total = ref(0);
 const dialogVisible = ref(false);
+const progressDialogVisible = ref(false);
+const progressList = ref([]);
+const instanceCode = ref('');
+const spanArr = ref([])
 const finalJudgmentResult = [
   { value: '0', label: '审批中', color: 'primary' },
   { value: '1', label: '已通过', color: 'success' },
@@ -338,7 +343,7 @@ function handleEdit (row, type) {
     }
   })
 }
-const instanceCode = ref('');
+
 function handleCancel (row) {
   dialogVisible.value = true;
   instanceCode.value = row.mainDef1;
@@ -356,11 +361,8 @@ function handleCancelApproval () {
     dialogVisible.value = false;
   })
 }
-// 计算合并配置
-const spanArr = ref([])
-
 // 计算行合并的方法
-const computeSpanMethod = () => {
+function computeSpanMethod () {
   const spanArrTemp = []
   const groups = {}
   mainList.value.forEach((item, index) => {
@@ -385,8 +387,17 @@ const computeSpanMethod = () => {
   })
   spanArr.value = spanArrTemp
 }
+async function openProgressDialog (row) {
+  if (row.mainDef1 == '') {
+    proxy.$modal.msgError('合同价格测算未提交，无法查看审批流程');
+    return;
+  }
+  const response = await getProgress({ instanceCode: row.mainDef1 })
+  progressDialogVisible.value = true;
+  progressList.value = response.data.allTasks.reverse();
+}
 function objectSpanMethod ({ row, column, rowIndex, columnIndex }) {
-  if (column.property === 'approveNo' || column.property === 'operation_edit') {
+  if (column.property === 'approveNo' || column.property === 'operation_edit' || column.property === 'finalJudgmentResult') {
     if (spanArr.value[rowIndex] > 0) {
       return {
         rowspan: spanArr.value[rowIndex],
