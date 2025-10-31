@@ -63,12 +63,14 @@
 
           <el-col :span="12" v-if="form.productNature == 1">
             <el-form-item label="申请单位供货价" prop="appliedSupplyPrice">
-              <el-input v-model="form.appliedSupplyPrice" placeholder="请输入申请单位供货价" type="number" :min="0" />
+              <el-input v-model="form.appliedSupplyPrice" placeholder="请输入申请单位供货价" type="number" :min="0"
+                @keyup.enter="handlePriceBlur" />
             </el-form-item>
           </el-col>
           <el-col :span="12" v-if="form.productNature == 1">
             <el-form-item label="申请单位供货折扣率" prop="appliedSupplyDiscount">
-              <el-input v-model="appliedSupplyDiscount" disabled>
+              <el-input v-model="form.appliedSupplyDiscount" placeholder="请输入申请单位供货折扣率" type="number" :min="0"
+                @keyup.enter="handleDiscountBlur">
                 <template #suffix>
                   %
                 </template>
@@ -306,6 +308,7 @@ function emitMainDate (val) {
 }
 function emitEditItem (val) {
   form.value = Object.assign({}, form.value, val)
+  form.value.appliedSupplyDiscount = form.value.appliedSupplyDiscount * 100
 }
 const productNatureList = computed(() => {
   if (mainform.value.channel == '3') {
@@ -314,6 +317,25 @@ const productNatureList = computed(() => {
     return price_contract_product_nature.value
   }
 })
+function handlePriceBlur () {
+  if (form.value.productNature == 1) {
+    if (form.value.appliedSupplyPrice > 0 && form.value.retailPrice > 0) {
+      form.value.appliedSupplyDiscount = ((form.value.appliedSupplyPrice / form.value.retailPrice) * 100).toFixed(1)
+      return
+    }
+    form.value.appliedSupplyDiscount = null
+    return
+  }
+  form.value.appliedSupplyDiscount = 0
+}
+function handleDiscountBlur () {
+  if (form.value.appliedSupplyDiscount > 0 && form.value.retailPrice > 0) {
+    form.value.appliedSupplyPrice = (form.value.retailPrice * form.value.appliedSupplyDiscount / 100).toFixed(1)
+    return
+  }
+  form.value.appliedSupplyPrice = null
+  return
+}
 defineExpose({
   reset,
   emitProDate,
