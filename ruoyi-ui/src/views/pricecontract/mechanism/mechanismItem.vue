@@ -92,14 +92,14 @@
             {{ value.formatter(scope.row[value.prop]) }}
           </div>
           <div v-else-if="value.prop == 'parent_grossMargin'">
-            <div v-if="mainForm.def1 != '' && mainForm.def3 != '' && !(userStore.permissions.includes(`disable:PriceContractApplicationSon:grossMargin`) ||
+            <div v-if="isShowSubmitButton && !(userStore.permissions.includes(`disable:PriceContractApplicationSon:grossMargin`) ||
               userStore.permissions.includes(`disable:PriceContractApplicationExportDTO:grossMargin`))">
               <el-input v-model="scope.row.parent_grossMargin" @input="handleGrossMarginChange(scope.row)" />%
             </div>
             <div v-else> {{ value.formatter(scope.row[value.prop]) }} </div>
           </div>
           <div v-else-if="value.prop == 'parent_grossMarginEvaluation'">
-            <div v-if="mainForm.def1 != '' && mainForm.def3 != '' && !(userStore.permissions.includes(`disable:PriceContractApplicationSon:grossMargin`) ||
+            <div v-if="isShowSubmitButton && !(userStore.permissions.includes(`disable:PriceContractApplicationSon:grossMargin`) ||
               userStore.permissions.includes(`disable:PriceContractApplicationExportDTO:grossMargin`))">
               <el-switch v-model="scope.row.parent_grossMarginEvaluation" size="small" active-value="1"
                 inactive-value="2" @change="handleEvaluationChange(scope.row)" />
@@ -109,8 +109,8 @@
           </div>
         </template>
       </el-table-column>
-      <el-table-column label="是否同意" align="center" width="80" fixed="right"
-        v-if="mainForm.def1 != '' && mainForm.def3 != ''" prop="parent_judgmentResult">
+      <el-table-column label="是否同意" align="center" width="80" fixed="right" v-if="isShowSubmitButton"
+        prop="parent_judgmentResult">
         <template #default="scope">
           <div v-if="scope.row.parent_flag == '1' || scope.row.parent_flag == ''">
             <el-switch v-model="scope.row.parent_judgmentResult" size="small" active-value="1" inactive-value="2"
