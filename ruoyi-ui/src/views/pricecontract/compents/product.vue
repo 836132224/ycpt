@@ -191,17 +191,10 @@ const originalSupplyDiscount = computed(() => {
   }
   return 0
 })
-const appliedSupplyDiscount = computed(() => {
-  if (form.value.productNature == 1) {
-    if (form.value.appliedSupplyPrice > 0 && form.value.retailPrice > 0) {
-      return ((form.value.appliedSupplyPrice / form.value.retailPrice) * 100).toFixed(1)
-    } return null
-  }
-  return 0
-})
+
 function submitForm () {
   form.value.originalSupplyDiscount = (originalSupplyDiscount.value / 100).toFixed(4)
-  form.value.appliedSupplyDiscount = (appliedSupplyDiscount.value / 100).toFixed(4)
+  form.value.appliedSupplyDiscount = (form.value.appliedSupplyDiscount / 100).toFixed(4)
   proxy.$refs.productRef.validate((valid) => {
     if (valid) {
       form.value.uniqueId = Date.now()
