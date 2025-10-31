@@ -246,6 +246,10 @@ public class PriceContractApplicationSonController extends BaseController
         }
 
         for (PriceContractApplicationSonImport priceContractApplicationSonImport : newList) {
+
+            // 申请供货价置空
+            priceContractApplicationSonImport.setAppliedSupplyPrice(null);
+
             // 配赠类型,incentiveType
             String incentiveType = priceContractApplicationSonImport.getIncentiveType();
             if ("4".equals(incentiveType)) {
