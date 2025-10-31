@@ -40,7 +40,7 @@
     <el-table v-loading="loading" :data="mainList" @selection-change="handleSelectionChange"
       :span-method="objectSpanMethod">
       <el-table-column v-for="item in filteredColumns" :key="item.prop" :label="item.label" :prop="item.prop"
-        :width="item.width" show-overflow-tooltip align="center" :align="item.fixed || 'center'">
+        :width="item.width" show-overflow-tooltip :align="item.align || 'center'">
         <template #default="scope">
           <el-button link type="primary" @click="handleView(scope.row)" v-if="item.prop == 'approveNo'">
             {{ scope.row.approveNo }}
@@ -153,7 +153,7 @@ const allColumns = [
   { label: '渠道', prop: 'channel', visible: { 2: true, 3: true, 1: true }, formatter: (v) => price_contract_channel.value.find(item => item.value == v)?.label },
 
   { label: '产品编码', width: '130px', prop: 'productCode', visible: { 2: true, 3: true, 1: true }, formatter: (v) => v },
-  { label: '产品名称', width: '300px', fixed: 'left', prop: 'productName', visible: { 2: true, 3: true, 1: true }, formatter: (v) => v },
+  { label: '产品名称', width: '300px', align: 'left', prop: 'productName', visible: { 2: true, 3: true, 1: true }, formatter: (v) => v },
   { label: '产品规格', width: '110px', prop: 'productSpec', visible: { 2: true, 3: true, 1: true }, formatter: (v) => v },
   {
     label: '产品性质', prop: 'productNature', visible: { 2: true, 3: true, 1: true }, formatter: (v) => price_contract_product_nature.value.find(item => item.value == v)?.label

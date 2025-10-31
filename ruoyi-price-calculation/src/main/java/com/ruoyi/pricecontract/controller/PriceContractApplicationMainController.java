@@ -1602,7 +1602,7 @@ public class PriceContractApplicationMainController extends BaseController {
                     son.getParams().put("grossMargin", grossProfitMargin);
                 } else {
                     son.setGrossMargin(null);
-                    son.getParams().put("grossMargin", grossProfitMargin);
+                    son.getParams().put("grossMargin", null);
                 }
             }
         }

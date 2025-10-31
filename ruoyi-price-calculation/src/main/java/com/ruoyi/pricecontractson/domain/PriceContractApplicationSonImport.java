@@ -22,6 +22,11 @@ public class PriceContractApplicationSonImport extends BaseEntity
 {
     private static final long serialVersionUID = 1L;
 
+
+    /** 机制标识 **/
+    @Excel(name = "机制标识")
+    private String mechanismMark;
+
     /** 客户编码 */
     @Excel(name = "客户编码")
     private String customerCode;
@@ -188,6 +193,15 @@ public class PriceContractApplicationSonImport extends BaseEntity
     private  List<String> commentList;
 
     private  List<PriceApprovalLog> priceApprovalLogs;
+
+
+    public String getMechanismMark() {
+        return mechanismMark;
+    }
+
+    public void setMechanismMark(String mechanismMark) {
+        this.mechanismMark = mechanismMark;
+    }
 
     public List<PriceApprovalLog> getPriceApprovalLogs() {
         return priceApprovalLogs;
