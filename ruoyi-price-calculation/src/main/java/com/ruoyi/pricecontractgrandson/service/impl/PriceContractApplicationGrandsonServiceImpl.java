@@ -1,6 +1,7 @@
 package com.ruoyi.pricecontractgrandson.service.impl;
 
 import cn.hutool.core.util.IdUtil;
+import com.ruoyi.common.annotation.DataScope;
 import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.common.utils.SecurityUtils;
 import com.ruoyi.pricecontractgrandson.domain.PriceContractApplicationGrandson;

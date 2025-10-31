@@ -277,7 +277,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     <update id="updateStatusByDef1">
         update price_contract_application_main
         set final_judgment_result = #{finalJudgmentResult},
-        update_time = now()
+        def5 = #{def5}
         where def1 = #{def1}
     </update>
 
