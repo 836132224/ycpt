@@ -122,8 +122,6 @@ public class PriceContractApplicationSonController extends BaseController
 
 
 
-
-
     @PostMapping("/importData")
     public AjaxResult importData(MultipartFile file, String channel) throws Exception
     {
@@ -131,19 +129,18 @@ public class PriceContractApplicationSonController extends BaseController
             throw new IllegalArgumentException("渠道类型不存在请核对!");
         }
 
-
         // 预设模板（保持原有展示格式）
         //线下分销
-        String offlineDistributionModel = "[客户编码, 客户名称, 终端销售渠道, 物料编码, 产品性质, 数量, 申请单位供货价, 返利方式, 返货比例(%), 返现金额, 经销商毛保比例(%), 渠道商毛保比例(%), 申请终端销售价-日常, 申请终端销售机制-日常, 申请终端销售价-大促, 申请终端销售机制-大促, 执行开始时间, 执行结束时间, 备注]";
+        String offlineDistributionModel = "[机制标识, 客户编码, 客户名称, 终端销售渠道, 物料编码, 产品性质, 数量, 申请单位供货价, 返利方式, 返货比例(%), 返现金额, 经销商毛保比例(%), 渠道商毛保比例(%), 申请终端销售价-日常, 申请终端销售机制-日常, 申请终端销售价-大促, 申请终端销售机制-大促, 执行开始时间, 执行结束时间, 备注]";
         //京东
-        String jdModel = "[客户编码, 客户名称, 业务场景, 终端销售渠道, 物料编码, 产品性质, 数量, 原供货价, 申请单位供货价, 经销商毛保比例(%), 库存总量, 目标销售量, 申请终端销售价-日常, 申请终端销售机制-日常, 申请终端销售价-大促, 申请终端销售机制-大促, 执行开始时间, 执行结束时间, 备注]";
+        String jdModel = "[机制标识, 客户编码, 客户名称, 业务场景, 终端销售渠道, 物料编码, 产品性质, 数量, 原供货价, 申请单位供货价, 经销商毛保比例(%), 库存总量, 目标销售量, 申请终端销售价-日常, 申请终端销售机制-日常, 申请终端销售价-大促, 申请终端销售机制-大促, 执行开始时间, 执行结束时间, 备注]";
         //cska
-        String cskaModel = "[客户编码, 客户名称, 终端销售渠道, 物料编码, 产品性质, 数量, 申请单位供货价, 配赠类型, 配赠比例(%), 返利方式, 返货比例(%), 申请终端销售政策, 经销商毛保比例(%), 渠道商毛保比例(%), 执行开始时间, 执行结束时间, 备注]";
+        String cskaModel = "[机制标识, 客户编码, 客户名称, 终端销售渠道, 物料编码, 产品性质, 数量, 申请单位供货价, 配赠类型, 配赠比例(%), 返利方式, 返货比例(%), 申请终端销售政策, 经销商毛保比例(%), 渠道商毛保比例(%), 执行开始时间, 执行结束时间, 备注]";
 
-        ExcelReader  reader =  cn.hutool.poi.excel.ExcelUtil.getReader(file.getInputStream());
+        ExcelReader reader =  cn.hutool.poi.excel.ExcelUtil.getReader(file.getInputStream());
         // 读取Excel
         String exclehead = reader.readRow(0).toString();
-        //System.err.println(exclehead);
+
 
         switch (channel){
             // 线上分销
@@ -160,7 +157,7 @@ public class PriceContractApplicationSonController extends BaseController
                     throw new IllegalArgumentException("上传模版和系统预设模板不一致,模板表头应为：" + jdModel);
                 }
                 break;
-             //CS/KA
+            //CS/KA
             case "3":
                 if(!exclehead.equals(cskaModel)){
                     //模版和系统预设模板不一致，提示错误
@@ -172,16 +169,11 @@ public class PriceContractApplicationSonController extends BaseController
                 throw new IllegalArgumentException("渠道类型不存在请核对!");
         }
 
-
-
         ExcelUtil<PriceContractApplicationSonImport> utilMain = new ExcelUtil<>(PriceContractApplicationSonImport.class);
         ExcelUtil<PriceContractApplicationGrandsonImport> utilSon = new ExcelUtil<>(PriceContractApplicationGrandsonImport.class);
         // 从文件重新读取数据（每次从新的 InputStream 读取）
         List<PriceContractApplicationSonImport> list = utilMain.importExcel(file.getInputStream());
         List<PriceContractApplicationGrandsonImport> list2 = utilSon.importExcel(file.getInputStream());
-
-
-
 
         List<PriceContractApplicationSonImport> newList = new ArrayList<>();
         int list2Index = 0; // 指向 list2 的当前索引
@@ -190,11 +182,11 @@ public class PriceContractApplicationSonController extends BaseController
         Map<String, MaterialArchive> materialCache = new java.util.HashMap<>();
 
         for (int i = 0; i < list.size(); ) {
-            // 1. 获取当前分组的 key
-            String currentKey = buildKey(list.get(i));
+            // 1. 获取当前分组的 key (优先使用机制标识，如果为空则使用原逻辑)
+            String currentKey = buildKeyWithMechanismMark(list.get(i));
             int j = i + 1;
             // 2. 找到连续相同 key 的区间 [i, j)
-            while (j < list.size() && Objects.equals(currentKey, buildKey(list.get(j)))) {
+            while (j < list.size() && Objects.equals(currentKey, buildKeyWithMechanismMark(list.get(j)))) {
                 j++;
             }
             // 3. 该分组的大小
@@ -224,7 +216,7 @@ public class PriceContractApplicationSonController extends BaseController
 
                 // 使用缓存获取 MaterialArchive
                 MaterialArchive materialArchive = materialCache.computeIfAbsent(productCode, code ->
-                    materialArchiveService.selectAllByCode(code).stream().findFirst().orElse(null)
+                        materialArchiveService.selectAllByCode(code).stream().findFirst().orElse(null)
                 );
                 if (materialArchive != null && materialArchive.getInventoryCost() != null && !StringUtils.isBlank(materialArchive.getInventoryCost().toString())) {
                     grandson.setProductName(materialArchive.getInventoryName());
@@ -294,33 +286,19 @@ public class PriceContractApplicationSonController extends BaseController
         return success(newList);
     }
 
-
-
-    private String buildKey(PriceContractApplicationSonImport item) {
+    private String buildKeyWithMechanismMark(PriceContractApplicationSonImport item) {
         if (item == null) return null;
+
+        // 优先使用机制标识进行分组
+        String mechanismMark = item.getMechanismMark();
+        if (mechanismMark != null && !mechanismMark.trim().isEmpty()) {
+            return mechanismMark.trim();
+        }
+        // 如果机制标识为空，使用原来的逻辑
         String code = item.getCustomerCode();
         if (code != null && !code.trim().isEmpty()) return code.trim();
         String name = item.getCustomerName();
         return name == null ? "" : name.trim();
     }
-
-    /**
-     * 直接回填价格字段
-     */
-//    private void copyPriceFieldsToGrandson(
-//            PriceContractApplicationGrandsonImport grandson,
-//            PriceContractApplicationSonImport parent) {
-//        if (grandson == null || parent == null) return;
-//        // 回填需要的字段
-//        grandson.setOriginalSupplyPrice(parent.getOriginalSupplyPrice());
-//        grandson.setOriginalSupplyDiscount(parent.getOriginalSupplyDiscount());
-//        grandson.setAppliedSupplyPrice(parent.getAppliedSupplyPrice());
-//        grandson.setAppliedSupplyDiscount(parent.getAppliedSupplyDiscount());
-//
-//        // 其他需要回填的字段（如示例需求）
-//        // grandson.setRebateMethod(parent.getRebateMethod());
-//        // ... 其他字段
-//    }
-
 
 }

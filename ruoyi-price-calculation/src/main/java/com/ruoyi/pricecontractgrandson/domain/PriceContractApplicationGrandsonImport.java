@@ -17,6 +17,10 @@ import java.util.List;
 public class PriceContractApplicationGrandsonImport extends BaseEntity
 {
 
+    /** 机制标识 **/
+    @Excel(name = "机制标识")
+    private String mechanismMark;
+
     /** 产品编码 */
     @Excel(name = "物料编码", type = Excel.Type.IMPORT)
     private String productCode;
@@ -87,6 +91,14 @@ public class PriceContractApplicationGrandsonImport extends BaseEntity
     /** 库存成本 */
     private BigDecimal inventoryCost;
 
+
+    public String getMechanismMark() {
+        return mechanismMark;
+    }
+
+    public void setMechanismMark(String mechanismMark) {
+        this.mechanismMark = mechanismMark;
+    }
 
     public BigDecimal getInventoryCost() {
         return inventoryCost;
