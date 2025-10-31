@@ -965,7 +965,7 @@ public class PriceContractApplicationMainController extends BaseController {
                 priceContractApplicationMain.setDef4(nowTime);
                 priceContractApplicationMain.setFinalJudgmentResult("0");
             }else {
-                priceContractApplicationMain.setFinalJudgmentResult("1");
+                priceContractApplicationMain.setFinalJudgmentResult("-1");
             }
 
             // 调试日志：记录接收到的数据
