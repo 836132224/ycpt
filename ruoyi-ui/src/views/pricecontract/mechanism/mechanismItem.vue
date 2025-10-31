@@ -124,7 +124,7 @@
         v-if="mainForm.def1 != '' && mainForm.def3 != ''" prop="parent_approvalComments">
         <template #default="scope">
           <el-input v-model="scope.row.parent_approvalComments" type="textarea" placeholder="请输入意见"
-            v-if="scope.row.parent_flag == 1 || scope.row.parent_flag == ''" />
+            v-if="scope.row.parent_flag == 1 || scope.row.parent_flag == ''" @input="handleCommentChange(scope.row)" />
         </template>
       </el-table-column>
       <el-table-column label="意见汇总" align="left" width="100" fixed="right" prop="parent_commentList">
@@ -370,6 +370,14 @@ function handleChange (val) {
       item.parent_judgmentResult = val.parent_judgmentResult
     }
   })
+}
+function handleCommentChange (val) {
+  mechanismList.value.forEach(item => {
+    if (item.parent_id == val.parent_id) {
+      item.parent_approvalComments = val.parent_approvalComments
+    }
+  })
+  console.log(val.parent_approvalComments, mechanismList.value);
 }
 function handleEvaluationChange (val) {
   mechanismList.value.forEach(item => {
