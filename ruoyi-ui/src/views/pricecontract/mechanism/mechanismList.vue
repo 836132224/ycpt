@@ -40,7 +40,7 @@
     <el-table v-loading="loading" :data="mainList" @selection-change="handleSelectionChange"
       :span-method="objectSpanMethod">
       <el-table-column v-for="item in filteredColumns" :key="item.prop" :label="item.label" :prop="item.prop"
-        :width="item.width" show-overflow-tooltip align="center">
+        :width="item.width" show-overflow-tooltip align="center" :align="item.fixed || 'center'">
         <template #default="scope">
           <el-button link type="primary" @click="handleView(scope.row)" v-if="item.prop == 'approveNo'">
             {{ scope.row.approveNo }}
@@ -384,10 +384,8 @@ const computeSpanMethod = () => {
     }
   })
   spanArr.value = spanArrTemp
-  console.log(spanArr.value);
 }
 function objectSpanMethod ({ row, column, rowIndex, columnIndex }) {
-  console.log(column);
   if (column.property === 'approveNo' || column.property === 'operation_edit') {
     if (spanArr.value[rowIndex] > 0) {
       return {
