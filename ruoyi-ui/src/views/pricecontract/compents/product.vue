@@ -78,7 +78,8 @@
             </el-form-item>
           </el-col>
 
-          <el-col :span="12" v-if="mainform.channel == '2'">
+          <el-col :span="12"
+            v-if="mainform.channel == '2' && (mainProform.businessScenario == '1' || mainProform.businessScenario == '2' || mainProform.businessScenario == '5' || mainProform.businessScenario == '6')">
             <el-form-item label="库存总量" prop="totalInventory">
               <el-tooltip class="box-item" effect="customized" content="若因效期问题调整价格，请填写该项；库存总量含电商仓、菜鸟仓、产成品大库的库存可销售数量"
                 placement="top">
@@ -87,7 +88,8 @@
             </el-form-item>
 
           </el-col>
-          <el-col :span="12" v-if="mainform.channel == '2' && shouldShowContent">
+          <el-col :span="12"
+            v-if="mainform.channel == '2' && (mainProform.businessScenario == '1' || mainProform.businessScenario == '2' || mainProform.businessScenario == '5' || mainProform.businessScenario == '6')">
             <el-form-item label="目标销售量" prop="targetSalesVolume">
               <el-tooltip class="box-item" effect="customized" content="若因效期问题调整价格，请填写该项" placement="top">
                 <el-input v-model="form.targetSalesVolume" placeholder="请输入目标销售量" type="number" :min="0" />
@@ -306,6 +308,12 @@ function emitEditItem (val) {
 const productNatureList = computed(() => {
   if (mainform.value.channel == '3') {
     return price_contract_product_nature.value.filter(item => item.value != 3)
+  } else if (mainform.value.channel == '2') {
+    if (mainProform.value.businessScenario == '1' || mainProform.value.businessScenario == '2' || mainProform.value.businessScenario == '3' || mainProform.value.businessScenario == '4') {
+      return price_contract_product_nature.value.filter(item => item.value != 3)
+    } else if (mainProform.value.businessScenario == '5' || mainProform.value.businessScenario == '6' || mainProform.value.businessScenario == '7') {
+      return price_contract_product_nature.value.filter(item => item.value == 1)
+    }
   } else {
     return price_contract_product_nature.value
   }

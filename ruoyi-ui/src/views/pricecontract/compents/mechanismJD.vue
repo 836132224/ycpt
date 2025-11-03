@@ -7,7 +7,8 @@
         <el-row>
           <el-col :span="12">
             <el-form-item label="业务场景" prop="businessScenario">
-              <el-select v-model="form.businessScenario" placeholder="请按实际情况选择" style="width: 100%" clearable>
+              <el-select v-model="form.businessScenario" placeholder="请按实际情况选择" style="width: 100%" clearable
+                @change="handleChangeScenario">
                 <el-option v-for="item in price_contract_business_scenario" :key="item.value" :label="item.label"
                   :value="item.value" />
               </el-select>
@@ -29,7 +30,8 @@
               </el-tooltip>
             </el-form-item>
           </el-col>
-          <el-col :span="12">
+          <el-col :span="12"
+            v-if="form.businessScenario == '5' || form.businessScenario == '6' || form.businessScenario == '7'">
             <el-form-item label="经销商毛保比例" prop="distributorGrossMarginGuarantee">
               <el-input v-model="form.distributorGrossMarginGuarantee" placeholder="请输入经销商毛保比例" type="number" :min="0"
                 :max="100">
@@ -251,7 +253,11 @@ const remoteMethod = (query) => {
 function handleChange () {
   form.value.customerCode = options.value.find(item => item.label == form.value.customerName)?.value
 }
-
+function handleChangeScenario () {
+  if (form.value.businessScenario == '1' || form.value.businessScenario == '2' || form.value.businessScenario == '3' || form.value.businessScenario == '4') {
+    form.value.distributorGrossMarginGuarantee = null
+  }
+}
 function emiteditDate (val) {
   form.value = Object.assign({}, form.value, val)
   form.value.distributorGrossMarginGuarantee = Number(form.value.distributorGrossMarginGuarantee * 100).toFixed(1)
