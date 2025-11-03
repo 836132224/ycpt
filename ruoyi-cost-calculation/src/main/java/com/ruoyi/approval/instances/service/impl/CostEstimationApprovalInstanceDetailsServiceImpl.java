@@ -166,6 +166,7 @@ public class CostEstimationApprovalInstanceDetailsServiceImpl implements ICostEs
         return "成功插入审批实例数据";
     }
 
+
     /**
      * 获取审批当前状态 - 主要方法
      */
@@ -191,9 +192,30 @@ public class CostEstimationApprovalInstanceDetailsServiceImpl implements ICostEs
 
         // 3. 获取当前处理人
         result.setCurrentHandlers(getCurrentHandlers(tasks));
+        // 创建并添加开始节点
+        if (!tasks.isEmpty()) {
 
+            CostEstimationApprovalTask startTask = new CostEstimationApprovalTask();
+            startTask.setNodeName("审批开始");
+            startTask.setStatus("APPROVED");
+            startTask.setStartTime(tasks.get(0).getStartTime());
+            startTask.setEndTime(tasks.get(0).getStartTime());
+            tasks.add(startTask);
+
+            // 创建并添加结束节点
+            CostEstimationApprovalTask endTask = new CostEstimationApprovalTask();
+            endTask.setNodeName("审批结束");
+            endTask.setStatus("END");
+//            String lastEndTime = tasks.get(tasks.size() - 1).getEndTime();
+//            endTask.setStartTime(lastEndTime);
+//            endTask.setEndTime(lastEndTime);
+            tasks.add(0,endTask);
+
+        }
         return result;
     }
+
+
 
     /**
      * 分析当前状态
