@@ -237,6 +237,10 @@ const remoteMethod = (query) => {
       loading.value = false
       const res = await getNameList({ inventoryCode: query })
       if (res.code === 200) {
+        if (res.data.length == 0) {
+          proxy.$modal.msgError('请联系' + (mainform.value.channel === '3' ? '白羽' : '陈敏茹') + '维护该产品信息');
+          return
+        }
         options.value = res.data.map(item => ({
           label: item.inventoryName,
           value: item.inventoryCode,
@@ -264,17 +268,11 @@ async function handleChange () {
   })
   console.log(res.rows);
   if (res.rows.length == 0) {
-    proxy.$message({
-      message: '该产品未配置二手价,请联系李姝璇配置',
-      type: 'error'
-    })
+    proxy.$modal.msgError('该产品未配置二手价,请联系李姝璇配置')
     return
   }
   if (res.rows[0].promotionPriceControl == 0) {
-    proxy.$message({
-      message: '该产品未配置二手价,请联系李姝璇配置',
-      type: 'error'
-    })
+    proxy.$modal.msgError('该产品未配置二手价,请联系李姝璇配置')
     return
   }
   console.log(res.rows);
