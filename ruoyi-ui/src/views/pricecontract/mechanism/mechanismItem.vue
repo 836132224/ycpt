@@ -106,7 +106,8 @@
           </div>
           <div v-else-if="value.prop == 'parent_def1'">
             <el-input v-model="scope.row.parent_def1" type="textarea" placeholder="请输入意见"
-              @input="handleDefChange(scope.row)" :disabled="!userStore.roles.includes('financialanalysismanager')" />
+              @input="handleDefChange(scope.row)"
+              :disabled="!(userStore.roles.includes('financialanalysismanager') || userStore.roles.includes('offline_managerment'))" />
           </div>
           <div v-else>{{ value.formatter(scope.row[value.prop]) }}</div>
         </template>
