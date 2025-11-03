@@ -167,6 +167,8 @@ public class PriceApprovalLogServiceImpl implements IPriceApprovalLogService
             priceContractApplicationSon.setId(Long.valueOf(detailId));
             priceContractApplicationSon.setGrossMargin(grossMargin);
             priceContractApplicationSon.setGrossMarginEvaluation(grossMarginEvaluation);
+            //毛利率审批意见
+            priceContractApplicationSon.setDef1(jsonObject.getString("def1"));
             priceContractApplicationSonService.updatePriceContractApplicationSon(priceContractApplicationSon);
 
             String approvalComments = jsonObject.getString("approvalComments");
@@ -220,6 +222,8 @@ public class PriceApprovalLogServiceImpl implements IPriceApprovalLogService
             priceContractApplicationSon.setId(Long.valueOf(detailId));
             priceContractApplicationSon.setGrossMargin(grossMargin);
             priceContractApplicationSon.setGrossMarginEvaluation(grossMarginEvaluation);
+            //毛利率审批意见
+            priceContractApplicationSon.setDef1(jsonObject.getString("def1"));
             priceContractApplicationSonService.updatePriceContractApplicationSon(priceContractApplicationSon);
             String approvalComments = jsonObject.getString("approvalComments");
             String judgmentResult = jsonObject.getString("judgmentResult");
