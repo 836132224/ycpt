@@ -19,6 +19,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.net.URLEncoder;
+import java.util.Collections;
 import java.util.List;
 
 /**
@@ -200,5 +201,10 @@ public class PriceContractApplicationMainServiceImpl implements IPriceContractAp
     @Override
     public PriceContractApplicationMain selectMainPrice(String instanceCode) {
         return priceContractApplicationMainMapper.selectMainPrice(instanceCode);
+    }
+
+    @Override
+    public List<CostEstimationApprovalTaskDto> selectByInstanceCode(String instanceCode) {
+        return priceContractApplicationMainMapper.selectByInstanceCode(instanceCode);
     }
 }

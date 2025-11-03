@@ -88,4 +88,5 @@ public interface PriceContractApplicationMainMapper
 
     PriceContractApplicationMain selectMainPrice(@Param("def1") String instanceCode);
 
+    List<CostEstimationApprovalTaskDto> selectByInstanceCode(@Param("instanceCode") String instanceCode);
 }

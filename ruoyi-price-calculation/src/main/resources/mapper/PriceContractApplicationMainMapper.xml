@@ -178,6 +178,20 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         and a.del_flag = '0'
         and a.def1 = #{def1}
     </select>
+    <select id="selectByInstanceCode" resultType="com.ruoyi.pricecontract.domain.CostEstimationApprovalTaskDto">
+        select
+        instance_code AS instanceCode,
+        task_id AS taskId,
+        node_id AS nodeId,
+        node_name AS nodeName,
+        open_id AS openId,
+        start_time AS startTime,
+        end_time  AS endTime,
+        status AS  status,
+        type AS  type
+        from cost_estimation_approval_task
+        where instance_code = #{instanceCode}
+    </select>
 
     <insert id="insertPriceContractApplicationMain" parameterType="PriceContractApplicationMain">
         insert into price_contract_application_main

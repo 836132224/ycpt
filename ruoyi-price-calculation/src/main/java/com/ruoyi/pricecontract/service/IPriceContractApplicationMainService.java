@@ -78,4 +78,6 @@ public interface IPriceContractApplicationMainService
     PriceContractApplicationMain selectMainListByMainId(Long mainId);
 
     PriceContractApplicationMain selectMainPrice(String instanceCode);
+
+    List<CostEstimationApprovalTaskDto> selectByInstanceCode(String instanceCode);
 }

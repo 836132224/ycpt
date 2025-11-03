@@ -1096,6 +1096,11 @@ public class PriceContractApplicationMainController extends BaseController {
 //        if (!createBy.equals(SecurityUtils.getUserId())){
 //            return AjaxResult.error("您没有权限撤销此审批");
 //        }
+
+        List<CostEstimationApprovalTaskDto> costEstimationApprovalTaskDtos = priceContractApplicationMainService.selectByInstanceCode(instanceCode);
+        if (Objects.nonNull(costEstimationApprovalTaskDtos)){
+            throw new  RuntimeException("当前审批任务已经被审批,无法撤销");
+        }
         String approvalCode = feishuConfig.getApprovalCodeXX();
         String userId = SecurityUtils.getUserId();
         boolean result = feishuApprovalService.cancelApprovalInstance(approvalCode, instanceCode, userId);
