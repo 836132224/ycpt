@@ -211,7 +211,22 @@ public class PriceContractApplicationSonController extends BaseController
                     grandson.setSecondHandPrice(rule.getPromotionPriceControl());
                     grandson.setPriceA(rule.getaPriceControl());
                 } else {
-                    throw new IllegalArgumentException("商品:" + productCode + "未检索到A价、二手价,请联系李姝璇进行维护");
+                    // throw new IllegalArgumentException("商品:" + productCode + "未检索到A价、二手价,请联系李姝璇进行维护");
+
+                    switch (channel){
+                        // 线上分销
+                        case "1":
+                            throw new IllegalArgumentException("商品:" + productCode + "不在物料档案库中，请联系陈敏茹维护");
+                        // 京东
+                        case "2":
+                            throw new IllegalArgumentException("商品:" + productCode + "不在物料档案库中，请联系陈敏茹维护");
+                        //CS/KA
+                        case "3":
+                            throw new IllegalArgumentException("商品:" + productCode + "不在物料档案库中，请联系白羽维护");
+                        default:
+                            throw new IllegalArgumentException("商品:" + productCode + "不在物料档案库中，请联系白羽维护");
+                    }
+
                 }
 
                 // 使用缓存获取 MaterialArchive
@@ -248,7 +263,7 @@ public class PriceContractApplicationSonController extends BaseController
                 priceContractApplicationSonImport.setIncentiveRatio(BigDecimal.ZERO);
             }
             // 返利方式,rebateMethod
-            String rebateMethod = priceContractApplicationSonImport.getRebateMethod();
+            String rebateMethod = priceContractApplicationSonImport.getRebateMethod() == null ? "" : priceContractApplicationSonImport.getRebateMethod();
             switch (rebateMethod) {
                 case "1": // 返货
                     priceContractApplicationSonImport.setRebateCashAmount(BigDecimal.ZERO);
@@ -263,6 +278,8 @@ public class PriceContractApplicationSonController extends BaseController
                     priceContractApplicationSonImport.setRebateCashAmount(BigDecimal.ZERO);
                     break;
                 default:
+                    priceContractApplicationSonImport.setRebateGoodsRatio(BigDecimal.ZERO);
+                    priceContractApplicationSonImport.setRebateCashAmount(BigDecimal.ZERO);
                     break;
             }
 
