@@ -101,6 +101,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         pcas.customer_name as customerName, -- 客户名称
         pcas.effective_start_time as effectiveStartTime, -- 执行开始时间
         pcas.effective_end_time as effectiveEndTime, -- 执行结束时间
+        pcas.def1 as sonDef1, -- 毛利率审批意见
         pcag.product_code as productCode, -- 产品编码
         pcag.product_name as productName, -- 产品名称
         pcag.product_spec as productSpec, -- 产品规格

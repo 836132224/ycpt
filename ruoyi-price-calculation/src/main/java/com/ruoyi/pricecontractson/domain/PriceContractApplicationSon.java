@@ -168,7 +168,7 @@ public class PriceContractApplicationSon extends BaseEntity
     private Long delFlag;
 
     /** 预留字段1 */
-    @Excel(name = "预留字段1")
+    @Excel(name = "毛利率审批结果")
     private String def1;
 
     /** 预留字段2 */

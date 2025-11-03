@@ -345,7 +345,7 @@ public class PriceContractApplicationGrandson extends BaseEntity
 
 
 
-
+    private String sonDef1;
 
     private String mainDef1;
 
@@ -356,6 +356,14 @@ public class PriceContractApplicationGrandson extends BaseEntity
     private String mainDef4;
 
     private String mainDef5;
+
+    public String getSonDef1() {
+        return sonDef1;
+    }
+
+    public void setSonDef1(String sonDef1) {
+        this.sonDef1 = sonDef1;
+    }
 
     public String getActivityName() {
         return activityName;
