@@ -1266,14 +1266,24 @@ public class PriceContractApplicationMainController extends BaseController {
      * @return
      */
     private PriceContractApplicationMain calculate(PriceContractApplicationMain priceContractApplicationMain, boolean HasGross) {
+
         // 获取主表渠道和终端销售区域
         String mainChannel = priceContractApplicationMain.getChannel();
         String mainTerminalSalesArea = priceContractApplicationMain.getTerminalSalesArea();
+
+
+
 
         // 机制子列表
         List<PriceContractApplicationSon> sons = priceContractApplicationMain.getPriceContractApplicationSons();
         if (sons != null && !sons.isEmpty()) {
             for (PriceContractApplicationSon son : sons) {
+
+                //businessScenario 业务场景
+                String businessScenarioStr  = son.getBusinessScenario();
+
+
+
                 // 商品明细列表（主品+赠品）
                 List<PriceContractApplicationGrandson> allMaterials = new ArrayList<>();
                 List<PriceContractApplicationGrandson> grandsons = son.getPriceContractApplicationGrandsons();
@@ -1471,8 +1481,17 @@ public class PriceContractApplicationMainController extends BaseController {
 
                         break;
                     case "2": // 京东
-                        // 京东限制只能单主品【申请供货价-非同品赠品的单位二手价*其数量】
-                        supplyBasePrice = appliedSupplyPrice.subtract(giftSecondHandPriceSubtotal).setScale(2, RoundingMode.HALF_UP);
+
+                        // 京东①-④ 京东限制只能单主品【申请供货价-非同品赠品的单位二手价*其数量】
+                        if("1".equals(businessScenarioStr) || "2".equals(businessScenarioStr) || "3".equals(businessScenarioStr) || "4".equals(businessScenarioStr)){
+                            supplyBasePrice = appliedSupplyPrice.subtract(giftSecondHandPriceSubtotal).setScale(2, RoundingMode.HALF_UP);
+                        } else if("5".equals(businessScenarioStr) || "6".equals(businessScenarioStr) || "7".equals(businessScenarioStr)){
+                            // 京东⑤-⑦ 申请供货价
+                            supplyBasePrice = appliedSupplyPrice.setScale(2, RoundingMode.HALF_UP);
+                        } else {
+                            throw new RuntimeException("当前业务场景：" + businessScenarioStr + "未维护供计算公式,请联系财务信息部李旗!");
+                        }
+
 
 //                        supplyBasePrice = appliedSupplyPrice.multiply(mainMaterialNum)
 //                                .subtract(giftSecondHandPriceSubtotal)
