@@ -107,6 +107,10 @@
             </div>
             <div v-else> {{ value.formatter(scope.row[value.prop]) }} </div>
           </div>
+          <div v-else-if="value.prop == 'parent_def1'">
+            <el-input v-model="scope.row.parent_def1" type="textarea" placeholder="请输入意见"
+              @input="handleDefChange(scope.row)" :disabled="!userStore.roles.includes('financialanalysismanager')" />
+          </div>
         </template>
       </el-table-column>
       <el-table-column label="是否同意" align="center" width="80" fixed="right" v-if="isShowSubmitButton"
@@ -314,6 +318,10 @@ const allColumns = [
     label: '毛利率评估结果', width: '100px', info: 'grossMarginEvaluation', prop: 'parent_grossMarginEvaluation', visible: { 2: true, 3: true, 1: true },
     formatter: (v) => offline_result.value.find(item => item.value == v)?.label, fixed: 'right'
   },
+  {
+    label: '毛利率审批意见', width: '100px', info: 'def1', prop: 'parent_def1', visible: { 2: true, 3: true, 1: true },
+    formatter: (v) => v, fixed: 'right'
+  },
 ];
 
 // 根据当前渠道筛选可见列
@@ -386,6 +394,13 @@ function handleEvaluationChange (val) {
     }
   })
 }
+function handleDefChange (val) {
+  mechanismList.value.forEach(item => {
+    if (item.parent_id == val.parent_id) {
+      item.parent_def1 = val.parent_def1
+    }
+  })
+}
 function handleGrossMarginChange (val) {
   mechanismList.value.forEach(item => {
     if (item.parent_id == val.parent_id) {
@@ -410,6 +425,7 @@ function handleSubmitForm (type) {
       detailId: item.parent_id,
       grossMargin: Number(item.parent_grossMargin / 100),
       grossMarginEvaluation: item.parent_grossMarginEvaluation,
+      def1: item.parent_def1,
     }
   })
   console.log(detailIdList, '提交~~~');

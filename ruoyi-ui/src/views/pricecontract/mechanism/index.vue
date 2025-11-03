@@ -467,16 +467,6 @@ function handleAddMain () {
         mechanismJDRef.value?.resetForm();
         mechanismCSKARef.value?.emitMainDate(mainForm.value);
       } else if (mainForm.value.channel == '3') {
-        if (mechanismList.value.length >= 1) {
-          if (mechanismList.value[mechanismList.value.length - 1].rebateMethod == '1' || mechanismList.value[mechanismList.value.length - 1].rebateMethod == '4') {
-            const productNatureList = mechanismList.value[mechanismList.value.length - 1].priceContractApplicationGrandsons.filter(item => item.productNature == '3')
-            console.log(productNatureList);
-            if (productNatureList.length == 0) {
-              proxy.$modal.msgError('当返利方式选了“返货/返货返现”，产品详情表必须添加产品性质为“货返品”的产品！');
-              return;
-            }
-          }
-        }
         cskaopen.value = true;
         jdopen.value = false;
         distribuopen.value = false;
