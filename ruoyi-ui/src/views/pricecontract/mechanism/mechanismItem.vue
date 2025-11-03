@@ -88,10 +88,7 @@
       <el-table-column v-for="value in filteredColumns" :label="value.label" :prop="value.prop" :width="value.width"
         show-overflow-tooltip align="center" :fixed="value.fixed">
         <template #default="scope">
-          <div v-if="value.prop != 'parent_grossMargin' && value.prop != 'parent_grossMarginEvaluation'">
-            {{ value.formatter(scope.row[value.prop]) }}
-          </div>
-          <div v-else-if="value.prop == 'parent_grossMargin'">
+          <div v-if="value.prop == 'parent_grossMargin'">
             <div v-if="isShowSubmitButton && !(userStore.permissions.includes(`disable:PriceContractApplicationSon:grossMargin`) ||
               userStore.permissions.includes(`disable:PriceContractApplicationExportDTO:grossMargin`))">
               <el-input v-model="scope.row.parent_grossMargin" @input="handleGrossMarginChange(scope.row)" />%
@@ -111,6 +108,7 @@
             <el-input v-model="scope.row.parent_def1" type="textarea" placeholder="请输入意见"
               @input="handleDefChange(scope.row)" :disabled="!userStore.roles.includes('financialanalysismanager')" />
           </div>
+          <div v-else>{{ value.formatter(scope.row[value.prop]) }}</div>
         </template>
       </el-table-column>
       <el-table-column label="是否同意" align="center" width="80" fixed="right" v-if="isShowSubmitButton"
@@ -418,7 +416,7 @@ function handleSubmitForm (type) {
   const approvalId = mainForm.value.def1
   const approvalNo = mainForm.value.approveNo
   const taskId = mainForm.value.def3
-  const detailIdList = mechanismList.value.map(item => {
+  const resultdetailIdList = mechanismList.value.map(item => {
     return {
       approvalComments: item.parent_approvalComments,
       judgmentResult: item.parent_judgmentResult,
@@ -428,6 +426,13 @@ function handleSubmitForm (type) {
       def1: item.parent_def1,
     }
   })
+  // 使用Map去重：以detailId为键，重复的键会被覆盖（保留最后出现的元素）
+  const uniqueMap = new Map();
+  resultdetailIdList.forEach(item => {
+    uniqueMap.set(item.detailId, item); // 相同detailId的元素，后面的会覆盖前面的
+  });
+  // 将Map的值转换为数组，即去重后的结果
+  const detailIdList = Array.from(uniqueMap.values());
   console.log(detailIdList, '提交~~~');
   if (type == 'resolve') {
     detailApprovalTask({
