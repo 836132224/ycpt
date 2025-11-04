@@ -624,12 +624,16 @@ function getInfo (id, handleType) {
           id: null,
           contractApplicationMainId: null,
           createTime: null,
+          // 清空毛利率评估结果字段
+          grossMarginEvaluation: null,
           priceContractApplicationGrandsons: item.priceContractApplicationGrandsons.map(child => ({
             ...child,
             uniqueId: child.id,
             id: null,
             mainId: null,
             sonId: null,
+            // 清空毛利率评估结果字段
+            grossMarginEvaluation: null,
           }))
         }
       })
@@ -729,9 +733,13 @@ function handleCopyProduct (index) {
   const newItem = {
     ...mechanismList.value[index],
     uniqueId: Date.now() + Math.random().toString(36).substr(2, 9),
+    // 清空毛利率评估结果字段
+    grossMarginEvaluation: null,
     priceContractApplicationGrandsons: mechanismList.value[index].priceContractApplicationGrandsons.map(item => ({
       ...item,
-      uniqueId: Date.now() + Math.random().toString(36).substr(2, 9)
+      uniqueId: Date.now() + Math.random().toString(36).substr(2, 9),
+      // 清空毛利率评估结果字段
+      grossMarginEvaluation: null,
     }))
   }
   console.log(newItem);
@@ -766,9 +774,13 @@ function handleSuccess (response, file, fileList) {
       const newItem = {
         ...item,
         uniqueId: Date.now() + Math.random().toString(36).substr(2, 9),
+        // 清空毛利率评估结果字段
+        grossMarginEvaluation: null,
         priceContractApplicationGrandsons: item.priceContractApplicationGrandsons.map(item => ({
           ...item,
-          uniqueId: Date.now() + Math.random().toString(36).substr(2, 9)
+          uniqueId: Date.now() + Math.random().toString(36).substr(2, 9),
+          // 清空毛利率评估结果字段
+          grossMarginEvaluation: null,
         }))
       }
       mechanismList.value.push(newItem);
