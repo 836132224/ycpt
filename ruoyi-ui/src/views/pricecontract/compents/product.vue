@@ -153,8 +153,10 @@ const data = reactive({
     targetSalesVolume: [{ required: true, message: '请输入目标销售量', trigger: 'blur' }],
     priceA: [{ required: true, message: '请输入A价', trigger: 'blur' }],
     secondHandPrice: [{ required: true, message: '请输入二手价', trigger: 'blur' }],
-    originalSupplyPrice: [{ required: true, message: '请输入原供货价', trigger: 'blur' }],
-    originalSupplyDiscount: [{ required: true, message: '请输入原供货折扣', trigger: 'blur' }],
+    // originalSupplyPrice: [{ required: true, message: '请输入原供货价', trigger: 'blur' }],
+    // originalSupplyDiscount: [{ required: true, message: '请输入原供货折扣', trigger: 'blur' }],
+    originalSupplyPrice: [],
+    originalSupplyDiscount: [],
     appliedSupplyPrice: [{ required: true, message: '请输入申请单位供货价', trigger: 'blur' }, {
       validator: (rule, value, callback) => {
         if (value > 0) {
@@ -194,14 +196,28 @@ const originalSupplyDiscount = computed(() => {
   return 0
 })
 
+// function submitForm () {
+//   form.value.originalSupplyDiscount = (originalSupplyDiscount.value / 100).toFixed(4)
+//   form.value.appliedSupplyDiscount = (form.value.appliedSupplyDiscount / 100).toFixed(4)
+//   proxy.$refs.productRef.validate((valid) => {
+//     if (valid) {
+//       form.value.uniqueId = Date.now()
+
+//       emits("submitForm", form.value)
+//     }
+//   });
+// }
+
 function submitForm () {
-  form.value.originalSupplyDiscount = (originalSupplyDiscount.value / 100).toFixed(4)
-  form.value.appliedSupplyDiscount = (form.value.appliedSupplyDiscount / 100).toFixed(4)
+  // 创建表单数据副本用于提交，避免修改原始数据
+  const submitData = { ...form.value };
+  submitData.originalSupplyDiscount = (originalSupplyDiscount.value / 100).toFixed(4);
+  // 修复浮点数精度问题，使用parseFloat确保数值精度
+  submitData.appliedSupplyDiscount = parseFloat((form.value.appliedSupplyDiscount / 100).toFixed(4));
   proxy.$refs.productRef.validate((valid) => {
     if (valid) {
-      form.value.uniqueId = Date.now()
-
-      emits("submitForm", form.value)
+      submitData.uniqueId = Date.now();
+      emits("submitForm", submitData);
     }
   });
 }
