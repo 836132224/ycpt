@@ -54,9 +54,21 @@
               @click="openProgressDialog(scope.row)" style="cursor: pointer;">
               {{finalJudgmentResult.find(item => item.value == scope.row.finalJudgmentResult).label}}</el-tag>
           </span>
+
           <dict-tag :options="offline_result" :value="scope.row[item.prop]"
-            v-else-if="item.prop == 'priceAEvaluation' || item.prop == 'secondHandPriceEvaluation' || item.prop == 'grossMarginEvaluation'" />
-          <span v-else> {{ item.formatter(scope.row[item.prop]) }}</span>
+                      v-else-if="item.prop == 'priceAEvaluation' || item.prop == 'secondHandPriceEvaluation' || item.prop == 'grossMarginEvaluation'" />
+                    <span v-else-if="item.prop == 'distributorGrossMarginGuarantee'">
+                      <span :style="{ color: isHighMarginGuarantee(scope.row.distributorGrossMarginGuarantee) ? '#f56c6c' : 'inherit' }">
+                        {{ item.formatter(scope.row[item.prop]) }}
+                      </span>
+                    </span>
+                    <span v-else-if="item.prop == 'channelPartnerGrossMarginGuarantee'">
+                      <span :style="{ color: isHighMarginGuarantee(scope.row.channelPartnerGrossMarginGuarantee) ? '#f56c6c' : 'inherit' }">
+                        {{ item.formatter(scope.row[item.prop]) }}
+                      </span>
+                    </span>
+                    <span v-else> {{ item.formatter(scope.row[item.prop]) }}</span>
+
         </template>
       </el-table-column>
       <el-table-column label="操作" align="center" fixed="right" prop="operation_edit">
@@ -287,6 +299,14 @@ const filteredColumns = computed(() => {
     return !hasPermission
   })
 });
+
+// 检查毛保比例是否大于20%
+const isHighMarginGuarantee = (value) => {
+  if (value === null || value === undefined) return false;
+  return Number(value) > 0.20;
+};
+
+
 /** 查询合同价格申请主表列表 */
 function getList () {
   loading.value = true;

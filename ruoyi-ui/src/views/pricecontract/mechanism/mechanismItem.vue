@@ -109,6 +109,20 @@
               @input="handleDefChange(scope.row)"
               :disabled="!(userStore.roles.includes('financialanalysismanager') || userStore.roles.includes('offline_managerment'))" />
           </div>
+
+           <!-- 经销商毛保比例 -->
+            <div v-else-if="value.prop == 'parent_distributorGrossMarginGuarantee'">
+              <span :style="{ color: getGrossMarginColor(scope.row.parent_distributorGrossMarginGuarantee) }">
+                {{ value.formatter(scope.row[value.prop]) }}
+              </span>
+            </div>
+            <!-- 渠道商毛保比例 -->
+            <div v-else-if="value.prop == 'parent_channelPartnerGrossMarginGuarantee'">
+              <span :style="{ color: getGrossMarginColor(scope.row.parent_channelPartnerGrossMarginGuarantee) }">
+                {{ value.formatter(scope.row[value.prop]) }}
+              </span>
+            </div>
+
           <div v-else>{{ value.formatter(scope.row[value.prop]) }}</div>
         </template>
       </el-table-column>
@@ -331,6 +345,15 @@ const filteredColumns = computed(() => {
     return col.visible[mainForm.value.channel] && !hasPermission
   })
 });
+
+// 毛保比例标红逻辑
+const getGrossMarginColor = (value) => {
+  // 将比例转换为百分比数值进行比较
+  const percentageValue = value * 100;
+  return percentageValue >= 20  ? '#f56c6c' : 'inherit';
+}
+
+
 watch(() => route.params.mechanismId, value => {
   console.log(value, 'wwwwww');
   if (value) getDetailInfo()
