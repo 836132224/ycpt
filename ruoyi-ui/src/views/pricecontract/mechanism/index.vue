@@ -790,7 +790,7 @@ async function importTemp () {
     await downloadTemp('线上分销导入模版.xlsx', 'https://yc.xajuzi.com/prod-api/profile/upload/2025/10/31/线上分销导入模版_20251031134337A001.xlsx')
   } else if (mainForm.value.channel == '2') {
     // jd
-    await downloadTemp('京东导入模版.xlsx', 'https://yc.xajuzi.com/prod-api/profile/upload/2025/10/31/京东导入模版_20251031135152A002.xlsx')
+    await downloadTemp('京东导入模版.xlsx', 'https://yc.xajuzi.com/prod-api/profile/upload/2025/11/04/京东导入模版_20251103_20251104093451A003.xlsx')
   } else if (mainForm.value.channel == '3') {
     // cska
     await downloadTemp('CSKA导入模版.xlsx', 'https://yc.xajuzi.com/prod-api/profile/upload/2025/10/31/CSKA导入模版_20251031135152A003.xlsx')
