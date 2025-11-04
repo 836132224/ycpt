@@ -146,6 +146,18 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <if test="params.dataSourceAlias != null and params.dataSourceAlias != ''">
             ${params.dataSourceAlias}
         </if>
+        sys_dict_data sys_dict_data1 on sys_dict_data1.dict_value = pcam.channel and sys_dict_data1.dict_type = 'price_contract_channel'
+
+        LEFT JOIN
+        <if test="params.dataSourceAlias != null and params.dataSourceAlias != ''">
+            ${params.dataSourceAlias}
+        </if>
+        sys_dict_data sys_dict_data2 on sys_dict_data2.dict_value = pcam.terminal_sales_area and sys_dict_data2.dict_type = 'price_contract_terminal_sales_area'
+
+        LEFT JOIN
+        <if test="params.dataSourceAlias != null and params.dataSourceAlias != ''">
+            ${params.dataSourceAlias}
+        </if>
         sys_user u
         ON pcam.create_by = u.user_name AND u.del_flag = '0'
         left join
