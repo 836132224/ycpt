@@ -350,7 +350,7 @@ const filteredColumns = computed(() => {
 const getGrossMarginColor = (value) => {
   // 将比例转换为百分比数值进行比较
   const percentageValue = value * 100;
-  return percentageValue >= 20  ? '#f56c6c' : 'inherit';
+  return percentageValue > 20  ? '#f56c6c' : 'inherit';
 }
 
 
