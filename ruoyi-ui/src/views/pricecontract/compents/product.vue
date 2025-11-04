@@ -283,14 +283,17 @@ async function handleChange () {
     promotionLevelKey: 3
   })
   console.log(res.rows);
-  if (res.rows.length == 0) {
-    proxy.$modal.msgError('该产品未配置二手价,请联系李姝璇配置')
-    return
-  }
-  if (res.rows[0].promotionPriceControl == 0) {
-    proxy.$modal.msgError('该产品未配置二手价,请联系李姝璇配置')
-    return
-  }
+
+  // 当产品未配置二手价时
+    if (res.rows.length == 0 || res.rows[0].promotionPriceControl == 0) {
+      proxy.$modal.msgError('该产品未配置二手价,请联系李姝璇配置')
+      // 清空A价和二手价字段
+      form.value.priceA = null;
+      form.value.secondHandPrice = null;
+      return
+    }
+
+
   console.log(res.rows);
   if (mainform.value.channel != '3') {
     form.value.priceA = String(res.rows[0].aPriceControl)
