@@ -229,7 +229,7 @@ function reset () {
     productCode: null,
     productName: null,
     productSpec: null,
-    productNature: null,
+    productNature: '1',
     retailPrice: null,
     quantity: 1,
     totalInventory: null,
@@ -242,6 +242,7 @@ function reset () {
     appliedSupplyDiscount: null, // 申请供货折扣
   }
   proxy.resetForm("productRef");
+  editForm.value.productNature = '1';
 }
 
 const loading = ref(false)
