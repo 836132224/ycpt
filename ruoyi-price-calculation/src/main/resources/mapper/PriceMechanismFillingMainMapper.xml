@@ -164,6 +164,7 @@
         </if>
         sys_dept d ON u.dept_id = d.dept_id AND d.del_flag = '0'
         <where>
+            1 = 1 and price_mechanism_filling_main.del_flag = '0'
             <if test="id != null">
                 and price_mechanism_filling_main.id = #{id}
             </if>

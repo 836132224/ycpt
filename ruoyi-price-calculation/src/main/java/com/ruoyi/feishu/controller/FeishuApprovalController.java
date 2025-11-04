@@ -17,8 +17,11 @@ import com.ruoyi.feishu.dto.FeishuCallbackData;
 import com.ruoyi.feishu.service.FeishuApprovalService;
 import com.ruoyi.framework.web.service.SysPermissionService;
 import com.ruoyi.framework.web.service.TokenService;
+import com.ruoyi.pricemechanismfillingmain.domain.PriceMechanismActivity;
 import com.ruoyi.pricemechanismfillingmain.domain.PriceMechanismFillingMain;
+import com.ruoyi.pricemechanismfillingmain.dto.PriceMechanismActivityDto;
 import com.ruoyi.pricemechanismfillingmain.dto.PriceMechanismFillingRequestDto;
+import com.ruoyi.pricemechanismfillingmain.service.IPriceMechanismActivityService;
 import com.ruoyi.pricemechanismfillingmain.service.IPriceMechanismFillingMainService;
 import com.ruoyi.system.service.ISysUserService;
 import lombok.extern.slf4j.Slf4j;
@@ -35,6 +38,7 @@ import java.net.URLEncoder;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.stream.Collectors;
 
 
 @RestController
@@ -58,13 +62,7 @@ public class FeishuApprovalController {
     private SysPermissionService permissionService;
 
     @Autowired
-    private TokenService tokenService;
-
-    @Autowired
-    private RedisTemplate redisTemplate;
-
-    @Autowired
-    private ApprovalNumberUtil approvalNumberUtil;
+    private IPriceMechanismActivityService priceMechanismActivityService;
 
 
     @PostMapping("/synApprovalStatus")
@@ -210,6 +208,22 @@ public class FeishuApprovalController {
             // 保存或更新数据
             String id = priceMechanismFillingRequestDto.getId();
             PriceMechanismFillingMain priceMechanismFillingMain = new PriceMechanismFillingMain();
+            List<PriceMechanismActivity> priceMechanismActivities = priceMechanismActivityService.calculatePriceMechanismActivity(priceMechanismFillingRequestDto);
+            List<PriceMechanismActivityDto> activities = priceMechanismFillingRequestDto.getActivities();
+            // 基于ID匹配的复制方式
+            Map<String, PriceMechanismActivity> activityMap = priceMechanismActivities.stream()
+                    .collect(Collectors.toMap(PriceMechanismActivity::getId, activity -> activity));
+
+            for (PriceMechanismActivityDto target : activities) {
+                PriceMechanismActivity source = activityMap.get(target.getId());
+                if (source != null) {
+                    target.setDef1(source.getDef1());
+                    target.setDef2(source.getDef2());
+                    target.setDef4(source.getDef4());
+                    target.setDef5(source.getDef5());
+                }
+            }
+            priceMechanismFillingRequestDto.setActivities(activities);
             if (Objects.isNull(id)) {
                 // 新增数据
                 priceMechanismFillingMain.setId(IdUtils.generateSnowflakeId());

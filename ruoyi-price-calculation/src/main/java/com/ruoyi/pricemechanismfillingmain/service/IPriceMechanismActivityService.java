@@ -61,6 +61,9 @@ public interface IPriceMechanismActivityService {
     int deletePriceMechanismActivityByIds(String[] ids);
 
 
+    public List<PriceMechanismActivity> calculatePriceMechanismActivity(PriceMechanismFillingRequestDto requestDto) throws JsonProcessingException;
+
+
     /**
      * 获取计算结果数据
      * @param priceMechanismFillingRequestDto

@@ -9,10 +9,7 @@ import com.ruoyi.pricecontrolrule.mapper.PriceControlRuleMapper;
 import com.ruoyi.pricemechanismfillingmain.domain.PriceMechanismActivity;
 import com.ruoyi.pricemechanismfillingmain.domain.PriceMechanismActivityMaterial;
 import com.ruoyi.pricemechanismfillingmain.domain.PriceMechanismFillingMain;
-import com.ruoyi.pricemechanismfillingmain.dto.MechanismExportDto;
-import com.ruoyi.pricemechanismfillingmain.dto.PriceMechanismActivityDto;
-import com.ruoyi.pricemechanismfillingmain.dto.PriceMechanismActivityMaterialDto;
-import com.ruoyi.pricemechanismfillingmain.dto.PriceMechanismFillingRequestDto;
+import com.ruoyi.pricemechanismfillingmain.dto.*;
 import com.ruoyi.pricemechanismfillingmain.mapper.PriceMechanismActivityMapper;
 import com.ruoyi.pricemechanismfillingmain.mapper.PriceMechanismActivityMaterialMapper;
 import com.ruoyi.pricemechanismfillingmain.mapper.PriceMechanismFillingMainMapper;
@@ -248,7 +245,6 @@ public class PriceMechanismFillingMainServiceImpl implements IPriceMechanismFill
 
             // 创建主表实体
             PriceMechanismFillingMain mainEntity = createMainEntity(requestDto, userId);
-
             // 处理不同类型的数据
             if (mechanismType == 1) {
                 // 自播逻辑
@@ -323,7 +319,6 @@ public class PriceMechanismFillingMainServiceImpl implements IPriceMechanismFill
         String promotionLevelKey = requestDto.getPromotionLevelKey();
         // 计算ROI等业务逻辑
         calculateRoi(requestDto, mainEntity);
-
         priceMechanismFillingMainMapper.insertPriceMechanismFillingMain(mainEntity);
 
         if (CollectionUtils.isEmpty(requestDto.getActivities())) {
@@ -483,6 +478,7 @@ public class PriceMechanismFillingMainServiceImpl implements IPriceMechanismFill
 
         // 设置拼接后的字符串到 activity 的某个字段（假设是 description）
         activity.setActivityDetails(sb.toString().trim());
+        MLLDto mlldto = new MLLDto();
 
         return activity;
     }

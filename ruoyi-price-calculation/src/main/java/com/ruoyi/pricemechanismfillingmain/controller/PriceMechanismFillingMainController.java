@@ -1,6 +1,7 @@
 package com.ruoyi.pricemechanismfillingmain.controller;
 
 import com.alibaba.fastjson2.JSONObject;
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.ruoyi.common.annotation.Anonymous;
 import com.ruoyi.common.annotation.Log;
 import com.ruoyi.common.annotation.RepeatSubmit;
@@ -24,17 +25,17 @@ import com.ruoyi.pricemechanismfillingmain.service.IPriceMechanismActivityMateri
 import com.ruoyi.pricemechanismfillingmain.service.IPriceMechanismActivityService;
 import com.ruoyi.pricemechanismfillingmain.service.IPriceMechanismFillingMainService;
 import com.ruoyi.untils.SequenceGenerator;
+import com.ruoyi.untils.service.impl.CalculationServiceUtils;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import javax.servlet.http.HttpServletResponse;
 import java.text.ParseException;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
-import java.util.UUID;
+import java.util.*;
+import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/system/pricemechanismfillingmain")
@@ -179,10 +180,25 @@ public class PriceMechanismFillingMainController extends BaseController {
     @Log(title = "价格机制填报主", businessType = BusinessType.INSERT)
     @PostMapping
     @RepeatSubmit(interval = 3000, message = "请求过于频繁,请勿重复提交")
-    public AjaxResult add(@RequestBody PriceMechanismFillingRequestDto priceMechanismFillingRequestDto) throws ParseException {
+    public AjaxResult add(@RequestBody PriceMechanismFillingRequestDto priceMechanismFillingRequestDto) throws ParseException, JsonProcessingException {
         // 数据校验
         checkRules(priceMechanismFillingRequestDto);
+        List<PriceMechanismActivity> priceMechanismActivities = priceMechanismActivityService.calculatePriceMechanismActivity(priceMechanismFillingRequestDto);
+        List<PriceMechanismActivityDto> activities = priceMechanismFillingRequestDto.getActivities();
+        // 基于ID匹配的复制方式
+        Map<String, PriceMechanismActivity> activityMap = priceMechanismActivities.stream()
+                .collect(Collectors.toMap(PriceMechanismActivity::getId, activity -> activity));
 
+        for (PriceMechanismActivityDto target : activities) {
+            PriceMechanismActivity source = activityMap.get(target.getId());
+            if (source != null) {
+                target.setDef1(source.getDef1());
+                target.setDef2(source.getDef2());
+                target.setDef4(source.getDef4());
+                target.setDef5(source.getDef5());
+            }
+        }
+        priceMechanismFillingRequestDto.setActivities(activities);
         // 根据ID判断是更新还是新增
         if (isUpdateOperation(priceMechanismFillingRequestDto)) {
             return handleUpdateOperation(priceMechanismFillingRequestDto);
@@ -220,17 +236,15 @@ public class PriceMechanismFillingMainController extends BaseController {
      * @param dto 价格机制请求DTO
      * @return 操作结果
      */
-    private AjaxResult handleAddOperation(PriceMechanismFillingRequestDto dto) {
+    private AjaxResult handleAddOperation(PriceMechanismFillingRequestDto dto) throws JsonProcessingException {
         // 校验填报类型
         if (Objects.isNull(dto.getMechanismType())) {
             return AjaxResult.error("填报类型不能为空");
         }
-
         // 校验暂存数量
         if (hasReachedMaxTempSaveCount()) {
             return AjaxResult.error("您的填报暂存数量已经达到三次,请提交审批通过后重新填报");
         }
-
         // 执行新增操作
         PriceMechanismFillingMain result = priceMechanismFillingMainService.insertPriceMechanism(dto);
         return AjaxResult.success("填报数据暂存成功", result);
