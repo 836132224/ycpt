@@ -108,30 +108,30 @@ public class ApprovalAsyncService {
             Date now = DateUtils.getNowDate();
             SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
             String nowTime = sdf.format(now);
-            //根据def1查询审批主数据
-            PriceContractApplicationMain appMain = priceContractApplicationMainService.selectByDef1(instanceId);
-            // 添加空指针检查
-            if (appMain == null) {
-                log.warn("未找到instanceId为 {} 的审批主数据", instanceId);
-                return;
-            }
-            Long id = appMain.getId();
-            List<PriceContractApplicationSon> sons = priceContractApplicationSonService.selectByMainId(id);
-            // 添加空指针检查
-            if (sons == null || sons.isEmpty()) {
-                log.warn("未找到mainId为 {} 的审批子数据", id);
-                return;
-            }
-            //飞书userId
-            String userId = request.getEvent().getUser_id();
-            // 添加空指针检查
-            if (userId == null || userId.isEmpty()) {
-                log.warn("飞书用户ID为空");
-                return;
-            }
-            //根据飞书userId和审批实例ID查询审批日志表，如果没有，则根据审批状态插入对应的日志数据。
-            List<PriceApprovalLog> approvalLogList = priceApprovalLogService.selectByUserIdAndInstanceId(userId, instanceId);
-            PriceApprovalLog approvalLog = new PriceApprovalLog();
+//            //根据def1查询审批主数据
+//            PriceContractApplicationMain appMain = priceContractApplicationMainService.selectByDef1(instanceId);
+//            // 添加空指针检查
+//            if (appMain == null) {
+//                log.warn("未找到instanceId为 {} 的审批主数据", instanceId);
+//                return;
+//            }
+//            Long id = appMain.getId();
+//            List<PriceContractApplicationSon> sons = priceContractApplicationSonService.selectByMainId(id);
+//            // 添加空指针检查
+//            if (sons == null || sons.isEmpty()) {
+//                log.warn("未找到mainId为 {} 的审批子数据", id);
+//                return;
+//            }
+//            //飞书userId
+//            String userId = request.getEvent().getUser_id();
+//            // 添加空指针检查
+//            if (userId == null || userId.isEmpty()) {
+//                log.warn("飞书用户ID为空");
+//                return;
+//            }
+//            //根据飞书userId和审批实例ID查询审批日志表，如果没有，则根据审批状态插入对应的日志数据。
+//            List<PriceApprovalLog> approvalLogList = priceApprovalLogService.selectByUserIdAndInstanceId(userId, instanceId);
+//            PriceApprovalLog approvalLog = new PriceApprovalLog();
 
 
             // 构造请求参数
@@ -142,23 +142,23 @@ public class ApprovalAsyncService {
             PriceContractApplicationMain main = new PriceContractApplicationMain();
             main.setDef1(instanceId);
 
-            if (approvalLogList.size() == 0) {
-                for (int i = 0; i < sons.size(); i++) {
-                    PriceContractApplicationSon son = sons.get(i);
-                    Long detailId = son.getId();
-                    approvalLog.setDetailId(detailId);
-                    approvalLog.setUserId(userId);
-                    approvalLog.setApprovalId(instanceCode);
-                    approvalLog.setCreateBy(userId);
-                    approvalLog.setCreateTime(DateUtils.getNowDate());
-                    if (status.equals("APPROVED")){
-                        approvalLog.setJudgmentResult("0");
-                    }else if (status.equals("REJECTED")){
-                        approvalLog.setJudgmentResult("1");
-                    }
-                    priceApprovalLogService.insertPriceApprovalLog(approvalLog);
-                }
-            }
+//            if (approvalLogList.size() == 0) {
+//                for (int i = 0; i < sons.size(); i++) {
+//                    PriceContractApplicationSon son = sons.get(i);
+//                    Long detailId = son.getId();
+//                    approvalLog.setDetailId(detailId);
+//                    approvalLog.setUserId(userId);
+//                    approvalLog.setApprovalId(instanceCode);
+//                    approvalLog.setCreateBy(userId);
+//                    approvalLog.setCreateTime(DateUtils.getNowDate());
+//                    if (status.equals("APPROVED")){
+//                        approvalLog.setJudgmentResult("0");
+//                    }else if (status.equals("REJECTED")){
+//                        approvalLog.setJudgmentResult("1");
+//                    }
+//                    priceApprovalLogService.insertPriceApprovalLog(approvalLog);
+//                }
+//            }
 
             if (status.equals("PENDING")){
                 main.setFinalJudgmentResult("0");
