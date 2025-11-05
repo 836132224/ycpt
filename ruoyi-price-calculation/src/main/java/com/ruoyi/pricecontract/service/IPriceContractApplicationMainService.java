@@ -80,4 +80,6 @@ public interface IPriceContractApplicationMainService
     PriceContractApplicationMain selectMainPrice(String instanceCode);
 
     List<CostEstimationApprovalTaskDto> selectByInstanceCode(String instanceCode);
+
+    PriceContractApplicationMain selectByDef1(String instanceId);
 }

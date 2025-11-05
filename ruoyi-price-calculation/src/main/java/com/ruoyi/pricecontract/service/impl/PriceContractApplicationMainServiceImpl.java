@@ -207,4 +207,9 @@ public class PriceContractApplicationMainServiceImpl implements IPriceContractAp
     public List<CostEstimationApprovalTaskDto> selectByInstanceCode(String instanceCode) {
         return priceContractApplicationMainMapper.selectByInstanceCode(instanceCode);
     }
+
+    @Override
+    public PriceContractApplicationMain selectByDef1(String instanceId) {
+        return priceContractApplicationMainMapper.selectByDef1(instanceId);
+    }
 }

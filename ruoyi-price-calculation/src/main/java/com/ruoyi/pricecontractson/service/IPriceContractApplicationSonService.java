@@ -58,4 +58,6 @@ public interface IPriceContractApplicationSonService
      * @return 结果
      */
     public int deletePriceContractApplicationSonById(Long id);
+
+    List<PriceContractApplicationSon> selectByMainId(Long id);
 }

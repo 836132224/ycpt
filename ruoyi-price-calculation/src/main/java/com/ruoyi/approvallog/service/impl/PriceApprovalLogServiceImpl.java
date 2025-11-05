@@ -355,4 +355,9 @@ public class PriceApprovalLogServiceImpl implements IPriceApprovalLogService
         priceContractApplicationSon.setCommentList(resultList);
         return priceContractApplicationSon;
     }
+
+    @Override
+    public List<PriceApprovalLog> selectByUserIdAndInstanceId(String userId, String instanceId) {
+        return priceApprovalLogMapper.selectByUserIdAndInstanceId(userId, instanceId);
+    }
 }

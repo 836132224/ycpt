@@ -192,6 +192,34 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         from cost_estimation_approval_task
         where instance_code = #{instanceCode}
     </select>
+    <select id="selectByDef1" resultMap="PriceContractApplicationMainResult">
+        select
+        a.id,
+        a.approve_no,
+        a.approve_dept_id,
+        a.approve_dept_name,
+        a.channel,
+        a.terminal_sales_area,
+        a.business_background,
+        a.final_judgment_result,
+        a.create_by,
+        a.create_time,
+        a.update_by,
+        a.update_time,
+        a.del_flag,
+        a.def1,
+        a.def2,
+        a.def3,
+        a.def4,
+        a.def5,
+        a.def6,
+        a.def7,
+        a.def8,
+        a.def9,
+        a.def10
+        from price_contract_application_main a
+        where def1 = #{def1}
+    </select>
 
     <insert id="insertPriceContractApplicationMain" parameterType="PriceContractApplicationMain">
         insert into price_contract_application_main
