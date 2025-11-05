@@ -476,10 +476,18 @@ public class FeishuApprovalServiceImpl implements FeishuApprovalService {
         //渠道
         String channelValue = String.valueOf(params.get("channel"));
         JSONObject channel = new JSONObject();
-        channel.put("id", "widget17610087698100001");
+        channel.put("id", "widget17623113142140001");
         channel.put("name", "渠道");
-        channel.put("type", "input");
-        channel.put("value", channelValue);
+        channel.put("type", "radioV2");
+        String value = "";
+        if(channelValue.equals("线上分销")){
+            value = "mhlenktk-8mnvnp6othw-0";
+        }else if(channelValue.equals("京东")){
+            value = "mhlenktk-5qmw68t6fa3-0";
+        }else if(channelValue.equals("CS/KA")){
+            value = "mhlenktk-1aed1me14aij-0";
+        }
+        channel.put("value", value);
         formData.add(channel);
 
         //终端销售渠道
