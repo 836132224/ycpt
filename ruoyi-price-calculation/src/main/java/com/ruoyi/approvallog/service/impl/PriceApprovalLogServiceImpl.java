@@ -1,6 +1,7 @@
 package com.ruoyi.approvallog.service.impl;
 
 import java.math.BigDecimal;
+import java.security.cert.TrustAnchor;
 import java.text.SimpleDateFormat;
 import java.util.*;
 
@@ -19,6 +20,7 @@ import com.ruoyi.pricecontract.service.IPriceContractApplicationMainService;
 import com.ruoyi.pricecontractson.domain.PriceContractApplicationSon;
 import com.ruoyi.pricecontractson.service.IPriceContractApplicationSonService;
 import com.ruoyi.system.mapper.SysUserMapper;
+import lombok.extern.slf4j.Slf4j;
 import netscape.javascript.JSObject;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -33,6 +35,7 @@ import org.springframework.web.client.RestTemplate;
  * @date 2025-10-21
  */
 @Service
+@Slf4j
 public class PriceApprovalLogServiceImpl implements IPriceApprovalLogService
 {
     @Autowired
@@ -259,18 +262,22 @@ public class PriceApprovalLogServiceImpl implements IPriceApprovalLogService
         headers.setContentType(MediaType.APPLICATION_JSON);
 
         String url = "https://open.feishu.cn/open-apis/approval/v4/tasks/approve";
-        ResponseEntity<String> response = restTemplate.exchange(
-                url,
-                HttpMethod.POST,
-                new HttpEntity<>(body, headers),
-                String.class
-        );
-        // 4. 处理响应
-        String responseBody = response.getBody();
-        JSONObject jsonObject = JSONObject.parseObject(responseBody);
-        String code = jsonObject.getString("code");
-        if ("1390010".equals(code)){
-            throw new RuntimeException("飞书审批任务未形成，请稍候审批");
+        try {
+            ResponseEntity<String> response = restTemplate.exchange(
+                    url,
+                    HttpMethod.POST,
+                    new HttpEntity<>(body, headers),
+                    String.class
+            );
+            // 4. 处理响应
+            String responseBody = response.getBody();
+            JSONObject jsonObject = JSONObject.parseObject(responseBody);
+            String code = jsonObject.getString("code");
+            if ("1390010".equals(code)){
+                throw new RuntimeException("飞书审批任务未形成，请稍候审批");
+            }
+        } catch (Exception e) {
+            throw new RuntimeException("飞书审批任务已完成或者未找到飞书审批任务，如已完成，则不可重复审批，如未审批，请稍等");
         }
     }
 
@@ -284,23 +291,27 @@ public class PriceApprovalLogServiceImpl implements IPriceApprovalLogService
         body.put("task_id", taskId);
         body.put("comment", "");
 
-        // 2. 调用飞书拒绝审批接口
-        HttpHeaders headers = new HttpHeaders();
-        headers.set("Authorization", "Bearer " + feishuApprovalService.getAccessToken());
-        headers.setContentType(MediaType.APPLICATION_JSON);
+        try {
+            // 2. 调用飞书拒绝审批接口
+            HttpHeaders headers = new HttpHeaders();
+            headers.set("Authorization", "Bearer " + feishuApprovalService.getAccessToken());
+            headers.setContentType(MediaType.APPLICATION_JSON);
 
-        String url = "https://open.feishu.cn/open-apis/approval/v4/tasks/reject";
-        ResponseEntity<String> response = restTemplate.exchange(
-                url,
-                HttpMethod.POST,
-                new HttpEntity<>(body, headers),
-                String.class
-        );
-
-        // 3. 处理响应
-        if (!response.getStatusCode().is2xxSuccessful()) {
-            throw new RuntimeException("拒绝审批操作失败: " + response.getBody());
+            String url = "https://open.feishu.cn/open-apis/approval/v4/tasks/reject";
+            ResponseEntity<String> response = restTemplate.exchange(
+                    url,
+                    HttpMethod.POST,
+                    new HttpEntity<>(body, headers),
+                    String.class
+            );
+            // 3. 处理响应
+            if (!response.getStatusCode().is2xxSuccessful()) {
+                throw new RuntimeException("拒绝审批操作失败: " + response.getBody());
+            }
+        } catch (Exception e){
+            throw new RuntimeException("飞书审批任务已完成或者未找到飞书审批任务，如已完成，则不可重复审批，如未审批，请稍等");
         }
+
     }
 
     /**

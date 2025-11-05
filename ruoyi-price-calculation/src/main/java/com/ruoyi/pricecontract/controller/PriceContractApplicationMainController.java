@@ -1098,7 +1098,8 @@ public class PriceContractApplicationMainController extends BaseController {
 //        }
 
         List<CostEstimationApprovalTaskDto> costEstimationApprovalTaskDtos = priceContractApplicationMainService.selectByInstanceCode(instanceCode);
-        if (Objects.nonNull(costEstimationApprovalTaskDtos)){
+
+        if (costEstimationApprovalTaskDtos.size() > 1){
             throw new  RuntimeException("当前审批任务已经被审批,无法撤销");
         }
         String approvalCode = feishuConfig.getApprovalCodeXX();
