@@ -800,13 +800,13 @@ function handleError (error, uploadFile, uploadFiles) {
 async function importTemp () {
   if (mainForm.value.channel == '1') {
     // 分销
-    await downloadTemp('线上分销导入模版.xlsx', 'https://yc.xajuzi.com/prod-api/profile/upload/2025/10/31/线上分销导入模版_20251031134337A001.xlsx')
+    await downloadTemp('线上分销导入模版.xlsx', 'https://yc.xajuzi.com/prod-api/profile/upload/2025/11/05/线上分销导入模版_20251105171406A002.xlsx')
   } else if (mainForm.value.channel == '2') {
     // jd
-    await downloadTemp('京东导入模版.xlsx', 'https://yc.xajuzi.com/prod-api/profile/upload/2025/11/04/京东导入模版_20251103_20251104093451A003.xlsx')
+    await downloadTemp('京东导入模版.xlsx', 'https://yc.xajuzi.com/prod-api/profile/upload/2025/11/05/京东导入模版_20251103_20251105171039A001.xlsx')
   } else if (mainForm.value.channel == '3') {
     // cska
-    await downloadTemp('CSKA导入模版.xlsx', 'https://yc.xajuzi.com/prod-api/profile/upload/2025/10/31/CSKA导入模版_20251031135152A003.xlsx')
+    await downloadTemp('CSKA导入模版.xlsx', 'https://yc.xajuzi.com/prod-api/profile/upload/2025/11/05/CSKA导入模版_20251105172134A003.xlsx')
   }
 }
 async function downloadTemp (fileName, filePath) {
