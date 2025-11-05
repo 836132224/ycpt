@@ -64,13 +64,13 @@
           <el-col :span="12" v-if="form.productNature == 1">
             <el-form-item label="申请单位供货价" prop="appliedSupplyPrice">
               <el-input v-model="form.appliedSupplyPrice" placeholder="请输入申请单位供货价" type="number" :min="0"
-               @keyup.enter ="handlePriceBlur" />
+                @keyup.enter="handlePriceBlur" />
             </el-form-item>
           </el-col>
           <el-col :span="12" v-if="form.productNature == 1">
             <el-form-item label="申请单位供货折扣率" prop="appliedSupplyDiscount">
               <el-input v-model="form.appliedSupplyDiscount" placeholder="请输入申请单位供货折扣率" type="number" :min="0"
-                @keyup.enter ="handleDiscountBlur">
+                @keyup.enter="handleDiscountBlur">
                 <template #suffix>
                   %
                 </template>
@@ -153,10 +153,6 @@ const data = reactive({
     targetSalesVolume: [{ required: true, message: '请输入目标销售量', trigger: 'blur' }],
     priceA: [{ required: true, message: '请输入A价', trigger: 'blur' }],
     secondHandPrice: [{ required: true, message: '请输入二手价', trigger: 'blur' }],
-    // originalSupplyPrice: [{ required: true, message: '请输入原供货价', trigger: 'blur' }],
-    // originalSupplyDiscount: [{ required: true, message: '请输入原供货折扣', trigger: 'blur' }],
-    originalSupplyPrice: [],
-    originalSupplyDiscount: [],
     appliedSupplyPrice: [{ required: true, message: '请输入申请单位供货价', trigger: 'blur' }, {
       validator: (rule, value, callback) => {
         if (value > 0) {
@@ -196,26 +192,12 @@ const originalSupplyDiscount = computed(() => {
   return 0
 })
 
-// function submitForm () {
-//   form.value.originalSupplyDiscount = (originalSupplyDiscount.value / 100).toFixed(4)
-//   form.value.appliedSupplyDiscount = (form.value.appliedSupplyDiscount / 100).toFixed(4)
-//   proxy.$refs.productRef.validate((valid) => {
-//     if (valid) {
-//       form.value.uniqueId = Date.now()
-
-//       emits("submitForm", form.value)
-//     }
-//   });
-// }
-
 function submitForm () {
-  // 创建表单数据副本用于提交，避免修改原始数据
-  const submitData = { ...form.value };
-  submitData.originalSupplyDiscount = (originalSupplyDiscount.value / 100).toFixed(4);
-  // 修复浮点数精度问题，使用parseFloat确保数值精度
-  submitData.appliedSupplyDiscount = parseFloat((form.value.appliedSupplyDiscount / 100).toFixed(4));
   proxy.$refs.productRef.validate((valid) => {
     if (valid) {
+      const submitData = { ...form.value };
+      submitData.originalSupplyDiscount = (originalSupplyDiscount.value / 100).toFixed(4);
+      submitData.appliedSupplyDiscount = parseFloat((form.value.appliedSupplyDiscount / 100).toFixed(4));
       submitData.uniqueId = Date.now();
       emits("submitForm", submitData);
     }
@@ -286,15 +268,12 @@ async function handleChange () {
   console.log(res.rows);
 
   // 当产品未配置二手价时
-    if (res.rows.length == 0 || res.rows[0].promotionPriceControl == 0) {
-      proxy.$modal.msgError('该产品未配置二手价,请联系李姝璇配置')
-      // 清空A价和二手价字段
-      form.value.priceA = null;
-      form.value.secondHandPrice = null;
-      return
-    }
-
-
+  if (res.rows.length == 0 || res.rows[0].promotionPriceControl == 0) {
+    proxy.$modal.msgError('该产品未配置二手价,请联系李姝璇配置')
+    form.value.priceA = null;
+    form.value.secondHandPrice = null;
+    return
+  }
   console.log(res.rows);
   if (mainform.value.channel != '3') {
     form.value.priceA = String(res.rows[0].aPriceControl)
@@ -322,6 +301,7 @@ function emitMainDate (val) {
 function emitEditItem (val) {
   form.value = Object.assign({}, form.value, val)
   form.value.appliedSupplyDiscount = form.value.appliedSupplyDiscount * 100
+  form.value.productNature = "1"
 }
 const productNatureList = computed(() => {
   if (mainform.value.channel == '3') {
@@ -352,14 +332,13 @@ function handlePriceBlur () {
 }
 
 function handleDiscountBlur () {
-    if (form.value.appliedSupplyDiscount > 0 && form.value.retailPrice > 0) {
-      // 计算供货价：零售价 * (折扣率 / 100)
-      form.value.appliedSupplyPrice = parseFloat((form.value.retailPrice * form.value.appliedSupplyDiscount / 100).toFixed(1));
-      console.log('计算出的供货价:', form.value.appliedSupplyPrice);
-      return;
-    }
-    form.value.appliedSupplyPrice = null;
+  if (form.value.appliedSupplyDiscount > 0 && form.value.retailPrice > 0) {
+    form.value.appliedSupplyPrice = parseFloat((form.value.retailPrice * form.value.appliedSupplyDiscount / 100).toFixed(1));
+    console.log('计算出的供货价:', form.value.appliedSupplyPrice);
     return;
+  }
+  form.value.appliedSupplyPrice = null;
+  return;
 }
 defineExpose({
   reset,

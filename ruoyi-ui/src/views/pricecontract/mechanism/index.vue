@@ -526,12 +526,11 @@ function handleAddProduct (index) {
   currentMianForm.value = mechanismList.value[index];
   expandedKeys.value = [mechanismList.value[index].uniqueId]
   title.value = "添加商品";
+  editproductForm.value = {}
   productopen.value = true;
   productRef.value?.emitProDate(currentMianForm.value);
   productRef.value?.emitMainDate(mainForm.value);
   productRef.value?.reset();
-  editproductForm.value.productNature = '1';
-
 }
 
 function handleProUpdate (index, itemIndex) {

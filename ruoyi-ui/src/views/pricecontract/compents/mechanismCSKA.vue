@@ -131,7 +131,6 @@
 import { listMapping } from "@/api/pricegrossprotect/pricegrossprotect.js";
 import { getNameList, getCustomerList } from '@/api/mechanism'
 import { watch, onMounted, nextTick } from 'vue';
-import { ca } from "element-plus/es/locales.mjs";
 
 
 const { proxy } = getCurrentInstance();
