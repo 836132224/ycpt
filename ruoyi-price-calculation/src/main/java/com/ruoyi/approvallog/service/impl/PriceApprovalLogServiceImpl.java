@@ -89,8 +89,7 @@ public class PriceApprovalLogServiceImpl implements IPriceApprovalLogService
     @Override
     public int insertPriceApprovalLog(PriceApprovalLog priceApprovalLog)
     {
-        priceApprovalLog.setUserId(SecurityUtils.getUserId());
-        priceApprovalLog.setCreateBy(SecurityUtils.getUsername());
+
         priceApprovalLog.setUpdateTime(DateUtils.getNowDate());
         priceApprovalLog.setCreateTime(DateUtils.getNowDate());
         return priceApprovalLogMapper.insertPriceApprovalLog(priceApprovalLog);
