@@ -86,7 +86,7 @@
       :span-method="objectSpanMethod" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
       <el-table-column v-for="value in filteredColumns" :label="value.label" :prop="value.prop" :width="value.width"
-        show-overflow-tooltip align="center" :fixed="value.fixed">
+        :show-overflow-tooltip="!value.isShow" align="center" :fixed="value.fixed">
         <template #default="scope">
           <div v-if="value.prop == 'parent_grossMargin'">
             <div v-if="isShowSubmitButton && !(userStore.permissions.includes(`disable:PriceContractApplicationSon:grossMargin`) ||
@@ -184,6 +184,8 @@ const { price_contract_product_nature, price_contract_business_scenario, offline
 const mechanismList = ref([]);
 const expandedKeys = ref([]);
 const pageLoading = ref(true);
+const ids = ref([])
+const tableRef = ref(null)
 const officePreview = ref({
   open: false,
   docxFile: null,
@@ -206,7 +208,7 @@ const allColumns = [
     formatter: (v) => price_contract_business_scenario.value.find(item => item.value == v)?.label
   },
   {
-    label: '客户名称', width: '170px', info: 'customerName', fixed: 'left', prop: 'parent_customerName', visible: { 2: true, 3: true, 1: true },
+    label: '客户名称', width: '100px', info: 'customerName', isShow: true, fixed: 'left', prop: 'parent_customerName', visible: { 2: true, 3: true, 1: true },
     formatter: (v) => v
   },
   {
@@ -214,7 +216,7 @@ const allColumns = [
     formatter: (v) => v
   },
   { label: '产品编码', width: '130px', info: 'productCode', prop: 'productCode', visible: { 2: true, 3: true, 1: true }, formatter: (v) => v },
-  { label: '产品名称', width: '300px', info: 'productName', fixed: 'left', prop: 'productName', visible: { 2: true, 3: true, 1: true }, formatter: (v) => v },
+  { label: '产品名称', width: '100px', info: 'productName', isShow: true, fixed: 'left', prop: 'productName', visible: { 2: true, 3: true, 1: true }, formatter: (v) => v },
   { label: '产品规格', width: '110px', info: 'productSpec', prop: 'productSpec', visible: { 2: true, 3: true, 1: true }, formatter: (v) => v },
   {
     label: '产品性质', info: 'productNature', prop: 'productNature', visible: { 2: true, 3: true, 1: true }, formatter: (v) => price_contract_product_nature.value.find(item => item.value == v)?.label
@@ -558,17 +560,14 @@ const objectSpanMethod = ({ row, column, rowIndex, columnIndex }) => {
     colspan: 1
   }
 }
-const ids = ref([])
+
 function handleSelectionChange (selection) {
   console.log(selection);
   ids.value = selection.map(item => item.parent_id)
   ids.value = [...new Set(ids.value)]
 }
 function handleBatch (type) {
-  if (ids.value.length == 0) {
-    proxy.$modal.msgError('请先勾选');
-    return
-  }
+  tableRef.value.toggleAllSelection(type == '1' ? true : false)
   mechanismList.value.forEach(item => {
     if (ids.value.includes(item.parent_id)) {
       item.parent_judgmentResult = type

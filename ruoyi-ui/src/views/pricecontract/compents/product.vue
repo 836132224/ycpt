@@ -301,7 +301,6 @@ function emitMainDate (val) {
 function emitEditItem (val) {
   form.value = Object.assign({}, form.value, val)
   form.value.appliedSupplyDiscount = form.value.appliedSupplyDiscount * 100
-  form.value.productNature = "1"
 }
 const productNatureList = computed(() => {
   if (mainform.value.channel == '3') {
