@@ -7,6 +7,7 @@ import javax.servlet.http.HttpServletResponse;
 import com.ruoyi.approvallog.domain.PriceApprovalLog;
 import com.ruoyi.approvallog.service.IPriceApprovalLogService;
 import com.ruoyi.common.annotation.Anonymous;
+import com.ruoyi.common.utils.SecurityUtils;
 import com.ruoyi.pricecontractson.domain.PriceContractApplicationSon;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -81,6 +82,8 @@ public class PriceApprovalLogController extends BaseController
     @PostMapping
     public AjaxResult add(@RequestBody PriceApprovalLog priceApprovalLog)
     {
+        priceApprovalLog.setUserId(SecurityUtils.getUserId());
+        priceApprovalLog.setCreateBy(SecurityUtils.getUsername());
         return toAjax(priceApprovalLogService.insertPriceApprovalLog(priceApprovalLog));
     }
 

@@ -1,6 +1,8 @@
 package com.ruoyi.approvallog.mapper;
 
 import com.ruoyi.approvallog.domain.PriceApprovalLog;
+import org.apache.ibatis.annotations.Param;
+import org.springframework.security.core.parameters.P;
 
 import java.util.List;
 
@@ -61,4 +63,7 @@ public interface PriceApprovalLogMapper
     public int deletePriceApprovalLogByIds(Long[] ids);
 
     List<PriceApprovalLog> selectByLogId(String detailId);
+
+    List<PriceApprovalLog> selectByUserIdAndInstanceId(@Param("userId") String userId,
+                                                       @Param("approvalId") String approvalId);
 }

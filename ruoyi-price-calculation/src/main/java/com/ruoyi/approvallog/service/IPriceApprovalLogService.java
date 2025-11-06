@@ -2,6 +2,7 @@ package com.ruoyi.approvallog.service;
 
 import com.ruoyi.approvallog.domain.PriceApprovalLog;
 import com.ruoyi.common.core.domain.AjaxResult;
+import com.ruoyi.pricecontract.domain.PriceContractApplicationMain;
 import com.ruoyi.pricecontractson.domain.PriceContractApplicationSon;
 
 import java.util.List;
@@ -78,4 +79,7 @@ public interface IPriceApprovalLogService
     public AjaxResult rejectApprovalTask(PriceApprovalLog priceApprovalLog);
 
     PriceContractApplicationSon getApprovalComment(String detailId);
+
+    List<PriceApprovalLog> selectByUserIdAndInstanceId(String userId, String instanceId);
+
 }

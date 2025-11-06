@@ -1,12 +1,16 @@
 package com.ruoyi.feishu.service.impl;
 
 import com.alibaba.fastjson2.JSONObject;
+import com.ruoyi.approvallog.domain.PriceApprovalLog;
+import com.ruoyi.approvallog.service.IPriceApprovalLogService;
 import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.feishu.config.FeishuConfig;
 import com.ruoyi.feishu.dto.FeishuEvent;
 import com.ruoyi.feishu.service.FeishuApprovalService;
 import com.ruoyi.pricecontract.domain.PriceContractApplicationMain;
 import com.ruoyi.pricecontract.service.IPriceContractApplicationMainService;
+import com.ruoyi.pricecontractson.domain.PriceContractApplicationSon;
+import com.ruoyi.pricecontractson.service.IPriceContractApplicationSonService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
@@ -18,6 +22,7 @@ import org.springframework.web.client.RestTemplate;
 
 import java.text.SimpleDateFormat;
 import java.util.Date;
+import java.util.List;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
@@ -37,6 +42,12 @@ public class ApprovalAsyncService {
 
     @Autowired
     private IPriceContractApplicationMainService priceContractApplicationMainService;
+
+    @Autowired
+    private IPriceContractApplicationSonService priceContractApplicationSonService;
+
+    @Autowired
+    private IPriceApprovalLogService priceApprovalLogService;
 
     private final ScheduledExecutorService scheduler = Executors.newScheduledThreadPool(1);
 
@@ -87,7 +98,7 @@ public class ApprovalAsyncService {
     public void asynXX(FeishuEvent request) {
         try {
             log.info("开始异步处理新审批代码逻辑");
-            Thread.sleep(20000); // 等待20秒
+            Thread.sleep(2000); // 等待20秒
             String approvalCode = request.getEvent().getApproval_code();
             String instanceCode = request.getEvent().getInstance_code();
             log.info("处理新审批代码: approvalCode={}, instanceCode={}", approvalCode, instanceCode);
@@ -97,6 +108,32 @@ public class ApprovalAsyncService {
             Date now = DateUtils.getNowDate();
             SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
             String nowTime = sdf.format(now);
+//            //根据def1查询审批主数据
+//            PriceContractApplicationMain appMain = priceContractApplicationMainService.selectByDef1(instanceId);
+//            // 添加空指针检查
+//            if (appMain == null) {
+//                log.warn("未找到instanceId为 {} 的审批主数据", instanceId);
+//                return;
+//            }
+//            Long id = appMain.getId();
+//            List<PriceContractApplicationSon> sons = priceContractApplicationSonService.selectByMainId(id);
+//            // 添加空指针检查
+//            if (sons == null || sons.isEmpty()) {
+//                log.warn("未找到mainId为 {} 的审批子数据", id);
+//                return;
+//            }
+//            //飞书userId
+//            String userId = request.getEvent().getUser_id();
+//            // 添加空指针检查
+//            if (userId == null || userId.isEmpty()) {
+//                log.warn("飞书用户ID为空");
+//                return;
+//            }
+//            //根据飞书userId和审批实例ID查询审批日志表，如果没有，则根据审批状态插入对应的日志数据。
+//            List<PriceApprovalLog> approvalLogList = priceApprovalLogService.selectByUserIdAndInstanceId(userId, instanceId);
+//            PriceApprovalLog approvalLog = new PriceApprovalLog();
+
+
             // 构造请求参数
             MultiValueMap<String, String> params = new LinkedMultiValueMap<>();
             params.add("instanceCode", instanceId);
@@ -104,6 +141,25 @@ public class ApprovalAsyncService {
             String status = json.getJSONObject("data").getString("status");
             PriceContractApplicationMain main = new PriceContractApplicationMain();
             main.setDef1(instanceId);
+
+//            if (approvalLogList.size() == 0) {
+//                for (int i = 0; i < sons.size(); i++) {
+//                    PriceContractApplicationSon son = sons.get(i);
+//                    Long detailId = son.getId();
+//                    approvalLog.setDetailId(detailId);
+//                    approvalLog.setUserId(userId);
+//                    approvalLog.setApprovalId(instanceCode);
+//                    approvalLog.setCreateBy(userId);
+//                    approvalLog.setCreateTime(DateUtils.getNowDate());
+//                    if (status.equals("APPROVED")){
+//                        approvalLog.setJudgmentResult("0");
+//                    }else if (status.equals("REJECTED")){
+//                        approvalLog.setJudgmentResult("1");
+//                    }
+//                    priceApprovalLogService.insertPriceApprovalLog(approvalLog);
+//                }
+//            }
+
             if (status.equals("PENDING")){
                 main.setFinalJudgmentResult("0");
                 int result = priceContractApplicationMainService.updateStatusByDef1(main);

@@ -113,6 +113,11 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         where id = #{id}
         and del_flag = '0'
     </select>
+    <select id="selectByMainId" resultMap="PriceContractApplicationSonResult">
+        <include refid="selectPriceContractApplicationSonVo"/>
+        where contract_application_main_id = #{contractApplicationMainId}
+        and del_flag = '0'
+    </select>
 
     <insert id="insertPriceContractApplicationSon" parameterType="PriceContractApplicationSon">
         insert into price_contract_application_son

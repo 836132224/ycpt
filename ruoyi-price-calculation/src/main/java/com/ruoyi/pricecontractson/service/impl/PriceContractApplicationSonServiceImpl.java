@@ -9,6 +9,7 @@ import com.ruoyi.pricecontractson.service.IPriceContractApplicationSonService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.util.Collections;
 import java.util.List;
 
 /**
@@ -109,5 +110,10 @@ public class PriceContractApplicationSonServiceImpl implements IPriceContractApp
     public int deletePriceContractApplicationSonById(Long id)
     {
         return priceContractApplicationSonMapper.deletePriceContractApplicationSonById(id);
+    }
+
+    @Override
+    public List<PriceContractApplicationSon> selectByMainId(Long id) {
+       return priceContractApplicationSonMapper.selectByMainId(id);
     }
 }
