@@ -208,7 +208,7 @@ const allColumns = [
     formatter: (v) => price_contract_business_scenario.value.find(item => item.value == v)?.label
   },
   {
-    label: '客户名称', width: '100px', info: 'customerName', isShow: true, fixed: 'left', prop: 'parent_customerName', visible: { 2: true, 3: true, 1: true },
+    label: '客户名称', width: '150px', info: 'customerName', isShow: true, fixed: 'left', prop: 'parent_customerName', visible: { 2: true, 3: true, 1: true },
     formatter: (v) => v
   },
   {
@@ -216,7 +216,7 @@ const allColumns = [
     formatter: (v) => v
   },
   { label: '产品编码', width: '130px', info: 'productCode', prop: 'productCode', visible: { 2: true, 3: true, 1: true }, formatter: (v) => v },
-  { label: '产品名称', width: '100px', info: 'productName', isShow: true, fixed: 'left', prop: 'productName', visible: { 2: true, 3: true, 1: true }, formatter: (v) => v },
+  { label: '产品名称', width: '150px', info: 'productName', isShow: true, fixed: 'left', prop: 'productName', visible: { 2: true, 3: true, 1: true }, formatter: (v) => v },
   { label: '产品规格', width: '110px', info: 'productSpec', prop: 'productSpec', visible: { 2: true, 3: true, 1: true }, formatter: (v) => v },
   {
     label: '产品性质', info: 'productNature', prop: 'productNature', visible: { 2: true, 3: true, 1: true }, formatter: (v) => price_contract_product_nature.value.find(item => item.value == v)?.label

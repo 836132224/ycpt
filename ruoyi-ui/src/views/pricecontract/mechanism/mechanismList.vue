@@ -38,7 +38,7 @@
     </el-row>
 
     <el-table v-loading="loading" :data="mainList" @selection-change="handleSelectionChange"
-      :span-method="objectSpanMethod">
+      :span-method="objectSpanMethod" border>
       <el-table-column v-for="item in filteredColumns" :key="item.prop" :label="item.label" :prop="item.prop"
         :width="item.width" show-overflow-tooltip :align="item.align || 'center'">
         <template #default="scope">
