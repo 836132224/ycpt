@@ -3,9 +3,10 @@
     <!-- 新增或修改CSKA对话框 -->
     <el-dialog :title="title" v-model="open" width="80%" append-to-body draggable destroy-on-close
       :close-on-click-modal="false">
-      <el-form ref="sonRef" :model="form" :rules="rules" label-width="170px">
+      <el-form ref="sonRef" :model="form" :rules="rules" label-width="170px"
+        style="max-height: 40vh; overflow-y: auto;overflow-x: hidden;">
         <el-row :gutter="20">
-          <el-col :span="12">
+          <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="12">
             <el-form-item label="客户名称" prop="customerName">
               <el-select v-model="form.customerName" filterable remote reserve-keyword placeholder="请填写客户全称"
                 :remote-method="remoteMethod" :loading="loading" style="width: 100%" @change="handleChange" clearable
@@ -14,14 +15,14 @@
               </el-select>
             </el-form-item>
           </el-col>
-          <el-col :span="12">
+          <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="12">
             <el-form-item label="终端销售渠道" prop="terminalSalesChannel">
               <el-tooltip class="box-item" effect="customized" content="请如实填写产品的最终销售渠道" placement="top">
                 <el-input v-model="form.terminalSalesChannel" placeholder="请输入终端销售渠道" />
               </el-tooltip>
             </el-form-item>
           </el-col>
-          <el-col :span="12">
+          <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="12">
             <el-form-item label="配赠类型" prop="incentiveType">
               <el-select v-model="form.incentiveType" placeholder="请如实选择配赠类型" style="width: 100%" clearable>
                 <el-option v-for="item in offline_gift_type" :key="item.value" :label="item.label"
@@ -29,7 +30,7 @@
               </el-select>
             </el-form-item>
           </el-col>
-          <el-col :span="12" v-if="form.incentiveType != '4'">
+          <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="12" v-if="form.incentiveType != '4'">
             <el-form-item label="配赠比例" prop="incentiveRatio">
               <div style="width: 100%;display: flex;align-items: center;">
                 <div v-if="isShowcalculate" style="flex: 1;width: 100%;display: flex;align-items: center;">
@@ -49,7 +50,7 @@
               </div>
             </el-form-item>
           </el-col>
-          <el-col :span="12">
+          <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="12">
             <el-form-item label="返利方式" prop="rebateMethod">
               <el-select v-model="form.rebateMethod" placeholder="请选择返利方式" style="width: 100%" clearable
                 v-if="isShowRebateGoodsRatio">
@@ -58,7 +59,7 @@
               </el-select>
             </el-form-item>
           </el-col>
-          <el-col :span="12" v-if="form.rebateMethod == '1'">
+          <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="12" v-if="form.rebateMethod == '1'">
             <el-form-item label="返货比例" prop="rebateGoodsRatio">
               <el-input v-model="form.rebateGoodsRatio" placeholder="请输入返货比例" type="number" :min="0" :max="100">
                 <template #suffix>
@@ -67,12 +68,12 @@
               </el-input>
             </el-form-item>
           </el-col>
-          <el-col :span="12" v-if="form.rebateMethod == '2'">
+          <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="12" v-if="form.rebateMethod == '2'">
             <el-form-item label="返现金额" prop="rebateCashAmount">
               <el-input v-model="form.rebateCashAmount" placeholder="请输入返现金额" type="number" :min="0" />
             </el-form-item>
           </el-col>
-          <el-col :span="12" v-if="mainForm.terminalSalesArea != '2'">
+          <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="12" v-if="mainForm.terminalSalesArea != '2'">
             <el-form-item label="经销商毛保比例" prop="distributorGrossMarginGuarantee">
               <el-input v-model="form.distributorGrossMarginGuarantee" placeholder="请输入经销商毛保比例" type="number" :min="0"
                 :max="100">
@@ -82,7 +83,7 @@
               </el-input>
             </el-form-item>
           </el-col>
-          <el-col :span="12" v-if="mainForm.terminalSalesArea != '2'">
+          <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="12" v-if="mainForm.terminalSalesArea != '2'">
             <el-form-item label="渠道商毛保比例" prop="channelPartnerGrossMarginGuarantee">
               <el-input v-model="form.channelPartnerGrossMarginGuarantee" placeholder="请输入渠道商毛保比例" type="number"
                 :min="0" :max="100">
@@ -92,24 +93,24 @@
               </el-input>
             </el-form-item>
           </el-col>
-          <el-col :span="12">
+          <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="12">
             <el-form-item label="执行开始时间" prop="effectiveStartTime">
               <el-date-picker clearable v-model="form.effectiveStartTime" type="date" value-format="YYYY-MM-DD"
                 placeholder="请选择执行开始时间" style="width: 100%" />
             </el-form-item>
           </el-col>
-          <el-col :span="12">
+          <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="12">
             <el-form-item label="执行结束时间" prop="effectiveEndTime">
               <el-date-picker clearable v-model="form.effectiveEndTime" type="date" value-format="YYYY-MM-DD"
                 placeholder="请选择执行结束时间" style="width: 100%" />
             </el-form-item>
           </el-col>
-          <el-col :span="12">
+          <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="12">
             <el-form-item label="申请终端销售政策" prop="appliedTerminalPolicy">
               <el-input v-model="form.appliedTerminalPolicy" type="textarea" placeholder="如同时申请终端销售政策，请填写此项" />
             </el-form-item>
           </el-col>
-          <el-col :span="12">
+          <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="12">
             <el-form-item label="备注" prop="remarks">
               <el-input v-model="form.remarks" type="textarea" placeholder="请输入内容" />
             </el-form-item>

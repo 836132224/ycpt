@@ -2,32 +2,32 @@
   <div class="app-container" v-loading="pageLoading">
     <el-form ref="mainRef" :model="mainForm" label-width="120px">
       <el-row :gutter="20">
-        <el-col :xs="24" :sm="24" :md="4" :lg="4" :xl="4">
+        <el-col :xs="12" :sm="12" :md="12" :lg="4" :xl="4">
           <el-form-item label="申请人">
             {{ mainForm.nickName }}
           </el-form-item>
         </el-col>
-        <el-col :xs="24" :sm="24" :md="4" :lg="4" :xl="4">
+        <el-col :xs="12" :sm="12" :md="12" :lg="4" :xl="4">
           <el-form-item label="申请部门">
             {{ mainForm.approveDeptName }}
           </el-form-item>
         </el-col>
-        <el-col :xs="24" :sm="24" :md="4" :lg="4" :xl="4">
+        <el-col :xs="12" :sm="12" :md="12" :lg="4" :xl="4">
           <el-form-item label="渠道">
             {{price_contract_channel.find(item => item.value == mainForm.channel)?.label}}
           </el-form-item>
         </el-col>
-        <el-col :xs="24" :sm="24" :md="4" :lg="4" :xl="4">
+        <el-col :xs="12" :sm="12" :md="12" :lg="4" :xl="4">
           <el-form-item label="终端销售区域">
             {{price_contract_terminal_sales_area.find(item => item.value == mainForm.terminalSalesArea)?.label}}
           </el-form-item>
         </el-col>
-        <el-col :xs="24" :sm="24" :md="4" :lg="4" :xl="4">
+        <el-col :xs="12" :sm="12" :md="12" :lg="4" :xl="4">
           <el-form-item label="审批编号">
             {{ mainForm.approveNo }}
           </el-form-item>
         </el-col>
-        <el-col :xs="24" :sm="24" :md="4" :lg="4" :xl="4">
+        <el-col :xs="12" :sm="12" :md="12" :lg="4" :xl="4">
           <el-form-item label="审批状态">
             <el-tag :type="finalJudgmentResult.find(item => item.value == mainForm.finalJudgmentResult)?.color"
               v-if="finalJudgmentResult.find(item => item.value == mainForm.finalJudgmentResult)?.label.length > 0">
@@ -86,7 +86,7 @@
       :span-method="objectSpanMethod" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
       <el-table-column v-for="value in filteredColumns" :label="value.label" :prop="value.prop" :width="value.width"
-        :show-overflow-tooltip="!value.isShow" align="center" :fixed="value.fixed">
+        :show-overflow-tooltip="!value.isShow" align="center" :fixed="windowWidth > 767 ? value.fixed : false">
         <template #default="scope">
           <div v-if="value.prop == 'parent_grossMargin'">
             <div v-if="isShowSubmitButton && !(userStore.permissions.includes(`disable:PriceContractApplicationSon:grossMargin`) ||
@@ -125,8 +125,8 @@
           <div v-else>{{ value.formatter(scope.row[value.prop]) }}</div>
         </template>
       </el-table-column>
-      <el-table-column label="是否同意" align="center" width="80" fixed="right" v-if="isShowSubmitButton"
-        prop="parent_judgmentResult">
+      <el-table-column label="是否同意" align="center" width="80" :fixed="windowWidth > 767 ? 'right' : false"
+        v-if="isShowSubmitButton" prop="parent_judgmentResult">
         <template #default="scope">
           <div v-if="scope.row.parent_flag == '1' || scope.row.parent_flag == ''">
             <el-switch v-model="scope.row.parent_judgmentResult" size="small" active-value="1" inactive-value="2"
@@ -136,14 +136,15 @@
           <div v-else></div>
         </template>
       </el-table-column>
-      <el-table-column label="意见" align="center" width="100" fixed="right" v-if="isShowSubmitButton"
-        prop="parent_approvalComments">
+      <el-table-column label="意见" align="center" width="100" :fixed="windowWidth > 767 ? 'right' : false"
+        v-if="isShowSubmitButton" prop="parent_approvalComments">
         <template #default="scope">
           <el-input v-model="scope.row.parent_approvalComments" type="textarea" placeholder="请输入意见"
             v-if="scope.row.parent_flag == 1 || scope.row.parent_flag == ''" @input="handleCommentChange(scope.row)" />
         </template>
       </el-table-column>
-      <el-table-column label="意见汇总" align="left" width="100" fixed="right" prop="parent_commentList">
+      <el-table-column label="意见汇总" align="left" width="100" :fixed="windowWidth > 767 ? 'right' : false"
+        prop="parent_commentList">
         <template #default="scope">
           <div style="max-height: 10vh;overflow-y: auto;">
             <el-tooltip placement="top">
@@ -174,9 +175,10 @@ import { detailApprovalTask, rejectApprovalTask } from '@/api/mechanism'
 import FileIcon from '@/assets/icons/file.png';
 import vueOffice from "../../cost/componts/vueOffice.vue";
 import useUserStore from '@/store/modules/user'
-import { onMounted, ref, watch } from "vue";
+import { onMounted, ref, watch, onUnmounted } from "vue";
 import { useRouter, useRoute } from 'vue-router';
 const route = useRoute();
+const windowWidth = ref(null)
 
 const userStore = useUserStore();
 const { proxy } = getCurrentInstance();
@@ -186,6 +188,8 @@ const expandedKeys = ref([]);
 const pageLoading = ref(true);
 const ids = ref([])
 const tableRef = ref(null)
+const mainForm = ref({})
+const spanArr = ref([])
 const officePreview = ref({
   open: false,
   docxFile: null,
@@ -193,7 +197,6 @@ const officePreview = ref({
   imageOpen: false,
   currprevImg: []
 })
-
 const finalJudgmentResult = [
   { value: '0', label: '审批中', color: 'primary' },
   { value: '1', label: '已通过', color: 'success' },
@@ -201,7 +204,6 @@ const finalJudgmentResult = [
   { value: '3', label: '已取消', color: 'warning' },
   { value: '4', label: '已删除', color: 'danger' },
 ]
-const mainForm = ref({})
 const allColumns = [
   {
     label: '业务场景', width: '170px', info: 'businessScenario', prop: 'parent_businessScenario', visible: { 2: true, 3: false, 1: false },
@@ -488,7 +490,16 @@ const isShowSubmitButton = computed(() => {
   return mainForm.value ? (mainForm.value.def2 == 1) : false
 })
 
-
+onMounted(() => {
+  const handleResize = () => {
+    windowWidth.value = window.innerWidth
+  };
+  window.addEventListener('resize', handleResize);
+  handleResize();
+});
+onUnmounted(() => {
+  window.removeEventListener('resize', handleResize);
+});
 async function handlePreview (row) {
   if (row.fileType.includes('sheet')) {
     officePreview.value.fileType = 'excel';
@@ -506,8 +517,6 @@ async function handlePreview (row) {
 async function handleDownload (row) {
   downloadTemp(row.def1, row.filePath)
 }
-// 计算合并配置
-const spanArr = ref([])
 
 // 计算行合并的方法
 const computeSpanMethod = () => {

@@ -3,9 +3,10 @@
     <!-- 新增或修改分销对话框 -->
     <el-dialog :title="title" v-model="open" width="80%" append-to-body draggable destroy-on-close
       :close-on-click-modal="false">
-      <el-form ref="sonRef" :model="form" :rules="rules" label-width="170px">
+      <el-form ref="sonRef" :model="form" :rules="rules" label-width="170px"
+        style="max-height: 40vh; overflow-y: auto;overflow-x: hidden;">
         <el-row :gutter="20">
-          <el-col :span="12">
+          <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="12">
             <el-form-item label="客户名称" prop="customerName">
               <el-select v-model="form.customerName" filterable remote placeholder="请填写客户全称"
                 :remote-method="remoteMethod" :loading="loading" style="width: 100%" @change="handleChange" clearable
@@ -14,14 +15,14 @@
               </el-select>
             </el-form-item>
           </el-col>
-          <el-col :span="12">
+          <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="12">
             <el-form-item label="终端销售渠道" prop="terminalSalesChannel">
               <el-tooltip class="box-item" effect="customized" content="请如实填写产品的最终销售渠道" placement="top">
                 <el-input v-model="form.terminalSalesChannel" placeholder="请输入终端销售渠道" />
               </el-tooltip>
             </el-form-item>
           </el-col>
-          <el-col :span="12">
+          <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="12">
             <el-form-item label="返利方式" prop="rebateMethod">
               <el-select v-model="form.rebateMethod" placeholder="请选择返利方式">
                 <el-option v-for="item in offline_rebate_method" :key="item.value" :label="item.label"
@@ -29,7 +30,8 @@
               </el-select>
             </el-form-item>
           </el-col>
-          <el-col :span="12" v-if="form.rebateMethod == '1' || form.rebateMethod == '4'">
+          <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="12"
+            v-if="form.rebateMethod == '1' || form.rebateMethod == '4'">
             <el-form-item label="返货比例" prop="rebateGoodsRatio">
               <el-input v-model="form.rebateGoodsRatio" placeholder="请输入返货比例" type="number" :min="0" :max="100">
                 <template #suffix>
@@ -38,7 +40,8 @@
               </el-input>
             </el-form-item>
           </el-col>
-          <el-col :span="12" v-if="form.rebateMethod == '2' || form.rebateMethod == '4'">
+          <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="12"
+            v-if="form.rebateMethod == '2' || form.rebateMethod == '4'">
             <el-form-item label="返现金额" prop="rebateCashAmount">
               <el-tooltip class="box-item" effect="customized" content="此处填写该销售政策下的返现金额，如：1. 当政策为买1个A产品赠送1个B产品，且A产品全年提货量达10000盒时，每盒返货1元，那么此处填写1；
 2. 当政策为买1个A产品及2个B产品赠送2个C产品，且全年提货量A产品达到10000盒、B产品达到20000盒时，每盒A产品返货1元，每盒B产品返货0.5元，那么此处填写2元（即1*1+0.5*2计算结果）"
@@ -47,7 +50,7 @@
               </el-tooltip>
             </el-form-item>
           </el-col>
-          <el-col :span="12">
+          <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="12">
             <el-form-item label="经销商毛保比例" prop="distributorGrossMarginGuarantee">
               <el-input v-model="form.distributorGrossMarginGuarantee" placeholder="请输入经销商毛保比例" type="number" :min="0"
                 :max="100">
@@ -57,7 +60,7 @@
               </el-input>
             </el-form-item>
           </el-col>
-          <el-col :span="12">
+          <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="12">
             <el-form-item label="渠道商毛保比例" prop="channelPartnerGrossMarginGuarantee">
               <el-input v-model="form.channelPartnerGrossMarginGuarantee" placeholder="请输入渠道商毛保比例" type="number"
                 :min="0" :max="100">
@@ -67,7 +70,7 @@
               </el-input>
             </el-form-item>
           </el-col>
-          <el-col :span="12">
+          <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="12">
             <el-form-item label="申请终端销售价-日常" prop="appliedDailyRetailPrice">
               <el-input v-model="form.appliedDailyRetailPrice" placeholder="请输入申请终端销售价-日常" type="number" :min="0">
                 <template #prefix>
@@ -76,12 +79,12 @@
               </el-input>
             </el-form-item>
           </el-col>
-          <el-col :span="12">
+          <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="12">
             <el-form-item label="申请终端销售机制-日常" prop="appliedDailyMechanism">
               <el-input v-model="form.appliedDailyMechanism" placeholder="请输入申请终端销售机制-日常" />
             </el-form-item>
           </el-col>
-          <el-col :span="12">
+          <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="12">
             <el-form-item label="申请终端销售价-大促" prop="appliedPromoRetailPrice">
               <el-input v-model="form.appliedPromoRetailPrice" placeholder="请输入申请终端销售价-大促" type="number" :min="0">
                 <template #prefix>
@@ -90,24 +93,24 @@
               </el-input>
             </el-form-item>
           </el-col>
-          <el-col :span="12">
+          <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="12">
             <el-form-item label="申请终端销售机制-大促" prop="appliedPromoMechanism">
               <el-input v-model="form.appliedPromoMechanism" placeholder="请输入申请终端销售机制-大促" />
             </el-form-item>
           </el-col>
-          <el-col :span="12">
+          <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="12">
             <el-form-item label="执行开始时间" prop="effectiveStartTime">
               <el-date-picker clearable v-model="form.effectiveStartTime" type="date" value-format="YYYY-MM-DD"
                 placeholder="请选择执行开始时间" style="width: 100%" />
             </el-form-item>
           </el-col>
-          <el-col :span="12">
+          <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="12">
             <el-form-item label="执行结束时间" prop="effectiveEndTime">
               <el-date-picker clearable v-model="form.effectiveEndTime" type="date" value-format="YYYY-MM-DD"
                 placeholder="请选择执行结束时间" style="width: 100%" />
             </el-form-item>
           </el-col>
-          <el-col :span="12">
+          <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="12">
             <el-form-item label="备注" prop="remarks">
               <el-input v-model="form.remarks" type="textarea" placeholder="请输入内容" />
             </el-form-item>

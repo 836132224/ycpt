@@ -3,9 +3,10 @@
     <!-- 新增或修改JD对话框 -->
     <el-dialog :title="title" v-model="open" width="80%" append-to-body draggable destroy-on-close
       :close-on-click-modal="false">
-      <el-form ref="productRef" :model="form" :rules="rules" label-width="155px">
+      <el-form ref="productRef" :model="form" :rules="rules" label-width="155px"
+        style="max-height: 40vh; overflow-y: auto;overflow-x: hidden;">
         <el-row>
-          <el-col :span="12">
+          <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="12">
             <el-form-item label="产品编码" prop="productCode">
               <el-select v-model="form.productCode" filterable remote placeholder="请准确填写所申请的物料编码"
                 :remote-method="remoteMethod" :loading="loading" style="width: 100%" @change="handleChange" clearable>
@@ -13,18 +14,18 @@
               </el-select>
             </el-form-item>
           </el-col>
-          <el-col :span="12">
+          <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="12">
             <el-form-item label="产品名称" prop="productName">
               <el-input v-model="form.productName" placeholder="请输入产品名称" disabled />
             </el-form-item>
           </el-col>
-          <el-col :span="12">
+          <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="12">
 
             <el-form-item label="产品规格" prop="productSpec">
               <el-input v-model="form.productSpec" placeholder="请输入产品规格" disabled />
             </el-form-item>
           </el-col>
-          <el-col :span="12">
+          <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="12">
             <el-form-item label="产品性质" prop="productNature">
               <el-tooltip class="box-item" effect="customized" content="当销售政策中包含返货时，请选填“货返品”" placement="top">
                 <el-select v-model="form.productNature" placeholder="请选择产品性质" style="width: 100%" clearable
@@ -36,22 +37,22 @@
             </el-form-item>
 
           </el-col>
-          <el-col :span="12">
+          <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="12">
             <el-form-item label="零售价" prop="retailPrice">
               <el-input v-model="form.retailPrice" placeholder="请输入零售价" disabled />
             </el-form-item>
           </el-col>
-          <el-col :span="12" v-if="form.productNature != 3">
+          <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="12" v-if="form.productNature != 3">
             <el-form-item label="数量" prop="quantity">
               <el-input v-model="form.quantity" placeholder="请输入数量" type="number" :min="0" />
             </el-form-item>
           </el-col>
-          <el-col :span="12" v-if="mainform.channel == '2'">
+          <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="12" v-if="mainform.channel == '2'">
             <el-form-item label="原供货价" prop="originalSupplyPrice">
               <el-input v-model="form.originalSupplyPrice" placeholder="仅申请调价时填写此项" type="number" :min="0" />
             </el-form-item>
           </el-col>
-          <el-col :span="12" v-if="mainform.channel == '2'">
+          <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="12" v-if="mainform.channel == '2'">
             <el-form-item label="原供货折扣率" prop="originalSupplyDiscount">
               <el-input v-model="originalSupplyDiscount" disabled>
                 <template #suffix>
@@ -61,13 +62,13 @@
             </el-form-item>
           </el-col>
 
-          <el-col :span="12" v-if="form.productNature == 1">
+          <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="12" v-if="form.productNature == 1">
             <el-form-item label="申请单位供货价" prop="appliedSupplyPrice">
               <el-input v-model="form.appliedSupplyPrice" placeholder="请输入申请单位供货价" type="number" :min="0"
                 @keyup.enter="handlePriceBlur" />
             </el-form-item>
           </el-col>
-          <el-col :span="12" v-if="form.productNature == 1">
+          <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="12" v-if="form.productNature == 1">
             <el-form-item label="申请单位供货折扣率" prop="appliedSupplyDiscount">
               <el-input v-model="form.appliedSupplyDiscount" placeholder="请输入申请单位供货折扣率" type="number" :min="0"
                 @keyup.enter="handleDiscountBlur">
@@ -78,7 +79,7 @@
             </el-form-item>
           </el-col>
 
-          <el-col :span="12"
+          <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="12"
             v-if="mainform.channel == '2' && (mainProform.businessScenario == '1' || mainProform.businessScenario == '2' || mainProform.businessScenario == '5' || mainProform.businessScenario == '6')">
             <el-form-item label="库存总量" prop="totalInventory">
               <el-tooltip class="box-item" effect="customized" content="若因效期问题调整价格，请填写该项；库存总量含电商仓、菜鸟仓、产成品大库的库存可销售数量"
@@ -88,7 +89,7 @@
             </el-form-item>
 
           </el-col>
-          <el-col :span="12"
+          <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="12"
             v-if="mainform.channel == '2' && (mainProform.businessScenario == '1' || mainProform.businessScenario == '2' || mainProform.businessScenario == '5' || mainProform.businessScenario == '6')">
             <el-form-item label="目标销售量" prop="targetSalesVolume">
               <el-tooltip class="box-item" effect="customized" content="若因效期问题调整价格，请填写该项" placement="top">
@@ -96,13 +97,14 @@
               </el-tooltip>
             </el-form-item>
           </el-col>
-          <el-col :span="12" v-if="mainform.channel != '3'">
+          <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="12" v-if="mainform.channel != '3'">
             <el-form-item label="A价" prop="priceA">
               <el-input v-model="form.priceA" placeholder="请输入A价" disabled />
             </el-form-item>
 
           </el-col>
-          <el-col :span="12" v-if="!(mainform.channel == '3' && mainform.terminalSalesArea == '2')">
+          <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="12"
+            v-if="!(mainform.channel == '3' && mainform.terminalSalesArea == '2')">
             <el-form-item label="二手价" prop="secondHandPrice">
               <el-input v-model="form.secondHandPrice" placeholder="请输入二手价" disabled />
             </el-form-item>
