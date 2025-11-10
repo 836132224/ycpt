@@ -508,8 +508,12 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                 map1.put("def14", new ApprovalProcessVo());
             }
         }
-        // 零售价、成本
-        boolean priceRoles = roleStr.contains("admin") || roleStr.contains("systemManager")  || roleStr.contains("pm") || roleStr.contains("pm_leader")|| roleStr.contains("product_leader")|| roleStr.contains("yumi")| roleStr.contains("sj_cost_result")|| roleStr.contains("cost_result");
+
+
+        // 零售价
+        boolean priceRoles = roleStr.contains("admin") || roleStr.contains("systemManager") ||roleStr.contains("pm")|| roleStr.contains("pm_leader")|| roleStr.contains("product_leader")|| roleStr.contains("yumi")| roleStr.contains("sj_cost_result")|| roleStr.contains("cost_result");
+        //预估成本
+        boolean costRoles = roleStr.contains("admin") || roleStr.contains("systemManager") || roleStr.contains("pm_leader")|| roleStr.contains("product_leader")|| roleStr.contains("yumi")| roleStr.contains("sj_cost_result")|| roleStr.contains("cost_result");
         // 测算结果
         boolean resultRoles =  roleStr.contains("admin") || roleStr.contains("systemManager")  || roleStr.contains("product_leader") || roleStr.contains("yumi") || roleStr.contains("sj_cost_result") || roleStr.contains("cost_result");
         // 配方确认不需要包材图
@@ -527,11 +531,14 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
 
         //包材信息置空
         for (Map<String, Object> map1 : list) {
-            // 零售价、成本
+            // 零售价
              if(!priceRoles){
                  map1.put("def9","");
-                 map1.put("def13","");
              }
+            // 预估成本
+            if(!costRoles){
+                map1.put("def13","");
+            }
             // 测算结果
             if(!resultRoles){
                 map1.put("def25","");
