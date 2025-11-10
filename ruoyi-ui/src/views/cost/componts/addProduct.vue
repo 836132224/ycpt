@@ -75,13 +75,13 @@
           </el-date-picker>
         </el-form-item>
       </el-col>
-      <el-col :span="6">
+      <!-- <el-col :span="6">
         <el-form-item label="预估成本" prop="estimatedCost">
           <el-tooltip class="box-item" effect="customized" content="请填写预估成本或目标成本，为产品的直接材料、包材、生产工费成本总计。" placement="top">
             <el-input v-model.trim="formModel.estimatedCost" placeholder="请输入预估成本" clearable />
           </el-tooltip>
         </el-form-item>
-      </el-col>
+      </el-col> -->
       <el-col :span="6">
         <el-form-item label="生产企业" prop="subject">
           <el-select v-model.trim="formModel.subject" placeholder="请选择生产企业" clearable>
@@ -179,3 +179,16 @@ async function getBipDWList () {
 }
 getBipDWList()
 </script>
+<style>
+.el-popper.is-customized {
+  padding: 6px 12px;
+  max-width: 35vw;
+  color: #ff4b4b;
+  background: linear-gradient(90deg, rgb(252, 241, 182), rgb(254, 243, 183));
+}
+
+.el-popper.is-customized .el-popper__arrow::before {
+  background: linear-gradient(45deg, rgb(241, 230, 166), rgb(254, 243, 183));
+  right: 0;
+}
+</style>

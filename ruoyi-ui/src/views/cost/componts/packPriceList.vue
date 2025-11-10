@@ -8,7 +8,7 @@
           {{ (Number(packPriceList.info?.packagingValue)?.toFixed(2)) || '0.00' }} 元
         </span>
       </p>
-      <div style="max-height: 60vh; overflow-y: auto;overflow-x: hidden;">
+      <div style="max-height: 60vh;min-height: 20vh; overflow-y: auto;overflow-x: hidden;">
         <el-row :gutter="20">
           <el-col :span="1.5" v-if="packPriceList.title?.includes('新增')">
             <el-button @click="handleAddQuote" type="primary" icon="Plus"

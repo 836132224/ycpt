@@ -45,15 +45,23 @@
             <span v-else>-</span>
           </span>
           <span v-else-if="item.props === 'def19'">
-            <el-button link type="primary" @click="handleClick(scope.row, item.props)" v-if="scope.row.def19 == '是'">
-              是
-            </el-button>
+            <div v-if="scope.row.def19 == '是'">
+              <el-button link type="primary" @click="handleClick(scope.row, item.props)"
+                v-if="userStore.permissions.includes('cost:reportForms:packprice')">
+                是
+              </el-button>
+              <span v-else>是</span>
+            </div>
             <span v-else>否</span>
           </span>
           <span v-else-if="item.props === 'def21'">
-            <el-button link type="primary" @click="handleClick(scope.row, item.props)" v-if="scope.row.def21 == '是'">
-              是
-            </el-button>
+            <div v-if="scope.row.def21 == '是'">
+              <el-button link type="primary" @click="handleClick(scope.row, item.props)"
+                v-if="userStore.permissions.includes('cost:reportForms:packprice')">
+                是
+              </el-button>
+              <span v-else>是</span>
+            </div>
             <span v-else>否</span>
           </span>
           <span v-else :style="{ color: fixNanhai(scope.row[item.props], item.props) }">
@@ -69,14 +77,13 @@
       destroy-on-close>
       <imgLists v-model:fileList="prevList" v-model:prevType="prevType"></imgLists>
     </el-dialog>
-    <packPriceListVue v-model:packPriceList="packPriceList" v-model:apiName="packPriceList.apiName"
-      ref="packPriceListRef">
-    </packPriceListVue>
+    <viewPackPrice v-model:packPriceList="packPriceList" v-model:apiName="packPriceList.apiName" ref="packPriceListRef">
+    </viewPackPrice>
   </div>
 </template>
 
 <script setup name="ReportForms">
-import packPriceListVue from "../componts/packPriceList.vue";
+import viewPackPrice from "../componts/viewPackPrice.vue";
 import imgLists from "../componts/imgLists.vue";
 import { cbReport } from "@/api/cost/index.js";
 import { parseTime } from "@/utils/ruoyi.js";
@@ -100,7 +107,7 @@ const packPriceList = ref({
   id: null,
   title: null
 })
-const priceRoles = ['pm', 'pm_leader', 'product_leader', 'yumi', 'sj_cost_result', 'cost_result', 'admin', 'systemManager'] // 零售价、成本
+const priceRoles = ['pm_leader', 'product_leader', 'yumi', 'sj_cost_result', 'cost_result', 'admin', 'systemManager'] // 零售价、成本
 const resultRoles = ['product_leader', 'yumi', 'sj_cost_result', 'cost_result', 'admin', 'systemManager'] // 测算结果
 const formulaRoles = ['sj_cost_formula', 'cost_formula']  // 配方确认不需要包材图
 const formulaUsers = ['pm', 'pm_leader', 'sj_cost_result', 'cost_result', 'sj_cost_formula', 'cost_formula', 'admin', 'systemManager'] // 配方确认
