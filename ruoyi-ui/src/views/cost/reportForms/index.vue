@@ -107,8 +107,8 @@ const packPriceList = ref({
   id: null,
   title: null
 })
-const costRoles = ['product_leader', 'yumi', 'sj_cost_result', 'cost_result', 'admin', 'systemManager'] // 成本
-const priceRoles = ['pm_leader', 'product_leader', 'yumi', 'sj_cost_result', 'cost_result', 'admin', 'systemManager'] // 零售价
+const costRoles = ['pm_leader', 'product_leader', 'yumi', 'sj_cost_result', 'cost_result', 'admin', 'systemManager'] // 预估成本
+const priceRoles = ['pm', 'pm_leader', 'product_leader', 'yumi', 'sj_cost_result', 'cost_result', 'admin', 'systemManager'] // 零售价
 const resultRoles = ['product_leader', 'yumi', 'sj_cost_result', 'cost_result', 'admin', 'systemManager'] // 测算结果
 const formulaRoles = ['sj_cost_formula', 'cost_formula']  // 配方确认不需要包材图
 const formulaUsers = ['pm', 'pm_leader', 'sj_cost_result', 'cost_result', 'sj_cost_formula', 'cost_formula', 'admin', 'systemManager'] // 配方确认

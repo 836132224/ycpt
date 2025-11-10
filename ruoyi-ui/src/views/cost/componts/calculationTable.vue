@@ -8,7 +8,7 @@
         <template #default="props">
           <el-table :data="props.row.costEstimationProductList" :border="true" :span-method="objectSpanMethod">
             <el-table-column :label="item.label" align="center" :prop="item.prop" :fixed="item.fixed"
-              show-overflow-tooltip v-for="item in columnList" :key="item.prop" :width="item.width">
+              show-overflow-tooltip v-for="item in filteredColumns" :key="item.prop" :width="item.width">
               <template #default="scope">
                 <span v-if="item.prop != 'costEstimationProductFileList'">
                   {{ item.formatter(scope.row[item.prop]) }}
@@ -97,6 +97,8 @@ import imgLists from "../componts/imgLists.vue";
 import stepItem from "../componts/stepItem.vue";
 import { getProcess } from "@/api/cost/index.js";
 import { parseTime } from "@/utils/ruoyi.js";
+import useUserStore from '@/store/modules/user'
+const userStore = useUserStore();
 const queryParams = defineModel('queryParams', { type: Object, default: () => ({}) });
 const isEdit = defineModel('isEdit', { type: Boolean, default: false });
 const isApproval = defineModel('isApproval', { type: Boolean, default: false });
@@ -199,6 +201,14 @@ watch(() => queryParams.value, (newVal) => {
     ]
   }
 }, { immediate: true, deep: true })
+
+
+const filteredColumns = computed(() => {
+  return columnList.value.filter(col => {
+    const hasPermission = userStore.permissions.includes(`disable:CostEstimationProduct:${col.prop}`) || userStore.permissions.includes(`disable:CostEstimationApprovalDetails:${col.prop}`);
+    return !hasPermission
+  })
+});
 async function getList () {
   loading.value = true;
   apiName.value(queryParams.value).then(response => {

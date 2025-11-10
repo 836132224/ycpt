@@ -4,7 +4,7 @@
       ref="tableRef" :height="height">
       <el-table-column type="selection" width="55" align="center" :reserve-selection="true" />
       <el-table-column :label="item.label" align="center" :prop="item.prop" :fixed="item.fixed"
-        v-for="item in columnList" :key="item.prop" :width="item.width">
+        v-for="item in filteredColumns" :key="item.prop" :width="item.width">
         <template #default="scope">
           <span v-if="item.prop !== 'costEstimationProductFileList'">{{ item.formatter(scope.row[item.prop]) }}</span>
           <span v-else>
@@ -35,6 +35,8 @@
 </template>
 <script setup>
 import imgLists from "./imgLists.vue";
+import useUserStore from '@/store/modules/user'
+const userStore = useUserStore();
 const { proxy } = getCurrentInstance();
 const { scene, subject } = proxy.useDict('scene', 'subject');
 const queryParams = defineModel('queryParams', { type: Object, default: () => ({}) });
@@ -65,6 +67,13 @@ const columnList = ref([
   { label: '需求场景', prop: 'scene', formatter: (v) => scene.value.find(item => item.value == v)?.label },
   { label: '创建时间', prop: 'createTime', width: 150, formatter: (v) => v },
 ])
+
+const filteredColumns = computed(() => {
+  return columnList.value.filter(col => {
+    const hasPermission = userStore.permissions.includes(`disable:CostEstimationProduct:${col.prop}`) || userStore.permissions.includes(`disable:CostEstimationApprovalDetails:${col.prop}`);
+    return !hasPermission
+  })
+});
 watch(() => [queryParams.value, apiName.value], ([newVal, newApi], oldVal) => {
   console.log(newVal, 'sss');
   if (newVal || newApi) {
