@@ -47,7 +47,7 @@
           <span v-else-if="item.props === 'def19'">
             <div v-if="scope.row.def19 == '是'">
               <el-button link type="primary" @click="handleClick(scope.row, item.props)"
-                v-if="userStore.permissions.includes('cost:reportForms:packprice')">
+                v-if="!userStore.permissions.includes('cost:reportForms:packprice')">
                 是
               </el-button>
               <span v-else>是</span>
@@ -107,7 +107,8 @@ const packPriceList = ref({
   id: null,
   title: null
 })
-const priceRoles = ['pm_leader', 'product_leader', 'yumi', 'sj_cost_result', 'cost_result', 'admin', 'systemManager'] // 零售价、成本
+const costRoles = ['product_leader', 'yumi', 'sj_cost_result', 'cost_result', 'admin', 'systemManager'] // 成本
+const priceRoles = ['pm_leader', 'product_leader', 'yumi', 'sj_cost_result', 'cost_result', 'admin', 'systemManager'] // 零售价
 const resultRoles = ['product_leader', 'yumi', 'sj_cost_result', 'cost_result', 'admin', 'systemManager'] // 测算结果
 const formulaRoles = ['sj_cost_formula', 'cost_formula']  // 配方确认不需要包材图
 const formulaUsers = ['pm', 'pm_leader', 'sj_cost_result', 'cost_result', 'sj_cost_formula', 'cost_formula', 'admin', 'systemManager'] // 配方确认
@@ -137,7 +138,7 @@ const columnList = ref([
   { id: 12, label: '预计上市时间', props: 'def12', width: 120, formatter: (v) => parseTime(v, '{y}-{m}-{d}'), visible: true },
   {
     id: 13, label: '预估成本', props: 'def13', width: 120, formatter: (v) => proxy.$formatNumber(v?.toFixed(2)),
-    visible: priceRoles.some(role => userStore.roles.includes(role))
+    visible: costRoles.some(role => userStore.roles.includes(role))
   },
   {
     id: 43, label: '原材料成本占比', props: 'expensenRatio', formatter: (v) => Number(v * 100)?.toFixed(2) + '%',
