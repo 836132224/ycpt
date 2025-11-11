@@ -79,7 +79,8 @@ import { listProduct, getProduct, delProduct, addProduct, updateProduct, addAppr
 import addProductVue from "../componts/addProduct.vue";
 import productTable from "../componts/productTable.vue";
 import calculationTable from "../componts/calculationTable.vue";
-
+import { ref, onMounted, watch } from "vue";
+const route = useRoute();
 const { proxy } = getCurrentInstance();
 const validateRoi = (rule, value, callback) => {
   const regex = /^(?:\d+(?:\.\d{1,2})?)?$/; // 正则表达式，匹配整数或两位小数
@@ -220,7 +221,14 @@ const data = reactive({
 });
 
 const { queryParams } = toRefs(data);
-
+watch(() => route.params.approvalNo, (newVal, oldVal) => {
+  console.log(route, route.params.approvalNo, 'watch');
+  if (newVal) {
+    queryParams.value.pageNum = 1;
+    queryParams.value.approvalNo = newVal;
+    tableRef.value?.getList();
+  }
+}, { deep: true, immediate: true })
 /** 搜索按钮操作 */
 function handleQuery () {
   queryParams.value.pageNum = 1;
