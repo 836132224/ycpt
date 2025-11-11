@@ -34,7 +34,7 @@
               {{finalJudgmentResult.find(item => item.value == mainForm.finalJudgmentResult).label}}</el-tag>
           </el-form-item>
         </el-col>
-        <el-col :xs="24" :sm="24" :md="6" :lg="6" :xl="6">
+        <el-col :xs="24" :sm="24" :md="24" :lg="24" :xl="24">
           <el-form-item label="业务背景" prop="businessBackground">
             <div style="width: 100%;max-height: 5vh;overflow-y: auto;">
               {{ mainForm.businessBackground }}
