@@ -171,6 +171,15 @@ public class CostEstimationApprovalMainController extends BaseController {
                 log.debug("准备重定向到: {}", targetUrl);
                 response.sendRedirect(targetUrl);
             } else if(roleKeys.contains("financialanalysismanager")) {
+
+                System.out.println("+=======================================");
+                System.out.println(roleKeys.toString());
+                System.out.println(roleKeys.toString());
+                System.out.println("+++++++++++++++++++++++++++++++++++++++++++++");
+                System.out.println(roleKeys.contains("financialanalysismanager"));
+                System.out.println("+=======================================");
+
+
                 // 财务分析主管跳转结果测算页面
                 // 4. 构建重定向URL（双层编码确保飞书URL安全）
                 String targetUrl = String.format(
