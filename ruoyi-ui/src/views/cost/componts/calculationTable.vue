@@ -74,8 +74,8 @@
               v-if="scope.row.approvalStatus == '0' && scope.row.def5 < 1">撤销</el-button>
             <el-button link type="primary" @click="handleUpdate(scope.row)" v-hasPermi="['approval:main:edit']"
               v-if="scope.row.approvalStatus == '3'">复用</el-button>
-            <el-button link type="primary" @click="handleDelete(scope.row)" v-hasPermi="['approval:main:remove']"
-              v-if="scope.row.approvalStatus == '3'">删除</el-button>
+            <!-- <el-button link type="primary" @click="handleDelete(scope.row)" v-hasPermi="['approval:main:remove']"
+              v-if="scope.row.approvalStatus == '3'">删除</el-button> -->
           </div>
           <slot name="tableColumn" :outerRow="scope.row" v-if="$slots.tableColumn"></slot>
         </template>

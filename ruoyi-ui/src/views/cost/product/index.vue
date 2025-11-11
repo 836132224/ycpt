@@ -51,7 +51,7 @@
       </el-col>
     </el-row>
     <productTable @selection-change="handleSelectionChange" ref="productTableRef" v-model:queryParams="queryParams"
-      @handleUpdate="handleUpdate" @delete="handleDelete" v-model:apiName="apiName">
+      @handleUpdate="handleUpdate" @delete="handleDelete" @handleCopy="handleCopy" v-model:apiName="apiName">
     </productTable>
     <el-dialog :title="title" v-model="open" width="90%" append-to-body draggable destroy-on-close>
       <el-form ref="productRef" :model="form" :rules="rules" label-width="100px"
@@ -288,7 +288,13 @@ function submitForm () {
     }
   });
 }
-
+function handleCopy (row) {
+  cancelForm();
+  getProduct(row.id).then(response => {
+    productInfo.value.form = response.data;
+    productInfo.value.form.costEstimationProductFileList = []
+  });
+}
 /** 删除按钮操作 */
 function handleDelete (row) {
   const isDel = ids.value.some(res => res.approveStatus == 1)

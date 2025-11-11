@@ -60,7 +60,8 @@
       <div style="display: flex;flex-direction: column;">
         <productTable @selection-change="handleSelectionProd" ref="productTableRef"
           v-model:queryParams="productInfo.queryParams" :isDelete="false" v-model:apiName="apiName"
-          @handleUpdate="handleUpdateProduct" @delete="handleDeleteProduct" v-model:height="height">
+          @handleUpdate="handleUpdateProduct" @delete="handleDeleteProduct" @handleCopy="handleCopyProduct"
+          v-model:height="height">
         </productTable>
         <div style="align-self: end;margin-top: 10px;">
           <el-button type="primary" @click="saveForm" :loading="submitLoading">提 交</el-button>
@@ -460,6 +461,12 @@ function handleUpdateProduct (row) {
     productInfo.value.form = response.data;
   });
 }
-
+function handleCopyProduct (row) {
+  cancelForm();
+  getProduct(row.id).then(response => {
+    productInfo.value.form = response.data;
+    productInfo.value.form.costEstimationProductFileList = []
+  });
+}
 
 </script>
