@@ -289,18 +289,20 @@ function submitForm () {
   });
 }
 function handleCopy (row) {
-  cancelForm();
+  reset();
   getProduct(row.id).then(response => {
-    productInfo.value.form = response.data;
-    productInfo.value.form.createTime = null
-    productInfo.value.form.updateTime = null
-    productInfo.value.form.updateBy = null
-    productInfo.value.form.id = null
-    productInfo.value.form.createBy = null
-    productInfo.value.form.specs = null
-    productInfo.value.form.msrp = null
-    productInfo.value.form.msrpRange = null
-    productInfo.value.form.costEstimationProductFileList = []
+    form.value = response.data;
+    form.value.createTime = null
+    form.value.updateTime = null
+    form.value.updateBy = null
+    form.value.id = null
+    form.value.createBy = null
+    form.value.specs = null
+    form.value.msrp = null
+    form.value.msrpRange = null
+    form.value.costEstimationProductFileList = []
+    open.value = true;
+    title.value = "添加产品基本信息";
   });
 }
 /** 删除按钮操作 */

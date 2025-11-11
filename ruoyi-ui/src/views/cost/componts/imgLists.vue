@@ -56,10 +56,11 @@ watch(() => fileList.value, async (newVal, oldVal) => {
       ...item,
       filePath: await proxy.createBlobUrl(item.filePath)
     }))
-  );
+  ).finally(() => {
+    loading.value = false
+  })
   if (mappedItems.length > 0) {
     fileListFamat.value = mappedItems;
-    loading.value = false
   }
 }, { deep: true, immediate: true })
 

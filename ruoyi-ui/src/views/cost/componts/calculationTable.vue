@@ -131,7 +131,7 @@ const approvalList = ref([
   { label: '已提交', value: '1' },
 ])
 const columnList = ref([
-  { label: '测算提交时间', prop: 'createTime', formatter: (v) => parseTime(v, '{y}-{m}-{d}'), width: 120 },
+  // { label: '测算提交时间', prop: 'createTime', formatter: (v) => parseTime(v, '{y}-{m}-{d}'), width: 120 },
   { label: '生产企业', prop: 'subject', formatter: (v) => subject.value.find(item => item.value == v)?.label },
   { label: '产品编码', prop: 'productCode', formatter: (v) => v, width: 200 },
   { label: '产品名称', prop: 'productName', formatter: (v) => v, width: 200 },
@@ -171,7 +171,7 @@ watch(() => queryParams.value, (newVal) => {
   if (newVal?.params && newVal?.params?.approvalNode != 5) {
     if (newVal?.params?.approvalNode == 1) {
       columnList.value = [
-        { label: '测算提交时间', prop: 'createTime', formatter: (v) => parseTime(v, '{y}-{m}-{d}'), width: 120 },
+        // { label: '测算提交时间', prop: 'createTime', formatter: (v) => parseTime(v, '{y}-{m}-{d}'), width: 120 },
         { label: '生产企业', prop: 'subject', formatter: (v) => subject.value.find(item => item.value == v)?.label },
         { label: '产品编码', prop: 'productCode', formatter: (v) => v, width: 200 },
         { label: '产品名称', prop: 'productName', formatter: (v) => v, width: 200 },
@@ -186,7 +186,7 @@ watch(() => queryParams.value, (newVal) => {
       return
     }
     columnList.value = [
-      { label: '测算提交时间', prop: 'createTime', formatter: (v) => parseTime(v, '{y}-{m}-{d}'), width: 120 },
+      // { label: '测算提交时间', prop: 'createTime', formatter: (v) => parseTime(v, '{y}-{m}-{d}'), width: 120 },
       { label: '生产企业', prop: 'subject', formatter: (v) => subject.value.find(item => item.value == v)?.label },
       { label: '产品编码', prop: 'productCode', formatter: (v) => v, width: 200 },
       { label: '产品名称', prop: 'productName', formatter: (v) => v, width: 200 },
