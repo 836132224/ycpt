@@ -172,12 +172,20 @@ public class CostEstimationApprovalMainController extends BaseController {
                 response.sendRedirect(targetUrl);
             } else {
                 // 4. 构建重定向URL（双层编码确保飞书URL安全）
-                String targetUrl = String.format(
+//                String targetUrl = String.format(
+//                        "https://applink.feishu.cn/client/web_url/open?app_id=" + config.getAppId() + "&url=%s",
+//                        URLEncoder.encode(
+//                                "https://yc.xajuzi.com/cost/resultprice",
+//                                StandardCharsets.UTF_8.toString()
+//                        )
+                //测算基本信息页面
+                    String targetUrl = String.format(
                         "https://applink.feishu.cn/client/web_url/open?app_id=" + config.getAppId() + "&url=%s",
                         URLEncoder.encode(
-                                "https://yc.xajuzi.com/cost/resultprice",
+                                "https://yc.xajuzi.com/cost/calculation",
                                 StandardCharsets.UTF_8.toString()
                         )
+
                 );
                 response.sendRedirect(targetUrl);
             }
