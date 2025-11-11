@@ -1,10 +1,5 @@
 package com.ruoyi.approvallog.service.impl;
 
-import java.math.BigDecimal;
-import java.security.cert.TrustAnchor;
-import java.text.SimpleDateFormat;
-import java.util.*;
-
 import com.alibaba.fastjson2.JSONObject;
 import com.ruoyi.approvallog.domain.PriceApprovalLog;
 import com.ruoyi.approvallog.mapper.PriceApprovalLogMapper;
@@ -15,18 +10,19 @@ import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.common.utils.SecurityUtils;
 import com.ruoyi.feishu.config.FeishuConfig;
 import com.ruoyi.feishu.service.FeishuApprovalService;
-import com.ruoyi.pricecontract.domain.PriceContractApplicationMain;
-import com.ruoyi.pricecontract.service.IPriceContractApplicationMainService;
 import com.ruoyi.pricecontractson.domain.PriceContractApplicationSon;
 import com.ruoyi.pricecontractson.service.IPriceContractApplicationSonService;
 import com.ruoyi.system.mapper.SysUserMapper;
 import lombok.extern.slf4j.Slf4j;
-import netscape.javascript.JSObject;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.*;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
+
+import java.math.BigDecimal;
+import java.text.SimpleDateFormat;
+import java.util.*;
 
 /**
  * 流程审批日志Service业务层处理
@@ -167,7 +163,10 @@ public class PriceApprovalLogServiceImpl implements IPriceApprovalLogService
             //审批意见
             PriceContractApplicationSon priceContractApplicationSon = new PriceContractApplicationSon();
             priceContractApplicationSon.setId(Long.valueOf(detailId));
-            priceContractApplicationSon.setGrossMargin(grossMargin);
+            // 如果毛利率不为空,并且不为0，则更新毛利率
+            if (grossMargin != null && !BigDecimal.ZERO.equals(grossMargin)) {
+                priceContractApplicationSon.setGrossMargin(grossMargin);
+            }
             priceContractApplicationSon.setGrossMarginEvaluation(grossMarginEvaluation);
             //毛利率审批意见
             priceContractApplicationSon.setDef1(jsonObject.getString("def1"));
@@ -222,7 +221,12 @@ public class PriceApprovalLogServiceImpl implements IPriceApprovalLogService
 
             PriceContractApplicationSon priceContractApplicationSon = new PriceContractApplicationSon();
             priceContractApplicationSon.setId(Long.valueOf(detailId));
-            priceContractApplicationSon.setGrossMargin(grossMargin);
+
+            // 如果毛利率不为空,并且不为0，则更新毛利率
+            if (grossMargin != null && !BigDecimal.ZERO.equals(grossMargin)) {
+                priceContractApplicationSon.setGrossMargin(grossMargin);
+            }
+
             priceContractApplicationSon.setGrossMarginEvaluation(grossMarginEvaluation);
             //毛利率审批意见
             priceContractApplicationSon.setDef1(jsonObject.getString("def1"));
