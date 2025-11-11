@@ -172,6 +172,8 @@
 </template>
 
 <script setup name="Resultprice">
+import { useRoute } from 'vue-router'
+import { getCurrentInstance, reactive, ref, toRefs, watch } from "vue";
 import { listMain, updateMain } from "@/api/cost/calculation/main.js";
 import { addResultprice, updateResultprice } from "@/api/cost/resultprice";
 import { kjSubmit } from "@/api/cost/index";
@@ -179,7 +181,7 @@ import calculationTable from "../componts/calculationTable.vue";
 import addPrice from "./itemvue.vue";
 const { proxy } = getCurrentInstance();
 
-
+const route = useRoute()
 const open = ref(false);
 const loading = ref(true);
 const showSearch = ref(true);
@@ -225,7 +227,14 @@ const data = reactive({
 });
 
 const { queryParams, form, rules } = toRefs(data);
-
+watch(() => route.params.approvalNo, (newVal, oldVal) => {
+  console.log(route, route.params.approvalNo, 'watch');
+  if (newVal) {
+    queryParams.value.pageNum = 1;
+    queryParams.value.approvalNo = newVal;
+    tableRef.value?.getList();
+  }
+}, { deep: true, immediate: true })
 
 /** 搜索按钮操作 */
 function handleQuery () {
