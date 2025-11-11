@@ -865,7 +865,9 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
             }
         } else if (costEstimationApprovalMain.getHasSecond().equals("1")) {
             //4、获取自定义审批编号
-            long approvalNo = IdGenerator.generateTimestampWithRandom(4);
+            //long approvalNo = IdGenerator.generateTimestampWithRandom(4);
+            String approvalNo = redisSequenceGenerator.generateId();
+
             costEstimationApprovalMain.setApprovalNo(String.valueOf(approvalNo));
             costEstimationApprovalMain.setApprovalStatus("1");
             costEstimationApprovalMain.setCreateBy(SecurityUtils.getUsername());
