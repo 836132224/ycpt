@@ -177,7 +177,7 @@ public class CostEstimationApprovalMainController extends BaseController {
                         "https://applink.feishu.cn/client/web_url/open?app_id=" + config.getAppId() + "&url=%s",
                         URLEncoder.encode(
                                 String.format(
-                                "https://yc.xajuzi.com/cost/resultprice/%s",
+                                "https://yc.xajuzi.com/cost/resultprice?approvalNo=%s",
                                         approvalNo
                                 ),
                                 StandardCharsets.UTF_8.toString()
@@ -191,7 +191,7 @@ public class CostEstimationApprovalMainController extends BaseController {
                         "https://applink.feishu.cn/client/web_url/open?app_id=" + config.getAppId() + "&url=%s",
                         URLEncoder.encode(
                                 String.format(
-                                "https://yc.xajuzi.com/cost/calculation/%s",
+                                "https://yc.xajuzi.com/cost/calculation?approvalNo=%s",
                                         approvalNo
                                 ),
                                 StandardCharsets.UTF_8.toString()
