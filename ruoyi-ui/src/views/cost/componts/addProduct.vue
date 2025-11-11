@@ -24,7 +24,8 @@
       <el-col :span="6">
         <el-form-item label="规格" prop="specs">
           <el-tooltip class="box-item" effect="customized"
-            content="请清晰、准确地描述产品规格。格式范例：50g/瓶/盒，25g*5片/盒，（650mg+20ml）*7片/盒" placement="top">
+            content="请清晰、准确地描述产品规格。格式范例如：50g/瓶/盒、25g*5片/盒、（650mg+20ml）*7片/盒，一个产品仅限填写一种规格，如需填写多种规格，请继续添加产品。"
+            placement="top">
             <el-input v-model.trim="formModel.specs" placeholder="请输入规格" clearable />
           </el-tooltip>
         </el-form-item>
