@@ -221,8 +221,8 @@ const data = reactive({
 });
 
 const { queryParams } = toRefs(data);
-watch(() => route.params.approvalNo, (newVal, oldVal) => {
-  console.log(route, route.params.approvalNo, 'watch');
+watch(() => route.query.approvalNo, (newVal, oldVal) => {
+  console.log(route, route.query.approvalNo, 'watch');
   if (newVal) {
     queryParams.value.pageNum = 1;
     queryParams.value.approvalNo = newVal;
