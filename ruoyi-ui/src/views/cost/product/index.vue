@@ -292,6 +292,14 @@ function handleCopy (row) {
   cancelForm();
   getProduct(row.id).then(response => {
     productInfo.value.form = response.data;
+    productInfo.value.form.createTime = null
+    productInfo.value.form.updateTime = null
+    productInfo.value.form.updateBy = null
+    productInfo.value.form.id = null
+    productInfo.value.form.createBy = null
+    productInfo.value.form.specs = null
+    productInfo.value.form.msrp = null
+    productInfo.value.form.msrpRange = null
     productInfo.value.form.costEstimationProductFileList = []
   });
 }
