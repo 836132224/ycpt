@@ -104,13 +104,18 @@ public class CostEstimationApprovalMainController extends BaseController {
         List<String> roleKeyList = new ArrayList<>();
         for (SysRole role : roles) {
             String roleKey = role.getRoleKey();
-            roleKeyList.add(roleKey);
+            String[] roleKeys = roleKey.split(",");
+            for (String key : roleKeys) {
+                roleKeyList.add(key);
+            }
         }
         if (roleKeyList.contains("yumi,product_leader")) {
             log.info("包含yumi,product_leader");
         } else {
             log.info("不包含yumi,product_leader");
         }
+
+        System.out.println(roleKeyList.contains("financialanalysismanager"));
         return AjaxResult.success(sysUser);
     }
 
@@ -143,7 +148,10 @@ public class CostEstimationApprovalMainController extends BaseController {
             List<String> roleKeys = new ArrayList<>();
             for (SysRole role : roles) {
                 String roleKey = role.getRoleKey();
-                roleKeys.add(roleKey);
+                String[] spitRoleKeys = roleKey.split(",");
+                for (String key : spitRoleKeys) {
+                    roleKeys.add(key);
+                }
             }
             log.info("角色Key：{}", roleKeys);
             LoginUser loginUser = new LoginUser();
@@ -156,7 +164,7 @@ public class CostEstimationApprovalMainController extends BaseController {
             }
             String userName = user.getUserName();
             log.info("用户名: {}", userName);
-            if (roleKeys.contains("yumi,product_leader")) {
+            if (roleKeys.contains("yumi") || roleKeys.contains("product_leader")) {
                 // 4. 构建重定向URL（双层编码确保飞书URL安全）
                 String targetUrl = String.format(
                         "https://applink.feishu.cn/client/web_url/open?app_id=" + config.getAppId() + "&url=%s",
