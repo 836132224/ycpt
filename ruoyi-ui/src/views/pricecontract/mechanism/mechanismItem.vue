@@ -346,7 +346,7 @@ const allColumns = [
 const filteredColumns = computed(() => {
   return allColumns.filter(col => {
     const hasPermission = userStore.permissions.includes(`disable:PriceContractApplicationSon:${col.info}`) || userStore.permissions.includes(`disable:PriceContractApplicationGrandson:${col.info}`);
-    if (mainForm.value.terminalSalesArea == 2) return col.visible[mainForm.value.channel] && !hasPermission && col.info != 'distributorGrossMarginGuarantee' && col.info != 'channelPartnerGrossMarginGuarantee' && col.info != 'minPriceForGmg'
+    if (mainForm.value.terminalSalesArea == 2) return col.visible[mainForm.value.channel] && !hasPermission
     return col.visible[mainForm.value.channel] && !hasPermission
   })
 });

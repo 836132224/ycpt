@@ -386,7 +386,7 @@ const allColumns = [
 const filteredColumns = computed(() => {
   return allColumns.filter(col => {
     const hasPermission = userStore.permissions.includes(`disable:PriceContractApplicationSon:${col.prop}`)
-    if (mainForm.value.terminalSalesArea == 2) return col.visible[mainForm.value.channel] && !hasPermission && col.prop != 'distributorGrossMarginGuarantee' && col.prop != 'channelPartnerGrossMarginGuarantee' && col.prop != 'minPriceForGmg' && col.prop != 'secondHandPriceEvaluation' && col.prop != 'secondHandPriceSum'
+    if (mainForm.value.terminalSalesArea == 2) return col.visible[mainForm.value.channel] && !hasPermission
     return col.visible[mainForm.value.channel] && !hasPermission
   })
 });
@@ -411,7 +411,7 @@ const tableColumns = [
 const filterColumns = computed(() => {
   return tableColumns.filter(col => {
     const hasPermission = userStore.permissions.includes(`disable:PriceContractApplicationGrandson:${col.prop}`)
-    if (mainForm.value.terminalSalesArea == 2) return col.visible[mainForm.value.channel] && !hasPermission && col.prop != 'secondHandPrice'
+    if (mainForm.value.terminalSalesArea == 2) return col.visible[mainForm.value.channel] && !hasPermission
     return col.visible[mainForm.value.channel] && !hasPermission
   })
 });
