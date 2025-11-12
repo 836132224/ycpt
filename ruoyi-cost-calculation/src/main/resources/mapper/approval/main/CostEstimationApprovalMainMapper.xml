@@ -96,7 +96,7 @@
                 and detail.del_flag = '0'
                 and flow.del_flag = '0'
                 where 1=1
-                and flow.approval_node = #{params.approvalNode}
+                and FIND_IN_SET(flow.approval_node,#{params.approvalNode})
                 and flow.login_name = #{params.loginName}
                 )
                 <!-- 数据范围过滤 -->
