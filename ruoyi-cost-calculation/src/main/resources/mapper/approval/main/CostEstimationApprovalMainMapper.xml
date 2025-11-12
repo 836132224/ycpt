@@ -126,6 +126,7 @@
                 <if test="  @org.apache.commons.lang3.StringUtils@containsIgnoreCase(params.dataScopeRoles, 'cost_result')
                     or @org.apache.commons.lang3.StringUtils@containsIgnoreCase(params.dataScopeRoles, 'product_leader')
                     or @org.apache.commons.lang3.StringUtils@containsIgnoreCase(params.dataScopeRoles, 'quotation')
+                    or @org.apache.commons.lang3.StringUtils@containsIgnoreCase(params.dataScopeRoles, 'formula')
                     or @org.apache.commons.lang3.StringUtils@containsIgnoreCase(params.dataScopeRoles, 'admin')
                     or @org.apache.commons.lang3.StringUtils@containsIgnoreCase(params.dataScopeRoles, 'systemManager')">
                     ${params.dataScope}
