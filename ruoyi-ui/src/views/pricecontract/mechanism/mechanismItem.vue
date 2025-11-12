@@ -95,6 +95,7 @@
             </div>
             <div v-else> {{ value.formatter(scope.row[value.prop]) }} </div>
           </div>
+          <!-- 毛利率审批意见 -->
           <div v-else-if="value.prop == 'parent_grossMarginEvaluation'">
             <div v-if="isShowSubmitButton && !(userStore.permissions.includes(`disable:PriceContractApplicationSon:grossMargin`) ||
               userStore.permissions.includes(`disable:PriceContractApplicationExportDTO:grossMargin`))">
@@ -102,7 +103,8 @@
                 inactive-value="2" @change="handleEvaluationChange(scope.row)" />
               <div> {{ value.formatter(scope.row[value.prop]) }} </div>
             </div>
-            <div v-else> {{ value.formatter(scope.row[value.prop]) }} </div>
+            <div v-else> {{ scope.row[value.prop] != '' ?
+              value.formatter(scope.row[value.prop]) : '' }} </div>
           </div>
           <div v-else-if="value.prop == 'parent_def1'">
             <el-input v-model="scope.row.parent_def1" type="textarea" placeholder="请输入意见"
@@ -344,7 +346,7 @@ const allColumns = [
 const filteredColumns = computed(() => {
   return allColumns.filter(col => {
     const hasPermission = userStore.permissions.includes(`disable:PriceContractApplicationSon:${col.info}`) || userStore.permissions.includes(`disable:PriceContractApplicationGrandson:${col.info}`);
-    if (mainForm.value.terminalSalesArea == 2) return col.visible[mainForm.value.channel] && !hasPermission && col.info != 'distributorGrossMarginGuarantee' && col.info != 'channelPartnerGrossMarginGuarantee' && col.info != 'minPriceForGmg' && col.info != 'secondHandPriceEvaluation' && col.info != 'secondHandPrice' && col.info != 'secondHandPriceSum'
+    if (mainForm.value.terminalSalesArea == 2) return col.visible[mainForm.value.channel] && !hasPermission && col.info != 'distributorGrossMarginGuarantee' && col.info != 'channelPartnerGrossMarginGuarantee' && col.info != 'minPriceForGmg'
     return col.visible[mainForm.value.channel] && !hasPermission
   })
 });
@@ -383,10 +385,10 @@ function getDetailInfo () {
       item.parent_grossMargin = Number(item.parent_grossMargin * 100).toFixed(1)
       if (item.parent_flag == '1' || item.parent_flag == '') {
         item.parent_judgmentResult = item.parent_judgmentResult ? item.parent_judgmentResult : '1'
-        item.parent_grossMarginEvaluation = item.parent_grossMarginEvaluation ? item.parent_grossMarginEvaluation : '1'
+        item.parent_grossMarginEvaluation = item.parent_grossMarginEvaluation ? item.parent_grossMarginEvaluation : ''
       } else {
         item.parent_judgmentResult = item.parent_judgmentResult ? item.parent_judgmentResult : '2'
-        item.parent_grossMarginEvaluation = item.parent_grossMarginEvaluation ? item.parent_grossMarginEvaluation : '2'
+        item.parent_grossMarginEvaluation = item.parent_grossMarginEvaluation ? item.parent_grossMarginEvaluation : ''
       }
     })
     console.log(mechanismList.value);
