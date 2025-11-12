@@ -144,7 +144,7 @@
 
     <!-- 导入对话框 -->
     <el-dialog :title="fileForm.title" v-model="fileForm.open" width="400px" append-to-body draggable destroy-on-close
-      :close-on-click-modal="false">
+      :close-on-click-modal="false" :before-close="handleCloseT">
       <el-upload ref="uploadFileRef" :limit="1" accept=".xlsx, .xls" :headers="fileForm.headers"
         :action="fileForm.url + '?updateSupport=' + (fileForm.updateSupport ? 1 : 0) + '&channel=' + mainForm.channel"
         :disabled="fileForm.isUploading" :on-progress="handleProgress" :on-success="handleSuccess"
@@ -796,6 +796,12 @@ function handleError (error, uploadFile, uploadFiles) {
   proxy.$modal.msgError(error.msg);
   fileForm.value.isUploading = false;
   fileFormLoading.value = false;
+}
+function handleCloseT () {
+  fileForm.value.open = false
+  fileForm.value.isUploading = false;
+  fileFormLoading.value = false;
+  proxy.$refs["uploadFileRef"].clearFiles();
 }
 async function importTemp () {
   if (mainForm.value.channel == '1') {
