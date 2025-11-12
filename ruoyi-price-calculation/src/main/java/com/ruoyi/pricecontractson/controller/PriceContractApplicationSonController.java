@@ -8,6 +8,7 @@ import com.ruoyi.common.core.page.TableDataInfo;
 import com.ruoyi.common.enums.BusinessType;
 import com.ruoyi.common.utils.poi.ExcelUtil;
 import com.ruoyi.materialarchive.domain.MaterialArchive;
+import com.ruoyi.materialarchive.mapper.MaterialArchiveMapper;
 import com.ruoyi.materialarchive.service.IMaterialArchiveService;
 import com.ruoyi.pricecontractgrandson.domain.PriceContractApplicationGrandsonImport;
 import com.ruoyi.pricecontractson.domain.PriceContractApplicationSon;
@@ -46,6 +47,10 @@ public class PriceContractApplicationSonController extends BaseController
 
     @Autowired
     private IMaterialArchiveService materialArchiveService;
+
+    @Autowired
+    private MaterialArchiveMapper materialArchiveMapper;
+
 
     @Autowired
     private IPriceControlRuleService priceControlRuleService;
@@ -231,8 +236,11 @@ public class PriceContractApplicationSonController extends BaseController
 
                 // 使用缓存获取 MaterialArchive
                 MaterialArchive materialArchive = materialCache.computeIfAbsent(productCode, code ->
-                        materialArchiveService.selectAllByCode(code).stream().findFirst().orElse(null)
+                        // materialArchiveService.selectAllByCode(code).stream().findFirst().orElse(null)
+
+                        materialArchiveMapper.selectAllByCode(code).stream().findFirst().orElse(null)
                 );
+
                 if (materialArchive != null && materialArchive.getInventoryCost() != null && !StringUtils.isBlank(materialArchive.getInventoryCost().toString())) {
                     grandson.setProductName(materialArchive.getInventoryName());
                     grandson.setProductSpec(materialArchive.getInventorySpec());
