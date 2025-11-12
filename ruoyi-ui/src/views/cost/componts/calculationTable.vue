@@ -211,6 +211,7 @@ const filteredColumns = computed(() => {
 });
 async function getList () {
   loading.value = true;
+  console.log(queryParams.value, 'query');
   apiName.value(queryParams.value).then(response => {
     mainList.value = response.rows;
     // if (!isEdit.value) calcSpans()

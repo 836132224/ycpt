@@ -226,6 +226,7 @@ watch(() => route.query.approvalNo, (newVal, oldVal) => {
   if (newVal) {
     queryParams.value.pageNum = 1;
     queryParams.value.approvalNo = newVal;
+    queryParams.value.params.approvalNode = '1,2,3,4,5'
     tableRef.value?.getList();
   }
 }, { deep: true, immediate: true })
