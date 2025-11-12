@@ -493,12 +493,12 @@ public class FeishuApprovalServiceImpl implements FeishuApprovalService {
         //终端销售渠道
         String saleChannelValue = String.valueOf(params.get("terminalSalesArea"));
 //        String saleChannelValue = "境内";
-        JSONObject saleChannel = new JSONObject();
-        saleChannel.put("id", "widget17610087768940001");
-        saleChannel.put("name", "终端销售渠道");
-        saleChannel.put("type", "input");
-        saleChannel.put("value", saleChannelValue);
-        formData.add(saleChannel);
+//        JSONObject saleChannel = new JSONObject();
+//        saleChannel.put("id", "widget17610087768940001");
+//        saleChannel.put("name", "终端销售渠道");
+//        saleChannel.put("type", "input");
+//        saleChannel.put("value", saleChannelValue);
+//        formData.add(saleChannel);
 
         //跳转链接
         JSONObject urlObject = new JSONObject();
