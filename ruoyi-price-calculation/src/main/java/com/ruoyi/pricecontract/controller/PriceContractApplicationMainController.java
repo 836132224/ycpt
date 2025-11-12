@@ -98,8 +98,6 @@ public class PriceContractApplicationMainController extends BaseController {
     @Autowired
     private FeishuApprovalService feishuApprovalService;
 
-    @Autowired
-    private ApprovalNumberUtil approvalNumberUtil;
 
     @Autowired
     private SequenceGenerator sequenceGenerator;
@@ -133,9 +131,6 @@ public class PriceContractApplicationMainController extends BaseController {
 
     @Autowired
     private IPriceApprovalLogService priceApprovalLogService;
-
-    @Autowired
-    private ISysDeptService sysDeptService;
 
     @Autowired
     private IPriceGrossprotectPercentMappingService priceGrossprotectPercentMappingService;

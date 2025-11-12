@@ -324,23 +324,37 @@ public class CostEstimationApprovalMainController extends BaseController {
                     dto.getInstanceCode());
             //更新审批状态
             List<CostEstimationApprovalDetailsFlow> costEstimationApprovalDetailsFlows = costEstimationApprovalDetailsFlowService.selectCostEstimationApprovalDetailsFlowListFor1(entity);
+            log.info("查询到 {} 条审批详情记录需要更新状态", costEstimationApprovalDetailsFlows.size());
+            int updatedCount = 0;
             for (CostEstimationApprovalDetailsFlow flow : costEstimationApprovalDetailsFlows) {
                 // 1表示通过
                 flow.setApprovalStatus(1L);
-                costEstimationApprovalDetailsFlowService.updateCostEstimationApprovalDetailsFlow(flow);
+                log.debug("准备更新flow字段值: {}", flow);
+                int result = costEstimationApprovalDetailsFlowService.updateCostEstimationApprovalDetailsFlow(flow);
+                if (result > 0) {
+                    updatedCount++;
+                }
+                log.debug("更新审批详情状态:id={}, result={}", flow.getId(), result);
             }
+            log.info("成功更新 {} 条审批详情记录状态", updatedCount);
             costEstimationApprovalMainService.sendMsgToKj(entity);
             CostEstimationApprovalMain costEstimationApprovalMain = new CostEstimationApprovalMain();
             costEstimationApprovalMain.setApprovalId(entity.getParams().get("instanceCode").toString());
             costEstimationApprovalMain.getParams().put("useDataScope", "false");
             List<CostEstimationApprovalMain> costEstimationApprovalMains = costEstimationApprovalMainService.selectCostEstimationApprovalMainList(costEstimationApprovalMain);
+            log.info("查询到 {} 条主审批记录需要更新状态", costEstimationApprovalMains.size());
+            int mainUpdatedCount = 0;
             for (CostEstimationApprovalMain main : costEstimationApprovalMains) {
                 //更新主表状态
                 //审批进行中
                 main.setDef5("1");
-                costEstimationApprovalMainService.updateCostEstimationApprovalMain(main);
+                int result = costEstimationApprovalMainService.updateCostEstimationApprovalMain(main);
+                if (result > 0) {
+                    mainUpdatedCount++;
+                }
+                log.debug("更新主审批状态:id={}, result={}", main.getId(), result);
             }
-
+            log.info("成功更新 {} 条主审批记录状态", mainUpdatedCount);
             return AjaxResult.success();
         } catch (Exception e) {
             return AjaxResult.error("审批失败: " + e.getMessage());
@@ -402,7 +416,7 @@ public class CostEstimationApprovalMainController extends BaseController {
     }
 
     /**
-     * 快捷提交接口
+     * 会计提交接口
      *
      * @param main 审批编号
      */
