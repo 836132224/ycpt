@@ -717,6 +717,10 @@ async function handlePreview (row) {
     officePreview.value.fileType = 'word';
   } else if (row.fileType.includes('pdf')) {
     officePreview.value.fileType = 'pdf';
+  } else if (row.fileType.includes('image')) {
+    officePreview.value.imageOpen = true
+    officePreview.value.currprevImg = [await proxy.createBlobUrl(row.filePath)]
+    return
   } else {
     proxy.$modal.msgError('暂不支持此文件格式预览');
     return
