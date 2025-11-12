@@ -212,6 +212,9 @@ const data = reactive({
     scene: null,
     hasSecond: null,
     approvalStatus: null,
+    params: {
+      approvalNode: null
+    },
     def1: null,
     def2: null,
     def3: null,
