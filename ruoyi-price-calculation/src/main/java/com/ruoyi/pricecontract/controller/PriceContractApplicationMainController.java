@@ -98,8 +98,6 @@ public class PriceContractApplicationMainController extends BaseController {
     @Autowired
     private FeishuApprovalService feishuApprovalService;
 
-    @Autowired
-    private ApprovalNumberUtil approvalNumberUtil;
 
     @Autowired
     private SequenceGenerator sequenceGenerator;
@@ -133,9 +131,6 @@ public class PriceContractApplicationMainController extends BaseController {
 
     @Autowired
     private IPriceApprovalLogService priceApprovalLogService;
-
-    @Autowired
-    private ISysDeptService sysDeptService;
 
     @Autowired
     private IPriceGrossprotectPercentMappingService priceGrossprotectPercentMappingService;
@@ -1409,9 +1404,10 @@ public class PriceContractApplicationMainController extends BaseController {
                 //返现金额
                 BigDecimal rebateCashAmount = son.getRebateCashAmount() == null ? BigDecimal.ZERO : son.getRebateCashAmount();
                 //经销商毛保比例
-                BigDecimal distributorGrossMarginGuarantee = son.getDistributorGrossMarginGuarantee();
+                BigDecimal distributorGrossMarginGuarantee = son.getDistributorGrossMarginGuarantee() == null ? BigDecimal.ZERO : son.getDistributorGrossMarginGuarantee();
                 //渠道商毛保比例
-                BigDecimal channelPartnerGrossMarginGuarantee = son.getChannelPartnerGrossMarginGuarantee();
+                BigDecimal channelPartnerGrossMarginGuarantee = son.getChannelPartnerGrossMarginGuarantee() == null? BigDecimal.ZERO : son.getChannelPartnerGrossMarginGuarantee();
+
                 //A价评估结果
                 String priceAEvaluation = son.getPriceAEvaluation();
                 //二手价评估结果
