@@ -73,7 +73,7 @@
               <el-input v-model.trim="form.rebateCashAmount" placeholder="请输入返现金额" type="number" :min="0" />
             </el-form-item>
           </el-col>
-          <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="12" v-if="mainForm.terminalSalesArea != '2'">
+          <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="12">
             <el-form-item label="经销商毛保比例" prop="distributorGrossMarginGuarantee">
               <el-input v-model.trim="form.distributorGrossMarginGuarantee" placeholder="请输入经销商毛保比例" type="number"
                 :min="0" :max="100">
@@ -83,7 +83,7 @@
               </el-input>
             </el-form-item>
           </el-col>
-          <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="12" v-if="mainForm.terminalSalesArea != '2'">
+          <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="12">
             <el-form-item label="渠道商毛保比例" prop="channelPartnerGrossMarginGuarantee">
               <el-input v-model.trim="form.channelPartnerGrossMarginGuarantee" placeholder="请输入渠道商毛保比例" type="number"
                 :min="0" :max="100">
@@ -141,9 +141,7 @@ const title = defineModel("title", "新增CSKA")
 const open = defineModel("open", false)
 const isShowRebateGoodsRatio = ref(false)
 const isShowcalculate = ref(false)
-const mainForm = ref({
-  terminalSalesArea: null,
-})
+const mainForm = ref({})
 const validateRoi = (rule, value, callback) => {
   const regex = /^(?:\d+(?:\.\d{1,2})?)?$/; // 正则表达式，匹配整数或两位小数
   if (!regex.test(value)) {

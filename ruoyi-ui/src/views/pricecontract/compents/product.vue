@@ -103,8 +103,7 @@
             </el-form-item>
 
           </el-col>
-          <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="12"
-            v-if="!(mainform.channel == '3' && mainform.terminalSalesArea == '2')">
+          <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="12" v-if="!(mainform.channel == '3')">
             <el-form-item label="二手价" prop="secondHandPrice">
               <el-input v-model.trim="form.secondHandPrice" placeholder="请输入二手价" disabled />
             </el-form-item>
@@ -137,7 +136,6 @@ const editForm = defineModel("editForm", {
 const emits = defineEmits(["submitForm"])
 const shouldShowContent = ref(false)
 const mainform = ref({
-  terminalSalesArea: null,
   channel: null,
 })
 const mainProform = ref({
@@ -282,7 +280,7 @@ async function handleChange () {
   } else {
     form.value.priceA = "0"
   }
-  if (!(mainform.value.channel == '3' && mainform.value.terminalSalesArea == '2')) {
+  if (!(mainform.value.channel == '3')) {
     form.value.secondHandPrice = String(res.rows[0].promotionPriceControl)
   } else {
     form.value.secondHandPrice = "0"
