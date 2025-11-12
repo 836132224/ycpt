@@ -231,6 +231,7 @@ function handleViewQuote (row) {
   console.log(row.def3);
   packPriceList.value.open = true;
   packPriceList.value.id = JSON.parse(row?.def3)?.id
+  packPriceList.value.info = row
   packPriceList.value.title = '查看内包材报价'
 }
 function handleAddPackPrice (list) {

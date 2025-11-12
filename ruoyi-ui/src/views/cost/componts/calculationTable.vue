@@ -148,7 +148,7 @@ const columnList = ref([
   { label: '需求场景', prop: 'scene', formatter: (v) => scene.value.find(item => item.value == v)?.label, width: 120 },
 ])
 const tableColumn = ref([
-  { label: '测算提交时间', prop: 'updateTime', formatter: (v) => parseTime(v, '{y}-{m}-{d}') },
+  { label: '测算提交时间', prop: 'createTime', formatter: (v) => parseTime(v, '{y}-{m}-{d}') },
   { label: '审批编号', prop: 'approvalNo', formatter: (v) => v },
   { label: '是否首次测算', prop: 'hasSecond', formatter: (v) => v == 1 ? '否' : '是' },
   {
