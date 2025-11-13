@@ -23,6 +23,34 @@
             </el-form-item>
           </el-col>
           <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="12">
+            <el-form-item label="配赠类型" prop="incentiveType">
+              <el-select v-model.trim="form.incentiveType" placeholder="请如实选择配赠类型" style="width: 100%" clearable>
+                <el-option v-for="item in offline_gift_type" :key="item.value" :label="item.label"
+                  :value="item.value" />
+              </el-select>
+            </el-form-item>
+          </el-col>
+          <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="12" v-if="form.incentiveType != '4'">
+            <el-form-item label="配赠比例" prop="incentiveRatio">
+              <div style="width: 100%;display: flex;align-items: center;">
+                <div v-if="isShowcalculate" style="flex: 1;width: 100%;display: flex;align-items: center;">
+                  <el-input type="number" v-model.trim="incentive1" @keyup.enter="calculateIncentiveRatio" :min="0" />
+                  <span style="margin: 0 1px;font-weight: 600;">:</span>
+                  <el-input type="number" v-model.trim="incentive2" @keyup.enter="calculateIncentiveRatio" :min="0" />
+                  <span style="margin: 0 1px;">=</span>
+                </div>
+                <el-input v-model.trim="form.incentiveRatio" type="number" :min="0" :max="100" style="flex: 1;">
+                  <template #suffix>
+                    %
+                  </template>
+                </el-input>
+                <el-button type="primary" link @click="isShowcalculate = !isShowcalculate">
+                  {{ isShowcalculate ? '返回' : '计算' }}
+                </el-button>
+              </div>
+            </el-form-item>
+          </el-col>
+          <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="12">
             <el-form-item label="返利方式" prop="rebateMethod">
               <el-select v-model.trim="form.rebateMethod" placeholder="请选择返利方式">
                 <el-option v-for="item in offline_rebate_method" :key="item.value" :label="item.label"
@@ -130,10 +158,13 @@
 import { getNameList, getCustomerList } from '@/api/mechanism'
 import { watch } from 'vue';
 const { proxy } = getCurrentInstance();
-const { offline_rebate_method } = proxy.useDict('offline_rebate_method');
+const { offline_rebate_method, offline_gift_type } = proxy.useDict('offline_rebate_method', 'offline_gift_type');
 const title = defineModel("title", "新增分销")
 const open = defineModel("open", false)
 const editForm = defineModel("editForm", {})
+const isShowcalculate = ref(false)
+const incentive1 = ref(null)
+const incentive2 = ref(null)
 const validateRoi = (rule, value, callback) => {
   const regex = /^(?:\d+(?:\.\d{1,2})?)?$/; // 正则表达式，匹配整数或两位小数
   if (!regex.test(value)) {
@@ -290,6 +321,12 @@ function emiteditDate (val) {
   form.value.rebateGoodsRatio = Number(form.value.rebateGoodsRatio * 100).toFixed(1)
   form.value.distributorGrossMarginGuarantee = Number(form.value.distributorGrossMarginGuarantee * 100).toFixed(1)
   form.value.channelPartnerGrossMarginGuarantee = Number(form.value.channelPartnerGrossMarginGuarantee * 100).toFixed(1)
+}
+function calculateIncentiveRatio () {
+  console.log(form.value.incentiveRatio);
+  if (incentive1.value && incentive2.value) {
+    form.value.incentiveRatio = ((Number(incentive1.value) / Number(incentive2.value)) * 100).toFixed(1)
+  }
 }
 defineExpose({
   resetForm,
