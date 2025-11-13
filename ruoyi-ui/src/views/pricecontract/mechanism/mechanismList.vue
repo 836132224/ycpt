@@ -80,6 +80,8 @@
           <el-button link type="primary" icon="Plus" @click="handleCancel(scope.row)"
             v-if="scope.row.finalJudgmentResult == '0' && (scope.row.createBy === userStore.userInfo.userName)">撤回</el-button>
           <el-button link type="primary" icon="Plus" @click="handleEdit(scope.row, 'copy')">复用</el-button>
+          <el-button link type="primary" icon="Delete" @click="handleRemove(scope.row, 'delete')"
+            v-if="(scope.row.finalJudgmentResult == '-1' || scope.row.finalJudgmentResult == '3' || scope.row.finalJudgmentResult == '6') && (scope.row.createBy === userStore.userInfo.userName)">删除</el-button>
         </template>
       </el-table-column>
     </el-table>
@@ -102,7 +104,7 @@
 </template>
 
 <script setup name="MechanismList">
-import { sonList, cancelApproval, getProgress } from "@/api/mechanism";
+import { sonList, cancelApproval, getProgress, deleteContract } from "@/api/mechanism";
 import { useRouter, useRoute } from 'vue-router';
 import useUserStore from '@/store/modules/user'
 import StepItem from '@/views/pricecontract/compents/stepItem.vue'
@@ -366,6 +368,21 @@ function handleEdit (row, type) {
       handleType: type
     }
   })
+}
+function handleRemove (row) {
+  proxy.$modal.confirm('确认删除该审批流的所有机制吗？', '提示', {
+    confirmButtonText: '确定',
+    cancelButtonText: '取消',
+    type: 'warning'
+  }).then(() => {
+    console.log(row);
+    deleteContract([row.mainId]).then(response => {
+      getList();
+      proxy.$modal.msgSuccess('删除成功');
+    })
+  }).catch(() => {
+    proxy.$modal.msgWarning('取消删除');
+  });
 }
 
 function handleCancel (row) {

@@ -24,8 +24,9 @@
           </el-col>
           <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="12">
             <el-form-item label="配赠类型" prop="incentiveType">
-              <el-select v-model.trim="form.incentiveType" placeholder="请如实选择配赠类型" style="width: 100%" clearable>
-                <el-option v-for="item in offline_gift_type" :key="item.value" :label="item.label"
+              <el-select v-model.trim="form.incentiveType" placeholder="请如实选择配赠类型" style="width: 100%" clearable
+                @change="handleChangeIncentiveType">
+                <el-option v-for="item in offline_gift_typeList" :key="item.value" :label="item.label"
                   :value="item.value" />
               </el-select>
             </el-form-item>
@@ -193,6 +194,7 @@ const data = reactive({
     appliedPromoMechanism: [{ required: true, message: '请输入申请终端销售机制-大促', trigger: 'blur' }],
     effectiveStartTime: [{ required: true, message: '请输入执行开始时间', trigger: 'change' }],
     effectiveEndTime: [{ required: true, message: '请输入执行结束时间', trigger: 'change' }],
+    incentiveType: [{ required: true, message: '请选择配赠类型', trigger: 'change' }],
   },
   form: {
     contractApplicationMainId: null,
@@ -232,7 +234,9 @@ const data = reactive({
 const emits = defineEmits(["submitForm"])
 
 const { rules, form } = toRefs(data);
-
+const offline_gift_typeList = computed(() => {
+  return offline_gift_type.value.filter(item => item.value != '3')
+})
 function submitForm () {
   proxy.$refs.sonRef.validate((valid) => {
     if (valid) {
@@ -326,6 +330,11 @@ function calculateIncentiveRatio () {
   console.log(form.value.incentiveRatio);
   if (incentive1.value && incentive2.value) {
     form.value.incentiveRatio = ((Number(incentive1.value) / Number(incentive2.value)) * 100).toFixed(1)
+  }
+}
+function handleChangeIncentiveType () {
+  if (form.value.incentiveType == '4') {
+    form.value.incentiveRatio = 0
   }
 }
 defineExpose({

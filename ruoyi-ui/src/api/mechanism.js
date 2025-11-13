@@ -95,3 +95,13 @@ export function getProgress(data) {
     params: data
   })
 }
+
+
+// /pricecontract/main/delete
+export function deleteContract(data) {
+  return request({
+    url: '/pricecontract/main/delete',
+    method: 'PUT',
+    data: data
+  })
+}
