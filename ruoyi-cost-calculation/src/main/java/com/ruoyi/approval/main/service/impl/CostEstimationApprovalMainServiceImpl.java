@@ -250,23 +250,27 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                         && !pmcaiwuStr.contains("yumi,product_leader")){
                     product.setCostEstimationProductFileList(new ArrayList<>());
                 }
-
-
-
-
-                List<CostEstimationApprovalDetailsFlow> flowList = (StringUtils.isNotBlank(approvalNode)&& !"null".equals(approvalNode))
-                        ? costEstimationApprovalDetailsFlowMapper.selectCostEstimationApprovalDetailsFlowList(
+                List<CostEstimationApprovalDetailsFlow> flowList = new ArrayList<>();
+                try {
+                     flowList = (StringUtils.isNotBlank(approvalNode)&& !"null".equals(approvalNode))
+                            ? costEstimationApprovalDetailsFlowMapper.selectCostEstimationApprovalDetailsFlowList(
                             new CostEstimationApprovalDetailsFlow() {{
                                 setApprovalDetailsId(detailsId);
                                 setApprovalNode(Long.valueOf(approvalNode));
-                        //        costEstimationApprovalMain.getParams().put("isManager", isManager);
-                        //        setParams(costEstimationApprovalMain.getParams());
+                                //        costEstimationApprovalMain.getParams().put("isManager", isManager);
+                                //        setParams(costEstimationApprovalMain.getParams());
                                 if("false".equals(isManager) && ("5".equals(approvalNode) || "6".equals(approvalNode))) {
                                     setLoginName(SecurityUtils.getUsername());
                                 }
                             }}
-                        )
-                        : new ArrayList<>();
+                    )
+                            : new ArrayList<>();
+                } catch (Exception e) {
+                    e.printStackTrace();
+                    log.info("审批状态不是数值,审批流数据置空跳过");
+                }
+
+
 
                 if (flowList != null && !flowList.isEmpty()) {
                     for (CostEstimationApprovalDetailsFlow flow : flowList) {

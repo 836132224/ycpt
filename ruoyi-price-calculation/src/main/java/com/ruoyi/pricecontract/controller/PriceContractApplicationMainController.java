@@ -2,7 +2,6 @@ package com.ruoyi.pricecontract.controller;
 
 import cn.hutool.core.util.IdUtil;
 import com.alibaba.fastjson2.JSONObject;
-import com.ruoyi.approvallog.domain.PriceApprovalLog;
 import com.ruoyi.approvallog.service.IPriceApprovalLogService;
 import com.ruoyi.common.annotation.Anonymous;
 import com.ruoyi.common.annotation.Log;
@@ -13,7 +12,6 @@ import com.ruoyi.common.core.domain.entity.SysUser;
 import com.ruoyi.common.core.domain.model.LoginUser;
 import com.ruoyi.common.core.page.TableDataInfo;
 import com.ruoyi.common.enums.BusinessType;
-import com.ruoyi.common.utils.ApprovalNumberUtil;
 import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.common.utils.SecurityUtils;
 import com.ruoyi.common.utils.poi.ExcelUtil;
@@ -44,7 +42,6 @@ import com.ruoyi.pricecontrolrule.domain.PriceControlRule;
 import com.ruoyi.pricecontrolrule.service.IPriceControlRuleService;
 import com.ruoyi.pricegrossprotect.domain.PriceGrossprotectPercentMapping;
 import com.ruoyi.pricegrossprotect.service.IPriceGrossprotectPercentMappingService;
-import com.ruoyi.system.service.ISysDeptService;
 import com.ruoyi.system.service.ISysDictDataService;
 import com.ruoyi.system.service.ISysDictTypeService;
 import com.ruoyi.system.service.ISysUserService;
@@ -511,7 +508,7 @@ public class PriceContractApplicationMainController extends BaseController {
     @Log(title = "合同价格申请主表", businessType = BusinessType.EXPORT)
     @PostMapping("/export")
     public void export(HttpServletResponse response, PriceContractApplicationGrandson priceContractApplicationGrandson){
-        startPage();
+        // startPage();
         List<PriceContractApplicationGrandson> grandsonList = priceContractApplicationGrandsonService.selectdetailList(priceContractApplicationGrandson);
         for (int i = 0; i < grandsonList.size(); i++) {
             PriceContractApplicationGrandson grandson = grandsonList.get(i);
