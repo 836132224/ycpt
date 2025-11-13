@@ -491,7 +491,7 @@ public class FeishuApprovalServiceImpl implements FeishuApprovalService {
         formData.add(channel);
 
         //终端销售渠道
-        String saleChannelValue = String.valueOf(params.get("terminalSalesArea"));
+//        String saleChannelValue = String.valueOf(params.get("terminalSalesArea"));
 //        String saleChannelValue = "境内";
 //        JSONObject saleChannel = new JSONObject();
 //        saleChannel.put("id", "widget17610087768940001");
