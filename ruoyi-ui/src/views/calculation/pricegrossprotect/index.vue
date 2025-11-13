@@ -43,7 +43,11 @@
       height="calc(100vh - 400px)">
       <el-table-column type="selection" width="55" align="center" />
       <el-table-column v-for="value in tableColumns" :key="value.prop" :prop="value.prop" :label="value.label"
-        :width="value.width" show-overflow-tooltip align="center" :fixed="value.fixed" />
+        :width="value.width" show-overflow-tooltip align="center" :fixed="value.fixed">
+        <template #default="scope">
+          {{ value.formatter(scope.row[value.prop]) }}
+        </template>
+      </el-table-column>
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width" fixed="right" width="180">
         <template #default="scope">
           <el-button link type="primary" icon="Edit" @click="handleUpdate(scope.row)"
@@ -61,25 +65,36 @@
     <el-dialog :title="title" v-model="open" width="500px" append-to-body>
       <el-form ref="mappingRef" :model="form" :rules="rules" label-width="120px">
         <el-form-item label="客户编码" prop="customerCode">
-          <el-input v-model="form.customerCode" placeholder="请输入客户编码" :disabled="isUpdateForm" />
+          <el-input v-model.trim="form.customerCode" placeholder="请输入客户编码" :disabled="isUpdateForm" />
         </el-form-item>
         <el-form-item label="客户名称" prop="customerName">
-          <el-input v-model="form.customerName" placeholder="请输入客户名称" />
+          <el-input v-model.trim="form.customerName" placeholder="请输入客户名称" />
         </el-form-item>
         <el-form-item label="渠道" prop="channel">
-          <el-input v-model="form.channel" placeholder="请输入渠道" />
+          <el-select v-model="form.channel" placeholder="请选择渠道" clearable>
+            <el-option v-for="dict in price_contract_channel" :key="dict.value" :label="dict.label"
+              :value="dict.value"></el-option>
+          </el-select>
         </el-form-item>
         <el-form-item label="规则" prop="rule">
-          <el-input v-model="form.rule" placeholder="请输入规则" />
+          <el-input v-model.trim="form.rule" placeholder="请输入规则" />
         </el-form-item>
         <el-form-item label="客户简称" prop="customerSimpleName">
-          <el-input v-model="form.customerSimpleName" placeholder="请输入客户简称" />
+          <el-input v-model.trim="form.customerSimpleName" placeholder="请输入客户简称" />
         </el-form-item>
         <el-form-item label="经销商毛保比例" prop="dealerGrossPercent">
-          <el-input v-model="form.dealerGrossPercent" placeholder="请输入经销商毛保比例" />
+          <el-input v-model.trim="form.dealerGrossPercent" placeholder="请输入经销商毛保比例" type="number">
+            <template #suffix>
+              %
+            </template>
+          </el-input>
         </el-form-item>
         <el-form-item label="渠道商毛保比例" prop="channelGrossPercent">
-          <el-input v-model="form.channelGrossPercent" placeholder="请输入渠道商毛保比例" />
+          <el-input v-model.trim="form.channelGrossPercent" placeholder="请输入渠道商毛保比例" type="number">
+            <template #suffix>
+              %
+            </template>
+          </el-input>
         </el-form-item>
       </el-form>
       <template #footer>
@@ -122,7 +137,7 @@ import { getToken } from "@/utils/auth";
 import { listMapping, getMapping, delMapping, addMapping, updateMapping } from "@/api/pricegrossprotect/pricegrossprotect.js";
 
 const { proxy } = getCurrentInstance();
-
+const { price_contract_channel } = proxy.useDict('price_contract_channel');
 const mappingList = ref([]);
 const open = ref(false);
 const loading = ref(true);
@@ -150,13 +165,13 @@ const upload = ref({
   url: import.meta.env.VITE_APP_BASE_API + "/system/mapping/importData"
 });
 const tableColumns = ref([
-  { prop: "customerCode", label: "客户编码", width: "180px", fixed: "left" },
-  { prop: "customerName", label: "客户名称", width: "300px" },
-  { prop: "channel", label: "渠道", width: "200px" },
-  { prop: "rule", label: "规则", },
-  { prop: "customerSimpleName", label: "客户简称", width: "200px" },
-  { prop: "dealerGrossPercent", label: "经销商毛保比例", width: "120px" },
-  { prop: "channelGrossPercent", label: "渠道商毛保比例", width: "120px" },
+  { prop: "customerCode", label: "客户编码", width: "180px", fixed: "left", formatter: (v) => v },
+  { prop: "customerName", label: "客户名称", width: "300px", formatter: (v) => v },
+  { prop: "channel", label: "渠道", width: "200px", formatter: (v) => v },
+  { prop: "rule", label: "规则", formatter: (v) => v },
+  { prop: "customerSimpleName", label: "客户简称", width: "200px", formatter: (v) => v },
+  { prop: "dealerGrossPercent", label: "经销商毛保比例", width: "120px", formatter: (v) => (v * 100).toFixed(1) + '%' },
+  { prop: "channelGrossPercent", label: "渠道商毛保比例", width: "120px", formatter: (v) => (v * 100).toFixed(1) + '%' },
 ]);
 const data = reactive({
   form: {},
@@ -180,12 +195,6 @@ const data = reactive({
     ],
     channel: [
       { required: true, message: "渠道不能为空", trigger: "blur" }
-    ],
-    rule: [
-      { required: true, message: "规则不能为空", trigger: "blur" }
-    ],
-    customerSimpleName: [
-      { required: true, message: "客户简称不能为空", trigger: "blur" }
     ],
     dealerGrossPercent: [
       { required: true, message: "经销商毛保比例不能为空", trigger: "blur" }
@@ -265,6 +274,8 @@ function handleUpdate (row) {
     isUpdateForm.value = true; // 设置为更新表单
     open.value = true;
     title.value = "修改毛保比例映射";
+    form.value.dealerGrossPercent = Number(form.value.dealerGrossPercent * 100).toFixed(1);
+    form.value.channelGrossPercent = Number(form.value.channelGrossPercent * 100).toFixed(1);
   });
 }
 
@@ -273,6 +284,8 @@ function submitForm () {
   proxy.$refs["mappingRef"].validate(valid => {
     if (valid) {
       // 使用 isUpdateForm 来判断是新增还是修改
+      form.value.dealerGrossPercent = Number(form.value.dealerGrossPercent / 100).toFixed(4);
+      form.value.channelGrossPercent = Number(form.value.channelGrossPercent / 100).toFixed(4);
       if (isUpdateForm.value) {
         updateMapping(form.value).then(response => {
           proxy.$modal.msgSuccess("修改成功");
