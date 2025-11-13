@@ -4,6 +4,7 @@ import com.ruoyi.common.annotation.DataSource;
 import com.ruoyi.common.enums.DataSourceType;
 import com.ruoyi.pricecontract.domain.CostEstimationApprovalTaskDto;
 import com.ruoyi.pricecontract.domain.PriceContractApplicationMain;
+import com.ruoyi.pricecontractgrandson.domain.PriceContractApplicationGrandson;
 import org.apache.ibatis.annotations.Param;
 
 import java.util.List;
@@ -91,4 +92,6 @@ public interface PriceContractApplicationMainMapper
     List<CostEstimationApprovalTaskDto> selectByInstanceCode(@Param("instanceCode") String instanceCode);
 
     PriceContractApplicationMain selectByDef1(@Param("def1") String def1);
+
+    List<PriceContractApplicationGrandson> selectBySonIdsAndNature(@Param("sonIds") List<Long> sonIds, @Param("productNature") String productNature);
 }
