@@ -68,6 +68,12 @@
       </el-col>
     </el-form>
     <el-row :gutter="10" class="mb8" style="margin-top: 10px;justify-content: flex-end;" v-if="isShowSubmitButton">
+      <el-col :span="1.5" v-if="userStore.roles.includes('tob_offline_managerment')">
+        <el-button type="primary" plain icon="CircleCheck" @click="handleGrossMarginBatch('1')">毛利率批量同意</el-button>
+      </el-col>
+      <el-col :span="1.5" v-if="userStore.roles.includes('tob_offline_managerment')">
+        <el-button type="danger" plain icon="CircleClose" @click="handleGrossMarginBatch('2')">毛利率批量拒绝</el-button>
+      </el-col>
       <el-col :span="1.5">
         <el-button type="primary" plain icon="CircleCheck" @click="handleBatch('1')">批量同意</el-button>
       </el-col>
@@ -83,8 +89,7 @@
       </el-col>
     </el-row>
     <el-table :data="mechanismList" row-key="id" ref="tableRef" height="50vh" style="margin-top: 10px;"
-      :span-method="objectSpanMethod" @selection-change="handleSelectionChange">
-      <el-table-column type="selection" width="55" align="center" />
+      :span-method="objectSpanMethod">
       <el-table-column v-for="value in filteredColumns" :label="value.label" :prop="value.prop" :width="value.width"
         :show-overflow-tooltip="!value.isShow" align="center" :fixed="windowWidth > 767 ? value.fixed : false">
         <template #default="scope">
@@ -95,22 +100,30 @@
             </div>
             <div v-else> {{ value.formatter(scope.row[value.prop]) }} </div>
           </div>
-          <!-- 毛利率审批意见 -->
+          <!-- 毛利率评估结果 -->
           <div v-else-if="value.prop == 'parent_grossMarginEvaluation'">
             <div v-if="isShowSubmitButton && !(userStore.permissions.includes(`disable:PriceContractApplicationSon:grossMargin`) ||
               userStore.permissions.includes(`disable:PriceContractApplicationExportDTO:grossMargin`))">
               <el-switch v-model="scope.row.parent_grossMarginEvaluation" size="small" active-value="1"
                 inactive-value="2" @change="handleEvaluationChange(scope.row)" />
-              <div> {{ value.formatter(scope.row[value.prop]) }} </div>
             </div>
-            <div v-else> {{ scope.row[value.prop] != '' ?
-              value.formatter(scope.row[value.prop]) : '' }} </div>
+            <div :style="{ color: scope.row.parent_grossMarginEvaluation == 2 ? 'red' : 'green' }">
+              {{ scope.row[value.prop] != '' ? value.formatter(scope.row[value.prop]) : '' }}
+            </div>
           </div>
+          <!-- 毛利率审批意见 -->
           <div v-else-if="value.prop == 'parent_def1'">
-            <el-input v-model="scope.row.parent_def1" type="textarea" placeholder="请输入意见"
-              @input="handleDefChange(scope.row)" :disabled="!(userStore.roles.includes('tob_offline_managerment'))" />
+            <div v-if="!(userStore.roles.includes('tob_offline_managerment'))">
+              {{ scope.row.parent_def1 }}
+            </div>
+            <div v-else-if="userStore.roles.includes('tob_offline_managerment')">
+              <el-button type="primary" icon="Edit" @click="handleOpen(scope.row)"
+                v-if="(scope.row.parent_def1 == '' || scope.row.parent_def1 == null)"></el-button>
+              <span v-else @click="handleOpen(scope.row)" style="cursor: pointer;color:#409eff ;">{{
+                scope.row.parent_def1 }}</span>
+            </div>
           </div>
-
+          <!--  -->
           <!-- 经销商毛保比例 -->
           <div v-else-if="value.prop == 'parent_distributorGrossMarginGuarantee'">
             <span :style="{ color: getGrossMarginColor(scope.row.parent_distributorGrossMarginGuarantee) }">
@@ -168,6 +181,17 @@
       </el-table-column>
     </el-table>
     <vueOffice v-model:officePreview="officePreview"></vueOffice>
+    <el-dialog title="修改毛利率审批意见" v-model="updateOpen" width="400px" append-to-body draggable destroy-on-close
+      :close-on-click-modal="false" :before-close="handleClose">
+      <el-input v-model="updateForm.parent_def1" type="textarea" placeholder="请输入意见" />
+      <template #footer>
+        <div class="dialog-footer">
+          <el-button type="primary" @click="handleDefChange">确 定</el-button>
+          <el-button @click="handleClose">关 闭</el-button>
+        </div>
+      </template>
+    </el-dialog>
+
   </div>
 </template>
 
@@ -179,6 +203,7 @@ import vueOffice from "../../cost/componts/vueOffice.vue";
 import useUserStore from '@/store/modules/user'
 import { onMounted, ref, watch, onUnmounted } from "vue";
 import { useRouter, useRoute } from 'vue-router';
+import { fa } from "element-plus/es/locales.mjs";
 const route = useRoute();
 const windowWidth = ref(null)
 
@@ -192,6 +217,7 @@ const ids = ref([])
 const tableRef = ref(null)
 const mainForm = ref({})
 const spanArr = ref([])
+const updateForm = ref({})
 const officePreview = ref({
   open: false,
   docxFile: null,
@@ -199,6 +225,7 @@ const officePreview = ref({
   imageOpen: false,
   currprevImg: []
 })
+const updateOpen = ref(false)
 const finalJudgmentResult = [
   { value: '0', label: '审批中', color: 'primary' },
   { value: '1', label: '已通过', color: 'success' },
@@ -385,15 +412,16 @@ function getDetailInfo () {
       item.parent_grossMargin = Number(item.parent_grossMargin * 100).toFixed(1)
       if (item.parent_flag == '1' || item.parent_flag == '') {
         item.parent_judgmentResult = item.parent_judgmentResult ? item.parent_judgmentResult : '1'
-        item.parent_grossMarginEvaluation = item.parent_grossMarginEvaluation ? item.parent_grossMarginEvaluation : ''
+        item.parent_grossMarginEvaluation = item.parent_grossMarginEvaluation ? item.parent_grossMarginEvaluation : null
       } else {
         item.parent_judgmentResult = item.parent_judgmentResult ? item.parent_judgmentResult : '2'
-        item.parent_grossMarginEvaluation = item.parent_grossMarginEvaluation ? item.parent_grossMarginEvaluation : ''
+        item.parent_grossMarginEvaluation = item.parent_grossMarginEvaluation ? item.parent_grossMarginEvaluation : null
       }
     })
-    console.log(mechanismList.value);
-    pageLoading.value = false
+    console.log(mechanismList.value, 'main');
     computeSpanMethod()
+  }).finally(() => {
+    pageLoading.value = false
   })
 }
 const isRejected = computed(() => {
@@ -421,12 +449,24 @@ function handleEvaluationChange (val) {
     }
   })
 }
-function handleDefChange (val) {
+
+function handleDefChange () {
   mechanismList.value.forEach(item => {
-    if (item.parent_id == val.parent_id) {
-      item.parent_def1 = val.parent_def1
+    if (item.parent_id == updateForm.value.parent_id) {
+      item.parent_def1 = updateForm.value.parent_def1
     }
   })
+  updateOpen.value = false
+  updateForm.value = {}
+}
+
+function handleOpen (row) {
+  updateForm.value = { ...row }
+  updateOpen.value = true
+}
+function handleClose () {
+  updateOpen.value = false
+  updateForm.value = {}
 }
 function handleGrossMarginChange (val) {
   mechanismList.value.forEach(item => {
@@ -577,17 +617,17 @@ const objectSpanMethod = ({ row, column, rowIndex, columnIndex }) => {
   }
 }
 
-function handleSelectionChange (selection) {
-  console.log(selection);
-  ids.value = selection.map(item => item.parent_id)
-  ids.value = [...new Set(ids.value)]
-}
+
 function handleBatch (type) {
-  tableRef.value.toggleAllSelection(type == '1' ? true : false)
+  tableRef.value.toggleRowSelection([...mechanismList.value], true)
   mechanismList.value.forEach(item => {
-    if (ids.value.includes(item.parent_id)) {
-      item.parent_judgmentResult = type
-    }
+    item.parent_judgmentResult = type
+  })
+}
+function handleGrossMarginBatch (type) {
+  tableRef.value.toggleRowSelection([...mechanismList.value], true)
+  mechanismList.value.forEach(item => {
+    item.parent_grossMarginEvaluation = type
   })
 }
 async function downloadTemp (fileName, filePath) {
