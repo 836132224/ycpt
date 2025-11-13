@@ -9,7 +9,6 @@ import com.ruoyi.common.core.controller.BaseController;
 import com.ruoyi.common.core.domain.AjaxResult;
 import com.ruoyi.common.core.domain.entity.SysDictData;
 import com.ruoyi.common.core.domain.entity.SysUser;
-import com.ruoyi.common.core.domain.model.LoginUser;
 import com.ruoyi.common.core.page.TableDataInfo;
 import com.ruoyi.common.enums.BusinessType;
 import com.ruoyi.common.utils.DateUtils;
@@ -19,18 +18,13 @@ import com.ruoyi.common.utils.uuid.IdUtils;
 import com.ruoyi.contractfile.domain.PriceContractApplicationMainFile;
 import com.ruoyi.contractfile.service.IPriceContractApplicationMainFileService;
 import com.ruoyi.feishu.config.FeishuConfig;
-import com.ruoyi.feishu.domain.UserBasicInfo;
 import com.ruoyi.feishu.domain.messageEntity.TextMessage;
 import com.ruoyi.feishu.service.FeishuApprovalService;
-import com.ruoyi.feishu.service.FeishuAuthService;
-import com.ruoyi.framework.web.service.SysPermissionService;
-import com.ruoyi.framework.web.service.TokenService;
 import com.ruoyi.materialarchive.domain.MaterialArchive;
 import com.ruoyi.materialarchive.mapper.MaterialArchiveMapper;
 import com.ruoyi.materialarchive.service.IMaterialArchiveService;
 import com.ruoyi.pricecontract.domain.CostEstimationApprovalTaskDto;
 import com.ruoyi.pricecontract.domain.PriceContractApplicationMain;
-import com.ruoyi.pricecontract.dto.PriceContractApplicationExportDTO;
 import com.ruoyi.pricecontract.service.IPriceContractApplicationMainService;
 import com.ruoyi.pricecontractfreegift.domain.PriceContractFreeGift;
 import com.ruoyi.pricecontractfreegift.service.IPriceContractFreeGiftService;
@@ -43,13 +37,11 @@ import com.ruoyi.pricecontrolrule.service.IPriceControlRuleService;
 import com.ruoyi.pricegrossprotect.domain.PriceGrossprotectPercentMapping;
 import com.ruoyi.pricegrossprotect.service.IPriceGrossprotectPercentMappingService;
 import com.ruoyi.system.service.ISysDictDataService;
-import com.ruoyi.system.service.ISysDictTypeService;
 import com.ruoyi.system.service.ISysUserService;
 import com.ruoyi.untils.SequenceGenerator;
 import com.ruoyi.untils.service.impl.CalculationServiceUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
-import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
@@ -63,8 +55,6 @@ import java.nio.charset.StandardCharsets;
 import java.text.SimpleDateFormat;
 import java.util.*;
 import java.util.stream.Collectors;
-
-import static com.ruoyi.framework.datasource.DynamicDataSourceContextHolder.log;
 
 /**
  * TOB价格管理系统Controller层
@@ -1272,6 +1262,7 @@ public class PriceContractApplicationMainController extends BaseController {
                         .filter(item -> "3".equals(item.getProductNature()))
                         .collect(Collectors.toList());
 
+
                 //返货比例
                 BigDecimal rebateGoodsRatio = son.getRebateGoodsRatio() == null ? BigDecimal.ZERO : son.getRebateGoodsRatio();
 
@@ -1327,15 +1318,34 @@ public class PriceContractApplicationMainController extends BaseController {
                         .map(PriceContractApplicationGrandson::getQuantity)
                         .reduce(BigDecimal.ZERO, BigDecimal::add);
 
+
                 // 所有物料 成本单价* 数量 之和
                 BigDecimal totalCost = allMaterials.stream()
                         .map(item -> item.getInventoryCost().multiply(item.getQuantity()))
                         .reduce(BigDecimal.ZERO, BigDecimal::add);
 
+                // 所有主品成本单价 * 数量 之和
+                BigDecimal mainProductTotalCost =  mainMaterials.stream()
+                        .map(item -> item.getInventoryCost().multiply(item.getQuantity()))
+                        .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+                // 所有货返品成本单价* 数量 之和
+                BigDecimal returnOfGoodsTotalCost = returnOfgoodsMaterials.stream()
+                        .map(item -> item.getInventoryCost().multiply(item.getQuantity()))
+                        .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+
+
 
                 // 取各类参数
                 //原供货价
                 BigDecimal originalSupplyPrice = son.getOriginalSupplyPrice() == null ? BigDecimal.ZERO : son.getOriginalSupplyPrice();
+
+                // 配赠类型
+                String incentiveType = son.getIncentiveType();
+
+
+
 
                 //配赠比例
                 BigDecimal incentiveRatio = son.getIncentiveRatio() == null ? BigDecimal.ZERO : son.getIncentiveRatio();
@@ -1399,59 +1409,83 @@ public class PriceContractApplicationMainController extends BaseController {
                 BigDecimal minPriceForGmgTemp;
 
                 switch (mainChannel) {
-                    case "1": // 分销
-                        // 【申请供货价-①非同品赠品二手价*数量-申请供货价*返货比例-返现金额】
-                        // ①非同品赠品二手价:【不包含原品,可通过物料档案""产品标准名称""判断】
-                        supplyBasePrice = appliedSupplyPrice.subtract(giftSecondHandPriceSubtotal)
-                                .subtract(appliedSupplyPrice.multiply(rebateGoodsRatio))
-                                .subtract(rebateCashAmount).setScale(2, RoundingMode.HALF_UP);
+                    case "1":
+                        // 分销
+                        // 配赠类型：原品配赠
+                        if ("1".equals(incentiveType)) {
+                            // 原品配赠
+                            // (申请供货价-申请供货价*返货比例-返现金额)/(1+配赠比例)
+                            supplyBasePrice = appliedSupplyPrice
+                                    .subtract(appliedSupplyPrice.multiply(rebateGoodsRatio))
+                                    .subtract(rebateCashAmount)
+                                    .divide(BigDecimal.ONE.add(incentiveRatio), 2, RoundingMode.HALF_UP);
+                            //供货底价折扣率
+                            supplyBasePriceRatio = supplyBasePrice.divide(totalRetailPriceNum, 4, RoundingMode.HALF_UP);
+                            // 满足毛保要求的最低价格
+                            minPriceForGmgTemp = calculateMinPriceForGmg(
+                                    supplyBasePrice, mainTerminalSalesArea,
+                                    distributorGrossMarginGuarantee, channelPartnerGrossMarginGuarantee
+                            );
+                        } else if ("2".equals(incentiveType)) {
+                            // 配赠类型：指定品牌配赠
+                            // 【申请供货价-①非同品赠品二手价*数量-申请供货价*返货比例-返现金额】
+                            // ①非同品赠品二手价:【不包含原品,可通过物料档案""产品标准名称""判断】
+                            supplyBasePrice = appliedSupplyPrice
+                                    .subtract(giftSecondHandPriceSubtotal)
+                                    .subtract(appliedSupplyPrice.multiply(rebateGoodsRatio))
+                                    .subtract(rebateCashAmount)
+                                    .setScale(2, RoundingMode.HALF_UP);
+                            supplyBasePriceRatio = supplyBasePrice.divide(totalRetailPriceNum, 4, RoundingMode.HALF_UP);
 
-//                        supplyBasePrice = appliedSupplyPrice.multiply(mainMaterialNum)
-//                                .subtract(giftSecondHandPriceSubtotal)
-//                                .subtract(appliedSupplyPrice.multiply(mainMaterialNum).multiply(rebateGoodsRatio))
-//                                .subtract(rebateCashAmount)
-//                                .divide(sameProductNum, 2, RoundingMode.HALF_UP)
-//                                .multiply(mainMaterialminNumber)
-//                                .setScale(2, RoundingMode.HALF_UP);
+                            // 满足毛保要求的最低价格
+                            minPriceForGmgTemp = calculateMinPriceForGmg(
+                                    supplyBasePrice, mainTerminalSalesArea,
+                                    distributorGrossMarginGuarantee, channelPartnerGrossMarginGuarantee
+                            );
+                        } else if ("4".equals(incentiveType)) {
+                            // 配赠类型:无
+                            //申请供货价-申请供货价*返货比例-返现金额
+                            supplyBasePrice = appliedSupplyPrice
+                                    .subtract(appliedSupplyPrice.multiply(rebateGoodsRatio))
+                                    .subtract(rebateCashAmount)
+                                    .setScale(2, RoundingMode.HALF_UP);
+                            supplyBasePriceRatio = supplyBasePrice.divide(totalRetailPriceNum, 4, RoundingMode.HALF_UP);
 
-                        supplyBasePriceRatio = supplyBasePrice.divide(totalRetailPriceNum, 4, RoundingMode.HALF_UP);
-                        minPriceForGmgTemp = mainTerminalSalesArea.equals("1")
-                                ? supplyBasePrice.divide(BigDecimal.ONE.subtract(distributorGrossMarginGuarantee), 2, RoundingMode.HALF_UP)
-                                .divide(BigDecimal.ONE.subtract(channelPartnerGrossMarginGuarantee), 2, RoundingMode.HALF_UP)
-                                : BigDecimal.ZERO;
-
+                            // 满足毛保要求的最低价格
+                            minPriceForGmgTemp = calculateMinPriceForGmg(
+                                    supplyBasePrice, mainTerminalSalesArea,
+                                    distributorGrossMarginGuarantee, channelPartnerGrossMarginGuarantee
+                            );
+                        } else {
+                            throw new RuntimeException("当前配赠类型：" + incentiveType + "未维护供计算公式,请联系财务信息部李旗!");
+                        }
                         break;
-                    case "2": // 京东
 
+                    case "2": // 京东
                         // 京东①-④ 京东限制只能单主品【申请供货价-非同品赠品的单位二手价*其数量】
-                        if("1".equals(businessScenarioStr) || "2".equals(businessScenarioStr) || "3".equals(businessScenarioStr) || "4".equals(businessScenarioStr)){
+                        if ("1".equals(businessScenarioStr) || "2".equals(businessScenarioStr) ||
+                                "3".equals(businessScenarioStr) || "4".equals(businessScenarioStr)) {
                             supplyBasePrice = appliedSupplyPrice.subtract(giftSecondHandPriceSubtotal).setScale(2, RoundingMode.HALF_UP);
-                        } else if("5".equals(businessScenarioStr) || "6".equals(businessScenarioStr) || "7".equals(businessScenarioStr)){
+                        } else if ("5".equals(businessScenarioStr) || "6".equals(businessScenarioStr) || "7".equals(businessScenarioStr)) {
                             // 京东⑤-⑦ 申请供货价
                             supplyBasePrice = appliedSupplyPrice.setScale(2, RoundingMode.HALF_UP);
                         } else {
                             throw new RuntimeException("当前业务场景：" + businessScenarioStr + "未维护供计算公式,请联系财务信息部李旗!");
                         }
 
-
-//                        supplyBasePrice = appliedSupplyPrice.multiply(mainMaterialNum)
-//                                .subtract(giftSecondHandPriceSubtotal)
-//                                .divide(sameMainProductSpecCoefficientNum.add(sameGiftProductSpecCoefficientNum), 2, RoundingMode.HALF_UP)
-//                                .multiply(mainMaterialminNumber)
-//                                .setScale(2, RoundingMode.HALF_UP);
-
                         supplyBasePriceRatio = supplyBasePrice.divide(totalRetailPriceNum, 4, RoundingMode.HALF_UP);
-
                         minPriceForGmgTemp = supplyBasePrice.divide(BigDecimal.ONE.subtract(distributorGrossMarginGuarantee), 2, RoundingMode.HALF_UP);
                         break;
+
                     case "3": // CS/KA
                         // 供货价/（1+配赠比例+返货比例）
-                        supplyBasePrice = appliedSupplyPrice.divide(BigDecimal.ONE.add(incentiveRatio).add(rebateGoodsRatio), 10, RoundingMode.HALF_UP)
+                        supplyBasePrice = appliedSupplyPrice
+                                .divide(BigDecimal.ONE.add(incentiveRatio).add(rebateGoodsRatio), 10, RoundingMode.HALF_UP)
                                 .setScale(2, RoundingMode.HALF_UP);
 
                         // 防止除零异常
                         BigDecimal totalRetailPrice = retailPriceSum.add(giftRetailPriceSum);
-                        if (totalRetailPrice != null && totalRetailPrice.compareTo(BigDecimal.ZERO) != 0) {
+                        if (totalRetailPrice.compareTo(BigDecimal.ZERO) != 0) {
                             supplyBasePriceRatio = supplyBasePrice.divide(totalRetailPriceNum, 4, RoundingMode.HALF_UP);
                         } else {
                             supplyBasePriceRatio = BigDecimal.ZERO;
@@ -1460,15 +1494,16 @@ public class PriceContractApplicationMainController extends BaseController {
                         // 防止除零异常
                         BigDecimal distributorFactor = BigDecimal.ONE.subtract(distributorGrossMarginGuarantee);
                         BigDecimal channelPartnerFactor = BigDecimal.ONE.subtract(channelPartnerGrossMarginGuarantee);
-                        if (distributorFactor != null && distributorFactor.compareTo(BigDecimal.ZERO) != 0 &&
-                                channelPartnerFactor != null && channelPartnerFactor.compareTo(BigDecimal.ZERO) != 0) {
-                            minPriceForGmgTemp = ((supplyBasePrice.divide(distributorFactor, 10, RoundingMode.HALF_UP))
-                                    .divide(channelPartnerFactor, 10, RoundingMode.HALF_UP))
+                        if (distributorFactor.compareTo(BigDecimal.ZERO) != 0 && channelPartnerFactor.compareTo(BigDecimal.ZERO) != 0) {
+                            minPriceForGmgTemp = supplyBasePrice
+                                    .divide(distributorFactor, 10, RoundingMode.HALF_UP)
+                                    .divide(channelPartnerFactor, 10, RoundingMode.HALF_UP)
                                     .setScale(2, RoundingMode.HALF_UP);
                         } else {
                             minPriceForGmgTemp = BigDecimal.ZERO;
                         }
                         break;
+
                     default:
                         throw new RuntimeException("当前渠道：" + mainChannel + "未维护供计算公式,请联系财务信息部李旗!");
                 }
@@ -1524,33 +1559,61 @@ public class PriceContractApplicationMainController extends BaseController {
                 switch (mainChannel) {
                     case "1":
                         // 分销
-                        //  毛利率=（收入-成本）/收入
-                        // ①收入=（申请单位供货价*数量-返现金额）/（1+税率）
-                        BigDecimal income = (appliedSupplyPrice.subtract(rebateCashAmount)).divide(BigDecimal.ONE.add(tax), 2, RoundingMode.HALF_UP);
-                        // ②成本= 产品成本+运输费+税费 = 成本单价*数量(含赠品及货返品)+收入*运输费费比（0.6%）+收入*税费费比（1.3%）
-                        BigDecimal cost = totalCost.add(income.multiply(transportationCostRatio)).add(income.multiply(taxRateCoefficient));
-                        // 毛利率=（收入-成本）/收入
-                        grossProfitMargin = income.subtract(cost).divide(income, 4, RoundingMode.HALF_UP);
+                        // 毛利率 =（收入 - 成本）/ 收入
+                        // ①收入 =（申请单位供货价 * 数量 - 返现金额）/（1 + 税率）
+                        BigDecimal income = appliedSupplyPrice.subtract(rebateCashAmount)
+                                .divide(BigDecimal.ONE.add(tax), 2, RoundingMode.HALF_UP);
+
+                        // 动态部分成本：运输费 + 税费
+                        BigDecimal variableCost;
+                        if ("1".equals(incentiveType)) {
+                            // 配赠类型：原品配赠
+                            // 成本 = 产品成本 + 运输费 + 税费
+                            // = (主品成本单价 * 数量 * (1 + 配赠比例) + 货返品成本单价 * 数量) + 收入 * 运输费费比（0.6%）+ 收入 * 税费费比（1.3%）
+                            BigDecimal productCost = mainProductTotalCost.multiply(BigDecimal.ONE.add(incentiveRatio))
+                                    .add(returnOfGoodsTotalCost);
+                            variableCost = income.multiply(transportationCostRatio.add(taxRateCoefficient));
+                            grossProfitMargin = income.subtract(productCost.add(variableCost))
+                                    .divide(income, 4, RoundingMode.HALF_UP);
+
+                        } else if ("2".equals(incentiveType) || "4".equals(incentiveType)) {
+                            // 配赠类型：指定品牌配赠 或 无
+                            // 成本 = 产品成本 + 运输费 + 税费
+                            // = 成本单价 * 数量(含赠品及货返品) + 收入 * 运输费费比（0.6%）+ 收入 * 税费费比（1.3%）
+                            variableCost = income.multiply(transportationCostRatio.add(taxRateCoefficient));
+                            grossProfitMargin = income.subtract(totalCost.add(variableCost))
+                                    .divide(income, 4, RoundingMode.HALF_UP);
+
+                        } else {
+                            throw new RuntimeException("当前配赠类型：" + incentiveType + "未维护供计算公式,请联系财务信息部李旗!");
+                        }
                         break;
+
                     case "2":
                         // 京东
+                        // TODO: 补充逻辑或保持空实现
                         break;
+
                     case "3":
                         // CS/KA
-                        //毛利率=（收入-成本）/收入
-                        //①收入=申请供货单价*数量合计/（1+税率）
+                        // 毛利率 =（收入 - 成本）/ 收入
+                        // ①收入 = 申请供货单价 * 数量合计 /（1 + 税率）
                         BigDecimal incomeKa = appliedSupplyPrice.divide(BigDecimal.ONE.add(tax), 2, RoundingMode.HALF_UP);
                         log.info("税率：{}", tax);
-                        //②成本=产品成本+运输费+税费= 成本单价*数量*（1+配赠比例+返利比例）+收入*运输费费比+收入*税费费比
-                        BigDecimal costKa = totalCost.multiply(BigDecimal.ONE.add(incentiveRatio).add(rebateGoodsRatio)).add(incomeKa.multiply(transportationCostRatio)).add(incomeKa.multiply(taxRateCoefficient));
-                        //毛利率=（收入-成本）/收入
-                        grossProfitMargin = incomeKa.subtract(costKa).divide(incomeKa, 4, RoundingMode.HALF_UP);
+
+                        // ②成本 = 产品成本 + 运输费 + 税费
+                        // = 成本单价 * 数量 *（1 + 配赠比例 + 返利比例）+ 收入 * 运输费费比 + 收入 * 税费费比
+                        BigDecimal fixedCostKa = totalCost.multiply(BigDecimal.ONE.add(incentiveRatio).add(rebateGoodsRatio));
+                        BigDecimal variableCostKa = incomeKa.multiply(transportationCostRatio.add(taxRateCoefficient));
+                        grossProfitMargin = incomeKa.subtract(fixedCostKa.add(variableCostKa))
+                                .divide(incomeKa, 4, RoundingMode.HALF_UP);
                         break;
+
                     default:
                         throw new RuntimeException("当前渠道：" + mainChannel + "未维护二手价评估计算公式,请联系财务信息部李旗!");
                 }
-                logger.info("毛利率：" + grossProfitMargin);
 
+                logger.info("毛利率：" + grossProfitMargin);
                 //设置毛利率
                 if (HasGross) {
                     son.setGrossMargin(grossProfitMargin);
@@ -1564,6 +1627,18 @@ public class PriceContractApplicationMainController extends BaseController {
 
         return priceContractApplicationMain;
 
+    }
+
+    // 提取公共方法：计算最低GMG价格
+    private BigDecimal calculateMinPriceForGmg(BigDecimal supplyBasePrice, String mainTerminalSalesArea,
+                                               BigDecimal distributorGrossMarginGuarantee, BigDecimal channelPartnerGrossMarginGuarantee) {
+        if ("1".equals(mainTerminalSalesArea)) {
+            return supplyBasePrice
+                    .divide(BigDecimal.ONE.subtract(distributorGrossMarginGuarantee), 2, RoundingMode.HALF_UP)
+                    .divide(BigDecimal.ONE.subtract(channelPartnerGrossMarginGuarantee), 2, RoundingMode.HALF_UP);
+        } else {
+            return BigDecimal.ZERO;
+        }
     }
 
 }
