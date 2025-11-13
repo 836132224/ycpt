@@ -65,4 +65,11 @@ public interface PriceContractApplicationSonMapper
     public int deletePriceContractApplicationSonByIds(Long[] ids);
 
     List<PriceContractApplicationSon> selectByMainId(@Param("contractApplicationMainId") Long contractApplicationMainId);
+
+    /**
+     * 批量删除机制数据
+     * @param contractApplicationMainIds
+     * @return
+     */
+    int updateBatch(@Param("contractApplicationMainIds") List<String> contractApplicationMainIds);
 }

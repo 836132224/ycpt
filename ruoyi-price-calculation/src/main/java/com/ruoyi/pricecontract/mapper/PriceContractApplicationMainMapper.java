@@ -69,7 +69,7 @@ public interface PriceContractApplicationMainMapper
      * @param ids 需要删除的数据主键集合
      * @return 结果
      */
-    public int deletePriceContractApplicationMainByIds(Long[] ids);
+    public int deletePriceContractApplicationMainByIds(@Param("ids") List<String> ids);
 
     /**
      * 审批接口根据审批编号更新审批状态
@@ -94,4 +94,11 @@ public interface PriceContractApplicationMainMapper
     PriceContractApplicationMain selectByDef1(@Param("def1") String def1);
 
     List<PriceContractApplicationGrandson> selectBySonIdsAndNature(@Param("sonIds") List<Long> sonIds, @Param("productNature") String productNature);
+
+    /**
+     * 删除主表数据
+     * @param ids
+     * @return
+     */
+    int updateBatch(Long[] ids);
 }

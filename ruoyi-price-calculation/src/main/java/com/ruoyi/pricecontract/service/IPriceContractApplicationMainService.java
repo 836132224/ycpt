@@ -61,7 +61,7 @@ public interface IPriceContractApplicationMainService
      * @param ids 需要删除的合同价格申请主表主键集合
      * @return 结果
      */
-    public int deletePriceContractApplicationMainByIds(Long[] ids);
+    public int deletePriceContractApplicationMainByIds(List<String> ids);
 
     /**
      * 删除合同价格申请主表信息

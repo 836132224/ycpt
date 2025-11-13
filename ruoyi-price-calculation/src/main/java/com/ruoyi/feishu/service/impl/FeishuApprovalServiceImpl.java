@@ -487,6 +487,8 @@ public class FeishuApprovalServiceImpl implements FeishuApprovalService {
         }else if(channelValue.equals("CS/KA")){
             value = "mhlenktk-1aed1me14aij-0";
         }
+        //TODO 待完善
+        // 1、接口获取对应的数据
         channel.put("value", value);
         formData.add(channel);
 

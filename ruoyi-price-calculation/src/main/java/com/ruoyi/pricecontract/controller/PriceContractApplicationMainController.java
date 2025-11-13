@@ -47,6 +47,7 @@ import com.ruoyi.system.service.ISysDictTypeService;
 import com.ruoyi.system.service.ISysUserService;
 import com.ruoyi.untils.SequenceGenerator;
 import com.ruoyi.untils.service.impl.CalculationServiceUtils;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -66,13 +67,14 @@ import java.util.stream.Collectors;
 import static com.ruoyi.framework.datasource.DynamicDataSourceContextHolder.log;
 
 /**
- * 合同价格申请主表Controller
+ * TOB价格管理系统Controller层
  *
  * @author 殷瑜泰
  * @date 2025-10-15
  */
 @RestController
 @RequestMapping("/pricecontract/main")
+@Slf4j
 public class PriceContractApplicationMainController extends BaseController {
     @Autowired
     private IPriceContractApplicationMainService priceContractApplicationMainService;
@@ -100,9 +102,6 @@ public class PriceContractApplicationMainController extends BaseController {
     private SequenceGenerator sequenceGenerator;
 
     @Autowired
-    private ISysDictTypeService sysDictTypeService;
-
-    @Autowired
     private ISysDictDataService sysDictDataService;
 
     @Autowired
@@ -118,59 +117,28 @@ public class PriceContractApplicationMainController extends BaseController {
     private MaterialArchiveMapper materialArchiveMapper;
 
     @Autowired
-    private FeishuAuthService feishuAuthService;
-
-    @Autowired
-    private SysPermissionService permissionService;
-
-    @Autowired
-    private TokenService tokenService;
-
-    @Autowired
     private IPriceApprovalLogService priceApprovalLogService;
 
     @Autowired
     private IPriceGrossprotectPercentMappingService priceGrossprotectPercentMappingService;
 
+    //飞书配置类注入
     @Autowired
     private FeishuConfig feishuConfig;
 
-
+    /**
+     * 审批详情接口
+     * @param applicationMainId
+     * @param response
+     * @throws IOException
+     */
     @GetMapping("/watchView")
     @Anonymous
     public void handleFeishuCallback(@RequestParam("applicationMainId") String applicationMainId,
-                                     @RequestParam("code") String code,
                                      HttpServletResponse response) throws IOException {
         try {
-            // 1. 使用 code 获取 access_token
-            String tenantAccessToken = feishuAuthService.getAccessToken(code);
-
-            // 2. 使用 access_token 获取当前用户 openId
-            UserBasicInfo userInfo = feishuAuthService.getUserBasicInfo(tenantAccessToken);
-            String openId = userInfo.getOpen_id();
-
-            // 3. 查询用户信息
-            SysUser user = sysUserService.selectUserByFeishuUserId(openId);
-            LoginUser loginUser = new LoginUser();
-            if (Objects.nonNull(user)) {
-                // 4. 将token返回给前端
-                loginUser.setUser(user);
-                loginUser.setDeptId(user.getDeptId());
-                loginUser.setUserId(user.getUserId());
-                loginUser.setPermissions(permissionService.getMenuPermission(user));
-                SysUser u = loginUser.getUser();
-                System.out.println("登录用户信息：" + u);
-            }
-            String token = tokenService.createToken(loginUser);
-
-            // 对每个参数单独编码
+            // 1、对URL的参数进行编码
             String id = URLEncoder.encode(applicationMainId, StandardCharsets.UTF_8.toString());
-
-            String encodedToken = URLEncoder.encode(token, StandardCharsets.UTF_8.toString());
-//            String targetUrl = String.format(
-//                    "https://yc.xajuzi.com/priceCalculation/watchView?mechanismId=%s&activeType=%s&token=%s",
-//                    encodedMechanismId, encodedActiveType, encodedToken
-//            );
             String targetUrl = String.format(
                     "https://applink.feishu.cn/client/web_url/open?app_id=cli_a76b450c2fe3100c&url=%s",
                     URLEncoder.encode(
@@ -179,7 +147,7 @@ public class PriceContractApplicationMainController extends BaseController {
                             StandardCharsets.UTF_8.toString()
                     )
             );
-            System.out.println("飞书回调处理成功，跳转到飞书审批详情页：" + targetUrl);
+            log.info("飞书回调地址：{}", targetUrl);
             // 6. 重定向到飞书审批详情页
             response.sendRedirect(targetUrl);
         } catch (Exception e) {
@@ -532,8 +500,6 @@ public class PriceContractApplicationMainController extends BaseController {
         if (!isAdmin) {
             instanceCodesForApprovalCheck = grandsonList.stream()
                     // 注意：这里用的是 grandson.getMainDef1()，它来自孙表数据，
-                    // 但逻辑上似乎应该用 grandson.getMainId() 对应的主表的 def1 字段。
-                    // 这里按原代码逻辑处理，但可能需要确认数据模型。
                     // 如果 grandson.getMainDef1() 是审批实例码，则此逻辑正确。
                     .map(PriceContractApplicationGrandson::getMainDef1)
                     .filter(StringUtils::isNotEmpty)
@@ -646,239 +612,6 @@ public class PriceContractApplicationMainController extends BaseController {
         util.exportExcel(response, grandsonList, "合同价格申请主表数据");
     }
 
-    /**
-     * 导出合同价格申请主表列表
-     */
-//    @PreAuthorize("@ss.hasPermi('pricecontract:main:export')")
-//    @Log(title = "合同价格申请主表", businessType = BusinessType.EXPORT)
-//    @PostMapping("/export")
-//    public void export(HttpServletResponse response, PriceContractApplicationMain priceContractApplicationMain)
-//    {
-//        String userId = SecurityUtils.getUserId();
-//        SysUser sysUser = sysUserService.selectUserById(userId);
-//        String openId = sysUser.getFeishuUserId();
-//
-//        List<PriceContractApplicationMain> list = priceContractApplicationMainService.selectPriceContractApplicationMainList(priceContractApplicationMain);
-//        for (PriceContractApplicationMain main : list) {
-//            if (!SecurityUtils.isAdmin(userId)){
-//                List<CostEstimationApprovalTaskDto> taskList = priceContractApplicationMainService.selectInstanceDetail(main.getDef1());
-//                if (taskList != null && taskList.size() > 0){
-//                    for (int i = 0; i < taskList.size(); i++) {
-//                        CostEstimationApprovalTaskDto costEstimationApprovalTaskDto = taskList.get(i);
-//                        String taskDtoOpenId = costEstimationApprovalTaskDto.getOpenId();
-//                        // 如果当前用户的openId等于任务节点的openId并且任务节点状态为PENDING，则设置def2为1
-//                        if (taskDtoOpenId.equals(openId) && costEstimationApprovalTaskDto.getStatus().equals("PENDING")){
-//                            main.setDef2("1");
-//                            main.setDef3(costEstimationApprovalTaskDto.getTaskId());
-//                            break;
-//                        }else {
-//                            main.setDef2("0");
-//                        }
-//                    }
-//                }else {
-//                    main.setDef2("0");
-//                }
-//            }
-//            // 填充附件信息
-//            PriceContractApplicationMainFile priceContractApplicationMainFile = new PriceContractApplicationMainFile();
-//            priceContractApplicationMainFile.setContractApplicationMainId(main.getId());
-//            main.setPriceContractApplicationMainFiles(priceContractApplicationMainFileService.selectPriceContractApplicationMainFileList(priceContractApplicationMainFile));
-//
-//            // 查询子表数据
-//            PriceContractApplicationSon priceContractApplicationSon = new PriceContractApplicationSon();
-//            priceContractApplicationSon.setContractApplicationMainId(main.getId());
-//            List<PriceContractApplicationSon> priceContractApplicationSons = priceContractApplicationSonService.selectPriceContractApplicationSonList(priceContractApplicationSon);
-//
-//            // 填充子表的商品明细信息
-//            for (PriceContractApplicationSon son : priceContractApplicationSons) {
-//                PriceContractApplicationSon approvalComment = priceApprovalLogService.getApprovalComment(String.valueOf(son.getId()));
-//                // 查询主商品明细
-//                PriceContractApplicationGrandson priceContractApplicationGrandson = new PriceContractApplicationGrandson();
-//                priceContractApplicationGrandson.setSonId(son.getId());
-//                priceContractApplicationGrandson.setParentId(0L);
-//                List<PriceContractApplicationGrandson> grandsons = priceContractApplicationGrandsonService.selectPriceContractApplicationGrandsonList(priceContractApplicationGrandson);
-//                // 填充每个主商品的赠品/货返品信息
-//                for (PriceContractApplicationGrandson grandson : grandsons) {
-//                    PriceContractApplicationGrandson giftQuery = new PriceContractApplicationGrandson();
-//                    giftQuery.setParentId(grandson.getId());
-//                    List<PriceContractApplicationGrandson> gifts = priceContractApplicationGrandsonService.selectPriceContractApplicationGrandsonList(giftQuery);
-//                    grandson.setPriceContractApplicationGrandsons(gifts);
-//                }
-//                PriceApprovalLog priceApprovalLog = approvalComment.getPriceApprovalLog();
-//                List<String> commentList = approvalComment.getCommentList();
-//                son.setPriceApprovalLog(priceApprovalLog);
-//                son.setCommentList(commentList);
-//                son.setPriceContractApplicationGrandsons(grandsons);
-//            }
-//            main.setPriceContractApplicationSons(priceContractApplicationSons);
-//        }
-//
-//        ExcelUtil<PriceContractApplicationMain> util = new ExcelUtil<PriceContractApplicationMain>(PriceContractApplicationMain.class);
-//        util.exportExcel(response, list, "合同价格申请主表数据");
-//    }
-//    @PreAuthorize("@ss.hasPermi('pricecontract:main:export')")
-//    @Log(title = "合同价格申请主表", businessType = BusinessType.EXPORT)
-//    @PostMapping("/export")
-//    public void export(HttpServletResponse response, PriceContractApplicationMain priceContractApplicationMain) {
-//        // 复用列表查询逻辑，确保筛选条件完全一致
-//        String userId = SecurityUtils.getUserId();
-//        SysUser sysUser = sysUserService.selectUserById(userId);
-//        String openId = sysUser.getFeishuUserId();
-//
-//        List<PriceContractApplicationMain> list = priceContractApplicationMainService.selectPriceContractApplicationMainList(priceContractApplicationMain);
-//        List<PriceContractApplicationExportDTO> exportList = new ArrayList<>();
-//
-//        for (PriceContractApplicationMain main : list) {
-//            if (!SecurityUtils.isAdmin(userId)) {
-//                List<CostEstimationApprovalTaskDto> taskList = priceContractApplicationMainService.selectInstanceDetail(main.getDef1());
-//                if (taskList != null && taskList.size() > 0) {
-//                    for (int i = 0; i < taskList.size(); i++) {
-//                        CostEstimationApprovalTaskDto costEstimationApprovalTaskDto = taskList.get(i);
-//                        String taskDtoOpenId = costEstimationApprovalTaskDto.getOpenId();
-//                        // 如果当前用户的openId等于任务节点的openId并且任务节点状态为PENDING，则设置def2为1
-//                        if (taskDtoOpenId.equals(openId) && costEstimationApprovalTaskDto.getStatus().equals("PENDING")) {
-//                            main.setDef2("1");
-//                            main.setDef3(costEstimationApprovalTaskDto.getTaskId());
-//                            break;
-//                        } else {
-//                            main.setDef2("0");
-//                        }
-//                    }
-//                } else {
-//                    main.setDef2("0");
-//                }
-//            }
-//            // 填充附件信息
-//            PriceContractApplicationMainFile priceContractApplicationMainFile = new PriceContractApplicationMainFile();
-//            priceContractApplicationMainFile.setContractApplicationMainId(main.getId());
-//            main.setPriceContractApplicationMainFiles(priceContractApplicationMainFileService.selectPriceContractApplicationMainFileList(priceContractApplicationMainFile));
-//
-//            // 查询子表数据
-//            PriceContractApplicationSon priceContractApplicationSon = new PriceContractApplicationSon();
-//            priceContractApplicationSon.setContractApplicationMainId(main.getId());
-//            List<PriceContractApplicationSon> priceContractApplicationSons = priceContractApplicationSonService.selectPriceContractApplicationSonList(priceContractApplicationSon);
-//
-//            // 填充子表的商品明细信息
-//            for (PriceContractApplicationSon son : priceContractApplicationSons) {
-//                try {
-//                    PriceContractApplicationSon approvalComment = priceApprovalLogService.getApprovalComment(String.valueOf(son.getId()));
-//                    if (approvalComment != null) {
-//                        PriceApprovalLog priceApprovalLog = approvalComment.getPriceApprovalLog();
-//                        List<String> commentList = approvalComment.getCommentList();
-//                        son.setPriceApprovalLog(priceApprovalLog);
-//                        son.setCommentList(commentList);
-//                    }
-//                } catch (Exception e) {
-//                    log.warn("获取审批意见失败，sonId: {}", son.getId(), e);
-//                }
-//
-//                // 查询主商品明细
-//                PriceContractApplicationGrandson priceContractApplicationGrandson = new PriceContractApplicationGrandson();
-//                priceContractApplicationGrandson.setSonId(son.getId());
-//                priceContractApplicationGrandson.setParentId(0L);
-//                List<PriceContractApplicationGrandson> grandsons = priceContractApplicationGrandsonService.selectPriceContractApplicationGrandsonList(priceContractApplicationGrandson);
-//
-//                // 填充每个主商品的赠品/货返品信息
-//                for (PriceContractApplicationGrandson grandson : grandsons) {
-//                    PriceContractApplicationGrandson giftQuery = new PriceContractApplicationGrandson();
-//                    giftQuery.setParentId(grandson.getId());
-//                    List<PriceContractApplicationGrandson> gifts = priceContractApplicationGrandsonService.selectPriceContractApplicationGrandsonList(giftQuery);
-//                    grandson.setPriceContractApplicationGrandsons(gifts);
-//                }
-//
-//                son.setPriceContractApplicationGrandsons(grandsons);
-//            }
-//            main.setPriceContractApplicationSons(priceContractApplicationSons);
-//
-//            // 使用完整填充后的数据进行导出
-//            List<PriceContractApplicationSon> sons = main.getPriceContractApplicationSons();
-//            if (sons != null) {
-//                for (PriceContractApplicationSon son : sons) {
-//                    List<PriceContractApplicationGrandson> grandsons = son.getPriceContractApplicationGrandsons();
-//                    if (grandsons != null) {
-//                        convertToExportDTO(exportList, main, son, grandsons);
-//                    }
-//                }
-//            }
-//        }
-//
-//        ExcelUtil<PriceContractApplicationExportDTO> util = new ExcelUtil<>(PriceContractApplicationExportDTO.class);
-//        util.exportExcel(response, exportList, "合同价格申请主表数据");
-//    }
-
-
-    /**
-     * 将数据转换为导出DTO
-     */
-    private void convertToExportDTO(List<PriceContractApplicationExportDTO> exportList,
-                                    PriceContractApplicationMain main,
-                                    PriceContractApplicationSon son,
-                                    List<PriceContractApplicationGrandson> grandsons) {
-        // 处理主商品
-        for (PriceContractApplicationGrandson grandson : grandsons) {
-            PriceContractApplicationExportDTO dto = createBaseExportDTO(main, son, grandson, "主品");
-            exportList.add(dto);
-
-            // 处理赠品和货返品
-            List<PriceContractApplicationGrandson> gifts = grandson.getPriceContractApplicationGrandsons();
-            if (gifts != null && !gifts.isEmpty()) {
-                for (PriceContractApplicationGrandson gift : gifts) {
-                    PriceContractApplicationExportDTO giftDto = createBaseExportDTO(main, son, gift,
-                            "2".equals(gift.getProductNature()) ? "赠品" : "货返品");
-                    exportList.add(giftDto);
-                }
-            }
-        }
-    }
-
-    /**
-     * 创建基础导出DTO对象
-     */
-    private PriceContractApplicationExportDTO createBaseExportDTO(PriceContractApplicationMain main,
-                                                                  PriceContractApplicationSon son,
-                                                                  PriceContractApplicationGrandson grandson,
-                                                                  String productNatureLabel) {
-
-        PriceContractApplicationExportDTO dto = new PriceContractApplicationExportDTO();
-
-
-        // 主表信息
-        SysUser sysUser = sysUserService.selectUserByUserName(main.getCreateBy());
-        String nickName = sysUser.getNickName();
-        dto.setUserName(nickName);
-        String deptName = sysUser.getDept().getDeptName();
-        dto.setDeptName(deptName);
-        dto.setApproveNo(main.getApproveNo());
-        dto.setCustomerCode(son.getCustomerCode());
-        dto.setCustomerName(son.getCustomerName());
-        dto.setChannel(main.getChannel());
-        dto.setTerminalSalesArea(main.getTerminalSalesArea());
-        dto.setBusinessBackground(main.getBusinessBackground());
-        String status = main.getFinalJudgmentResult();
-        if (status.equals("") || Objects.isNull(status)) {
-            status = "未发起";
-        } else if (status.equals("0")) {
-            status = "审批中";
-        } else if (status.equals("1")) {
-            status = "已通过";
-        } else if (status.equals("2")) {
-            status = "已拒绝";
-        } else if (status.equals("3")) {
-            status = "已取消";
-        } else if (status.equals("4")) {
-            status = "已删除";
-        }
-        dto.setFinalJudgmentResult(status);
-        // 子表信息
-        BeanUtils.copyProperties(son, dto);
-        dto.setSonAppliedSupplyPrice(son.getAppliedSupplyPrice());
-        dto.setSonAppliedSupplyDiscount(son.getAppliedSupplyDiscount());
-
-        // 孙表信息
-        BeanUtils.copyProperties(grandson, dto);
-        return dto;
-    }
-
 
     /**
      * 获取合同价格申请主表详细信息
@@ -952,6 +685,7 @@ public class PriceContractApplicationMainController extends BaseController {
         params.put("terminalSalesArea", areaLabel);
         params.put("url", url);
         if (type.equals("1")) {
+
             JSONObject jsonObject = feishuApprovalService.submitFormData(params);
             // 获取返回码，0表示成功
             int code = jsonObject.getIntValue("code");
@@ -962,6 +696,7 @@ public class PriceContractApplicationMainController extends BaseController {
 
             // 提取数据部分
             JSONObject data = jsonObject.getJSONObject("data");
+            //TODO:异常判断需优化
             if (data == null) {
                 return AjaxResult.error("提交审批失败：返回数据为空");
             }
@@ -974,6 +709,7 @@ public class PriceContractApplicationMainController extends BaseController {
             priceContractApplicationMain.setDef1(instanceCode);
             //设置审批创建时间
             Date nowDate = DateUtils.getNowDate();
+            //审批时间的时区差异
             SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
             String now = sdf.format(nowDate);
             priceContractApplicationMain.setDef4(now);
@@ -986,7 +722,7 @@ public class PriceContractApplicationMainController extends BaseController {
 
         // 上传附件列表
         List<PriceContractApplicationMainFile> mainFiles = priceContractApplicationMain.getPriceContractApplicationMainFiles();
-        if (mainFiles != null && !mainFiles.isEmpty()) {
+        if (Objects.nonNull(mainFiles) && !mainFiles.isEmpty()) {
             for (PriceContractApplicationMainFile file : mainFiles) {
                 file.setContractApplicationMainId(applicationMainId);
                 priceContractApplicationMainFileService.insertPriceContractApplicationMainFile(file);
@@ -995,13 +731,14 @@ public class PriceContractApplicationMainController extends BaseController {
 
         // 机制子列表
         List<PriceContractApplicationSon> sons = priceContractApplicationMain.getPriceContractApplicationSons();
-        if (sons != null && !sons.isEmpty()) {
+        if (Objects.nonNull(sons) && !sons.isEmpty()) {
             for (PriceContractApplicationSon son : sons) {
+                //
                 long sonId = IdUtil.getSnowflakeNextId();
                 son.setId(sonId);
                 son.setContractApplicationMainId(applicationMainId);
                 son.setGrossMargin((BigDecimal) son.getParams().get("grossMargin"));
-
+                //TODO 异常处理
                 //新客户自动保存
                 insertCustomer(son,priceContractApplicationMain.getChannel());
 
@@ -1451,12 +1188,13 @@ public class PriceContractApplicationMainController extends BaseController {
     }
 
     /**
-     * 删除合同价格申请主表
+     * 删除合同价格及机制和商品数据
      */
-    @PreAuthorize("@ss.hasPermi('pricecontract:main:remove')")
-    @Log(title = "合同价格申请主表", businessType = BusinessType.DELETE)
-    @DeleteMapping("/{ids}")
-    public AjaxResult remove(@PathVariable Long[] ids) {
+//    @PreAuthorize("@ss.hasPermi('pricecontract:main:remove')")
+//    @Log(title = "合同价格申请主表", businessType = BusinessType.DELETE)
+    @PutMapping("/delete")
+    @Anonymous
+    public AjaxResult remove(@RequestBody List<String> ids) {
         return toAjax(priceContractApplicationMainService.deletePriceContractApplicationMainByIds(ids));
     }
 

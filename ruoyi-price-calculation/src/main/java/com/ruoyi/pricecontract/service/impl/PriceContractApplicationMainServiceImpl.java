@@ -13,6 +13,9 @@ import com.ruoyi.pricecontract.domain.PriceContractApplicationMain;
 import com.ruoyi.pricecontract.mapper.PriceContractApplicationMainMapper;
 import com.ruoyi.pricecontract.service.IPriceContractApplicationMainService;
 import com.ruoyi.pricecontractgrandson.domain.PriceContractApplicationGrandson;
+import com.ruoyi.pricecontractgrandson.mapper.PriceContractApplicationGrandsonMapper;
+import com.ruoyi.pricecontractson.domain.PriceContractApplicationSon;
+import com.ruoyi.pricecontractson.mapper.PriceContractApplicationSonMapper;
 import com.ruoyi.system.service.ISysUserService;
 import com.ruoyi.untils.SequenceGenerator;
 import lombok.extern.slf4j.Slf4j;
@@ -35,6 +38,12 @@ public class PriceContractApplicationMainServiceImpl implements IPriceContractAp
 {
     @Autowired
     private PriceContractApplicationMainMapper priceContractApplicationMainMapper;
+
+    @Autowired
+    private PriceContractApplicationGrandsonMapper priceContractApplicationGrandsonMapper;
+
+    @Autowired
+    private PriceContractApplicationSonMapper priceContractApplicationSonMapper;
 
     @Autowired
     private SequenceGenerator sequenceGenerator;
@@ -134,9 +143,27 @@ public class PriceContractApplicationMainServiceImpl implements IPriceContractAp
      * @return 结果
      */
     @Override
-    public int deletePriceContractApplicationMainByIds(Long[] ids)
+    public int deletePriceContractApplicationMainByIds(List<String> ids)
     {
-        return priceContractApplicationMainMapper.deletePriceContractApplicationMainByIds(ids);
+        if (ids.size() == 0){
+            throw new RuntimeException("请选择要删除的数据");
+        }
+        //删除机制商品明细表数据
+        int result = priceContractApplicationGrandsonMapper.updateBatchByMainIds(ids);
+        if(result == 0){
+            throw new RuntimeException("商品明细数据删除失败");
+        }
+        //删除机制表数据
+        int sonResult = priceContractApplicationSonMapper.updateBatch(ids);
+        if(sonResult == 0){
+            throw new RuntimeException("机制数据删除失败");
+        }
+        //删除主表数据
+        int mainResult = priceContractApplicationMainMapper.deletePriceContractApplicationMainByIds(ids);
+        if(mainResult == 0){
+            throw new RuntimeException("主表数据删除失败");
+        }
+        return mainResult;
     }
 
     /**
@@ -154,6 +181,7 @@ public class PriceContractApplicationMainServiceImpl implements IPriceContractAp
     @Override
     public String genertateUrl(long applicationMainId) {
         try {
+            //TODO
             String userId = SecurityUtils.getUserId();
             SysUser user = sysUserService.selectUserById(userId);
             LoginUser loginUser = new LoginUser();

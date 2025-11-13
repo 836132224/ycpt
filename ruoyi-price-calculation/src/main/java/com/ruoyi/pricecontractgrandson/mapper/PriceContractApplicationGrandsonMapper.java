@@ -73,4 +73,11 @@ public interface PriceContractApplicationGrandsonMapper
 
     List<PriceContractApplicationGrandson> selectBySonIdsAndNature(@Param("sonIds") List<Long> sonIds,
                                                                    @Param("productNature") String productNature);
+
+    /**
+     * 批量删除（逻辑删除）
+     * @param mainIds
+     * @return
+     */
+    int updateBatchByMainIds(@Param("mainIds") List<String> mainIds);
 }

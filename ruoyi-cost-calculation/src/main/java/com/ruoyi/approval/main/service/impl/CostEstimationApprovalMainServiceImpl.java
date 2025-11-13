@@ -933,29 +933,29 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
     }
 
 
-    @Async
-    public void asyncSubmitApproval(String userId, String form, CostEstimationApprovalMain costEstimationApprovalMain) {
-        try {
-            JSONObject jsonObject = feishuApprovalService.submitCBApproval(userId, form);
-
-            String instanceCode = jsonObject.getJSONObject("data").getString("instance_code");
-            if (Objects.nonNull(instanceCode)) {
-                List<CostEstimationProduct> costEstimationProductList = costEstimationApprovalMain.getCostEstimationProductList();
-                for (int k = 0; k < costEstimationProductList.size(); k++) {
-                    costEstimationProductList.get(k).setApproveStatus(1L);
-                }
-                costEstimationProductMapper.updateBatch(costEstimationProductList);
-            } else {
-                throw new RuntimeException("飞书审批提交失败，请联系财务信息部李旗！");
-            }
-
-            costEstimationApprovalMain.setApprovalId(instanceCode);
-            JSONObject approvalStatus = feishuApprovalService.getApprovalStatus(instanceCode);
-            costEstimationApprovalMainMapper.updateCostEstimationApprovalMain(costEstimationApprovalMain);
-        } catch (Exception e) {
-            log.error("异步提交审批失败", e);
-        }
-    }
+//    @Async
+//    public void asyncSubmitApproval(String userId, String form, CostEstimationApprovalMain costEstimationApprovalMain) {
+//        try {
+//            JSONObject jsonObject = feishuApprovalService.submitCBApproval(userId, form);
+//
+//            String instanceCode = jsonObject.getJSONObject("data").getString("instance_code");
+//            if (Objects.nonNull(instanceCode)) {
+//                List<CostEstimationProduct> costEstimationProductList = costEstimationApprovalMain.getCostEstimationProductList();
+//                for (int k = 0; k < costEstimationProductList.size(); k++) {
+//                    costEstimationProductList.get(k).setApproveStatus(1L);
+//                }
+//                costEstimationProductMapper.updateBatch(costEstimationProductList);
+//            } else {
+//                throw new RuntimeException("飞书审批提交失败，请联系财务信息部李旗！");
+//            }
+//
+//            costEstimationApprovalMain.setApprovalId(instanceCode);
+//            JSONObject approvalStatus = feishuApprovalService.getApprovalStatus(instanceCode);
+//            costEstimationApprovalMainMapper.updateCostEstimationApprovalMain(costEstimationApprovalMain);
+//        } catch (Exception e) {
+//            log.error("异步提交审批失败", e);
+//        }
+//    }
 
 
     /**
@@ -3688,36 +3688,36 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
 
 
 
-    public static String convertStatus(String status) {
-        if (status == null) {
-            return "无状态";
-        }
-
-        switch (status.toUpperCase()) {
-            case "PENDING":     // 待审批
-                return "待审批";
-            case "RUNNING":     // 审批中
-                return "审批中";
-            case "READ":        // 已读
-                return "已读";
-            case "TRANSFERRED": // 已转交
-                return "已转交";
-
-            case "APPROVED":    // 已同意
-                return "已通过";
-            case "HIDDEN":      // 已隐藏
-                return "已隐藏";
-            case "REJECTED":    // 已拒绝或者已驳回
-            case "ROLLBACK_SELECTED":    // 已拒绝或者已驳回
-                return "已驳回";
-            case "CANCELED":    // 已撤销
-                return "已撤销";
-            case "DELETED":     // 已删除
-                return "已删除";
-            default:
-                return "未知状态(" + status + ")";
-        }
-    }
+//    public static String convertStatus(String status) {
+//        if (status == null) {
+//            return "无状态";
+//        }
+//
+//        switch (status.toUpperCase()) {
+//            case "PENDING":     // 待审批
+//                return "待审批";
+//            case "RUNNING":     // 审批中
+//                return "审批中";
+//            case "READ":        // 已读
+//                return "已读";
+//            case "TRANSFERRED": // 已转交
+//                return "已转交";
+//
+//            case "APPROVED":    // 已同意
+//                return "已通过";
+//            case "HIDDEN":      // 已隐藏
+//                return "已隐藏";
+//            case "REJECTED":    // 已拒绝或者已驳回
+//            case "ROLLBACK_SELECTED":    // 已拒绝或者已驳回
+//                return "已驳回";
+//            case "CANCELED":    // 已撤销
+//                return "已撤销";
+//            case "DELETED":     // 已删除
+//                return "已删除";
+//            default:
+//                return "未知状态(" + status + ")";
+//        }
+//    }
 
     @Override
     public int updateByInstanceCode(CostEstimationApprovalInstanceDetail instance) {
