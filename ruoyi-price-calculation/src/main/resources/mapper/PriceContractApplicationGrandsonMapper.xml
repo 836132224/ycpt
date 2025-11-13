@@ -209,6 +209,14 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         </where>
         order by pcag.create_time desc
     </select>
+    <select id="selectBySonIdsAndNature"  resultMap="PriceContractApplicationGrandsonResult">
+        <include refid="selectPriceContractApplicationGrandsonVo"/>
+        WHERE son_id IN
+        <foreach item="sonId" collection="sonIds" open="(" separator="," close=")">
+                #{sonId}
+        </foreach>
+        AND product_nature = #{productNature}
+    </select>
 
     <insert id="insertPriceContractApplicationGrandson" parameterType="PriceContractApplicationGrandson">
         insert into price_contract_application_grandson

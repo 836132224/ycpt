@@ -76,4 +76,7 @@ public interface IPriceContractApplicationGrandsonService
 
     List<PriceContractApplicationGrandson> selectdetailList(PriceContractApplicationGrandson priceContractApplicationGrandson);
 
+
+    List<PriceContractApplicationGrandson> selectBySonIdsAndNature(List<Long> sonIds,  String productNature);
+
 }

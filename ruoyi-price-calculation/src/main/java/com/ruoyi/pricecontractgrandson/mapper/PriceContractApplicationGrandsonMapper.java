@@ -70,4 +70,7 @@ public interface PriceContractApplicationGrandsonMapper
 
     @DataScope(deptAlias = "d", userAlias = "u")
     List<PriceContractApplicationGrandson> selectdetailList(PriceContractApplicationGrandson priceContractApplicationGrandson);
+
+    List<PriceContractApplicationGrandson> selectBySonIdsAndNature(@Param("sonIds") List<Long> sonIds,
+                                                                   @Param("productNature") String productNature);
 }
