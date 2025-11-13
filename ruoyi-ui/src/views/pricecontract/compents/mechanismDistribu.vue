@@ -195,6 +195,19 @@ const data = reactive({
     effectiveStartTime: [{ required: true, message: '请输入执行开始时间', trigger: 'change' }],
     effectiveEndTime: [{ required: true, message: '请输入执行结束时间', trigger: 'change' }],
     incentiveType: [{ required: true, message: '请选择配赠类型', trigger: 'change' }],
+    incentiveRatio: [{
+      validator: (rule, value, callback) => {
+        if (form.value.incentiveType == 1 || form.value.incentiveType == 3) {
+          if (value <= 0) {
+            callback(new Error('请输入配赠比例'))
+          } else {
+            callback()
+          }
+        } else {
+          callback()
+        }
+      }, trigger: 'blur'
+    },],
   },
   form: {
     contractApplicationMainId: null,
