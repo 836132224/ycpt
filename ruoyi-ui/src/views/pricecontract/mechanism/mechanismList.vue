@@ -319,6 +319,7 @@ function getList () {
     total.value = response.total;
     loading.value = false;
     computeSpanMethod()
+    computeSpanMethodSon()
   });
 }
 
@@ -405,25 +406,53 @@ function handleCancelApproval () {
 // 计算行合并的方法
 function computeSpanMethod () {
   const spanArrTemp = []
-  const groups = {}
+  const approveNoGroups = {}
+  const sonIdGroups = {}
+
+  // 初始化结果数组
+  mainList.value.forEach(() => {
+    spanArrTemp.push({ approveNoSpan: 0, sonIdSpan: 0 })
+  })
+
+  // 按 approveNo 分组
   mainList.value.forEach((item, index) => {
     const approveNo = item.approveNo
-    if (!groups[approveNo]) {
-      groups[approveNo] = []
+    if (!approveNoGroups[approveNo]) {
+      approveNoGroups[approveNo] = []
     }
-    groups[approveNo].push(index)
+    approveNoGroups[approveNo].push(index)
   })
-  mainList.value.forEach(() => {
-    spanArrTemp.push(0)
+
+  // 按 sonId 分组
+  mainList.value.forEach((item, index) => {
+    const sonId = item.sonId
+    if (!sonIdGroups[sonId]) {
+      sonIdGroups[sonId] = []
+    }
+    sonIdGroups[sonId].push(index)
   })
-  Object.values(groups).forEach(group => {
+
+  // 处理 approveNo 合并
+  Object.values(approveNoGroups).forEach(group => {
     if (group.length > 1) {
-      spanArrTemp[group[0]] = group.length
+      spanArrTemp[group[0]].approveNoSpan = group.length
       for (let i = 1; i < group.length; i++) {
-        spanArrTemp[group[i]] = 0
+        spanArrTemp[group[i]].approveNoSpan = 0
       }
     } else {
-      spanArrTemp[group[0]] = 1
+      spanArrTemp[group[0]].approveNoSpan = 1
+    }
+  })
+
+  // 处理 sonId 合并
+  Object.values(sonIdGroups).forEach(group => {
+    if (group.length > 1) {
+      spanArrTemp[group[0]].sonIdSpan = group.length
+      for (let i = 1; i < group.length; i++) {
+        spanArrTemp[group[i]].sonIdSpan = 0
+      }
+    } else {
+      spanArrTemp[group[0]].sonIdSpan = 1
     }
   })
   spanArr.value = spanArrTemp
@@ -438,17 +467,15 @@ async function openProgressDialog (row) {
   progressList.value = response.data.allTasks.reverse();
 }
 function objectSpanMethod ({ row, column, rowIndex, columnIndex }) {
-  if (column.property === 'approveNo' || column.property === 'operation_edit' || column.property === 'finalJudgmentResult') {
-    if (spanArr.value[rowIndex] > 0) {
-      return {
-        rowspan: spanArr.value[rowIndex],
-        colspan: 1
-      }
-    } else if (spanArr.value[rowIndex] === 0) {
-      return {
-        rowspan: 0,
-        colspan: 0
-      }
+  if (column.property === 'approveNo' || column.property === 'operation_edit' || column.property === 'finalJudgmentResult' || column.property === 'def4' || column.property === 'def5' || column.property === 'nickName' || column.property === 'approveDeptName' || column.property === 'channel') {
+    return {
+      rowspan: spanArr.value[rowIndex].approveNoSpan,
+      colspan: spanArr.value[rowIndex].approveNoSpan > 0 ? 1 : 0
+    }
+  } else if (column.property === 'sonId') {
+    return {
+      rowspan: spanArr.value[rowIndex].sonIdSpan,
+      colspan: spanArr.value[rowIndex].sonIdSpan > 0 ? 1 : 0
     }
   }
   return {
