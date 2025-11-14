@@ -87,7 +87,6 @@ public class PriceContractApplicationMainController extends BaseController {
     @Autowired
     private FeishuApprovalService feishuApprovalService;
 
-
     @Autowired
     private SequenceGenerator sequenceGenerator;
 

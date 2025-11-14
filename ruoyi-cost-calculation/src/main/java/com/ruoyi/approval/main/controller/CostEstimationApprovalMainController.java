@@ -49,15 +49,16 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 /**
- * 成本测算审批主Controller
+ * 成本测算主表controller
  *
- * @author ruoyi
+ * @author 李旗
  * @date 2025-07-02
  */
 @RestController
 @RequestMapping("/approval/main")
 @Slf4j
 public class CostEstimationApprovalMainController extends BaseController {
+
     @Autowired
     private ICostEstimationApprovalMainService costEstimationApprovalMainService;
 
@@ -66,9 +67,6 @@ public class CostEstimationApprovalMainController extends BaseController {
 
     @Autowired
     private ICostEstimationApprovalDetailsFlowService costEstimationApprovalDetailsFlowService;
-
-    @Autowired
-    private ICostEstimationApprovalDetailsService costEstimationApprovalDetailsService;
 
     @Autowired
     private FeishuAuthService feishuAuthService;
@@ -84,16 +82,6 @@ public class CostEstimationApprovalMainController extends BaseController {
 
     @Autowired
     private IMaterialArchiveService materialArchiveService;
-
-    @Autowired
-    private ICostEstimationProductService costEstimationProductService;
-
-    @Autowired
-    private AsynService asynService;
-
-    @Autowired
-    private ISysRoleService roleService;
-
 
 
     @GetMapping("/test")
@@ -307,11 +295,14 @@ public class CostEstimationApprovalMainController extends BaseController {
         }
     }
 
-
+    /**
+     * 审批提交接口
+     * @param entity
+     * @return
+     */
     @PreAuthorize("@ss.hasPermi('approval:main:pass')")
     @PostMapping("/approvePass")
     @RepeatSubmit(interval = 2000, message = "请求过于频繁,请勿重复提交")
-    //@Anonymous
     public AjaxResult approvePass(@RequestBody BaseEntity entity) {
         try {
             //置换成审批所需必要参数
