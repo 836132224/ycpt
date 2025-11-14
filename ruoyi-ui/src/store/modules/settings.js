@@ -1,17 +1,29 @@
 import defaultSettings from '@/settings'
-import { useDark, useToggle } from '@vueuse/core'
-import { useDynamicTitle } from '@/utils/dynamicTitle'
+import {
+  useDark,
+  useToggle
+} from '@vueuse/core'
+import {
+  useDynamicTitle
+} from '@/utils/dynamicTitle'
 
-const isDark = useDark()
-const toggleDark = useToggle(isDark)
+// const isDark = useDark()
+// const toggleDark = useToggle(isDark)
 
-const { sideTheme, showSettings, topNav, tagsView, fixedHeader, sidebarLogo, dynamicTitle } = defaultSettings
+const {
+  sideTheme,
+  showSettings,
+  topNav,
+  tagsView,
+  fixedHeader,
+  sidebarLogo,
+  dynamicTitle
+} = defaultSettings
 
 const storageSetting = JSON.parse(localStorage.getItem('layout-setting')) || ''
 
 const useSettingsStore = defineStore(
-  'settings',
-  {
+  'settings', {
     state: () => ({
       title: '',
       theme: storageSetting.theme || '#409EFF',
@@ -22,12 +34,15 @@ const useSettingsStore = defineStore(
       fixedHeader: storageSetting.fixedHeader === undefined ? fixedHeader : storageSetting.fixedHeader,
       sidebarLogo: storageSetting.sidebarLogo === undefined ? sidebarLogo : storageSetting.sidebarLogo,
       dynamicTitle: storageSetting.dynamicTitle === undefined ? dynamicTitle : storageSetting.dynamicTitle,
-      isDark: isDark.value
+      isDark: false
     }),
     actions: {
       // 修改布局设置
       changeSetting(data) {
-        const { key, value } = data
+        const {
+          key,
+          value
+        } = data
         if (this.hasOwnProperty(key)) {
           this[key] = value
         }
@@ -38,10 +53,10 @@ const useSettingsStore = defineStore(
         useDynamicTitle()
       },
       // 切换暗黑模式
-      toggleTheme() {
-        this.isDark = !this.isDark
-        toggleDark()
-      }
+      // toggleTheme() {
+      //   this.isDark = !this.isDark
+      //   toggleDark()
+      // }
     }
   })
 
