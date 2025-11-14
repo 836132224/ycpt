@@ -207,7 +207,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             ${params.entityDataScope}
 
         </where>
-        order by pcag.create_time desc
+        order by pcag.create_time desc, pcag.son_id desc
     </select>
     <select id="selectBySonIdsAndNature"  resultMap="PriceContractApplicationGrandsonResult">
         <include refid="selectPriceContractApplicationGrandsonVo"/>
