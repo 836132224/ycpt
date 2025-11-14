@@ -9,6 +9,7 @@
         <app-main />
       </div>
     </div>
+    <settings ref="settingRef" />
   </div>
 </template>
 
