@@ -141,16 +141,16 @@ public class AsynService {
     @Async
     public void sendMsgToKuaiJi(String nickName, String submitTime, StringBuilder productNames,List<String> roleKey) {
         if(roleKey.contains("cost_formula") || roleKey.contains("sj_cost_formula")){
-            TextMessage textMessage = new TextMessage("37gadf6e", "【" + nickName + "】"  +"提交了"+ productNames + "配方确认，各环节提交测算结果时间:" + submitTime+"之前");
+            TextMessage textMessage = new TextMessage("98g632ed", "【" + nickName + "】"  +"提交了"+ productNames + "配方确认，各环节提交测算结果时间:" + submitTime+"之前");
             materialArchiveService.sendMessage(textMessage);
         }else if(roleKey.contains("in_pack_quotation") || roleKey.contains("sj_in_pack_quotation")){
-            TextMessage textMessage = new TextMessage("37gadf6e", "【" + nickName + "】"  +"提交了"+ productNames + "内包材报价，各环节提交测算结果时间:" + submitTime+"之前");
+            TextMessage textMessage = new TextMessage("98g632ed", "【" + nickName + "】"  +"提交了"+ productNames + "内包材报价，各环节提交测算结果时间:" + submitTime+"之前");
             materialArchiveService.sendMessage(textMessage);
         }else if(roleKey.contains("out_pack_quotation") || roleKey.contains("sj_out_pack_quotation")){
-            TextMessage textMessage = new TextMessage("37gadf6e", "【" + nickName + "】"  +"提交了"+ productNames + "外包材报价，各环节提交测算结果时间:" + submitTime+"之前");
+            TextMessage textMessage = new TextMessage("98g632ed", "【" + nickName + "】"  +"提交了"+ productNames + "外包材报价，各环节提交测算结果时间:" + submitTime+"之前");
             materialArchiveService.sendMessage(textMessage);
         }else if(roleKey.contains("sj_cost_production_hours") || roleKey.contains("cost_production_hours")){
-            TextMessage textMessage = new TextMessage("37gadf6e", "【" + nickName + "】"  +"提交了"+ productNames + "生产工时上报，各环节提交测算结果时间:" + submitTime+"之前");
+            TextMessage textMessage = new TextMessage("98g632ed", "【" + nickName + "】"  +"提交了"+ productNames + "生产工时上报，各环节提交测算结果时间:" + submitTime+"之前");
             materialArchiveService.sendMessage(textMessage);
         }
 
@@ -159,7 +159,7 @@ public class AsynService {
     public void sendSubmitMsg(String nickName, String submitTime, StringBuilder productNames, String role, String approvalNo) {
         String msg = "【" + nickName + "】"+"在"+submitTime+ "时提交了【"+ productNames
                 + "】的"+role+",点击链接查看详情：" + generateMsgUrl(approvalNo);
-        TextMessage textMessage = new TextMessage("37gadf6e", msg);
+        TextMessage textMessage = new TextMessage("98g632ed", msg);
         materialArchiveService.sendMessage(textMessage);
     }
 }

@@ -658,6 +658,7 @@
     <select id="selectBipDW" resultType="java.util.Map">
         select name,ename from oracle_bip_29.YONBIP.bd_measdoc
     </select>
+
     <select id="selectByInstanceCode" resultMap="CostEstimationApprovalMainResult">
         <include refid="selectCostEstimationApprovalMainVo"/>
         <where>
@@ -667,7 +668,6 @@
             AND cost_estimation_approval_main.approval_id = #{approvalId}
         </if>
         </where>
-
     </select>
 
 
