@@ -499,7 +499,7 @@ public class PriceContractApplicationMainController extends BaseController {
         // a. 批量查询所有相关的主品 (productNature = "1")
         Map<Long, List<PriceContractApplicationGrandson>> mainProductsBySonId = new HashMap<>();
         if (!sonIds.isEmpty()) {
-            // 假设 Service 和 Mapper 已支持根据 sonId 列表和 productNature 批量查询
+            //  Service 和 Mapper 已支持根据 sonId 列表和 productNature 批量查询
             // 示例方法签名: List<PriceContractApplicationGrandson> selectBySonIdsAndNature(@Param("sonIds") List<Long> sonIds, @Param("productNature") String productNature);
             List<PriceContractApplicationGrandson> allMainProducts = priceContractApplicationGrandsonService
                     .selectBySonIdsAndNature(new ArrayList<>(sonIds), "1");
@@ -721,45 +721,78 @@ public class PriceContractApplicationMainController extends BaseController {
         // 机制子列表
         List<PriceContractApplicationSon> sons = priceContractApplicationMain.getPriceContractApplicationSons();
         if (Objects.nonNull(sons) && !sons.isEmpty()) {
-            for (PriceContractApplicationSon son : sons) {
-                //
-                long sonId = IdUtil.getSnowflakeNextId();
-                son.setId(sonId);
-                son.setContractApplicationMainId(applicationMainId);
-                son.setGrossMargin((BigDecimal) son.getParams().get("grossMargin"));
-                //TODO 异常处理
-                //新客户自动保存
-                insertCustomer(son,priceContractApplicationMain.getChannel());
+            try {
+                for (PriceContractApplicationSon son : sons) {
+                    try {
+                        // 机制子表数据处理
+                        long sonId = IdUtil.getSnowflakeNextId();
+                        son.setId(sonId);
+                        son.setContractApplicationMainId(applicationMainId);
+                        son.setGrossMargin((BigDecimal) son.getParams().get("grossMargin"));
 
-                // 商品明细列表
-                List<PriceContractApplicationGrandson> grandsons = son.getPriceContractApplicationGrandsons();
-                if (grandsons != null && !grandsons.isEmpty()) {
-                    for (PriceContractApplicationGrandson grandson : grandsons) {
-                        long grandsonId = IdUtil.getSnowflakeNextId();
-                        grandson.setId(grandsonId);
-                        grandson.setSonId(sonId);
-                        grandson.setMainId(applicationMainId);
-                        priceContractApplicationGrandsonService.insertPriceContractApplicationGrandson(grandson);
+                        // 新客户自动保存
+                        insertCustomer(son, priceContractApplicationMain.getChannel());
 
-                        // 商品明细赠品/货返品
-                        List<PriceContractApplicationGrandson> gifts = grandson.getPriceContractApplicationGrandsons();
-                        if (gifts != null && !gifts.isEmpty()) {
-                            for (PriceContractApplicationGrandson gift : gifts) {
-                                long giftId = IdUtil.getSnowflakeNextId();
-                                gift.setId(giftId);
-                                gift.setSonId(sonId);
-                                gift.setMainId(applicationMainId);
-                                gift.setParentId(grandsonId);
-                                priceContractApplicationGrandsonService.insertPriceContractApplicationGrandson(gift);
+                        // 商品明细列表处理
+                        List<PriceContractApplicationGrandson> grandsons = son.getPriceContractApplicationGrandsons();
+                        if (grandsons != null && !grandsons.isEmpty()) {
+                            for (PriceContractApplicationGrandson grandson : grandsons) {
+                                try {
+                                    long grandsonId = IdUtil.getSnowflakeNextId();
+                                    grandson.setId(grandsonId);
+                                    grandson.setSonId(sonId);
+                                    grandson.setMainId(applicationMainId);
+
+                                    // 插入商品明细
+                                    int result = priceContractApplicationGrandsonService.insertPriceContractApplicationGrandson(grandson);
+                                    if (result <= 0) {
+                                        log.warn("商品明细插入失败，sonId: {}, grandsonId: {}", sonId, grandsonId);
+                                    }
+                                    // 商品明细赠品/货返品处理
+                                    List<PriceContractApplicationGrandson> gifts = grandson.getPriceContractApplicationGrandsons();
+                                    if (gifts != null && !gifts.isEmpty()) {
+                                        for (PriceContractApplicationGrandson gift : gifts) {
+                                            try {
+                                                long giftId = IdUtil.getSnowflakeNextId();
+                                                gift.setId(giftId);
+                                                gift.setSonId(sonId);
+                                                gift.setMainId(applicationMainId);
+                                                gift.setParentId(grandsonId);
+
+                                                int giftResult = priceContractApplicationGrandsonService.insertPriceContractApplicationGrandson(gift);
+                                                if (giftResult <= 0) {
+                                                    log.warn("赠品/货返品插入失败，giftId: {}", giftId);
+                                                }
+                                            } catch (Exception e) {
+                                                log.error("处理赠品/货返品数据异常，gift: {}", gift, e);
+                                                throw new RuntimeException("赠品数据处理失败: " + e.getMessage(), e);
+                                            }
+                                        }
+                                    }
+                                } catch (Exception e) {
+                                    log.error("处理商品明细数据异常，grandson: {}", grandson, e);
+                                    throw new RuntimeException("商品明细处理失败: " + e.getMessage(), e);
+                                }
                             }
                         }
+
+                        // 机制列表插入操作
+                        int sonResult = priceContractApplicationSonService.insertPriceContractApplicationSon(son);
+                        if (sonResult <= 0) {
+                            log.warn("机制子表插入失败，sonId: {}", sonId);
+                        }
+
+                    } catch (Exception e) {
+                        log.error("处理机制子表数据异常，son: {}", son, e);
+                        throw new RuntimeException("机制数据处理失败: " + e.getMessage(), e);
                     }
                 }
-
-                // 机制列表插入操作
-                priceContractApplicationSonService.insertPriceContractApplicationSon(son);
+            } catch (Exception e) {
+                log.error("处理所有机制子表数据时发生异常", e);
+                throw new RuntimeException("数据保存失败: " + e.getMessage(), e);
             }
         }
+
 
         priceContractApplicationMain.setId(applicationMainId);
         //执行主表数据插入操作
