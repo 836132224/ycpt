@@ -92,7 +92,9 @@ public class CostEstimationProductServiceImpl implements ICostEstimationProductS
     @Override
     public int insertCostEstimationProduct(CostEstimationProduct costEstimationProduct)
     {
-        if(costEstimationProduct.getDef1().equals("0") || Objects.isNull(costEstimationProduct.getDef1()) || costEstimationProduct.getDef1().equals("")){
+        if (Objects.isNull(costEstimationProduct.getDef1()) ||
+                "0".equals(costEstimationProduct.getDef1()) ||
+                "".equals(costEstimationProduct.getDef1())){
             String loginUserName = SecurityUtils.getUsername();
             Date nowDate = DateUtils.getNowDate();
 
