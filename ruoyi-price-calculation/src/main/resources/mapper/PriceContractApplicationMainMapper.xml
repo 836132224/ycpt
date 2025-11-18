@@ -253,7 +253,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         on a.create_by = b.user_name
         left join cost_estimation_approval_task ceat
         on a.def1 = ceat.instance_code
-        where a.del_flag = '0' and ceat.open_id = 'ou_71262ee51ae910292ebbdc51632bedd5'
+        where a.del_flag = '0' and ceat.open_id = #{openId}
         and ceat.`status` = 'PENDING'
     </select>
     <select id="selectMainId" resultMap="PriceContractApplicationMainResult">
