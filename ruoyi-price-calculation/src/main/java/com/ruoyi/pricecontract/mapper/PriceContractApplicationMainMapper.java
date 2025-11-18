@@ -115,4 +115,11 @@ public interface PriceContractApplicationMainMapper
      * @return
      */
     List<PriceContractApplicationMain> selectWaitingApproval(String openId);
+
+    /**
+     * 查询主表id
+     * @param queryParam
+     * @return
+     */
+    List<Long> selectMainId(PriceContractApplicationGrandson queryParam);
 }

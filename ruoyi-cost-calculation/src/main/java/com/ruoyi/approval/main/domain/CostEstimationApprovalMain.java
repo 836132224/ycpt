@@ -77,6 +77,26 @@ public class CostEstimationApprovalMain extends BaseEntity
 
     private String flag;
 
+    private String nickName;
+
+    private String productName;
+
+    public String getProductName() {
+        return productName;
+    }
+
+    public void setProductName(String productName) {
+        this.productName = productName;
+    }
+
+    public String getNickName() {
+        return nickName;
+    }
+
+    public void setNickName(String nickName) {
+        this.nickName = nickName;
+    }
+
     public String getApprovalCode() {
         return approvalCode;
     }

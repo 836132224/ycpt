@@ -80,4 +80,6 @@ public interface PriceContractApplicationGrandsonMapper
      * @return
      */
     int updateBatchByMainIds(@Param("mainIds") List<String> mainIds);
+
+    List<PriceContractApplicationGrandson> selectByMainIdList(List<Long> mainIdList);
 }

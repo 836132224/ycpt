@@ -3,6 +3,7 @@ package com.ruoyi.pricemechanismfillingmain.mapper;
 import com.ruoyi.common.annotation.DataScope;
 import com.ruoyi.common.annotation.DataSource;
 import com.ruoyi.common.enums.DataSourceType;
+import com.ruoyi.pricemechanismfillingmain.domain.PriceMechanismActivity;
 import com.ruoyi.pricemechanismfillingmain.domain.PriceMechanismFillingMain;
 import com.ruoyi.pricemechanismfillingmain.dto.PriceMechanismFillingRequestDto;
 import org.apache.ibatis.annotations.Mapper;
@@ -102,4 +103,6 @@ public interface PriceMechanismFillingMainMapper  {
      * @return
      */
     int submitCount(String username);
+
+    List<PriceMechanismFillingMain> selectWaitingApproval(String openId);
 }

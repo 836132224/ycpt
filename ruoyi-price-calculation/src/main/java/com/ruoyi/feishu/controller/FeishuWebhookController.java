@@ -125,7 +125,7 @@ public class FeishuWebhookController {
                         approvalResult = "未发起";
                         break;
                 }
-
+                approvalAsyncService.asynDS(request);
                 PriceMechanismFillingMain priceMechanismFillingMain = new PriceMechanismFillingMain();
                 priceMechanismFillingMain.setMechanismStatus(approvalStatus);
                 priceMechanismFillingMain.setApprovalResult(approvalResult);

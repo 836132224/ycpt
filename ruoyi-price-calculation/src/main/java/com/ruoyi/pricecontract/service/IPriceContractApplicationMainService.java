@@ -2,6 +2,7 @@ package com.ruoyi.pricecontract.service;
 
 import com.ruoyi.pricecontract.domain.CostEstimationApprovalTaskDto;
 import com.ruoyi.pricecontract.domain.PriceContractApplicationMain;
+import com.ruoyi.pricecontractgrandson.domain.PriceContractApplicationGrandson;
 
 import java.util.List;
 
@@ -82,4 +83,6 @@ public interface IPriceContractApplicationMainService
     List<CostEstimationApprovalTaskDto> selectByInstanceCode(String instanceCode);
 
     PriceContractApplicationMain selectByDef1(String instanceId);
+
+    List<Long> selectMainId(PriceContractApplicationGrandson queryParam);
 }

@@ -108,31 +108,6 @@ public class ApprovalAsyncService {
             Date now = DateUtils.getNowDate();
             SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
             String nowTime = sdf.format(now);
-//            //根据def1查询审批主数据
-//            PriceContractApplicationMain appMain = priceContractApplicationMainService.selectByDef1(instanceId);
-//            // 添加空指针检查
-//            if (appMain == null) {
-//                log.warn("未找到instanceId为 {} 的审批主数据", instanceId);
-//                return;
-//            }
-//            Long id = appMain.getId();
-//            List<PriceContractApplicationSon> sons = priceContractApplicationSonService.selectByMainId(id);
-//            // 添加空指针检查
-//            if (sons == null || sons.isEmpty()) {
-//                log.warn("未找到mainId为 {} 的审批子数据", id);
-//                return;
-//            }
-//            //飞书userId
-//            String userId = request.getEvent().getUser_id();
-//            // 添加空指针检查
-//            if (userId == null || userId.isEmpty()) {
-//                log.warn("飞书用户ID为空");
-//                return;
-//            }
-//            //根据飞书userId和审批实例ID查询审批日志表，如果没有，则根据审批状态插入对应的日志数据。
-//            List<PriceApprovalLog> approvalLogList = priceApprovalLogService.selectByUserIdAndInstanceId(userId, instanceId);
-//            PriceApprovalLog approvalLog = new PriceApprovalLog();
-
 
             // 构造请求参数
             MultiValueMap<String, String> params = new LinkedMultiValueMap<>();
@@ -141,24 +116,6 @@ public class ApprovalAsyncService {
             String status = json.getJSONObject("data").getString("status");
             PriceContractApplicationMain main = new PriceContractApplicationMain();
             main.setDef1(instanceId);
-
-//            if (approvalLogList.size() == 0) {
-//                for (int i = 0; i < sons.size(); i++) {
-//                    PriceContractApplicationSon son = sons.get(i);
-//                    Long detailId = son.getId();
-//                    approvalLog.setDetailId(detailId);
-//                    approvalLog.setUserId(userId);
-//                    approvalLog.setApprovalId(instanceCode);
-//                    approvalLog.setCreateBy(userId);
-//                    approvalLog.setCreateTime(DateUtils.getNowDate());
-//                    if (status.equals("APPROVED")){
-//                        approvalLog.setJudgmentResult("0");
-//                    }else if (status.equals("REJECTED")){
-//                        approvalLog.setJudgmentResult("1");
-//                    }
-//                    priceApprovalLogService.insertPriceApprovalLog(approvalLog);
-//                }
-//            }
 
             if (status.equals("PENDING")){
                 main.setFinalJudgmentResult("0");
@@ -185,6 +142,39 @@ public class ApprovalAsyncService {
             //测试环境
             String testUrl = feishuConfig.getXxprodUrl();
 
+            ResponseEntity<String> result = restTemplate.postForEntity(url, params, String.class);
+            log.info("调用正式环境接口返回：" + result.getBody());
+            ResponseEntity<String> testResult = restTemplate.postForEntity(testUrl, params, String.class);
+            log.info("调用测试环境接口返回：" + testResult.getBody());
+
+            log.info("异步处理新审批代码逻辑完成");
+        } catch (Exception e) {
+            log.error("异步处理新审批代码逻辑时发生异常", e);
+        }
+    }
+
+    @Async
+    public void asynDS(FeishuEvent request) {
+        try {
+            log.info("开始异步处理新审批代码逻辑");
+            Thread.sleep(2000); // 等待2秒
+            String approvalCode = request.getEvent().getApproval_code();
+            String instanceCode = request.getEvent().getInstance_code();
+            log.info("处理新审批代码: approvalCode={}, instanceCode={}", approvalCode, instanceCode);
+
+            String approvalCodeXx = feishuConfig.getApprovalCodeXX();
+            String instanceId = request.getEvent().getInstance_code();
+            Date now = DateUtils.getNowDate();
+            SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
+            String nowTime = sdf.format(now);
+
+            // 构造请求参数
+            MultiValueMap<String, String> params = new LinkedMultiValueMap<>();
+            params.add("instanceCode", instanceId);
+            //正式环境
+            String url = feishuConfig.getXxprodUrl();
+            //测试环境
+            String testUrl = feishuConfig.getXxprodUrl();
             ResponseEntity<String> result = restTemplate.postForEntity(url, params, String.class);
             log.info("调用正式环境接口返回：" + result.getBody());
             ResponseEntity<String> testResult = restTemplate.postForEntity(testUrl, params, String.class);

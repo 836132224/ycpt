@@ -467,11 +467,12 @@ public class PriceContractApplicationMainController extends BaseController {
         SysUser sysUser = sysUserService.selectUserById(userId);
         String openId = sysUser.getFeishuUserId();
         boolean isAdmin = SecurityUtils.isAdmin(userId);
-
+//        List<Long> mainIdList = priceContractApplicationMainService.selectMainId(queryParam);
         startPage(); // 如果分页是在数据库层面执行的，需要保留
 
         // 1. 查询主要的孙表数据列表 (基础数据)
         List<PriceContractApplicationGrandson> grandsonList = priceContractApplicationGrandsonService.selectdetailList(queryParam);
+//        List<PriceContractApplicationGrandson> grandsonList = priceContractApplicationGrandsonService.selectByMainIdList(mainIdList);
 
         if (grandsonList.isEmpty()) {
             return getDataTable(grandsonList);

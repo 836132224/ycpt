@@ -91,6 +91,15 @@ public class PriceContractApplicationMain extends BaseEntity
     @Excel(name = "创建人" ,type = Excel.Type.EXPORT,sort =1)
     private String nickName;
 
+    private String customerName;
+
+    public String getCustomerName() {
+        return customerName;
+    }
+
+    public void setCustomerName(String customerName) {
+        this.customerName = customerName;
+    }
 
     public String getNickName() {
         return nickName;
