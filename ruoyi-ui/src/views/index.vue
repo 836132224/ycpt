@@ -38,9 +38,9 @@
           </template>
           <div style="margin-bottom: 10px;">待办事项：{{ list?.电商价格待审批数据?.length || 0 }} 条 </div>
           <div class="card-content">
-            <div v-for="o in list.电商价格待审批数据" :key="o" class="card-item"
-              @click="toPage('/priceCalculation/watchView', 'mechanismId', o)">
-              <div>{{ o }}</div>
+            <div v-for="item in list.电商价格待审批数据" :key="item.id" class="card-item"
+              @click="toPage('/priceCalculation/watchView', 'mechanismId', item)">
+              <div style="width: 100%;overflow: hidden;white-space: nowrap;text-overflow: ellipsis;">{{ item }}</div>
               <div>
                 <el-icon>
                   <ArrowRightBold />
@@ -66,9 +66,9 @@
           </template>
           <div style="margin-bottom: 10px;">待办事项：{{ list?.成本测算待审批数据?.length || 0 }} 条 </div>
           <div class="card-content">
-            <div v-for="o in list.成本测算待审批数据" :key="o" class="card-item"
-              @click="toPage('/cost/calculation', 'approvalNo', o)">
-              <div>{{ o }}</div>
+            <div v-for="item in list.成本测算待审批数据" :key="item.id" class="card-item"
+              @click="toPage('/cost/calculation', 'approvalNo', item)">
+              <div style="width: 100%;overflow: hidden;white-space: nowrap;text-overflow: ellipsis;">{{ item }}</div>
               <div>
                 <el-icon>
                   <ArrowRightBold />
@@ -95,9 +95,10 @@
           </template>
           <div style="margin-bottom: 10px;">待办事项：{{ list?.TOB线下销售价格待审批数据?.length || 0 }} 条 </div>
           <div class="card-content">
-            <div v-for="o in list.TOB线下销售价格待审批数据" :key="o" class="card-item"
-              @click="toPage('/pricecontract/mechanism-item/mechanism/', '', o)">
-              <div>{{ o }}</div>
+            <div v-for="item in list.TOB线下销售价格待审批数据" :key="item.id" class="card-item"
+              @click="toPage('/pricecontract/mechanism-item/mechanism/', '', item)">
+              <div style="width: 100%;overflow: hidden;white-space: nowrap;text-overflow: ellipsis;">
+                {{ item.approveDeptName }}</div>
               <div>
                 <el-icon>
                   <ArrowRightBold />
@@ -143,12 +144,12 @@ function toPage (type, item, row) {
     router.push({
       path: type,
       query: {
-        [item]: row.approvalNo
+        [item]: row.approveNo
       }
     })
   } else {
     router.push({
-      path: type + '1988878271761190912',
+      path: type + row.id,
     })
   }
 
