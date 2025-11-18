@@ -21,8 +21,8 @@
         <el-button icon="Setting" @click="router.push('/user/profile')">个人中心</el-button>
       </div>
     </header>
-    <el-row :gutter="20" style="width: 100%;margin-top: 30px; margin-left: 0px;margin-right: 0px;" v-loading="loading">
-      <el-col :xs="24" :sm="24" :md="8" :lg="8" :xl="8" v-if="isPrice" style="margin: 10px 0;">
+    <el-row :gutter="20" style="width: 100%;margin:10px 0; margin-left: 0px;margin-right: 0px;" v-loading="loading">
+      <el-col :xs="24" :sm="24" :md="24" :lg="24" :xl="24" v-if="isPrice" style="margin: 10px 0;">
         <el-card style="width: 100%;">
           <template #header>
             <div class="card-header">
@@ -40,7 +40,9 @@
           <div class="card-content">
             <div v-for="item in list.电商价格待审批数据" :key="item.id" class="card-item"
               @click="toPage('/priceCalculation/watchView', 'mechanismId', item)">
-              <div style="width: 100%;overflow: hidden;white-space: nowrap;text-overflow: ellipsis;">{{ item }}</div>
+              <div style="width: 100%;overflow: hidden;white-space: nowrap;text-overflow: ellipsis;">
+                {{ item.nickName + " " + item.createTime + " " + item.activityName }}
+              </div>
               <div>
                 <el-icon>
                   <ArrowRightBold />
@@ -50,7 +52,9 @@
           </div>
         </el-card>
       </el-col>
-      <el-col :xs="24" :sm="24" :md="8" :lg="8" :xl="8" v-if="isCost" style="margin: 10px 0;">
+    </el-row>
+    <el-row :gutter="20" style="width: 100%;margin:10px 0; margin-left: 0px;margin-right: 0px;" v-loading="loading">
+      <el-col :xs="24" :sm="24" :md="24" :lg="24" :xl="24" v-if="isCost" style="margin: 10px 0;">
         <el-card style="width: 100%;">
           <template #header>
             <div class="card-header">
@@ -68,7 +72,9 @@
           <div class="card-content">
             <div v-for="item in list.成本测算待审批数据" :key="item.id" class="card-item"
               @click="toPage('/cost/calculation', 'approvalNo', item)">
-              <div style="width: 100%;overflow: hidden;white-space: nowrap;text-overflow: ellipsis;">{{ item }}</div>
+              <div style="width: 100%;overflow: hidden;white-space: nowrap;text-overflow: ellipsis;">
+                {{ item.nickName + " " + item.createTime + " " + item.productName }}
+              </div>
               <div>
                 <el-icon>
                   <ArrowRightBold />
@@ -79,7 +85,9 @@
 
         </el-card>
       </el-col>
-      <el-col :xs="24" :sm="24" :md="8" :lg="8" :xl="8" v-if="isTOB" style="margin: 10px 0;">
+    </el-row>
+    <el-row :gutter="20" style="width: 100%;margin:10px 0; margin-left: 0px;margin-right: 0px;" v-loading="loading">
+      <el-col :xs="24" :sm="24" :md="24" :lg="24" :xl="24" v-if="isTOB" style="margin: 10px 0;">
         <el-card style="width: 100%;">
           <template #header>
             <div class=" card-header">
@@ -98,7 +106,9 @@
             <div v-for="item in list.TOB线下销售价格待审批数据" :key="item.id" class="card-item"
               @click="toPage('/pricecontract/mechanism-item/mechanism/', '', item)">
               <div style="width: 100%;overflow: hidden;white-space: nowrap;text-overflow: ellipsis;">
-                {{ item.approveDeptName }}</div>
+                {{item.nickName + " " + item.createTime + " " + price_contract_channel.find(res => res.value ==
+                  item.channel)?.label + " " + item.customerName}}
+              </div>
               <div>
                 <el-icon>
                   <ArrowRightBold />
@@ -118,6 +128,7 @@ import { getIndexDetail } from "@/api/index.js";
 import useUserStore from '@/store/modules/user'
 import usePermissionStore from '@/store/modules/permission'
 const { proxy } = getCurrentInstance();
+const { price_contract_channel } = proxy.useDict('price_contract_channel');
 const userStore = useUserStore()
 proxy.createBlobUrl(userStore.avatar)
 const router = useRouter();
@@ -177,7 +188,7 @@ function toPage (type, item, row) {
 
 .card-item {
   margin: 3px 0;
-  padding: 10px 20px;
+  padding: 10px 70px;
   display: flex;
   justify-content: space-between;
   align-items: center;
