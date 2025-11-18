@@ -206,6 +206,15 @@ public class PriceMechanismFillingMain extends BaseEntity {
     @Excel(name = "机制直播价")
     private BigDecimal livePrice;
 
+    private String nickName;
+
+    public String getNickName() {
+        return nickName;
+    }
+
+    public void setNickName(String nickName) {
+        this.nickName = nickName;
+    }
 
     public String getActivityName() {
         return activityName;

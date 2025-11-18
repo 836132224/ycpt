@@ -51,6 +51,7 @@
         <result property="def3" column="def3"/>
         <result property="def4" column="def4"/>
         <result property="def5" column="def5"/>
+        <result property="nickName" column="nick_name"/>
     </resultMap>
 
     <sql id="PriceMechanismFillingMainColumns">
@@ -362,6 +363,20 @@
     <select id="submitCount" resultType="java.lang.Integer">
         select count(1) from price_mechanism_filling_main
         where del_flag = '0' and create_by = #{username}
+    </select>
+    <select id="selectWaitingApproval" resultMap="PriceMechanismFillingMainResult">
+        select a.approval_process_id,
+        a.create_by,
+        a.create_time,
+        b.activity_name,
+        s.nick_name
+        from price_mechanism_filling_main a
+        left join price_mechanism_activity b on a.id = b.mechanism_id
+        left join mysql_38.price_calculation.sys_user s
+        on a.create_by = s.user_name
+        left join cost_estimation_approval_task ceat
+        on a.approval_process_id = ceat.instance_code
+        where a.del_flag = '0' and ceat.status = 'PENDING'
     </select>
 
     <insert id="insertPriceMechanismFillingMain" useGeneratedKeys="true" keyProperty="id">

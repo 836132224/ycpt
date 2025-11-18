@@ -41,7 +41,9 @@ import com.ruoyi.framework.web.service.TokenService;
 import com.ruoyi.materialarchive.service.IMaterialArchiveService;
 import com.ruoyi.pricecontract.domain.PriceContractApplicationMain;
 import com.ruoyi.pricecontract.mapper.PriceContractApplicationMainMapper;
+import com.ruoyi.pricemechanismfillingmain.domain.PriceMechanismActivity;
 import com.ruoyi.pricemechanismfillingmain.domain.PriceMechanismFillingMain;
+import com.ruoyi.pricemechanismfillingmain.mapper.PriceMechanismActivityMapper;
 import com.ruoyi.pricemechanismfillingmain.mapper.PriceMechanismFillingMainMapper;
 import com.ruoyi.product.domain.CostEstimationProduct;
 import com.ruoyi.product.mapper.CostEstimationProductMapper;
@@ -112,6 +114,9 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
 
     @Autowired
     private PriceMechanismFillingMainMapper priceMechanismFillingMainMapper;
+
+    @Autowired
+    private PriceMechanismActivityMapper priceMechanismActivityMapper;
 
     @Autowired
     private PriceContractApplicationMainMapper priceContractApplicationMainMapper;
@@ -3946,11 +3951,28 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
         // 电商价格管理系统
         Integer dsCount = priceMechanismFillingMainMapper.submitCount(username);
         result.put("电商价格管理系统已提交机制数", dsCount != null ? dsCount : 0);
-        result.put("电商价格待审批数据", new JSONArray());
+        //查询当前用户的待审批事项
+        List<PriceMechanismFillingMain> dsWaitingList = priceMechanismFillingMainMapper.selectWaitingApproval(openId);
+        result.put("电商价格待审批数据", dsWaitingList);
 
         // 成本测算系统
         Integer cbCount = costEstimationApprovalMainMapper.submitCount(username);
         List<CostEstimationApprovalMain> cbWaitingList = costEstimationApprovalMainMapper.selectWaitingApproval(openId);
+        for (int i = 0; i < cbWaitingList.size(); i++) {
+            Long id = cbWaitingList.get(i).getId();
+            // 根据主id查询产品明细信息
+            List<CostEstimationApprovalDetails> costEstimationApprovalDetailsList = costEstimationApprovalDetailsMapper.selectByMainId(id);
+
+            // 将产品名称用逗号拼接成一个字符串
+            String productNames = costEstimationApprovalDetailsList.stream()
+                    .map(detail -> {
+                        CostEstimationProduct product = costEstimationProductMapper.selectCostEstimationProductById(detail.getProductId());
+                        return product != null ? product.getProductName() : "";
+                    })
+                    .filter(StringUtils::isNotBlank)
+                    .collect(Collectors.joining(","));
+            cbWaitingList.get(i).setProductName(productNames);
+        }
         result.put("成本测算系统已提交审批数", cbCount != null ? cbCount : 0);
         result.put("成本测算待审批数据", cbWaitingList != null ? cbWaitingList : Collections.emptyList());
 

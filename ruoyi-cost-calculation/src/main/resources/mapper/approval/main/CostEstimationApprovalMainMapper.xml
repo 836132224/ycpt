@@ -22,10 +22,10 @@
         <result property="def3"    column="def3"    />
         <result property="def4"    column="def4"    />
         <result property="def5"    column="def5"    />
+        <result property="nickName"    column="nick_name"    />
     </resultMap>
 
     <sql id="selectCostEstimationApprovalMainVo">
-
         select cost_estimation_approval_main.id,
         cost_estimation_approval_main.create_time,
         cost_estimation_approval_main.approval_id,
@@ -695,9 +695,13 @@
         ceam.def2,
         ceam.def3,
         ceam.def4,
-        ceam.def5
+        ceam.def5,
+        b.nick_name
         from
         cost_estimation_approval_main ceam
+        left join
+        mysql_38.price_calculation.sys_user b
+        on ceam.create_by = b.user_name
         left join cost_estimation_approval_task cat
         on ceam.approval_id = cat.instance_code
         where ceam.del_flag = '0' and cat.open_id = #{openId}

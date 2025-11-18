@@ -131,4 +131,9 @@ public class PriceContractApplicationGrandsonServiceImpl implements IPriceContra
     public List<PriceContractApplicationGrandson> selectBySonIdsAndNature(List<Long> sonIds, String productNature) {
         return priceContractApplicationGrandsonMapper.selectBySonIdsAndNature(sonIds, productNature);
     }
+
+    @Override
+    public List<PriceContractApplicationGrandson> selectByMainIdList(List<Long> mainIdList) {
+        return priceContractApplicationGrandsonMapper.selectByMainIdList(mainIdList);
+    }
 }

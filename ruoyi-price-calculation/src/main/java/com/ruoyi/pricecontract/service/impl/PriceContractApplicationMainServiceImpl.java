@@ -241,4 +241,9 @@ public class PriceContractApplicationMainServiceImpl implements IPriceContractAp
     public PriceContractApplicationMain selectByDef1(String instanceId) {
         return priceContractApplicationMainMapper.selectByDef1(instanceId);
     }
+
+    @Override
+    public List<Long> selectMainId(PriceContractApplicationGrandson queryParam) {
+        return priceContractApplicationMainMapper.selectMainId(queryParam);
+    }
 }
