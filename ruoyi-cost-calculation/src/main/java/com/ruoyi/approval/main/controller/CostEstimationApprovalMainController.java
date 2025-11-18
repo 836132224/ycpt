@@ -83,6 +83,12 @@ public class CostEstimationApprovalMainController extends BaseController {
     @Autowired
     private IMaterialArchiveService materialArchiveService;
 
+    @GetMapping("/getIndexDetail")
+    public AjaxResult getIndexDetail() {
+        Map<String, Object> indexDetail = costEstimationApprovalMainService.getIndexDetail();
+        return AjaxResult.success(indexDetail);
+    }
+
 
     @GetMapping("/test")
     @Anonymous

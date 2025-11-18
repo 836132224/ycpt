@@ -669,6 +669,40 @@
         </if>
         </where>
     </select>
+    <select id="submitCount" resultType="java.lang.Integer">
+        select count(1) from cost_estimation_approval_main
+        <where>
+            cost_estimation_approval_main.del_flag = 0
+            <if test="createBy != null and createBy != ''">
+                AND cost_estimation_approval_main.create_by = #{username}
+            </if>
+        </where>
+    </select>
+    <select id="selectWaitingApproval" resultMap="CostEstimationApprovalMainResult">
+        select ceam.id,
+        ceam.create_time,
+        ceam.approval_id,
+        ceam.approval_no,
+        ceam.subject,
+        ceam.scene,
+        ceam.has_second,
+        ceam.approval_status,
+        ceam.create_by,
+        ceam.update_by,
+        ceam.update_time,
+        ceam.del_flag,
+        ceam.def1,
+        ceam.def2,
+        ceam.def3,
+        ceam.def4,
+        ceam.def5
+        from
+        cost_estimation_approval_main ceam
+        left join cost_estimation_approval_task cat
+        on ceam.approval_id = cat.instance_code
+        where ceam.del_flag = '0' and cat.open_id = #{openId}
+        and cat.status = 'PENDING'
+    </select>
 
 
     <insert id="insertCostEstimationApprovalMain" parameterType="CostEstimationApprovalMain">

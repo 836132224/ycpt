@@ -95,4 +95,11 @@ public interface PriceMechanismFillingMainMapper  {
      * @return
      */
     int updateEndTimeByInstanceId(PriceMechanismFillingMain priceMechanismFillingMain);
+
+    /**
+     * 获取提交数量
+     * @param username
+     * @return
+     */
+    int submitCount(String username);
 }

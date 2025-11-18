@@ -220,6 +220,34 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         from price_contract_application_main a
         where def1 = #{def1}
     </select>
+    <select id="submitCount" resultType="java.lang.Integer">
+        select count(1) from price_contract_application_main
+        where create_by = #{username}
+        and del_flag = '0'
+    </select>
+    <select id="selectWaitingApproval" resultMap="PriceContractApplicationMainResult">
+        select
+        a.id,
+        a.approve_no,
+        a.approve_dept_id,
+        a.approve_dept_name,
+        a.channel,
+        a.terminal_sales_area,
+        a.business_background,
+        a.final_judgment_result,
+        a.create_by,
+        a.create_time,
+        a.update_by,
+        a.update_time,
+        a.del_flag,
+        a.def1,
+        a.def2
+        from price_contract_application_main a
+        left join cost_estimation_approval_task ceat
+        on a.def1 = ceat.instance_code
+        where a.del_flag = '0' and ceat.open_id = 'ou_71262ee51ae910292ebbdc51632bedd5'
+        and ceat.`status` = 'PENDING'
+    </select>
 
     <insert id="insertPriceContractApplicationMain" parameterType="PriceContractApplicationMain">
         insert into price_contract_application_main

@@ -95,6 +95,7 @@ public class CostEstimationProductServiceImpl implements ICostEstimationProductS
         if (Objects.isNull(costEstimationProduct.getDef1()) ||
                 "0".equals(costEstimationProduct.getDef1()) ||
                 "".equals(costEstimationProduct.getDef1())){
+            //新增产品
             String loginUserName = SecurityUtils.getUsername();
             Date nowDate = DateUtils.getNowDate();
 
@@ -114,6 +115,7 @@ public class CostEstimationProductServiceImpl implements ICostEstimationProductS
             insertCostEstimationProductFile(costEstimationProduct);
             return rows;
         }else {
+
             String loginUserName = SecurityUtils.getUsername();
             Date nowDate = DateUtils.getNowDate();
 

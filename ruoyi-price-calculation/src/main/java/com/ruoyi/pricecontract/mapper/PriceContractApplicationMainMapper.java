@@ -101,4 +101,18 @@ public interface PriceContractApplicationMainMapper
      * @return
      */
     int updateBatch(Long[] ids);
+
+    /**
+     * 获取提交数量
+     * @param username
+     * @return
+     */
+    int submitCount(String username);
+
+    /**
+     * 查询TOB销售价格管理系统待审批数据
+     * @param openId
+     * @return
+     */
+    List<PriceContractApplicationMain> selectWaitingApproval(String openId);
 }

@@ -39,6 +39,10 @@ import com.ruoyi.feishu.service.FeishuApprovalService;
 import com.ruoyi.framework.web.service.SysPermissionService;
 import com.ruoyi.framework.web.service.TokenService;
 import com.ruoyi.materialarchive.service.IMaterialArchiveService;
+import com.ruoyi.pricecontract.domain.PriceContractApplicationMain;
+import com.ruoyi.pricecontract.mapper.PriceContractApplicationMainMapper;
+import com.ruoyi.pricemechanismfillingmain.domain.PriceMechanismFillingMain;
+import com.ruoyi.pricemechanismfillingmain.mapper.PriceMechanismFillingMainMapper;
 import com.ruoyi.product.domain.CostEstimationProduct;
 import com.ruoyi.product.mapper.CostEstimationProductMapper;
 import com.ruoyi.resultprice.domain.CostEstimationCalculationResult;
@@ -76,8 +80,6 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
     @Autowired
     private CostEstimationApprovalMainMapper costEstimationApprovalMainMapper;
 
-
-
     @Autowired
     private CostEstimationApprovalDetailsMapper costEstimationApprovalDetailsMapper;
 
@@ -86,7 +88,6 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
 
     @Autowired
     private CostEstimationApprovalDetailsFlowMapper costEstimationApprovalDetailsFlowMapper;
-
 
     @Autowired
     private CostEstimationCalculationResultMapper costEstimationCalculationResultMapper;
@@ -108,6 +109,12 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
 
     @Autowired
     private ICostEstimationApprovalInstanceDetailsService detailsService;
+
+    @Autowired
+    private PriceMechanismFillingMainMapper priceMechanismFillingMainMapper;
+
+    @Autowired
+    private PriceContractApplicationMainMapper priceContractApplicationMainMapper;
 
     private String feishuApiUrl = "https://open.feishu.cn/open-apis";
 
@@ -3923,6 +3930,53 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
         costEstimationApprovalMain.setUpdateTime(new Date());
         costEstimationApprovalMain.setUpdateBy(SecurityUtils.getUsername());
         costEstimationApprovalMainMapper.updateByApprovalId(costEstimationApprovalMain);
+    }
+
+    //获取首页数据
+    @Override
+    public Map<String, Object> getIndexDetail() {
+        Map<String, Object> result = new HashMap<>();
+        String userId = SecurityUtils.getUserId();
+        String username = SecurityUtils.getUsername();
+
+        // 1. 获取用户信息
+        String openId = getOpenId(userId);
+
+        // 2. 获取各系统数据，确保数字格式正确
+        // 电商价格管理系统
+        Integer dsCount = priceMechanismFillingMainMapper.submitCount(username);
+        result.put("电商价格管理系统已提交机制数", dsCount != null ? dsCount : 0);
+        result.put("电商价格待审批数据", new JSONArray());
+
+        // 成本测算系统
+        Integer cbCount = costEstimationApprovalMainMapper.submitCount(username);
+        List<CostEstimationApprovalMain> cbWaitingList = costEstimationApprovalMainMapper.selectWaitingApproval(openId);
+        result.put("成本测算系统已提交审批数", cbCount != null ? cbCount : 0);
+        result.put("成本测算待审批数据", cbWaitingList != null ? cbWaitingList : Collections.emptyList());
+
+        // TOB销售价格管理系统
+        Integer tobCount = priceContractApplicationMainMapper.submitCount(username);
+        List<PriceContractApplicationMain> tobWaitingList = priceContractApplicationMainMapper.selectWaitingApproval(openId);
+        result.put("TOB销售价格管理系统已提交审批数", tobCount != null ? tobCount : 0);
+        result.put("TOB线下销售价格待审批数据", tobWaitingList != null ? tobWaitingList : Collections.emptyList());
+
+        // 3. 统一日志记录
+        log.info("用户{}首页数据: 电商价格机制数={}, 成本测算审批数={}, TOB审批数={}",
+                username,
+                result.get("电商价格管理系统已提交机制数"),
+                result.get("成本测算系统已提交审批数"),
+                result.get("TOB销售价格管理系统已提交审批数"));
+
+        return result;
+    }
+
+    /**
+     * 获取用户的飞书OpenID
+     */
+    private String getOpenId(String userId) {
+        SysUser sysUser = sysUserMapper.selectUserById(userId);
+        return (sysUser != null && !sysUser.isAdmin()) ?
+                (sysUser.getFeishuUserId() != null ? sysUser.getFeishuUserId() : "") : "";
     }
 
 

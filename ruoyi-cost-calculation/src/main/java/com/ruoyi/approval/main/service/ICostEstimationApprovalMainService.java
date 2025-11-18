@@ -148,4 +148,10 @@ public interface ICostEstimationApprovalMainService
 
     void updateByApprovalId(CostEstimationApprovalMain costEstimationApprovalMain);
 
+    /**
+     * 获取首页数据
+     */
+    Map<String, Object> getIndexDetail();
+
+
 }

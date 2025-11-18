@@ -197,5 +197,19 @@
         FROM cost_estimation_approval_task
         WHERE instance_code = #{instanceCode}
     </select>
+    <select id="selectApprovalTask" resultType="com.ruoyi.approval.instances.domain.CostEstimationApprovalTask">
+        SELECT
+        instance_code AS instanceCode,
+        task_id AS taskId,
+        node_id AS nodeId,
+        node_name AS nodeName,
+        open_id AS openId,
+        start_time AS startTime,
+        end_time  AS endTime,
+        status AS  status,
+        type AS  type
+        FROM cost_estimation_approval_task
+        WHERE instance_code = #{instanceCode} and open_id = #{openId} and status = 'PENDING'
+    </select>
 
 </mapper>
