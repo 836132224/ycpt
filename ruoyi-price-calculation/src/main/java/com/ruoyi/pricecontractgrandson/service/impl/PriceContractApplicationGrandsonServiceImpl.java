@@ -2,16 +2,23 @@ package com.ruoyi.pricecontractgrandson.service.impl;
 
 import cn.hutool.core.util.IdUtil;
 import com.ruoyi.common.annotation.DataScope;
+import com.ruoyi.common.core.domain.entity.SysUser;
+import com.ruoyi.common.core.domain.model.LoginUser;
 import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.common.utils.SecurityUtils;
 import com.ruoyi.pricecontractgrandson.domain.PriceContractApplicationGrandson;
 import com.ruoyi.pricecontractgrandson.mapper.PriceContractApplicationGrandsonMapper;
 import com.ruoyi.pricecontractgrandson.service.IPriceContractApplicationGrandsonService;
+import com.ruoyi.pricecontractson.domain.PriceContractApplicationSon;
+import com.ruoyi.system.mapper.SysUserMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+
+import static com.ruoyi.common.utils.PageUtils.startPage;
 
 /**
  * 合同价格申请商品明细Service业务层处理
@@ -24,6 +31,9 @@ public class PriceContractApplicationGrandsonServiceImpl implements IPriceContra
 {
     @Autowired
     private PriceContractApplicationGrandsonMapper priceContractApplicationGrandsonMapper;
+
+    @Autowired
+    private SysUserMapper sysUserMapper;
 
     /**
      * 查询合同价格申请商品明细
@@ -138,7 +148,7 @@ public class PriceContractApplicationGrandsonServiceImpl implements IPriceContra
     }
 
     @Override
-    public List<PriceContractApplicationGrandson> selectBySonIdBatch(List<Long> queryResult) {
+    public List<PriceContractApplicationGrandson> selectBySonIdBatch(List<PriceContractApplicationGrandson> queryResult) {
         return priceContractApplicationGrandsonMapper.selectBySonIdBatch(queryResult);
     }
 }

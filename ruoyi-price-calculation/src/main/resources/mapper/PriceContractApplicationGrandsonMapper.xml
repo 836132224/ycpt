@@ -176,6 +176,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="sonId != null "> and pcag.son_id = #{sonId}</if>
             <if test="mainId != null "> and pcag.main_id = #{mainId}</if>
             <if test="parentId != null "> and pcag.parent_id = #{parentId}</if>
+            <if test="finalJudgmentResult != null "> and pcam.final_judgment_result = #{finalJudgmentResult}</if>
             <if test="productCode != null  and productCode != ''"> and pcag.product_code = #{productCode}</if>
             <if test="customerName != null  and customerName != ''"> and pcas.customer_name = #{customerName}</if>
             <if test="productName != null  and productName != ''"> and pcag.product_name like concat('%', #{productName}, '%')</if>

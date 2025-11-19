@@ -1,6 +1,7 @@
 package com.ruoyi.pricecontractgrandson.domain;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import com.ruoyi.common.annotation.Excel;
 import com.ruoyi.common.core.domain.BaseEntity;
 import org.apache.commons.lang3.builder.ToStringBuilder;
@@ -22,6 +23,9 @@ public class PriceContractApplicationGrandson extends BaseEntity
 
     /** 唯一ID */
     private String uniqueId;
+
+    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY) // 如果不想序列化出去
+    private List<Long> sonIdList; // 用于接收批量查询的SonId列表
 
     /** 合同价格商品明细表-主键ID */
     @JsonFormat(shape = JsonFormat.Shape.STRING)
@@ -356,6 +360,14 @@ public class PriceContractApplicationGrandson extends BaseEntity
     private String mainDef4;
 
     private String mainDef5;
+
+    public List<Long> getSonIdList() {
+        return sonIdList;
+    }
+
+    public void setSonIdList(List<Long> sonIdList) {
+        this.sonIdList = sonIdList;
+    }
 
     public String getSonDef1() {
         return sonDef1;

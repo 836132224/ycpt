@@ -117,6 +117,7 @@ public class PriceContractApplicationMainController extends BaseController {
 
     /**
      * 审批详情接口
+     *
      * @param applicationMainId
      * @param response
      * @throws IOException
@@ -461,120 +462,225 @@ public class PriceContractApplicationMainController extends BaseController {
 //        return getDataTable(grandsonList);
 //    }
 
+//    @GetMapping("/sonList")
+//    public TableDataInfo list(PriceContractApplicationGrandson queryParam) {
+//        String userId = SecurityUtils.getUserId();
+//        SysUser sysUser = sysUserService.selectUserById(userId);
+//        String openId = sysUser.getFeishuUserId();
+//        boolean isAdmin = SecurityUtils.isAdmin(userId);
+//         // 如果分页是在数据库层面执行的，需要保留
+//        List<PriceContractApplicationGrandson> grandsons = new ArrayList<>();
+//        //根据筛选条件查询其sonId
+//        List<Long> queryResult = priceContractApplicationGrandsonService.selectSonIdList(queryParam);
+//        // 1. 查询主要的孙表数据列表 (基础数据)
+//        startPage();
+//        List<PriceContractApplicationGrandson> grandsonList = priceContractApplicationGrandsonService.selectdetailList(queryParam);
+
+    /// /          List<PriceContractApplicationGrandson> grandsonList = priceContractApplicationGrandsonService.selectBySonIdBatch(queryResult);
+//
+//        if (grandsonList.isEmpty()) {
+//            return getDataTable(grandsonList);
+//        }
+//
+//        // 2. 批量收集关联查询所需的关键ID
+//        // 收集所有 sonId 用于查询主品列表
+//        Set<Long> sonIds = grandsonList.stream()
+//                .map(PriceContractApplicationGrandson::getSonId)
+//                .filter(Objects::nonNull)
+//                .collect(Collectors.toSet());
+//
+//        // 收集所有需要检查审批任务的 instanceCode (假设 grandson.getMainDef1() 存储的是 instanceCode)
+//        Set<String> instanceCodesForApprovalCheck = new HashSet<>();
+//        if (!isAdmin) {
+//            instanceCodesForApprovalCheck = grandsonList.stream()
+//                    // 注意：这里用的是 grandson.getMainDef1()，它来自孙表数据，
+//                    // 如果 grandson.getMainDef1() 是审批实例码，则此逻辑正确。
+//                    .map(PriceContractApplicationGrandson::getMainDef1)
+//                    .filter(StringUtils::isNotEmpty)
+//                    .collect(Collectors.toSet());
+//        }
+//
+//        // 3. 批量查询关联数据
+//        // a. 批量查询所有相关的主品 (productNature = "1")
+//        Map<Long, List<PriceContractApplicationGrandson>> mainProductsBySonId = new HashMap<>();
+//        if (!sonIds.isEmpty()) {
+//            //  Service 和 Mapper 已支持根据 sonId 列表和 productNature 批量查询
+//            // 示例方法签名: List<PriceContractApplicationGrandson> selectBySonIdsAndNature(@Param("sonIds") List<Long> sonIds, @Param("productNature") String productNature);
+//            List<PriceContractApplicationGrandson> allMainProducts = priceContractApplicationGrandsonService
+//                    .selectBySonIdsAndNature(new ArrayList<>(sonIds), "1");
+//
+//            // 按 sonId 分组
+//            mainProductsBySonId = allMainProducts.stream()
+//                    .collect(Collectors.groupingBy(PriceContractApplicationGrandson::getSonId));
+//        }
+//
+//        // b. 批量查询审批任务信息 (非管理员)
+//        Map<String, List<CostEstimationApprovalTaskDto>> tasksByInstanceCode = new HashMap<>();
+//        if (!isAdmin && !instanceCodesForApprovalCheck.isEmpty()) {
+//            // 假设 selectInstanceDetail 本身不支持批量，这里仍需循环调用
+//            // 如果 Feishu API 或 Service 支持批量查询，则应优化此处
+//            for (String instanceCode : instanceCodesForApprovalCheck) {
+//                List<CostEstimationApprovalTaskDto> taskList = priceContractApplicationMainService.selectInstanceDetail(instanceCode);
+//                tasksByInstanceCode.put(instanceCode, taskList);
+//            }
+//        }
+//
+//        // 4. 在内存中处理数据，填充到 grandsonList
+//        for (PriceContractApplicationGrandson grandson : grandsonList) {
+//            Long currentSonId = grandson.getSonId();
+//            String currentInstanceCode = grandson.getMainDef1(); // 假设存储的是 instanceCode
+//
+//            // a. 处理审批任务逻辑 (非管理员)
+//            // 注意：这里的逻辑依赖于 grandson.getMainDef1() 是否正确地存储了审批实例码。
+//            // 如果不是，需要通过 grandson.getMainId() 查询主表获取 def1(instanceCode)。
+//            if (!isAdmin && StringUtils.isNotEmpty(currentInstanceCode)) {
+//                List<CostEstimationApprovalTaskDto> taskList = tasksByInstanceCode.getOrDefault(currentInstanceCode, Collections.emptyList());
+//                boolean hasPendingTask = false;
+//                String taskIdForPending = null;
+//
+//                // 在当前 grandson 对应的审批任务中查找是否有待处理的
+//                for (CostEstimationApprovalTaskDto taskDto : taskList) {
+//                    if (openId.equals(taskDto.getOpenId()) && "PENDING".equals(taskDto.getStatus())) {
+//                        hasPendingTask = true;
+//                        taskIdForPending = taskDto.getTaskId();
+//                        break; // 找到即可退出循环
+//                    }
+//                }
+//
+//                grandson.setMainDef2(hasPendingTask ? "1" : "0");
+//                grandson.setMainDef3(taskIdForPending); // 如果没有待处理，taskId 为 null 或 ""
+//            } else {
+//                grandson.setMainDef2("0"); // 管理员或无 instanceCode 时不显示待办
+//            }
+//
+//            // b. 处理主品名称拼接逻辑
+//            List<PriceContractApplicationGrandson> mainProductsForCurrentSon = mainProductsBySonId.getOrDefault(currentSonId, Collections.emptyList());
+//
+//            // 使用 Java Stream 和 Collectors.joining 优化字符串拼接
+//            String mainProductNames = mainProductsForCurrentSon.stream()
+//                    .map(PriceContractApplicationGrandson::getProductName)
+//                    .filter(Objects::nonNull) // 防止 productName 为 null
+//                    .collect(Collectors.joining("&"));
+//
+//            grandson.setDef1(mainProductNames); // 设置拼接后的主品名称
+//        }
+//        grandsons.addAll(grandsonList);
+//        return getDataTable(grandsons);
+//    }
     @GetMapping("/sonList")
     public TableDataInfo list(PriceContractApplicationGrandson queryParam) {
         String userId = SecurityUtils.getUserId();
         SysUser sysUser = sysUserService.selectUserById(userId);
         String openId = sysUser.getFeishuUserId();
         boolean isAdmin = SecurityUtils.isAdmin(userId);
-        startPage(); // 如果分页是在数据库层面执行的，需要保留
-        List<PriceContractApplicationGrandson> grandsons = new ArrayList<>();
+
+
         //根据筛选条件查询其sonId
         List<Long> queryResult = priceContractApplicationGrandsonService.selectSonIdList(queryParam);
-        for (int i = 0; i < queryResult.size(); i++) {
-            Long sonId = queryResult.get(i);
-            queryParam.setSonId(sonId);
-            // 1. 查询主要的孙表数据列表 (基础数据)
-            List<PriceContractApplicationGrandson> grandsonList = priceContractApplicationGrandsonService.selectdetailList(queryParam);
-//          List<PriceContractApplicationGrandson> grandsonList = priceContractApplicationGrandsonService.selectBySonIdBatch(queryResult);
 
-            if (grandsonList.isEmpty()) {
-                return getDataTable(grandsonList);
-            }
-
-            // 2. 批量收集关联查询所需的关键ID
-            // 收集所有 sonId 用于查询主品列表
-            Set<Long> sonIds = grandsonList.stream()
-                    .map(PriceContractApplicationGrandson::getSonId)
-                    .filter(Objects::nonNull)
-                    .collect(Collectors.toSet());
-
-            // 收集所有需要检查审批任务的 instanceCode (假设 grandson.getMainDef1() 存储的是 instanceCode)
-            Set<String> instanceCodesForApprovalCheck = new HashSet<>();
-            if (!isAdmin) {
-                instanceCodesForApprovalCheck = grandsonList.stream()
-                        // 注意：这里用的是 grandson.getMainDef1()，它来自孙表数据，
-                        // 如果 grandson.getMainDef1() 是审批实例码，则此逻辑正确。
-                        .map(PriceContractApplicationGrandson::getMainDef1)
-                        .filter(StringUtils::isNotEmpty)
-                        .collect(Collectors.toSet());
-            }
-
-            // 3. 批量查询关联数据
-            // a. 批量查询所有相关的主品 (productNature = "1")
-            Map<Long, List<PriceContractApplicationGrandson>> mainProductsBySonId = new HashMap<>();
-            if (!sonIds.isEmpty()) {
-                //  Service 和 Mapper 已支持根据 sonId 列表和 productNature 批量查询
-                // 示例方法签名: List<PriceContractApplicationGrandson> selectBySonIdsAndNature(@Param("sonIds") List<Long> sonIds, @Param("productNature") String productNature);
-                List<PriceContractApplicationGrandson> allMainProducts = priceContractApplicationGrandsonService
-                        .selectBySonIdsAndNature(new ArrayList<>(sonIds), "1");
-
-                // 按 sonId 分组
-                mainProductsBySonId = allMainProducts.stream()
-                        .collect(Collectors.groupingBy(PriceContractApplicationGrandson::getSonId));
-            }
-
-            // b. 批量查询审批任务信息 (非管理员)
-            Map<String, List<CostEstimationApprovalTaskDto>> tasksByInstanceCode = new HashMap<>();
-            if (!isAdmin && !instanceCodesForApprovalCheck.isEmpty()) {
-                // 假设 selectInstanceDetail 本身不支持批量，这里仍需循环调用
-                // 如果 Feishu API 或 Service 支持批量查询，则应优化此处
-                for (String instanceCode : instanceCodesForApprovalCheck) {
-                    List<CostEstimationApprovalTaskDto> taskList = priceContractApplicationMainService.selectInstanceDetail(instanceCode);
-                    tasksByInstanceCode.put(instanceCode, taskList);
-                }
-            }
-
-            // 4. 在内存中处理数据，填充到 grandsonList
-            for (PriceContractApplicationGrandson grandson : grandsonList) {
-                Long currentSonId = grandson.getSonId();
-                String currentInstanceCode = grandson.getMainDef1(); // 假设存储的是 instanceCode
-
-                // a. 处理审批任务逻辑 (非管理员)
-                // 注意：这里的逻辑依赖于 grandson.getMainDef1() 是否正确地存储了审批实例码。
-                // 如果不是，需要通过 grandson.getMainId() 查询主表获取 def1(instanceCode)。
-                if (!isAdmin && StringUtils.isNotEmpty(currentInstanceCode)) {
-                    List<CostEstimationApprovalTaskDto> taskList = tasksByInstanceCode.getOrDefault(currentInstanceCode, Collections.emptyList());
-                    boolean hasPendingTask = false;
-                    String taskIdForPending = null;
-
-                    // 在当前 grandson 对应的审批任务中查找是否有待处理的
-                    for (CostEstimationApprovalTaskDto taskDto : taskList) {
-                        if (openId.equals(taskDto.getOpenId()) && "PENDING".equals(taskDto.getStatus())) {
-                            hasPendingTask = true;
-                            taskIdForPending = taskDto.getTaskId();
-                            break; // 找到即可退出循环
-                        }
-                    }
-
-                    grandson.setMainDef2(hasPendingTask ? "1" : "0");
-                    grandson.setMainDef3(taskIdForPending); // 如果没有待处理，taskId 为 null 或 ""
-                } else {
-                    grandson.setMainDef2("0"); // 管理员或无 instanceCode 时不显示待办
-                }
-
-                // b. 处理主品名称拼接逻辑
-                List<PriceContractApplicationGrandson> mainProductsForCurrentSon = mainProductsBySonId.getOrDefault(currentSonId, Collections.emptyList());
-
-                // 使用 Java Stream 和 Collectors.joining 优化字符串拼接
-                String mainProductNames = mainProductsForCurrentSon.stream()
-                        .map(PriceContractApplicationGrandson::getProductName)
-                        .filter(Objects::nonNull) // 防止 productName 为 null
-                        .collect(Collectors.joining("&"));
-
-                grandson.setDef1(mainProductNames); // 设置拼接后的主品名称
-            }
-            grandsons.addAll(grandsonList);
-
+        // 如果没有符合条件的sonId，直接返回空结果
+        if (queryResult.isEmpty()) {
+            return getDataTable(Collections.emptyList());
         }
-        return getDataTable(grandsons);
+        startPage();
+        // 1. 查询主要的孙表数据列表 (基础数据)，只查询sonId在queryResult中的数据
+        List<PriceContractApplicationGrandson> grandsonList = priceContractApplicationGrandsonService.selectdetailList(queryParam);
+
+        if (grandsonList.isEmpty()) {
+            return getDataTable(grandsonList);
+        }
+
+        // 2. 批量收集关联查询所需的关键ID
+        // 收集所有 sonId 用于查询主品列表
+        Set<Long> sonIds = grandsonList.stream()
+                .map(PriceContractApplicationGrandson::getSonId)
+                .filter(Objects::nonNull)
+                .collect(Collectors.toSet());
+
+        // 收集所有需要检查审批任务的 instanceCode (假设 grandson.getMainDef1() 存储的是 instanceCode)
+        Set<String> instanceCodesForApprovalCheck = new HashSet<>();
+        if (!isAdmin) {
+            instanceCodesForApprovalCheck = grandsonList.stream()
+                    // 注意：这里用的是 grandson.getMainDef1()，它来自孙表数据，
+                    // 如果 grandson.getMainDef1() 是审批实例码，则此逻辑正确。
+                    .map(PriceContractApplicationGrandson::getMainDef1)
+                    .filter(StringUtils::isNotEmpty)
+                    .collect(Collectors.toSet());
+        }
+
+        // 3. 批量查询关联数据
+        // a. 批量查询所有相关的主品 (productNature = "1")
+        Map<Long, List<PriceContractApplicationGrandson>> mainProductsBySonId = new HashMap<>();
+        if (!sonIds.isEmpty()) {
+            //  Service 和 Mapper 已支持根据 sonId 列表和 productNature 批量查询
+            // 示例方法签名: List<PriceContractApplicationGrandson> selectBySonIdsAndNature(@Param("sonIds") List<Long> sonIds, @Param("productNature") String productNature);
+            List<PriceContractApplicationGrandson> allMainProducts = priceContractApplicationGrandsonService
+                    .selectBySonIdsAndNature(new ArrayList<>(sonIds), "1");
+
+            // 按 sonId 分组
+            mainProductsBySonId = allMainProducts.stream()
+                    .collect(Collectors.groupingBy(PriceContractApplicationGrandson::getSonId));
+        }
+
+        // b. 批量查询审批任务信息 (非管理员)
+        Map<String, List<CostEstimationApprovalTaskDto>> tasksByInstanceCode = new HashMap<>();
+        if (!isAdmin && !instanceCodesForApprovalCheck.isEmpty()) {
+            // 假设 selectInstanceDetail 本身不支持批量，这里仍需循环调用
+            // 如果 Feishu API 或 Service 支持批量查询，则应优化此处
+            for (String instanceCode : instanceCodesForApprovalCheck) {
+                List<CostEstimationApprovalTaskDto> taskList = priceContractApplicationMainService.selectInstanceDetail(instanceCode);
+                tasksByInstanceCode.put(instanceCode, taskList);
+            }
+        }
+
+        // 4. 在内存中处理数据，填充到 grandsonList
+        for (PriceContractApplicationGrandson grandson : grandsonList) {
+            Long currentSonId = grandson.getSonId();
+            String currentInstanceCode = grandson.getMainDef1(); // 假设存储的是 instanceCode
+
+            // a. 处理审批任务逻辑 (非管理员)
+            // 注意：这里的逻辑依赖于 grandson.getMainDef1() 是否正确地存储了审批实例码。
+            // 如果不是，需要通过 grandson.getMainId() 查询主表获取 def1(instanceCode)。
+            if (!isAdmin && StringUtils.isNotEmpty(currentInstanceCode)) {
+                List<CostEstimationApprovalTaskDto> taskList = tasksByInstanceCode.getOrDefault(currentInstanceCode, Collections.emptyList());
+                boolean hasPendingTask = false;
+                String taskIdForPending = null;
+
+                // 在当前 grandson 对应的审批任务中查找是否有待处理的
+                for (CostEstimationApprovalTaskDto taskDto : taskList) {
+                    if (openId.equals(taskDto.getOpenId()) && "PENDING".equals(taskDto.getStatus())) {
+                        hasPendingTask = true;
+                        taskIdForPending = taskDto.getTaskId();
+                        break; // 找到即可退出循环
+                    }
+                }
+
+                grandson.setMainDef2(hasPendingTask ? "1" : "0");
+                grandson.setMainDef3(taskIdForPending); // 如果没有待处理，taskId 为 null 或 ""
+            } else {
+                grandson.setMainDef2("0"); // 管理员或无 instanceCode 时不显示待办
+            }
+
+            // b. 处理主品名称拼接逻辑
+            List<PriceContractApplicationGrandson> mainProductsForCurrentSon = mainProductsBySonId.getOrDefault(currentSonId, Collections.emptyList());
+
+            // 使用 Java Stream 和 Collectors.joining 优化字符串拼接
+            String mainProductNames = mainProductsForCurrentSon.stream()
+                    .map(PriceContractApplicationGrandson::getProductName)
+                    .filter(Objects::nonNull) // 防止 productName 为 null
+                    .collect(Collectors.joining("&"));
+
+            grandson.setDef1(mainProductNames); // 设置拼接后的主品名称
+        }
+
+        return getDataTable(grandsonList);
     }
 
 
     @PreAuthorize("@ss.hasPermi('pricecontract:main:export')")
     @Log(title = "合同价格申请主表", businessType = BusinessType.EXPORT)
     @PostMapping("/export")
-    public void export(HttpServletResponse response, PriceContractApplicationGrandson priceContractApplicationGrandson){
+    public void export(HttpServletResponse response, PriceContractApplicationGrandson priceContractApplicationGrandson) {
         // startPage();
         List<PriceContractApplicationGrandson> grandsonList = priceContractApplicationGrandsonService.selectdetailList(priceContractApplicationGrandson);
         for (int i = 0; i < grandsonList.size(); i++) {
@@ -711,7 +817,7 @@ public class PriceContractApplicationMainController extends BaseController {
             priceContractApplicationMain.setDef4(now);
             priceContractApplicationMain.setFinalJudgmentResult("0");
 
-        }else{
+        } else {
             priceContractApplicationMain.setFinalJudgmentResult("-1");
         }
 
@@ -816,11 +922,11 @@ public class PriceContractApplicationMainController extends BaseController {
 
     }
 
-    public void insertCustomer(PriceContractApplicationSon son,String channel){
+    public void insertCustomer(PriceContractApplicationSon son, String channel) {
         //新客户自动保存
         String customerCode = son.getCustomerCode();
         if (Objects.isNull(customerCode) && channel.equals("3") && Objects.nonNull(son.getChannelPartnerGrossMarginGuarantee())
-        && Objects.nonNull(son.getDistributorGrossMarginGuarantee())){
+                && Objects.nonNull(son.getDistributorGrossMarginGuarantee())) {
             PriceGrossprotectPercentMapping priceGrossprotectPercentMapping = new PriceGrossprotectPercentMapping();
             String customerCodeNew = IdUtils.simpleUUID().substring(0, 8);
             priceGrossprotectPercentMapping.setCustomerCode(customerCodeNew);
@@ -831,12 +937,11 @@ public class PriceContractApplicationMainController extends BaseController {
             priceGrossprotectPercentMapping.setCreateBy(SecurityUtils.getUsername());
             priceGrossprotectPercentMapping.setCreateTime(DateUtils.getNowDate());
             //新增客户发送消息给白羽
-            TextMessage textMessage = new TextMessage("d38e7f2a", "【白羽】，您收到了一条毛保比例映射客户信息,客户名称：【"+ son.getCustomerName() +"】请及时处理！");
+            TextMessage textMessage = new TextMessage("d38e7f2a", "【白羽】，您收到了一条毛保比例映射客户信息,客户名称：【" + son.getCustomerName() + "】请及时处理！");
             materialArchiveService.sendMessage(textMessage);
             priceGrossprotectPercentMappingService.insertPriceGrossprotectPercentMapping(priceGrossprotectPercentMapping);
         }
     }
-
 
 
     @Log(title = "合同价格数据更新", businessType = BusinessType.UPDATE)
@@ -919,7 +1024,7 @@ public class PriceContractApplicationMainController extends BaseController {
                 String nowTime = sdf.format(now);
                 priceContractApplicationMain.setDef4(nowTime);
                 priceContractApplicationMain.setFinalJudgmentResult("0");
-            }else {
+            } else {
                 priceContractApplicationMain.setFinalJudgmentResult("-1");
             }
 
@@ -987,7 +1092,7 @@ public class PriceContractApplicationMainController extends BaseController {
 
                     son.setGrossMargin((BigDecimal) son.getParams().get("grossMargin"));
                     // 不处理sort字段
-                    insertCustomer(son,priceContractApplicationMain.getChannel());
+                    insertCustomer(son, priceContractApplicationMain.getChannel());
                     // 调试日志
                     log.info("处理机制子表[{}]: ID={}, 商品明细数量: {}", i, son.getId(),
                             son.getPriceContractApplicationGrandsons() != null ? son.getPriceContractApplicationGrandsons().size() : "null");
@@ -1041,13 +1146,14 @@ public class PriceContractApplicationMainController extends BaseController {
 
     /**
      * 撤销审批
+     *
      * @param jsonObject
      * @return
      */
     @PostMapping("/cancelApproval")
-    public AjaxResult cancelApproval(@RequestBody JSONObject jsonObject){
+    public AjaxResult cancelApproval(@RequestBody JSONObject jsonObject) {
         String instanceCode = jsonObject.getString("instanceCode");
-        if (Objects.isNull(instanceCode)){
+        if (Objects.isNull(instanceCode)) {
             return AjaxResult.error("请传入审批实例编号");
         }
 //        PriceContractApplicationMain main = priceContractApplicationMainService.selectMainPrice(instanceCode);
@@ -1061,8 +1167,8 @@ public class PriceContractApplicationMainController extends BaseController {
 
         List<CostEstimationApprovalTaskDto> costEstimationApprovalTaskDtos = priceContractApplicationMainService.selectByInstanceCode(instanceCode);
 
-        if (costEstimationApprovalTaskDtos.size() > 1){
-            throw new  RuntimeException("当前审批任务已经被审批,无法撤销");
+        if (costEstimationApprovalTaskDtos.size() > 1) {
+            throw new RuntimeException("当前审批任务已经被审批,无法撤销");
         }
         String approvalCode = feishuConfig.getApprovalCodeXX();
         String userId = SecurityUtils.getUserId();
@@ -1072,9 +1178,9 @@ public class PriceContractApplicationMainController extends BaseController {
         //机制状态为已撤回
         priceContractApplicationMain.setFinalJudgmentResult("6");
         priceContractApplicationMainService.updateStatusByDef1(priceContractApplicationMain);
-        if (result){
+        if (result) {
             return AjaxResult.success("撤销成功");
-        }else {
+        } else {
             return AjaxResult.error("撤销失败");
         }
     }
@@ -1241,16 +1347,13 @@ public class PriceContractApplicationMainController extends BaseController {
         String mainTerminalSalesArea = priceContractApplicationMain.getTerminalSalesArea();
 
 
-
-
         // 机制子列表
         List<PriceContractApplicationSon> sons = priceContractApplicationMain.getPriceContractApplicationSons();
         if (sons != null && !sons.isEmpty()) {
             for (PriceContractApplicationSon son : sons) {
 
                 //businessScenario 业务场景
-                String businessScenarioStr  = son.getBusinessScenario();
-
+                String businessScenarioStr = son.getBusinessScenario();
 
 
                 // 商品明细列表（主品+赠品）
@@ -1364,7 +1467,7 @@ public class PriceContractApplicationMainController extends BaseController {
                         .reduce(BigDecimal.ZERO, BigDecimal::add);
 
                 // 所有主品成本单价 * 数量 之和
-                BigDecimal mainProductTotalCost =  mainMaterials.stream()
+                BigDecimal mainProductTotalCost = mainMaterials.stream()
                         .map(item -> item.getInventoryCost().multiply(item.getQuantity()))
                         .reduce(BigDecimal.ZERO, BigDecimal::add);
 
@@ -1372,8 +1475,6 @@ public class PriceContractApplicationMainController extends BaseController {
                 BigDecimal returnOfGoodsTotalCost = returnOfgoodsMaterials.stream()
                         .map(item -> item.getInventoryCost().multiply(item.getQuantity()))
                         .reduce(BigDecimal.ZERO, BigDecimal::add);
-
-
 
 
                 // 取各类参数
@@ -1384,8 +1485,6 @@ public class PriceContractApplicationMainController extends BaseController {
                 String incentiveType = son.getIncentiveType();
 
 
-
-
                 //配赠比例
                 BigDecimal incentiveRatio = son.getIncentiveRatio() == null ? BigDecimal.ZERO : son.getIncentiveRatio();
 
@@ -1394,7 +1493,7 @@ public class PriceContractApplicationMainController extends BaseController {
                 //经销商毛保比例
                 BigDecimal distributorGrossMarginGuarantee = son.getDistributorGrossMarginGuarantee() == null ? BigDecimal.ZERO : son.getDistributorGrossMarginGuarantee();
                 //渠道商毛保比例
-                BigDecimal channelPartnerGrossMarginGuarantee = son.getChannelPartnerGrossMarginGuarantee() == null? BigDecimal.ZERO : son.getChannelPartnerGrossMarginGuarantee();
+                BigDecimal channelPartnerGrossMarginGuarantee = son.getChannelPartnerGrossMarginGuarantee() == null ? BigDecimal.ZERO : son.getChannelPartnerGrossMarginGuarantee();
 
                 //A价评估结果
                 String priceAEvaluation = son.getPriceAEvaluation();

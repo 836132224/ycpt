@@ -94,5 +94,5 @@ public interface PriceContractApplicationGrandsonMapper
      * @param queryResult
      * @return
      */
-    List<PriceContractApplicationGrandson> selectBySonIdBatch(List<Long> queryResult);
+    List<PriceContractApplicationGrandson> selectBySonIdBatch(List<PriceContractApplicationGrandson> queryResult);
 }
