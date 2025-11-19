@@ -104,8 +104,13 @@
           <div v-else-if="value.prop == 'parent_grossMarginEvaluation'">
             <div v-if="isShowSubmitButton && !(userStore.permissions.includes(`disable:PriceContractApplicationSon:grossMargin`) ||
               userStore.permissions.includes(`disable:PriceContractApplicationExportDTO:grossMargin`))">
-              <el-switch v-model="scope.row.parent_grossMarginEvaluation" size="small" active-value="1"
-                inactive-value="2" @change="handleEvaluationChange(scope.row)" />
+              <el-radio-group v-model="scope.row.parent_grossMarginEvaluation"
+                @change="handleEvaluationChange(scope.row)">
+                <el-radio value="1" size="small"></el-radio>
+                <el-radio value="2" size="small"></el-radio>
+              </el-radio-group>
+              <!-- <el-switch v-model="scope.row.parent_grossMarginEvaluation" size="small" active-value="1"
+                inactive-value="2" @change="handleEvaluationChange(scope.row)" /> -->
             </div>
             <div :style="{ color: scope.row.parent_grossMarginEvaluation == 2 ? 'red' : 'green' }">
               {{ scope.row[value.prop] != '' ? value.formatter(scope.row[value.prop]) : '' }}
@@ -412,7 +417,11 @@ function getDetailInfo () {
       item.parent_grossMargin = Number(item.parent_grossMargin * 100).toFixed(1)
       if (item.parent_flag == '1' || item.parent_flag == '') {
         item.parent_judgmentResult = item.parent_judgmentResult ? item.parent_judgmentResult : '1'
-        item.parent_grossMarginEvaluation = item.parent_grossMarginEvaluation ? item.parent_grossMarginEvaluation : null
+        if (userStore.roles.includes('tob_offline_managerment')) {
+          item.parent_grossMarginEvaluation = item.parent_grossMarginEvaluation ? item.parent_grossMarginEvaluation : '1'
+        } else {
+          item.parent_grossMarginEvaluation = item.parent_grossMarginEvaluation ? item.parent_grossMarginEvaluation : null
+        }
       } else {
         item.parent_judgmentResult = item.parent_judgmentResult ? item.parent_judgmentResult : '2'
         item.parent_grossMarginEvaluation = item.parent_grossMarginEvaluation ? item.parent_grossMarginEvaluation : null

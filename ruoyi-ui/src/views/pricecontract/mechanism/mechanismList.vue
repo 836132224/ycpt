@@ -105,6 +105,8 @@
           <el-button link type="primary" icon="Plus" @click="handleEdit(scope.row, 'copy')">复用</el-button>
           <el-button link type="primary" icon="Delete" @click="handleRemove(scope.row, 'delete')"
             v-if="(scope.row.finalJudgmentResult == '-1' || scope.row.finalJudgmentResult == '3' || scope.row.finalJudgmentResult == '6') && (scope.row.createBy === userStore.userInfo.userName)">删除</el-button>
+          <el-button link type="primary" icon="Delete" @click="handleRemove(scope.row, 'delete')"
+            v-if="userStore.userInfo.userName === 'admin' && scope.row.approveDeptName === '财务信息部'">删除</el-button>
         </template>
       </el-table-column>
     </el-table>
