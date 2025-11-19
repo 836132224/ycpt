@@ -18,6 +18,29 @@
             </el-select>
           </el-form-item>
         </el-col>
+        <el-col :xs="24" :sm="12" :md="12" :lg="6" :xl="6">
+          <el-form-item label="客户" prop="customerName" style="width: 100%;">
+            <el-input v-model.trim="queryParams.customerName" placeholder="请输入客户名称" clearable></el-input>
+          </el-form-item>
+        </el-col>
+        <el-col :xs="24" :sm="12" :md="12" :lg="6" :xl="6">
+          <el-form-item label="产品编码" prop="productCode" style="width: 100%;">
+            <el-input v-model.trim="queryParams.productCode" placeholder="请输入产品编码" clearable></el-input>
+          </el-form-item>
+        </el-col>
+        <el-col :xs="24" :sm="12" :md="12" :lg="6" :xl="6">
+          <el-form-item label="产品名称" prop="productName" style="width: 100%;">
+            <el-input v-model.trim="queryParams.productName" placeholder="请输入产品名称" clearable></el-input>
+          </el-form-item>
+        </el-col>
+        <el-col :xs="24" :sm="12" :md="12" :lg="6" :xl="6">
+          <el-form-item label="审批状态" prop="finalJudgmentResult" style="width: 100%;">
+            <el-select v-model="queryParams.finalJudgmentResult" placeholder="请选择审批状态" clearable>
+              <el-option v-for="dict in finalJudgmentResult" :key="dict.value" :label="dict.label"
+                :value="dict.value" />
+            </el-select>
+          </el-form-item>
+        </el-col>
         <el-form-item>
           <el-button type="primary" icon="Search" @click="handleQuery">搜索</el-button>
           <el-button icon="Refresh" @click="resetQuery">重置</el-button>
