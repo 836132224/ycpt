@@ -5,6 +5,7 @@ import com.ruoyi.common.annotation.DataSource;
 import com.ruoyi.common.enums.DataSourceType;
 import com.ruoyi.pricecontractgrandson.domain.PriceContractApplicationGrandson;
 import org.apache.ibatis.annotations.Param;
+import org.springframework.security.access.method.P;
 
 import java.util.List;
 
@@ -81,5 +82,17 @@ public interface PriceContractApplicationGrandsonMapper
      */
     int updateBatchByMainIds(@Param("mainIds") List<String> mainIds);
 
-    List<PriceContractApplicationGrandson> selectByMainIdList(List<Long> mainIdList);
+    /**
+     * 根据主表ID查询子表ID
+     * @param queryParam
+     * @return
+     */
+    List<Long> selectSonIdList(PriceContractApplicationGrandson queryParam);
+
+    /**
+     * 根据机制id查询当前机制的详细数据
+     * @param queryResult
+     * @return
+     */
+    List<PriceContractApplicationGrandson> selectBySonIdBatch(List<Long> queryResult);
 }

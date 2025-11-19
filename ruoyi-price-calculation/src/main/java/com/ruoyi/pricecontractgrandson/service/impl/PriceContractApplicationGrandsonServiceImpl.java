@@ -133,7 +133,12 @@ public class PriceContractApplicationGrandsonServiceImpl implements IPriceContra
     }
 
     @Override
-    public List<PriceContractApplicationGrandson> selectByMainIdList(List<Long> mainIdList) {
-        return priceContractApplicationGrandsonMapper.selectByMainIdList(mainIdList);
+    public List<Long> selectSonIdList(PriceContractApplicationGrandson queryParam) {
+        return priceContractApplicationGrandsonMapper.selectSonIdList(queryParam);
+    }
+
+    @Override
+    public List<PriceContractApplicationGrandson> selectBySonIdBatch(List<Long> queryResult) {
+        return priceContractApplicationGrandsonMapper.selectBySonIdBatch(queryResult);
     }
 }

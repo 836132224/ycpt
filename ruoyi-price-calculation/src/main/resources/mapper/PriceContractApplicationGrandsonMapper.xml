@@ -218,7 +218,83 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         </foreach>
         AND product_nature = #{productNature}
     </select>
-    <select id="selectByMainIdList" resultMap="PriceContractApplicationGrandsonResult">
+    <select id="selectSonIdList" resultType="java.lang.Long">
+        SELECT
+        pcag.son_id as sonId
+        FROM `price_contract_application_grandson` pcag
+        LEFT JOIN price_contract_application_son pcas
+        ON pcag.son_id = pcas.id
+        LEFT JOIN price_contract_application_main pcam
+        ON pcas.contract_application_main_id = pcam.id
+        LEFT JOIN
+        <if test="params.dataSourceAlias != null and params.dataSourceAlias != ''">
+            ${params.dataSourceAlias}
+        </if>
+        sys_dict_data sys_dict_data1 on sys_dict_data1.dict_value = pcam.channel and sys_dict_data1.dict_type = 'price_contract_channel'
+
+        LEFT JOIN
+        <if test="params.dataSourceAlias != null and params.dataSourceAlias != ''">
+            ${params.dataSourceAlias}
+        </if>
+        sys_dict_data sys_dict_data2 on sys_dict_data2.dict_value = pcam.terminal_sales_area and sys_dict_data2.dict_type = 'price_contract_terminal_sales_area'
+
+        LEFT JOIN
+        <if test="params.dataSourceAlias != null and params.dataSourceAlias != ''">
+            ${params.dataSourceAlias}
+        </if>
+        sys_user u
+        ON pcam.create_by = u.user_name AND u.del_flag = '0'
+        left join
+        <if test="params.dataSourceAlias != null and params.dataSourceAlias != ''">
+            ${params.dataSourceAlias}
+        </if>
+        sys_dept d ON u.dept_id = d.dept_id AND d.del_flag = '0'
+
+        <where>
+            1 = 1
+            and pcag.del_flag = '0'
+            and pcas.del_flag = '0'
+            and pcam.del_flag = '0'
+            <if test="channel != null  and channel != ''"> and pcam.channel = #{channel}</if>
+            <if test="terminalSalesArea != null  and terminalSalesArea != ''"> and pcam.terminal_sales_area = #{terminalSalesArea}</if>
+            <if test="sonId != null "> and pcag.son_id = #{sonId}</if>
+            <if test="mainId != null "> and pcag.main_id = #{mainId}</if>
+            <if test="parentId != null "> and pcag.parent_id = #{parentId}</if>
+            <if test="productCode != null  and productCode != ''"> and pcag.product_code = #{productCode}</if>
+            <if test="customerName != null  and customerName != ''"> and pcas.customer_name = #{customerName}</if>
+            <if test="productName != null  and productName != ''"> and pcag.product_name like concat('%', #{productName}, '%')</if>
+            <if test="productSpec != null  and productSpec != ''"> and pcag.product_spec = #{productSpec}</if>
+            <if test="productNature != null  and productNature != ''"> and pcag.product_nature = #{productNature}</if>
+            <if test="retailPrice != null "> and pcag.retail_price = #{retailPrice}</if>
+            <if test="quantity != null "> and pcag.quantity = #{quantity}</if>
+            <if test="totalInventory != null "> and pcag.total_inventory = #{totalInventory}</if>
+            <if test="targetSalesVolume != null "> and pcag.target_sales_volume = #{targetSalesVolume}</if>
+            <if test="priceA != null "> and pcag.price_a = #{priceA}</if>
+            <if test="secondHandPrice != null "> and pcag.second_hand_price = #{secondHandPrice}</if>
+            <if test="originalSupplyPrice != null "> and pcag.original_supply_price = #{originalSupplyPrice}</if>
+            <if test="originalSupplyDiscount != null "> and pcag.original_supply_discount = #{originalSupplyDiscount}</if>
+            <if test="appliedSupplyPrice != null "> and pcag.applied_supply_price = #{appliedSupplyPrice}</if>
+            <if test="appliedSupplyDiscount != null "> and pcag.applied_supply_discount = #{appliedSupplyDiscount}</if>
+            <if test="def1 != null  and def1 != ''"> and pcag.def1 = #{def1}</if>
+            <if test="def2 != null  and def2 != ''"> and pcag.def2 = #{def2}</if>
+            <if test="def3 != null  and def3 != ''"> and pcag.def3 = #{def3}</if>
+            <if test="def4 != null  and def4 != ''"> and pcag.def4 = #{def4}</if>
+            <if test="def5 != null  and def5 != ''"> and pcag.def5 = #{def5}</if>
+            <if test="def6 != null  and def6 != ''"> and pcag.def6 = #{def6}</if>
+            <if test="def7 != null  and def7 != ''"> and pcag.def7 = #{def7}</if>
+            <if test="def8 != null  and def8 != ''"> and pcag.def8 = #{def8}</if>
+            <if test="def9 != null  and def9 != ''"> and pcag.def9 = #{def9}</if>
+            <if test="def10 != null  and def10 != ''"> and def10 = #{def10}</if>
+
+            <!--数据范围过滤-->
+            ${params.dataScope}
+            <!--实体字段数据范围过滤-->
+            ${params.entityDataScope}
+
+        </where>
+        order by pcag.create_time desc, pcag.son_id desc
+    </select>
+    <select id="selectBySonIdBatch" resultMap="PriceContractApplicationGrandsonResult">
         SELECT
         pcag.main_id as mainId, -- 主表id
         pcam.approve_no as approveNo, -- 审批编号
@@ -306,9 +382,13 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             and pcag.del_flag = '0'
             and pcas.del_flag = '0'
             and pcam.del_flag = '0'
-            <if test="channel != null  and channel != ''"> and pcam.channel = #{channel}</if>
-            <if test="terminalSalesArea != null  and terminalSalesArea != ''"> and pcam.terminal_sales_area = #{terminalSalesArea}</if>
-            <if test="sonId != null "> and pcag.son_id = #{sonId}</if>
+            <!-- 替换原来的第385行 -->
+            <if test="sonIds != null and sonIds.size() > 0">
+                and pcag.son_id IN
+                <foreach item="sonId" collection="sonIds" open="(" separator="," close=")">
+                    #{sonId}
+                </foreach>
+            </if>
             <if test="mainId != null "> and pcag.main_id = #{mainId}</if>
             <if test="parentId != null "> and pcag.parent_id = #{parentId}</if>
             <if test="productCode != null  and productCode != ''"> and pcag.product_code = #{productCode}</if>

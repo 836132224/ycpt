@@ -1,6 +1,7 @@
 package com.ruoyi.pricecontractgrandson.service;
 
 import com.ruoyi.pricecontractgrandson.domain.PriceContractApplicationGrandson;
+import org.apache.ibatis.annotations.Param;
 
 import java.util.List;
 
@@ -79,5 +80,13 @@ public interface IPriceContractApplicationGrandsonService
 
     List<PriceContractApplicationGrandson> selectBySonIdsAndNature(List<Long> sonIds,  String productNature);
 
-    List<PriceContractApplicationGrandson> selectByMainIdList(List<Long> mainIdList);
+    List<Long> selectSonIdList(PriceContractApplicationGrandson queryParam);
+
+    /**
+     * 根据sonId批量查询
+     * @param sonIds 查询结果
+     * @return 批量查询结果
+     */
+    List<PriceContractApplicationGrandson> selectBySonIdBatch(@Param("sonIds") List<Long> sonIds);
+
 }
