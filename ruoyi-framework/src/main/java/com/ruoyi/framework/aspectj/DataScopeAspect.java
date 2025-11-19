@@ -150,18 +150,20 @@ public class DataScopeAspect
         StringBuilder sqlString = new StringBuilder();
         List<String> conditions = new ArrayList<>();
         List<String> scopeCustomIds = collectCustomScopeRoleIds(user, permission);
+        boolean shouldBreak = false;
+
 
         for (SysRole role : user.getRoles())
         {
             if (shouldSkipRole(role, conditions, permission)) {
                 continue;
             }
-
             String dataScope = role.getDataScope();
-
             switch (dataScope) {
                 case DATA_SCOPE_ALL:
                     sqlString = new StringBuilder();
+                    // 设置标志位为true，用于跳出for循环
+                    shouldBreak = true;
                     break;
                 case DATA_SCOPE_CUSTOM:
                     handleCustomScope(deptAlias, dataSourceAlias, isSlave, sqlString, scopeCustomIds, role);
@@ -178,8 +180,13 @@ public class DataScopeAspect
                 default:
                     break;
             }
-
             conditions.add(dataScope);
+            // 在switch后检查标志位并跳出for循环
+            if (shouldBreak) {
+                break;
+            }
+
+
         }
         applyDataScopeCondition(user,userAlias,isSlave,joinPoint, deptAlias,paramConditions, sqlString, conditions, dataSourceAlias);
     }
