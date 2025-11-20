@@ -126,7 +126,6 @@ public interface ICostEstimationApprovalMainService
     CostEstimationApprovalDetailsFlow approveTaskDetail(CostEstimationApprovalDetailsFlow costEstimationApprovalDetails);
 
     List<ApprovalProcessVo> getProcess(String instanceCode);
-    List<ApprovalProcessVo> getNewProcess(String instanceCode);
 
     int updateByInstanceCode(CostEstimationApprovalInstanceDetail instance);
 

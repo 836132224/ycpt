@@ -1687,7 +1687,7 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
         Long approvalId = details.getApprovalId();
         CostEstimationApprovalMain costEstimationApprovalMain = costEstimationApprovalMainMapper.selectCostEstimationApprovalMainById(approvalId);
         String instanceCode = costEstimationApprovalMain.getApprovalId();
-        String approvalCode = "3D43E545-7892-4BF4-B9B3-A681F2EA83F4";
+        String approvalCode = feishuConfig.getApprovalCodeNew();
         //查询任务id
         String loginName = costEstimationApprovalDetailsFlow.getLoginName();
         SysUser sysUser = sysUserMapper.selectUserByUserName(loginName);
@@ -3697,10 +3697,6 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
 
     }
 
-    @Override
-    public List<ApprovalProcessVo> getNewProcess(String instanceCode) {
-        return Collections.emptyList();
-    }
 
 
 
