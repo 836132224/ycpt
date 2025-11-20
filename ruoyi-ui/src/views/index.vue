@@ -21,42 +21,36 @@
         <el-button icon="Setting" @click="router.push('/user/profile')">个人中心</el-button>
       </div>
     </header>
-    <el-row :gutter="20" style="width: 100%;margin:10px 0; margin-left: 0px;margin-right: 0px;" v-loading="loading">
-      <el-col :xs="24" :sm="24" :md="24" :lg="24" :xl="24" v-if="isPrice" style="margin: 10px 0;">
+    <el-row :gutter="20" style="width: 100%;margin:10px 0; margin-left: 0px;margin-right: 0px;" v-loading="loading"
+      v-if="isPrice">
+      <el-col :xs="24" :sm="24" :md="24" :lg="24" :xl="24" style="margin: 10px 0;">
         <el-card style="width: 100%;">
           <template #header>
             <div class="card-header">
               <div class="card-image">
                 <img src="/icon/calc.png" alt="" style="width: 20px;height: 20px;">
-                <div class="title">直播价格测算</div>
-              </div>
-              <div style="display: flex;flex-direction: column;align-items: center;">
-                <div style="font-size: 14px;color: #6b7280;">已提交</div>
-                <div style="margin-top: 8px;color: #2563eb;">{{ list?.电商价格管理系统已提交机制数 }}</div>
+                <div class="title"> 直播价格测算</div>
               </div>
             </div>
           </template>
-          <div style="margin-bottom: 10px;">待办事项：{{ list?.电商价格待审批数据?.length || 0 }} 条 </div>
-          <div class="card-content">
-            <div v-for="item in list.电商价格待审批数据" :key="item.id" class="card-item"
-              @click="toPage('/priceCalculation/watchView', 'mechanismId', item)">
-              <div style="width: 100%;overflow: hidden;white-space: nowrap;text-overflow: ellipsis;">
-                {{ item.nickName || '' }} {{ item.createTime ? " " + item.createTime : '' }} {{ item.activityName ? " "
-                  +
-                  item.activityName : '' }}
+          <el-row :gutter="30">
+            <el-col :xs="24" :sm="12" :md="8" :lg="4" v-for="(key, index) in priceStats" :key="index">
+              <div class="stat-item">
+                <div class="stat-label">{{ key.title }}</div>
+                <div class="stat-icon" :style="{ background: key.iconbgc }">
+                  <img :src="key.icon" alt="" style="width: 20px;height: 20px;">
+                </div>
+                <div class="stat-value">{{ typeValueMap[key.column] }}</div>
+                <div class="stat-title">{{ key.label }}</div>
               </div>
-              <div>
-                <el-icon>
-                  <ArrowRightBold />
-                </el-icon>
-              </div>
-            </div>
-          </div>
+            </el-col>
+          </el-row>
         </el-card>
       </el-col>
     </el-row>
-    <el-row :gutter="20" style="width: 100%;margin:10px 0; margin-left: 0px;margin-right: 0px;" v-loading="loading">
-      <el-col :xs="24" :sm="24" :md="24" :lg="24" :xl="24" v-if="isCost" style="margin: 10px 0;">
+    <el-row :gutter="20" style="width: 100%;margin:10px 0; margin-left: 0px;margin-right: 0px;" v-loading="loading"
+      v-if="isCost">
+      <el-col :xs="24" :sm="24" :md="24" :lg="24" :xl="24" style="margin: 10px 0;">
         <el-card style="width: 100%;">
           <template #header>
             <div class="card-header">
@@ -90,8 +84,9 @@
         </el-card>
       </el-col>
     </el-row>
-    <el-row :gutter="20" style="width: 100%;margin:10px 0; margin-left: 0px;margin-right: 0px;" v-loading="loading">
-      <el-col :xs="24" :sm="24" :md="24" :lg="24" :xl="24" v-if="isTOB" style="margin: 10px 0;">
+    <el-row :gutter="20" style="width: 100%;margin:10px 0; margin-left: 0px;margin-right: 0px;" v-loading="loading"
+      v-if="isTOB">
+      <el-col :xs="24" :sm="24" :md="24" :lg="24" :xl="24" style="margin: 10px 0;">
         <el-card style="width: 100%;">
           <template #header>
             <div class=" card-header">
@@ -131,7 +126,7 @@
 
 <script setup>
 import { ref, computed } from 'vue';
-import { getIndexDetail } from "@/api/index.js";
+import { getIndexDetail, getUserDetail } from "@/api/index.js";
 import useUserStore from '@/store/modules/user'
 import usePermissionStore from '@/store/modules/permission'
 const { proxy } = getCurrentInstance();
@@ -146,16 +141,31 @@ const isPrice = routeMap.value.some(item => ["/priceCalculation", "/dataManageme
 const isCost = routeMap.value.some(item => ["/cost"].includes(item))
 const isTOB = routeMap.value.some(item => ["/priceOffline"].includes(item))
 console.log(isPrice, isCost, isTOB);
+const typeValueMap = ref({})
 const list = ref({})
 function getList () {
   loading.value = true;
   getIndexDetail().then(res => {
-    console.log(res.data);
     list.value = res.data
   }).finally(() => {
     loading.value = false;
   })
 }
+// 模拟统计数据
+const priceStats = ref([
+  { title: '机制总数', icon: '/icon/total.png', label: '累计提交', column: '机制总数', iconbgc: '#dbeafe', },
+  { title: '待提交', icon: '/icon/cslist-copy.png', label: '待提交', column: '未提交审批个数', iconbgc: '#ffedd5', },
+  { title: '审批中', icon: '/icon/cs.png', label: '进行中', column: '审批中个数', iconbgc: '#f3e8ff', },
+  { title: '审批通过', icon: '/icon/finish.png', label: '已完成', column: '已通过个数', iconbgc: '#dcfce7', },
+  { title: '自播机制', icon: '/icon/group-line.png', label: '自播', column: '自播个数', iconbgc: '#e0e7ff', },
+  { title: '达播机制', icon: '/icon/number.png', label: '达播', column: '达播个数', iconbgc: '#fee2e2', },
+]);
+function getDate () {
+  getUserDetail().then(res => {
+    typeValueMap.value = res.data
+  })
+}
+getDate()
 getList()
 function toPage (type, item, row) {
   if (item) {
@@ -189,6 +199,7 @@ function toPage (type, item, row) {
     margin-left: 10px;
     font-size: 20px;
     font-weight: bold;
+    line-height: 45px;
     color: #303133;
   }
 }
@@ -288,6 +299,98 @@ function toPage (type, item, row) {
   @media (max-width: 768px) {
     font-size: 13px;
     margin: 6px 0;
+  }
+}
+
+.stat-item-tall,
+.stat-item {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-evenly;
+  align-items: center;
+  background: #fff;
+  border-radius: 8px;
+  padding: 15px;
+  /* box-shadow: 0 2px 8px #40a0ff1f; */
+  border: 1px solid #bbbaba49;
+
+  .stat-label {
+    color: #4b5563;
+    font-size: 16px;
+    font-weight: 500;
+  }
+
+  .stat-title {
+    padding-left: 20px;
+    align-self: start;
+    font-size: 14px;
+    color: #6b7280;
+  }
+
+  .stat-icon {
+    width: 35px;
+    height: 35px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 5px;
+  }
+}
+
+.stat-item-tall,
+.user-info,
+.stat-item {
+  margin-bottom: 20px;
+}
+
+.stat-item-tall {
+  height: 220px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-evenly;
+}
+
+.stat-label {
+  color: #909399;
+  font-size: 14px;
+  margin-bottom: 8px;
+
+  @media (max-width: 768px) {
+    font-size: 13px;
+  }
+}
+
+.stat-value {
+  margin-top: 20px;
+  padding-left: 20px;
+  align-self: start;
+  font-size: 30px;
+  font-weight: 600;
+  color: #303133;
+
+  @media (max-width: 768px) {
+    font-size: 20px;
+  }
+}
+
+@media (max-width: 992px) {
+  .stat-item-tall {
+    min-height: auto;
+    margin-bottom: 15px;
+  }
+
+  .stats-group-col {
+    margin-top: 0 !important;
+  }
+}
+
+@media (max-width: 768px) {
+  .el-col-xs-12 {
+    width: 100%;
+  }
+
+  .stat-item {
+    margin-bottom: 10px;
   }
 }
 
