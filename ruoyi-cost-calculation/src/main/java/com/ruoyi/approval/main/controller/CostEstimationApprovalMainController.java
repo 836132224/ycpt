@@ -212,11 +212,6 @@ public class CostEstimationApprovalMainController extends BaseController {
         return "fail";
     }
 
-    public static void main(String[] args) {
-        String roleKey = "yumi,product_leader";
-
-    }
-
 
     @GetMapping("/messageView")
     @Anonymous
