@@ -41,7 +41,9 @@
             <div v-for="item in list.电商价格待审批数据" :key="item.id" class="card-item"
               @click="toPage('/priceCalculation/watchView', 'mechanismId', item)">
               <div style="width: 100%;overflow: hidden;white-space: nowrap;text-overflow: ellipsis;">
-                {{ item.nickName + " " + item.createTime + " " + item.activityName }}
+                {{ item.nickName || '' }} {{ item.createTime ? " " + item.createTime : '' }} {{ item.activityName ? " "
+                  +
+                  item.activityName : '' }}
               </div>
               <div>
                 <el-icon>
@@ -73,7 +75,9 @@
             <div v-for="item in list.成本测算待审批数据" :key="item.id" class="card-item"
               @click="toPage('/cost/calculation', 'approvalNo', item)">
               <div style="width: 100%;overflow: hidden;white-space: nowrap;text-overflow: ellipsis;">
-                {{ item.nickName + " " + item.createTime + " " + item.productName }}
+                {{ item.nickName || '' }} {{ item.createTime ? " " + item.createTime : '' }} {{ item.productName ? " "
+                  +
+                  item.productName : '' }}
               </div>
               <div>
                 <el-icon>
@@ -106,8 +110,11 @@
             <div v-for="item in list.TOB线下销售价格待审批数据" :key="item.id" class="card-item"
               @click="toPage('/pricecontract/mechanism-item/mechanism/', '', item)">
               <div style="width: 100%;overflow: hidden;white-space: nowrap;text-overflow: ellipsis;">
-                {{item.nickName + " " + item.createTime + " " + price_contract_channel.find(res => res.value ==
-                  item.channel)?.label + " " + item.customerName}}
+                {{ item.nickName || '' }} {{ item.createTime ? " " + item.createTime : '' }} {{item.channel ? " "
+                  +
+                  price_contract_channel.find(res => res.value
+                    ==
+                    item.channel)?.label || '' : ''}} {{ item.customerName ? " " + item.customerName : '' }}
               </div>
               <div>
                 <el-icon>
@@ -155,7 +162,7 @@ function toPage (type, item, row) {
     router.push({
       path: type,
       query: {
-        [item]: row.approveNo
+        [item]: item === 'approvalNo' ? row[item] : row.id
       }
     })
   } else {
