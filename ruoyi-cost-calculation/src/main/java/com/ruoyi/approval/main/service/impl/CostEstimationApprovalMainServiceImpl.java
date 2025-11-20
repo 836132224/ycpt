@@ -3956,12 +3956,12 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
         Integer dsCount = priceMechanismFillingMainMapper.submitCount(username);
         result.put("电商价格管理系统已提交机制数", dsCount != null ? dsCount : 0);
         //查询当前用户的待审批事项
-        if(StringUtils.isNotBlank(openId)){
-            List<PriceMechanismFillingMain> dsWaitingList = priceMechanismFillingMainMapper.selectWaitingApproval(openId);
-            result.put("电商价格待审批数据", dsWaitingList);
-        }else {
-            result.put("电商价格待审批数据", new JSONArray());
-        }
+//        if(StringUtils.isNotBlank(openId)){
+//            List<PriceMechanismFillingMain> dsWaitingList = priceMechanismFillingMainMapper.selectWaitingApproval(openId);
+//            result.put("电商价格待审批数据", dsWaitingList);
+//        }else {
+//            result.put("电商价格待审批数据", new JSONArray());
+//        }
 
 
         // 成本测算系统
