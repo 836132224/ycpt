@@ -19,10 +19,13 @@
         <result property="def3"    column="def3"    />
         <result property="def4"    column="def4"    />
         <result property="def5"    column="def5"    />
+        <result property="estimatedCostDev"    column="estimated_cost_dev"    />
+        <result property="estimatedCostDevRemark"    column="estimated_cost_dev_remark"    />
+
     </resultMap>
 
     <sql id="selectCostEstimationApprovalDetailsVo">
-        select id, create_time, approval_id, product_id, product_code, create_by, update_by, update_time, del_flag, def1, def2, def3, def4, def5 from cost_estimation_approval_details
+        select id, create_time, approval_id, product_id, product_code, create_by, update_by, update_time, del_flag, def1, def2, def3, def4, def5, estimated_cost_dev, estimated_cost_dev_remark from cost_estimation_approval_details
     </sql>
 
     <select id="selectCostEstimationApprovalDetailsList" parameterType="CostEstimationApprovalDetails" resultMap="CostEstimationApprovalDetailsResult">
@@ -118,6 +121,8 @@
             <if test="def3 != null and def3 != ''">def3,</if>
             <if test="def4 != null and def4 != ''">def4,</if>
             <if test="def5 != null and def5 != ''">def5,</if>
+            <if test="estimatedCostDev != null and estimatedCostDev != ''">estimated_cost_dev,</if>
+            <if test="estimatedCostDevRemark != null and estimatedCostDevRemark != ''">estimated_cost_dev_remark,</if>
         </trim>
         <trim prefix="values (" suffix=")" suffixOverrides=",">
             <if test="id != null">#{id},</if>
@@ -134,10 +139,12 @@
             <if test="def3 != null and def3 != ''">#{def3},</if>
             <if test="def4 != null and def4 != ''">#{def4},</if>
             <if test="def5 != null and def5 != ''">#{def5},</if>
+            <if test="estimatedCostDev != null and estimatedCostDev != ''">#{estimatedCostDev},</if>
+            <if test="estimatedCostDevRemark != null and estimatedCostDevRemark != ''">#{estimatedCostDevRemark},</if>
         </trim>
     </insert>
     <insert id="addBatch">
-        insert into cost_estimation_approval_details (id, create_time, approval_id, product_id, product_code, create_by, update_by, update_time, def1, def2, def3, def4, def5) values
+        insert into cost_estimation_approval_details (id, create_time, approval_id, product_id, product_code, create_by, update_by, update_time, def1, def2, def3, def4, def5,estimated_cost_dev,estimated_cost_dev_remark) values
         <foreach collection="list" item="item" separator=",">
             (
             #{item.id}, #{item.createTime}, #{item.approvalId}, #{item.productId}, #{item.productCode}, #{item.createBy}, #{item.updateBy}, #{item.updateTime},
@@ -145,7 +152,9 @@
             ifnull(#{item.def2},''),
             ifnull(#{item.def3},''),
             ifnull(#{item.def4},''),
-            ifnull(#{item.def5},'')
+            ifnull(#{item.def5},''),
+            ifnull(#{item.estimatedCostDev},''),
+            ifnull(#{item.estimatedCostDevRemark},'')
             )
         </foreach>
     </insert>
@@ -165,6 +174,8 @@
             <if test="def3 != null and def3 != ''">def3 = #{def3},</if>
             <if test="def4 != null and def4 != ''">def4 = #{def4},</if>
             <if test="def5 != null and def5 != ''">def5 = #{def5},</if>
+            <if test="estimatedCostDev != null and estimatedCostDev != ''">estimated_cost_dev = #{estimatedCostDev},</if>
+            <if test="estimatedCostDevRemark != null and estimatedCostDevRemark != ''">estimated_cost_dev_remark = #{estimatedCostDevRemark},</if>
         </trim>
         where id = #{id}
     </update>
