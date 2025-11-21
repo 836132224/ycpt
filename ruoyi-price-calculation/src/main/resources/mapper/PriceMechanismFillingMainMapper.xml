@@ -52,7 +52,7 @@
         <result property="def4" column="def4"/>
         <result property="def5" column="def5"/>
         <result property="nickName" column="nick_name"/>
-        <result property="activityName" column="activity_name"/>
+<!--        <result property="activityName" column="activity_name"/>-->
     </resultMap>
 
     <sql id="PriceMechanismFillingMainColumns">
