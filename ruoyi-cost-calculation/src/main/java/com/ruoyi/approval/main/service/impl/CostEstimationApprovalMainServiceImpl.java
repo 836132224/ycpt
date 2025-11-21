@@ -844,7 +844,6 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                 formData.add(typeObject);
 
                 JSONObject sub = new JSONObject();
-
                 if ("0".equals(costEstimationApprovalMain.getSubject())) {
                     value = "mcwskrzs-rdnohj4qo1-0";
                 } else if ("1".equals(costEstimationApprovalMain.getSubject())) {
@@ -866,7 +865,6 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                 submitTimeObject.put("value", submitTime);
                 formData.add(submitTimeObject);
 
-
                 JSONObject detail = new JSONObject();
                 String url = generateFeishuOAuthUrl(approvalNo);
                 detail.put("id", "widget17531773591830001");
@@ -877,8 +875,6 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
 
                 String form = JSONArray.toJSONString(formData);
                 asynService.asyncSubmitApproval(userId, form, costEstimationApprovalMain);
-                SysUser sysUser = sysUserMapper.selectUserById(userId);
-                String nickName = sysUser.getNickName();
 //                asynService.sendMsgToKj(nickName,submitTime,product,approvalNo);
 //                sendRemindMessageAsync(costEstimationApprovalMain.getSubject(),approvalNo);
                 return i;

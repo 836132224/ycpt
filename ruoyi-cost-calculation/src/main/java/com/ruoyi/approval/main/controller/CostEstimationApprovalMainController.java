@@ -83,6 +83,9 @@ public class CostEstimationApprovalMainController extends BaseController {
     @Autowired
     private IMaterialArchiveService materialArchiveService;
 
+    /**
+     *  获取首页数据详情
+     */
     @GetMapping("/getIndexDetail")
     public AjaxResult getIndexDetail() {
         Map<String, Object> indexDetail = costEstimationApprovalMainService.getIndexDetail();
