@@ -19,7 +19,8 @@
     <calculationTable v-model:queryParams="queryParams" v-model:apiName="apiNameTable" ref="tableRef"
       :isApproval="true">
       <template #tableColumn="{ outerRow }">
-        <el-button link type="primary" @click="handleToPage(outerRow)">修改成本</el-button>
+        <el-button link type="primary" @click="handleToPage(outerRow)"
+          v-if="outerRow.hasSecond != 1 && outerRow.approvalStatus == 0">修改成本</el-button>
       </template>
     </calculationTable>
   </div>
