@@ -159,6 +159,9 @@ const rules = ref({
   ],
   costEstimationProductFileList: [
     { required: true, message: "包装结构图不能为空", trigger: "change" }
+  ],
+  scene: [
+    { required: true, message: "需求场景不能为空", trigger: "change" }
   ]
 })
 const data = reactive({

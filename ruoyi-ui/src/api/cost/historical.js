@@ -60,3 +60,12 @@ export function yumiApproval(data) {
     data: data
   })
 }
+
+// /approval/main/zyxApproval post 拒绝
+export function zyxApproval(data) {
+  return request({
+    url: '/approval/main/zyxApproval',
+    method: 'post',
+    data: data
+  })
+}
