@@ -219,10 +219,10 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
             // 判断当前登录人是否具备审批权限
             if(estimationApprovalMain.getOpenIds().contains(openIdStr)){
                 // 具备审批权限
-                estimationApprovalMain.setFlag("1");
+                estimationApprovalMain.setFlag("0");
             } else {
                 // 不具备审批权限
-                estimationApprovalMain.setFlag("0");
+                estimationApprovalMain.setFlag("1");
             }
             //审批人员openId 判断后置空，避免前端泄露信息
             estimationApprovalMain.setOpenIds("");
@@ -3989,10 +3989,10 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
         //判断当前登录人是否具备权限
         if(openIds.contains(feishuUserId)){
             // 具备审批权限
-            costEstimationApprovalMain.setFlag("1");
+            costEstimationApprovalMain.setFlag("0");
         } else {
             // 不具备审批权限
-            costEstimationApprovalMain.setFlag("0");
+            costEstimationApprovalMain.setFlag("1");
         }
         // 清除openIds字段，避免泄露信息
         costEstimationApprovalMain.setOpenIds("");
