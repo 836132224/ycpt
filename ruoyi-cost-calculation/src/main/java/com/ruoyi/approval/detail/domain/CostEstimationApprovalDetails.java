@@ -66,12 +66,6 @@ public class CostEstimationApprovalDetails extends BaseEntity
     private String estimatedCostDevRemark;
 
 
-
-
-
-
-
-
     private List<CostEstimationApprovalDetailsFlow> flowList;
 
     public List<CostEstimationApprovalDetailsFlow> getFlowList() {

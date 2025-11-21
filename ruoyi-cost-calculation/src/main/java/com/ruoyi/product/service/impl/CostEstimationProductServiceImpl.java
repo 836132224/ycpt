@@ -251,9 +251,7 @@ public class CostEstimationProductServiceImpl implements ICostEstimationProductS
             costEstimationProduct.setApproveStatus(0L);
             int j = costEstimationProductMapper.updateCostEstimationProduct(costEstimationProduct);
         }
-        costEstimationApprovalMain.setUpdateTime(DateUtils.getNowDate());
-        costEstimationApprovalMain.setUpdateBy(SecurityUtils.getUsername());
-        int i = costEstimationApprovalMainMapper.updateCostEstimationApprovalMain(costEstimationApprovalMain);
+        int i = costEstimationApprovalMainMapper.updateStatusByInstanceCode(costEstimationApprovalMain);
         if (i > 0){
             return i;
         }else {

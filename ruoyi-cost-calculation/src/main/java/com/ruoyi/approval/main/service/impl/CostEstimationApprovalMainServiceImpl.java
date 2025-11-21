@@ -1779,6 +1779,40 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
     }
 
 
+    public void rejectTask(String taskId, String operatorOpenId,
+                           String approvalCode, String instanceCode) {
+        // 1. 构建请求体
+        Map<String, Object> body = new HashMap<>();
+        body.put("approval_code", approvalCode);
+        body.put("instance_code", instanceCode);
+        body.put("user_id", operatorOpenId);
+        body.put("task_id", taskId);
+        body.put("comment", "");
+
+        try {
+            // 2. 调用飞书拒绝审批接口
+            HttpHeaders headers = new HttpHeaders();
+            headers.set("Authorization", "Bearer " + feishuApprovalService.getAccessToken());
+            headers.setContentType(MediaType.APPLICATION_JSON);
+
+            String url = "https://open.feishu.cn/open-apis/approval/v4/tasks/reject";
+            ResponseEntity<String> response = restTemplate.exchange(
+                    url,
+                    HttpMethod.POST,
+                    new HttpEntity<>(body, headers),
+                    String.class
+            );
+            // 3. 处理响应
+            if (!response.getStatusCode().is2xxSuccessful()) {
+                throw new RuntimeException("拒绝审批操作失败: " + response.getBody());
+            }
+        } catch (Exception e){
+            throw new RuntimeException("飞书审批任务已完成或者未找到飞书审批任务，如已完成，则不可重复审批，如未审批，请稍等");
+        }
+
+    }
+
+
     public ApprovalRequestDto selectApprovalParams(BaseEntity map) {
         return costEstimationApprovalDetailsFlowMapper.selectApprovalParams(map);
     }

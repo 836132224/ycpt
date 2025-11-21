@@ -414,7 +414,7 @@ public class CostEstimationApprovalMainController extends BaseController {
                 return AjaxResult.error("审批失败,请联系财务信息部李旗");
             }
         }else if("1".equals(type)){
-            costEstimationApprovalMainService.approveTask(taskId, openId, approvalCodeNew, instanceCode);
+            costEstimationApprovalMainService.rejectTask(taskId, openId, approvalCodeNew, instanceCode);
             costEstimationApprovalMain.setApprovalStatus("2");
             int updateResult = costEstimationProductService.updateProductStatus(costEstimationApprovalMain);
             if (updateResult > 0){

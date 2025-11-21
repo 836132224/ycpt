@@ -120,6 +120,9 @@ public interface ICostEstimationApprovalMainService
     public void approveTask(@NotBlank String taskId, @NotBlank String operatorOpenId,
                             String approvalCode, String instanceCode );
 
+    public void rejectTask(@NotBlank String taskId, @NotBlank String operatorOpenId,
+                            String approvalCode, String instanceCode );
+
 
     ApprovalRequestDto selectApprovalParams(BaseEntity map);
 
