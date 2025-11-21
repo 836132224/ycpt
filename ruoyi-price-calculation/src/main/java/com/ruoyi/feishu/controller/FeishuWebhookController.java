@@ -87,7 +87,6 @@ public class FeishuWebhookController {
                 log.info("处理URL验证: challenge={}", request.getChallenge());
                 return response;
             }
-
             log.info("处理飞书审批事件");
             String approvalCode = request.getEvent().getApproval_code();
             String instanceCode = request.getEvent().getInstance_code();
