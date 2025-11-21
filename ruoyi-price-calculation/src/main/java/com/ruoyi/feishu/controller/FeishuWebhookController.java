@@ -157,7 +157,19 @@ public class FeishuWebhookController {
                 response.put("code", 200);
                 response.put("msg", "success");
                 return response;
-            }else if (approvalCode.equals(feishuConfig.getApprovalCodeXX())) {
+            }
+            else if (approvalCode.equals(feishuConfig.getApprovalCodeNewCB())) {
+                log.info("成本测算新审批流");
+                // 异步处理新审批代码逻辑
+                approvalAsyncService.asyncProcessNewApprovalCodeNewCB(request);
+                // 立即返回成功，避免飞书 webhook 超时
+                long el = System.currentTimeMillis();
+                log.info("内存处理飞书审批事件耗时: {}ms", el - sl);
+                response.put("code", 200);
+                response.put("msg", "success");
+                return response;
+            }
+            else if (approvalCode.equals(feishuConfig.getApprovalCodeXX())) {
                 log.info("线下价格管理系统审批事件:{}", request);
                 // 异步处理新审批代码逻辑
                 approvalAsyncService.asynXX(request);

@@ -20,6 +20,8 @@ public class FeishuConfig {
 
     private String approvalCodeXX;
 
+    private String approvalCodeNewCB;
+
     private String testUrl;
     private String prodUrl;
 
@@ -33,6 +35,14 @@ public class FeishuConfig {
     private String approvalDetail = "https://yc.xajuzi.com/priceCalculation/liveBroadcast";
 
     private String approvalApi = "https://open.feishu.cn/open-apis/approval/v4";
+
+    public String getApprovalCodeNewCB() {
+        return approvalCodeNewCB;
+    }
+
+    public void setApprovalCodeNewCB(String approvalCodeNewCB) {
+        this.approvalCodeNewCB = approvalCodeNewCB;
+    }
 
     public String getXxtestUrl() {
         return xxtestUrl;
