@@ -41,8 +41,6 @@ import com.ruoyi.framework.web.service.TokenService;
 import com.ruoyi.materialarchive.service.IMaterialArchiveService;
 import com.ruoyi.pricecontract.domain.PriceContractApplicationMain;
 import com.ruoyi.pricecontract.mapper.PriceContractApplicationMainMapper;
-import com.ruoyi.pricemechanismfillingmain.domain.PriceMechanismActivity;
-import com.ruoyi.pricemechanismfillingmain.domain.PriceMechanismFillingMain;
 import com.ruoyi.pricemechanismfillingmain.mapper.PriceMechanismActivityMapper;
 import com.ruoyi.pricemechanismfillingmain.mapper.PriceMechanismFillingMainMapper;
 import com.ruoyi.product.domain.CostEstimationProduct;
@@ -182,7 +180,10 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
         String isManagerTmp = "false";
         String pmcaiwuStr = "";
         costEstimationApprovalMain.getParams().put("loginName", SecurityUtils.getUsername());
+
         List<SysRole> sysRoleList = SecurityUtils.getLoginUser().getUser().getRoles();
+        String openIdStr = SecurityUtils.getLoginUser().getUser().getFeishuUserId();
+
         for (SysRole sysRole : sysRoleList) {
             String roleKey = sysRole.getRoleKey();
             pmcaiwuStr += roleKey;
@@ -197,7 +198,6 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
             }
         }
 
-
         final String isManager = isManagerTmp;
         List<CostEstimationApprovalMain> costEstimationApprovalMains = costEstimationApprovalMainMapper.selectCostEstimationApprovalMainList(costEstimationApprovalMain);
 //        if (!pmcaiwuStr.contains("pm")){
@@ -207,13 +207,26 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
 //                return "3".equals(approvalStatus);
 //            });
 //        }
-        //根据用户账号置换出用户名
+
         for (CostEstimationApprovalMain estimationApprovalMain : costEstimationApprovalMains) {
+            //根据用户账号置换出用户名
             String loginName = estimationApprovalMain.getCreateBy();
             SysUser sysUser = sysUserMapper.selectUserByUserName(loginName);
             if (Objects.nonNull(sysUser)) {
                 estimationApprovalMain.getParams().put("userName", sysUser.getNickName());
             }
+
+            // 判断当前登录人是否具备审批权限
+            if(estimationApprovalMain.getOpenIds().contains(openIdStr)){
+                // 具备审批权限
+                estimationApprovalMain.setFlag("1");
+            } else {
+                // 不具备审批权限
+                estimationApprovalMain.setFlag("0");
+            }
+            //审批人员openId 判断后置空，避免前端泄露信息
+            estimationApprovalMain.setOpenIds("");
+
         }
 
 //        if(pmcaiwuStr.contains("yumi,product_leader")){
@@ -3928,34 +3941,54 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
 
     @Override
     public CostEstimationApprovalMain getApprovalDetail(String approvalId) {
+
+        //当前登录人的飞书用户ID
+        String feishuUserId = SecurityUtils.getLoginUser().getUser().getFeishuUserId();
         CostEstimationApprovalMain costEstimationApprovalMain = costEstimationApprovalMainMapper.selectByApprovalNo(approvalId);
         Long mainId = costEstimationApprovalMain.getId();
+        //当前审批节点的openIds
+        String openIds = costEstimationApprovalMain.getOpenIds();
         List<CostEstimationApprovalDetails> costEstimationApprovalDetailsList = costEstimationApprovalDetailsMapper.selectByMainId(mainId);
         List<CostEstimationProduct> costEstimationProductList = new ArrayList<>();
         List<CostEstimationApprovalDetailsFlow> flowList = new ArrayList<>();
+
+        //判断当前登录人是否具备权限
+        if(openIds.contains(feishuUserId)){
+            // 具备审批权限
+            costEstimationApprovalMain.setFlag("1");
+        } else {
+            // 不具备审批权限
+            costEstimationApprovalMain.setFlag("0");
+        }
+        // 清除openIds字段，避免泄露信息
+        costEstimationApprovalMain.setOpenIds("");
+
         for (CostEstimationApprovalDetails costEstimationApprovalDetails : costEstimationApprovalDetailsList) {
             Long productId = costEstimationApprovalDetails.getProductId();
             Long detailsId = costEstimationApprovalDetails.getId();
             String products = String.valueOf(productId);
             costEstimationApprovalDetails.setProductIds(products);
             String id = String.valueOf(detailsId);
-            CostEstimationApprovalDetailsFlow flow = costEstimationApprovalDetailsFlowMapper.selectFlowByDetailIdAndLoginName(id, "13109534576");
-            if(flow == null){
-                throw new RuntimeException("该测算数据不存在该审批节点");
-            }
-            Long approvalStatus = flow.getApprovalStatus();
-            if(approvalStatus.equals(1L)){
-                //通过
-                costEstimationApprovalMain.setFlag("1");
-            }else {
-                //未通过
-                costEstimationApprovalMain.setFlag("0");
-            }
+            //CostEstimationApprovalDetailsFlow flow = costEstimationApprovalDetailsFlowMapper.selectFlowByDetailIdAndLoginName(id, "13109534576");
+//            if(flow == null){
+//                throw new RuntimeException("该测算数据不存在该审批节点");
+//            }
+//            Long approvalStatus = flow.getApprovalStatus();
+//            if(approvalStatus.equals(1L)){
+//                //通过
+//                costEstimationApprovalMain.setFlag("1");
+//            }else {
+//                //未通过
+//                costEstimationApprovalMain.setFlag("0");
+//            }
             CostEstimationProduct costEstimationProduct = costEstimationProductMapper.selectCostEstimationProductById(productId);
             costEstimationProductList.add(costEstimationProduct);
-            flowList.add(flow);
+
+            //flowList.add(flow);
         }
-        costEstimationApprovalMain.setFlowList(flowList);
+        // costEstimationApprovalMain.setFlowList(flowList);
+
+
         costEstimationApprovalMain.setCostEstimationProductList(costEstimationProductList);
         costEstimationApprovalMain.setCostEstimationApprovalDetailsList(costEstimationApprovalDetailsList);
         return costEstimationApprovalMain;

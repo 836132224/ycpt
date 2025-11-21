@@ -92,6 +92,9 @@ public class CostEstimationApprovalMain extends BaseEntity
         this.type = type;
     }
 
+
+    private String openIds;
+
     public String getProductName() {
         return productName;
     }
@@ -292,6 +295,15 @@ public class CostEstimationApprovalMain extends BaseEntity
     public String getDef5() 
     {
         return def5;
+    }
+
+
+    public String getOpenIds() {
+        return openIds;
+    }
+
+    public void setOpenIds(String openIds) {
+        this.openIds = openIds;
     }
 
     @Override
