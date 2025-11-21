@@ -2,7 +2,6 @@ package com.ruoyi.approval.main.controller;
 
 import com.alibaba.fastjson2.JSON;
 import com.alibaba.fastjson2.TypeReference;
-import com.ruoyi.approval.detail.service.ICostEstimationApprovalDetailsService;
 import com.ruoyi.approval.flow.domain.CostEstimationApprovalDetailsFlow;
 import com.ruoyi.approval.flow.service.ICostEstimationApprovalDetailsFlowService;
 import com.ruoyi.approval.instances.domain.CostEstimationApprovalTask;
@@ -12,7 +11,6 @@ import com.ruoyi.approval.main.dto.ReportCbDto;
 import com.ruoyi.approval.main.dto.ReportPackQuoteDto;
 import com.ruoyi.approval.main.service.ICostEstimationApprovalMainService;
 import com.ruoyi.approval.main.vo.ApprovalProcessVo;
-import com.ruoyi.common.AsynService;
 import com.ruoyi.common.annotation.Anonymous;
 import com.ruoyi.common.annotation.Log;
 import com.ruoyi.common.annotation.RepeatSubmit;
@@ -33,8 +31,6 @@ import com.ruoyi.framework.web.service.SysPermissionService;
 import com.ruoyi.framework.web.service.TokenService;
 import com.ruoyi.materialarchive.service.IMaterialArchiveService;
 import com.ruoyi.product.domain.CostEstimationProduct;
-import com.ruoyi.product.service.ICostEstimationProductService;
-import com.ruoyi.system.service.ISysRoleService;
 import com.ruoyi.system.service.ISysUserService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -362,8 +358,8 @@ public class CostEstimationApprovalMainController extends BaseController {
         return AjaxResult.success();
     }
 
+
     @PostMapping("/yumiApproval")
-    @Anonymous
     public AjaxResult yumiApproval(@RequestBody CostEstimationApprovalMain costEstimationApprovalMain) {
         if (Objects.isNull(costEstimationApprovalMain)) {
             return AjaxResult.error("审批参数不能为空");
@@ -384,6 +380,32 @@ public class CostEstimationApprovalMainController extends BaseController {
         costEstimationApprovalMainService.approveTask(taskId, openId, approvalCodeNew, instanceCode);
         return AjaxResult.success();
     }
+
+
+
+    @PostMapping("/fizgApproval")
+    public AjaxResult fizgApproval(@RequestBody CostEstimationApprovalMain costEstimationApprovalMain) {
+        if (Objects.isNull(costEstimationApprovalMain)) {
+            return AjaxResult.error("审批参数不能为空");
+        }
+
+        costEstimationApprovalMain.setApprovalCode(config.getApprovalCodeNew());
+
+        CostEstimationApprovalTask costEstimationApprovalTask = costEstimationApprovalMainService.yumiApproval(costEstimationApprovalMain);
+        String taskId = costEstimationApprovalTask.getTaskId();
+        String openId = costEstimationApprovalTask.getOpenId();
+        String approvalCodeNew = config.getApprovalCodeNew();
+        String instanceCode = costEstimationApprovalTask.getInstanceCode();
+        int result = costEstimationApprovalMainService.batchUpate(costEstimationApprovalMain);
+
+        //标记审批状态为yumi通过
+        costEstimationApprovalMain.setDef2("1");
+        costEstimationApprovalMainService.updateByApprovalId(costEstimationApprovalMain);
+
+        costEstimationApprovalMainService.approveTask(taskId, openId, approvalCodeNew, instanceCode);
+        return AjaxResult.success();
+    }
+
 
 
     /**
