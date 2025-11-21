@@ -723,6 +723,8 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                     }
                     product.append(specsAndUnit);
                     costEstimationProductList.add(costEstimationProduct);
+                    // todo: 根据产品的测算场景去划分是否要进行一下数据添加
+                    // 1、如果测算场景是新品开品阶段-成本范围预估时，则只需添加一条人员确认信息，确认人员为赵永霞
                     //查询产品的审批人数
                     List<CostEstimationApprovalDetailsFlow> flowList = new ArrayList<>();
                     if (subject.equals("0")) {
@@ -770,7 +772,8 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                             flowList.add(flow);
                         }
                         costEstimationApprovalDetailsFlowMapper.batchInsert(flowList);
-                    } else if (subject.equals("1")) {
+                    }
+                    else if (subject.equals("1")) {
                         int sjNum = costEstimationApprovalDetailsMapper.countSJNumber();
                         if (sjNum <= 0) {
                             throw new RuntimeException("陕巨审批人数初始化为0，请联系财务信息部李旗！");
@@ -815,7 +818,8 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                             flowList.add(flow);
                         }
                         costEstimationApprovalDetailsFlowMapper.batchInsert(flowList);
-                    } else {
+                    }
+                    else {
                         throw new RuntimeException("缺少产品主体，请联系财务信息部李旗！");
                     }
                 }
@@ -840,7 +844,6 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                 formData.add(typeObject);
 
                 JSONObject sub = new JSONObject();
-
                 if ("0".equals(costEstimationApprovalMain.getSubject())) {
                     value = "mcwskrzs-rdnohj4qo1-0";
                 } else if ("1".equals(costEstimationApprovalMain.getSubject())) {
@@ -862,7 +865,6 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                 submitTimeObject.put("value", submitTime);
                 formData.add(submitTimeObject);
 
-
                 JSONObject detail = new JSONObject();
                 String url = generateFeishuOAuthUrl(approvalNo);
                 detail.put("id", "widget17531773591830001");
@@ -873,8 +875,6 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
 
                 String form = JSONArray.toJSONString(formData);
                 asynService.asyncSubmitApproval(userId, form, costEstimationApprovalMain);
-                SysUser sysUser = sysUserMapper.selectUserById(userId);
-                String nickName = sysUser.getNickName();
 //                asynService.sendMsgToKj(nickName,submitTime,product,approvalNo);
 //                sendRemindMessageAsync(costEstimationApprovalMain.getSubject(),approvalNo);
                 return i;
@@ -1683,7 +1683,7 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
         Long approvalId = details.getApprovalId();
         CostEstimationApprovalMain costEstimationApprovalMain = costEstimationApprovalMainMapper.selectCostEstimationApprovalMainById(approvalId);
         String instanceCode = costEstimationApprovalMain.getApprovalId();
-        String approvalCode = "3D43E545-7892-4BF4-B9B3-A681F2EA83F4";
+        String approvalCode = feishuConfig.getApprovalCodeNew();
         //查询任务id
         String loginName = costEstimationApprovalDetailsFlow.getLoginName();
         SysUser sysUser = sysUserMapper.selectUserByUserName(loginName);
@@ -3693,10 +3693,6 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
 
     }
 
-    @Override
-    public List<ApprovalProcessVo> getNewProcess(String instanceCode) {
-        return Collections.emptyList();
-    }
 
 
 
@@ -3952,8 +3948,13 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
         Integer dsCount = priceMechanismFillingMainMapper.submitCount(username);
         result.put("电商价格管理系统已提交机制数", dsCount != null ? dsCount : 0);
         //查询当前用户的待审批事项
-        List<PriceMechanismFillingMain> dsWaitingList = priceMechanismFillingMainMapper.selectWaitingApproval(openId);
-        result.put("电商价格待审批数据", dsWaitingList);
+//        if(StringUtils.isNotBlank(openId)){
+//            List<PriceMechanismFillingMain> dsWaitingList = priceMechanismFillingMainMapper.selectWaitingApproval(openId);
+//            result.put("电商价格待审批数据", dsWaitingList);
+//        }else {
+//            result.put("电商价格待审批数据", new JSONArray());
+//        }
+
 
         // 成本测算系统
         Integer cbCount = costEstimationApprovalMainMapper.submitCount(username);

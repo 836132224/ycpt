@@ -83,6 +83,9 @@ public class CostEstimationApprovalMainController extends BaseController {
     @Autowired
     private IMaterialArchiveService materialArchiveService;
 
+    /**
+     *  获取首页数据详情
+     */
     @GetMapping("/getIndexDetail")
     public AjaxResult getIndexDetail() {
         Map<String, Object> indexDetail = costEstimationApprovalMainService.getIndexDetail();
@@ -210,11 +213,6 @@ public class CostEstimationApprovalMainController extends BaseController {
             response.sendRedirect("/error");
         }
         return "fail";
-    }
-
-    public static void main(String[] args) {
-        String roleKey = "yumi,product_leader";
-
     }
 
 

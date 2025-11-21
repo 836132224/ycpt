@@ -144,6 +144,7 @@
         type AS  type
         FROM cost_estimation_approval_task
         WHERE instance_code = #{instanceCode} and node_id = #{nodeId}
+        limit 1
     </select>
 
     <select id="findByInstance" resultType="com.ruoyi.approval.instances.domain.CostEstimationApprovalInstanceDetail">
