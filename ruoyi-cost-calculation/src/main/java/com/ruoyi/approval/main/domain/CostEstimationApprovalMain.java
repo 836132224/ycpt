@@ -81,6 +81,17 @@ public class CostEstimationApprovalMain extends BaseEntity
 
     private String productName;
 
+    //审批类型（0-通过，1-拒绝）
+    private String type;
+
+    public String getType() {
+        return type;
+    }
+
+    public void setType(String type) {
+        this.type = type;
+    }
+
     public String getProductName() {
         return productName;
     }

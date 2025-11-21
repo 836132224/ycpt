@@ -723,161 +723,134 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                     }
                     product.append(specsAndUnit);
                     costEstimationProductList.add(costEstimationProduct);
+                    // 在所有产品添加完成后，检查列表中是否存在不同审批分支的scene组合
+                    boolean hasScene2 = costEstimationProductList.stream().anyMatch(p -> "2".equals(p.getScene()));
+                    boolean hasScene3 = costEstimationProductList.stream().anyMatch(p -> "3".equals(p.getScene()));
+                    boolean hasScene4 = costEstimationProductList.stream().anyMatch(p -> "4".equals(p.getScene()));
+
+                    if (hasScene2 && (hasScene3 || hasScene4)) {
+                        throw new RuntimeException("产品列表中不能同时包含scene为新品开品阶段和新品中试阶段" +
+                                "或者新品开品阶段和老品迭代升级的产品");
+                    }
+
                     // todo: 根据产品的测算场景去划分是否要进行一下数据添加
                     // 1、如果测算场景是新品开品阶段-成本范围预估时，则只需添加一条人员确认信息，确认人员为赵永霞
                     //查询产品的审批人数
-                    List<CostEstimationApprovalDetailsFlow> flowList = new ArrayList<>();
-                    if (subject.equals("0")) {
-                        int xjNum = costEstimationApprovalDetailsMapper.countNumber();
-                        if (xjNum <= 0) {
-                            throw new RuntimeException("西巨审批人数初始化为0，请联系财务信息部李旗！");
+                    if(costEstimationProduct.getScene().equals("3") || costEstimationProduct.getScene().equals("4")){
+                        List<CostEstimationApprovalDetailsFlow> flowList = new ArrayList<>();
+                        if (subject.equals("0")) {
+                            int xjNum = costEstimationApprovalDetailsMapper.countNumber();
+                            if (xjNum <= 0) {
+                                throw new RuntimeException("西巨审批人数初始化为0，请联系财务信息部李旗！");
+                            }
+                            for (int i = 0; i < xjNum; i++) {
+                                CostEstimationApprovalDetailsFlow flow = new CostEstimationApprovalDetailsFlow();
+                                // 可以设置一些基础属性，例如审批ID、创建时间等
+                                long flowId = SnowflakeIdGenerator.nextId();
+                                flow.setId(flowId);
+                                flow.setCreateTime(DateUtils.getNowDate());
+                                flow.setApprovalDetailsId(detailId);
+                                //西巨审批人详细信息
+                                List<SysUserDetails> sysUserDetails = costEstimationApprovalDetailsMapper.selectUserDetails();
+                                if (sysUserDetails == null || sysUserDetails.size() == 0) {
+                                    throw new RuntimeException("西巨审批人数详情列表初始化为0，请联系财务信息部李旗！");
+                                }
+                                String roleKey = sysUserDetails.get(i).getRoleKey();
+                                if (roleKey.contains("cost_formula")) {
+                                    flow.setApprovalNode(1L);
+                                } else if (roleKey.contains("in_pack_quotation")) {
+                                    flow.setApprovalNode(2L);
+                                } else if (roleKey.contains("cost_out_pack_quotation")) {
+                                    flow.setApprovalNode(3L);
+                                } else if (roleKey.contains("cost_production_hours")) {
+                                    flow.setApprovalNode(4L);
+                                } else if (roleKey.contains("cost_result")){
+                                    flow.setApprovalNode(5L);
+                                } else {
+                                    flow.setApprovalNode(6L);
+                                }
+                                String userName = sysUserDetails.get(i).getUserName();
+                                flow.setLoginName(userName);
+                                flow.setCreateBy(SecurityUtils.getUsername());
+                                flow.setUpdateBy(SecurityUtils.getUsername());
+                                flow.setUpdateTime(DateUtils.getNowDate());
+                                flow.setApprovalStatus(0L);
+                                NodeMapping nodeMapping =nodeMappingMapper.selectByBusinessNodeIdAndPhone(flow.getApprovalNode(), flow.getLoginName(), subject);
+                                if(Objects.nonNull(nodeMapping)){
+                                    String feishuNodeId = nodeMapping.getFeishuNodeId();
+                                    flow.setDef2(feishuNodeId);
+                                }
+                                flowList.add(flow);
+                            }
+                            costEstimationApprovalDetailsFlowMapper.batchInsert(flowList);
                         }
-                        for (int i = 0; i < xjNum; i++) {
-                            CostEstimationApprovalDetailsFlow flow = new CostEstimationApprovalDetailsFlow();
-                            // 可以设置一些基础属性，例如审批ID、创建时间等
-                            long flowId = SnowflakeIdGenerator.nextId();
-                            flow.setId(flowId);
-                            flow.setCreateTime(DateUtils.getNowDate());
-                            flow.setApprovalDetailsId(detailId);
-                            //西巨审批人详细信息
-                            List<SysUserDetails> sysUserDetails = costEstimationApprovalDetailsMapper.selectUserDetails();
-                            if (sysUserDetails == null || sysUserDetails.size() == 0) {
-                                throw new RuntimeException("西巨审批人数详情列表初始化为0，请联系财务信息部李旗！");
+                        else if (subject.equals("1")) {
+                            int sjNum = costEstimationApprovalDetailsMapper.countSJNumber();
+                            if (sjNum <= 0) {
+                                throw new RuntimeException("陕巨审批人数初始化为0，请联系财务信息部李旗！");
                             }
-                            String roleKey = sysUserDetails.get(i).getRoleKey();
-                            if (roleKey.contains("cost_formula")) {
-                                flow.setApprovalNode(1L);
-                            } else if (roleKey.contains("in_pack_quotation")) {
-                                flow.setApprovalNode(2L);
-                            } else if (roleKey.contains("cost_out_pack_quotation")) {
-                                flow.setApprovalNode(3L);
-                            } else if (roleKey.contains("cost_production_hours")) {
-                                flow.setApprovalNode(4L);
-                            } else if (roleKey.contains("cost_result")){
-                                flow.setApprovalNode(5L);
-                            } else {
-                                flow.setApprovalNode(6L);
+                            for (int i = 0; i < sjNum; i++) {
+                                CostEstimationApprovalDetailsFlow flow = new CostEstimationApprovalDetailsFlow();
+                                // 可以设置一些基础属性，例如审批ID、创建时间等
+                                long flowId = SnowflakeIdGenerator.nextId();
+                                flow.setId(flowId);
+                                flow.setCreateTime(DateUtils.getNowDate());
+                                flow.setApprovalDetailsId(detailId);
+                                //西巨审批人详细信息
+                                List<SysUserDetails> sysUserDetails = costEstimationApprovalDetailsMapper.selectSJUserDetails();
+                                if (sysUserDetails == null || sysUserDetails.size() == 0) {
+                                    throw new RuntimeException("西巨审批人数详情列表初始化为0，请联系财务信息部李旗！");
+                                }
+                                String roleKey = sysUserDetails.get(i).getRoleKey();
+                                if (roleKey.contains("sj_cost_formula")) {
+                                    flow.setApprovalNode(1L);
+                                } else if (roleKey.contains("sj_in_pack_quotation")) {
+                                    flow.setApprovalNode(2L);
+                                } else if (roleKey.contains("sj_cost_out_pack_quotation")) {
+                                    flow.setApprovalNode(3L);
+                                } else if (roleKey.contains("sj_cost_production_hours")) {
+                                    flow.setApprovalNode(4L);
+                                } else if (roleKey.contains("sj_cost_result")){
+                                    flow.setApprovalNode(5L);
+                                } else {
+                                    flow.setApprovalNode(6L);
+                                }
+                                String userName = sysUserDetails.get(i).getUserName();
+                                flow.setLoginName(userName);
+                                flow.setCreateBy(SecurityUtils.getUsername());
+                                flow.setUpdateBy(SecurityUtils.getUsername());
+                                flow.setUpdateTime(DateUtils.getNowDate());
+                                flow.setApprovalStatus(0L);
+                                NodeMapping nodeMapping =nodeMappingMapper.selectByBusinessNodeIdAndPhone(flow.getApprovalNode(), flow.getLoginName(), subject);
+                                if(Objects.nonNull(nodeMapping)){
+                                    String feishuNodeId = nodeMapping.getFeishuNodeId();
+                                    flow.setDef2(feishuNodeId);
+                                }
+                                flowList.add(flow);
                             }
-                            String userName = sysUserDetails.get(i).getUserName();
-                            flow.setLoginName(userName);
-                            flow.setCreateBy(SecurityUtils.getUsername());
-                            flow.setUpdateBy(SecurityUtils.getUsername());
-                            flow.setUpdateTime(DateUtils.getNowDate());
-                            flow.setApprovalStatus(0L);
-                            NodeMapping nodeMapping =nodeMappingMapper.selectByBusinessNodeIdAndPhone(flow.getApprovalNode(), flow.getLoginName(), subject);
-                            if(Objects.nonNull(nodeMapping)){
-                                String feishuNodeId = nodeMapping.getFeishuNodeId();
-                                flow.setDef2(feishuNodeId);
-                            }
-                            flowList.add(flow);
+                            costEstimationApprovalDetailsFlowMapper.batchInsert(flowList);
                         }
-                        costEstimationApprovalDetailsFlowMapper.batchInsert(flowList);
-                    }
-                    else if (subject.equals("1")) {
-                        int sjNum = costEstimationApprovalDetailsMapper.countSJNumber();
-                        if (sjNum <= 0) {
-                            throw new RuntimeException("陕巨审批人数初始化为0，请联系财务信息部李旗！");
+                        else {
+                            throw new RuntimeException("缺少产品主体，请联系财务信息部李旗！");
                         }
-                        for (int i = 0; i < sjNum; i++) {
-                            CostEstimationApprovalDetailsFlow flow = new CostEstimationApprovalDetailsFlow();
-                            // 可以设置一些基础属性，例如审批ID、创建时间等
-                            long flowId = SnowflakeIdGenerator.nextId();
-                            flow.setId(flowId);
-                            flow.setCreateTime(DateUtils.getNowDate());
-                            flow.setApprovalDetailsId(detailId);
-                            //西巨审批人详细信息
-                            List<SysUserDetails> sysUserDetails = costEstimationApprovalDetailsMapper.selectSJUserDetails();
-                            if (sysUserDetails == null || sysUserDetails.size() == 0) {
-                                throw new RuntimeException("西巨审批人数详情列表初始化为0，请联系财务信息部李旗！");
-                            }
-                            String roleKey = sysUserDetails.get(i).getRoleKey();
-                            if (roleKey.contains("sj_cost_formula")) {
-                                flow.setApprovalNode(1L);
-                            } else if (roleKey.contains("sj_in_pack_quotation")) {
-                                flow.setApprovalNode(2L);
-                            } else if (roleKey.contains("sj_cost_out_pack_quotation")) {
-                                flow.setApprovalNode(3L);
-                            } else if (roleKey.contains("sj_cost_production_hours")) {
-                                flow.setApprovalNode(4L);
-                            } else if (roleKey.contains("sj_cost_result")){
-                                flow.setApprovalNode(5L);
-                            } else {
-                                flow.setApprovalNode(6L);
-                            }
-                            String userName = sysUserDetails.get(i).getUserName();
-                            flow.setLoginName(userName);
-                            flow.setCreateBy(SecurityUtils.getUsername());
-                            flow.setUpdateBy(SecurityUtils.getUsername());
-                            flow.setUpdateTime(DateUtils.getNowDate());
-                            flow.setApprovalStatus(0L);
-                            NodeMapping nodeMapping =nodeMappingMapper.selectByBusinessNodeIdAndPhone(flow.getApprovalNode(), flow.getLoginName(), subject);
-                            if(Objects.nonNull(nodeMapping)){
-                                String feishuNodeId = nodeMapping.getFeishuNodeId();
-                                flow.setDef2(feishuNodeId);
-                            }
-                            flowList.add(flow);
-                        }
-                        costEstimationApprovalDetailsFlowMapper.batchInsert(flowList);
-                    }
-                    else {
-                        throw new RuntimeException("缺少产品主体，请联系财务信息部李旗！");
                     }
                 }
                 costEstimationApprovalMainMapper.insertCostEstimationApprovalMain(costEstimationApprovalMain);
                 int i = costEstimationApprovalDetailsMapper.addBatch(costEstimationApprovalDetailsList);
                 costEstimationApprovalMain.setCostEstimationProductList(costEstimationProductList);
                 String userId = SecurityUtils.getUserId();
-                //构建飞书审批流表单数据
-                JSONArray formData = new JSONArray();
-                JSONObject num = new JSONObject();
-                num.put("id", "widget17585290962910001");
-                num.put("name", "审批编号");
-                num.put("type", "input");
-                num.put("value", approvalNo);
-                formData.add(num);
-
-                JSONObject typeObject = new JSONObject();
-                typeObject.put("id", "widget17516075573900001");
-                typeObject.put("name", "产品名称");
-                typeObject.put("type", "input");
-                typeObject.put("value", product);
-                formData.add(typeObject);
-
-                JSONObject sub = new JSONObject();
-                if ("0".equals(costEstimationApprovalMain.getSubject())) {
-                    value = "mcwskrzs-rdnohj4qo1-0";
-                } else if ("1".equals(costEstimationApprovalMain.getSubject())) {
-                    value = "mcwskrzs-fzuib1glic5-0";
-                } else {
-                    value = "";
+                boolean hasScene2 = costEstimationProductList.stream().anyMatch(p -> "2".equals(p.getScene()));
+                if (hasScene2) {
+                    String form = buildYXFormData(approvalNo, product, costEstimationApprovalMain.getSubject(), submitTime);
+                    asynService.asyncYxSubmitApproval(userId, form, costEstimationApprovalMain);
+                    return i;
+                }else {
+                    //提交审批至飞书
+                    String form = buildFeishuFormData(approvalNo, product, costEstimationApprovalMain.getSubject(), submitTime);
+                    asynService.asyncSubmitApproval(userId, form, costEstimationApprovalMain);
+                    return i;
                 }
-                sub.put("id", "widget17521159144240001");
-                sub.put("name", "生产公司");
-                sub.put("type", "radioV2");
-                sub.put("value", value);
-                System.out.println(sub);
-                formData.add(sub);
 
-                JSONObject submitTimeObject = new JSONObject();
-                submitTimeObject.put("id", "widget17518663346710001");
-                submitTimeObject.put("name", "需提交时间");
-                submitTimeObject.put("type", "input");
-                submitTimeObject.put("value", submitTime);
-                formData.add(submitTimeObject);
-
-                JSONObject detail = new JSONObject();
-                String url = generateFeishuOAuthUrl(approvalNo);
-                detail.put("id", "widget17531773591830001");
-                detail.put("name", "审批详情");
-                detail.put("type", "input");
-                detail.put("value", url);
-                formData.add(detail);
-
-                String form = JSONArray.toJSONString(formData);
-                asynService.asyncSubmitApproval(userId, form, costEstimationApprovalMain);
-//                asynService.sendMsgToKj(nickName,submitTime,product,approvalNo);
-//                sendRemindMessageAsync(costEstimationApprovalMain.getSubject(),approvalNo);
-                return i;
             }
         } else if (costEstimationApprovalMain.getHasSecond().equals("1")) {
             //4、获取自定义审批编号
@@ -942,6 +915,135 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
             }
         }
         return 1;
+    }
+
+
+    /**
+     * 构建YUMI审批表单
+     *
+     * @param approvalNo 审批编号
+     * @param product 产品信息
+     * @param subject 主体信息
+     * @param submitTime 提交时间
+     * @return 表单数据JSON字符串
+     */
+    private String buildFeishuFormData(String approvalNo, StringBuilder product, String subject, String submitTime) {
+        JSONArray formData = new JSONArray();
+
+        // 审批编号
+        JSONObject num = new JSONObject();
+        num.put("id", "widget17585290962910001");
+        num.put("name", "审批编号");
+        num.put("type", "input");
+        num.put("value", approvalNo);
+        formData.add(num);
+
+        // 产品名称
+        JSONObject typeObject = new JSONObject();
+        typeObject.put("id", "widget17516075573900001");
+        typeObject.put("name", "产品名称");
+        typeObject.put("type", "input");
+        typeObject.put("value", product.toString());
+        formData.add(typeObject);
+
+        // 生产公司
+        JSONObject sub = new JSONObject();
+        String value = "";
+        if ("0".equals(subject)) {
+            value = "mcwskrzs-rdnohj4qo1-0";
+        } else if ("1".equals(subject)) {
+            value = "mcwskrzs-fzuib1glic5-0";
+        }
+
+        sub.put("id", "widget17521159144240001");
+        sub.put("name", "生产公司");
+        sub.put("type", "radioV2");
+        sub.put("value", value);
+        formData.add(sub);
+
+        // 需提交时间
+        JSONObject submitTimeObject = new JSONObject();
+        submitTimeObject.put("id", "widget17518663346710001");
+        submitTimeObject.put("name", "需提交时间");
+        submitTimeObject.put("type", "input");
+        submitTimeObject.put("value", submitTime);
+        formData.add(submitTimeObject);
+
+        // 审批详情
+        JSONObject detail = new JSONObject();
+        String url = generateFeishuOAuthUrl(approvalNo);
+        detail.put("id", "widget17531773591830001");
+        detail.put("name", "审批详情");
+        detail.put("type", "input");
+        detail.put("value", url);
+        formData.add(detail);
+
+        return JSONArray.toJSONString(formData);
+    }
+
+    /**
+     * 构建赵永霞审批表单
+     *
+     * @param approvalNo 审批编号
+     * @param product 产品信息
+     * @param subject 主体信息
+     * @param submitTime 提交时间
+     * @return 表单数据JSON字符串
+     */
+    private String buildYXFormData(String approvalNo, StringBuilder product, String subject, String submitTime) {
+        JSONArray formData = new JSONArray();
+
+        // 审批编号
+        JSONObject num = new JSONObject();
+        num.put("id", "widget17636401252590001");
+        num.put("name", "审批编号");
+        num.put("type", "input");
+        num.put("value", approvalNo);
+        formData.add(num);
+
+        // 产品名称
+        JSONObject typeObject = new JSONObject();
+        typeObject.put("id", "widget17636406242060001");
+        typeObject.put("name", "产品名称");
+        typeObject.put("type", "input");
+        typeObject.put("value", product.toString());
+        formData.add(typeObject);
+
+        // 生产公司
+        JSONObject sub = new JSONObject();
+        String value = "";
+        if ("0".equals(subject)) {
+            //西巨
+            value = "mi7eanio-cfql0wox34f-0";
+        } else if ("1".equals(subject)) {
+            //陕巨
+            value = "mi7eanio-mpid9cm4suf-0";
+        }
+
+        sub.put("id", "widget17636409670550001");
+        sub.put("name", "生产公司");
+        sub.put("type", "radioV2");
+        sub.put("value", value);
+        formData.add(sub);
+
+        // 需提交时间
+        JSONObject submitTimeObject = new JSONObject();
+        submitTimeObject.put("id", "widget17636406339430001");
+        submitTimeObject.put("name", "需提交时间");
+        submitTimeObject.put("type", "input");
+        submitTimeObject.put("value", submitTime);
+        formData.add(submitTimeObject);
+
+        // 审批详情
+        JSONObject detail = new JSONObject();
+        String url = generateFeishuOAuthUrl(approvalNo);
+        detail.put("id", "widget17636406733470001");
+        detail.put("name", "审批详情");
+        detail.put("type", "input");
+        detail.put("value", url);
+        formData.add(detail);
+
+        return JSONArray.toJSONString(formData);
     }
 
 
@@ -3888,6 +3990,40 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
         asynService.sendMsgToKj(nickName,submitTime,product,approvalNo);
         sendRemindMessageAsync(main.getSubject(),approvalNo);
         CostEstimationApprovalTask costEstimationApprovalTask = costEstimationApprovalInstanceDetailMapper.selectTaskByInstanceIdAndNodeId(instanceCode, "0c388a5dc81a7549aa6ddd11326ae5eb");
+        return costEstimationApprovalTask;
+    }
+
+    /**
+     * 赵永霞审批新品开品
+     * @param costEstimationApprovalMain
+     * @return
+     */
+    @Override
+    public CostEstimationApprovalTask zyxApproval(CostEstimationApprovalMain costEstimationApprovalMain) {
+        String instanceCode = costEstimationApprovalMain.getApprovalId();
+        CostEstimationApprovalMain main = costEstimationApprovalMainMapper.selectByApprovalId(instanceCode);
+        String approvalNo = main.getApprovalNo();
+        //1、获取提交需求时间
+        Date createTime = DateUtils.getNowDate();
+        LocalDateTime localDateTime = DateUtils.toLocalDateTime(createTime);
+        LocalDateTime tomorrow = ApiWorkdayCalculator.calculateTPlusOneWorkday(localDateTime);
+        Date submit = DateUtils.toDate(tomorrow);
+        SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
+        String submitTime = sdf.format(submit);
+        //2、获取审批提交人
+        String userName = main.getCreateBy();
+        SysUser sysUser = sysUserMapper.selectUserByUserName(userName);
+        String nickName = sysUser.getNickName();
+        List<CostEstimationApprovalDetails> detailsList = costEstimationApprovalMain.getCostEstimationApprovalDetailsList();
+        StringBuilder product = new StringBuilder();
+        for (CostEstimationApprovalDetails costEstimationApprovalDetails : detailsList) {
+            Long productId = costEstimationApprovalDetails.getProductId();
+            CostEstimationProduct costEstimationProduct = costEstimationProductMapper.selectCostEstimationProductById(productId);
+            String productName = costEstimationProduct.getProductName();
+            product.append(productName);
+        }
+        //获取其审批任务
+        CostEstimationApprovalTask costEstimationApprovalTask = costEstimationApprovalInstanceDetailMapper.selectTaskByInstanceIdAndNodeId(instanceCode, "bbbeb9f93ec544e335dfc1d53b2078d5");
         return costEstimationApprovalTask;
     }
 

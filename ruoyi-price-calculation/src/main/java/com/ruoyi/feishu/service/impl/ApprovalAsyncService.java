@@ -1,16 +1,12 @@
 package com.ruoyi.feishu.service.impl;
 
 import com.alibaba.fastjson2.JSONObject;
-import com.ruoyi.approvallog.domain.PriceApprovalLog;
-import com.ruoyi.approvallog.service.IPriceApprovalLogService;
 import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.feishu.config.FeishuConfig;
 import com.ruoyi.feishu.dto.FeishuEvent;
 import com.ruoyi.feishu.service.FeishuApprovalService;
 import com.ruoyi.pricecontract.domain.PriceContractApplicationMain;
 import com.ruoyi.pricecontract.service.IPriceContractApplicationMainService;
-import com.ruoyi.pricecontractson.domain.PriceContractApplicationSon;
-import com.ruoyi.pricecontractson.service.IPriceContractApplicationSonService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
@@ -22,7 +18,6 @@ import org.springframework.web.client.RestTemplate;
 
 import java.text.SimpleDateFormat;
 import java.util.Date;
-import java.util.List;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
@@ -43,11 +38,6 @@ public class ApprovalAsyncService {
     @Autowired
     private IPriceContractApplicationMainService priceContractApplicationMainService;
 
-    @Autowired
-    private IPriceContractApplicationSonService priceContractApplicationSonService;
-
-    @Autowired
-    private IPriceApprovalLogService priceApprovalLogService;
 
     private final ScheduledExecutorService scheduler = Executors.newScheduledThreadPool(1);
 
@@ -72,7 +62,6 @@ public class ApprovalAsyncService {
             String instanceCode = request.getEvent().getInstance_code();
             log.info("处理新审批代码: approvalCode={}, instanceCode={}", approvalCode, instanceCode);
 
-            String approvalCodeNew = feishuConfig.getApprovalCodeNew();
             String instanceId = request.getEvent().getInstance_code();
             // 构造请求参数
             MultiValueMap<String, String> params = new LinkedMultiValueMap<>();
@@ -160,12 +149,7 @@ public class ApprovalAsyncService {
             String approvalCode = request.getEvent().getApproval_code();
             String instanceCode = request.getEvent().getInstance_code();
             log.info("处理新审批代码: approvalCode={}, instanceCode={}", approvalCode, instanceCode);
-
-            String approvalCodeXx = feishuConfig.getApprovalCodeXX();
             String instanceId = request.getEvent().getInstance_code();
-            Date now = DateUtils.getNowDate();
-            SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
-            String nowTime = sdf.format(now);
 
             // 构造请求参数
             MultiValueMap<String, String> params = new LinkedMultiValueMap<>();
@@ -197,10 +181,9 @@ public class ApprovalAsyncService {
             String approvalCode = request.getEvent().getApproval_code();
             String instanceCode = request.getEvent().getInstance_code();
             log.info("处理新审批代码: approvalCode={}, instanceCode={}", approvalCode, instanceCode);
-            String instanceId = request.getEvent().getInstance_code();
             // 构造请求参数
             MultiValueMap<String, String> params = new LinkedMultiValueMap<>();
-            params.add("instanceCode", instanceId);
+            params.add("instanceCode", instanceCode);
 
             //正式环境
             String url = feishuConfig.getXxprodUrl();

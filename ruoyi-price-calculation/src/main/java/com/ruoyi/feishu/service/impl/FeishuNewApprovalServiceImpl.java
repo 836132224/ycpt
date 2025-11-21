@@ -101,7 +101,7 @@ public class FeishuNewApprovalServiceImpl implements FeishuNewApprovalService {
 
     @Override
     public AjaxResult subscribeXxApproval() {
-        String approvalCode = feishuConfig.getApprovalCodeXX();
+        String approvalCode = feishuConfig.getApprovalCodeNewCB();
         // 1. 获取token
         String token = getTenantAccessToken();
         if (StringUtils.isEmpty(token)) {

@@ -143,6 +143,8 @@ public interface ICostEstimationApprovalMainService
 
     CostEstimationApprovalTask yumiApproval(CostEstimationApprovalMain costEstimationApprovalMain);
 
+    CostEstimationApprovalTask zyxApproval(CostEstimationApprovalMain costEstimationApprovalMain);
+
     int batchUpate(CostEstimationApprovalMain costEstimationApprovalMain);
 
     void updateByApprovalId(CostEstimationApprovalMain costEstimationApprovalMain);

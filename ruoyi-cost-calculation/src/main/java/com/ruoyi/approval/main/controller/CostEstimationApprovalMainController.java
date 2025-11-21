@@ -22,6 +22,7 @@ import com.ruoyi.common.core.domain.entity.SysUser;
 import com.ruoyi.common.core.domain.model.LoginUser;
 import com.ruoyi.common.core.page.TableDataInfo;
 import com.ruoyi.common.enums.BusinessType;
+import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.common.utils.poi.ExcelUtil;
 import com.ruoyi.feishu.config.FeishuConfig;
 import com.ruoyi.feishu.domain.UserBasicInfo;
@@ -31,6 +32,7 @@ import com.ruoyi.framework.web.service.SysPermissionService;
 import com.ruoyi.framework.web.service.TokenService;
 import com.ruoyi.materialarchive.service.IMaterialArchiveService;
 import com.ruoyi.product.domain.CostEstimationProduct;
+import com.ruoyi.product.service.ICostEstimationProductService;
 import com.ruoyi.system.service.ISysUserService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -78,6 +80,9 @@ public class CostEstimationApprovalMainController extends BaseController {
 
     @Autowired
     private IMaterialArchiveService materialArchiveService;
+
+    @Autowired
+    private ICostEstimationProductService costEstimationProductService;
 
     /**
      *  获取首页数据详情
@@ -383,27 +388,45 @@ public class CostEstimationApprovalMainController extends BaseController {
 
 
 
-    @PostMapping("/fizgApproval")
-    public AjaxResult fizgApproval(@RequestBody CostEstimationApprovalMain costEstimationApprovalMain) {
+    @PostMapping("/zyxApproval")
+    public AjaxResult zyxApproval(@RequestBody CostEstimationApprovalMain costEstimationApprovalMain) {
         if (Objects.isNull(costEstimationApprovalMain)) {
             return AjaxResult.error("审批参数不能为空");
         }
+        String type = costEstimationApprovalMain.getType();
+        if (StringUtils.isEmpty(type)){
+            return AjaxResult.error("请选择同意或拒绝");
+        }
 
-        costEstimationApprovalMain.setApprovalCode(config.getApprovalCodeNew());
-
-        CostEstimationApprovalTask costEstimationApprovalTask = costEstimationApprovalMainService.yumiApproval(costEstimationApprovalMain);
+        costEstimationApprovalMain.setApprovalCode(config.getApprovalCodeNewCB());
+        CostEstimationApprovalTask costEstimationApprovalTask = costEstimationApprovalMainService.zyxApproval(costEstimationApprovalMain);
         String taskId = costEstimationApprovalTask.getTaskId();
         String openId = costEstimationApprovalTask.getOpenId();
-        String approvalCodeNew = config.getApprovalCodeNew();
+        String approvalCodeNew = config.getApprovalCodeNewCB();
         String instanceCode = costEstimationApprovalTask.getInstanceCode();
-        int result = costEstimationApprovalMainService.batchUpate(costEstimationApprovalMain);
+        if("0".equals(type)){
+            costEstimationApprovalMainService.approveTask(taskId, openId, approvalCodeNew, instanceCode);
+            costEstimationApprovalMain.setApprovalStatus("1");
+            int updateResult = costEstimationProductService.updateProductStatus(costEstimationApprovalMain);
+            if (updateResult > 0){
+                return AjaxResult.success();
+            }else {
+                return AjaxResult.error("审批失败,请联系财务信息部李旗");
+            }
+        }else if("1".equals(type)){
+            costEstimationApprovalMainService.approveTask(taskId, openId, approvalCodeNew, instanceCode);
+            costEstimationApprovalMain.setApprovalStatus("2");
+            int updateResult = costEstimationProductService.updateProductStatus(costEstimationApprovalMain);
+            if (updateResult > 0){
+                return AjaxResult.success();
+            }else {
+                return AjaxResult.error("审批失败,请联系财务信息部李旗");
+            }
+        }else {
+            return AjaxResult.error("请选择同意或拒绝");
+        }
 
-        //标记审批状态为yumi通过
-        costEstimationApprovalMain.setDef2("1");
-        costEstimationApprovalMainService.updateByApprovalId(costEstimationApprovalMain);
 
-        costEstimationApprovalMainService.approveTask(taskId, openId, approvalCodeNew, instanceCode);
-        return AjaxResult.success();
     }
 
 
