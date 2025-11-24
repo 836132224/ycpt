@@ -431,6 +431,10 @@ public class CostEstimationApprovalMainController extends BaseController {
         String openId = costEstimationApprovalTask.getOpenId();
         String approvalCodeNew = config.getApprovalCodeNewCB();
         String instanceCode = costEstimationApprovalTask.getInstanceCode();
+        String status = costEstimationApprovalTask.getStatus();
+        if (status != "PENDING"){
+            throw new RuntimeException("此流程已提交，无需重复审批");
+        }
         // type为0时，调用审批通过接口
         if("0".equals(type)){
             costEstimationApprovalMainService.approveTask(taskId, openId, approvalCodeNew, instanceCode);
