@@ -1,5 +1,6 @@
 package com.ruoyi.product.service;
 
+import com.ruoyi.approval.main.domain.CostEstimationApprovalMain;
 import com.ruoyi.product.domain.CostEstimationProduct;
 
 import java.util.List;
@@ -76,4 +77,12 @@ public interface ICostEstimationProductService
      * @return
      */
     List<String> getLGFList(String flag);
+
+    /**
+     * 修改产品状态
+     * @param costEstimationApprovalMain
+     * @return
+     */
+    int updateProductStatus(CostEstimationApprovalMain costEstimationApprovalMain);
+
 }

@@ -126,4 +126,6 @@ public interface CostEstimationApprovalMainMapper
      */
     List<CostEstimationApprovalMain> selectWaitingApproval(String openId);
 
+    int updateStatusByInstanceCode(CostEstimationApprovalMain costEstimationApprovalMain);
+
 }

@@ -23,6 +23,7 @@
         <result property="def4"    column="def4"    />
         <result property="def5"    column="def5"    />
         <result property="nickName"    column="nick_name"    />
+        <result property="openIds"    column="openIds"    />
     </resultMap>
 
     <sql id="selectCostEstimationApprovalMainVo">
@@ -42,9 +43,23 @@
         cost_estimation_approval_main.def2,
         cost_estimation_approval_main.def3,
         cost_estimation_approval_main.def4,
-        cost_estimation_approval_main.def5
+        cost_estimation_approval_main.def5,
+        COALESCE(task_summary.approval_openId,'') as openIds
         from
         cost_estimation_approval_main cost_estimation_approval_main
+        LEFT JOIN (
+            SELECT
+            instance_code,
+            GROUP_CONCAT(open_id) AS approval_openId
+            FROM
+            cost_estimation_approval_task
+            WHERE
+            `status` = 'PENDING'
+            GROUP BY
+            instance_code
+        ) task_summary
+        ON task_summary.instance_code = cost_estimation_approval_main.approval_id
+
     </sql>
 
     <select id="selectCostEstimationApprovalMainList" parameterType="CostEstimationApprovalMain" resultMap="CostEstimationApprovalMainResult">
@@ -825,7 +840,12 @@
         </trim>
         where approval_id = #{approvalId}
     </update>
-
+    <update id="updateStatusByInstanceCode">
+        update cost_estimation_approval_main
+        set approval_status = #{approvalStatus},
+        update_time = now()
+        where approval_id = #{approvalId}
+    </update>
 
 
     <delete id="deleteCostEstimationApprovalMainById" parameterType="Long">

@@ -50,5 +50,4 @@ public interface CostEstimationApprovalInstanceDetailMapper {
      */
     List<CostEstimationApprovalTask> selectApprovalTask(@Param("openId") String openId,
                                                         @Param("instanceCode") String instanceCode);
-
 }

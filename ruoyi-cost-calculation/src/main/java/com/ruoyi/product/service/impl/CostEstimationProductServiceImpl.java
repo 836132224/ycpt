@@ -3,6 +3,8 @@ package com.ruoyi.product.service.impl;
 import cn.hutool.core.util.IdUtil;
 import com.ruoyi.approval.detail.domain.CostEstimationApprovalDetails;
 import com.ruoyi.approval.detail.mapper.CostEstimationApprovalDetailsMapper;
+import com.ruoyi.approval.main.domain.CostEstimationApprovalMain;
+import com.ruoyi.approval.main.mapper.CostEstimationApprovalMainMapper;
 import com.ruoyi.common.IdGenerator;
 import com.ruoyi.common.core.domain.entity.SysUser;
 import com.ruoyi.common.exception.ServiceException;
@@ -14,8 +16,10 @@ import com.ruoyi.product.domain.CostEstimationProduct;
 import com.ruoyi.product.domain.CostEstimationProductFile;
 import com.ruoyi.product.mapper.CostEstimationProductMapper;
 import com.ruoyi.product.service.ICostEstimationProductService;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.util.CollectionUtils;
 
 import java.util.*;
 import java.util.stream.Collectors;
@@ -27,6 +31,7 @@ import java.util.stream.Collectors;
  * @date 2025-07-02
  */
 @Service
+@Slf4j
 public class CostEstimationProductServiceImpl implements ICostEstimationProductService 
 {
     @Autowired
@@ -34,6 +39,9 @@ public class CostEstimationProductServiceImpl implements ICostEstimationProductS
 
     @Autowired
     private CostEstimationApprovalDetailsMapper costEstimationApprovalDetailsMapper;
+
+    @Autowired
+    private CostEstimationApprovalMainMapper costEstimationApprovalMainMapper;
 
     /**
      * 查询产品基本信息
@@ -230,6 +238,29 @@ public class CostEstimationProductServiceImpl implements ICostEstimationProductS
             return fy;
         }else {
             return null;
+        }
+    }
+
+    @Override
+    public int updateProductStatus(CostEstimationApprovalMain costEstimationApprovalMain) {
+        List<CostEstimationApprovalDetails> costEstimationApprovalDetailsList = costEstimationApprovalMain.getCostEstimationApprovalDetailsList();
+        if(CollectionUtils.isEmpty(costEstimationApprovalDetailsList)){
+            throw new RuntimeException("审批明细为空");
+        }
+        for (int i = 0; i < costEstimationApprovalDetailsList.size(); i++) {
+            CostEstimationApprovalDetails details = costEstimationApprovalDetailsList.get(i);
+            Long productId = costEstimationApprovalDetailsList.get(i).getProductId();
+            CostEstimationProduct costEstimationProduct = costEstimationProductMapper.selectCostEstimationProductById(productId);
+            costEstimationProduct.setApproveStatus(0L);
+            log.info("参数:{}",costEstimationApprovalMain);
+            int result = costEstimationApprovalDetailsMapper.updateDevAndRemark(details);
+            int j = costEstimationProductMapper.updateCostEstimationProduct(costEstimationProduct);
+        }
+        int i = costEstimationApprovalMainMapper.updateStatusByInstanceCode(costEstimationApprovalMain);
+        if (i > 0){
+            return i;
+        }else {
+            throw new RuntimeException("更新失败！");
         }
     }
 

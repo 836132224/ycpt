@@ -2,17 +2,19 @@ package com.ruoyi.approval.main.controller;
 
 import com.alibaba.fastjson2.JSON;
 import com.alibaba.fastjson2.TypeReference;
-import com.ruoyi.approval.detail.service.ICostEstimationApprovalDetailsService;
 import com.ruoyi.approval.flow.domain.CostEstimationApprovalDetailsFlow;
 import com.ruoyi.approval.flow.service.ICostEstimationApprovalDetailsFlowService;
+import com.ruoyi.approval.instance.domain.CostEstimationApprovalInstance;
+import com.ruoyi.approval.instance.service.ICostEstimationApprovalInstanceService;
+import com.ruoyi.approval.instances.domain.CostEstimationApprovalInstanceDetail;
 import com.ruoyi.approval.instances.domain.CostEstimationApprovalTask;
+import com.ruoyi.approval.instances.service.ICostEstimationApprovalInstanceDetailsService;
 import com.ruoyi.approval.main.domain.CostEstimationApprovalMain;
 import com.ruoyi.approval.main.dto.ApprovalRequestDto;
 import com.ruoyi.approval.main.dto.ReportCbDto;
 import com.ruoyi.approval.main.dto.ReportPackQuoteDto;
 import com.ruoyi.approval.main.service.ICostEstimationApprovalMainService;
 import com.ruoyi.approval.main.vo.ApprovalProcessVo;
-import com.ruoyi.common.AsynService;
 import com.ruoyi.common.annotation.Anonymous;
 import com.ruoyi.common.annotation.Log;
 import com.ruoyi.common.annotation.RepeatSubmit;
@@ -24,6 +26,7 @@ import com.ruoyi.common.core.domain.entity.SysUser;
 import com.ruoyi.common.core.domain.model.LoginUser;
 import com.ruoyi.common.core.page.TableDataInfo;
 import com.ruoyi.common.enums.BusinessType;
+import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.common.utils.poi.ExcelUtil;
 import com.ruoyi.feishu.config.FeishuConfig;
 import com.ruoyi.feishu.domain.UserBasicInfo;
@@ -34,7 +37,6 @@ import com.ruoyi.framework.web.service.TokenService;
 import com.ruoyi.materialarchive.service.IMaterialArchiveService;
 import com.ruoyi.product.domain.CostEstimationProduct;
 import com.ruoyi.product.service.ICostEstimationProductService;
-import com.ruoyi.system.service.ISysRoleService;
 import com.ruoyi.system.service.ISysUserService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -82,6 +84,12 @@ public class CostEstimationApprovalMainController extends BaseController {
 
     @Autowired
     private IMaterialArchiveService materialArchiveService;
+
+    @Autowired
+    private ICostEstimationProductService costEstimationProductService;
+
+    @Autowired
+    private ICostEstimationApprovalInstanceDetailsService detailsService;
 
     /**
      *  获取首页数据详情
@@ -161,7 +169,7 @@ public class CostEstimationApprovalMainController extends BaseController {
             }
             String userName = user.getUserName();
             log.info("用户名: {}", userName);
-            if (roleKeys.contains("yumi") || roleKeys.contains("product_leader")) {
+            if (roleKeys.contains("yumi") || roleKeys.contains("product_leader") || roleKeys.contains("admin")) {
                 // 4. 构建重定向URL（双层编码确保飞书URL安全）
                 String targetUrl = String.format(
                         "https://applink.feishu.cn/client/web_url/open?app_id=" + config.getAppId() + "&url=%s",
@@ -175,20 +183,40 @@ public class CostEstimationApprovalMainController extends BaseController {
                 );
                 log.debug("准备重定向到: {}", targetUrl);
                 response.sendRedirect(targetUrl);
-            } else if(roleKeys.contains("financialanalysismanager")) {
+            } else if(roleKeys.contains("financialanalysismanager") || roleKeys.contains("cfo")) {
+                log.info("财务分析主管或cfo");
+                //根据审批编号查询审批主数据
+                String approvalCode = costEstimationApprovalMainService.selectCostEstimationApprovalMainByApprovalNo(approvalNo);
                 // 财务分析主管跳转结果测算页面
-                // 4. 构建重定向URL（双层编码确保飞书URL安全）
-                String targetUrl = String.format(
-                        "https://applink.feishu.cn/client/web_url/open?app_id=" + config.getAppId() + "&url=%s",
-                        URLEncoder.encode(
-                                String.format(
-                                "https://yc.xajuzi.com/cost/resultprice?approvalNo=%s",
-                                        approvalNo
-                                ),
-                                StandardCharsets.UTF_8.toString()
-                        )
-                );
-                response.sendRedirect(targetUrl);
+                if(config.getApprovalCodeNew().equals(approvalCode)){
+                    // 4. 构建重定向URL（双层编码确保飞书URL安全）
+                    String targetUrl = String.format(
+                            "https://applink.feishu.cn/client/web_url/open?app_id=" + config.getAppId() + "&url=%s",
+                            URLEncoder.encode(
+                                    String.format(
+                                            "https://yc.xajuzi.com/cost/resultprice?approvalNo=%s",
+                                            approvalNo
+                                    ),
+                                    StandardCharsets.UTF_8.toString()
+                            )
+                    );
+                    response.sendRedirect(targetUrl);
+                }else {
+                    // 4. 构建重定向URL（双层编码确保飞书URL安全）
+                    String targetUrl = String.format(
+                            "https://applink.feishu.cn/client/web_url/open?app_id=" + config.getAppId() + "&url=%s",
+                            URLEncoder.encode(
+                                    String.format(
+                                            "https://yc.xajuzi.com/cost/apportion-item/apportion/%s",
+                                            approvalNo
+                                    ),
+                                    StandardCharsets.UTF_8.toString()
+                            )
+                    );
+                    log.debug("准备重定向到: {}", targetUrl);
+                    response.sendRedirect(targetUrl);
+                }
+
             } else {
                 //其他人员跳转测算基本信息页面
                 //测算基本信息页面
@@ -362,8 +390,8 @@ public class CostEstimationApprovalMainController extends BaseController {
         return AjaxResult.success();
     }
 
+
     @PostMapping("/yumiApproval")
-    @Anonymous
     public AjaxResult yumiApproval(@RequestBody CostEstimationApprovalMain costEstimationApprovalMain) {
         if (Objects.isNull(costEstimationApprovalMain)) {
             return AjaxResult.error("审批参数不能为空");
@@ -386,6 +414,52 @@ public class CostEstimationApprovalMainController extends BaseController {
     }
 
 
+
+    @PostMapping("/zyxApproval")
+    public AjaxResult zyxApproval(@RequestBody CostEstimationApprovalMain costEstimationApprovalMain) {
+        if (Objects.isNull(costEstimationApprovalMain)) {
+            return AjaxResult.error("审批参数不能为空");
+        }
+        String type = costEstimationApprovalMain.getType();
+        if (StringUtils.isEmpty(type)){
+            return AjaxResult.error("请选择同意或拒绝");
+        }
+
+        costEstimationApprovalMain.setApprovalCode(config.getApprovalCodeNewCB());
+        CostEstimationApprovalTask costEstimationApprovalTask = costEstimationApprovalMainService.zyxApproval(costEstimationApprovalMain);
+        String taskId = costEstimationApprovalTask.getTaskId();
+        String openId = costEstimationApprovalTask.getOpenId();
+        String approvalCodeNew = config.getApprovalCodeNewCB();
+        String instanceCode = costEstimationApprovalTask.getInstanceCode();
+        // type为0时，调用审批通过接口
+        if("0".equals(type)){
+            costEstimationApprovalMainService.approveTask(taskId, openId, approvalCodeNew, instanceCode);
+            costEstimationApprovalMain.setApprovalStatus("1");
+            int updateResult = costEstimationProductService.updateProductStatus(costEstimationApprovalMain);
+            if (updateResult > 0){
+                return AjaxResult.success();
+            }else {
+                return AjaxResult.error("审批失败,请联系财务信息部李旗");
+            }
+            // type为1时，调用审批拒绝接口
+        }else if("1".equals(type)){
+            costEstimationApprovalMainService.rejectTask(taskId, openId, approvalCodeNew, instanceCode);
+            costEstimationApprovalMain.setApprovalStatus("2");
+            int updateResult = costEstimationProductService.updateProductStatus(costEstimationApprovalMain);
+            if (updateResult > 0){
+                return AjaxResult.success();
+            }else {
+                return AjaxResult.error("审批失败,请联系财务信息部李旗");
+            }
+        }else {
+            return AjaxResult.error("请选择同意或拒绝");
+        }
+
+
+    }
+
+
+
     /**
      * 根据审批实例编号查询进度条
      *
@@ -395,12 +469,24 @@ public class CostEstimationApprovalMainController extends BaseController {
     @GetMapping("/getProcess")
     @Anonymous
     public AjaxResult getProcess(String instanceCode) {
-        List<ApprovalProcessVo> process = costEstimationApprovalMainService.getProcess(instanceCode);
-        // 使用 Java 8 Stream API 进行排序
-        List<ApprovalProcessVo> sortedProcess = process.stream()
-                .sorted(Comparator.comparingInt(ApprovalProcessVo::getNumber))
-                .collect(Collectors.toList());
-        return AjaxResult.success(sortedProcess);
+        if (StringUtils.isEmpty(instanceCode)){
+            return AjaxResult.error("请输入审批实例编号");
+        }
+        CostEstimationApprovalInstanceDetail detail = detailsService.selectApprovalData(instanceCode);
+        String approvalCode = detail.getApprovalCode();
+        if(config.getApprovalCodeNew().equals(approvalCode)){
+            List<ApprovalProcessVo> process = costEstimationApprovalMainService.getProcess(instanceCode);
+            // 使用 Java 8 Stream API 进行排序
+            List<ApprovalProcessVo> sortedProcess = process.stream()
+                    .sorted(Comparator.comparingInt(ApprovalProcessVo::getNumber))
+                    .collect(Collectors.toList());
+            return AjaxResult.success(sortedProcess);
+        }else {
+            List<ApprovalProcessVo> process = costEstimationApprovalMainService.getNewProgress(instanceCode);
+            return AjaxResult.success(process);
+        }
+
+
     }
 
     @PostMapping("/approvalTask")
@@ -526,7 +612,6 @@ public class CostEstimationApprovalMainController extends BaseController {
     }
 
     @GetMapping(value = "/getApprovalDetail")
-    @Anonymous
     public AjaxResult getApprovalDetail(String approvalId) {
         CostEstimationApprovalMain costEstimationApprovalMain = costEstimationApprovalMainService.getApprovalDetail(approvalId);
         return AjaxResult.success(costEstimationApprovalMain);
@@ -537,7 +622,6 @@ public class CostEstimationApprovalMainController extends BaseController {
      */
 //    @PreAuthorize("@ss.hasPermi('approval:main:query')")
     @GetMapping(value = "/details/{id}")
-    @Anonymous
     public AjaxResult getInfo(@PathVariable("id") Long id) {
         CostEstimationApprovalMain costEstimationApprovalMain = costEstimationApprovalMainService.selectCostEstimationApprovalMainById(id);
         List<CostEstimationProduct> productList = costEstimationApprovalMain.getCostEstimationProductList();

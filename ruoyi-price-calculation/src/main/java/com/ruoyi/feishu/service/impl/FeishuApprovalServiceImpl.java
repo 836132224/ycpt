@@ -529,6 +529,29 @@ public class FeishuApprovalServiceImpl implements FeishuApprovalService {
 
     }
 
+    /**
+     * 提交新成本预估审批
+     * @param userId
+     * @param form
+     * @return
+     */
+    @Override
+    public JSONObject submitYxApproval(String userId, String formData) {
+        String url = FEISHU_API + "/approval/v4/instances";
+        String token = getAccessToken();
+        Map<String, Object> params = new HashMap<>();
+        params.put("approval_code", feishuConfig.getApprovalCodeNewCB());
+        params.put("user_id", userId);
+        params.put("form", formData);
+
+        Map<String, String> headers = new HashMap<>();
+        headers.put("Authorization", "Bearer " + token);
+        headers.put("Content-Type", "application/json");
+
+        String response = HttpUtils.sendPostWithHeaders(url, JSON.toJSONString(params), headers);
+        return JSONObject.parseObject(response);
+    }
+
     // Token刷新方法
     private String refreshAccessToken() {
         String url = feishuApiUrl + "/auth/v3/tenant_access_token/internal";

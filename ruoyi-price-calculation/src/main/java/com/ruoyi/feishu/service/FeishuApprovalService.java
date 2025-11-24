@@ -108,4 +108,5 @@ public interface FeishuApprovalService {
 
     JSONObject submitFormData(Map<String, Object> params);
 
+    JSONObject submitYxApproval(String userId, String form);
 }

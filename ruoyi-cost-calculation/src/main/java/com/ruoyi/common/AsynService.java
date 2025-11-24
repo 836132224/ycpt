@@ -162,4 +162,31 @@ public class AsynService {
         TextMessage textMessage = new TextMessage("98g632ed", msg);
         materialArchiveService.sendMessage(textMessage);
     }
+
+    /**
+     * 异步提交永霞审批
+     * @param userId
+     * @param form
+     * @param costEstimationApprovalMain
+     */
+    @Async
+    public void asyncYxSubmitApproval(String userId, String form, CostEstimationApprovalMain costEstimationApprovalMain) {
+        try {
+            JSONObject jsonObject = feishuApprovalService.submitYxApproval(userId, form);
+            String instanceCode = jsonObject.getJSONObject("data").getString("instance_code");
+            if (Objects.nonNull(instanceCode)) {
+                List<CostEstimationProduct> costEstimationProductList = costEstimationApprovalMain.getCostEstimationProductList();
+                for (int k = 0; k < costEstimationProductList.size(); k++) {
+                    costEstimationProductList.get(k).setApproveStatus(1L);
+                }
+                costEstimationProductMapper.updateBatch(costEstimationProductList);
+            } else {
+                throw new RuntimeException("飞书审批提交失败，请联系财务信息部李旗！");
+            }
+            costEstimationApprovalMain.setApprovalId(instanceCode);
+            costEstimationApprovalMainMapper.updateCostEstimationApprovalMain(costEstimationApprovalMain);
+        } catch (Exception e) {
+            log.error("异步提交审批失败", e);
+        }
+    }
 }

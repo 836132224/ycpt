@@ -91,8 +91,8 @@
         </el-form-item>
       </el-col>
       <el-col :span="6">
-        <el-form-item label="需求场景" prop="scene">
-          <el-select v-model.trim="formModel.scene" placeholder="请选择需求场景" clearable>
+        <el-form-item label="测算场景" prop="scene">
+          <el-select v-model.trim="formModel.scene" placeholder="请选择测算场景" clearable>
             <el-option v-for="dict in scene" :key="dict.value" :label="dict.label" :value="dict.value"></el-option>
           </el-select>
         </el-form-item>

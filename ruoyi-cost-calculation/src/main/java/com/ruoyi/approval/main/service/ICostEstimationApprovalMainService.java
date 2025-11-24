@@ -120,6 +120,9 @@ public interface ICostEstimationApprovalMainService
     public void approveTask(@NotBlank String taskId, @NotBlank String operatorOpenId,
                             String approvalCode, String instanceCode );
 
+    public void rejectTask(@NotBlank String taskId, @NotBlank String operatorOpenId,
+                            String approvalCode, String instanceCode );
+
 
     ApprovalRequestDto selectApprovalParams(BaseEntity map);
 
@@ -143,6 +146,8 @@ public interface ICostEstimationApprovalMainService
 
     CostEstimationApprovalTask yumiApproval(CostEstimationApprovalMain costEstimationApprovalMain);
 
+    CostEstimationApprovalTask zyxApproval(CostEstimationApprovalMain costEstimationApprovalMain);
+
     int batchUpate(CostEstimationApprovalMain costEstimationApprovalMain);
 
     void updateByApprovalId(CostEstimationApprovalMain costEstimationApprovalMain);
@@ -153,4 +158,7 @@ public interface ICostEstimationApprovalMainService
     Map<String, Object> getIndexDetail();
 
 
+    List<ApprovalProcessVo> getNewProgress(String instanceCode);
+
+    String selectCostEstimationApprovalMainByApprovalNo(String approvalNo);
 }

@@ -81,6 +81,20 @@ public class CostEstimationApprovalMain extends BaseEntity
 
     private String productName;
 
+    //审批类型（0-通过，1-拒绝）
+    private String type;
+
+    public String getType() {
+        return type;
+    }
+
+    public void setType(String type) {
+        this.type = type;
+    }
+
+
+    private String openIds;
+
     public String getProductName() {
         return productName;
     }
@@ -281,6 +295,15 @@ public class CostEstimationApprovalMain extends BaseEntity
     public String getDef5() 
     {
         return def5;
+    }
+
+
+    public String getOpenIds() {
+        return openIds;
+    }
+
+    public void setOpenIds(String openIds) {
+        this.openIds = openIds;
     }
 
     @Override
