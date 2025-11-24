@@ -39,6 +39,7 @@ const routerMpa = {
   "外包材确认": '/cost/outpackprice',
   "生产工时上报": '/cost/productionHours',
   "测算结果反馈": '/cost/resultprice',
+  "财务主管审批": '/cost/apportion',
 }
 function handleClick (step) {
   if (step.permissionPage == 0) {
