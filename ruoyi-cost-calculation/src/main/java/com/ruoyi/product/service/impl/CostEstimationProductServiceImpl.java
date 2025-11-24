@@ -250,11 +250,20 @@ public class CostEstimationProductServiceImpl implements ICostEstimationProductS
         for (int i = 0; i < costEstimationApprovalDetailsList.size(); i++) {
             CostEstimationApprovalDetails details = costEstimationApprovalDetailsList.get(i);
             Long productId = costEstimationApprovalDetailsList.get(i).getProductId();
-            CostEstimationProduct costEstimationProduct = costEstimationProductMapper.selectCostEstimationProductById(productId);
-            costEstimationProduct.setApproveStatus(0L);
-            log.info("参数:{}",costEstimationApprovalMain);
-            int result = costEstimationApprovalDetailsMapper.updateDevAndRemark(details);
-            int j = costEstimationProductMapper.updateCostEstimationProduct(costEstimationProduct);
+            String estimatedCostDev = costEstimationApprovalDetailsList.get(i).getEstimatedCostDev();
+            String estimatedCostDevRemark = costEstimationApprovalDetailsList.get(i).getEstimatedCostDevRemark();
+            if (details != null && productId != null) {
+                CostEstimationProduct costEstimationProduct = costEstimationProductMapper.selectCostEstimationProductById(productId);
+                costEstimationProduct.setEstimatedCostDev(estimatedCostDev);
+                costEstimationProduct.setEstimatedCostDevRemark(estimatedCostDevRemark != null ? estimatedCostDevRemark : "");
+                costEstimationProduct.setApproveStatus(0L);
+                log.info("参数:{}",costEstimationApprovalMain);
+                int result = costEstimationApprovalDetailsMapper.updateDevAndRemark(details);
+                int j = costEstimationProductMapper.updateCostEstimationProduct(costEstimationProduct);
+            }else {
+                throw new RuntimeException("审批明细数据为空或产品id为空，请联系财务信息部李旗！");
+            }
+
         }
         int i = costEstimationApprovalMainMapper.updateStatusByInstanceCode(costEstimationApprovalMain);
         if (i > 0){

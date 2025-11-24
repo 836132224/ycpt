@@ -145,7 +145,7 @@ const columnList = ref([
   { label: '预计上市时间', prop: 'expectedTime', width: 120, formatter: (v) => parseTime(v, '{y}-{m}-{d}'), },
   { label: '预估成本', prop: 'estimatedCost', formatter: (v) => proxy.$formatNumber(v?.toFixed(2)), width: 120 },
   { label: '包装结构图', prop: 'costEstimationProductFileList', width: 100, formatter: (v) => v.length > 0 ? '查看' : '-' },
-  { label: '测算场景', prop: 'scene', formatter: (v) => scene.value.find(item => item.value == v)?.label, width: 120 },
+  { label: '需求场景', prop: 'scene', formatter: (v) => scene.value.find(item => item.value == v)?.label, width: 160 },
 ])
 const tableColumn = ref([
   { label: '测算提交时间', prop: 'createTime', formatter: (v) => parseTime(v, '{y}-{m}-{d}') },
@@ -181,7 +181,7 @@ watch(() => queryParams.value, (newVal) => {
         { label: '产品级别', prop: 'productGrade', formatter: (v) => v },
         { label: '主控渠道', prop: 'mainControlChannel', formatter: (v) => v },
         { label: '预计上市时间', prop: 'expectedTime', width: 120, formatter: (v) => parseTime(v, '{y}-{m}-{d}'), },
-        { label: '测算场景', prop: 'scene', formatter: (v) => scene.value.find(item => item.value == v)?.label, width: 120 },
+        { label: '需求场景', prop: 'scene', formatter: (v) => scene.value.find(item => item.value == v)?.label, width: 160 },
       ]
       return
     }
@@ -197,7 +197,11 @@ watch(() => queryParams.value, (newVal) => {
       { label: '主控渠道', prop: 'mainControlChannel', formatter: (v) => v },
       { label: '预计上市时间', prop: 'expectedTime', width: 120, formatter: (v) => parseTime(v, '{y}-{m}-{d}'), },
       { label: '包装结构图', prop: 'costEstimationProductFileList', width: 100, formatter: (v) => v.length > 0 ? '查看' : '-' },
-      { label: '测算场景', prop: 'scene', formatter: (v) => scene.value.find(item => item.value == v)?.label, width: 120 },
+      { label: '需求场景', prop: 'scene', formatter: (v) => scene.value.find(item => item.value == v)?.label, width: 160 },
+      { label: '预估成本(开发阶段)', prop: 'estimatedCostDev', formatter: (v) => v || '-', width: 160 },
+      { label: '备注', prop: 'estimatedCostDevRemark', formatter: (v) => v || '-', width: 160 },
+
+
     ]
   }
 }, { immediate: true, deep: true })
