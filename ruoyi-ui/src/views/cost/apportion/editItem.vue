@@ -365,6 +365,7 @@ function handleSubmitBtn () {
       id: mainItemInfo.value.costEstimationApprovalDetailsList[index].id,
       estimatedCostDev: item.estimatedCostDev,  // 预估成本
       estimatedCostDevRemark: item.estimatedCostDevRemark,  // 预估成本备注
+      productId: item.id,
     }))
   }
   loadingSubmit.value = true;
@@ -390,6 +391,7 @@ function handleRejectBtn () {
       id: mainItemInfo.value.costEstimationApprovalDetailsList[index].id,
       estimatedCostDev: item.estimatedCostDev,  // 预估成本
       estimatedCostDevRemark: item.estimatedCostDevRemark,  // 预估成本备注
+      productId: item.id,
     }))
   }
   zyxApproval(params)
