@@ -46,7 +46,7 @@ public class ReportPackQuoteDto {
     //@Excel(name = "包装结构图")
     //private String fileList;
 
-    @Excel(name = "需求场景" ,dictType = "scene")
+    @Excel(name = "测算场景" ,dictType = "scene")
     private String scene;
 
     @Excel(name = "产品PM")

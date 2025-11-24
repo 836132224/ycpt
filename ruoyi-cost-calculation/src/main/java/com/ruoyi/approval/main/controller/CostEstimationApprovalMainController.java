@@ -169,7 +169,7 @@ public class CostEstimationApprovalMainController extends BaseController {
             }
             String userName = user.getUserName();
             log.info("用户名: {}", userName);
-            if (roleKeys.contains("yumi") || roleKeys.contains("product_leader")) {
+            if (roleKeys.contains("yumi") || roleKeys.contains("product_leader") || roleKeys.contains("admin")) {
                 // 4. 构建重定向URL（双层编码确保飞书URL安全）
                 String targetUrl = String.format(
                         "https://applink.feishu.cn/client/web_url/open?app_id=" + config.getAppId() + "&url=%s",
@@ -183,20 +183,40 @@ public class CostEstimationApprovalMainController extends BaseController {
                 );
                 log.debug("准备重定向到: {}", targetUrl);
                 response.sendRedirect(targetUrl);
-            } else if(roleKeys.contains("financialanalysismanager")) {
+            } else if(roleKeys.contains("financialanalysismanager") || roleKeys.contains("cfo")) {
+                log.info("财务分析主管或cfo");
+                //根据审批编号查询审批主数据
+                String approvalCode = costEstimationApprovalMainService.selectCostEstimationApprovalMainByApprovalNo(approvalNo);
                 // 财务分析主管跳转结果测算页面
-                // 4. 构建重定向URL（双层编码确保飞书URL安全）
-                String targetUrl = String.format(
-                        "https://applink.feishu.cn/client/web_url/open?app_id=" + config.getAppId() + "&url=%s",
-                        URLEncoder.encode(
-                                String.format(
-                                "https://yc.xajuzi.com/cost/resultprice?approvalNo=%s",
-                                        approvalNo
-                                ),
-                                StandardCharsets.UTF_8.toString()
-                        )
-                );
-                response.sendRedirect(targetUrl);
+                if(config.getApprovalCodeNew().equals(approvalCode)){
+                    // 4. 构建重定向URL（双层编码确保飞书URL安全）
+                    String targetUrl = String.format(
+                            "https://applink.feishu.cn/client/web_url/open?app_id=" + config.getAppId() + "&url=%s",
+                            URLEncoder.encode(
+                                    String.format(
+                                            "https://yc.xajuzi.com/cost/resultprice?approvalNo=%s",
+                                            approvalNo
+                                    ),
+                                    StandardCharsets.UTF_8.toString()
+                            )
+                    );
+                    response.sendRedirect(targetUrl);
+                }else {
+                    // 4. 构建重定向URL（双层编码确保飞书URL安全）
+                    String targetUrl = String.format(
+                            "https://applink.feishu.cn/client/web_url/open?app_id=" + config.getAppId() + "&url=%s",
+                            URLEncoder.encode(
+                                    String.format(
+                                            "https://yc.xajuzi.com/cost/apportion-item/apportion/%s",
+                                            approvalNo
+                                    ),
+                                    StandardCharsets.UTF_8.toString()
+                            )
+                    );
+                    log.debug("准备重定向到: {}", targetUrl);
+                    response.sendRedirect(targetUrl);
+                }
+
             } else {
                 //其他人员跳转测算基本信息页面
                 //测算基本信息页面

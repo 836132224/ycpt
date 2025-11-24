@@ -159,4 +159,6 @@ public interface ICostEstimationApprovalMainService
 
 
     List<ApprovalProcessVo> getNewProgress(String instanceCode);
+
+    String selectCostEstimationApprovalMainByApprovalNo(String approvalNo);
 }

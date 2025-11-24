@@ -742,8 +742,8 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                     boolean hasScene4 = costEstimationProductList.stream().anyMatch(p -> "4".equals(p.getScene()));
 
                     if (hasScene2 && (hasScene3 || hasScene4)) {
-                        throw new RuntimeException("产品列表中不能同时包含scene为新品开品阶段和新品中试阶段" +
-                                "或者新品开品阶段和老品迭代升级的产品");
+                        throw new RuntimeException("产品列表中的测算场景配置冲突：【新品开品阶段】+不能与【新品中试阶段】或【老品迭代升级】同时存在" +
+                                "，请调整后重新提交");
                     }
 
                     // todo: 根据产品的测算场景去划分是否要进行一下数据添加
@@ -2243,6 +2243,11 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                 process.add(zh);
             }
 
+            //产品创新部总监
+            List<String> manage = Arrays.asList(
+                    "0c388a5dc81a7549aa6ddd11326ae5eb"
+            );
+
             //配方确认节点
             List<String> pf = Arrays.asList(
                     "9b19785156fe3b701637216dcc7c4b9f",
@@ -2278,7 +2283,6 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
             boolean hasAnyTargetNode4 = taskList.stream()
                     .anyMatch(task1 -> scgs.contains(task1.getNodeId()));
 
-            // 如果不存在任何目标节点，则初始化一个新节点
             if (!hasAnyTargetNode1) {
                 ApprovalProcessVo newNode = new ApprovalProcessVo();
                 newNode.setNumber(2);
@@ -4205,15 +4209,15 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
 
             String instanceStatus = instance.getStatus();
             if (instanceStatus.equals("PENDING") || instanceStatus.equals("APPROVED") || instanceStatus.equals("REJECTED")) {
-                startNode.setStatus("已完成");
+                startNode.setStatus("结束");
                 String startTime = DateUtils.formatTimestamp(Long.valueOf(instance.getStartTime()));
                 startNode.setFinishTime(startTime);
             } else if (instanceStatus.equals("CANCELED")) {
-                startNode.setStatus("已撤回");
+                startNode.setStatus("撤销");
             } else if (instanceStatus.equals("DELETED")) {
-                startNode.setStatus("已结束");
+                startNode.setStatus("结束");
             } else {
-                startNode.setStatus("未开始");
+                startNode.setStatus("待审批");
             }
             process.add(startNode);
 
@@ -4226,25 +4230,25 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                 CostEstimationApprovalTask approvalTask = taskList.get(i);
                 ApprovalProcessVo taskNode = new ApprovalProcessVo();
                 taskNode.setNodeName("财务主管审批");
-                taskNode.setNumber(1); // 起始节点为1，任务节点从2开始
+                taskNode.setNumber(2 + i); // 起始节点为1，任务节点从2开始
                 taskNode.setPermissionPage("0");
 
                 String taskStatus = approvalTask.getStatus();
                 if (taskStatus.equals("PENDING")) {
-                    taskNode.setStatus("审批中");
+                    taskNode.setStatus("进行中");
                     hasUnfinishedTask = true;
                 } else if (taskStatus.equals("APPROVED")) {
-                    taskNode.setStatus("已通过");
+                    taskNode.setStatus("结束");
                     taskNode.setFinishTime(approvalTask.getEndTime());
                 } else if (taskStatus.equals("REJECTED")) {
-                    taskNode.setStatus("已拒绝");
+                    taskNode.setStatus("已驳回");
                     taskNode.setFinishTime(approvalTask.getEndTime());
                 } else if (taskStatus.equals("CANCELED")) {
-                    taskNode.setStatus("已撤回");
+                    taskNode.setStatus("撤销");
                 } else if (taskStatus.equals("DELETED")) {
-                    taskNode.setStatus("已结束");
+                    taskNode.setStatus("结束");
                 } else {
-                    taskNode.setStatus("未开始");
+                    taskNode.setStatus("待审批");
                     hasUnfinishedTask = true;
                 }
 
@@ -4261,22 +4265,115 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
             if (!hasUnfinishedTask &&
                     (instanceStatus.equals("APPROVED") || instanceStatus.equals("REJECTED") ||
                             instanceStatus.equals("CANCELED") || instanceStatus.equals("DELETED"))) {
-                endNode.setStatus("已完成");
+                endNode.setStatus("结束");
             } else {
-                endNode.setStatus("未开始");
+                endNode.setStatus("待审批");
+            }
+
+            process.add(endNode);
+            return process;
+        } else {
+            // 用户没有权限查看审批进度
+            List<ApprovalProcessVo> process = new ArrayList<>();
+
+            // 添加起始节点
+            ApprovalProcessVo startNode = new ApprovalProcessVo();
+            startNode.setNodeName("提交测算需求");
+            startNode.setNumber(1);
+            startNode.setPermissionPage("0");
+
+            //根据审批实例ID查询审批任务
+            CostEstimationApprovalInstanceDetail instance = costEstimationApprovalInstanceDetailMapper.findByInstance(instanceCode);
+            if (Objects.isNull(instance)) {
+                throw new RuntimeException("飞书审批流程未生成，请1分钟后查看");
+            }
+
+            String instanceStatus = instance.getStatus();
+            if (instanceStatus.equals("PENDING") || instanceStatus.equals("APPROVED") || instanceStatus.equals("REJECTED")) {
+                startNode.setStatus("结束");
+                String startTime = DateUtils.formatTimestamp(Long.valueOf(instance.getStartTime()));
+                startNode.setFinishTime(startTime);
+            } else if (instanceStatus.equals("CANCELED")) {
+                startNode.setStatus("撤销");
+            } else if (instanceStatus.equals("DELETED")) {
+                startNode.setStatus("结束");
+            } else {
+                startNode.setStatus("待审批");
+            }
+            process.add(startNode);
+
+            // 处理审批任务节点
+            List<CostEstimationApprovalTask> taskList = costEstimationApprovalInstanceDetailMapper.findTaskByInstanceId(instanceCode);
+            log.info("taskList:{}", taskList);
+
+            boolean hasUnfinishedTask = false;
+            for (int i = 0; i < taskList.size(); i++) {
+                CostEstimationApprovalTask approvalTask = taskList.get(i);
+                ApprovalProcessVo taskNode = new ApprovalProcessVo();
+                taskNode.setNodeName("财务主管审批");
+                taskNode.setNumber(1); // 起始节点为1，任务节点从2开始
+                taskNode.setPermissionPage("1");
+
+                String taskStatus = approvalTask.getStatus();
+                if (taskStatus.equals("PENDING")) {
+                    taskNode.setStatus("进行中");
+                    hasUnfinishedTask = true;
+                } else if (taskStatus.equals("APPROVED")) {
+                    taskNode.setStatus("结束");
+                    taskNode.setFinishTime(approvalTask.getEndTime());
+                } else if (taskStatus.equals("REJECTED")) {
+                    taskNode.setStatus("已驳回");
+                    taskNode.setFinishTime(approvalTask.getEndTime());
+                } else if (taskStatus.equals("CANCELED")) {
+                    taskNode.setStatus("撤销");
+                } else if (taskStatus.equals("DELETED")) {
+                    taskNode.setStatus("结束");
+                } else {
+                    taskNode.setStatus("待审批");
+                    hasUnfinishedTask = true;
+                }
+
+                process.add(taskNode);
+            }
+
+            // 添加结束节点
+            ApprovalProcessVo endNode = new ApprovalProcessVo();
+            endNode.setNodeName("流程结束");
+            endNode.setNumber(2);
+            endNode.setPermissionPage("0");
+
+            // 判断流程是否结束：如果没有未完成任务且主流程状态为终态
+            if (!hasUnfinishedTask &&
+                    (instanceStatus.equals("APPROVED") || instanceStatus.equals("REJECTED") ||
+                            instanceStatus.equals("CANCELED") || instanceStatus.equals("DELETED"))) {
+                endNode.setStatus("结束");
+            } else {
+                endNode.setStatus("待审批");
             }
 
             process.add(endNode);
             return process;
         }
-        return null;
     }
 
+    @Override
+    public String selectCostEstimationApprovalMainByApprovalNo(String approvalNo) {
+        //查询系统审批主数据
+        CostEstimationApprovalMain main = costEstimationApprovalMainMapper.selectByApprovalNo(approvalNo);
+        String approvalId = main.getApprovalId();
+        if (StringUtils.isBlank(approvalId)) {
+            throw new RuntimeException("审批异常，请联系财务信息部李旗");
+        }
+        CostEstimationApprovalInstanceDetail instance = costEstimationApprovalInstanceDetailMapper.findByInstance(approvalId);
+        String approvalCode = instance.getApprovalCode();
+        return approvalCode;
+    }
 
 
     /**
      * 获取用户的飞书OpenID
      */
+
     private String getOpenId(String userId) {
         SysUser sysUser = sysUserMapper.selectUserById(userId);
         return (sysUser != null && !sysUser.isAdmin()) ?
