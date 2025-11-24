@@ -263,6 +263,7 @@ function handleSelectionChange (selection) {
 /** 新增按钮操作 */
 function handleAdd () {
   cancelBtn()
+  cancelForm()
   open.value = true;
   productInfo.value.queryParams.approvalId = null
   apiName.value = listProduct
@@ -383,7 +384,7 @@ function submitForm () {
   });
 }
 function cancelForm () {
-  productInfo.value.form = {
+  const obj = {
     id: null,
     createTime: null,
     productCode: null,
@@ -399,7 +400,8 @@ function cancelForm () {
     scene: null,
     approveStatus: null,
     costEstimationProductFileList: []
-  };
+  }
+  Object.assign(productInfo.value.form, obj)
   proxy.resetForm("productRef");
 }
 function saveForm () {
@@ -433,10 +435,10 @@ function saveForm () {
     submitLoading.value = false
     cancelBtn()
   })
-  .finally(() => {
+    .finally(() => {
       // 无论成功或失败都重置loading状态
       submitLoading.value = false
-  })
+    })
 }
 function cancelBtn () {
   cancelForm()
