@@ -236,6 +236,8 @@ async function getInfo () {
         item.expenseRatio = Number((item.expenseRatio * 100).toFixed(2) || 0);
         item.packagingRatio = Number((item.packagingRatio * 100).toFixed(2) || 0);
         item.laborRatio = Number((item.laborRatio * 100).toFixed(2) || 0);
+        item.estimatedCostDev = mainItemInfo.value.costEstimationApprovalDetailsList.find((detail) => detail.productIds == item.id)?.estimatedCostDev || '';
+        item.estimatedCostDevRemark = mainItemInfo.value.costEstimationApprovalDetailsList.find((detail) => detail.productIds == item.id)?.estimatedCostDevRemark || "";
       });
       isTrue.value = mainItemInfo.value.costEstimationProductList.every((item) => item.expenseRatio + item.packagingRatio + item.laborRatio == 100);
       loading.value = false;
