@@ -215,8 +215,6 @@ public class CostEstimationApprovalInstanceDetailsServiceImpl implements ICostEs
         return result;
     }
 
-
-
     /**
      * 分析当前状态
      */

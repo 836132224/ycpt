@@ -4,7 +4,11 @@ import com.alibaba.fastjson2.JSON;
 import com.alibaba.fastjson2.TypeReference;
 import com.ruoyi.approval.flow.domain.CostEstimationApprovalDetailsFlow;
 import com.ruoyi.approval.flow.service.ICostEstimationApprovalDetailsFlowService;
+import com.ruoyi.approval.instance.domain.CostEstimationApprovalInstance;
+import com.ruoyi.approval.instance.service.ICostEstimationApprovalInstanceService;
+import com.ruoyi.approval.instances.domain.CostEstimationApprovalInstanceDetail;
 import com.ruoyi.approval.instances.domain.CostEstimationApprovalTask;
+import com.ruoyi.approval.instances.service.ICostEstimationApprovalInstanceDetailsService;
 import com.ruoyi.approval.main.domain.CostEstimationApprovalMain;
 import com.ruoyi.approval.main.dto.ApprovalRequestDto;
 import com.ruoyi.approval.main.dto.ReportCbDto;
@@ -83,6 +87,9 @@ public class CostEstimationApprovalMainController extends BaseController {
 
     @Autowired
     private ICostEstimationProductService costEstimationProductService;
+
+    @Autowired
+    private ICostEstimationApprovalInstanceDetailsService detailsService;
 
     /**
      *  获取首页数据详情
@@ -442,12 +449,24 @@ public class CostEstimationApprovalMainController extends BaseController {
     @GetMapping("/getProcess")
     @Anonymous
     public AjaxResult getProcess(String instanceCode) {
-        List<ApprovalProcessVo> process = costEstimationApprovalMainService.getProcess(instanceCode);
-        // 使用 Java 8 Stream API 进行排序
-        List<ApprovalProcessVo> sortedProcess = process.stream()
-                .sorted(Comparator.comparingInt(ApprovalProcessVo::getNumber))
-                .collect(Collectors.toList());
-        return AjaxResult.success(sortedProcess);
+        if (StringUtils.isEmpty(instanceCode)){
+            return AjaxResult.error("请输入审批实例编号");
+        }
+        CostEstimationApprovalInstanceDetail detail = detailsService.selectApprovalData(instanceCode);
+        String approvalCode = detail.getApprovalCode();
+        if(config.getApprovalCodeNew().equals(approvalCode)){
+            List<ApprovalProcessVo> process = costEstimationApprovalMainService.getProcess(instanceCode);
+            // 使用 Java 8 Stream API 进行排序
+            List<ApprovalProcessVo> sortedProcess = process.stream()
+                    .sorted(Comparator.comparingInt(ApprovalProcessVo::getNumber))
+                    .collect(Collectors.toList());
+            return AjaxResult.success(sortedProcess);
+        }else {
+            List<ApprovalProcessVo> process = costEstimationApprovalMainService.getNewProgress(instanceCode);
+            return AjaxResult.success(process);
+        }
+
+
     }
 
     @PostMapping("/approvalTask")

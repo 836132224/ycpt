@@ -339,6 +339,11 @@ public class CostEstimationApprovalInstanceDetailsController extends BaseControl
         }
     }
 
+    /**
+     * 获取审批进度
+     * @param instanceCode
+     * @return
+     */
     @GetMapping("/getProgress")
     public AjaxResult getProgress(String instanceCode) {
         if (StringUtils.isEmpty(instanceCode)){

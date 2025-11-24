@@ -158,4 +158,5 @@ public interface ICostEstimationApprovalMainService
     Map<String, Object> getIndexDetail();
 
 
+    List<ApprovalProcessVo> getNewProgress(String instanceCode);
 }

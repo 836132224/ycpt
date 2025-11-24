@@ -4174,6 +4174,106 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
         return result;
     }
 
+    @Override
+    public List<ApprovalProcessVo> getNewProgress(String instanceCode) {
+        String userId = SecurityUtils.getUserId();
+        SysUser sysUser = sysUserMapper.selectUserById(userId);
+        List<SysRole> roles = sysUser.getRoles();
+
+        // 将Roles中的roles拼接成一个字符串使用，分割
+        String roleKeys = roles.stream()
+                .map(SysRole::getRoleKey)
+                .collect(Collectors.joining(","));
+
+        if (roleKeys.contains("admin") || roleKeys.contains("cost_result") ||
+                roleKeys.contains("sj_cost_result") || roleKeys.contains("product_leader") ||
+                roleKeys.contains("systemManager")) {
+
+            List<ApprovalProcessVo> process = new ArrayList<>();
+
+            // 添加起始节点
+            ApprovalProcessVo startNode = new ApprovalProcessVo();
+            startNode.setNodeName("提交测算需求");
+            startNode.setNumber(1);
+            startNode.setPermissionPage("0");
+
+            //根据审批实例ID查询审批任务
+            CostEstimationApprovalInstanceDetail instance = costEstimationApprovalInstanceDetailMapper.findByInstance(instanceCode);
+            if (Objects.isNull(instance)) {
+                throw new RuntimeException("飞书审批流程未生成，请1分钟后查看");
+            }
+
+            String instanceStatus = instance.getStatus();
+            if (instanceStatus.equals("PENDING") || instanceStatus.equals("APPROVED") || instanceStatus.equals("REJECTED")) {
+                startNode.setStatus("已完成");
+                String startTime = DateUtils.formatTimestamp(Long.valueOf(instance.getStartTime()));
+                startNode.setFinishTime(startTime);
+            } else if (instanceStatus.equals("CANCELED")) {
+                startNode.setStatus("已撤回");
+            } else if (instanceStatus.equals("DELETED")) {
+                startNode.setStatus("已结束");
+            } else {
+                startNode.setStatus("未开始");
+            }
+            process.add(startNode);
+
+            // 处理审批任务节点
+            List<CostEstimationApprovalTask> taskList = costEstimationApprovalInstanceDetailMapper.findTaskByInstanceId(instanceCode);
+            log.info("taskList:{}", taskList);
+
+            boolean hasUnfinishedTask = false;
+            for (int i = 0; i < taskList.size(); i++) {
+                CostEstimationApprovalTask approvalTask = taskList.get(i);
+                ApprovalProcessVo taskNode = new ApprovalProcessVo();
+                taskNode.setNodeName("财务主管审批");
+                taskNode.setNumber(1); // 起始节点为1，任务节点从2开始
+                taskNode.setPermissionPage("0");
+
+                String taskStatus = approvalTask.getStatus();
+                if (taskStatus.equals("PENDING")) {
+                    taskNode.setStatus("审批中");
+                    hasUnfinishedTask = true;
+                } else if (taskStatus.equals("APPROVED")) {
+                    taskNode.setStatus("已通过");
+                    taskNode.setFinishTime(approvalTask.getEndTime());
+                } else if (taskStatus.equals("REJECTED")) {
+                    taskNode.setStatus("已拒绝");
+                    taskNode.setFinishTime(approvalTask.getEndTime());
+                } else if (taskStatus.equals("CANCELED")) {
+                    taskNode.setStatus("已撤回");
+                } else if (taskStatus.equals("DELETED")) {
+                    taskNode.setStatus("已结束");
+                } else {
+                    taskNode.setStatus("未开始");
+                    hasUnfinishedTask = true;
+                }
+
+                process.add(taskNode);
+            }
+
+            // 添加结束节点
+            ApprovalProcessVo endNode = new ApprovalProcessVo();
+            endNode.setNodeName("流程结束");
+            endNode.setNumber(process.size() + 1);
+            endNode.setPermissionPage("0");
+
+            // 判断流程是否结束：如果没有未完成任务且主流程状态为终态
+            if (!hasUnfinishedTask &&
+                    (instanceStatus.equals("APPROVED") || instanceStatus.equals("REJECTED") ||
+                            instanceStatus.equals("CANCELED") || instanceStatus.equals("DELETED"))) {
+                endNode.setStatus("已完成");
+            } else {
+                endNode.setStatus("未开始");
+            }
+
+            process.add(endNode);
+            return process;
+        }
+        return null;
+    }
+
+
+
     /**
      * 获取用户的飞书OpenID
      */
