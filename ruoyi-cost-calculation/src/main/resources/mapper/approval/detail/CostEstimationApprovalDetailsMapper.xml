@@ -195,4 +195,12 @@
         set del_flag = 1
         where approval_id = #{approvalId}
     </update>
+    <update id="updateDevAndRemark">
+        update cost_estimation_approval_details
+        <set>
+            <if test="estimatedCostDev != null">estimated_cost_dev = #{estimatedCostDev},</if>
+            <if test="estimatedCostDevRemark != null">estimated_cost_dev_remark = #{estimatedCostDevRemark},</if>
+        </set>
+        where id = #{id}
+    </update>
 </mapper>

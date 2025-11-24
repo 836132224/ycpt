@@ -404,6 +404,7 @@ public class CostEstimationApprovalMainController extends BaseController {
         String openId = costEstimationApprovalTask.getOpenId();
         String approvalCodeNew = config.getApprovalCodeNewCB();
         String instanceCode = costEstimationApprovalTask.getInstanceCode();
+        // type为0时，调用审批通过接口
         if("0".equals(type)){
             costEstimationApprovalMainService.approveTask(taskId, openId, approvalCodeNew, instanceCode);
             costEstimationApprovalMain.setApprovalStatus("1");
@@ -413,6 +414,7 @@ public class CostEstimationApprovalMainController extends BaseController {
             }else {
                 return AjaxResult.error("审批失败,请联系财务信息部李旗");
             }
+            // type为1时，调用审批拒绝接口
         }else if("1".equals(type)){
             costEstimationApprovalMainService.rejectTask(taskId, openId, approvalCodeNew, instanceCode);
             costEstimationApprovalMain.setApprovalStatus("2");
@@ -571,7 +573,6 @@ public class CostEstimationApprovalMainController extends BaseController {
     }
 
     @GetMapping(value = "/getApprovalDetail")
-    @Anonymous
     public AjaxResult getApprovalDetail(String approvalId) {
         CostEstimationApprovalMain costEstimationApprovalMain = costEstimationApprovalMainService.getApprovalDetail(approvalId);
         return AjaxResult.success(costEstimationApprovalMain);
@@ -582,7 +583,6 @@ public class CostEstimationApprovalMainController extends BaseController {
      */
 //    @PreAuthorize("@ss.hasPermi('approval:main:query')")
     @GetMapping(value = "/details/{id}")
-    @Anonymous
     public AjaxResult getInfo(@PathVariable("id") Long id) {
         CostEstimationApprovalMain costEstimationApprovalMain = costEstimationApprovalMainService.selectCostEstimationApprovalMainById(id);
         List<CostEstimationProduct> productList = costEstimationApprovalMain.getCostEstimationProductList();

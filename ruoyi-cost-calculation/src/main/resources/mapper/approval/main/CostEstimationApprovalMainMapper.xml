@@ -843,7 +843,7 @@
     <update id="updateStatusByInstanceCode">
         update cost_estimation_approval_main
         set approval_status = #{approvalStatus},
-        update_time = now(),
+        update_time = now()
         where approval_id = #{approvalId}
     </update>
 

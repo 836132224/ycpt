@@ -956,7 +956,7 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
         typeObject.put("id", "widget17516075573900001");
         typeObject.put("name", "产品名称");
         typeObject.put("type", "input");
-        typeObject.put("value", product.toString());
+        typeObject.put("value", product.toString().replace(",", "\n"));
         formData.add(typeObject);
 
         // 生产公司
@@ -4068,28 +4068,6 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
     @Override
     public CostEstimationApprovalTask zyxApproval(CostEstimationApprovalMain costEstimationApprovalMain) {
         String instanceCode = costEstimationApprovalMain.getApprovalId();
-        CostEstimationApprovalMain main = costEstimationApprovalMainMapper.selectByApprovalId(instanceCode);
-        String approvalNo = main.getApprovalNo();
-        //1、获取提交需求时间
-        Date createTime = DateUtils.getNowDate();
-        LocalDateTime localDateTime = DateUtils.toLocalDateTime(createTime);
-        LocalDateTime tomorrow = ApiWorkdayCalculator.calculateTPlusOneWorkday(localDateTime);
-        Date submit = DateUtils.toDate(tomorrow);
-        SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
-        String submitTime = sdf.format(submit);
-        //2、获取审批提交人
-        String userName = main.getCreateBy();
-        SysUser sysUser = sysUserMapper.selectUserByUserName(userName);
-        String nickName = sysUser.getNickName();
-        List<CostEstimationApprovalDetails> detailsList = costEstimationApprovalMain.getCostEstimationApprovalDetailsList();
-        StringBuilder product = new StringBuilder();
-        for (CostEstimationApprovalDetails costEstimationApprovalDetails : detailsList) {
-            Long productId = costEstimationApprovalDetails.getProductId();
-            CostEstimationProduct costEstimationProduct = costEstimationProductMapper.selectCostEstimationProductById(productId);
-            String productName = costEstimationProduct.getProductName();
-            product.append(productName);
-        }
-        //获取其审批任务
         CostEstimationApprovalTask costEstimationApprovalTask = costEstimationApprovalInstanceDetailMapper.selectTaskByInstanceIdAndNodeId(instanceCode, "bbbeb9f93ec544e335dfc1d53b2078d5");
         return costEstimationApprovalTask;
     }
