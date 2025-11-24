@@ -4205,15 +4205,15 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
 
             String instanceStatus = instance.getStatus();
             if (instanceStatus.equals("PENDING") || instanceStatus.equals("APPROVED") || instanceStatus.equals("REJECTED")) {
-                startNode.setStatus("已完成");
+                startNode.setStatus("结束");
                 String startTime = DateUtils.formatTimestamp(Long.valueOf(instance.getStartTime()));
                 startNode.setFinishTime(startTime);
             } else if (instanceStatus.equals("CANCELED")) {
-                startNode.setStatus("已撤回");
+                startNode.setStatus("撤销");
             } else if (instanceStatus.equals("DELETED")) {
-                startNode.setStatus("已结束");
+                startNode.setStatus("结束");
             } else {
-                startNode.setStatus("未开始");
+                startNode.setStatus("待审批");
             }
             process.add(startNode);
 
@@ -4226,25 +4226,25 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                 CostEstimationApprovalTask approvalTask = taskList.get(i);
                 ApprovalProcessVo taskNode = new ApprovalProcessVo();
                 taskNode.setNodeName("财务主管审批");
-                taskNode.setNumber(1); // 起始节点为1，任务节点从2开始
+                taskNode.setNumber(2 + i); // 起始节点为1，任务节点从2开始
                 taskNode.setPermissionPage("0");
 
                 String taskStatus = approvalTask.getStatus();
                 if (taskStatus.equals("PENDING")) {
-                    taskNode.setStatus("审批中");
+                    taskNode.setStatus("进行中");
                     hasUnfinishedTask = true;
                 } else if (taskStatus.equals("APPROVED")) {
-                    taskNode.setStatus("已通过");
+                    taskNode.setStatus("结束");
                     taskNode.setFinishTime(approvalTask.getEndTime());
                 } else if (taskStatus.equals("REJECTED")) {
-                    taskNode.setStatus("已拒绝");
+                    taskNode.setStatus("已驳回");
                     taskNode.setFinishTime(approvalTask.getEndTime());
                 } else if (taskStatus.equals("CANCELED")) {
-                    taskNode.setStatus("已撤回");
+                    taskNode.setStatus("撤销");
                 } else if (taskStatus.equals("DELETED")) {
-                    taskNode.setStatus("已结束");
+                    taskNode.setStatus("结束");
                 } else {
-                    taskNode.setStatus("未开始");
+                    taskNode.setStatus("待审批");
                     hasUnfinishedTask = true;
                 }
 
@@ -4261,16 +4261,26 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
             if (!hasUnfinishedTask &&
                     (instanceStatus.equals("APPROVED") || instanceStatus.equals("REJECTED") ||
                             instanceStatus.equals("CANCELED") || instanceStatus.equals("DELETED"))) {
-                endNode.setStatus("已完成");
+                endNode.setStatus("结束");
             } else {
-                endNode.setStatus("未开始");
+                endNode.setStatus("待审批");
             }
 
             process.add(endNode);
             return process;
+        } else {
+            // 用户没有权限查看审批进度
+            List<ApprovalProcessVo> noPermissionProcess = new ArrayList<>();
+            ApprovalProcessVo noPermissionNode = new ApprovalProcessVo();
+            noPermissionNode.setNodeName("无权限查看");
+            noPermissionNode.setNumber(1);
+            noPermissionNode.setPermissionPage("1");
+            noPermissionNode.setStatus("无权限");
+            noPermissionProcess.add(noPermissionNode);
+            return noPermissionProcess;
         }
-        return null;
     }
+
 
 
 
