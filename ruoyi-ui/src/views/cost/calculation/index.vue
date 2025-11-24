@@ -433,6 +433,10 @@ function saveForm () {
     submitLoading.value = false
     cancelBtn()
   })
+  .finally(() => {
+      // 无论成功或失败都重置loading状态
+      submitLoading.value = false
+  })
 }
 function cancelBtn () {
   cancelForm()
