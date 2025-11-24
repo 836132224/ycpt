@@ -742,7 +742,7 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                     boolean hasScene4 = costEstimationProductList.stream().anyMatch(p -> "4".equals(p.getScene()));
 
                     if (hasScene2 && (hasScene3 || hasScene4)) {
-                        throw new RuntimeException("产品列表中不能同时包含scene为新品开品阶段和新品中试阶段" +
+                        throw new RuntimeException("产品列表中不能同时包含测算场景为新品开品阶段和新品中试阶段" +
                                 "或者新品开品阶段和老品迭代升级的产品");
                     }
 
@@ -4272,10 +4272,10 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
             // 用户没有权限查看审批进度
             List<ApprovalProcessVo> noPermissionProcess = new ArrayList<>();
             ApprovalProcessVo noPermissionNode = new ApprovalProcessVo();
-            noPermissionNode.setNodeName("无权限查看");
+            noPermissionNode.setNodeName("结束");
             noPermissionNode.setNumber(1);
             noPermissionNode.setPermissionPage("1");
-            noPermissionNode.setStatus("无权限");
+            noPermissionNode.setStatus("待审批");
             noPermissionProcess.add(noPermissionNode);
             return noPermissionProcess;
         }
