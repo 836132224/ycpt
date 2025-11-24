@@ -112,12 +112,35 @@ public class CostEstimationProduct extends BaseEntity
 
     private String laborValue;
 
+    /** 预估成本（开发阶段） */
+    private String estimatedCostDev;
+    /** 预估成本（开发阶段）备注 */
+    private String estimatedCostDevRemark;
+
+
     /**
      * 费用分摊比例
      */
     private String expenseRatio;
 
     private String expenseValue;
+
+
+    public String getEstimatedCostDev() {
+        return estimatedCostDev;
+    }
+
+    public void setEstimatedCostDev(String estimatedCostDev) {
+        this.estimatedCostDev = estimatedCostDev;
+    }
+
+    public String getEstimatedCostDevRemark() {
+        return estimatedCostDevRemark;
+    }
+
+    public void setEstimatedCostDevRemark(String estimatedCostDevRemark) {
+        this.estimatedCostDevRemark = estimatedCostDevRemark;
+    }
 
     public String getPackagingValue() {
         return packagingValue;

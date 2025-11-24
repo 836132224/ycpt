@@ -34,6 +34,8 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <result property="packagingRatio" column="packaging_ratio"/>
         <result property="laborRatio" column="labor_ratio"/>
         <result property="expenseRatio" column="expense_ratio"/>
+        <result property="estimatedCostDev" column="estimated_cost_dev"/>
+        <result property="estimatedCostDevRemark" column="estimated_cost_dev_remark"/>
         <collection property="costEstimationProductFileList"
                     javaType="java.util.List"
                     column="id"
@@ -100,7 +102,9 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         cost_estimation_product.def5,
         cost_estimation_product.packaging_ratio,
         cost_estimation_product.labor_ratio,
-        cost_estimation_product.expense_ratio
+        cost_estimation_product.expense_ratio,
+        cost_estimation_product.estimated_cost_dev,
+        cost_estimation_product.estimated_cost_dev_remark
         FROM
         cost_estimation_product
     </sql>
@@ -166,11 +170,13 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         select id, create_time, product_code, product_shot_name, product_name, specs,
         base_unit, msrp, msrp_range, product_grade, main_control_channel, expected_time,
         estimated_cost, subject, scene, approve_status, create_by, update_by, update_time,
-        del_flag, def1, def2, def3, def4, def5, packaging_ratio, labor_ratio, expense_ratio
+        del_flag, def1, def2, def3, def4, def5, packaging_ratio, labor_ratio, expense_ratio,
+        estimated_cost_dev, estimated_cost_dev_remark
         from cost_estimation_product
         where 1=1
         and del_flag = '0'
         and id = #{id}
+        order by create_time desc
     </select>
 
 
@@ -209,7 +215,8 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         select id, create_time, product_code, product_shot_name,
         product_name, specs, base_unit, msrp, msrp_range, product_grade, main_control_channel,
         expected_time, estimated_cost, subject, scene, approve_status, create_by,
-        update_by, update_time, del_flag, def1, def2, def3, def4, def5
+        update_by, update_time, del_flag, def1, def2, def3, def4, def5,
+        estimated_cost_dev, estimated_cost_dev_remark
         from cost_estimation_product
         where 1=1
         and del_flag = '0'
@@ -281,6 +288,8 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="packagingRatio != null">packaging_ratio,</if>
             <if test="laborRatio != null">labor_ratio,</if>
             <if test="expenseRatio != null">expense_ratio,</if>
+            <if test="estimatedCostDev != null">estimated_cost_dev,</if>
+            <if test="estimatedCostDevRemark != null">estimated_cost_dev_remark,</if>
          </trim>
         <trim prefix="values (" suffix=")" suffixOverrides=",">
             <if test="id != null">#{id},</if>
@@ -311,6 +320,8 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="packagingRatio != null">#{packagingRatio},</if>
             <if test="laborRatio != null">#{laborRatio},</if>
             <if test="expenseRatio != null">#{expenseRatio},</if>
+            <if test="estimatedCostDev != null">#{estimatedCostDev},</if>
+            <if test="estimatedCostDevRemark != null">#{estimatedCostDevRemark},</if>
          </trim>
     </insert>
 
@@ -343,6 +354,8 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="packagingRatio != null">packaging_ratio = #{packagingRatio},</if>
             <if test="laborRatio != null">labor_ratio = #{laborRatio},</if>
             <if test="expenseRatio != null">expense_ratio = #{expenseRatio},</if>
+            <if test="estimatedCostDev != null">estimated_cost_dev = #{estimatedCostDev},</if>
+            <if test="estimatedCostDevRemark != null">estimated_cost_dev_remark = #{estimatedCostDevRemark},</if>
         </trim>
         where id = #{id}
     </update>
