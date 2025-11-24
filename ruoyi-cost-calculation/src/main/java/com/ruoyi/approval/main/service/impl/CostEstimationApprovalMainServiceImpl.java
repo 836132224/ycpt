@@ -2243,6 +2243,11 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                 process.add(zh);
             }
 
+            //产品创新部总监
+            List<String> manage = Arrays.asList(
+                    "0c388a5dc81a7549aa6ddd11326ae5eb"
+            );
+
             //配方确认节点
             List<String> pf = Arrays.asList(
                     "9b19785156fe3b701637216dcc7c4b9f",
@@ -2278,7 +2283,6 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
             boolean hasAnyTargetNode4 = taskList.stream()
                     .anyMatch(task1 -> scgs.contains(task1.getNodeId()));
 
-            // 如果不存在任何目标节点，则初始化一个新节点
             if (!hasAnyTargetNode1) {
                 ApprovalProcessVo newNode = new ApprovalProcessVo();
                 newNode.setNumber(2);
@@ -4352,8 +4356,18 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
         }
     }
 
-
-
+    @Override
+    public String selectCostEstimationApprovalMainByApprovalNo(String approvalNo) {
+        //查询系统审批主数据
+        CostEstimationApprovalMain main = costEstimationApprovalMainMapper.selectByApprovalNo(approvalNo);
+        String approvalId = main.getApprovalId();
+        if (StringUtils.isBlank(approvalId)) {
+            throw new RuntimeException("审批异常，请联系财务信息部李旗");
+        }
+        CostEstimationApprovalInstanceDetail instance = costEstimationApprovalInstanceDetailMapper.findByInstance(approvalId);
+        String approvalCode = instance.getApprovalCode();
+        return approvalCode;
+    }
 
 
     /**
