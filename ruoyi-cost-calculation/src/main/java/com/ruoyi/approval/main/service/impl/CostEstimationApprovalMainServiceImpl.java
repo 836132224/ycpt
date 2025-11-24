@@ -742,7 +742,7 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                     boolean hasScene4 = costEstimationProductList.stream().anyMatch(p -> "4".equals(p.getScene()));
 
                     if (hasScene2 && (hasScene3 || hasScene4)) {
-                        throw new RuntimeException("产品列表中的测算场景配置冲突：【新品开品阶段】+不能与【新品中试阶段】或【老品迭代升级】同时存在" +
+                        throw new RuntimeException("产品列表中的测算场景配置冲突：【新品开品阶段】不能与【新品中试阶段】或【老品迭代升级】同时存在" +
                                 "，请调整后重新提交");
                     }
 
