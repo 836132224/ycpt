@@ -13,8 +13,8 @@
           </el-form-item>
         </el-col>
         <el-col :xs="24" :sm="24" :md="12" :lg="8" :xl="6">
-          <el-form-item label="需求场景" prop="scene" style="width: 100%;">
-            <el-input v-model="queryParams.scene" placeholder="请输入需求场景" clearable @keyup.enter="handleQuery" />
+          <el-form-item label="测算场景" prop="scene" style="width: 100%;">
+            <el-input v-model="queryParams.scene" placeholder="请输入测算场景" clearable @keyup.enter="handleQuery" />
           </el-form-item>
         </el-col> -->
         <el-col :xs="24" :sm="24" :md="12" :lg="8" :xl="6">
@@ -200,7 +200,7 @@ const productInfo = ref({
       { required: true, message: "包装结构图不能为空", trigger: "change" }
     ],
     scene: [
-      { required: true, message: "需求场景不能为空", trigger: "change" }
+      { required: true, message: "测算场景不能为空", trigger: "change" }
     ]
   })
 });

@@ -168,7 +168,7 @@ const columnList = ref([
     id: 14, label: '包装结构图', props: 'def14', width: 100, formatter: (v) => v.length > 0 ? '查看' : '-',
     visible: !formulaRoles.some(role => userStore.roles.includes(role))
   },
-  { id: 15, label: '需求场景', props: 'def15', formatter: (v) => scene.value.find(item => item.value == v)?.label, visible: true },
+  { id: 15, label: '测算场景', props: 'def15', formatter: (v) => scene.value.find(item => item.value == v)?.label, visible: true },
   { id: 16, label: '产品PM', props: 'def16', formatter: (v) => v, visible: true },
   {
     id: 17, label: '配方确认结果', props: 'def17', width: 150, formatter: (v) => v,
