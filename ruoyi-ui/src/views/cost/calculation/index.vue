@@ -63,7 +63,7 @@
 <script setup name="Calculation">
 import { listMain, updateMainBatch, listDetails, delDetailsBatch } from "@/api/cost/calculation/main.js";
 import { listProduct, getProduct, delProduct, addProduct, updateProduct, addApprovalDetails } from "@/api/cost/product";
-import addProductVue from "../componts/addProduct.vue";
+
 import productTable from "../componts/productTable.vue";
 import calculationTable from "../componts/calculationTable.vue";
 import { ref, onMounted, watch } from "vue";

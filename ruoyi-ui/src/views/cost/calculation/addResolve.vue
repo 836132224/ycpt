@@ -96,6 +96,11 @@
               </el-select>
             </el-form-item>
           </el-col>
+          <el-col :span="6">
+            <el-form-item label="历史链接" prop="parentId">
+              <el-button type="primary" @click="openLink">复制链接</el-button>
+            </el-form-item>
+          </el-col>
         </el-row>
         <el-form-item label="包装结构图" prop="costEstimationProductFileList">
           <div style="display: flex;flex-direction: column;">
@@ -134,12 +139,36 @@
         </div>
       </div>
     </div>
+    <el-dialog title="历史链接绑定" v-model="open" width="90%" append-to-body draggable destroy-on-close>
+      <el-table v-loading="loading" :data="productList" row-key="id" ref="tableRef" height="50vh"
+        @current-change="handleCurrentChange" highlight-current-row>
+        <el-table-column :label="item.label" align="center" :prop="item.prop" :fixed="item.fixed"
+          v-for="item in filteredColumns" :key="item.prop" :width="item.width">
+          <template #default="scope">
+            <span v-if="item.prop !== 'costEstimationProductFileList'">{{ item.formatter(scope.row[item.prop]) }}</span>
+            <span v-else>
+              <el-button link type="primary" @click="handleClick(scope.row)"
+                v-if="scope.row.costEstimationProductFileList?.length > 0"> 查看 </el-button>
+              <span v-else>-</span>
+            </span>
+          </template>
+        </el-table-column>
+      </el-table>
+      <pagination v-show="total > 0" :total="total" v-model:page="queryParams.pageNum"
+        v-model:limit="queryParams.pageSize" @pagination="getProductList" />
+      <div style="margin-top: 10px;text-align: right;">
+        <el-button type="primary" @click="confirmBtn" :loading="submitLoading">确认</el-button>
+        <el-button @click="open = false">取 消</el-button>
+      </div>
+    </el-dialog>
   </div>
 </template>
 
 <script setup name="AddResolve">
 import imgLists from "../componts/imgLists.vue";
 import productTable from "../componts/productTable.vue";
+import useUserStore from '@/store/modules/user'
+const userStore = useUserStore();
 import { getBipDW } from "@/api/cost/index";
 import { getToken } from "@/utils/auth";
 import { listDetails } from "@/api/cost/calculation/main.js";
@@ -162,6 +191,19 @@ const year = toDay.getFullYear();
 const month = String(toDay.getMonth() + 1).padStart(2, '0');
 const day = String(toDay.getDate()).padStart(2, '0');
 const uploadLoading = ref(false)
+const open = ref(false)
+const queryParams = ref({
+  pageNum: 1,
+  pageSize: 10,
+  scene: null,
+  createTimeStart: `${year}-${month}-${day} 00:00:00`,
+  approvalId: null,
+  orderByColumn: 'cost_estimation_product.create_time',
+  isAsc: 'desc'
+})
+const total = ref(0)
+const productList = ref([])
+const loading = ref(false)
 const baseUnitList = ref([])
 
 const form = ref({
@@ -179,6 +221,7 @@ const form = ref({
   subject: null,
   scene: null,
   approveStatus: null,
+  parentId: null,
   costEstimationProductFileList: []
 })
 const productInfo = ref({
@@ -293,6 +336,32 @@ const upload = reactive({
   // 上传的地址
   url: import.meta.env.VITE_APP_BASE_API + "/common/upload"
 });
+const columnList = ref([
+  { label: '产品名称', prop: 'productName', fixed: 'left', formatter: (v) => v, width: 180, },
+  { label: '生产企业', prop: 'subject', formatter: (v) => subject.value.find(item => item.value == v)?.label },
+  { label: '产品编码', prop: 'productCode', formatter: (v) => v },
+  { label: '产品简称', prop: 'productShotName', formatter: (v) => v },
+  { label: '规格', prop: 'specs', formatter: (v) => v },
+  { label: '计量单位', prop: 'baseUnit', formatter: (v) => v },
+  { label: '建议零售价', prop: 'msrp', width: 180, formatter: (v) => proxy.$formatNumber(v?.toFixed(2)) },
+  { label: '建议零售价区间', prop: 'msrpRange', width: 120, formatter: (v) => v },
+  { label: '产品等级', prop: 'productGrade', formatter: (v) => v },
+  { label: '主控渠道', prop: 'mainControlChannel', formatter: (v) => v },
+  { label: '预计上市时间', prop: 'expectedTime', width: 180, formatter: (v) => v },
+  { label: '预估成本', prop: 'estimatedCost', formatter: (v) => proxy.$formatNumber(v?.toFixed(2)) },
+  { label: '包装结构图', prop: 'costEstimationProductFileList', width: 180, formatter: (v) => v.length > 0 ? '有' : '无' },
+  { label: '需求场景', prop: 'scene', formatter: (v) => scene.value.find(item => item.value == v)?.label, width: 160 },
+  { label: '预估成本(开发阶段)', prop: 'estimatedCostDev', formatter: (v) => v || '-', width: 160 },
+  { label: '备注', prop: 'estimatedCostDevRemark', formatter: (v) => v || '-', width: 160 },
+  { label: '创建时间', prop: 'createTime', width: 150, formatter: (v) => v },
+])
+
+const filteredColumns = computed(() => {
+  return columnList.value.filter(col => {
+    const hasPermission = userStore.permissions.includes(`disable:CostEstimationProduct:${col.prop}`) || userStore.permissions.includes(`disable:CostEstimationApprovalDetails:${col.prop}`);
+    return !hasPermission
+  })
+});
 const handleFileUploadProgress = (event, file, fileList) => {
   upload.isUploading = true;
   uploadLoading.value = true;
@@ -311,7 +380,17 @@ const handleFileSuccess = (response, file, fileList) => {
     proxy.$modal.msgError('暂不支持此文件格式');
   }
 };
-
+function getProductList () {
+  loading.value = true
+  listProduct(queryParams.value).then(res => {
+    if (res.code == 200) {
+      productList.value = res.rows
+      total.value = res.total
+    }
+  }).finally(() => {
+    loading.value = false
+  })
+}
 function handleFileError (error, uploadFile, uploadFiles) {
   proxy.$modal.msgError(error.msg);
   upload.isUploading = false;
@@ -476,5 +555,28 @@ function handleCopyProduct (row) {
     form.value.costEstimationProductFileList = []
   });
 }
+function openLink () {
+  open.value = true
+  getProductList()
+}
+function confirmBtn () {
+  open.value = false
+}
+function handleCurrentChange (val) {
+  form.value.parentId = val.id
+}
 getBipDWList()
 </script>
+<style>
+.el-popper.is-customized {
+  padding: 6px 12px;
+  max-width: 35vw;
+  color: #ff4b4b;
+  background: linear-gradient(90deg, rgb(252, 241, 182), rgb(254, 243, 183));
+}
+
+.el-popper.is-customized .el-popper__arrow::before {
+  background: linear-gradient(45deg, rgb(241, 230, 166), rgb(254, 243, 183));
+  right: 0;
+}
+</style>
