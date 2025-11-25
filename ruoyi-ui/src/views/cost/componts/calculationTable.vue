@@ -10,13 +10,18 @@
             <el-table-column :label="item.label" align="center" :prop="item.prop" :fixed="item.fixed"
               show-overflow-tooltip v-for="item in filteredColumns" :key="item.prop" :width="item.width">
               <template #default="scope">
-                <span v-if="item.prop != 'costEstimationProductFileList'">
-                  {{ item.formatter(scope.row[item.prop]) }}
-                </span>
-                <span v-else>
+                <span v-if="item.prop == 'costEstimationProductFileList'">
                   <el-button link type="primary" @click="handleClick(scope.row)"
                     v-if="scope.row.costEstimationProductFileList?.length > 0"> 查看 </el-button>
                   <span v-else>-</span>
+                </span>
+                <div v-else-if="item.prop == 'parentId'">
+                  <el-button link type="primary" @click="handleHistory(scope.row)"
+                    v-if="scope.row[item.prop] != 0">查看</el-button>
+                  <span v-else></span>
+                </div>
+                <span v-else>
+                  {{ item.formatter(scope.row[item.prop]) }}
                 </span>
               </template>
             </el-table-column>
@@ -89,11 +94,16 @@
       <imgLists v-model:fileList="prevList" v-model:prevType="prevType"></imgLists>
     </el-dialog>
     <stepItem v-model:stepList="stepList" v-model:stepListOpen="stepListOpen"></stepItem>
+    <el-dialog title="历史链接绑定" v-model="open" width="90%" append-to-body draggable destroy-on-close
+      @close="open = false">
+      <reportFormsCompents ref="reportFormsRef" v-model:parentId="parentId" />
+    </el-dialog>
   </div>
 </template>
 <script setup>
 import { watch } from "vue";
 import imgLists from "../componts/imgLists.vue";
+import reportFormsCompents from "./reportForm.vue";
 import stepItem from "../componts/stepItem.vue";
 import { getProcess } from "@/api/cost/index.js";
 import { parseTime } from "@/utils/ruoyi.js";
@@ -107,7 +117,8 @@ const apiName = defineModel('apiName', { type: Function, default: () => { } });
 const emit = defineEmits(['selection-change', 'copy', 'delete', 'revoke', 'submission']);
 const { proxy } = getCurrentInstance();
 const { scene, subject } = proxy.useDict('scene', 'subject');
-
+const open = ref(false)
+const parentId = ref('')
 const prevListVisible = ref(false)
 const prevList = ref([])
 const prevType = ref('view')
@@ -146,6 +157,7 @@ const columnList = ref([
   { label: '预估成本', prop: 'estimatedCost', formatter: (v) => proxy.$formatNumber(v?.toFixed(2)), width: 120 },
   { label: '包装结构图', prop: 'costEstimationProductFileList', width: 100, formatter: (v) => v.length > 0 ? '查看' : '-' },
   { label: '需求场景', prop: 'scene', formatter: (v) => scene.value.find(item => item.value == v)?.label, width: 160 },
+  { label: '历史链接绑定', prop: 'parentId', formatter: (v) => v || '', width: 100 },
 ])
 const tableColumn = ref([
   { label: '测算提交时间', prop: 'createTime', formatter: (v) => parseTime(v, '{y}-{m}-{d}') },
@@ -182,6 +194,7 @@ watch(() => queryParams.value, (newVal) => {
         { label: '主控渠道', prop: 'mainControlChannel', formatter: (v) => v },
         { label: '预计上市时间', prop: 'expectedTime', width: 120, formatter: (v) => parseTime(v, '{y}-{m}-{d}'), },
         { label: '需求场景', prop: 'scene', formatter: (v) => scene.value.find(item => item.value == v)?.label, width: 160 },
+        { label: '历史链接绑定', prop: 'parentId', formatter: (v) => v || '', width: 100 },
       ]
       return
     }
@@ -198,6 +211,7 @@ watch(() => queryParams.value, (newVal) => {
       { label: '预计上市时间', prop: 'expectedTime', width: 120, formatter: (v) => parseTime(v, '{y}-{m}-{d}'), },
       { label: '包装结构图', prop: 'costEstimationProductFileList', width: 100, formatter: (v) => v.length > 0 ? '查看' : '-' },
       { label: '需求场景', prop: 'scene', formatter: (v) => scene.value.find(item => item.value == v)?.label, width: 160 },
+      { label: '历史链接绑定', prop: 'parentId', formatter: (v) => v || '', width: 100 },
       { label: '预估成本(开发阶段)', prop: 'estimatedCostDev', formatter: (v) => v || '-', width: 160 },
       { label: '备注', prop: 'estimatedCostDevRemark', formatter: (v) => v || '-', width: 160 },
     ]
@@ -257,7 +271,10 @@ function handleReport (row) {
     stepListOpen.value = true
   })
 }
-
+function handleHistory (row) {
+  open.value = true
+  parentId.value = row.id
+}
 const objectSpanMethod = ({ row, column, rowIndex, columnIndex }) => {
   if (column.label === '提交状态') {
     if (rowIndex % row.def4 === 0) {
