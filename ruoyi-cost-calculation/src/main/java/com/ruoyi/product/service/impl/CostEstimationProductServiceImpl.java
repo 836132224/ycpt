@@ -18,9 +18,11 @@ import com.ruoyi.product.mapper.CostEstimationProductMapper;
 import com.ruoyi.product.service.ICostEstimationProductService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 
+import java.sql.SQLException;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -175,8 +177,67 @@ public class CostEstimationProductServiceImpl implements ICostEstimationProductS
         costEstimationProduct.setUpdateTime(DateUtils.getNowDate());
         costEstimationProductMapper.deleteCostEstimationProductFileByProductId(costEstimationProduct.getId());
         insertCostEstimationProductFile(costEstimationProduct);
-        return costEstimationProductMapper.updateCostEstimationProduct(costEstimationProduct);
+
+        int i = costEstimationProductMapper.updateCostEstimationProduct(costEstimationProduct);
+
+        //更新ancestors字段
+        buildAncestorsPath(costEstimationProduct.getId());
+
+        return i;
     }
+
+    /**
+     * 根据指定ID更新ancestors字段
+     * @param id 记录ID
+     * @return 构建的ancestors路径
+     * @throws SQLException
+     */
+    @Async
+    private void buildAncestorsPath(Long id) {
+        if (id == null) {
+            return;
+        }
+        List<String> path = new ArrayList<>();
+        Long currentId = id;
+
+        // 从当前节点开始向上遍历到根节点
+        while (currentId != null) {
+            CostEstimationProduct product = costEstimationProductMapper.selectCostEstimationProductById(currentId);
+            if (product == null) {
+                break; // 节点不存在，跳出循环
+            }
+            path.add(currentId.toString());
+
+            // 检查父节点ID
+            String parentId = product.getParentId();
+
+            if (parentId == null || "0".equals(parentId) || "0".equals(parentId.trim())) {
+                break; // 到达根节点
+            }
+
+            try {
+                currentId = Long.valueOf(parentId);
+                // 防止循环引用导致无限循环
+                if (path.contains(parentId)) {
+                    break;
+                }
+            } catch (NumberFormatException e) {
+                // 父节点ID格式不正确，跳出循环
+                break;
+            }
+        }
+
+        // 反转路径并构建ancestors字符串
+        Collections.reverse(path);
+        String ancestors = String.join(",", path);
+        // 更新当前节点的ancestors字段
+        CostEstimationProduct updateProduct = new CostEstimationProduct();
+        updateProduct.setId(id);
+        updateProduct.setAncestors(ancestors);
+        costEstimationProductMapper.updateCostEstimationProduct(updateProduct);
+
+    }
+
 
     /**
      * 批量删除产品基本信息
