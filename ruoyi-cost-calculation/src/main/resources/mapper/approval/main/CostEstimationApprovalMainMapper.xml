@@ -647,6 +647,15 @@
                 and b1.def4 like CONCAT('%', #{params.productCode},'%')
             </if>
 
+            <!--审批编号-->
+            <if test="params.def3 != null and params.def3 != ''">
+                and b1.def3 like CONCAT('%', #{params.def3},'%')
+            </if>
+            <!--产品简称-->
+            <if test="params.def6 != null and params.def6 != ''">
+                and b1.def6 like CONCAT('%', #{params.def6},'%')
+            </if>
+
             <if test="params.productName != null and params.productName != ''">
                 and b1.def5 like CONCAT('%', #{params.productName},'%')
             </if>
