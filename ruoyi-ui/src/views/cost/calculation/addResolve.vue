@@ -147,7 +147,7 @@
       <reportFormsCompents ref="reportFormsRef" @current-change="handleCurrentChange">
       </reportFormsCompents>
       <div style="margin-top: 10px;text-align: right;">
-        <el-button type="primary" @click="confirmBtn" :loading="submitLoading">确认</el-button>
+        <el-button type="primary" @click="confirmBtn">确认</el-button>
         <el-button @click="open = false">取 消</el-button>
       </div>
     </el-dialog>
@@ -565,16 +565,17 @@ function handleCopyProduct (row) {
     form.value.costEstimationProductFileList = []
   });
 }
+const parentId = ref(null)
 function openLink () {
   open.value = true
-  getList()
 }
 function confirmBtn () {
   open.value = false
+  form.value.parentId = parentId.value
 }
 function handleCurrentChange (val) {
-  form.value.parentId = val.productId
-  console.log(form.value.parentId, 'parentId');
+  parentId.value = val.productId
+  console.log(parentId.value, 'parentId');
 }
 getBipDWList()
 </script>
