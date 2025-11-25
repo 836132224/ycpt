@@ -31,7 +31,12 @@
       <el-table-column :label="item.label" align="center" :props="item.props" :fixed="item.fixed"
         v-for="item in visibleTableProps" :key="item.id" :width="item.width" :show-overflow-tooltip="true">
         <template #default="scope">
-          <span v-if="item.props === 'def14'">
+          <span v-if="item.props === 'def3'">
+            <el-button link type="primary" @click="handleReport(scope.row)">
+              {{ item.formatter(scope.row[item.props]) }}
+            </el-button>
+          </span>
+          <span v-else-if="item.props === 'def14'">
             <el-button link type="primary" @click="handleClick(scope.row, item.props)"
               v-if="scope.row.def14?.length > 0"> 查看
             </el-button>
@@ -71,13 +76,15 @@
     </el-dialog>
     <viewPackPrice v-model:packPriceList="packPriceList" v-model:apiName="packPriceList.apiName" ref="packPriceListRef">
     </viewPackPrice>
+    <stepItem v-model:stepList="stepList" v-model:stepListOpen="stepListOpen"></stepItem>
   </div>
 </template>
 
 <script setup name="ReportFormsCompents">
 import viewPackPrice from "../componts/viewPackPrice.vue";
+import stepItem from "../componts/stepItem.vue";
 import imgLists from "../componts/imgLists.vue";
-import { cbReport } from "@/api/cost/index.js";
+import { cbReport, getProcess } from "@/api/cost/index.js";
 import { parseTime } from "@/utils/ruoyi.js";
 import { listNoPageInpackprice } from "@/api/cost/inpackprice";
 import { listNoPageOutpackprice } from "@/api/cost/outpackprice";
@@ -95,6 +102,8 @@ const productList = ref([])
 const loading = ref(false)
 const total = ref(0)
 const tableRef = ref(null)
+const stepListOpen = ref(false)
+const stepList = ref([])
 const packPriceList = ref({
   apiName: null,
   open: false,
@@ -278,6 +287,13 @@ function handleExport () {
 }
 function handleCurrentChange (val) {
   emit('current-change', val)
+}
+function handleReport (row) {
+  stepListOpen.value = false
+  getProcess({ instanceCode: row.approvalId }).then(res => {
+    stepList.value = res.data
+    stepListOpen.value = true
+  })
 }
 getList()
 </script>
