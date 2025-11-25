@@ -6,12 +6,17 @@
       <el-table-column :label="item.label" align="center" :prop="item.prop" :fixed="item.fixed"
         v-for="item in filteredColumns" :key="item.prop" :width="item.width">
         <template #default="scope">
-          <span v-if="item.prop !== 'costEstimationProductFileList'">{{ item.formatter(scope.row[item.prop]) }}</span>
-          <span v-else>
+          <span v-if="item.prop == 'costEstimationProductFileList'">
             <el-button link type="primary" @click="handleClick(scope.row)"
               v-if="scope.row.costEstimationProductFileList?.length > 0"> 查看 </el-button>
             <span v-else>-</span>
           </span>
+          <div v-else-if="item.prop == 'parentId'">
+            <el-button link type="primary" @click="handleHistory(scope.row)"
+              v-if="scope.row[item.prop] != 0">查看</el-button>
+            <span v-else></span>
+          </div>
+          <span v-else>{{ item.formatter(scope.row[item.prop]) }}</span>
         </template>
       </el-table-column>
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width" width="110" fixed="right">
@@ -31,10 +36,15 @@
       destroy-on-close>
       <imgLists v-model:fileList="prevList" v-model:prevType="prevType"></imgLists>
     </el-dialog>
+    <el-dialog title="历史链接绑定" v-model="open" width="90%" append-to-body draggable destroy-on-close
+      @close="open = false">
+      <reportFormsCompents ref="reportFormsRef" v-model:parentId="parentId" />
+    </el-dialog>
   </div>
 </template>
 <script setup>
 import imgLists from "./imgLists.vue";
+import reportFormsCompents from "./reportForm.vue";
 import useUserStore from '@/store/modules/user'
 const userStore = useUserStore();
 const { proxy } = getCurrentInstance();
@@ -49,6 +59,8 @@ const prevListVisible = ref(false)
 const prevList = ref([])
 const prevType = ref('view')
 const total = ref(0)
+const open = ref(false)
+const parentId = ref(null)
 const tableRef = ref(null)
 const columnList = ref([
   { label: '产品名称', prop: 'productName', fixed: 'left', formatter: (v) => v, width: 180, },
@@ -63,8 +75,9 @@ const columnList = ref([
   { label: '主控渠道', prop: 'mainControlChannel', formatter: (v) => v },
   { label: '预计上市时间', prop: 'expectedTime', width: 180, formatter: (v) => v },
   { label: '预估成本', prop: 'estimatedCost', formatter: (v) => proxy.$formatNumber(v?.toFixed(2)) },
-  { label: '包装结构图', prop: 'costEstimationProductFileList', width: 180, formatter: (v) => v.length > 0 ? '有' : '无' },
+  { label: '包装结构图', prop: 'costEstimationProductFileList', width: 180, formatter: (v) => v?.length > 0 ? '有' : '无' },
   { label: '需求场景', prop: 'scene', formatter: (v) => scene.value.find(item => item.value == v)?.label, width: 160 },
+  { label: '历史链接绑定', prop: 'parentId', formatter: (v) => v || '', width: 160 },
   { label: '预估成本(开发阶段)', prop: 'estimatedCostDev', formatter: (v) => v || '-', width: 160 },
   { label: '备注', prop: 'estimatedCostDevRemark', formatter: (v) => v || '-', width: 160 },
   { label: '创建时间', prop: 'createTime', width: 150, formatter: (v) => v },
@@ -96,6 +109,10 @@ function handleSelectionChange (selection) {
 function handleClick (row) {
   prevListVisible.value = true
   prevList.value = row.costEstimationProductFileList
+}
+function handleHistory (row) {
+  open.value = true
+  parentId.value = row.id
 }
 function handleClose () {
   prevListVisible.value = false
