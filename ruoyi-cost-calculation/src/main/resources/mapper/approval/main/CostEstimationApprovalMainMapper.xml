@@ -647,6 +647,17 @@
                 and b1.def4 like CONCAT('%', #{params.productCode},'%')
             </if>
 
+
+            <!--产品追溯-->
+            <if test="params.productIdLink != null and params.productIdLink != ''">
+                and find_in_set(b1.productId, (SELECT ancestors from cost_estimation_product
+                where 1=1
+                and FIND_IN_SET(#{params.productIdLink},ancestors)
+                ORDER BY LENGTH(ancestors) desc
+                limit 1))
+            </if>
+
+
             <!--审批编号-->
             <if test="params.def3 != null and params.def3 != ''">
                 and b1.def3 like CONCAT('%', #{params.def3},'%')

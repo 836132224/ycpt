@@ -143,6 +143,8 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="scene != null  and scene != ''"> and cost_estimation_product.scene = #{scene}</if>
             <if test="params.createTimeStart != null  and params.createTimeStart != ''"> and cost_estimation_product.create_time >= str_to_date(#{params.createTimeStart},'%Y-%m-%d %H:%i:%s')</if>
             <if test="params.createTimeEnd != null  and params.createTimeEnd != ''"> and cost_estimation_product.create_time &lt;= str_to_date(#{params.createTimeEnd},'%Y-%m-%d %H:%i:%s')</if>
+            <if test="ancestors != null  and ancestors != ''"> and find_in_set(#{ancestors},cost_estimation_product.ancestors)</if>
+
         </where>
             <if test="@org.apache.commons.lang3.StringUtils@containsIgnoreCase(params.dataScopeRoles, 'pm')
                     and !@org.apache.commons.lang3.StringUtils@containsIgnoreCase(params.dataScopeRoles, 'cost_result')
