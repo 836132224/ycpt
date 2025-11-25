@@ -118,6 +118,13 @@ public class CostEstimationProduct extends BaseEntity
     private String estimatedCostDevRemark;
 
 
+    /** 父id */
+    private String parentId;
+    /** 组层级 */
+    private String ancestors;
+
+
+
     /**
      * 费用分摊比例
      */
@@ -125,6 +132,22 @@ public class CostEstimationProduct extends BaseEntity
 
     private String expenseValue;
 
+
+    public String getParentId() {
+        return parentId;
+    }
+
+    public void setParentId(String parentId) {
+        this.parentId = parentId;
+    }
+
+    public String getAncestors() {
+        return ancestors;
+    }
+
+    public void setAncestors(String ancestors) {
+        this.ancestors = ancestors;
+    }
 
     public String getEstimatedCostDev() {
         return estimatedCostDev;
