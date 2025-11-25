@@ -123,6 +123,8 @@ public class CostEstimationProductServiceImpl implements ICostEstimationProductS
             //主表数据插入
             int rows = costEstimationProductMapper.insertCostEstimationProduct(costEstimationProduct);
             insertCostEstimationProductFile(costEstimationProduct);
+            //异步批量更新ancestors字段
+            updateAncestorsForProductAndChildren(costEstimationProduct.getId());
             return rows;
         }else {
 
@@ -154,8 +156,13 @@ public class CostEstimationProductServiceImpl implements ICostEstimationProductS
             costEstimationApprovalDetails.setUpdateBy(SecurityUtils.getUsername());
             costEstimationApprovalDetails.setUpdateTime(nowDate);
             int detailsRows = costEstimationApprovalDetailsMapper.insertCostEstimationApprovalDetails(costEstimationApprovalDetails);
+            //异步批量更新ancestors字段
+            updateAncestorsForProductAndChildren(costEstimationProduct.getId());
             return detailsRows;
         }
+
+
+
 
 
 
