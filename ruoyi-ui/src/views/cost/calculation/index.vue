@@ -7,16 +7,6 @@
             <el-input v-model="queryParams.approvalNo" placeholder="请输入审批编号" clearable @keyup.enter="handleQuery" />
           </el-form-item>
         </el-col>
-        <!-- <el-col :xs="24" :sm="24" :md="12" :lg="8" :xl="6">
-          <el-form-item label="主体" prop="subject" style="width: 100%;">
-            <el-input v-model="queryParams.subject" placeholder="请输入主体" clearable @keyup.enter="handleQuery" />
-          </el-form-item>
-        </el-col>
-        <el-col :xs="24" :sm="24" :md="12" :lg="8" :xl="6">
-          <el-form-item label="测算场景" prop="scene" style="width: 100%;">
-            <el-input v-model="queryParams.scene" placeholder="请输入测算场景" clearable @keyup.enter="handleQuery" />
-          </el-form-item>
-        </el-col> -->
         <el-col :xs="24" :sm="24" :md="12" :lg="8" :xl="6">
           <el-form-item>
             <el-button type="primary" icon="Search" @click="handleQuery">搜索</el-button>
@@ -40,17 +30,14 @@
       </el-col>
     </el-row>
     <calculationTable v-model:queryParams="queryParams" v-model:isEdit="isEdit" v-model:isApproval="isEdit"
-      v-model:apiName="apiNameTable" @selection-change="handleSelectionChange" @update="handleUpdate"
-      @revoke="handleRevoke" @delete="handleDelete" ref="tableRef">
+      v-model:apiName="apiNameTable" @selection-change="handleSelectionChange" @copy="handleCopy" @revoke="handleRevoke"
+      @delete="handleDelete" ref="tableRef">
     </calculationTable>
     <!-- 添加或修改成本测算审批主对话框 -->
     <el-dialog :title="title" v-model="open" width="90%" append-to-body draggable destroy-on-close>
       <div style="display: flex;flex-direction: column;max-height: 30vh;">
-        <el-form ref="productRef" :model="productInfo.form" :rules="productInfo.rules" label-width="100px"
-          style="flex: 1;overflow-y: auto;overflow-x: hidden;">
-          <addProductVue v-model:title="productInfo.title" v-model:form="productInfo.form">
-          </addProductVue>
-        </el-form>
+        <addProductVue v-model:title="productInfo.title" v-model:form="productInfo.form" ref="productRef">
+        </addProductVue>
         <div style="align-self: end;margin-top: 10px;">
           <el-button type="primary" @click="submitForm" :loading="saveLoading">保存</el-button>
           <el-button @click="cancelForm">清空</el-button>
@@ -80,6 +67,7 @@ import addProductVue from "../componts/addProduct.vue";
 import productTable from "../componts/productTable.vue";
 import calculationTable from "../componts/calculationTable.vue";
 import { ref, onMounted, watch } from "vue";
+import router from "../../../router";
 const route = useRoute();
 const { proxy } = getCurrentInstance();
 const validateRoi = (rule, value, callback) => {
@@ -235,6 +223,7 @@ watch(() => route.query.approvalNo, (newVal, oldVal) => {
     queryParams.value.params.approvalNode = '1,2,3,4,5'
     tableRef.value?.getList();
   }
+  handleQuery();
 }, { deep: true, immediate: true })
 /** 搜索按钮操作 */
 function handleQuery () {
@@ -262,20 +251,30 @@ function handleSelectionChange (selection) {
 
 /** 新增按钮操作 */
 function handleAdd () {
-  cancelBtn()
-  cancelForm()
-  open.value = true;
-  productInfo.value.queryParams.approvalId = null
-  apiName.value = listProduct
-  title.value = "添加产品信息";
+  // cancelBtn()
+  // cancelForm()
+  // open.value = true;
+  // productInfo.value.queryParams.approvalId = null
+  // apiName.value = listProduct
+  // title.value = "添加产品信息";
+  // return
+  router.push({
+    path: '/cost/addResolve',
+    query: {
+      type: 'addresolve'
+    }
+  })
 }
 
 /** 修改按钮操作 */
-function handleUpdate (row) {
-  open.value = true;
-  title.value = "修改产品信息";
-  apiName.value = listDetails
-  productInfo.value.queryParams.approvalId = row.id
+function handleCopy (row) {
+  router.push({
+    path: '/cost/addResolve',
+    query: {
+      type: 'copyresolve',
+      id: row.id,
+    }
+  })
 }
 
 /** 删除按钮操作 */

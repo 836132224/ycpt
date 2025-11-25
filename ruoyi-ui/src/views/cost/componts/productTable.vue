@@ -89,7 +89,7 @@ async function getProductList () {
   total.value = response.total || 0;
   loading.value = false;
 }
-const emit = defineEmits(['selection-change', 'handleUpdate', 'delete']);
+const emit = defineEmits(['selection-change', 'handleUpdate', 'handleCopy']);
 function handleSelectionChange (selection) {
   emit('selection-change', selection);
 }
@@ -103,9 +103,7 @@ function handleClose () {
 function handleUpdate (row) {
   emit('handleUpdate', row)
 }
-function handleDelete (row) {
-  emit('delete', row, productList.value.length)
-}
+
 function handleCopy (row) {
   emit('handleCopy', row)
 }

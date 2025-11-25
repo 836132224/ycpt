@@ -72,7 +72,7 @@
           <div v-if="isEdit">
             <el-button link type="primary" @click="handleRevoke(scope.row)" v-hasPermi="['approval:main:edit']"
               v-if="scope.row.approvalStatus == '0' && scope.row.def5 < 1">撤销</el-button>
-            <el-button link type="primary" @click="handleUpdate(scope.row)" v-hasPermi="['approval:main:edit']"
+            <el-button link type="primary" @click="handleCopy(scope.row)" v-hasPermi="['approval:main:edit']"
               v-if="scope.row.approvalStatus == '3'">复用</el-button>
             <!-- <el-button link type="primary" @click="handleDelete(scope.row)" v-hasPermi="['approval:main:remove']"
               v-if="scope.row.approvalStatus == '3'">删除</el-button> -->
@@ -104,7 +104,7 @@ const isEdit = defineModel('isEdit', { type: Boolean, default: false });
 const isApproval = defineModel('isApproval', { type: Boolean, default: false });
 const apiName = defineModel('apiName', { type: Function, default: () => { } });
 
-const emit = defineEmits(['selection-change', 'update', 'delete', 'revoke', 'submission']);
+const emit = defineEmits(['selection-change', 'copy', 'delete', 'revoke', 'submission']);
 const { proxy } = getCurrentInstance();
 const { scene, subject } = proxy.useDict('scene', 'subject');
 
@@ -200,8 +200,6 @@ watch(() => queryParams.value, (newVal) => {
       { label: '需求场景', prop: 'scene', formatter: (v) => scene.value.find(item => item.value == v)?.label, width: 160 },
       { label: '预估成本(开发阶段)', prop: 'estimatedCostDev', formatter: (v) => v || '-', width: 160 },
       { label: '备注', prop: 'estimatedCostDevRemark', formatter: (v) => v || '-', width: 160 },
-
-
     ]
   }
 }, { immediate: true, deep: true })
@@ -230,8 +228,8 @@ async function getList () {
 function handleSelectionChange (selection) {
   emit('selection-change', selection);
 }
-function handleUpdate (row) {
-  emit('update', row);
+function handleCopy (row) {
+  emit('copy', row);
 }
 function handleRevoke (row) {
   emit('revoke', row);
