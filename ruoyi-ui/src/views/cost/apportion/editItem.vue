@@ -101,13 +101,13 @@
             </el-form-item>
           </el-col>
           <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin-bottom: 10px;"
-            v-hasPermi="['cost:managerment:mainItemInfo']">
+            v-hasPermi="['cost:managerment:mainItemInfo']" v-if="item.scene == 1">
             <el-form-item label="预估成本(开发阶段)">
               <el-input v-model.trim="item.estimatedCostDev" style="width: 60%;" />
             </el-form-item>
           </el-col>
           <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin-bottom: 10px;"
-            v-hasPermi="['cost:managerment:mainItemInfo']">
+            v-hasPermi="['cost:managerment:mainItemInfo']" v-if="item.scene == 1">
             <el-form-item label="备注">
               <el-input v-model.trim="item.estimatedCostDevRemark" style="width: 60%" type="textarea" />
             </el-form-item>
