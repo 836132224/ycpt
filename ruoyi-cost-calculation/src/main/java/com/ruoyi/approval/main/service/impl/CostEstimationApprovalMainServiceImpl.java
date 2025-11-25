@@ -182,7 +182,7 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
         costEstimationApprovalMain.getParams().put("loginName", SecurityUtils.getUsername());
 
         List<SysRole> sysRoleList = SecurityUtils.getLoginUser().getUser().getRoles();
-        String openIdStr = SecurityUtils.getLoginUser().getUser().getFeishuUserId();
+        String openIdStr = SecurityUtils.getLoginUser().getUser().getFeishuUserId()==null?"":SecurityUtils.getLoginUser().getUser().getFeishuUserId();
 
         for (SysRole sysRole : sysRoleList) {
             String roleKey = sysRole.getRoleKey();
@@ -217,7 +217,7 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
             }
 
             // 判断当前登录人是否具备审批权限
-            if(estimationApprovalMain.getOpenIds().contains(openIdStr)){
+            if(!openIdStr.isEmpty() && estimationApprovalMain.getOpenIds().contains(openIdStr)){
                 // 具备审批权限
                 estimationApprovalMain.setFlag("0");
             } else {
@@ -3981,7 +3981,7 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
     public CostEstimationApprovalMain getApprovalDetail(String approvalId) {
 
         //当前登录人的飞书用户ID
-        String feishuUserId = SecurityUtils.getLoginUser().getUser().getFeishuUserId();
+        String feishuUserId = SecurityUtils.getLoginUser().getUser().getFeishuUserId() == null ? "" : SecurityUtils.getLoginUser().getUser().getFeishuUserId();
         CostEstimationApprovalMain costEstimationApprovalMain = costEstimationApprovalMainMapper.selectByApprovalNo(approvalId);
         Long mainId = costEstimationApprovalMain.getId();
         //当前审批节点的openIds
@@ -3991,7 +3991,7 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
         List<CostEstimationApprovalDetailsFlow> flowList = new ArrayList<>();
 
         //判断当前登录人是否具备权限
-        if(openIds.contains(feishuUserId)){
+        if(!feishuUserId.isEmpty() && openIds.contains(feishuUserId)){
             // 具备审批权限
             costEstimationApprovalMain.setFlag("0");
         } else {

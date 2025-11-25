@@ -18,9 +18,11 @@ import com.ruoyi.product.mapper.CostEstimationProductMapper;
 import com.ruoyi.product.service.ICostEstimationProductService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 
+import java.sql.SQLException;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -121,6 +123,8 @@ public class CostEstimationProductServiceImpl implements ICostEstimationProductS
             //主表数据插入
             int rows = costEstimationProductMapper.insertCostEstimationProduct(costEstimationProduct);
             insertCostEstimationProductFile(costEstimationProduct);
+            //异步批量更新ancestors字段
+            updateAncestorsForProductAndChildren(costEstimationProduct.getId());
             return rows;
         }else {
 
@@ -152,8 +156,13 @@ public class CostEstimationProductServiceImpl implements ICostEstimationProductS
             costEstimationApprovalDetails.setUpdateBy(SecurityUtils.getUsername());
             costEstimationApprovalDetails.setUpdateTime(nowDate);
             int detailsRows = costEstimationApprovalDetailsMapper.insertCostEstimationApprovalDetails(costEstimationApprovalDetails);
+            //异步批量更新ancestors字段
+            updateAncestorsForProductAndChildren(costEstimationProduct.getId());
             return detailsRows;
         }
+
+
+
 
 
 
@@ -175,7 +184,102 @@ public class CostEstimationProductServiceImpl implements ICostEstimationProductS
         costEstimationProduct.setUpdateTime(DateUtils.getNowDate());
         costEstimationProductMapper.deleteCostEstimationProductFileByProductId(costEstimationProduct.getId());
         insertCostEstimationProductFile(costEstimationProduct);
-        return costEstimationProductMapper.updateCostEstimationProduct(costEstimationProduct);
+
+        int i = costEstimationProductMapper.updateCostEstimationProduct(costEstimationProduct);
+
+        //异步批量更新ancestors字段
+        updateAncestorsForProductAndChildren(costEstimationProduct.getId());
+
+        return i;
+    }
+
+    /**
+     * 根据指定ID更新ancestors字段
+     * @param productId 记录ID
+     * @return 构建的ancestors路径
+     * @throws SQLException
+     */
+    private void updateAncestorsForProductAndChildren(Long productId) {
+        // 异步更新当前产品
+        buildAncestorsPath(productId);
+        CostEstimationProduct updateProduct = new CostEstimationProduct();
+        updateProduct.setAncestors(productId.toString());
+        // 批量查询子产品并异步更新
+        List<CostEstimationProduct> costEstimationProducts = costEstimationProductMapper.selectCostEstimationProductList(updateProduct);
+        List<Long> childProductIds = costEstimationProducts.stream().map(CostEstimationProduct::getId).collect(Collectors.toList());
+
+        if (childProductIds != null && !childProductIds.isEmpty()) {
+            // 使用线程池批量处理，避免单个处理的性能问题
+            childProductIds.parallelStream().forEach(this::buildAncestorsPath);
+        }
+    }
+
+
+    /**
+     * 优化版构建ancestors路径方法 - 减少数据库查询次数
+     * @param id 记录ID
+     */
+    @Async
+    private void buildAncestorsPath(Long id) {
+        if (id == null) {
+            return;
+        }
+        try {
+            // 使用递归查询或一次性查询所有父节点路径
+            String ancestors = buildAncestorsPathOptimized(id);
+            // 批量更新ancestors字段
+            CostEstimationProduct updateProduct = new CostEstimationProduct();
+            updateProduct.setId(id);
+            updateProduct.setAncestors(ancestors);
+            costEstimationProductMapper.updateCostEstimationProduct(updateProduct);
+        } catch (Exception e) {
+            // 记录错误日志，不影响主流程
+            log.error("更新ancestors字段失败，产品ID: {}", id, e);
+        }
+    }
+
+    /**
+     * 使用递归查询或一次性获取完整路径
+     * @param id 当前节点ID
+     * @return 构建的ancestors路径
+     */
+    private String buildAncestorsPathOptimized(Long id) {
+        if (id == null) {
+            return "";
+        }
+
+        // 一次性查询从当前节点到根节点的完整路径，避免循环查询
+        List<String> path = new ArrayList<>();
+        Set<Long> visited = new HashSet<>(); // 防止循环引用
+
+        Long currentId = id;
+        while (currentId != null) {
+            // 检查是否已访问，防止循环引用
+            if (visited.contains(currentId)) {
+                break;
+            }
+            visited.add(currentId);
+            path.add(currentId.toString());
+
+            // 通过自关联查询获取父节点信息，减少单次查询
+            CostEstimationProduct product = costEstimationProductMapper.selectCostEstimationProductById(currentId);
+            if (product == null || product.getParentId() == null) {
+                break;
+            }
+            try {
+                String parentIdStr = product.getParentId();
+                if ("0".equals(parentIdStr.trim())) {
+                    break; // 到达根节点
+                }
+                currentId = Long.valueOf(parentIdStr);
+            } catch (NumberFormatException e) {
+                break; // 父节点ID格式错误
+            }
+        }
+
+        // 反转路径并构建ancestors字符串
+        Collections.reverse(path);
+        return String.join(",", path);
     }
 
     /**

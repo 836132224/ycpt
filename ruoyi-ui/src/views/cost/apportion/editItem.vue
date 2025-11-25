@@ -11,7 +11,7 @@
         </el-col>
       </template>
     </el-row>
-    <div style="text-align: right; padding-right: 30px" v-if="mainItemInfo.flag == '0'">
+    <div style="text-align: right; padding-right: 30px" v-if="mainItemInfo.flag == '0' && isClick">
       <el-button type="primary" @click="handleOpenSubmitDialog" v-hasPermi="['cost:yumi:mainItemInfo']"
         v-if="mainItemInfo.costEstimationProductList[0]?.scene != 2">提交</el-button>
       <el-button type="primary" @click="handleOpenDialogResolve" v-hasPermi="['cost:managerment:mainItemInfo']"
@@ -182,6 +182,7 @@ const prevType = ref("view");
 const tableVisible = ref(false);
 const messageVisible = ref(false);
 const rejectVisible = ref(false);
+const isClick = ref(true);
 const grossmarginruleList = ref([]);
 const isTrue = ref(true);
 const mainItemInfo = ref({
@@ -313,6 +314,7 @@ function handleSubmit () {
       getInfo();
       loadingSubmit.value = false;
       messageVisible.value = false;
+      isClick.value = false;
     })
     .catch((err) => {
       console.log(err);
@@ -378,6 +380,7 @@ function handleSubmitBtn () {
       getInfo();
       loadingSubmit.value = false;
       messageVisible.value = false;
+      isClick.value = false;
     })
     .catch((err) => {
       console.log(err);
@@ -386,7 +389,6 @@ function handleSubmitBtn () {
 }
 
 function handleRejectBtn () {
-  loadingSubmit.value = true;
   const params = {
     approvalId: mainItemInfo.value.approvalId,
     type: '1',
@@ -397,12 +399,14 @@ function handleRejectBtn () {
       productId: item.id,
     }))
   }
+  loadingSubmit.value = true;
   zyxApproval(params)
     .then((response) => {
       proxy.$message.success("拒绝成功");
       getInfo();
       loadingSubmit.value = false;
       rejectVisible.value = false;
+      isClick.value = false;
     })
     .catch((err) => {
       console.log(err);
