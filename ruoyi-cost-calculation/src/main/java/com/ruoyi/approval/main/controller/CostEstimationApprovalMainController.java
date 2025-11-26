@@ -588,13 +588,8 @@ public class CostEstimationApprovalMainController extends BaseController {
         startPage();
         log.info("listOfProduct:{}", map);
         List<Map<String, Object>> list = costEstimationApprovalMainService.selectCostEstimationApprovallistOfProduct(map);
-        // 使用JSON.toJSONString将目标DTO列表转换为JSON字符串
-        String jsonString = JSON.toJSONString(list);
-        // 反序列化为目标DTO列表
-        List<ReportPackQuoteDto> targetList = JSON.parseObject(jsonString, new TypeReference<List<ReportPackQuoteDto>>() {
-        });
 
-        return getDataTable(targetList);
+        return getDataTable(list);
     }
 
     /**
@@ -628,14 +623,7 @@ public class CostEstimationApprovalMainController extends BaseController {
 
         log.info("cbReport:{}", map);
         List<Map<String, Object>> list = costEstimationApprovalMainService.selectCostEstimationApprovalcbReport(map);
-
-        // 使用JSON.toJSONString将目标DTO列表转换为JSON字符串
-        String jsonString = JSON.toJSONString(list);
-        // 反序列化为目标DTO列表
-        List<ReportCbDto> targetList = JSON.parseObject(jsonString, new TypeReference<List<ReportCbDto>>() {
-        });
-
-        return getDataTable(targetList);
+        return getDataTable(list);
     }
 
 
