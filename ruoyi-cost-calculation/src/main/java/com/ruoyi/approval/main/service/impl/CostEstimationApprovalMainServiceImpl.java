@@ -472,15 +472,14 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
         List<SysUser> sysUsers = new ArrayList<>();
 
         String sqlStr = "";
-        String roleStr = "";
-
-
+        List<String> roleStr = new ArrayList<>();
         List<SysRole> sysRoleList = SecurityUtils.getLoginUser().getUser().getRoles();
-
-
         for (SysRole sysRole : sysRoleList) {
             String roleKey = sysRole.getRoleKey();
-            roleStr += roleKey;
+            String[] spitRoleKeys = roleKey.split(",");
+            for(String key : spitRoleKeys){
+                roleStr.add(key);
+            }
         }
 
         for (SysRole sysRole : sysRoleList) {
@@ -556,6 +555,9 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
         // 工时
         boolean hoursUsers = roleStr.contains("admin") || roleStr.contains("systemManager")  || roleStr.contains("pm") || roleStr.contains("pm_leader") || roleStr.contains("sj_cost_result") || roleStr.contains("cost_result") || roleStr.contains("sj_cost_production_hours") || roleStr.contains("cost_production_hours");
 
+        // 预估成本（开发阶段）和 备注权限
+        boolean hasEstimatedCostDev = roleStr.contains("admin") ||roleStr.contains("yumi") || roleStr.contains("cfo") || roleStr.contains("systemManager") || roleStr.contains("financialanalysismanager");
+
 
 
         //包材信息置空
@@ -568,6 +570,12 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
             if(!costRoles){
                 map1.put("def13","");
             }
+            // 预估成本（开发阶段）和 备注权限
+            if(!hasEstimatedCostDev){
+                map1.put("estimatedCostDev","");
+                map1.put("estimatedCostDevRemark","");
+            }
+
             // 测算结果
             if(!resultRoles){
                 map1.put("def25","");

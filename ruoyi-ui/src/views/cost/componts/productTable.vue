@@ -12,9 +12,8 @@
             <span v-else>-</span>
           </span>
           <div v-else-if="item.prop == 'parentId'">
-            <el-button link type="primary" @click="handleHistory(scope.row)"
-              v-if="scope.row[item.prop] != 0">查看</el-button>
-            <span v-else></span>
+            <el-button link type="primary" @click="handleHistory(scope.row)">查看</el-button>
+            <!-- <span v-if="scope.row[item.prop] == 0 || scope.row[item.prop] == null">-</span> -->
           </div>
           <span v-else>{{ item.formatter(scope.row[item.prop]) }}</span>
         </template>
@@ -49,7 +48,6 @@ import useUserStore from '@/store/modules/user'
 const userStore = useUserStore();
 const { proxy } = getCurrentInstance();
 const { scene, subject } = proxy.useDict('scene', 'subject');
-const queryParams = defineModel('queryParams', { type: Object, default: () => ({}) });
 const isDelete = defineModel('isDelete', { type: Boolean, default: true });
 const apiName = defineModel('apiName', { type: Function, default: () => { } });
 const height = defineModel('height', { type: String, default: '50vh' });
@@ -62,6 +60,10 @@ const total = ref(0)
 const open = ref(false)
 const parentId = ref(null)
 const tableRef = ref(null)
+const queryParams = ref({
+  pageNum: 1,
+  pageSize: 10,
+})
 const columnList = ref([
   { label: '产品名称', prop: 'productName', fixed: 'left', formatter: (v) => v, width: 180, },
   { label: '生产企业', prop: 'subject', formatter: (v) => subject.value.find(item => item.value == v)?.label },
@@ -89,12 +91,16 @@ const filteredColumns = computed(() => {
     return !hasPermission
   })
 });
-watch(() => [queryParams.value, apiName.value], ([newVal, newApi], oldVal) => {
-  console.log(newVal, 'sss');
-  if (newVal || newApi) {
+watch(() => apiName.value, (newApi, oldVal) => {
+  if (newApi) {
+    console.log(newApi, 'sss');
     getProductList()
   }
 }, { deep: true, immediate: true })
+function getQueryParams (val) {
+  queryParams.value = val
+  getProductList()
+}
 async function getProductList () {
   loading.value = true;
   const response = await apiName.value(queryParams.value)
@@ -130,7 +136,8 @@ function cleartable () {
 }
 defineExpose({
   getProductList,
-  cleartable
+  cleartable,
+  getQueryParams
 })
 </script>
 <style></style>

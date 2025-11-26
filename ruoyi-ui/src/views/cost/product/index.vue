@@ -50,28 +50,15 @@
           v-hasPermi="['approval:main:add2']">二次测算</el-button>
       </el-col>
     </el-row>
-    <productTable @selection-change="handleSelectionChange" ref="productTableRef" v-model:queryParams="queryParams"
-      @handleUpdate="handleUpdate" @delete="handleDelete" @handleCopy="handleCopy" v-model:apiName="apiName">
+    <productTable @selection-change="handleSelectionChange" ref="productTableRef" @handleUpdate="handleUpdate"
+      @delete="handleDelete" @handleCopy="handleCopy" v-model:apiName="apiName">
     </productTable>
-    <el-dialog :title="title" v-model="open" width="90%" append-to-body draggable destroy-on-close>
-      <el-form ref="productRef" :model="form" :rules="rules" label-width="100px"
-        style="max-height: 70vh;overflow-y: auto;overflow-x: hidden;">
-        <addProductVue v-model:form="form" v-model:title="title"></addProductVue>
-      </el-form>
-      <template #footer>
-        <div class="dialog-footer">
-          <el-button type="primary" @click="submitForm" :loading="submitLoad">确 定</el-button>
-          <el-button @click="cancel">取 消</el-button>
-        </div>
-      </template>
-    </el-dialog>
   </div>
 </template>
 
 <script setup name="Product">
 import productTable from "../componts/productTable.vue";
 import { getProduct, delProduct, addProduct, updateProduct, addApprovalDetails, listProduct } from "@/api/cost/product";
-// import router from "../../../router";
 import { watch, watchEffect } from "vue";
 import { id } from "element-plus/es/locales.mjs";
 const route = useRoute();
@@ -222,15 +209,15 @@ function reset () {
   };
   proxy.resetForm("productRef");
 }
-watchEffect(() => {
-  if (route.path) {
+watch(() => route.path, (newPath, oldPath) => {
+  if (newPath) {
     productTableRef.value?.getProductList();
   }
-})
+}, { immediate: true, deep: true })
 /** 搜索按钮操作 */
 function handleQuery () {
   queryParams.value.pageNum = 1;
-  productTableRef.value.getProductList();
+  productTableRef.value.getQueryParams(queryParams.value)
 }
 
 /** 重置按钮操作 */
