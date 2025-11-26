@@ -38,7 +38,12 @@
       <el-table-column :label="item.label" align="center" :props="item.props" :fixed="item.fixed"
         v-for="item in visibleTableProps" :key="item.id" :width="item.width" :show-overflow-tooltip="true">
         <template #default="scope">
-          <span v-if="item.props === 'def14'">
+          <span v-if="item.props === 'def3'">
+            <el-button link type="primary" @click="handleReport(scope.row)">
+              {{ item.formatter(scope.row[item.props]) }}
+            </el-button>
+          </span>
+          <span v-else-if="item.props === 'def14'">
             <el-button link type="primary" @click="handleClick(scope.row, item.props)"
               v-if="scope.row.def14?.length > 0"> 查看
             </el-button>
@@ -79,13 +84,15 @@
     </el-dialog>
     <viewPackPrice v-model:packPriceList="packPriceList" v-model:apiName="packPriceList.apiName" ref="packPriceListRef">
     </viewPackPrice>
+    <stepItem v-model:stepList="stepList" v-model:stepListOpen="stepListOpen"></stepItem>
   </div>
 </template>
 
 <script setup name="ReportForms">
 import viewPackPrice from "../componts/viewPackPrice.vue";
 import imgLists from "../componts/imgLists.vue";
-import { cbReport } from "@/api/cost/index.js";
+import stepItem from "../componts/stepItem.vue";
+import { cbReport, getProcess } from "@/api/cost/index.js";
 import { parseTime } from "@/utils/ruoyi.js";
 import { listNoPageInpackprice } from "@/api/cost/inpackprice";
 import { listNoPageOutpackprice } from "@/api/cost/outpackprice";
@@ -93,7 +100,8 @@ import useUserStore from '@/store/modules/user'
 const userStore = useUserStore()
 const { proxy } = getCurrentInstance();
 const { scene, subject } = proxy.useDict('scene', 'subject');
-
+const stepListOpen = ref(false)
+const stepList = ref([])
 const prevListVisible = ref(false)
 const prevList = ref([])
 const prevType = ref('view')
@@ -126,7 +134,7 @@ const columnList = ref([
   { id: 7, label: '规格', props: 'def7', formatter: (v) => v, visible: true },
   { id: 8, label: '计量单位', props: 'def8', formatter: (v) => v, visible: true },
   {
-    id: 9, label: '建议零售价', props: 'def9', width: 120, formatter: (v) => proxy.$formatNumber(v?.toFixed(2)),
+    id: 9, label: '建议零售价', props: 'def9', width: 120, formatter: (v) => proxy.$formatNumber(Number(v)?.toFixed(2)),
     visible: priceRoles.some(role => userStore.roles.includes(role))
   },
   {
@@ -136,8 +144,17 @@ const columnList = ref([
   { id: 10, label: '产品级别', props: 'def10', formatter: (v) => v, visible: true },
   { id: 11, label: '主控渠道', props: 'def11', formatter: (v) => v, visible: true },
   { id: 12, label: '预计上市时间', props: 'def12', width: 120, formatter: (v) => parseTime(v, '{y}-{m}-{d}'), visible: true },
+  // 新增字段
   {
-    id: 13, label: '预估成本', props: 'def13', width: 120, formatter: (v) => proxy.$formatNumber(v?.toFixed(2)),
+    id: 46, label: '预估成本(开发阶段)', props: 'estimatedCostDev', width: 120, formatter: (v) => v,
+    visible: costRoles.some(role => userStore.roles.includes(role))
+  },
+  {
+    id: 47, label: '预估成本备注', props: 'estimatedCostDevRemark', width: 120, formatter: (v) => v,
+    visible: costRoles.some(role => userStore.roles.includes(role))
+  },
+  {
+    id: 13, label: '预估成本', props: 'def13', width: 120, formatter: (v) => proxy.$formatNumber(Number(v)?.toFixed(2)),
     visible: costRoles.some(role => userStore.roles.includes(role))
   },
   {
@@ -282,6 +299,13 @@ function handleExport () {
   proxy.download("approval/main/cbReportDown", {
     ...queryParams.value
   }, `成本测算统计报表_${new Date().getTime()}.xlsx`);
+}
+function handleReport (row) {
+  stepListOpen.value = false
+  getProcess({ instanceCode: row.approvalId }).then(res => {
+    stepList.value = res.data
+    stepListOpen.value = true
+  })
 }
 getList()
 </script>

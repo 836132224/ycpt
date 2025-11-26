@@ -33,30 +33,6 @@
       v-model:apiName="apiNameTable" @selection-change="handleSelectionChange" @copy="handleCopy" @revoke="handleRevoke"
       @delete="handleDelete" ref="tableRef">
     </calculationTable>
-    <!-- 添加或修改成本测算审批主对话框 -->
-    <el-dialog :title="title" v-model="open" width="90%" append-to-body draggable destroy-on-close>
-      <div style="display: flex;flex-direction: column;max-height: 30vh;">
-        <addProductVue v-model:title="productInfo.title" v-model:form="productInfo.form" ref="productRef">
-        </addProductVue>
-        <div style="align-self: end;margin-top: 10px;">
-          <el-button type="primary" @click="submitForm" :loading="saveLoading">保存</el-button>
-          <el-button @click="cancelForm">清空</el-button>
-        </div>
-      </div>
-      <el-divider content-position="center">产品列表</el-divider>
-      <div style="display: flex;flex-direction: column;">
-        <productTable @selection-change="handleSelectionProd" ref="productTableRef"
-          v-model:queryParams="productInfo.queryParams" :isDelete="false" v-model:apiName="apiName"
-          @handleUpdate="handleUpdateProduct" @delete="handleDeleteProduct" @handleCopy="handleCopyProduct"
-          v-model:height="height">
-        </productTable>
-        <div style="align-self: end;margin-top: 10px;">
-          <el-button type="primary" @click="saveForm" :loading="submitLoading">提 交</el-button>
-          <el-button @click="cancelBtn">取 消</el-button>
-        </div>
-      </div>
-    </el-dialog>
-
   </div>
 </template>
 
