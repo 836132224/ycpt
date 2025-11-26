@@ -50,8 +50,8 @@
           v-hasPermi="['approval:main:add2']">二次测算</el-button>
       </el-col>
     </el-row>
-    <productTable @selection-change="handleSelectionChange" ref="productTableRef" v-model:queryParams="queryParams"
-      @handleUpdate="handleUpdate" @delete="handleDelete" @handleCopy="handleCopy" v-model:apiName="apiName">
+    <productTable @selection-change="handleSelectionChange" ref="productTableRef" @handleUpdate="handleUpdate"
+      @delete="handleDelete" @handleCopy="handleCopy" v-model:apiName="apiName">
     </productTable>
   </div>
 </template>
@@ -209,15 +209,15 @@ function reset () {
   };
   proxy.resetForm("productRef");
 }
-watchEffect(() => {
-  if (route.path) {
+watch(() => route.path, (newPath, oldPath) => {
+  if (newPath) {
     productTableRef.value?.getProductList();
   }
-})
+}, { immediate: true, deep: true })
 /** 搜索按钮操作 */
 function handleQuery () {
   queryParams.value.pageNum = 1;
-  productTableRef.value.getProductList();
+  productTableRef.value.getQueryParams(queryParams.value)
 }
 
 /** 重置按钮操作 */
