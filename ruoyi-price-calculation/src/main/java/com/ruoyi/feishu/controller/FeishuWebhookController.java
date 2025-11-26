@@ -161,8 +161,7 @@ public class FeishuWebhookController {
                 response.put("code", 200);
                 response.put("msg", "success");
                 return response;
-            }
-            else if (approvalCode.equals(feishuConfig.getApprovalCodeXX())) {
+            } else if (approvalCode.equals(feishuConfig.getApprovalCodeXX())) {
                 log.info("线下价格管理系统审批事件:{}", request);
                 // 异步处理新审批代码逻辑
                 approvalAsyncService.asynXX(request);

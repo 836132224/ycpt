@@ -2,8 +2,10 @@ package com.ruoyi.feishu.service.impl;
 
 import com.alibaba.fastjson2.JSONObject;
 import com.ruoyi.common.utils.DateUtils;
+import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.feishu.config.FeishuConfig;
 import com.ruoyi.feishu.dto.FeishuEvent;
+import com.ruoyi.feishu.mapper.CostEstimationApprovalMainDtoMapper;
 import com.ruoyi.feishu.service.FeishuApprovalService;
 import com.ruoyi.pricecontract.domain.PriceContractApplicationMain;
 import com.ruoyi.pricecontract.service.IPriceContractApplicationMainService;
@@ -36,6 +38,9 @@ public class ApprovalAsyncService {
     private FeishuApprovalService feishuApprovalService;
 
     @Autowired
+    private CostEstimationApprovalMainDtoMapper costEstimationApprovalMainDtoMapper;
+
+    @Autowired
     private IPriceContractApplicationMainService priceContractApplicationMainService;
 
 
@@ -60,12 +65,32 @@ public class ApprovalAsyncService {
             Thread.sleep(20000); // 等待20秒
             String approvalCode = request.getEvent().getApproval_code();
             String instanceCode = request.getEvent().getInstance_code();
+            String userId = request.getEvent().getUser_id();
+            String status = request.getEvent().getStatus();
+            // 添加空值检查
+            if (StringUtils.isEmpty(userId) || StringUtils.isEmpty(status)) {
+                log.warn("用户ID或状态为空，跳过yumi审批状态更新");
+                return;
+            }
+
+            //根据审批实例id查询主数据
+            if ("6ee83125".equals(userId) && "APPROVED".equals(status)) {
+                if (StringUtils.isEmpty(instanceCode)) {
+                    log.warn("实例代码为空，无法更新yumi审批状态");
+                    return;
+                }
+                int result = costEstimationApprovalMainDtoMapper.updateDef2ByInstanceCode(instanceCode);
+                if (result > 0) {
+                    log.info("yumi审批状态更新成功");
+                } else {
+                    log.info("yumi审批状态更新失败或未找到匹配记录");
+                }
+            }
             log.info("处理新审批代码: approvalCode={}, instanceCode={}", approvalCode, instanceCode);
 
-            String instanceId = request.getEvent().getInstance_code();
             // 构造请求参数
             MultiValueMap<String, String> params = new LinkedMultiValueMap<>();
-            params.add("instanceCode", instanceId);
+            params.add("instanceCode", instanceCode);
 
             //正式环境
             String url = feishuConfig.getProdUrl();
