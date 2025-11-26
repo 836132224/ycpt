@@ -4,8 +4,6 @@ import com.alibaba.fastjson2.JSON;
 import com.alibaba.fastjson2.TypeReference;
 import com.ruoyi.approval.flow.domain.CostEstimationApprovalDetailsFlow;
 import com.ruoyi.approval.flow.service.ICostEstimationApprovalDetailsFlowService;
-import com.ruoyi.approval.instance.domain.CostEstimationApprovalInstance;
-import com.ruoyi.approval.instance.service.ICostEstimationApprovalInstanceService;
 import com.ruoyi.approval.instances.domain.CostEstimationApprovalInstanceDetail;
 import com.ruoyi.approval.instances.domain.CostEstimationApprovalTask;
 import com.ruoyi.approval.instances.service.ICostEstimationApprovalInstanceDetailsService;
@@ -590,7 +588,13 @@ public class CostEstimationApprovalMainController extends BaseController {
         startPage();
         log.info("listOfProduct:{}", map);
         List<Map<String, Object>> list = costEstimationApprovalMainService.selectCostEstimationApprovallistOfProduct(map);
-        return getDataTable(list);
+        // 使用JSON.toJSONString将目标DTO列表转换为JSON字符串
+        String jsonString = JSON.toJSONString(list);
+        // 反序列化为目标DTO列表
+        List<ReportPackQuoteDto> targetList = JSON.parseObject(jsonString, new TypeReference<List<ReportPackQuoteDto>>() {
+        });
+
+        return getDataTable(targetList);
     }
 
     /**
@@ -624,7 +628,14 @@ public class CostEstimationApprovalMainController extends BaseController {
 
         log.info("cbReport:{}", map);
         List<Map<String, Object>> list = costEstimationApprovalMainService.selectCostEstimationApprovalcbReport(map);
-        return getDataTable(list);
+
+        // 使用JSON.toJSONString将目标DTO列表转换为JSON字符串
+        String jsonString = JSON.toJSONString(list);
+        // 反序列化为目标DTO列表
+        List<ReportCbDto> targetList = JSON.parseObject(jsonString, new TypeReference<List<ReportCbDto>>() {
+        });
+
+        return getDataTable(targetList);
     }
 
 

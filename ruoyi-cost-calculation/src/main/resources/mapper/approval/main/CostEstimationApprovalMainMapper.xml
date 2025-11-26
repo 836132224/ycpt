@@ -417,6 +417,7 @@
         a.create_by AS 'def16Name', -- pm上报
         c.nick_name AS 'def16',
 
+        ifnull(a.approval_id,'') AS 'approvalId',
         a.has_second,
         a.approval_status,
 
@@ -462,7 +463,9 @@
         d.msrp_range AS 'def40',
         b.def2 as 'packagingRatio',
         b.def3 as 'laborRatio',
-        b.def4 as 'expensenRatio'
+        b.def4 as 'expensenRatio',
+        d.estimated_cost_dev AS 'estimatedCostDev',
+        d.estimated_cost_dev_remark AS 'estimatedCostDevRemark'
         from
         cost_estimation_approval_main a -- 审批主表
         left join cost_estimation_approval_details b -- 审批明细表

@@ -86,6 +86,30 @@ public class ReportPackQuoteDto {
     private String flowUpdateTime;
 
 
+    /** 预估成本（开发阶段） */
+    @Excel(name = "预估成本（开发阶段）")
+    private String estimatedCostDev;
+    /** 预估成本（开发阶段）备注 */
+    @Excel(name = "预估成本（开发阶段）备注")
+    private String estimatedCostDevRemark;
+
+
+    public String getEstimatedCostDev() {
+        return estimatedCostDev;
+    }
+
+    public void setEstimatedCostDev(String estimatedCostDev) {
+        this.estimatedCostDev = estimatedCostDev;
+    }
+
+    public String getEstimatedCostDevRemark() {
+        return estimatedCostDevRemark;
+    }
+
+    public void setEstimatedCostDevRemark(String estimatedCostDevRemark) {
+        this.estimatedCostDevRemark = estimatedCostDevRemark;
+    }
+
     public String getProductName() {
         return productName;
     }
