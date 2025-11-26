@@ -183,7 +183,8 @@ public class CostEstimationApprovalMainController extends BaseController {
                 );
                 log.debug("准备重定向到: {}", targetUrl);
                 response.sendRedirect(targetUrl);
-            } else if(roleKeys.contains("financialanalysismanager") || roleKeys.contains("cfo")) {
+            }
+            else if(roleKeys.contains("financialanalysismanager") || roleKeys.contains("cfo")) {
                 log.info("财务分析主管或cfo");
                 //根据审批编号查询审批主数据
                 String approvalCode = costEstimationApprovalMainService.selectCostEstimationApprovalMainByApprovalNo(approvalNo);
@@ -217,20 +218,77 @@ public class CostEstimationApprovalMainController extends BaseController {
                     response.sendRedirect(targetUrl);
                 }
 
-            } else {
-                //其他人员跳转测算基本信息页面
-                //测算基本信息页面
-                String targetUrl = String.format(
-                        "https://applink.feishu.cn/client/web_url/open?app_id=" + config.getAppId() + "&url=%s",
-                        URLEncoder.encode(
-                                String.format(
-                                "https://yc.xajuzi.com/cost/calculation?approvalNo=%s",
-                                        approvalNo
-                                ),
-                                StandardCharsets.UTF_8.toString()
-                        )
-                );
-                response.sendRedirect(targetUrl);
+            }
+            else {
+                String roleKey = roleKeys.get(0);
+                //配方确认
+                if (roleKey.equals("cost_formula") || roleKey.equals("sj_cost_formula")){
+                    //配方确认页面
+                    String targetUrl = String.format(
+                            "https://applink.feishu.cn/client/web_url/open?app_id=" + config.getAppId() + "&url=%s",
+                            URLEncoder.encode(
+                                    String.format(
+                                            "https://yc.xajuzi.com/cost/formula?approvalNo=%s",
+                                            approvalNo
+                                    ),
+                                    StandardCharsets.UTF_8.toString()
+                            )
+                    );
+                    response.sendRedirect(targetUrl);
+                }else if (roleKey.equals("cost_production_hours") || roleKey.equals("sj_cost_production_hours")){
+                    //生产工时上报
+                    String targetUrl = String.format(
+                            "https://applink.feishu.cn/client/web_url/open?app_id=" + config.getAppId() + "&url=%s",
+                            URLEncoder.encode(
+                                    String.format(
+                                            "https://yc.xajuzi.com/cost/productionHours?approvalNo=%s",
+                                            approvalNo
+                                    ),
+                                    StandardCharsets.UTF_8.toString()
+                            )
+                    );
+                    response.sendRedirect(targetUrl);
+                }else if (roleKey.equals("sj_in_pack_quotation") || roleKey.equals("in_pack_quotation")){
+                    //内包材审批
+                    String targetUrl = String.format(
+                            "https://applink.feishu.cn/client/web_url/open?app_id=" + config.getAppId() + "&url=%s",
+                            URLEncoder.encode(
+                                    String.format(
+                                            "https://yc.xajuzi.com/cost/inpackprice?approvalNo=%s",
+                                            approvalNo
+                                    ),
+                                    StandardCharsets.UTF_8.toString()
+                            )
+                    );
+                    response.sendRedirect(targetUrl);
+                }else if (roleKey.equals("cost_out_pack_quotation") || roleKey.equals("sj_cost_out_pack_quotation")){
+                    //外包材审批
+                    String targetUrl = String.format(
+                            "https://applink.feishu.cn/client/web_url/open?app_id=" + config.getAppId() + "&url=%s",
+                            URLEncoder.encode(
+                                    String.format(
+                                            "https://yc.xajuzi.com/cost/outpackprice?approvalNo=%s",
+                                            approvalNo
+                                    ),
+                                    StandardCharsets.UTF_8.toString()
+                            )
+                    );
+                    response.sendRedirect(targetUrl);
+                }else {
+                    //其他人员跳转测算基本信息页面
+                    String targetUrl = String.format(
+                            "https://applink.feishu.cn/client/web_url/open?app_id=" + config.getAppId() + "&url=%s",
+                            URLEncoder.encode(
+                                    //测算基本信息页面
+                                    String.format(
+                                            "https://yc.xajuzi.com/cost/calculation?approvalNo=%s",
+                                            approvalNo
+                                    ),
+                                    StandardCharsets.UTF_8.toString()
+                            )
+                    );
+                    response.sendRedirect(targetUrl);
+                }
             }
 
 //            String targetUrl = String.format("https://pricetest.xajuzi.com/index?token=%s", encodedToken);
