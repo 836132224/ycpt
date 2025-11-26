@@ -12,9 +12,8 @@
             <span v-else>-</span>
           </span>
           <div v-else-if="item.prop == 'parentId'">
-            <el-button link type="primary" @click="handleHistory(scope.row)"
-              v-if="scope.row[item.prop] != 0">查看</el-button>
-            <span v-else></span>
+            <el-button link type="primary" @click="handleHistory(scope.row)">查看</el-button>
+            <!-- <span v-if="scope.row[item.prop] == 0 || scope.row[item.prop] == null">-</span> -->
           </div>
           <span v-else>{{ item.formatter(scope.row[item.prop]) }}</span>
         </template>
