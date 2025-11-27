@@ -584,6 +584,11 @@ function handleSubmitForm (type) {
       }
       submitLoading.value = true
       if (type == 'calculate') {
+        // const restSecondHandPrice = mechanismList.value.every(item => item.priceContractApplicationGrandsons.filter(child => child.secondHandPrice == 0).length > 0)
+        // if (restSecondHandPrice) {
+        //   proxy.$modal.msgError('产品二手价不能为空，请联系李姝璇配置！');
+        //   return;
+        // }
         const obj = {
           ...mainForm.value,
           priceContractApplicationSons: mechanismList.value.map(item => ({
@@ -650,6 +655,13 @@ function getInfo (id, handleType) {
   })
 }
 function submitSuccess (type) {
+  // if (type == 'submit') {
+  //   const restSecondHandPrice = mechanismList.value.every(item => item.priceContractApplicationGrandsons.filter(child => child.secondHandPrice == 0).length > 0)
+  //   if (restSecondHandPrice) {
+  //     proxy.$modal.msgError('产品二手价不能为空，请联系李姝璇配置！');
+  //     return;
+  //   }
+  // }
   const obj = {
     ...mainForm.value,
     type: type == 'submit' ? '1' : '0',

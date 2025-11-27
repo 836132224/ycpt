@@ -97,6 +97,11 @@
             </el-form-item>
           </el-col>
           <el-col :span="6">
+            <el-form-item label="备注" prop="remark">
+              <el-input v-model.trim="form.remark" type="textarea" placeholder="请输入备注" clearable />
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
             <el-form-item label="历史链接" prop="parentId">
               <div style="display: flex;align-items: center;">
                 <el-input v-model.trim="form.parentId" placeholder="请输入历史链接" clearable
@@ -210,6 +215,7 @@ const form = ref({
   scene: null,
   approveStatus: null,
   parentId: null,
+  remark: null,
   costEstimationProductFileList: []
 })
 const productInfo = ref({
@@ -467,6 +473,8 @@ function cancelForm () {
     subject: null,
     scene: null,
     approveStatus: null,
+    parentId: null,
+    remark: null,
     costEstimationProductFileList: []
   }
   Object.assign(form.value, obj)
