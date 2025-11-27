@@ -209,9 +209,10 @@ watch(() => queryParams.value, (newVal) => {
       { label: '预计上市时间', prop: 'expectedTime', width: 120, formatter: (v) => parseTime(v, '{y}-{m}-{d}'), },
       { label: '包装结构图', prop: 'costEstimationProductFileList', width: 100, formatter: (v) => v.length > 0 ? '查看' : '-' },
       { label: '需求场景', prop: 'scene', formatter: (v) => scene.value.find(item => item.value == v)?.label, width: 160 },
-      { label: '历史链接绑定', prop: 'parentId', formatter: (v) => v || '', width: 100 },
-      { label: '预估成本(开发阶段)', prop: 'estimatedCostDev', formatter: (v) => v || '-', width: 160 },
-      { label: '备注', prop: 'estimatedCostDevRemark', formatter: (v) => v || '-', width: 160 },
+      { label: '历史链接绑定', prop: 'parentId', formatter: (v) => v, width: 110 },
+      { label: '备注', prop: 'remark', formatter: (v) => v, width: 160 },
+      { label: '预估成本(开发阶段)', prop: 'estimatedCostDev', formatter: (v) => v, width: 160 },
+      { label: '预估成本备注', prop: 'estimatedCostDevRemark', formatter: (v) => v, width: 160 },
     ]
   }
 }, { immediate: true, deep: true })
