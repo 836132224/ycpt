@@ -97,8 +97,8 @@
             </el-form-item>
           </el-col>
           <el-col :span="6">
-            <el-form-item label="备注" prop="remark">
-              <el-input v-model.trim="form.remark" type="textarea" placeholder="请输入备注" clearable />
+            <el-form-item label="产品备注" prop="remark">
+              <el-input v-model.trim="form.remark" type="textarea" placeholder="请输入产品备注" clearable />
             </el-form-item>
           </el-col>
           <el-col :span="6">
