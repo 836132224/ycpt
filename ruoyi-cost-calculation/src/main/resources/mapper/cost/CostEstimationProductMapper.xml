@@ -36,6 +36,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <result property="expenseRatio" column="expense_ratio"/>
         <result property="estimatedCostDev" column="estimated_cost_dev"/>
         <result property="estimatedCostDevRemark" column="estimated_cost_dev_remark"/>
+        <result property="remark" column="remark"/>
         <result property="parentId" column="parent_id"/>
         <result property="ancestors" column="ancestors"/>
         <collection property="costEstimationProductFileList"
@@ -107,6 +108,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         cost_estimation_product.expense_ratio,
         cost_estimation_product.estimated_cost_dev,
         cost_estimation_product.estimated_cost_dev_remark,
+        cost_estimation_product.remark,
         cost_estimation_product.parent_id,
         cost_estimation_product.ancestors
 
@@ -178,7 +180,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         base_unit, msrp, msrp_range, product_grade, main_control_channel, expected_time,
         estimated_cost, subject, scene, approve_status, create_by, update_by, update_time,
         del_flag, def1, def2, def3, def4, def5, packaging_ratio, labor_ratio, expense_ratio,
-        estimated_cost_dev, estimated_cost_dev_remark, parent_id, ancestors
+        estimated_cost_dev, estimated_cost_dev_remark, remark, parent_id, ancestors
         from cost_estimation_product
         where 1=1
         and del_flag = '0'
@@ -223,7 +225,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         product_name, specs, base_unit, msrp, msrp_range, product_grade, main_control_channel,
         expected_time, estimated_cost, subject, scene, approve_status, create_by,
         update_by, update_time, del_flag, def1, def2, def3, def4, def5,
-        estimated_cost_dev, estimated_cost_dev_remark,parent_id, ancestors
+        estimated_cost_dev, estimated_cost_dev_remark, remark, parent_id, ancestors
         from cost_estimation_product
         where 1=1
         and del_flag = '0'
@@ -297,8 +299,9 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="expenseRatio != null">expense_ratio,</if>
             <if test="estimatedCostDev != null">estimated_cost_dev,</if>
             <if test="estimatedCostDevRemark != null">estimated_cost_dev_remark,</if>
-            <if test="parentId != null">estimated_cost_dev,</if>
-            <if test="ancestors != null">estimated_cost_dev_remark,</if>
+            <if test="remark != null">remark,</if>
+            <if test="parentId != null">parentId,</if>
+            <if test="ancestors != null">ancestors,</if>
          </trim>
         <trim prefix="values (" suffix=")" suffixOverrides=",">
             <if test="id != null">#{id},</if>
@@ -331,6 +334,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="expenseRatio != null">#{expenseRatio},</if>
             <if test="estimatedCostDev != null">#{estimatedCostDev},</if>
             <if test="estimatedCostDevRemark != null">#{estimatedCostDevRemark},</if>
+            <if test="remark != null">#{remark},</if>
             <if test="parentId != null">#{parentId},</if>
             <if test="ancestors != null">#{ancestors},</if>
          </trim>
@@ -367,6 +371,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="expenseRatio != null">expense_ratio = #{expenseRatio},</if>
             <if test="estimatedCostDev != null">estimated_cost_dev = #{estimatedCostDev},</if>
             <if test="estimatedCostDevRemark != null">estimated_cost_dev_remark = #{estimatedCostDevRemark},</if>
+            <if test="remark != null">remark = #{remark},</if>
             <if test="parentId != null">parent_id = #{parentId},</if>
             <if test="ancestors != null">ancestors = #{ancestors},</if>
         </trim>
