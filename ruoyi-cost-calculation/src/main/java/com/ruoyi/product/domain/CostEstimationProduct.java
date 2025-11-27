@@ -117,6 +117,10 @@ public class CostEstimationProduct extends BaseEntity
     /** 预估成本（开发阶段）备注 */
     private String estimatedCostDevRemark;
 
+    /**
+     * 备注（业务填写）
+     */
+    private String remark;
 
     /** 父id */
     private String parentId;
@@ -132,6 +136,15 @@ public class CostEstimationProduct extends BaseEntity
 
     private String expenseValue;
 
+    @Override
+    public String getRemark() {
+        return remark;
+    }
+
+    @Override
+    public void setRemark(String remark) {
+        this.remark = remark;
+    }
 
     public String getParentId() {
         return parentId;
