@@ -855,6 +855,11 @@ public class PriceContractApplicationMainController extends BaseController {
                                     grandson.setId(grandsonId);
                                     grandson.setSonId(sonId);
                                     grandson.setMainId(applicationMainId);
+                                    BigDecimal secondHandPrice = grandson.getSecondHandPrice();
+                                    String productName = grandson.getProductName();
+                                    if (Objects.isNull(secondHandPrice) || secondHandPrice.compareTo(BigDecimal.ZERO) <= 0){
+                                        return AjaxResult.error(productName+"的二手价为空或者为0，请检查");
+                                    }
 
                                     // 插入商品明细
                                     int result = priceContractApplicationGrandsonService.insertPriceContractApplicationGrandson(grandson);
@@ -1213,7 +1218,11 @@ public class PriceContractApplicationMainController extends BaseController {
                     // 设置父ID为0，表示为主商品
                     grandson.setParentId(0L);
                     // 不处理sort字段
-
+                    BigDecimal secondHandPrice = grandson.getSecondHandPrice();
+                    String productName = grandson.getProductName();
+                    if (Objects.isNull(secondHandPrice) || secondHandPrice.compareTo(BigDecimal.ZERO) <= 0){
+                        throw new RuntimeException(productName+"的二手价为空或者为0，请检查");
+                    }
                     if (grandson.getId() != null && grandson.getId() > 0) {
                         // 更新现有商品明细
                         priceContractApplicationGrandsonService.updatePriceContractApplicationGrandson(grandson);
