@@ -35,7 +35,7 @@
       destroy-on-close>
       <imgLists v-model:fileList="prevList" v-model:prevType="prevType"></imgLists>
     </el-dialog>
-    <el-dialog title="历史链接绑定" v-model="open" width="90%" append-to-body draggable destroy-on-close
+    <el-dialog title="历史测算链接" v-model="open" width="90%" append-to-body draggable destroy-on-close
       @close="open = false">
       <reportFormsCompents ref="reportFormsRef" v-model:parentId="parentId" />
     </el-dialog>
@@ -79,7 +79,7 @@ const columnList = ref([
   { label: '预估成本', prop: 'estimatedCost', formatter: (v) => proxy.$formatNumber(v?.toFixed(2)) },
   { label: '包装结构图', prop: 'costEstimationProductFileList', width: 180, formatter: (v) => v?.length > 0 ? '有' : '无' },
   { label: '需求场景', prop: 'scene', formatter: (v) => scene.value.find(item => item.value == v)?.label, width: 160 },
-  { label: '历史链接绑定', prop: 'parentId', formatter: (v) => v || '', width: 160 },
+  { label: '历史测算链接', prop: 'parentId', formatter: (v) => v || '', width: 160 },
   // { label: '预估成本(开发阶段)', prop: 'estimatedCostDev', formatter: (v) => v || '-', width: 160 },
   { label: '备注', prop: 'remark', formatter: (v) => v || '-', width: 160 },
   { label: '创建时间', prop: 'createTime', width: 150, formatter: (v) => v },

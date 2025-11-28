@@ -102,11 +102,10 @@
             </el-form-item>
           </el-col>
           <el-col :span="6">
-            <el-form-item label="历史链接" prop="parentId">
+            <el-form-item label="历史测算链接" prop="parentId">
               <div style="display: flex;align-items: center;">
-                <el-input v-model.trim="form.parentId" placeholder="请输入历史链接" clearable
-                  style="width: 240px;margin-right: 20px;" disabled /><el-button type="primary"
-                  @click="openLink">历史链接绑定</el-button>
+                <el-input v-model.trim="form.parentId" clearable style="width: 240px;margin-right: 20px;"
+                  disabled /><el-button type="primary" @click="openLink">历史测算链接</el-button>
               </div>
             </el-form-item>
           </el-col>
@@ -148,7 +147,7 @@
         </div>
       </div>
     </div>
-    <el-dialog title="历史链接绑定" v-model="open" width="90%" append-to-body draggable destroy-on-close>
+    <el-dialog title="历史测算链接关联列表" v-model="open" width="90%" append-to-body draggable destroy-on-close>
       <reportFormsCompents ref="reportFormsRef" @current-change="handleCurrentChange">
       </reportFormsCompents>
       <div style="margin-top: 10px;text-align: right;">

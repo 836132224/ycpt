@@ -92,7 +92,7 @@
       <imgLists v-model:fileList="prevList" v-model:prevType="prevType"></imgLists>
     </el-dialog>
     <stepItem v-model:stepList="stepList" v-model:stepListOpen="stepListOpen"></stepItem>
-    <el-dialog title="历史链接绑定" v-model="open" width="90%" append-to-body draggable destroy-on-close
+    <el-dialog title="历史测算链接" v-model="open" width="90%" append-to-body draggable destroy-on-close
       @close="open = false">
       <reportFormsCompents ref="reportFormsRef" v-model:parentId="parentId" />
     </el-dialog>
@@ -155,7 +155,7 @@ const columnList = ref([
   { label: '预估成本', prop: 'estimatedCost', formatter: (v) => proxy.$formatNumber(v?.toFixed(2)), width: 120 },
   { label: '包装结构图', prop: 'costEstimationProductFileList', width: 100, formatter: (v) => v.length > 0 ? '查看' : '-' },
   { label: '需求场景', prop: 'scene', formatter: (v) => scene.value.find(item => item.value == v)?.label, width: 160 },
-  { label: '历史链接绑定', prop: 'parentId', formatter: (v) => v || '', width: 100 },
+  { label: '历史测算链接', prop: 'parentId', formatter: (v) => v || '', width: 100 },
 ])
 const tableColumn = ref([
   { label: '测算提交时间', prop: 'createTime', formatter: (v) => parseTime(v, '{y}-{m}-{d}') },
@@ -192,7 +192,7 @@ watch(() => queryParams.value, (newVal) => {
         { label: '主控渠道', prop: 'mainControlChannel', formatter: (v) => v },
         { label: '预计上市时间', prop: 'expectedTime', width: 120, formatter: (v) => parseTime(v, '{y}-{m}-{d}'), },
         { label: '需求场景', prop: 'scene', formatter: (v) => scene.value.find(item => item.value == v)?.label, width: 160 },
-        { label: '历史链接绑定', prop: 'parentId', formatter: (v) => v || '', width: 100 },
+        { label: '历史测算链接', prop: 'parentId', formatter: (v) => v || '', width: 100 },
       ]
       return
     }
@@ -209,7 +209,7 @@ watch(() => queryParams.value, (newVal) => {
       { label: '预计上市时间', prop: 'expectedTime', width: 120, formatter: (v) => parseTime(v, '{y}-{m}-{d}'), },
       { label: '包装结构图', prop: 'costEstimationProductFileList', width: 100, formatter: (v) => v.length > 0 ? '查看' : '-' },
       { label: '需求场景', prop: 'scene', formatter: (v) => scene.value.find(item => item.value == v)?.label, width: 160 },
-      { label: '历史链接绑定', prop: 'parentId', formatter: (v) => v, width: 110 },
+      { label: '历史测算链接', prop: 'parentId', formatter: (v) => v, width: 110 },
       { label: '产品备注', prop: 'remark', formatter: (v) => v, width: 160 },
       { label: '预估成本(开发阶段)', prop: 'estimatedCostDev', formatter: (v) => v, width: 160 },
       { label: '预估成本备注', prop: 'estimatedCostDevRemark', formatter: (v) => v, width: 160 },
