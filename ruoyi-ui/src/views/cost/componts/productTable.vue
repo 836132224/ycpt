@@ -60,9 +60,16 @@ const total = ref(0)
 const open = ref(false)
 const parentId = ref(null)
 const tableRef = ref(null)
+const year = new Date().getFullYear();
+const month = String(new Date().getMonth() + 1).padStart(2, '0');
+const day = String(new Date().getDate()).padStart(2, '0');
 const queryParams = ref({
   pageNum: 1,
   pageSize: 10,
+  createTimeStart: `${year}-${month}-${day} 00:00:00`,
+  approvalId: null,
+  orderByColumn: 'cost_estimation_product.create_time',
+  isAsc: 'desc'
 })
 const columnList = ref([
   { label: '产品名称', prop: 'productName', fixed: 'left', formatter: (v) => v, width: 180, },
