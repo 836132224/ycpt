@@ -11,6 +11,7 @@ import com.ruoyi.common.utils.poi.ExcelUtil;
 import com.ruoyi.feishu.domain.messageEntity.TextMessage;
 import com.ruoyi.materialarchive.domain.MaterialArchive;
 import com.ruoyi.materialarchive.service.IMaterialArchiveService;
+import com.ruoyi.materialarchive.service.impl.MaterialArchiveService;
 import com.ruoyi.system.service.ISysRoleService;
 import com.ruoyi.task.service.impl.TaskServiceImpl;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -41,6 +42,19 @@ public class MaterialArchiveController extends BaseController
 
     @Autowired
     private ISysRoleService sysRoleService;
+
+    @Autowired
+    private  MaterialArchiveService materialArchiveServiceFeishu;
+
+
+
+    private static final String APP_ID = "cli_a63bcf29c2f0100c";
+    private static final String APP_SECRET = "WlzYQT7KaEeEcqQScNeILcF3bDLV0TOp";
+
+    // 表格的 Token (对应 URL 中的 base_xxxx)
+    private static final String APP_TOKEN = "BtRssXvRTh7fpwtdEcOcVTe5nre";
+    // 数据表的 ID
+    private static final String TABLE_ID = "79efb8";
 
 
 
@@ -166,34 +180,29 @@ public class MaterialArchiveController extends BaseController
     @PostMapping
     public AjaxResult add(@RequestBody MaterialArchive materialArchive)
     {
+        // 1. 核心业务：写入数据库
         int result = materialArchiveService.insertMaterialArchive(materialArchive);
-        String username = SecurityUtils.getUsername();
-        String nickName = SecurityUtils.getLoginUser().getUser().getNickName();
-        if(result > 0){
-            String inventoryName = materialArchive.getInventoryName();
-            String inventoryCode = materialArchive.getInventoryCode();
-            String msg = "您收到了一条来自"+ nickName +"飞书物料管理档案维护的推送消息,存货编码为"+inventoryCode+",请及时前往测算平台进行档案维护(产品、成本、税率字段)，系统链接:http://yc.xajuzi.com/dataManagement/materialarchive";
-            //赵永霞维护成本价
-            TextMessage message = new TextMessage("27agc1f9",msg);
 
-            String twoMsg = "您收到了一条来自飞书业财平台的推送消息,存货名称为"+inventoryName+",请及时进行二手价维护，文档链接:https://h2rh5a414y.feishu.cn/sheets/EKMTsI8QXh603stpcTfcIiWEnef";
-            //李姝璇维护二手价
-            TextMessage message2 = new TextMessage("f1c5159f",twoMsg);
-            //李旗
-//            TextMessage message = new TextMessage("37gadf6e",msg);
-            materialArchiveService.sendMessage(message);
-            materialArchiveService.sendMessage(message2);
+        if (result > 0) {
+            // 2. 扩展业务：飞书同步 (不会阻塞或报错影响返回值)
+            String nickName = SecurityUtils.getLoginUser().getUser().getNickName();
 
-            //同步数据到毛利率规则维护表
+            materialArchiveServiceFeishu.processNewMaterialSync(
+                    materialArchive,
+                    nickName,
+                    materialArchiveService // 传入 Service 以便内部发送消息
+            );
+
+            // 3. 关联业务：触发后台任务
             taskServiceImpl.importPriceGrossMarginRule();
-
-            //同步数据到二手价规则维护表
             taskServiceImpl.importPriceControlRule();
 
             return toAjax(result);
-        }else {
+        } else {
             return AjaxResult.error("新增失败，请联系技术人员进行排查");
         }
+
+
 
     }
 

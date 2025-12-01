@@ -4,7 +4,6 @@ import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
 import com.ruoyi.approval.instance.domain.CostEstimationApprovalInstance;
 import com.ruoyi.approval.instance.service.ICostEstimationApprovalInstanceService;
-import com.ruoyi.common.IdGenerator;
 import com.ruoyi.common.annotation.Anonymous;
 import com.ruoyi.common.core.controller.BaseController;
 import com.ruoyi.common.core.domain.AjaxResult;
@@ -13,13 +12,10 @@ import com.ruoyi.common.utils.uuid.IdUtils;
 import com.ruoyi.feishu.service.FeishuApprovalService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
-
-import javax.persistence.Id;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -60,6 +56,7 @@ public class CostEstimationApprovalInstanceController extends BaseController {
 //    @Scheduled(cron = "0 0/5 * * * ?") // 每5分钟执行一次
     public void syncApprovalInstances() {
         String approvalCode = "3D43E545-7892-4BF4-B9B3-A681F2EA83F4";
+
         JSONObject result = approvalService.searchApprovalInstancesByCode(approvalCode);
         JSONArray instanceList = result.getJSONObject("data").getJSONArray("instance_list");
 
