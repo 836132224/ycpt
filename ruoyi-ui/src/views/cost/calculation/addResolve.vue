@@ -6,6 +6,13 @@
         style="flex: 1;overflow-y: auto;overflow-x: hidden;">
         <el-row :gutter="20">
           <el-col :span="6">
+            <el-form-item label="测算场景" prop="scene">
+              <el-select v-model.trim="form.scene" placeholder="请选择测算场景" clearable>
+                <el-option v-for="dict in scene" :key="dict.value" :label="dict.label" :value="dict.value"></el-option>
+              </el-select>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
             <el-form-item label="产品名称" prop="productName">
               <el-tooltip class="box-item" effect="customized" content="请填写产品注册或备案标准名称" placement="top">
                 <el-input v-model.trim="form.productName" placeholder="请输入产品名称" clearable />
@@ -89,13 +96,7 @@
               </el-select>
             </el-form-item>
           </el-col>
-          <el-col :span="6">
-            <el-form-item label="测算场景" prop="scene">
-              <el-select v-model.trim="form.scene" placeholder="请选择测算场景" clearable>
-                <el-option v-for="dict in scene" :key="dict.value" :label="dict.label" :value="dict.value"></el-option>
-              </el-select>
-            </el-form-item>
-          </el-col>
+
           <el-col :span="6">
             <el-form-item label="产品备注" prop="remark">
               <el-input v-model.trim="form.remark" type="textarea" placeholder="请输入产品备注" clearable />
@@ -293,9 +294,9 @@ const rules = ref({
   estimatedCost: [
     { validator: validateRoi, trigger: 'blur' }
   ],
-  costEstimationProductFileList: [
-    { required: true, message: "包装结构图不能为空", trigger: "change" }
-  ],
+  // costEstimationProductFileList: [
+  //   { required: true, message: "包装结构图不能为空", trigger: "change" }
+  // ],
   scene: [
     { required: true, message: "测算场景不能为空", trigger: "change" }
   ]

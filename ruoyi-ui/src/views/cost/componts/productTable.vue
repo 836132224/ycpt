@@ -1,7 +1,7 @@
 <template>
   <div>
     <el-table v-loading="loading" :data="productList" @selection-change="handleSelectionChange" row-key="id"
-      ref="tableRef" :height="height">
+      ref="tableRef" :height="height" border>
       <el-table-column type="selection" width="55" align="center" :reserve-selection="true" />
       <el-table-column :label="item.label" align="center" :prop="item.prop" :fixed="item.fixed"
         v-for="item in filteredColumns" :key="item.prop" :width="item.width">
@@ -35,15 +35,15 @@
       destroy-on-close>
       <imgLists v-model:fileList="prevList" v-model:prevType="prevType"></imgLists>
     </el-dialog>
-    <el-dialog title="历史测算链接" v-model="open" width="90%" append-to-body draggable destroy-on-close
+    <el-dialog title="历史测算链接关联列表" v-model="open" width="90%" append-to-body draggable destroy-on-close
       @close="open = false">
-      <reportFormsCompents ref="reportFormsRef" v-model:parentId="parentId" />
+      <viewProduct ref="reportFormsRef" v-model:parentId="parentId" />
     </el-dialog>
   </div>
 </template>
 <script setup>
 import imgLists from "./imgLists.vue";
-import reportFormsCompents from "./reportForm.vue";
+import viewProduct from "./viewProduct.vue";
 import useUserStore from '@/store/modules/user'
 const userStore = useUserStore();
 const { proxy } = getCurrentInstance();

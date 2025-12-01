@@ -27,7 +27,7 @@
       </el-row>
     </el-form>
     <el-table v-loading="loading" :data="productList" row-key="id" ref="tableRef" max-height="60vh"
-      @current-change="handleCurrentChange" highlight-current-row>
+      @current-change="handleCurrentChange" highlight-current-row border>
       <el-table-column :label="item.label" align="center" :props="item.props" :fixed="item.fixed"
         v-for="item in visibleTableProps" :key="item.id" :width="item.width" :show-overflow-tooltip="true">
         <template #default="scope">

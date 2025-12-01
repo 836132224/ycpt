@@ -6,7 +6,7 @@
       <el-table-column type="selection" width="55" align="center" :reserve-selection="true" />
       <el-table-column type="expand">
         <template #default="props">
-          <el-table :data="props.row.costEstimationProductList" :border="true" :span-method="objectSpanMethod">
+          <el-table :data="props.row.costEstimationProductList" :border="true" :span-method="objectSpanMethod" border>
             <el-table-column :label="item.label" align="center" :prop="item.prop" :fixed="item.fixed"
               show-overflow-tooltip v-for="item in filteredColumns" :key="item.prop" :width="item.width">
               <template #default="scope">
@@ -94,14 +94,14 @@
     <stepItem v-model:stepList="stepList" v-model:stepListOpen="stepListOpen"></stepItem>
     <el-dialog title="历史测算链接" v-model="open" width="90%" append-to-body draggable destroy-on-close
       @close="open = false">
-      <reportFormsCompents ref="reportFormsRef" v-model:parentId="parentId" />
+      <viewProduct ref="reportFormsRef" v-model:parentId="parentId" />
     </el-dialog>
   </div>
 </template>
 <script setup>
 import { watch } from "vue";
 import imgLists from "../componts/imgLists.vue";
-import reportFormsCompents from "./reportForm.vue";
+import viewProduct from "./viewProduct.vue";
 import stepItem from "../componts/stepItem.vue";
 import { getProcess } from "@/api/cost/index.js";
 import { parseTime } from "@/utils/ruoyi.js";
