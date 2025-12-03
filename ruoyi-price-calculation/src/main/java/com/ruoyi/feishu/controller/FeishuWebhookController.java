@@ -91,8 +91,9 @@ public class FeishuWebhookController {
             log.info("审批模版code {}, 审批单 {}, 状态变更为 {}, 操作人 {}", approvalCode, instanceCode, status, userId);
 
             if (approvalCode.equals(feishuConfig.getApprovalCode())) {
-                log.info("电商价格管理审批流");
+
                 JSONObject jsonObject = feishuApprovalService.getApprovalStatus(instanceCode);
+                log.info("电商价格管理审批流:{}", jsonObject);
                 JSONObject data = jsonObject.getJSONObject("data");
                 String approvalStatu = data.getString("status");
 
