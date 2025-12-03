@@ -7,6 +7,8 @@ import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.feishu.config.FeishuConfig;
 import com.ruoyi.feishu.dto.ApprovalBotMessageDTO;
 import com.ruoyi.feishu.dto.FeishuEvent;
+import com.ruoyi.feishu.enums.ApprovalStatus;
+import com.ruoyi.feishu.enums.FeishuStatusMapper;
 import com.ruoyi.feishu.service.FeishuApprovalService;
 import com.ruoyi.feishu.service.FeishuNewApprovalService;
 import com.ruoyi.feishu.service.impl.ApprovalAsyncService;
@@ -89,10 +91,14 @@ public class FeishuWebhookController {
             log.info("审批模版code {}, 审批单 {}, 状态变更为 {}, 操作人 {}", approvalCode, instanceCode, status, userId);
 
             if (approvalCode.equals(feishuConfig.getApprovalCode())) {
-                log.info("飞书审批流程11111111");
+                log.info("电商价格管理审批流");
+                JSONObject jsonObject = feishuApprovalService.getApprovalStatus(instanceCode);
+                JSONObject data = jsonObject.getJSONObject("data");
+                String approvalStatu = data.getString("status");
+
                 int approvalStatus;
                 String approvalResult = "未发起";
-                switch (status) {
+                switch (approvalStatu) {
                     case "PENDING":
                         approvalStatus = 2;
                         approvalResult = "进行中";
@@ -133,7 +139,7 @@ public class FeishuWebhookController {
                 // 更新审批状态 审批状态  0:未发起 1:已取消 2:审批中 3:已通过 4:已拒绝
                 priceMechanismFillingMainService.updateApprovalStatus(priceMechanismFillingMain);
                 log.info("审批状态更新成功: approvalProcessId={}, mechanismStatus={}, approvalResult={}",
-                        instanceCode, approvalStatus, approvalResult);
+                        instanceCode, approvalStatu, approvalResult);
 
                 // 3. 返回成功（HTTP 200）
                 response.put("code", 200);
