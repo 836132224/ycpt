@@ -58,6 +58,9 @@
     </div>
     <div class="center-board">
       <div class="action-bar">
+        <el-button icon="Plus" type="text" @click="handleForm">
+          保存
+        </el-button>
         <el-button icon="Download" type="primary" text @click="download">
           导出vue文件
         </el-button>
@@ -92,6 +95,21 @@
 
     <code-type-dialog v-model="dialogVisible" title="选择生成类型" :showFileName="showFileName" @confirm="generate" />
     <input id="copyNode" type="hidden">
+
+    <el-dialog :title="formTitle" v-model="formOpen" width="50%" append-to-body draggable destroy-on-close>
+      <el-form ref="formRef" :model="form" :rules="rules" label-width="80px">
+        <el-form-item label="表单名称" prop="formName">
+          <el-input v-model="form.formName" placeholder="请输入表单名称" />
+        </el-form-item>
+        <el-form-item label="备注" prop="remark">
+          <el-input v-model="form.remark" placeholder="请输入备注" />
+        </el-form-item>
+      </el-form>
+      <template #footer class="dialog-footer">
+        <el-button type="primary" @click="submitForm">确 定</el-button>
+        <el-button @click="cancel">取 消</el-button>
+      </template>
+    </el-dialog>
   </div>
 </template>
 
@@ -101,7 +119,8 @@ import ClipboardJS from 'clipboard'
 import beautifier from 'js-beautify'
 import logo from '@/assets/logo/logo.png'
 import { inputComponents, selectComponents, layoutComponents, formConf as formConfData } from '@/utils/generator/config'
-import { beautifierConf } from '@/utils/index'
+import { beautifierConf, titleCase, deepClone } from '@/utils/index'
+import { getForm, addForm, updateForm } from '@/api/workflow/form'
 import drawingDefalut from '@/utils/generator/drawingDefalut'
 import { makeUpHtml, vueTemplate, vueScript, cssStyle } from '@/utils/generator/html'
 import { makeUpJs } from '@/utils/generator/js'
@@ -115,6 +134,7 @@ import { onMounted, watch } from 'vue'
 
 const drawingList = ref(drawingDefalut)
 const { proxy } = getCurrentInstance()
+const router = useRouter()
 const dialogVisible = ref(false)
 const showFileName = ref(false)
 const operationType = ref('')
@@ -123,46 +143,69 @@ const activeData = ref(drawingDefalut[0])
 const activeId = ref(drawingDefalut[0].formId)
 const generateConf = ref(null)
 const formData = ref({})
+const formOpen = ref(false)
+const formTitle = ref('')
+const rules = ref({
+  formName: [{ required: true, message: '请输入表单名称', trigger: 'blur' }],
+})
 const formConf = ref(formConfData)
+const form = ref({
+  formId: null,
+  formName: null,
+  content: null,
+  remark: null
+})
 let oldActiveId
 let tempActiveData
 
-function activeFormItem(element) {
+function activeFormItem (element) {
   activeData.value = element
   activeId.value = element.formId
 }
-function copy() {
+function copy () {
   dialogVisible.value = true
   showFileName.value = false
   operationType.value = 'copy'
 }
-function download() {
+function download () {
   dialogVisible.value = true
   showFileName.value = true
   operationType.value = 'download'
 }
-function empty() {
+
+
+function handleForm () {
+  formData.value = {
+    ...formConf.value,
+    fields: deepClone(drawingList.value)
+  };
+  form.value.content = JSON.stringify(formData.value);
+  formOpen.value = true;
+  formTitle.value = "添加表单";
+
+}
+function empty () {
   proxy.$modal.confirm('确定要清空所有组件吗？', '提示', { type: 'warning' }).then(() => {
-      idGlobal.value = 100
-      drawingList.value = []
-    }
+    idGlobal.value = 100
+    drawingList.value = []
+  }
   )
 }
 
-function onEnd(obj, a) {
+function onEnd (obj, a) {
   if (obj.from !== obj.to) {
     activeData.value = tempActiveData
     activeId.value = idGlobal.value
   }
 }
 
-function addComponent(item) {
+function addComponent (item) {
   const clone = cloneComponent(item)
   drawingList.value.push(clone)
   activeFormItem(clone)
 }
 
-function cloneComponent(origin) {
+function cloneComponent (origin) {
   const clone = JSON.parse(JSON.stringify(origin))
   clone.formId = ++idGlobal.value
   clone.span = formConf.value.span
@@ -181,7 +224,7 @@ function cloneComponent(origin) {
   return tempActiveData
 }
 
-function drawingItemCopy(item, parent) {
+function drawingItemCopy (item, parent) {
   let clone = JSON.parse(JSON.stringify(item))
   clone = createIdAndKey(clone)
   parent.push(clone)
@@ -189,7 +232,7 @@ function drawingItemCopy(item, parent) {
 }
 
 
-function createIdAndKey(item) {
+function createIdAndKey (item) {
   item.formId = ++idGlobal.value
   item.renderKey = +new Date()
   if (item.layout === 'colFormItem') {
@@ -203,7 +246,7 @@ function createIdAndKey(item) {
   return item
 }
 
-function drawingItemDelete(index, parent) {
+function drawingItemDelete (index, parent) {
   parent.splice(index, 1)
   nextTick(() => {
     const len = drawingList.value.length
@@ -213,7 +256,7 @@ function drawingItemDelete(index, parent) {
   })
 }
 
-function tagChange(newTag) {
+function tagChange (newTag) {
   newTag = cloneComponent(newTag)
   newTag.vModel = activeData.value.vModel
   newTag.formId = activeId.value
@@ -232,7 +275,7 @@ function tagChange(newTag) {
 }
 
 
-function updateDrawingList(newTag, list) {
+function updateDrawingList (newTag, list) {
   const index = list.findIndex(item => item.formId === activeId.value)
   if (index > -1) {
     list.splice(index, 1, newTag)
@@ -242,7 +285,7 @@ function updateDrawingList(newTag, list) {
     })
   }
 }
-function generate(data) {
+function generate (data) {
   generateConf.value = data
   nextTick(() => {
     switch (operationType.value) {
@@ -258,19 +301,19 @@ function generate(data) {
   })
 }
 
-function execDownload(data) {
+function execDownload (data) {
   const codeStr = generateCode()
   const blob = new Blob([codeStr], { type: 'text/plain;charset=utf-8' })
   Download.saveAs(blob, data.fileName)
 }
 
-function execCopy(data) {
+function execCopy (data) {
   document.getElementById('copyNode').click()
 }
-function AssembleFormData() {
+function AssembleFormData () {
   formData.value = { fields: JSON.parse(JSON.stringify(drawingList.value)), ...formConf.value }
 }
-function generateCode() {
+function generateCode () {
   const { type } = generateConf.value
   AssembleFormData()
   const script = vueScript(makeUpJs(formData.value, type))
@@ -304,6 +347,39 @@ onMounted(() => {
     proxy.$modal.msgError('代码复制失败')
   })
 })
+function submitForm () {
+  proxy.$refs['formRef'].validate(valid => {
+    if (valid) {
+      if (form.value.formId != null) {
+        updateForm(form.value).then(response => {
+          proxy.$modal.msgSuccess("修改成功");
+        });
+      } else {
+        addForm(form.value).then(response => {
+          proxy.$modal.msgSuccess("新增成功");
+        });
+      }
+      resetForm()
+      drawingList.value = []
+      idGlobal.value = 100
+      formOpen.value = false;
+      router.go(-1)
+    }
+  })
+}
+function resetForm () {
+  form.value = {
+    formId: null,
+    formName: null,
+    content: null,
+    remark: null
+  }
+  proxy.$refs['formRef'].resetFields()
+}
+function cancel () {
+  formOpen.value = false
+  resetForm()
+}
 </script>
 
 <style lang='scss'>

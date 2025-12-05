@@ -66,8 +66,7 @@
           </template>
           <div style="margin-bottom: 10px;">待办事项：{{ list?.成本测算待审批数据?.length || 0 }} 条 </div>
           <div class="card-content">
-            <div v-for="item in list.成本测算待审批数据" :key="item.id" class="card-item"
-              @click="toPage('/cost/calculation', 'approvalNo', item)">
+            <div v-for="item in list.成本测算待审批数据" :key="item.id" class="card-item" @click="toCostPage(item)">
               <div style="width: 100%;overflow: hidden;white-space: nowrap;text-overflow: ellipsis;">
                 {{ item.nickName || '' }} {{ item.createTime ? " " + item.createTime : '' }} {{ item.productName ? " "
                   +
@@ -102,8 +101,7 @@
           </template>
           <div style="margin-bottom: 10px;">待办事项：{{ list?.TOB线下销售价格待审批数据?.length || 0 }} 条 </div>
           <div class="card-content">
-            <div v-for="item in list.TOB线下销售价格待审批数据" :key="item.id" class="card-item"
-              @click="toPage('/pricecontract/mechanism-item/mechanism/', '', item)">
+            <div v-for="item in list.TOB线下销售价格待审批数据" :key="item.id" class="card-item" @click="toPage(item)">
               <div style="width: 100%;overflow: hidden;white-space: nowrap;text-overflow: ellipsis;">
                 {{ item.nickName || '' }} {{ item.createTime ? " " + item.createTime : '' }} {{item.channel ? " "
                   +
@@ -167,20 +165,18 @@ function getDate () {
 }
 getDate()
 getList()
-function toPage (type, item, row) {
-  if (item) {
-    router.push({
-      path: type,
-      query: {
-        [item]: item === 'approvalNo' ? row[item] : row.id
-      }
-    })
-  } else {
-    router.push({
-      path: type + row.id,
-    })
-  }
-
+function toPage (row) {
+  router.push({
+    path: '/pricecontract/mechanism-item/mechanism/' + row.id,
+  })
+}
+function toCostPage (item) {
+  // router.push({
+  //   path: '/cost/calculation',
+  //   query: {
+  //     approvalNo: item.approvalNo
+  //   }
+  // })
 }
 </script>
 
