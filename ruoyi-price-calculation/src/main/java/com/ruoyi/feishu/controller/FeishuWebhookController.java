@@ -7,8 +7,6 @@ import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.feishu.config.FeishuConfig;
 import com.ruoyi.feishu.dto.ApprovalBotMessageDTO;
 import com.ruoyi.feishu.dto.FeishuEvent;
-import com.ruoyi.feishu.enums.ApprovalStatus;
-import com.ruoyi.feishu.enums.FeishuStatusMapper;
 import com.ruoyi.feishu.service.FeishuApprovalService;
 import com.ruoyi.feishu.service.FeishuNewApprovalService;
 import com.ruoyi.feishu.service.impl.ApprovalAsyncService;
