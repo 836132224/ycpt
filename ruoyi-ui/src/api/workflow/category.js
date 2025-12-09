@@ -3,7 +3,7 @@ import request from '@/utils/request'
 // 查询流程分类列表
 export function listCategory(query) {
   return request({
-    url: '/workflow/category/list',
+    url: 'http://172.16.13.9:8080/workflow/category/list',
     method: 'get',
     params: query
   })
@@ -12,7 +12,7 @@ export function listCategory(query) {
 // 查询流程分类列表
 export function listAllCategory(query) {
   return request({
-    url: '/workflow/category/listAll',
+    url: 'http://172.16.13.9:8080/workflow/category/listAll',
     method: 'get',
     params: query
   })
@@ -21,7 +21,7 @@ export function listAllCategory(query) {
 // 查询流程分类详细
 export function getCategory(categoryId) {
   return request({
-    url: '/workflow/category/' + categoryId,
+    url: 'http://172.16.13.9:8080/workflow/category/' + categoryId,
     method: 'get'
   })
 }
@@ -29,7 +29,7 @@ export function getCategory(categoryId) {
 // 新增流程分类
 export function addCategory(data) {
   return request({
-    url: '/workflow/category',
+    url: 'http://172.16.13.9:8080/workflow/category',
     method: 'post',
     data: data
   })
@@ -38,7 +38,7 @@ export function addCategory(data) {
 // 修改流程分类
 export function updateCategory(data) {
   return request({
-    url: '/workflow/category',
+    url: 'http://172.16.13.9:8080/workflow/category',
     method: 'put',
     data: data
   })
