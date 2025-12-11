@@ -1769,7 +1769,15 @@ public class PriceContractApplicationMainController extends BaseController {
                     son.setGrossMargin(null);
                     son.getParams().put("grossMargin", null);
                 }
+                //获取满足毛保要求的最低价格
+                BigDecimal minPriceForGmg = Optional.ofNullable(son.getMinPriceForGmg()).orElse(BigDecimal.ZERO);
+                //机制二手价合计
+                BigDecimal sonSecondHandPriceSum = Optional.ofNullable(son.getSecondHandPriceSum()).orElse(BigDecimal.ZERO);
+                //最低价与二手价差额
+                BigDecimal difference = minPriceForGmg.subtract(sonSecondHandPriceSum).setScale(2, RoundingMode.HALF_UP);
+                son.setDef2(String.valueOf(difference));
             }
+
         }
 
         return priceContractApplicationMain;
