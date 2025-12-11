@@ -370,6 +370,11 @@ const allColumns = [
     formatter: (v) => Number(v)?.toFixed(2)
   },
   {
+    label: '最低价与二手价差额', width: '100px', prop: 'def2', visible: { 2: true, 3: true, 1: true },
+    formatter: (v) => Number(v)?.toFixed(2)
+  },
+
+  {
     label: '二手价评估结果', width: '100px', prop: 'secondHandPriceEvaluation', visible: { 2: true, 3: true, 1: true },
     formatter: (v) => offline_result.value.find(item => item.value == v)?.label
   },
