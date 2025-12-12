@@ -77,4 +77,11 @@ public interface CostEstimationOutPackPriceMapper
      * @return 结果
      */
     public int deleteCostEstimationOutPackPriceByIds(Long[] ids);
+
+    /**
+     * 查询外材报价数量
+     * @param approvalDetailId
+     * @return
+     */
+    int selectCostEstimationInPackPriceByDetailId(String approvalDetailId);
 }

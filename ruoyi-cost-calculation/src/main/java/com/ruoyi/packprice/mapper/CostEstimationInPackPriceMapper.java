@@ -75,4 +75,12 @@ public interface CostEstimationInPackPriceMapper
     public int deleteCostEstimationInPackPriceByIds(Long[] ids);
 
     public int selectMaxDef1(String approvalDetailsId);
+
+    /**
+     * 根据详情id查询内包材报价
+     * @param approvalDetailId
+     * @return
+     */
+    int selectCostEstimationInPackPriceByDetailId(String approvalDetailId);
+
 }
