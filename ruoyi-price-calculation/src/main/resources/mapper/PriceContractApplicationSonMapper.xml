@@ -298,9 +298,9 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         set del_flag = '1',
         update_time = now()
         where
-        contract_application_main_id in
+        id in
         <foreach item="id" collection="array" open="(" separator="," close=")">
-            #{contractApplicationMainId}
+            #{id}
         </foreach>
     </delete>
 </mapper>
