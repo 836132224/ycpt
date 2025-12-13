@@ -1067,6 +1067,7 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
         CostEstimationApprovalDetailsFlow costEstimationApprovalDetailsFlow = new CostEstimationApprovalDetailsFlow();
         // 修复：为定时任务设置空的dataScope参数，避免数据权限过滤
         costEstimationApprovalDetailsFlow.getParams().put("dataScope", "");
+        log.info("消息推送:{}", costEstimationApprovalDetailsFlow);
         List<CostEstimationApprovalDetailsFlow> flowList = costEstimationApprovalDetailsFlowMapper.selectCostEstimationApprovalDetailsFlowList(costEstimationApprovalDetailsFlow);
         //2、筛选出配方确认、内包材报价、外包材报价、生产工时上报的数据
         List<CostEstimationApprovalDetailsFlow> filteredFlowList = flowList.stream()
