@@ -1102,24 +1102,32 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                     //根据明细id查询外包材和内包材
                     int inPackCount = costEstimationInPackPriceMapper.selectCostEstimationInPackPriceByDetailId(approvalDetail);
                     if (inPackCount <= 0 && approvalNode == 2){
-                        String msg =  "曹林超小伙伴," + "有新的成本测算内包材报价数据需填写，审批编号为："+  approvalNo +"请于" + submitTime + "前在业财平台填写并提交内包材报价！点击链接：" + generateMsgUrlByTime(userId) + "进行跳转";
+                        String msg =  "曹林超小伙伴,您有新的成本测算内包材报价待填写,审批编号为:" + approvalNo +"。请于"
+                                + submitTime + "前通过业财平台提交。点击链接：" + generateMsgUrlByTime(userId) +
+                                "进入系统操作。注意：请勿在飞书侧提交，否则结果无效。";
 //                        materialArchiveService.sendMessage(new TextMessage("37gadf6e", msg));
                         materialArchiveService.sendMessage(new TextMessage("5da572c3", msg));
                     }
                     int outPackCount = costEstimationOutPackPriceMapper.selectCostEstimationInPackPriceByDetailId(approvalDetail);
                     if (outPackCount <= 0 && approvalNode == 3){
-                        String msg =  "惠广义小伙伴," + "有新的成本测算外包材报价数据需填写，审批编号为："+  approvalNo +"请于" + submitTime + "前在业财平台填写并提交外包材报价！点击链接：" + generateMsgUrlByTime(userId) + "进行跳转";
+                        String msg =  "惠广义小伙伴,您有新的成本测算外包材报价待填写,审批编号为:" + approvalNo +"。请于"
+                                + submitTime + "前通过业财平台提交。点击链接：" + generateMsgUrlByTime(userId) +
+                                "进入系统操作。注意：请勿在飞书侧提交，否则结果无效。";
 //                        materialArchiveService.sendMessage(new TextMessage("37gadf6e", msg));
                         materialArchiveService.sendMessage(new TextMessage("774g35cb", msg));
                     }
                     if (approvalNode == 1){
-                        String msg = nickName + "小伙伴," + "有新的成本测算配方确认待处理，审批编号为："+  approvalNo +"请于" + submitTime + "前在业财平台提交配方确认结果！点击链接：" + generateMsgUrlByTime(userId) + "进行跳转";
+                        String msg = nickName + "小伙伴,您有新的成本测算配方确认待提交,审批编号为:" + approvalNo +"。请于"
+                                + submitTime + "前通过业财平台提交。点击链接：" + generateMsgUrlByTime(userId) +
+                                "进入系统操作。注意：请勿在飞书侧提交，否则结果无效。";
 //                        materialArchiveService.sendMessage(new TextMessage("37gadf6e", msg));
                         materialArchiveService.sendMessage(new TextMessage(userId, msg));
 
                     }
                     if (approvalNode == 4){
-                        String msg = nickName + "小伙伴," + "有新的成本测算生产工时上报待处理，审批编号为："+  approvalNo +"请于" + submitTime + "前在业财平台提交生产工时数据！点击链接：" + generateMsgUrlByTime(userId) + "进行跳转";
+                        String msg = nickName + "小伙伴,您有新的成本测算生产工时上报待提交,审批编号为:" + approvalNo +"。请于"
+                                + submitTime + "前通过业财平台提交。点击链接：" + generateMsgUrlByTime(userId) +
+                                "进入系统操作。注意：请勿在飞书侧提交，否则结果无效。";
 //                        materialArchiveService.sendMessage(new TextMessage("37gadf6e", msg));
                         materialArchiveService.sendMessage(new TextMessage(userId, msg));
                     }
