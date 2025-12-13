@@ -1104,7 +1104,7 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                     if (inPackCount <= 0 && approvalNode == 2){
                         String msg =  "曹林超小伙伴,您有新的成本测算内包材报价待填写,审批编号为:" + approvalNo +"。请于"
                                 + submitTime + "前通过业财平台提交。点击链接：" + generateMsgUrlByTime(userId) +
-                                "进入系统操作。注意：请勿在飞书侧提交，否则结果无效。";
+                                "进入系统操作。注意：请勿在飞书审批中直接提交，否则结果无效。";
 //                        materialArchiveService.sendMessage(new TextMessage("37gadf6e", msg));
                         materialArchiveService.sendMessage(new TextMessage("5da572c3", msg));
                     }
@@ -1112,14 +1112,14 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                     if (outPackCount <= 0 && approvalNode == 3){
                         String msg =  "惠广义小伙伴,您有新的成本测算外包材报价待填写,审批编号为:" + approvalNo +"。请于"
                                 + submitTime + "前通过业财平台提交。点击链接：" + generateMsgUrlByTime(userId) +
-                                "进入系统操作。注意：请勿在飞书侧提交，否则结果无效。";
+                                "进入系统操作。注意：请勿在飞书审批中直接提交，否则结果无效。";
 //                        materialArchiveService.sendMessage(new TextMessage("37gadf6e", msg));
                         materialArchiveService.sendMessage(new TextMessage("774g35cb", msg));
                     }
                     if (approvalNode == 1){
                         String msg = nickName + "小伙伴,您有新的成本测算配方确认待提交,审批编号为:" + approvalNo +"。请于"
                                 + submitTime + "前通过业财平台提交。点击链接：" + generateMsgUrlByTime(userId) +
-                                "进入系统操作。注意：请勿在飞书侧提交，否则结果无效。";
+                                "进入系统操作。注意：请勿在飞书审批中直接提交，否则结果无效。";
 //                        materialArchiveService.sendMessage(new TextMessage("37gadf6e", msg));
                         materialArchiveService.sendMessage(new TextMessage(userId, msg));
 
@@ -1127,7 +1127,7 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                     if (approvalNode == 4){
                         String msg = nickName + "小伙伴,您有新的成本测算生产工时上报待提交,审批编号为:" + approvalNo +"。请于"
                                 + submitTime + "前通过业财平台提交。点击链接：" + generateMsgUrlByTime(userId) +
-                                "进入系统操作。注意：请勿在飞书侧提交，否则结果无效。";
+                                "进入系统操作。注意：请勿在飞书审批中直接提交，否则结果无效。";
 //                        materialArchiveService.sendMessage(new TextMessage("37gadf6e", msg));
                         materialArchiveService.sendMessage(new TextMessage(userId, msg));
                     }
