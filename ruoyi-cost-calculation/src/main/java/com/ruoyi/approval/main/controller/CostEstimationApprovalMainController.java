@@ -90,7 +90,7 @@ public class CostEstimationApprovalMainController extends BaseController {
     private ICostEstimationApprovalInstanceDetailsService detailsService;
 
     /**
-     *  获取首页数据详情
+     * 获取首页数据详情
      */
     @GetMapping("/getIndexDetail")
     public AjaxResult getIndexDetail() {
@@ -181,13 +181,12 @@ public class CostEstimationApprovalMainController extends BaseController {
                 );
                 log.debug("准备重定向到: {}", targetUrl);
                 response.sendRedirect(targetUrl);
-            }
-            else if(roleKeys.contains("financialanalysismanager") || roleKeys.contains("cfo")) {
+            } else if (roleKeys.contains("financialanalysismanager") || roleKeys.contains("cfo")) {
                 log.info("财务分析主管或cfo");
                 //根据审批编号查询审批主数据
                 String approvalCode = costEstimationApprovalMainService.selectCostEstimationApprovalMainByApprovalNo(approvalNo);
                 // 财务分析主管跳转结果测算页面
-                if(config.getApprovalCodeNew().equals(approvalCode)){
+                if (config.getApprovalCodeNew().equals(approvalCode)) {
                     // 4. 构建重定向URL（双层编码确保飞书URL安全）
                     String targetUrl = String.format(
                             "https://applink.feishu.cn/client/web_url/open?app_id=" + config.getAppId() + "&url=%s",
@@ -200,7 +199,7 @@ public class CostEstimationApprovalMainController extends BaseController {
                             )
                     );
                     response.sendRedirect(targetUrl);
-                }else {
+                } else {
                     // 4. 构建重定向URL（双层编码确保飞书URL安全）
                     String targetUrl = String.format(
                             "https://applink.feishu.cn/client/web_url/open?app_id=" + config.getAppId() + "&url=%s",
@@ -216,11 +215,10 @@ public class CostEstimationApprovalMainController extends BaseController {
                     response.sendRedirect(targetUrl);
                 }
 
-            }
-            else {
+            } else {
                 String roleKey = roleKeys.get(0);
                 //配方确认
-                if (roleKey.equals("cost_formula") || roleKey.equals("sj_cost_formula")){
+                if (roleKey.equals("cost_formula") || roleKey.equals("sj_cost_formula")) {
                     //配方确认页面
                     String targetUrl = String.format(
                             "https://applink.feishu.cn/client/web_url/open?app_id=" + config.getAppId() + "&url=%s",
@@ -233,7 +231,7 @@ public class CostEstimationApprovalMainController extends BaseController {
                             )
                     );
                     response.sendRedirect(targetUrl);
-                }else if (roleKey.equals("cost_production_hours") || roleKey.equals("sj_cost_production_hours")){
+                } else if (roleKey.equals("cost_production_hours") || roleKey.equals("sj_cost_production_hours")) {
                     //生产工时上报
                     String targetUrl = String.format(
                             "https://applink.feishu.cn/client/web_url/open?app_id=" + config.getAppId() + "&url=%s",
@@ -246,7 +244,7 @@ public class CostEstimationApprovalMainController extends BaseController {
                             )
                     );
                     response.sendRedirect(targetUrl);
-                }else if (roleKey.equals("sj_in_pack_quotation") || roleKey.equals("in_pack_quotation")){
+                } else if (roleKey.equals("sj_in_pack_quotation") || roleKey.equals("in_pack_quotation")) {
                     //内包材审批
                     String targetUrl = String.format(
                             "https://applink.feishu.cn/client/web_url/open?app_id=" + config.getAppId() + "&url=%s",
@@ -259,7 +257,7 @@ public class CostEstimationApprovalMainController extends BaseController {
                             )
                     );
                     response.sendRedirect(targetUrl);
-                }else if (roleKey.equals("cost_out_pack_quotation") || roleKey.equals("sj_cost_out_pack_quotation")){
+                } else if (roleKey.equals("cost_out_pack_quotation") || roleKey.equals("sj_cost_out_pack_quotation")) {
                     //外包材审批
                     String targetUrl = String.format(
                             "https://applink.feishu.cn/client/web_url/open?app_id=" + config.getAppId() + "&url=%s",
@@ -272,7 +270,7 @@ public class CostEstimationApprovalMainController extends BaseController {
                             )
                     );
                     response.sendRedirect(targetUrl);
-                }else {
+                } else {
                     //其他人员跳转测算基本信息页面
                     String targetUrl = String.format(
                             "https://applink.feishu.cn/client/web_url/open?app_id=" + config.getAppId() + "&url=%s",
@@ -372,7 +370,6 @@ public class CostEstimationApprovalMainController extends BaseController {
      * @param dto 包含审批任务ID、操作人等信息
      */
     @PostMapping("/approve")
-    @Anonymous
     public AjaxResult approve(@RequestBody ApprovalRequestDto dto) {
         try {
             costEstimationApprovalMainService.approveTask(dto.getTaskId(), dto.getOperatorOpenId(), dto.getApprovalCode(),
@@ -385,6 +382,7 @@ public class CostEstimationApprovalMainController extends BaseController {
 
     /**
      * 审批提交接口
+     *
      * @param entity
      * @return
      */
@@ -470,14 +468,13 @@ public class CostEstimationApprovalMainController extends BaseController {
     }
 
 
-
     @PostMapping("/zyxApproval")
     public AjaxResult zyxApproval(@RequestBody CostEstimationApprovalMain costEstimationApprovalMain) {
         if (Objects.isNull(costEstimationApprovalMain)) {
             return AjaxResult.error("审批参数不能为空");
         }
         String type = costEstimationApprovalMain.getType();
-        if (StringUtils.isEmpty(type)){
+        if (StringUtils.isEmpty(type)) {
             return AjaxResult.error("请选择同意或拒绝");
         }
 
@@ -488,36 +485,35 @@ public class CostEstimationApprovalMainController extends BaseController {
         String approvalCodeNew = config.getApprovalCodeNewCB();
         String instanceCode = costEstimationApprovalTask.getInstanceCode();
         String status = costEstimationApprovalTask.getStatus();
-        if (!"PENDING".equals(status)){
+        if (!"PENDING".equals(status)) {
             throw new RuntimeException("此流程已提交，无需重复审批");
         }
         // type为0时，调用审批通过接口
-        if("0".equals(type)){
+        if ("0".equals(type)) {
             costEstimationApprovalMainService.approveTask(taskId, openId, approvalCodeNew, instanceCode);
             costEstimationApprovalMain.setApprovalStatus("1");
             int updateResult = costEstimationProductService.updateProductStatus(costEstimationApprovalMain);
-            if (updateResult > 0){
+            if (updateResult > 0) {
                 return AjaxResult.success();
-            }else {
+            } else {
                 return AjaxResult.error("审批失败,请联系财务信息部李旗");
             }
             // type为1时，调用审批拒绝接口
-        }else if("1".equals(type)){
+        } else if ("1".equals(type)) {
             costEstimationApprovalMainService.rejectTask(taskId, openId, approvalCodeNew, instanceCode);
             costEstimationApprovalMain.setApprovalStatus("2");
             int updateResult = costEstimationProductService.updateProductStatus(costEstimationApprovalMain);
-            if (updateResult > 0){
+            if (updateResult > 0) {
                 return AjaxResult.success();
-            }else {
+            } else {
                 return AjaxResult.error("审批失败,请联系财务信息部李旗");
             }
-        }else {
+        } else {
             return AjaxResult.error("请选择同意或拒绝");
         }
 
 
     }
-
 
 
     /**
@@ -529,19 +525,19 @@ public class CostEstimationApprovalMainController extends BaseController {
     @GetMapping("/getProcess")
     @Anonymous
     public AjaxResult getProcess(String instanceCode) {
-        if (StringUtils.isEmpty(instanceCode)){
+        if (StringUtils.isEmpty(instanceCode)) {
             return AjaxResult.error("请输入审批实例编号");
         }
         CostEstimationApprovalInstanceDetail detail = detailsService.selectApprovalData(instanceCode);
         String approvalCode = detail.getApprovalCode();
-        if(config.getApprovalCodeNew().equals(approvalCode)){
+        if (config.getApprovalCodeNew().equals(approvalCode)) {
             List<ApprovalProcessVo> process = costEstimationApprovalMainService.getProcess(instanceCode);
             // 使用 Java 8 Stream API 进行排序
             List<ApprovalProcessVo> sortedProcess = process.stream()
                     .sorted(Comparator.comparingInt(ApprovalProcessVo::getNumber))
                     .collect(Collectors.toList());
             return AjaxResult.success(sortedProcess);
-        }else {
+        } else {
             List<ApprovalProcessVo> process = costEstimationApprovalMainService.getNewProgress(instanceCode);
             return AjaxResult.success(process);
         }
