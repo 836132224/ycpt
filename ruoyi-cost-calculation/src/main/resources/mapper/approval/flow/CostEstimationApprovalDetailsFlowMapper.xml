@@ -23,6 +23,7 @@
         <result property="def3"    column="def3"    />
         <result property="def4"    column="def4"    />
         <result property="def5"    column="def5"    />
+        <result property="fillStatus"    column="fill_status"    />
     </resultMap>
 
     <sql id="selectCostEstimationApprovalDetailsFlowVo">
@@ -45,7 +46,8 @@
         ceadf.def2,
         ceadf.def3,
         ceadf.def4,
-        ceadf.def5
+        ceadf.def5,
+        ceadf.fill_status
         FROM
         cost_estimation_approval_details_flow ceadf
     </sql>
@@ -109,7 +111,8 @@
         ceadf.def2,
         ceadf.def3,
         ceadf.def4,
-        ceadf.def5
+        ceadf.def5,
+        ceadf.fill_status
         FROM
         cost_estimation_approval_details_flow ceadf
         where 1=1
@@ -186,7 +189,8 @@
         update_time as updateTime,
         del_flag as delFlag,
         def1 as def1,
-        def2 as def2
+        def2 as def2,
+        fill_status as fillStatus
         from cost_estimation_approval_details_flow
         where 1=1 and del_flag = '0' and approval_status = '0'
     </select>
@@ -208,7 +212,8 @@
         ceadf.def2,
         ceadf.def3,
         ceadf.def4,
-        ceadf.def5
+        ceadf.def5,
+        ceadf.fill_status
         from cost_estimation_approval_details_flow ceadf
         where 1=1 and del_flag = '0'
         and approval_details_id = #{approvalDetailsId}
@@ -227,7 +232,8 @@
         ceadf.create_by,
         ceadf.update_by,
         ceadf.update_time,
-        ceadf.del_flag
+        ceadf.del_flag,
+        ceadf.fill_status
         from cost_estimation_approval_details_flow ceadf
         where 1=1
         and ceadf.del_flag = '0'
@@ -257,6 +263,7 @@
             <if test="def3 != null and def3 != ''">def3,</if>
             <if test="def4 != null and def4 != ''">def4,</if>
             <if test="def5 != null and def5 != ''">def5,</if>
+            <if test="fillStatus != null">fill_status,</if>
         </trim>
         <trim prefix="values (" suffix=")" suffixOverrides=",">
             <if test="id != null">#{id},</if>
@@ -277,11 +284,14 @@
             <if test="def3 != null and def3 != ''">#{def3},</if>
             <if test="def4 != null and def4 != ''">#{def4},</if>
             <if test="def5 != null and def5 != ''">#{def5},</if>
+            <if test="fillStatus != null">#{fillStatus},</if>
         </trim>
     </insert>
     <insert id="batchInsert" parameterType="java.util.List">
         INSERT INTO cost_estimation_approval_details_flow
-        (id, create_time, approval_details_id, approval_node, login_name, has_sure, reason, approval_status, approval_remark, create_by, update_by, update_time, def1, def2, def3, def4, def5)
+        (id, create_time, approval_details_id, approval_node, login_name, has_sure, reason,
+        approval_status, approval_remark, create_by, update_by, update_time, def1, def2, def3,
+        def4, def5, fill_status)
         VALUES
         <foreach collection="list" item="flow" separator=",">
             (
@@ -301,7 +311,8 @@
             ifnull(#{flow.def2},''),
             ifnull(#{flow.def3},''),
             ifnull(#{flow.def4},''),
-            ifnull(#{flow.def5},'')
+            ifnull(#{flow.def5},''),
+            ifnull(#{flow.fillStatus},'')
             )
         </foreach>
     </insert>
@@ -326,6 +337,7 @@
             <if test="def3 != null and def3 != ''">def3 = #{def3},</if>
             <if test="def4 != null and def4 != ''">def4 = #{def4},</if>
             <if test="def5 != null and def5 != ''">def5 = #{def5},</if>
+            <if test="fillStatus != null">fill_status = #{fillStatus},</if>
         </trim>
         where id = #{id}
     </update>
@@ -356,4 +368,14 @@
         where approval_details_id = #{approvalDetailsId}
         and login_name = #{loginName}
     </update>
+    <update id="batchUpdateFillStatusByDetailIdAndLoginName">
+        UPDATE cost_estimation_approval_details_flow
+        SET fill_status = '1'
+        WHERE
+        <foreach collection="list" item="flow" separator=" OR ">
+            (id = #{flow.id} AND login_name = #{flow.loginName})
+        </foreach>
+    </update>
+
+
 </mapper>

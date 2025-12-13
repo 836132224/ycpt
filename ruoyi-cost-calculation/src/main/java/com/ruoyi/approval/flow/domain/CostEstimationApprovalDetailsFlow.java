@@ -71,7 +71,18 @@ public class CostEstimationApprovalDetailsFlow extends BaseEntity
     @Excel(name = "预留字段5")
     private String def5;
 
-    public void setId(Long id) 
+    /** 填写状态 */
+    private String fillStatus;
+
+    public String getFillStatus() {
+        return fillStatus;
+    }
+
+    public void setFillStatus(String fillStatus) {
+        this.fillStatus = fillStatus;
+    }
+
+    public void setId(Long id)
     {
         this.id = id;
     }
