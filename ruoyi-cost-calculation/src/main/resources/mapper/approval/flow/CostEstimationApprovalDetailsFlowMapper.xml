@@ -240,6 +240,31 @@
         and ceadf.approval_details_id = #{approvalDetailsId}
         and ceadf.login_name = #{loginName}
     </select>
+    <select id="selectList" resultType="com.ruoyi.approval.flow.domain.CostEstimationApprovalDetailsFlow">
+        SELECT
+        ceadf.id as id,
+        ceadf.create_time  as createTime,
+        ceadf.approval_details_id as approvalDetailsId,
+        ceadf.approval_node as approvalNode,
+        ceadf.login_name as loginName,
+        ceadf.has_sure as hasSure,
+        ceadf.reason as reason,
+        ceadf.approval_status as approvalStatus,
+        ceadf.approval_remark as approvalRemark,
+        ceadf.create_by as createBy,
+        ceadf.update_by as updateBy,
+        ceadf.update_time as updateTime,
+        ceadf.del_flag as delFlag,
+        ceadf.def1 as def1,
+        ceadf.def2 as def2,
+        ceadf.def3 as def3,
+        ceadf.def4 as def4,
+        ceadf.def5 as def5,
+        ceadf.fill_status as fillStatus
+        FROM
+        cost_estimation_approval_details_flow ceadf
+        where del_flag = '0'
+    </select>
 
 
     <insert id="insertCostEstimationApprovalDetailsFlow" parameterType="CostEstimationApprovalDetailsFlow">

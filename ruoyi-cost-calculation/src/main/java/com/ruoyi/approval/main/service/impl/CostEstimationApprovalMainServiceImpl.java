@@ -1063,12 +1063,9 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
 
     @Override
     public void sendMsgByTime() {
-        //1、获取人员确认表的数据创建时间、loginName、审批状态
-        CostEstimationApprovalDetailsFlow costEstimationApprovalDetailsFlow = new CostEstimationApprovalDetailsFlow();
-        // 修复：为定时任务设置空的dataScope参数，避免数据权限过滤
-        costEstimationApprovalDetailsFlow.getParams().put("dataScope", "");
-        log.info("消息推送:{}", costEstimationApprovalDetailsFlow);
-        List<CostEstimationApprovalDetailsFlow> flowList = costEstimationApprovalDetailsFlowMapper.selectCostEstimationApprovalDetailsFlowList(costEstimationApprovalDetailsFlow);
+
+        List<CostEstimationApprovalDetailsFlow> flowList = costEstimationApprovalDetailsFlowMapper.selectList();
+        log.info("消息推送:{}", flowList);
         //2、筛选出配方确认、内包材报价、外包材报价、生产工时上报的数据
         List<CostEstimationApprovalDetailsFlow> filteredFlowList = flowList.stream()
                 .filter(flow -> flow.getApprovalNode() != null &&

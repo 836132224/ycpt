@@ -98,4 +98,5 @@ public interface CostEstimationApprovalDetailsFlowMapper
      */
     int batchUpdateFillStatusByDetailIdAndLoginName(List<CostEstimationApprovalDetailsFlow> flowList);
 
+    List<CostEstimationApprovalDetailsFlow> selectList();
 }
