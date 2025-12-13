@@ -1065,6 +1065,8 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
     public void sendMsgByTime() {
         //1、获取人员确认表的数据创建时间、loginName、审批状态
         CostEstimationApprovalDetailsFlow costEstimationApprovalDetailsFlow = new CostEstimationApprovalDetailsFlow();
+        // 修复：为定时任务设置空的dataScope参数，避免数据权限过滤
+        costEstimationApprovalDetailsFlow.getParams().put("dataScope", "");
         List<CostEstimationApprovalDetailsFlow> flowList = costEstimationApprovalDetailsFlowMapper.selectCostEstimationApprovalDetailsFlowList(costEstimationApprovalDetailsFlow);
         //2、筛选出配方确认、内包材报价、外包材报价、生产工时上报的数据
         List<CostEstimationApprovalDetailsFlow> filteredFlowList = flowList.stream()
@@ -1108,7 +1110,7 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                     int outPackCount = costEstimationOutPackPriceMapper.selectCostEstimationInPackPriceByDetailId(approvalDetail);
                     if (outPackCount <= 0 && approvalNode == 3){
                         String msg =  "惠广义小伙伴," + "有新的成本测算外包材报价数据需填写，审批编号为："+  approvalNo +"请于" + submitTime + "前在业财平台填写并提交外包材报价！点击链接：" + generateMsgUrl(approvalNo) + "进行跳转";
-                        materialArchiveService.sendMessage(new TextMessage("3a5aae6d", msg));
+                        materialArchiveService.sendMessage(new TextMessage("37gadf6e", msg));
                     }
                     if (approvalNode == 1){
                         String msg = nickName + "小伙伴," + "有新的成本测算配方确认待处理，审批编号为："+  approvalNo +"请于" + submitTime + "前在业财平台提交配方确认结果！点击链接：" + generateMsgUrl(approvalNo) + "进行跳转";
