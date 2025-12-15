@@ -12,10 +12,10 @@
       </a>
       <el-scrollbar class="right-scrollbar">
         <!-- 组件属性 -->
-        <el-form v-show="currentTab === 'field' && showField" size="default" label-width="90px" label-position="top"
-          style="">
+        <el-form v-show="currentTab === 'field' && showField" label-width="90px" label-position="top" style="">
           <el-form-item v-if="activeData.changeTag" label="组件类型">
-            <el-select v-model="activeData.tagIcon" placeholder="请选择组件类型" :style="{ width: '100%' }" @change="tagChange">
+            <el-select v-model="activeData.tagIcon" placeholder="请选择组件类型" :style="{ width: '100%' }"
+              @change="tagChange">
               <el-option-group v-for="group in tagList" :key="group.label" :label="group.label">
                 <el-option v-for="item in group.options" :key="item.label" :label="item.label" :value="item.tagIcon">
                   <svg-icon class="node-icon" :icon-class="item.tagIcon" style="margin-right: 10px;" />
@@ -56,9 +56,9 @@
           </el-form-item>
           <el-form-item v-if="activeData.align !== undefined" label="垂直排列">
             <el-radio-group v-model="activeData.align">
-              <el-radio-button label="top" />
-              <el-radio-button label="middle" />
-              <el-radio-button label="bottom" />
+              <el-radio-button value="top" />
+              <el-radio-button value="middle" />
+              <el-radio-button value="bottom" />
             </el-radio-group>
           </el-form-item>
           <el-form-item v-if="activeData.labelWidth !== undefined" label="标签宽度">
@@ -126,10 +126,10 @@
           </el-form-item>
           <el-form-item v-if="activeData.tag === 'el-input-number'" label="按钮位置">
             <el-radio-group v-model="activeData['controls-position']">
-              <el-radio-button label="">
+              <el-radio-button value="">
                 默认
               </el-radio-button>
-              <el-radio-button label="right">
+              <el-radio-button value="right">
                 右侧
               </el-radio-button>
             </el-radio-group>
@@ -188,14 +188,14 @@
             <el-input v-model="activeData.action" placeholder="请输入上传地址" clearable />
           </el-form-item>
           <el-form-item v-if="activeData['list-type'] !== undefined" label="列表类型">
-            <el-radio-group v-model="activeData['list-type']" size="small">
-              <el-radio-button label="text">
+            <el-radio-group v-model="activeData['list-type']">
+              <el-radio-button value="text">
                 text
               </el-radio-button>
-              <el-radio-button label="picture">
+              <el-radio-button value="picture">
                 picture
               </el-radio-button>
-              <el-radio-button label="picture-card">
+              <el-radio-button value="picture-card">
                 picture-card
               </el-radio-button>
             </el-radio-group>
@@ -222,9 +222,8 @@
                   <div class="select-line-icon option-drag">
                     <i class="el-icon-s-operation" />
                   </div>
-                  <el-input v-model="element.label" placeholder="选项名" size="small" />
-                  <el-input placeholder="选项值" size="small" :value="element.value"
-                    @input="setOptionValue(element, $event)" />
+                  <el-input v-model="element.label" placeholder="选项名" />
+                  <el-input placeholder="选项值" :value="element.value" @input="setOptionValue(element, $event)" />
                   <div class="close-btn select-line-icon" @click="activeData.options.splice(index, 1)">
                     <el-icon>
                       <Remove />
@@ -245,11 +244,11 @@
           <template v-if="['el-cascader'].indexOf(activeData.tag) > -1">
             <el-divider>选项</el-divider>
             <el-form-item label="数据类型">
-              <el-radio-group v-model="activeData.dataType" size="small">
-                <el-radio-button label="dynamic">
+              <el-radio-group v-model="activeData.dataType">
+                <el-radio-button value="dynamic">
                   动态数据
                 </el-radio-button>
-                <el-radio-button label="static">
+                <el-radio-button value="static">
                   静态数据
                 </el-radio-button>
               </el-radio-group>
@@ -280,10 +279,10 @@
 
           <el-form-item v-if="activeData.optionType !== undefined" label="选项样式">
             <el-radio-group v-model="activeData.optionType">
-              <el-radio-button label="default">
+              <el-radio-button value="default">
                 默认
               </el-radio-button>
-              <el-radio-button label="button">
+              <el-radio-button value="button">
                 按钮
               </el-radio-button>
             </el-radio-group>
@@ -319,22 +318,6 @@
               <el-option v-for="(item, index) in colorFormatOptions" :key="index" :label="item.label"
                 :value="item.value" />
             </el-select>
-          </el-form-item>
-          <el-form-item v-if="activeData.size !== undefined &&
-            (activeData.optionType === 'button' ||
-              activeData.border ||
-              activeData.tag === 'el-color-picker')" label="选项尺寸">
-            <el-radio-group v-model="activeData.size">
-              <el-radio-button label="large">
-                较大
-              </el-radio-button>
-              <el-radio-button label="default">
-                默认
-              </el-radio-button>
-              <el-radio-button label="small">
-                较小
-              </el-radio-button>
-            </el-radio-group>
           </el-form-item>
           <el-form-item v-if="activeData['show-word-limit'] !== undefined" label="输入统计">
             <el-switch v-model="activeData['show-word-limit']" />
@@ -425,28 +408,15 @@
           <el-form-item label="校验模型">
             <el-input v-model="formConf.formRules" placeholder="请输入校验模型" />
           </el-form-item>
-          <el-form-item label="表单尺寸">
-            <el-radio-group v-model="formConf.size">
-              <el-radio-button label="large">
-                较大
-              </el-radio-button>
-              <el-radio-button label="default">
-                默认
-              </el-radio-button>
-              <el-radio-button label="small">
-                较小
-              </el-radio-button>
-            </el-radio-group>
-          </el-form-item>
           <el-form-item label="标签对齐">
             <el-radio-group v-model="formConf.labelPosition">
-              <el-radio-button label="left">
+              <el-radio-button value="left">
                 左对齐
               </el-radio-button>
-              <el-radio-button label="right">
+              <el-radio-button value="right">
                 右对齐
               </el-radio-button>
-              <el-radio-button label="top">
+              <el-radio-button value="top">
                 顶部对齐
               </el-radio-button>
             </el-radio-group>
@@ -586,7 +556,7 @@ const data = reactive({
     }
   ],
   layoutTreeProps: {
-    label(data, node) {
+    label (data, node) {
       return data.componentName || `${data.label}: ${data.vModel}`
     }
   }
@@ -619,26 +589,26 @@ const tagList = ref([
 
 const emit = defineEmits(['tag-change'])
 
-function addReg() {
+function addReg () {
   props.activeData.regList.push({
     pattern: '',
     message: ''
   })
 }
-function addSelectItem() {
+function addSelectItem () {
   props.activeData.options.push({
     label: '',
     value: ''
   })
 }
 
-function addTreeItem() {
+function addTreeItem () {
   ++proxy.idGlobal
   dialogVisible.value = true
   currentNode.value = props.activeData.options
 }
 
-function renderContent(h, { node, data, store }) {
+function renderContent (h, { node, data, store }) {
   return h('div', {
     class: "custom-tree-node"
   }, [
@@ -667,27 +637,27 @@ function renderContent(h, { node, data, store }) {
     ])
   ])
 }
-function append(data) {
+function append (data) {
   if (!data.children) {
     data.children = []
   }
   dialogVisible.value = true
   currentNode.value = data.children
 }
-function remove(node, data) {
+function remove (node, data) {
   const { parent } = node
   const children = parent.data.children || parent.data
   const index = children.findIndex(d => d.id === data.id)
   children.splice(index, 1)
 }
-function addNode(data) {
+function addNode (data) {
   currentNode.value.push(data)
 }
 
-function setOptionValue(item, val) {
+function setOptionValue (item, val) {
   item.value = isNumberStr(val) ? +val : val
 }
-function setDefaultValue(val) {
+function setDefaultValue (val) {
   if (Array.isArray(val)) {
     return val.join(',')
   }
@@ -700,7 +670,7 @@ function setDefaultValue(val) {
   return val
 }
 
-function onDefaultValueInput(str) {
+function onDefaultValueInput (str) {
   if (Array.isArray(props.activeData.defaultValue)) {
     // 数组
     props.activeData.defaultValue = str.split(',').map(val => (isNumberStr(val) ? +val : val))
@@ -713,7 +683,7 @@ function onDefaultValueInput(str) {
   }
 }
 
-function onSwitchValueInput(val, name) {
+function onSwitchValueInput (val, name) {
   if (['true', 'false'].indexOf(val) > -1) {
     props.activeData[name] = JSON.parse(val)
   } else {
@@ -721,53 +691,53 @@ function onSwitchValueInput(val, name) {
   }
 }
 
-function setTimeValue(val, type) {
+function setTimeValue (val, type) {
   const valueFormat = type === 'week' ? dateTimeFormat.date : val
   props.activeData.defaultValue = null
   props.activeData['value-format'] = valueFormat
   props.activeData.format = val
 }
 
-function spanChange(val) {
+function spanChange (val) {
   props.formConf.span = val
 }
 
-function multipleChange(val) {
+function multipleChange (val) {
   props.activeData.defaultValue = val ? [] : ''
 }
 
-function dateTypeChange(val) {
+function dateTypeChange (val) {
   setTimeValue(dateTimeFormat[val], val)
 }
 
-function rangeChange(val) {
+function rangeChange (val) {
   props.activeData.defaultValue = val ? [props.activeData.min, props.activeData.max] : props.activeData.min
 }
 
-function rateTextChange(val) {
+function rateTextChange (val) {
   if (val) props.activeData['show-score'] = false
 }
 
-function rateScoreChange(val) {
+function rateScoreChange (val) {
   if (val) props.activeData['show-text'] = false
 }
 
-function colorFormatChange(val) {
+function colorFormatChange (val) {
   props.activeData.defaultValue = null
   props.activeData['show-alpha'] = val.indexOf('a') > -1
   props.activeData.renderKey = +new Date() // 更新renderKey,重新渲染该组件
 }
 
-function openIconsDialog(model) {
+function openIconsDialog (model) {
   iconsVisible.value = true
   currentIconModel.value = model
 }
 
-function setIcon(val) {
+function setIcon (val) {
   props.activeData[currentIconModel.value] = val
 }
 
-function tagChange(tagIcon) {
+function tagChange (tagIcon) {
   let target = inputComponents.find(item => item.tagIcon === tagIcon)
   if (!target) target = selectComponents.find(item => item.tagIcon === tagIcon)
   emit('tag-change', target)

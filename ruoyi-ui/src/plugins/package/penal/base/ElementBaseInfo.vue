@@ -1,13 +1,9 @@
 <template>
   <div class="panel-tab__content">
-    <el-form size="mini" label-width="90px" @submit.native.prevent>
+    <el-form label-width="90px" @submit.native.prevent>
       <el-form-item label="ID">
-        <el-input
-          v-model="elementBaseInfo.id"
-          :disabled="idEditDisabled || elementBaseInfo.$type === 'bpmn:Process'"
-          clearable
-          @change="updateBaseInfo('id')"
-        />
+        <el-input v-model="elementBaseInfo.id" :disabled="idEditDisabled || elementBaseInfo.$type === 'bpmn:Process'"
+          clearable @change="updateBaseInfo('id')" />
       </el-form-item>
       <el-form-item label="名称">
         <el-input v-model="elementBaseInfo.name" clearable @change="updateBaseInfo('name')" />
@@ -18,7 +14,8 @@
           <el-input v-model="elementBaseInfo.versionTag" clearable @change="updateBaseInfo('versionTag')" />
         </el-form-item>
         <el-form-item label="可执行">
-          <el-switch v-model="elementBaseInfo.isExecutable" active-text="是" inactive-text="否" @change="updateBaseInfo('isExecutable')" />
+          <el-switch v-model="elementBaseInfo.isExecutable" active-text="是" inactive-text="否"
+            @change="updateBaseInfo('isExecutable')" />
         </el-form-item>
       </template>
     </el-form>
@@ -36,7 +33,7 @@ export default {
       default: true
     }
   },
-  data() {
+  data () {
     return {
       elementBaseInfo: {},
     };
@@ -44,7 +41,7 @@ export default {
   watch: {
     businessObject: {
       immediate: false,
-      handler: function(val) {
+      handler: function (val) {
         if (val) {
           this.$nextTick(() => this.resetBaseInfo());
         }
@@ -52,11 +49,11 @@ export default {
     }
   },
   methods: {
-    resetBaseInfo() {
+    resetBaseInfo () {
       this.bpmnElement = window?.bpmnInstances?.bpmnElement;
       this.elementBaseInfo = JSON.parse(JSON.stringify(this.bpmnElement.businessObject));
     },
-    updateBaseInfo(key) {
+    updateBaseInfo (key) {
       const attrObj = Object.create(null);
       attrObj[key] = this.elementBaseInfo[key];
       if (key === "id") {
@@ -69,7 +66,7 @@ export default {
       }
     }
   },
-  beforeDestroy() {
+  beforeDestroy () {
     this.bpmnElement = null;
   }
 };

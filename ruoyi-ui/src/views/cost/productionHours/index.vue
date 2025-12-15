@@ -31,7 +31,7 @@
       <template #productColumn="{ innerRow, outerRow }">
         <div v-if="outerRow.def2 == 1">
           <el-button link type="primary" @click="handleAddQuote(innerRow)"
-            v-if="outerRow.approvalStatus != 3 && outerRow.approvalStatus != 2 && JSON.parse(innerRow.def3).approvalStatus != 1"
+            v-if="outerRow.approvalStatus != 3 && outerRow.approvalStatus != 2 && innerRow.def3 && JSON.parse(innerRow.def3).approvalStatus != 1"
             v-hasPermi="['cost:flow:edit']">工时上报</el-button>
         </div>
       </template>
@@ -59,8 +59,8 @@
         <el-col :span="12">计量单位&nbsp;&nbsp;&nbsp;&nbsp;{{ packPriceList.baseUnit }}</el-col>
       </el-row>
       <el-radio-group v-model="packPriceList.hasSure" class="ml-4">
-        <el-radio label="0" size="large">是</el-radio>
-        <el-radio label="1" size="large">否</el-radio>
+        <el-radio value="0" size="large">是</el-radio>
+        <el-radio value="1" size="large">否</el-radio>
       </el-radio-group>
       <template #footer>
         <span class="dialog-footer">

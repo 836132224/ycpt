@@ -31,11 +31,11 @@
       <el-table-column label="表单名称" align="center" prop="formName" />
       <el-table-column label="备注" align="center" prop="remark" />
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
-        <template slot-scope="scope">
-          <el-button type="text" icon="View" @click="handleDetail(scope.row)">详情</el-button>
-          <el-button type="text" icon="Edit" @click="handleUpdate(scope.row)"
+        <template #default="scope">
+          <el-button type="primary" link @click="handleDetail(scope.row)">详情</el-button>
+          <el-button type="primary" link @click="handleUpdate(scope.row)"
             v-hasPermi="['workflow:form:edit']">修改</el-button>
-          <el-button type="text" icon="Delete" @click="handleDelete(scope.row)"
+          <el-button type="primary" link @click="handleDelete(scope.row)"
             v-hasPermi="['workflow:form:remove']">删除</el-button>
         </template>
       </el-table-column>
@@ -45,7 +45,7 @@
       v-model:limit="queryParams.pageSize" @pagination="getList" />
 
     <!-- 添加或修改流程表单对话框 -->
-    <el-dialog :title="title" :visible.sync="open" width="500px" append-to-body>
+    <el-dialog :title="title" v-model="open" width="500px" append-to-body>
       <el-form ref="form" :model="form" :rules="rules" label-width="80px">
         <el-form-item label="表单名称" prop="formName">
           <el-input v-model="form.formName" placeholder="请输入表单名称" />
@@ -64,7 +64,7 @@
     </el-dialog>
 
     <!--表单配置详情-->
-    <el-dialog :title="formTitle" :visible.sync="formConfOpen" width="60%" append-to-body>
+    <el-dialog :title="formTitle" v-model="formConfOpen" width="60%" append-to-body>
       <div class="test-form">
         <parser :key="new Date().getTime()" :form-conf="formConf" />
       </div>
@@ -101,7 +101,7 @@ const queryParams = ref({
 const form = ref({})
 // 表单校验
 const rules = ref({})
-// getList();
+getList();
 
 
 
@@ -153,6 +153,8 @@ function handleSelectionChange (selection) {
 function handleDetail (row) {
   formConfOpen.value = true;
   formTitle.value = "流程表单配置详细";
+  console.log(JSON.parse(row.content));
+
   formConf.value = JSON.parse(row.content)
 }
 /** 新增按钮操作 */
@@ -171,7 +173,7 @@ function handleUpdate (row) {
   //   this.open = true;
   //   this.title = "修改流程表单";
   // });
-  router.push({ path: '/tool/build/index', query: { formId: row.formId } })
+  router.push({ path: '/tool/build', query: { formId: row.formId } })
 }
 /** 提交按钮 */
 function submitForm () {

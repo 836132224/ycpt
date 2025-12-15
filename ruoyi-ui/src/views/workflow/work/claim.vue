@@ -10,14 +10,14 @@
           :default-time="['00:00:00', '23:59:59']"></el-date-picker>
       </el-form-item>
       <el-form-item>
-        <el-button type="primary" icon="el-icon-search" @click="handleQuery">搜索</el-button>
-        <el-button icon="el-icon-refresh" @click="resetQuery">重置</el-button>
+        <el-button type="primary" icon="Search" @click="handleQuery">搜索</el-button>
+        <el-button icon="Refresh" @click="resetQuery">重置</el-button>
       </el-form-item>
     </el-form>
 
     <el-row :gutter="10" class="mb8">
       <el-col :span="1.5">
-        <el-button type="warning" plain icon="el-icon-download" v-hasPermi="['workflow:process:claimExport']"
+        <el-button type="warning" plain icon="Download" v-hasPermi="['workflow:process:claimExport']"
           @click="handleExport">导出</el-button>
       </el-col>
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
@@ -41,8 +41,7 @@
       <el-table-column label="接收时间" align="center" prop="createTime" width="180" />
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template #default="scope">
-          <el-button type="text" icon="el-icon-s-claim" @click="handleClaim(scope.row)"
-            v-hasPermi="['workflow:process:claim']">签收
+          <el-button link type="primary" @click="handleClaim(scope.row)" v-hasPermi="['workflow:process:claim']">签收
           </el-button>
         </template>
       </el-table-column>

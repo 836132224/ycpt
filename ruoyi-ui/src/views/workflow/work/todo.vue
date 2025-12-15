@@ -17,7 +17,7 @@
 
     <el-row :gutter="10" class="mb8">
       <el-col :span="1.5">
-        <el-button type="warning" plain icon="el-icon-download" v-hasPermi="['workflow:process:todoExport']"
+        <el-button type="warning" plain icon="Download" v-hasPermi="['workflow:process:todoExport']"
           @click="handleExport">导出</el-button>
       </el-col>
 
@@ -41,8 +41,7 @@
       <el-table-column label="接收时间" align="center" prop="createTime" width="180" />
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template #default="scope">
-          <el-button type="text" icon="el-icon-edit-outline" @click="handleProcess(scope.row)"
-            v-hasPermi="['workflow:process:approval']">办理
+          <el-button link type="primary" @click="handleProcess(scope.row)" v-hasPermi="['workflow:process:approval']">办理
           </el-button>
         </template>
       </el-table-column>

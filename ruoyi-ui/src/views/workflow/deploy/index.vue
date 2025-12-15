@@ -2,97 +2,93 @@
   <div class="app-container">
     <el-form :model="queryParams" ref="queryForm" :inline="true" v-show="showSearch" label-width="68px">
       <el-form-item label="流程标识" prop="processKey">
-        <el-input v-model="queryParams.processKey" placeholder="请输入流程标识" clearable size="small"
-          @keyup.enter.native="handleQuery" />
+        <el-input v-model="queryParams.processKey" placeholder="请输入流程标识" clearable @keyup.enter.native="handleQuery" />
       </el-form-item>
       <el-form-item label="流程名称" prop="processName">
-        <el-input v-model="queryParams.processName" placeholder="请输入流程名称" clearable size="small"
-          @keyup.enter.native="handleQuery" />
+        <el-input v-model="queryParams.processName" placeholder="请输入流程名称" clearable @keyup.enter.native="handleQuery" />
       </el-form-item>
       <el-form-item label="流程分类" prop="category">
-        <el-select v-model="queryParams.category" clearable placeholder="请选择" size="small">
+        <el-select v-model="queryParams.category" clearable placeholder="请选择">
           <el-option v-for="item in categoryOptions" :key="item.categoryId" :label="item.categoryName"
             :value="item.code">
           </el-option>
         </el-select>
       </el-form-item>
       <el-form-item label="状态" prop="state">
-        <el-select v-model="queryParams.state" size="small" clearable placeholder="请选择状态">
+        <el-select v-model="queryParams.state" clearable placeholder="请选择状态">
           <el-option :key="1" label="激活" value="active" />
           <el-option :key="2" label="挂起" value="suspended" />
         </el-select>
       </el-form-item>
       <el-form-item>
-        <el-button type="primary" icon="el-icon-search" @click="handleQuery">搜索</el-button>
-        <el-button icon="el-icon-refresh" @click="resetQuery">重置</el-button>
+        <el-button type="primary" icon="Search" @click="handleQuery">搜索</el-button>
+        <el-button icon="Refresh" @click="resetQuery">重置</el-button>
       </el-form-item>
     </el-form>
 
     <el-row :gutter="10" class="mb8">
       <el-col :span="1.5">
-        <el-button type="danger" plain icon="el-icon-delete" :disabled="multiple" @click="handleDelete"
+        <el-button type="danger" plain icon="Delete" :disabled="multiple" @click="handleDelete"
           v-hasPermi="['workflow:deploy:remove']">删除</el-button>
       </el-col>
-      <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
-    <el-row :gutter="10" class="mb8">
-      <el-table v-loading="loading" fit :data="deployList" @selection-change="handleSelectionChange">
-        <el-table-column type="selection" width="55" align="center" />
-        <el-table-column label="流程标识" align="center" prop="processKey" :show-overflow-tooltip="true" />
-        <el-table-column label="流程名称" align="center" :show-overflow-tooltip="true">
-          <template #default="scope">
-            <el-button type="text" @click="handleProcessView(scope.row)">
-              <span>{{ scope.row.processName }}</span>
-            </el-button>
-          </template>
-        </el-table-column>
-        <el-table-column label="流程分类" align="center" prop="categoryName" :formatter="categoryFormat" />
-        <el-table-column label="流程版本" align="center">
-          <template #default="scope">
-            <el-tag size="medium">v{{ scope.row.version }}</el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column label="状态" align="center">
-          <template #default="scope">
-            <el-tag type="success" v-if="!scope.row.suspended">激活</el-tag>
-            <el-tag type="warning" v-if="scope.row.suspended">挂起</el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column label="部署时间" align="center" prop="deploymentTime" width="180" />
-        <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
-          <template #default="scope">
-            <el-button type="text" icon="el-icon-price-tag" @click.native="handlePublish(scope.row)"
-              v-hasPermi="['workflow:deploy:list']">版本管理</el-button>
-            <el-button type="text" icon="el-icon-delete" @click="handleDelete(scope.row)"
-              v-hasPermi="['workflow:deploy:remove']">删除</el-button>
-          </template>
-        </el-table-column>
-      </el-table>
 
-      <pagination v-show="total > 0" :total="total" :page.sync="queryParams.pageNum" :limit.sync="queryParams.pageSize"
-        @pagination="getList" />
-    </el-row>
+    <el-table v-loading="loading" fit :data="deployList" @selection-change="handleSelectionChange">
+      <el-table-column type="selection" width="55" align="center" />
+      <el-table-column label="流程标识" align="center" prop="processKey" :show-overflow-tooltip="true" />
+      <el-table-column label="流程名称" align="center" :show-overflow-tooltip="true">
+        <template #default="scope">
+          <el-button link type="primary" @click="handleProcessView(scope.row)">
+            <span>{{ scope.row.processName }}</span>
+          </el-button>
+        </template>
+      </el-table-column>
+      <el-table-column label="流程分类" align="center" prop="categoryName" :formatter="categoryFormat" />
+      <el-table-column label="流程版本" align="center">
+        <template #default="scope">
+          <el-tag>v{{ scope.row.version }}</el-tag>
+        </template>
+      </el-table-column>
+      <el-table-column label="状态" align="center">
+        <template #default="scope">
+          <el-tag type="success" v-if="!scope.row.suspended">激活</el-tag>
+          <el-tag type="warning" v-if="scope.row.suspended">挂起</el-tag>
+        </template>
+      </el-table-column>
+      <el-table-column label="部署时间" align="center" prop="deploymentTime" width="180" />
+      <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
+        <template #default="scope">
+          <el-button link type="primary" @click.native="handlePublish(scope.row)"
+            v-hasPermi="['workflow:deploy:list']">版本管理</el-button>
+          <el-button link type="primary" @click="handleDelete(scope.row)"
+            v-hasPermi="['workflow:deploy:remove']">删除</el-button>
+        </template>
+      </el-table-column>
+    </el-table>
+    <pagination v-show="total > 0" :total="total" v-model:page="queryParams.pageNum"
+      v-model:limit="queryParams.pageSize" @pagination="getList" />
+
 
     <!-- 流程图 -->
-    <el-dialog :title="processView.title" :visible.sync="processView.open" width="70%" append-to-body>
+    <el-dialog :title="processView.title" v-model="processView.open" width="70%" append-to-body>
       <process-viewer :key="`designer-${processView.index}`" :xml="processView.xmlData" :style="{ height: '400px' }" />
     </el-dialog>
 
     <!-- 版本管理 -->
-    <el-dialog title="版本管理" :visible.sync="publish.open" width="50%" append-to-body>
+    <el-dialog title="版本管理" v-model="publish.open" width="80%" append-to-body>
       <el-table v-loading="publish.loading" :data="publish.dataList">
         <el-table-column label="流程标识" align="center" prop="processKey" :show-overflow-tooltip="true" />
         <el-table-column label="流程名称" align="center" :show-overflow-tooltip="true">
           <template #default="scope">
-            <el-button type="text" @click="handleProcessView(scope.row)">
+            <el-button link type="primary" @click="handleProcessView(scope.row)">
               <span>{{ scope.row.processName }}</span>
             </el-button>
           </template>
         </el-table-column>
         <el-table-column label="流程版本" align="center">
           <template #default="scope">
-            <el-tag size="medium">v{{ scope.row.version }}</el-tag>
+            <el-tag>v{{ scope.row.version }}</el-tag>
           </template>
         </el-table-column>
         <el-table-column label="状态" align="center">
@@ -103,19 +99,19 @@
         </el-table-column>
         <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
           <template #default="scope">
-            <el-button type="text" icon="el-icon-video-pause" v-if="!scope.row.suspended"
+            <el-button link type="primary" v-if="!scope.row.suspended"
               @click.native="handleChangeState(scope.row, 'suspended')"
               v-hasPermi="['workflow:deploy:status']">挂起</el-button>
-            <el-button type="text" icon="el-icon-video-play" v-if="scope.row.suspended"
+            <el-button link type="primary" v-if="scope.row.suspended"
               @click.native="handleChangeState(scope.row, 'active')"
               v-hasPermi="['workflow:deploy:status']">激活</el-button>
-            <el-button type="text" icon="el-icon-delete" @click="handleDelete(scope.row)"
+            <el-button link type="primary" @click="handleDelete(scope.row)"
               v-hasPermi="['workflow:deploy:remove']">删除</el-button>
           </template>
         </el-table-column>
       </el-table>
-      <pagination v-show="publishTotal > 0" :total="publishTotal" v-model:page="queryParams.pageNum"
-        v-model:limit="queryParams.pageSize" @pagination="getPublishList" />
+      <pagination v-show="publishTotal > 0" :total="publishTotal" v-model:page="publishQueryParams.pageNum"
+        v-model:limit="publishQueryParams.pageSize" @pagination="getPublishList" />
     </el-dialog>
 
   </div>

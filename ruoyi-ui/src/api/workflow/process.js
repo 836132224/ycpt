@@ -3,7 +3,7 @@ import request from '@/utils/request'
 // 查询流程列表
 export function listProcess(query) {
   return request({
-    url: '/workflow/process/list',
+    url: 'http://172.16.13.9:8080/workflow/process/list',
     method: 'get',
     params: query
   })
@@ -12,7 +12,7 @@ export function listProcess(query) {
 // 查询流程列表
 export function getProcessForm(query) {
   return request({
-    url: '/workflow/process/getProcessForm',
+    url: 'http://172.16.13.9:8080/workflow/process/getProcessForm',
     method: 'get',
     params: query
   })
@@ -21,7 +21,7 @@ export function getProcessForm(query) {
 // 部署流程实例
 export function startProcess(processDefId, data) {
   return request({
-    url: '/workflow/process/start/' + processDefId,
+    url: 'http://172.16.13.9:8080/workflow/process/start/' + processDefId,
     method: 'post',
     data: data
   })
@@ -30,7 +30,7 @@ export function startProcess(processDefId, data) {
 // 删除流程实例
 export function delProcess(ids) {
   return request({
-    url: '/workflow/process/instance/' + ids,
+    url: 'http://172.16.13.9:8080/workflow/process/instance/' + ids,
     method: 'delete'
   })
 }
@@ -38,14 +38,14 @@ export function delProcess(ids) {
 // 获取流程图
 export function getBpmnXml(processDefId) {
   return request({
-    url: '/workflow/process/bpmnXml/' + processDefId,
+    url: 'http://172.16.13.9:8080/workflow/process/bpmnXml/' + processDefId,
     method: 'get'
   })
 }
 
 export function detailProcess(query) {
   return request({
-    url: '/workflow/process/detail',
+    url: 'http://172.16.13.9:8080/workflow/process/detail',
     method: 'get',
     params: query
   })
@@ -54,7 +54,7 @@ export function detailProcess(query) {
 // 我的发起的流程
 export function listOwnProcess(query) {
   return request({
-    url: '/workflow/process/ownList',
+    url: 'http://172.16.13.9:8080/workflow/process/ownList',
     method: 'get',
     params: query
   })
@@ -63,7 +63,7 @@ export function listOwnProcess(query) {
 // 我待办的流程
 export function listTodoProcess(query) {
   return request({
-    url: '/workflow/process/todoList',
+    url: 'http://172.16.13.9:8080/workflow/process/todoList',
     method: 'get',
     params: query
   })
@@ -72,7 +72,7 @@ export function listTodoProcess(query) {
 // 我待签的流程
 export function listClaimProcess(query) {
   return request({
-    url: '/workflow/process/claimList',
+    url: 'http://172.16.13.9:8080/workflow/process/claimList',
     method: 'get',
     params: query
   })
@@ -81,7 +81,7 @@ export function listClaimProcess(query) {
 // 我已办的流程
 export function listFinishedProcess(query) {
   return request({
-    url: '/workflow/process/finishedList',
+    url: 'http://172.16.13.9:8080/workflow/process/finishedList',
     method: 'get',
     params: query
   })
@@ -90,7 +90,7 @@ export function listFinishedProcess(query) {
 // 查询流程抄送列表
 export function listCopyProcess(query) {
   return request({
-    url: '/workflow/process/copyList',
+    url: 'http://172.16.13.9:8080/workflow/process/copyList',
     method: 'get',
     params: query
   })
@@ -99,7 +99,7 @@ export function listCopyProcess(query) {
 // 取消申请
 export function stopProcess(data) {
   return request({
-    url: '/workflow/task/stopProcess',
+    url: 'http://172.16.13.9:8080/workflow/task/stopProcess',
     method: 'post',
     data: data
   })

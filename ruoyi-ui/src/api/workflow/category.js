@@ -47,7 +47,7 @@ export function updateCategory(data) {
 // 删除流程分类
 export function delCategory(categoryId) {
   return request({
-    url: '/workflow/category/' + categoryId,
+    url: 'http://172.16.13.9:8080/workflow/category/' + categoryId,
     method: 'delete'
   })
 }

@@ -3,7 +3,7 @@ import request from '@/utils/request'
 // 查询流程部署列表
 export function listDeploy(query) {
   return request({
-    url: '/workflow/deploy/list',
+    url: 'http://172.16.13.9:8080/workflow/deploy/list',
     method: 'get',
     params: query
   })
@@ -11,7 +11,7 @@ export function listDeploy(query) {
 
 export function listPublish(query) {
   return request({
-    url: '/workflow/deploy/publishList',
+    url: 'http://172.16.13.9:8080/workflow/deploy/publishList',
     method: 'get',
     params: query
   })
@@ -20,7 +20,7 @@ export function listPublish(query) {
 // 获取流程模型流程图
 export function getBpmnXml(definitionId) {
   return request({
-    url: '/workflow/deploy/bpmnXml/' + definitionId,
+    url: 'http://172.16.13.9:8080/workflow/deploy/bpmnXml/' + definitionId,
     method: 'get'
   })
 }
@@ -28,7 +28,7 @@ export function getBpmnXml(definitionId) {
 // 修改流程状态
 export function changeState(params) {
   return request({
-    url: '/workflow/deploy/changeState',
+    url: 'http://172.16.13.9:8080/workflow/deploy/changeState',
     method: 'put',
     params: params
   })
@@ -37,7 +37,7 @@ export function changeState(params) {
 // 删除流程部署
 export function delDeploy(deployIds) {
   return request({
-    url: '/workflow/deploy/' + deployIds,
+    url: 'http://172.16.13.9:8080/workflow/deploy/' + deployIds,
     method: 'delete'
   })
 }
@@ -45,7 +45,7 @@ export function delDeploy(deployIds) {
 // 查询流程部署关联表单信息
 export function getFormByDeployId(deployId) {
   return request({
-    url: '/workflow/deploy/form/' + deployId,
+    url: 'http://172.16.13.9:8080/workflow/deploy/form/' + deployId,
     method: 'get',
   })
 }

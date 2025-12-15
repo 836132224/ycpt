@@ -348,7 +348,7 @@ function getList () {
     total.value = response.total;
     loading.value = false;
     computeSpanMethod()
-    computeSpanMethodSon()
+    // computeSpanMethodSon()
   });
 }
 

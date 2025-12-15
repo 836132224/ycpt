@@ -65,8 +65,8 @@
       </el-row>
       <div>请确认BIP系统的产品BOM是否可用于成本计算</div>
       <el-radio-group v-model="packPriceList.hasSure" class="ml-4">
-        <el-radio label="0" size="large">是</el-radio>
-        <el-radio label="1" size="large">否</el-radio>
+        <el-radio value="0" size="large">是</el-radio>
+        <el-radio value="1" size="large">否</el-radio>
       </el-radio-group>
       <el-input v-model="packPriceList.reason" :rows="2" type="textarea" placeholder="请输入原因"
         v-if="packPriceList.hasSure == 1" />

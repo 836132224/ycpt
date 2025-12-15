@@ -4,8 +4,10 @@
       <slot name="control-header"></slot>
       <template v-if="!$slots['control-header']">
         <el-button-group key="file-control">
-          <el-button :size="headerButtonSize" :type="headerButtonType" icon="el-icon-edit-outline" @click="onSave">保存流程</el-button>
-          <el-button :size="headerButtonSize" :type="headerButtonType" icon="el-icon-folder-opened" @click="$refs.refFile.click()">打开文件</el-button>
+          <el-button :size="headerButtonSize" :type="headerButtonType" icon="el-icon-edit-outline"
+            @click="onSave">保存流程</el-button>
+          <el-button :size="headerButtonSize" :type="headerButtonType" icon="el-icon-folder-opened"
+            @click="$refs.refFile.click()">打开文件</el-button>
           <el-tooltip effect="light">
             <div slot="content">
               <el-button :size="headerButtonSize" type="text" @click="downloadProcessAsXml()">下载为XML文件</el-button>
@@ -32,50 +34,51 @@
         </el-button-group>
         <el-button-group key="align-control">
           <el-tooltip effect="light" content="向左对齐">
-            <el-button :size="headerButtonSize" class="align align-left" icon="el-icon-s-data" @click="elementsAlign('left')" />
+            <el-button :size="headerButtonSize" class="align align-left" @click="elementsAlign('left')" />
           </el-tooltip>
           <el-tooltip effect="light" content="向右对齐">
-            <el-button :size="headerButtonSize" class="align align-right" icon="el-icon-s-data" @click="elementsAlign('right')" />
+            <el-button :size="headerButtonSize" class="align align-right" @click="elementsAlign('right')" />
           </el-tooltip>
           <el-tooltip effect="light" content="向上对齐">
-            <el-button :size="headerButtonSize" class="align align-top" icon="el-icon-s-data" @click="elementsAlign('top')" />
+            <el-button :size="headerButtonSize" class="align align-top" @click="elementsAlign('top')" />
           </el-tooltip>
           <el-tooltip effect="light" content="向下对齐">
-            <el-button :size="headerButtonSize" class="align align-bottom" icon="el-icon-s-data" @click="elementsAlign('bottom')" />
+            <el-button :size="headerButtonSize" class="align align-bottom" @click="elementsAlign('bottom')" />
           </el-tooltip>
           <el-tooltip effect="light" content="水平居中">
-            <el-button :size="headerButtonSize" class="align align-center" icon="el-icon-s-data" @click="elementsAlign('center')" />
+            <el-button :size="headerButtonSize" class="align align-center" @click="elementsAlign('center')" />
           </el-tooltip>
           <el-tooltip effect="light" content="垂直居中">
-            <el-button :size="headerButtonSize" class="align align-middle" icon="el-icon-s-data" @click="elementsAlign('middle')" />
+            <el-button :size="headerButtonSize" class="align align-middle" @click="elementsAlign('middle')" />
           </el-tooltip>
         </el-button-group>
         <el-button-group key="scale-control">
           <el-tooltip effect="light" content="缩小视图">
-            <el-button :size="headerButtonSize" :disabled="defaultZoom <= 0.3" icon="el-icon-zoom-out" @click="processZoomOut()" />
+            <el-button :size="headerButtonSize" :disabled="defaultZoom <= 0.3" @click="processZoomOut()" />
           </el-tooltip>
           <el-button :size="headerButtonSize">{{ Math.floor(this.defaultZoom * 10 * 10) + "%" }}</el-button>
           <el-tooltip effect="light" content="放大视图">
-            <el-button :size="headerButtonSize" :disabled="defaultZoom >= 3.9" icon="el-icon-zoom-in" @click="processZoomIn()" />
+            <el-button :size="headerButtonSize" :disabled="defaultZoom >= 3.9" @click="processZoomIn()" />
           </el-tooltip>
           <el-tooltip effect="light" content="重置视图并居中">
-            <el-button :size="headerButtonSize" icon="el-icon-c-scale-to-original" @click="processReZoom()" />
+            <el-button :size="headerButtonSize" @click="processReZoom()" />
           </el-tooltip>
         </el-button-group>
         <el-button-group key="stack-control">
           <el-tooltip effect="light" content="撤销">
-            <el-button :size="headerButtonSize" :disabled="!revocable" icon="el-icon-refresh-left" @click="processUndo()" />
+            <el-button :size="headerButtonSize" :disabled="!revocable" @click="processUndo()" />
           </el-tooltip>
           <el-tooltip effect="light" content="恢复">
-            <el-button :size="headerButtonSize" :disabled="!recoverable" icon="el-icon-refresh-right" @click="processRedo()" />
+            <el-button :size="headerButtonSize" :disabled="!recoverable" @click="processRedo()" />
           </el-tooltip>
           <el-tooltip effect="light" content="重新绘制">
-            <el-button :size="headerButtonSize" icon="el-icon-refresh" @click="processRestart" />
+            <el-button :size="headerButtonSize" @click="processRestart" />
           </el-tooltip>
         </el-button-group>
       </template>
       <!-- 用于打开本地文件-->
-      <input type="file" id="files" ref="refFile" style="display: none" accept=".xml, .bpmn" @change="importLocalFile" />
+      <input type="file" id="files" ref="refFile" style="display: none" accept=".xml, .bpmn"
+        @change="importLocalFile" />
     </div>
     <div class="my-process-designer__container">
       <div class="my-process-designer__canvas" ref="bpmn-canvas"></div>
@@ -154,7 +157,7 @@ export default {
       validator: value => ["default", "primary", "success", "warning", "danger", "info"].indexOf(value) !== -1
     }
   },
-  data() {
+  data () {
     return {
       defaultZoom: 1,
       previewModelVisible: false,
@@ -166,7 +169,7 @@ export default {
     };
   },
   computed: {
-    additionalModules() {
+    additionalModules () {
       const Modules = [];
       // 仅保留用户自定义扩展模块
       if (this.onlyCustomizeAddi) {
@@ -210,7 +213,7 @@ export default {
 
       return Modules;
     },
-    moddleExtensions() {
+    moddleExtensions () {
       const Extensions = {};
       // 仅使用用户自定义模块
       if (this.onlyCustomizeModdle) {
@@ -238,7 +241,7 @@ export default {
       return Extensions;
     }
   },
-  mounted() {
+  mounted () {
     this.initBpmnModeler();
     this.createNewDiagram(this.value);
     this.$once("hook:beforeDestroy", () => {
@@ -259,7 +262,7 @@ export default {
         });
       })
     },
-    initBpmnModeler() {
+    initBpmnModeler () {
       if (this.bpmnModeler) return;
       this.bpmnModeler = new BpmnModeler({
         container: this.$refs["bpmn-canvas"],
@@ -270,12 +273,12 @@ export default {
       this.$emit("init-finished", this.bpmnModeler);
       this.initModelListeners();
     },
-    initModelListeners() {
+    initModelListeners () {
       const EventBus = this.bpmnModeler.get("eventBus");
       const that = this;
       // 注册需要的监听事件, 将. 替换为 - , 避免解析异常
       this.events.forEach(event => {
-        EventBus.on(event, function(eventObj) {
+        EventBus.on(event, function (eventObj) {
           let eventName = event.replace(/\./g, "-");
           let element = eventObj ? eventObj.element : null;
           that.$emit(eventName, element, eventObj);
@@ -303,7 +306,7 @@ export default {
       });
     },
     /* 创建新的流程图 */
-    async createNewDiagram(xml) {
+    async createNewDiagram (xml) {
       // 将字符串转换成图显示出来
       let newId = this.processId || `Process_${new Date().getTime()}`;
       let newName = this.processName || `业务流程_${new Date().getTime()}`;
@@ -319,7 +322,7 @@ export default {
     },
 
     // 下载流程图到本地
-    async downloadProcess(type, name) {
+    async downloadProcess (type, name) {
       try {
         const _this = this;
         // 按需要类型创建文件并下载
@@ -344,7 +347,7 @@ export default {
         console.error(`[Process Designer Warn ]: ${e.message || e}`);
       }
       // 文件下载方法
-      function downloadFunc(href, filename) {
+      function downloadFunc (href, filename) {
         if (href && filename) {
           let a = document.createElement("a");
           a.download = filename; //指定下载的文件名
@@ -356,7 +359,7 @@ export default {
     },
 
     // 根据所需类型进行转码并返回下载地址
-    setEncoded(type, filename = "diagram", data) {
+    setEncoded (type, filename = "diagram", data) {
       const encodedData = encodeURIComponent(data);
       return {
         filename: `${filename}.${type}`,
@@ -366,37 +369,37 @@ export default {
     },
 
     // 加载本地文件
-    importLocalFile() {
+    importLocalFile () {
       const that = this;
       const file = this.$refs.refFile.files[0];
       const reader = new FileReader();
       reader.readAsText(file);
-      reader.onload = function() {
+      reader.onload = function () {
         let xmlStr = this.result;
         that.createNewDiagram(xmlStr);
       };
     },
     /* ------------------------------------------------ refs methods ------------------------------------------------------ */
-    downloadProcessAsXml() {
+    downloadProcessAsXml () {
       this.downloadProcess("xml");
     },
-    downloadProcessAsBpmn() {
+    downloadProcessAsBpmn () {
       this.downloadProcess("bpmn");
     },
-    downloadProcessAsSvg() {
+    downloadProcessAsSvg () {
       this.downloadProcess("svg");
     },
-    processSimulation() {
+    processSimulation () {
       this.simulationStatus = !this.simulationStatus;
       this.simulation && this.bpmnModeler.get("toggleMode").toggleMode();
     },
-    processRedo() {
+    processRedo () {
       this.bpmnModeler.get("commandStack").redo();
     },
-    processUndo() {
+    processUndo () {
       this.bpmnModeler.get("commandStack").undo();
     },
-    processZoomIn(zoomStep = 0.1) {
+    processZoomIn (zoomStep = 0.1) {
       let newZoom = Math.floor(this.defaultZoom * 100 + zoomStep * 100) / 100;
       if (newZoom > 4) {
         throw new Error("[Process Designer Warn ]: The zoom ratio cannot be greater than 4");
@@ -404,7 +407,7 @@ export default {
       this.defaultZoom = newZoom;
       this.bpmnModeler.get("canvas").zoom(this.defaultZoom);
     },
-    processZoomOut(zoomStep = 0.1) {
+    processZoomOut (zoomStep = 0.1) {
       let newZoom = Math.floor(this.defaultZoom * 100 - zoomStep * 100) / 100;
       if (newZoom < 0.2) {
         throw new Error("[Process Designer Warn ]: The zoom ratio cannot be less than 0.2");
@@ -412,7 +415,7 @@ export default {
       this.defaultZoom = newZoom;
       this.bpmnModeler.get("canvas").zoom(this.defaultZoom);
     },
-    processZoomTo(newZoom = 1) {
+    processZoomTo (newZoom = 1) {
       if (newZoom < 0.2) {
         throw new Error("[Process Designer Warn ]: The zoom ratio cannot be less than 0.2");
       }
@@ -422,16 +425,16 @@ export default {
       this.defaultZoom = newZoom;
       this.bpmnModeler.get("canvas").zoom(newZoom);
     },
-    processReZoom() {
+    processReZoom () {
       this.defaultZoom = 1;
       this.bpmnModeler.get("canvas").zoom("fit-viewport", "auto");
     },
-    processRestart() {
+    processRestart () {
       this.recoverable = false;
       this.revocable = false;
       this.createNewDiagram(null).then(() => this.bpmnModeler.get("canvas").zoom(1, "auto"));
     },
-    elementsAlign(align) {
+    elementsAlign (align) {
       const Align = this.bpmnModeler.get("alignElements");
       const Selection = this.bpmnModeler.get("selection");
       const SelectedElements = Selection.get();
@@ -446,14 +449,14 @@ export default {
       }).then(() => Align.trigger(SelectedElements, align));
     },
     /*-----------------------------    方法结束     ---------------------------------*/
-    previewProcessXML() {
+    previewProcessXML () {
       this.bpmnModeler.saveXML({ format: true }).then(({ xml }) => {
         this.previewResult = xml;
         this.previewType = "xml";
         this.previewModelVisible = true;
       });
     },
-    previewProcessJson() {
+    previewProcessJson () {
       this.bpmnModeler.saveXML({ format: true }).then(({ xml }) => {
         this.previewResult = convert.xml2json(xml, { spaces: 2 });
         this.previewType = "json";

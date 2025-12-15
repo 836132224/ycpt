@@ -2,23 +2,21 @@
   <div class="app-container">
     <el-form :model="queryParams" ref="queryForm" :inline="true" v-show="showSearch" label-width="68px">
       <el-form-item label="模型标识" prop="modelKey">
-        <el-input v-model="queryParams.modelKey" placeholder="请输入模型标识" clearable size="small"
-          @keyup.enter.native="handleQuery" />
+        <el-input v-model="queryParams.modelKey" placeholder="请输入模型标识" clearable @keyup.enter.native="handleQuery" />
       </el-form-item>
       <el-form-item label="模型名称" prop="modelName">
-        <el-input v-model="queryParams.modelName" placeholder="请输入模型名称" clearable size="small"
-          @keyup.enter.native="handleQuery" />
+        <el-input v-model="queryParams.modelName" placeholder="请输入模型名称" clearable @keyup.enter.native="handleQuery" />
       </el-form-item>
       <el-form-item label="流程分类" prop="category">
-        <el-select v-model="queryParams.category" clearable placeholder="请选择" size="small">
+        <el-select v-model="queryParams.category" clearable placeholder="请选择">
           <el-option v-for="item in categoryOptions" :key="item.categoryId" :label="item.categoryName"
             :value="item.code">
           </el-option>
         </el-select>
       </el-form-item>
       <el-form-item>
-        <el-button type="primary" icon="el-icon-search" @click="handleQuery">搜索</el-button>
-        <el-button icon="el-icon-refresh" @click="resetQuery">重置</el-button>
+        <el-button type="primary" icon="Search" @click="handleQuery">搜索</el-button>
+        <el-button icon="Refresh" @click="resetQuery">重置</el-button>
       </el-form-item>
     </el-form>
 
@@ -34,56 +32,61 @@
       <!--        >导入</el-button>-->
       <!--      </el-col>-->
       <el-col :span="1.5">
-        <el-button type="success" plain icon="el-icon-plus" @click="handleAdd"
+        <el-button type="primary" plain icon="Plus" @click="handleAdd"
           v-hasPermi="['workflow:model:add']">新增</el-button>
       </el-col>
       <el-col :span="1.5">
-        <el-button type="danger" plain icon="el-icon-delete" :disabled="multiple" @click="handleDelete"
+        <el-button type="danger" plain icon="Delete" :disabled="multiple" @click="handleDelete"
           v-hasPermi="['workflow:model:remove']">删除</el-button>
       </el-col>
       <el-col :span="1.5">
-        <el-button type="warning" plain icon="el-icon-download" @click="handleExport"
+        <el-button type="warning" plain icon="Download" @click="handleExport"
           v-hasPermi="['workflow:model:export']">导出</el-button>
       </el-col>
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
-    <el-table v-loading="loading" fit :data="modelList" @selection-change="handleSelectionChange">
+    <el-table v-loading="loading" :data="modelList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
       <el-table-column label="模型标识" align="center" prop="modelKey" :show-overflow-tooltip="true" />
       <el-table-column label="模型名称" align="center" :show-overflow-tooltip="true">
-        <template slot-scope="scope">
-          <el-button type="text" @click="handleProcessView(scope.row)">
+        <template #default="scope">
+          <el-button link type="primary" @click="handleProcessView(scope.row)">
             <span>{{ scope.row.modelName }}</span>
           </el-button>
         </template>
       </el-table-column>
       <el-table-column label="流程分类" align="center" prop="categoryName" :formatter="categoryFormat" />
       <el-table-column label="模型版本" align="center">
-        <template slot-scope="scope">
-          <el-tag size="medium">v{{ scope.row.version }}</el-tag>
+        <template #default="scope">
+          <el-tag>v{{ scope.row.version }}</el-tag>
         </template>
       </el-table-column>
       <el-table-column label="描述" align="center" prop="description" :show-overflow-tooltip="true" />
       <el-table-column label="创建时间" align="center" prop="createTime" width="180" />
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
-        <template slot-scope="scope">
-          <el-button type="text" icon="el-icon-edit" @click="handleUpdate(scope.row)"
+        <template #default="scope">
+          <el-button link type="primary" @click="handleUpdate(scope.row)"
             v-hasPermi="['workflow:model:edit']">修改</el-button>
-          <el-button type="text" icon="el-icon-brush" @click="handleDesigner(scope.row)"
+          <el-button link type="primary" @click="handleDesigner(scope.row)"
             v-hasPermi="['workflow:model:designer']">设计</el-button>
-          <el-button type="text" icon="el-icon-video-play" v-hasPermi="['workflow:model:deploy']"
+          <el-button link type="primary" v-hasPermi="['workflow:model:deploy']"
             @click.native="handleDeploy(scope.row)">部署</el-button>
-          <el-dropdown v-hasPermi="['workflow:model:query', 'workflow:model:list', 'workflow:model:remove']">
-            <el-button type="text" icon="el-icon-d-arrow-right">更多</el-button>
-            <el-dropdown-menu slot="dropdown">
-              <el-dropdown-item icon="el-icon-view" @click.native="handleProcessView(scope.row)"
-                v-hasPermi="['workflow:model:query']">流程图</el-dropdown-item>
-              <el-dropdown-item icon="el-icon-price-tag" @click.native="handleHistory(scope.row)"
-                v-hasPermi="['workflow:model:list']">历史</el-dropdown-item>
-              <el-dropdown-item icon="el-icon-delete" @click.native="handleDelete(scope.row)"
-                v-hasPermi="['workflow:model:remove']">删除</el-dropdown-item>
-            </el-dropdown-menu>
+          <el-dropdown>
+            <el-button link type="primary">更多</el-button>
+            <template #dropdown>
+              <el-dropdown-menu>
+                <el-dropdown-item @click.native="handleProcessView(scope.row)">
+                  <span v-hasPermi="['workflow:model:query']">流程图</span>
+                </el-dropdown-item>
+                <el-dropdown-item @click.native="handleHistory(scope.row)">
+                  <span v-hasPermi="['workflow:model:list']">历史</span>
+                </el-dropdown-item>
+                <el-dropdown-item @click.native="handleDelete(scope.row)">
+                  <span v-hasPermi="['workflow:model:remove']">删除</span>
+                </el-dropdown-item>
+              </el-dropdown-menu>
+            </template>
           </el-dropdown>
         </template>
       </el-table-column>
@@ -93,7 +96,7 @@
       v-model:limit="queryParams.pageSize" @pagination="getList" />
 
     <!--  添加或修改模型信息对话框  -->
-    <el-dialog :title="title" :visible.sync="open" width="30%" append-to-body @close="cancel()">
+    <el-dialog :title="title" v-model="open" width="30%" append-to-body @close="cancel()">
       <el-form ref="form" :model="form" :rules="rules" label-width="80px">
         <el-form-item label="模型标识" prop="modelKey">
           <el-input v-model="form.modelKey" clearable disabled />
@@ -159,34 +162,34 @@
     <!--  </el-dialog>-->
 
     <!-- 流程图 -->
-    <el-dialog :title="processView.title" :visible.sync="processView.open" width="70%" append-to-body>
+    <el-dialog :title="processView.title" v-model="processView.open" width="70%" append-to-body>
       <process-viewer :key="`designer-${processView.index}`" :xml="processView.xmlData" :style="{ height: '400px' }" />
     </el-dialog>
 
-    <el-dialog title="模型历史" :visible.sync="history.open" width="70%">
+    <el-dialog title="模型历史" v-model="history.open" width="70%">
       <el-table v-loading="history.loading" fit :data="historyList" @selection-change="handleSelectionChange">
         <el-table-column type="selection" width="55" align="center" />
         <el-table-column label="模型标识" align="center" prop="modelKey" :show-overflow-tooltip="true" />
         <el-table-column label="模型名称" align="center" :show-overflow-tooltip="true">
-          <template slot-scope="scope">
-            <el-button type="text" @click="handleProcessView(scope.row)">
+          <template #default="scope">
+            <el-button link type="primary" @click="handleProcessView(scope.row)">
               <span>{{ scope.row.modelName }}</span>
             </el-button>
           </template>
         </el-table-column>
         <el-table-column label="流程分类" align="center" prop="categoryName" :formatter="categoryFormat" />
         <el-table-column label="模型版本" align="center">
-          <template slot-scope="scope">
-            <el-tag size="medium">v{{ scope.row.version }}</el-tag>
+          <template #default="scope">
+            <el-tag>v{{ scope.row.version }}</el-tag>
           </template>
         </el-table-column>
         <el-table-column label="描述" align="center" prop="description" :show-overflow-tooltip="true" />
         <el-table-column label="创建时间" align="center" prop="createTime" width="180" />
         <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
-          <template slot-scope="scope">
-            <el-button type="text" icon="el-icon-video-play" v-hasPermi="['workflow:model:deploy']"
+          <template #default="scope">
+            <el-button link type="primary" v-hasPermi="['workflow:model:deploy']"
               @click.native="handleDeploy(scope.row)">部署</el-button>
-            <el-button type="text" icon="el-icon-star-off" v-hasPermi="['workflow:model:save']"
+            <el-button link type="primary" v-hasPermi="['workflow:model:save']"
               @click.native="handleLatest(scope.row)">设为最新</el-button>
           </template>
         </el-table-column>
@@ -196,7 +199,7 @@
         :limit.sync="queryHistoryParams.pageSize" @pagination="getHistoryList" />
     </el-dialog>
 
-    <el-dialog :title="designerData.title" :visible.sync="designerOpen" append-to-body fullscreen>
+    <el-dialog :title="designerData.title" v-model="designerOpen" append-to-body fullscreen>
       <process-designer :key="designerOpen" style="border:1px solid rgba(0, 0, 0, 0.1);" ref="modelDesigner"
         v-loading="designerData.loading" :bpmnXml="designerData.bpmnXml" :designerForm="designerData.form"
         @save="onSaveDesigner" />
@@ -454,15 +457,19 @@ export default {
     },
     /** 设计按钮操作 */
     handleDesigner (row) {
-      this.designerData.title = "流程设计 - " + row.modelName;
+      this.designerData.title = "流程设计" + row.modelName;
       this.designerData.modelId = row.modelId;
       this.designerData.form = {
         processName: row.modelName,
         processKey: row.modelKey
       }
       if (row.modelId) {
+        console.log(row.modelId, 'llll');
+
         this.designerData.loading = true;
         getBpmnXml(row.modelId).then(response => {
+          console.log(response.data);
+
           this.designerData.bpmnXml = response.data || '';
           this.designerData.loading = false;
           this.designerOpen = true;

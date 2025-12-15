@@ -13,11 +13,11 @@
     </el-row>
     <div style="text-align: right; padding-right: 30px" v-if="mainItemInfo.flag == '0' && isClick">
       <el-button type="primary" @click="handleOpenSubmitDialog" v-hasPermi="['cost:yumi:mainItemInfo']"
-        v-if="mainItemInfo.costEstimationProductList[0]?.scene != 2">提交</el-button>
+        v-if="mainItemInfo?.costEstimationProductList?.[0].scene != 2">提交</el-button>
       <el-button type="primary" @click="handleOpenDialogResolve" v-hasPermi="['cost:managerment:mainItemInfo']"
-        v-if="mainItemInfo.costEstimationProductList[0]?.scene == 2">提交</el-button>
+        v-if="mainItemInfo?.costEstimationProductList?.[0].scene == 2">提交</el-button>
       <el-button type="danger" @click="handleOpenDialogReject" v-hasPermi="['cost:managerment:mainItemInfo']"
-        v-if="mainItemInfo.costEstimationProductList[0]?.scene == 2">拒绝</el-button>
+        v-if="mainItemInfo?.costEstimationProductList?.[0].scene == 2">拒绝</el-button>
     </div>
 
     <div>
@@ -186,7 +186,7 @@ const isClick = ref(true);
 const grossmarginruleList = ref([]);
 const isTrue = ref(true);
 const mainItemInfo = ref({
-  updateTime: "",
+  createTime: "",
   approvalNo: "",
   hasSecond: "",
   approvalStatus: "",
@@ -199,7 +199,7 @@ const approvalStatusList = ref([
   { label: "已撤销", value: "3", color: "#909399" },
 ]);
 const formColumns = ref([
-  { label: "测算提交时间", prop: "updateTime", formatter: (v) => parseTime(v, "{y}-{m}-{d}"), },
+  { label: "测算提交时间", prop: "createTime", formatter: (v) => parseTime(v, "{y}-{m}-{d}"), },
   { label: "审批编号", prop: "approvalNo", formatter: (v) => v },
   { label: "是否首次测算", prop: "hasSecond", formatter: (v) => (v == 1 ? "否" : "是"), },
   { label: "审批状态", prop: "approvalStatus", formatter: (v) => approvalStatusList.value.find((item) => item.value == v)?.label, fontCol: (v) => approvalStatusList.value.find((item) => item.value == v)?.color, },
