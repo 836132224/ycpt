@@ -10,9 +10,9 @@ public interface CostEstimationApprovalMainDtoMapper {
 
     /**
      * 根据审批编号更新主数据yumi审批状态
-     * @param instanceCode
+     * @param approvalId
      * @return
      */
-    int updateDef2ByInstanceCode(String instanceCode);
+    int updateDef2ByInstanceCode(String approvalId);
 
 }

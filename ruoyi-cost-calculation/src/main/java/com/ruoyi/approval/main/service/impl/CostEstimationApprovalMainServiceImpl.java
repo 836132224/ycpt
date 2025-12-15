@@ -336,7 +336,8 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                             productCopy.setLaborRatio(null);
                             productCopy.setPackagingRatio(null);
                             productCopy.setPackagingValue(String.valueOf(packagingValue));
-                        } else {
+                        }
+                        else {
                             BigDecimal estimatedCost = productCopy.getEstimatedCost();
                             if (estimatedCost == null) {
                                 estimatedCost = BigDecimal.valueOf(0);

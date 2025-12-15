@@ -38,6 +38,7 @@ import com.ruoyi.product.service.ICostEstimationProductService;
 import com.ruoyi.system.service.ISysUserService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.scheduling.annotation.Async;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
@@ -391,16 +392,15 @@ public class CostEstimationApprovalMainController extends BaseController {
     @RepeatSubmit(interval = 2000, message = "请求过于频繁,请勿重复提交")
     public AjaxResult approvePass(@RequestBody BaseEntity entity) {
         try {
-            //置换成审批所需必要参数
+            // 1. 置换成审批所需必要参数
             ApprovalRequestDto dto = costEstimationApprovalMainService.selectApprovalParams(entity);
             if (dto == null) {
                 return AjaxResult.error("审批参数错误");
             }
-            dto.setApprovalCode(config.getApprovalCodeNew());
-            costEstimationApprovalMainService.approveTask(dto.getTaskId(), dto.getOperatorOpenId(), dto.getApprovalCode(),
-                    dto.getInstanceCode());
-            //更新审批状态
-            List<CostEstimationApprovalDetailsFlow> costEstimationApprovalDetailsFlows = costEstimationApprovalDetailsFlowService.selectCostEstimationApprovalDetailsFlowListFor1(entity);
+
+            // 2. 更新审批状态 (核心业务逻辑)
+            List<CostEstimationApprovalDetailsFlow> costEstimationApprovalDetailsFlows =
+                    costEstimationApprovalDetailsFlowService.selectCostEstimationApprovalDetailsFlowListFor1(entity);
             log.info("查询到 {} 条审批详情记录需要更新状态", costEstimationApprovalDetailsFlows.size());
             int updatedCount = 0;
             for (CostEstimationApprovalDetailsFlow flow : costEstimationApprovalDetailsFlows) {
@@ -414,11 +414,14 @@ public class CostEstimationApprovalMainController extends BaseController {
                 log.debug("更新审批详情状态:id={}, result={}", flow.getId(), result);
             }
             log.info("成功更新 {} 条审批详情记录状态", updatedCount);
+
             costEstimationApprovalMainService.sendMsgToKj(entity);
+
             CostEstimationApprovalMain costEstimationApprovalMain = new CostEstimationApprovalMain();
             costEstimationApprovalMain.setApprovalId(entity.getParams().get("instanceCode").toString());
             costEstimationApprovalMain.getParams().put("useDataScope", "false");
-            List<CostEstimationApprovalMain> costEstimationApprovalMains = costEstimationApprovalMainService.selectCostEstimationApprovalMainList(costEstimationApprovalMain);
+            List<CostEstimationApprovalMain> costEstimationApprovalMains =
+                    costEstimationApprovalMainService.selectCostEstimationApprovalMainList(costEstimationApprovalMain);
             log.info("查询到 {} 条主审批记录需要更新状态", costEstimationApprovalMains.size());
             int mainUpdatedCount = 0;
             for (CostEstimationApprovalMain main : costEstimationApprovalMains) {
@@ -432,11 +435,41 @@ public class CostEstimationApprovalMainController extends BaseController {
                 log.debug("更新主审批状态:id={}, result={}", main.getId(), result);
             }
             log.info("成功更新 {} 条主审批记录状态", mainUpdatedCount);
-            return AjaxResult.success();
+
+            // 3. 异步调用飞书审批接口 (非核心业务逻辑)
+            //    即使这一步失败，也不会影响上面已经完成的业务逻辑
+            asyncApproveTask(dto);
+
+            return AjaxResult.success("审批处理成功，业务状态已更新");
         } catch (Exception e) {
-            return AjaxResult.error("审批失败: " + e.getMessage());
+            // 主业务逻辑发生异常时才返回错误
+            log.error("审批处理失败", e);
+            return AjaxResult.error("审批处理失败: " + e.getMessage());
         }
     }
+
+    /**
+     * 异步调用飞书审批接口
+     * @param dto 审批参数
+     */
+    @Async
+    public void asyncApproveTask(ApprovalRequestDto dto) {
+        try {
+            dto.setApprovalCode(config.getApprovalCodeNew());
+            costEstimationApprovalMainService.approveTask(
+                    dto.getTaskId(),
+                    dto.getOperatorOpenId(),
+                    dto.getApprovalCode(),
+                    dto.getInstanceCode()
+            );
+            log.info("飞书审批调用成功: taskId={}", dto.getTaskId());
+        } catch (Exception e) {
+            // 记录日志，但不抛出异常，避免影响主流程
+            log.error("调用飞书审批接口失败: taskId={}, errorMessage={}", dto.getTaskId(), e.getMessage(), e);
+            // 可以考虑在这里增加重试机制或者发送告警通知
+        }
+    }
+
 
     @GetMapping("/resetPackDef2")
     public AjaxResult resetPackDef2(@RequestParam Map<String, Object> params) {

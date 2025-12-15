@@ -7,7 +7,7 @@
 
     <update id="updateDef2ByInstanceCode">
         update cost_estimation_approval_main set def2 = 1
-        where instance_code = #{instanceCode}
+        where approval_id = #{approvalId}
     </update>
 
 </mapper>
