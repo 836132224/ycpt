@@ -113,6 +113,13 @@
                 where 1=1
                 and FIND_IN_SET(flow.approval_node,#{params.approvalNode})
                 and flow.login_name = #{params.loginName}
+                <if test="params.approvalNode == 6">
+                union all
+                select  m.id as approval_id  from cost_estimation_approval_main m
+                left join cost_estimation_approval_instance_detail d
+                on d.instance_code = m.approval_id
+                where d.approval_code = 'EF0F35CB-F074-4425-B00E-7A7E74832D3D'
+                </if>
                 )
                 <!-- 数据范围过滤 -->
                 ${params.dataScopeSelf}
@@ -745,6 +752,18 @@
         where ceam.del_flag = '0' and cat.open_id = #{openId}
         and cat.status = 'PENDING'
         order by ceam.create_time desc
+    </select>
+    <select id="selectAllData" resultType="com.ruoyi.approval.main.domain.CostEstimationApprovalMain">
+        select d.id as detailId, m.`subject` as subject from cost_estimation_approval_details  d
+        left join cost_estimation_approval_main m
+        on d.approval_id = m.id
+        where d.approval_id in
+        (
+        select id from cost_estimation_approval_main   m
+        left join cost_estimation_approval_instance_detail  d
+        on m.approval_id = d.instance_code
+        where d.approval_code = #{approvalCode}
+        )
     </select>
 
 

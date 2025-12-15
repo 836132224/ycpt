@@ -125,6 +125,36 @@ public class TokenService
     }
 
     /**
+     * 创建令牌（成本测算定时推送链接）
+     *
+     * @param loginUser 用户信息
+     * @return 令牌
+     */
+    public String newCreateToken(LoginUser loginUser)
+    {
+        String token = IdUtils.fastUUID();
+        loginUser.setToken(token);
+
+        try {
+            setUserAgent(loginUser);
+        } catch (Exception e) {
+            log.warn("设置用户代理信息失败，使用默认值: {}", e.getMessage());
+            // 设置默认值
+            loginUser.setIpaddr("127.0.0.1");
+            loginUser.setLoginLocation("服务器");
+            loginUser.setBrowser("System");
+            loginUser.setOs("Server");
+        }
+
+        refreshToken(loginUser);
+
+        Map<String, Object> claims = new HashMap<>();
+        claims.put(Constants.LOGIN_USER_KEY, token);
+        claims.put(Constants.JWT_USERNAME, loginUser.getUsername());
+        return createToken(claims);
+    }
+
+    /**
      * 验证令牌有效期，相差不足20分钟，自动刷新缓存
      * 
      * @param loginUser 登录信息

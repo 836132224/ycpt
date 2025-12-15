@@ -84,6 +84,16 @@ public class CostEstimationApprovalMain extends BaseEntity
     //审批类型（0-通过，1-拒绝）
     private String type;
 
+    private String detailId;
+
+    public String getDetailId() {
+        return detailId;
+    }
+
+    public void setDetailId(String detailId) {
+        this.detailId = detailId;
+    }
+
     public String getType() {
         return type;
     }

@@ -128,4 +128,5 @@ public interface CostEstimationApprovalMainMapper
 
     int updateStatusByInstanceCode(CostEstimationApprovalMain costEstimationApprovalMain);
 
+    List<CostEstimationApprovalMain> selectAllData(String approvalCode);
 }

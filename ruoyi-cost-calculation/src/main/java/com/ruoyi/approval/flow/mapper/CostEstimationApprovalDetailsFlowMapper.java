@@ -90,4 +90,13 @@ public interface CostEstimationApprovalDetailsFlowMapper
 
     CostEstimationApprovalDetailsFlow selectFlowByDetailIdAndLoginName(@Param("approvalDetailsId") String approvalDetailsId,
                                                                        @Param("loginName") String loginName);
+
+    /**
+     * 批量更新填报状态
+     * @param flowList 需要更新的流程列表
+     * @return 更新结果
+     */
+    int batchUpdateFillStatusByDetailIdAndLoginName(List<CostEstimationApprovalDetailsFlow> flowList);
+
+    List<CostEstimationApprovalDetailsFlow> selectList();
 }
