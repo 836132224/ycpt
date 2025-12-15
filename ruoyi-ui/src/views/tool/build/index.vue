@@ -2,9 +2,7 @@
   <div class="container">
     <div class="left-board">
       <div class="logo-wrapper">
-        <div class="logo">
-          <img :src="logo" alt="logo"> Form Generator
-        </div>
+
       </div>
       <el-scrollbar class="left-scrollbar">
         <div class="components-list">
@@ -58,22 +56,22 @@
     </div>
     <div class="center-board">
       <div class="action-bar">
-        <el-button icon="Plus" type="text" @click="handleForm">
+        <el-button icon="Plus" link type="primary" @click="handleForm">
           保存
         </el-button>
-        <el-button icon="Download" type="primary" text @click="download">
+        <el-button icon="Download" link type="primary" @click="download">
           导出vue文件
         </el-button>
-        <el-button class="copy-btn-main" icon="DocumentCopy" type="primary" text @click="copy">
+        <el-button class="copy-btn-main" icon="DocumentCopy" link type="primary" @click="copy">
           复制代码
         </el-button>
-        <el-button class="delete-btn" icon="Delete" text @click="empty" type="danger">
+        <el-button class="delete-btn" icon="Delete" @click="empty" link type="danger">
           清空
         </el-button>
       </div>
       <el-scrollbar class="center-scrollbar">
         <el-row class="center-board-row" :gutter="formConf.gutter">
-          <el-form :size="formConf.size" :label-position="formConf.labelPosition" :disabled="formConf.disabled"
+          <el-form :label-position="formConf.labelPosition" :disabled="formConf.disabled"
             :label-width="formConf.labelWidth + 'px'">
             <draggable class="drawing-board" :list="drawingList" :animation="340" group="componentsGroup"
               item-key="label">
@@ -91,10 +89,10 @@
       </el-scrollbar>
     </div>
     <right-panel :active-data="activeData" :form-conf="formConf" :show-field="!!drawingList.length"
-      @tag-change="tagChange" />
+      @tag-change="tagChange" @fetch-data="fetchData" />
 
     <code-type-dialog v-model="dialogVisible" title="选择生成类型" :showFileName="showFileName" @confirm="generate" />
-    <input id="copyNode" type="hidden">
+    <input id="copyNode" type="hidden" />
 
     <el-dialog :title="formTitle" v-model="formOpen" width="50%" append-to-body draggable destroy-on-close>
       <el-form ref="formRef" :model="form" :rules="rules" label-width="80px">
@@ -132,7 +130,7 @@ import RightPanel from './RightPanel'
 import CodeTypeDialog from './CodeTypeDialog'
 import { onMounted, watch } from 'vue'
 
-const drawingList = ref(drawingDefalut)
+const drawingList = ref([])
 const { proxy } = getCurrentInstance()
 const router = useRouter()
 const dialogVisible = ref(false)
@@ -172,7 +170,19 @@ function download () {
   showFileName.value = true
   operationType.value = 'download'
 }
-
+// watch(
+//   () => activeData.__config__.label,
+//   (val, oldVal) => {
+//     if (
+//       activeData.placeholder === undefined ||
+//       !activeData.__config__.tag ||
+//       oldActiveId !== activeId.value
+//     ) {
+//       return
+//     }
+//     activeData.placeholder = activeData.placeholder.replace(oldVal, '') + val
+//   }
+// )
 
 function handleForm () {
   formData.value = {
@@ -206,6 +216,8 @@ function addComponent (item) {
 }
 
 function cloneComponent (origin) {
+  // console.log(origin, formConf.value, 'cloneComponent');
+
   const clone = JSON.parse(JSON.stringify(origin))
   clone.formId = ++idGlobal.value
   clone.span = formConf.value.span
@@ -221,6 +233,8 @@ function cloneComponent (origin) {
     clone.gutter = formConf.value.gutter
     tempActiveData = clone
   }
+  console.log(tempActiveData, 'cloneComponent');
+
   return tempActiveData
 }
 
@@ -273,8 +287,19 @@ function tagChange (newTag) {
   activeData.value = newTag
   updateDrawingList(newTag, drawingList.value)
 }
-
-
+function fetchData (component) {
+  const { dataType, method, url } = component.__config__
+  if (dataType === 'dynamic' && method && url) {
+    // this.setLoading(component, true)
+    // this.$axios({
+    //   method,
+    //   url
+    // }).then(resp => {
+    //   this.setLoading(component, false)
+    //   this.setRespData(component, resp.data)
+    // })
+  }
+}
 function updateDrawingList (newTag, list) {
   const index = list.findIndex(item => item.formId === activeId.value)
   if (index > -1) {

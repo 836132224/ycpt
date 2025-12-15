@@ -3,16 +3,16 @@
     <el-row>
       <h4><b>审批人设置</b></h4>
       <el-radio-group v-model="dataType" @change="changeDataType">
-        <el-radio label="USERS">指定用户</el-radio>
-        <el-radio label="ROLES">角色</el-radio>
-        <el-radio label="DEPTS">部门</el-radio>
-        <el-radio label="INITIATOR">发起人</el-radio>
+        <el-radio value="USERS">指定用户</el-radio>
+        <el-radio value="ROLES">角色</el-radio>
+        <el-radio value="DEPTS">部门</el-radio>
+        <el-radio value="INITIATOR">发起人</el-radio>
       </el-radio-group>
     </el-row>
     <el-row>
       <div v-if="dataType === 'USERS'">
         <el-tag v-for="userText in selectedUser.text" :key="userText" effect="plain">
-          {{userText}}
+          {{ userText }}
         </el-tag>
         <div class="element-drawer__button">
           <el-button size="mini" type="primary" icon="el-icon-plus" @click="onSelectUsers()">添加用户</el-button>
@@ -20,28 +20,14 @@
       </div>
       <div v-if="dataType === 'ROLES'">
         <el-select v-model="roleIds" multiple size="mini" placeholder="请选择 角色" @change="changeSelectRoles">
-          <el-option
-            v-for="item in roleOptions"
-            :key="item.roleId"
-            :label="item.roleName"
-            :value="`ROLE${item.roleId}`"
+          <el-option v-for="item in roleOptions" :key="item.roleId" :label="item.roleName" :value="`ROLE${item.roleId}`"
             :disabled="item.status === 1">
           </el-option>
         </el-select>
       </div>
       <div v-if="dataType === 'DEPTS'">
-        <tree-select
-          :width="320"
-          :height="400"
-          size="mini"
-          :data="deptTreeData"
-          :defaultProps="deptProps"
-          multiple
-          clearable
-          checkStrictly
-          nodeKey="id"
-          :checkedKeys="deptIds"
-          @change="checkedDeptChange">
+        <tree-select :width="320" :height="400" size="mini" :data="deptTreeData" :defaultProps="deptProps" multiple
+          clearable checkStrictly nodeKey="id" :checkedKeys="deptIds" @change="checkedDeptChange">
         </tree-select>
       </div>
     </el-row>
@@ -51,9 +37,9 @@
         <h4><b>多实例审批方式</b></h4>
         <el-row>
           <el-radio-group v-model="multiLoopType" @change="changeMultiLoopType()">
-            <el-row><el-radio label="Null">无</el-radio></el-row>
-            <el-row><el-radio label="SequentialMultiInstance">会签（需所有审批人同意）</el-radio></el-row>
-            <el-row><el-radio label="ParallelMultiInstance">或签（一名审批人同意即可）</el-radio></el-row>
+            <el-row><el-radio value="Null">无</el-radio></el-row>
+            <el-row><el-radio value="SequentialMultiInstance">会签（需所有审批人同意）</el-radio></el-row>
+            <el-row><el-radio value="ParallelMultiInstance">或签（一名审批人同意即可）</el-radio></el-row>
           </el-radio-group>
         </el-row>
         <el-row v-if="multiLoopType !== 'Null'">
@@ -76,38 +62,22 @@
               <span>部门列表</span>
             </div>
             <div class="head-container">
-              <el-input
-                v-model="deptName"
-                placeholder="请输入部门名称"
-                clearable
-                size="small"
-                prefix-icon="el-icon-search"
-                style="margin-bottom: 20px"
-              />
-              <el-tree
-                :data="deptOptions"
-                :props="deptProps"
-                :expand-on-click-node="false"
-                :filter-node-method="filterNode"
-                ref="tree"
-                default-expand-all
-                @node-click="handleNodeClick"
-              />
+              <el-input v-model="deptName" placeholder="请输入部门名称" clearable size="small" prefix-icon="el-icon-search"
+                style="margin-bottom: 20px" />
+              <el-tree :data="deptOptions" :props="deptProps" :expand-on-click-node="false"
+                :filter-node-method="filterNode" ref="tree" default-expand-all @node-click="handleNodeClick" />
             </div>
           </el-card>
         </el-col>
         <el-col :span="17">
-          <el-table ref="multipleTable" height="600" :data="userTableList" border @selection-change="handleSelectionChange">
+          <el-table ref="multipleTable" height="600" :data="userTableList" border
+            @selection-change="handleSelectionChange">
             <el-table-column type="selection" width="50" align="center" />
             <el-table-column label="用户名" align="center" prop="nickName" />
             <el-table-column label="部门" align="center" prop="dept.deptName" />
           </el-table>
-          <pagination
-            :total="userTotal"
-            :page.sync="queryParams.pageNum"
-            :limit.sync="queryParams.pageSize"
-            @pagination="getUserList"
-          />
+          <pagination :total="userTotal" :page.sync="queryParams.pageNum" :limit.sync="queryParams.pageSize"
+            @pagination="getUserList" />
         </el-col>
       </el-row>
       <div slot="footer" class="dialog-footer">
@@ -142,7 +112,7 @@ export default {
     type: String
   },
   components: { TreeSelect },
-  data() {
+  data () {
     return {
       loading: false,
       dataType: 'USERS',
@@ -177,21 +147,21 @@ export default {
   watch: {
     id: {
       immediate: true,
-      handler() {
+      handler () {
         this.bpmnElement = window.bpmnInstances.bpmnElement;
         this.$nextTick(() => this.resetTaskForm());
       }
     },
     // 根据名称筛选部门树
-    deptName(val) {
+    deptName (val) {
       this.$refs.tree.filter(val);
     }
   },
-  beforeDestroy() {
+  beforeDestroy () {
     this.bpmnElement = null;
   },
   methods: {
-    resetTaskForm() {
+    resetTaskForm () {
       const bpmnElementObj = this.bpmnElement?.businessObject;
       if (!bpmnElementObj) {
         return;
@@ -228,7 +198,7 @@ export default {
     /**
      * 清空选项数据
      */
-    clearOptionsData() {
+    clearOptionsData () {
       this.selectedUser.ids = [];
       this.selectedUser.text = [];
       this.roleIds = [];
@@ -237,17 +207,17 @@ export default {
     /**
      * 跟新节点数据
      */
-    updateElementTask() {
+    updateElementTask () {
       const taskAttr = Object.create(null);
       for (let key in userTaskForm) {
-          taskAttr[key] = userTaskForm[key];
+        taskAttr[key] = userTaskForm[key];
       }
       window.bpmnInstances.modeling.updateProperties(this.bpmnElement, taskAttr);
     },
     /**
      * 查询部门下拉树结构
      */
-    getDeptOptions() {
+    getDeptOptions () {
       return new Promise((resolve, reject) => {
         if (!this.deptOptions || this.deptOptions.length <= 0) {
           deptTreeSelect().then(response => {
@@ -263,8 +233,8 @@ export default {
     /**
      * 查询部门下拉树结构（含部门前缀）
      */
-    getDeptTreeData() {
-      function refactorTree(data) {
+    getDeptTreeData () {
+      function refactorTree (data) {
         return data.map(node => {
           let treeData = { id: `DEPT${node.id}`, label: node.label, parentId: node.parentId, weight: node.weight };
           if (node.children && node.children.length > 0) {
@@ -289,44 +259,44 @@ export default {
     /**
      * 查询部门下拉树结构
      */
-    getRoleOptions() {
+    getRoleOptions () {
       if (!this.roleOptions || this.roleOptions.length <= 0) {
         listRole().then(response => this.roleOptions = response.rows);
       }
     },
     /** 查询用户列表 */
-    getUserList() {
+    getUserList () {
       listUser(this.addDateRange(this.queryParams, this.dateRange)).then(response => {
         this.userTableList = response.rows;
         this.userTotal = response.total;
       });
     },
     // 筛选节点
-    filterNode(value, data) {
+    filterNode (value, data) {
       if (!value) return true;
       return data.label.indexOf(value) !== -1;
     },
     // 节点单击事件
-    handleNodeClick(data) {
+    handleNodeClick (data) {
       this.queryParams.deptId = data.id;
       this.getUserList();
     },
     // 关闭标签
-    handleClose(tag) {
+    handleClose (tag) {
       this.selectedUserDate.splice(this.selectedUserDate.indexOf(tag), 1);
       this.$refs.multipleTable.toggleRowSelection(tag);
     },
     // 多选框选中数据
-    handleSelectionChange(selection) {
+    handleSelectionChange (selection) {
       this.selectedUserDate = selection;
     },
-    onSelectUsers() {
+    onSelectUsers () {
       this.selectedUserDate = []
       this.$refs.multipleTable?.clearSelection();
       this.getDeptOptions();
       this.userOpen = true;
     },
-    handleTaskUserComplete() {
+    handleTaskUserComplete () {
       if (!this.selectedUserDate || this.selectedUserDate.length <= 0) {
         this.$modal.msgError('请选择用户');
         return;
@@ -350,7 +320,7 @@ export default {
       this.updateElementTask()
       this.userOpen = false;
     },
-    changeSelectRoles(val) {
+    changeSelectRoles (val) {
       let groups = null;
       let text = null;
       if (val && val.length > 0) {
@@ -367,7 +337,7 @@ export default {
       this.updateElementTask();
       this.changeMultiLoopType();
     },
-    checkedDeptChange(checkedIds) {
+    checkedDeptChange (checkedIds) {
       let groups = null;
       let text = null;
       this.deptIds = checkedIds;
@@ -379,12 +349,12 @@ export default {
         checkedIds.forEach(id => {
           let stark = []
           stark = stark.concat(treeStarkData);
-          while(stark.length) {
+          while (stark.length) {
             let temp = stark.shift();
-            if(temp.children) {
+            if (temp.children) {
               stark = temp.children.concat(stark);
             }
-            if(id === temp.id) {
+            if (id === temp.id) {
               textArr.push(temp);
             }
           }
@@ -399,7 +369,7 @@ export default {
       this.updateElementTask();
       this.changeMultiLoopType();
     },
-    changeDataType(val) {
+    changeDataType (val) {
       if (val === 'ROLES' || val === 'DEPTS' || (val === 'USERS' && this.selectedUser.ids.length > 1)) {
         this.showMultiFlog = true;
       } else {
@@ -435,12 +405,12 @@ export default {
           this.deptIds.forEach(id => {
             let stark = []
             stark = stark.concat(treeStarkData);
-            while(stark.length) {
+            while (stark.length) {
               let temp = stark.shift();
-              if(temp.children) {
+              if (temp.children) {
                 stark = temp.children.concat(stark);
               }
-              if(id === temp.id) {
+              if (id === temp.id) {
                 textArr.push(temp);
               }
             }
@@ -453,7 +423,7 @@ export default {
       }
       this.updateElementTask();
     },
-    getElementLoop(businessObject) {
+    getElementLoop (businessObject) {
       if (!businessObject.loopCharacteristics) {
         this.multiLoopType = "Null";
         return;
@@ -468,7 +438,7 @@ export default {
         }
       }
     },
-    changeMultiLoopType() {
+    changeMultiLoopType () {
       // 取消多实例配置
       if (this.multiLoopType === "Null") {
         window.bpmnInstances.modeling.updateProperties(this.bpmnElement, { loopCharacteristics: null, assignee: null });
@@ -504,13 +474,16 @@ export default {
 <style scoped lang="scss">
 .el-row .el-radio-group {
   margin-bottom: 15px;
+
   .el-radio {
     line-height: 28px;
   }
 }
+
 .el-tag {
   margin-bottom: 10px;
-  + .el-tag {
+
+  +.el-tag {
     margin-left: 10px;
   }
 }
@@ -521,5 +494,4 @@ export default {
   font-size: 14px;
   color: #606266;
 }
-
 </style>

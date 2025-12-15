@@ -20,17 +20,17 @@
           :default-time="['00:00:00', '23:59:59']"></el-date-picker>
       </el-form-item>
       <el-form-item>
-        <el-button type="primary" icon="el-icon-search" @click="handleQuery">搜索</el-button>
-        <el-button icon="el-icon-refresh" @click="resetQuery">重置</el-button>
+        <el-button type="primary" icon="Search" @click="handleQuery">搜索</el-button>
+        <el-button icon="Refresh" @click="resetQuery">重置</el-button>
       </el-form-item>
     </el-form>
 
     <el-row :gutter="10" class="mb8">
       <el-col :span="1.5">
-        <el-button type="danger" plain icon="el-icon-delete" :disabled="multiple" @click="handleDelete">删除</el-button>
+        <el-button type="danger" plain icon="Delete" :disabled="multiple" @click="handleDelete">删除</el-button>
       </el-col>
       <el-col :span="1.5">
-        <el-button type="warning" plain icon="el-icon-download" v-hasPermi="['workflow:process:ownExport']"
+        <el-button type="warning" plain icon="Download" v-hasPermi="['workflow:process:ownExport']"
           @click="handleExport">导出</el-button>
       </el-col>
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
@@ -56,13 +56,13 @@
       <el-table-column label="耗时" align="center" prop="duration" width="180" />
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template #default="scope">
-          <el-button type="text" icon="el-icon-tickets" @click="handleFlowRecord(scope.row)"
+          <el-button link type="primary" @click="handleFlowRecord(scope.row)"
             v-hasPermi="['workflow:process:query']">详情</el-button>
-          <el-button type="text" icon="el-icon-delete" @click="handleDelete(scope.row)" v-if="scope.row.finishTime"
+          <el-button link type="primary" @click="handleDelete(scope.row)" v-if="scope.row.finishTime"
             v-hasPermi="['workflow:process:remove']">删除</el-button>
-          <el-button type="text" icon="el-icon-circle-close" @click="handleStop(scope.row)"
+          <el-button link type="primary" @click="handleStop(scope.row)"
             v-hasPermi="['workflow:process:cancel']">取消</el-button>
-          <el-button type="text" icon="el-icon-refresh-right" v-hasPermi="['workflow:process:start']"
+          <el-button link type="primary" v-hasPermi="['workflow:process:start']"
             @click="handleAgain(scope.row)">重新发起</el-button>
         </template>
       </el-table-column>
@@ -133,11 +133,11 @@ function getCategoryList () {
 }
 /** 查询流程定义列表 */
 function getList () {
-  processLoading.value = true;
+  loading.value = true;
   listOwnProcess(proxy.addDateRange(queryParams.value, dateRange.value)).then(response => {
     ownProcessList.value = response.rows;
     processTotal.value = response.total;
-    processLoading.value = false;
+    loading.value = false;
   });
 }
 // 取消按钮

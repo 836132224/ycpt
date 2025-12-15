@@ -3,35 +3,43 @@
     <div class="process-canvas" style="height: 100%;" ref="processCanvas" v-show="!isLoading" />
     <!-- 自定义箭头样式，用于成功状态下流程连线箭头 -->
     <defs ref="customSuccessDefs">
-      <marker id="sequenceflow-end-white-success" viewBox="0 0 20 20" refX="11" refY="10" markerWidth="10" markerHeight="10" orient="auto">
-        <path class="success-arrow" d="M 1 5 L 11 10 L 1 15 Z" style="stroke-width: 1px; stroke-linecap: round; stroke-dasharray: 10000, 1;"></path>
+      <marker id="sequenceflow-end-white-success" viewBox="0 0 20 20" refX="11" refY="10" markerWidth="10"
+        markerHeight="10" orient="auto">
+        <path class="success-arrow" d="M 1 5 L 11 10 L 1 15 Z"
+          style="stroke-width: 1px; stroke-linecap: round; stroke-dasharray: 10000, 1;"></path>
       </marker>
-      <marker id="conditional-flow-marker-white-success" viewBox="0 0 20 20" refX="-1" refY="10" markerWidth="10" markerHeight="10" orient="auto">
-        <path class="success-conditional" d="M 0 10 L 8 6 L 16 10 L 8 14 Z" style="stroke-width: 1px; stroke-linecap: round; stroke-dasharray: 10000, 1;"></path>
+      <marker id="conditional-flow-marker-white-success" viewBox="0 0 20 20" refX="-1" refY="10" markerWidth="10"
+        markerHeight="10" orient="auto">
+        <path class="success-conditional" d="M 0 10 L 8 6 L 16 10 L 8 14 Z"
+          style="stroke-width: 1px; stroke-linecap: round; stroke-dasharray: 10000, 1;"></path>
       </marker>
     </defs>
     <!-- 自定义箭头样式，用于失败状态下流程连线箭头 -->
     <defs ref="customFailDefs">
-      <marker id="sequenceflow-end-white-fail" viewBox="0 0 20 20" refX="11" refY="10" markerWidth="10" markerHeight="10" orient="auto">
-        <path class="fail-arrow" d="M 1 5 L 11 10 L 1 15 Z" style="stroke-width: 1px; stroke-linecap: round; stroke-dasharray: 10000, 1;"></path>
+      <marker id="sequenceflow-end-white-fail" viewBox="0 0 20 20" refX="11" refY="10" markerWidth="10"
+        markerHeight="10" orient="auto">
+        <path class="fail-arrow" d="M 1 5 L 11 10 L 1 15 Z"
+          style="stroke-width: 1px; stroke-linecap: round; stroke-dasharray: 10000, 1;"></path>
       </marker>
-      <marker id="conditional-flow-marker-white-fail" viewBox="0 0 20 20" refX="-1" refY="10" markerWidth="10" markerHeight="10" orient="auto">
-        <path class="fail-conditional" d="M 0 10 L 8 6 L 16 10 L 8 14 Z" style="stroke-width: 1px; stroke-linecap: round; stroke-dasharray: 10000, 1;"></path>
+      <marker id="conditional-flow-marker-white-fail" viewBox="0 0 20 20" refX="-1" refY="10" markerWidth="10"
+        markerHeight="10" orient="auto">
+        <path class="fail-conditional" d="M 0 10 L 8 6 L 16 10 L 8 14 Z"
+          style="stroke-width: 1px; stroke-linecap: round; stroke-dasharray: 10000, 1;"></path>
       </marker>
     </defs>
     <!-- 已完成节点悬浮弹窗 -->
-    <el-dialog class="comment-dialog" :title="dlgTitle || '审批记录'" :visible.sync="dialogVisible">
+    <el-dialog class="comment-dialog" :title="dlgTitle || '审批记录'" v-model="dialogVisible">
       <el-row>
-        <el-table :data="taskCommentList" size="mini" border header-cell-class-name="table-header-gray">
+        <el-table :data="taskCommentList" border header-cell-class-name="table-header-gray">
           <el-table-column label="序号" header-align="center" align="center" type="index" width="55px" />
-          <el-table-column label="候选办理" prop="candidate" width="150px" align="center"/>
-          <el-table-column label="实际办理" prop="assigneeName" width="100px" align="center"/>
-          <el-table-column label="处理时间" prop="createTime" width="140px" align="center"/>
+          <el-table-column label="候选办理" prop="candidate" width="150px" align="center" />
+          <el-table-column label="实际办理" prop="assigneeName" width="100px" align="center" />
+          <el-table-column label="处理时间" prop="createTime" width="140px" align="center" />
           <el-table-column label="办结时间" prop="finishTime" width="140px" align="center" />
-          <el-table-column label="耗时" prop="duration" width="100px" align="center"/>
+          <el-table-column label="耗时" prop="duration" width="100px" align="center" />
           <el-table-column label="审批意见" align="center">
-            <template slot-scope="scope">
-              {{scope.row.commentList&&scope.row.commentList[0]?scope.row.commentList[0].fullMessage:''}}
+            <template #default="scope">
+              {{ scope.row.commentList && scope.row.commentList[0] ? scope.row.commentList[0].fullMessage : '' }}
             </template>
           </el-table-column>
         </el-table>
@@ -39,11 +47,12 @@
     </el-dialog>
     <div style="position: absolute; top: 0px; left: 0px; width: 100%;">
       <el-row type="flex" justify="end">
-        <el-button-group key="scale-control" size="medium">
-          <el-button size="medium" type="default" :plain="true" :disabled="defaultZoom <= 0.3" icon="el-icon-zoom-out" @click="processZoomOut()" />
-          <el-button size="medium" type="default" style="width: 90px;">{{ Math.floor(this.defaultZoom * 10 * 10) + "%" }}</el-button>
-          <el-button size="medium" type="default" :plain="true" :disabled="defaultZoom >= 3.9" icon="el-icon-zoom-in" @click="processZoomIn()" />
-          <el-button size="medium" type="default" icon="el-icon-c-scale-to-original" @click="processReZoom()" />
+        <el-button-group key="scale-control">
+          <el-button :plain="true" :disabled="defaultZoom <= 0.3" icon="el-icon-zoom-out" @click="processZoomOut()" />
+          <el-button style="width: 90px;">{{ Math.floor(this.defaultZoom * 10 * 10) + "%"
+          }}</el-button>
+          <el-button :plain="true" :disabled="defaultZoom >= 3.9" icon="el-icon-zoom-in" @click="processZoomIn()" />
+          <el-button icon="el-icon-c-scale-to-original" @click="processReZoom()" />
           <slot />
         </el-button-group>
       </el-row>
@@ -89,30 +98,30 @@ export default {
   },
   watch: {
     xml: {
-      handler(newXml) {
+      handler (newXml) {
         this.importXML(newXml);
       },
       immediate: true
     },
     finishedInfo: {
-      handler(newInfo) {
+      handler (newInfo) {
         this.setProcessStatus(newInfo);
       },
       immediate: true
     }
   },
-  created() {
+  created () {
     this.$nextTick(() => {
       this.importXML(this.xml)
       this.setProcessStatus(this.finishedInfo);
     })
   },
   methods: {
-    processReZoom() {
+    processReZoom () {
       this.defaultZoom = 1;
       this.bpmnViewer.get('canvas').zoom('fit-viewport', 'auto');
     },
-    processZoomIn(zoomStep = 0.1) {
+    processZoomIn (zoomStep = 0.1) {
       let newZoom = Math.floor(this.defaultZoom * 100 + zoomStep * 100) / 100;
       if (newZoom > 4) {
         throw new Error('[Process Designer Warn ]: The zoom ratio cannot be greater than 4');
@@ -120,7 +129,7 @@ export default {
       this.defaultZoom = newZoom;
       this.bpmnViewer.get('canvas').zoom(this.defaultZoom);
     },
-    processZoomOut(zoomStep = 0.1) {
+    processZoomOut (zoomStep = 0.1) {
       let newZoom = Math.floor(this.defaultZoom * 100 - zoomStep * 100) / 100;
       if (newZoom < 0.2) {
         throw new Error('[Process Designer Warn ]: The zoom ratio cannot be less than 0.2');
@@ -128,7 +137,7 @@ export default {
       this.defaultZoom = newZoom;
       this.bpmnViewer.get('canvas').zoom(this.defaultZoom);
     },
-    getOperationTagType(type) {
+    getOperationTagType (type) {
       return 'success';
       // switch (type) {
       //   case this.SysFlowTaskOperationType.AGREE:
@@ -145,7 +154,7 @@ export default {
       // }
     },
     // 流程图预览清空
-    clearViewer() {
+    clearViewer () {
       if (this.$refs.processCanvas) {
         this.$refs.processCanvas.innerHTML = '';
       }
@@ -155,7 +164,7 @@ export default {
       this.bpmnViewer = null;
     },
     // 添加自定义箭头
-    addCustomDefs() {
+    addCustomDefs () {
       const canvas = this.bpmnViewer.get('canvas');
       const svg = canvas._svg;
       const customSuccessDefs = this.$refs.customSuccessDefs;
@@ -164,7 +173,7 @@ export default {
       svg.appendChild(customFailDefs);
     },
     // 任务悬浮弹窗
-    onSelectElement(element) {
+    onSelectElement (element) {
       this.selectTaskId = undefined;
       this.dlgTitle = undefined;
 
@@ -183,7 +192,7 @@ export default {
       this.dialogVisible = true;
     },
     // 显示流程图
-    async importXML(xml) {
+    async importXML (xml) {
       this.clearViewer();
       if (xml != null && xml !== '') {
         try {
@@ -249,11 +258,10 @@ export default {
       }
     }
   },
-  destroyed() {
+  destroyed () {
     this.clearViewer();
   }
 }
 </script>
 
-<style scoped>
-</style>
+<style scoped></style>

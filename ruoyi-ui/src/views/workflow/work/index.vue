@@ -15,24 +15,23 @@
         </el-select>
       </el-form-item>
       <el-form-item>
-        <el-button type="primary" icon="el-icon-search" @click="handleQuery">搜索</el-button>
-        <el-button icon="el-icon-refresh" @click="resetQuery">重置</el-button>
+        <el-button type="primary" icon="Search" @click="handleQuery">搜索</el-button>
+        <el-button icon="Refresh" @click="resetQuery">重置</el-button>
       </el-form-item>
     </el-form>
     <el-row :gutter="10" class="mb8">
       <el-col :span="1.5">
-        <el-button type="warning" plain icon="el-icon-download" v-hasPermi="['workflow:process:startExport']"
+        <el-button type="warning" plain icon="Download" v-hasPermi="['workflow:process:startExport']"
           @click="handleExport">导出</el-button>
       </el-col>
-      <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
     <el-table v-loading="loading" fit :data="processList">
       <el-table-column label="序号" type="index" width="50"></el-table-column>
       <el-table-column label="流程标识" align="center" prop="processKey" :show-overflow-tooltip="true" />
       <el-table-column label="流程名称" align="center" :show-overflow-tooltip="true">
         <template #default="scope">
-          <el-button type="text" @click="handleProcessView(scope.row)">
-            <span>{{ scope.row.processName }}</span>
+          <el-button link type="primary" @click="handleProcessView(scope.row)">
+            {{ scope.row.processName }}
           </el-button>
         </template>
       </el-table-column>
@@ -51,7 +50,7 @@
       <el-table-column label="部署时间" align="center" prop="deploymentTime" width="180" />
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template #default="scope">
-          <el-button type="text" icon="el-icon-video-play" @click="handleStart(scope.row)"
+          <el-button link type="primary" @click="handleStart(scope.row)"
             v-hasPermi="['workflow:process:start']">发起</el-button>
         </template>
       </el-table-column>

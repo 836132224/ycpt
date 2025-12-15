@@ -3,7 +3,7 @@ import request from '@/utils/request'
 // 查询流程模型信息
 export function listModel(query) {
   return request({
-    url: '/workflow/model/list',
+    url: 'http://172.16.13.9:8080/workflow/model/list',
     method: 'get',
     params: query
   })
@@ -12,7 +12,7 @@ export function listModel(query) {
 // 查询流程模型信息
 export function historyModel(query) {
   return request({
-    url: '/workflow/model/historyList',
+    url: 'http://172.16.13.9:8080/workflow/model/historyList',
     method: 'get',
     params: query
   })
@@ -20,7 +20,7 @@ export function historyModel(query) {
 
 export function getModel(modelId) {
   return request({
-    url: '/workflow/model/' + modelId,
+    url: 'http://172.16.13.9:8080/workflow/model/' + modelId,
     method: 'get'
   })
 }
@@ -28,7 +28,7 @@ export function getModel(modelId) {
 // 新增模型信息
 export function addModel(data) {
   return request({
-    url: '/workflow/model',
+    url: 'http://172.16.13.9:8080/workflow/model',
     method: 'post',
     data: data
   })
@@ -37,7 +37,7 @@ export function addModel(data) {
 // 修改模型信息
 export function updateModel(data) {
   return request({
-    url: '/workflow/model',
+    url: 'http://172.16.13.9:8080/workflow/model',
     method: 'put',
     data: data
   })
@@ -46,7 +46,7 @@ export function updateModel(data) {
 // 保存流程模型
 export function saveModel(data) {
   return request({
-    url: '/workflow/model/save',
+    url: 'http://172.16.13.9:8080/workflow/model/save',
     method: 'post',
     data: data
   })
@@ -54,7 +54,7 @@ export function saveModel(data) {
 
 export function latestModel(params) {
   return request({
-    url: '/workflow/model/latest',
+    url: 'http://172.16.13.9:8080/workflow/model/latest',
     method: 'post',
     params: params
   })
@@ -62,14 +62,14 @@ export function latestModel(params) {
 
 export function delModel(modelIds) {
   return request({
-    url: '/workflow/model/' + modelIds,
+    url: 'http://172.16.13.9:8080/workflow/model/' + modelIds,
     method: 'delete'
   })
 }
 
 export function deployModel(params) {
   return request({
-    url: '/workflow/model/deploy',
+    url: 'http://172.16.13.9:8080/workflow/model/deploy',
     method: 'post',
     params: params
   })
@@ -78,7 +78,7 @@ export function deployModel(params) {
 // 获取流程模型流程图
 export function getBpmnXml(modelId) {
   return request({
-    url: '/workflow/model/bpmnXml/' + modelId,
+    url: 'http://172.16.13.9:8080/workflow/model/bpmnXml/' + modelId,
     method: 'get'
   })
 }

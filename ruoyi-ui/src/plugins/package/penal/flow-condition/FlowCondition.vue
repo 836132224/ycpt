@@ -1,6 +1,6 @@
 <template>
   <div class="panel-tab__content">
-    <el-form :model="flowConditionForm" label-width="90px" size="mini" @submit.native.prevent>
+    <el-form :model="flowConditionForm" label-width="90px" @submit.native.prevent>
       <el-form-item label="流转类型">
         <el-select v-model="flowConditionForm.type" @change="updateFlowType">
           <el-option label="普通流转路径" value="normal" />
@@ -14,7 +14,8 @@
           <el-option label="脚本" value="script" />
         </el-select>
       </el-form-item>
-      <el-form-item label="表达式" v-if="flowConditionForm.conditionType && flowConditionForm.conditionType === 'expression'" key="express">
+      <el-form-item label="表达式"
+        v-if="flowConditionForm.conditionType && flowConditionForm.conditionType === 'expression'" key="express">
         <el-input v-model="flowConditionForm.body" clearable @change="updateFlowCondition" />
       </el-form-item>
       <template v-if="flowConditionForm.conditionType && flowConditionForm.conditionType === 'script'">
@@ -45,7 +46,7 @@ export default {
     businessObject: Object,
     type: String
   },
-  data() {
+  data () {
     return {
       flowConditionForm: {}
     };
@@ -53,13 +54,13 @@ export default {
   watch: {
     businessObject: {
       immediate: true,
-      handler() {
+      handler () {
         this.$nextTick(() => this.resetFlowCondition());
       }
     }
   },
   methods: {
-    resetFlowCondition() {
+    resetFlowCondition () {
       this.bpmnElement = window.bpmnInstances.bpmnElement;
       this.bpmnElementSource = this.bpmnElement.source;
       this.bpmnElementSourceRef = this.bpmnElement.businessObject.sourceRef;
@@ -87,7 +88,7 @@ export default {
         this.$set(this.flowConditionForm, "conditionType", "expression");
       }
     },
-    updateFlowType(flowType) {
+    updateFlowType (flowType) {
       // 正常条件类
       if (flowType === "condition") {
         this.flowConditionRef = window.bpmnInstances.moddle.create("bpmn:FormalExpression");
@@ -116,7 +117,7 @@ export default {
         conditionExpression: null
       });
     },
-    updateFlowCondition() {
+    updateFlowCondition () {
       let { conditionType, scriptType, body, resource, language } = this.flowConditionForm;
       let condition;
       if (conditionType === "expression") {
@@ -133,7 +134,7 @@ export default {
       window.bpmnInstances.modeling.updateProperties(this.bpmnElement, { conditionExpression: condition });
     }
   },
-  beforeDestroy() {
+  beforeDestroy () {
     this.bpmnElement = null;
     this.bpmnElementSource = null;
     this.bpmnElementSourceRef = null;

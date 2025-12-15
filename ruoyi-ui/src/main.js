@@ -18,6 +18,9 @@ import App from './App'
 import store from './store'
 import router from './router'
 import directive from './directive' // directive
+import 'highlight.js/styles/atom-one-dark.css'
+import 'highlight.js/lib/common'
+import hljsVuePlugin from '@highlightjs/vue-plugin'
 
 import Vant from 'vant';
 import 'vant/lib/index.css';
@@ -92,6 +95,7 @@ app.component('ImagePreview', ImagePreview)
 app.component('RightToolbar', RightToolbar)
 app.component('Editor', Editor)
 
+app.use(hljsVuePlugin)
 app.use(router)
 app.use(store)
 app.use(plugins)

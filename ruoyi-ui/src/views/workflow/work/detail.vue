@@ -19,15 +19,14 @@
             <el-col :span="20" :offset="2">
               <el-form ref="taskForm" :model="taskForm" :rules="rules" label-width="120px">
                 <el-form-item label="审批意见" prop="comment">
-                  <el-input type="textarea" :rows="5" v-model="taskForm.comment" placeholder="请输入 审批意见" />
+                  <el-input type="textarea" :rows="5" v-model="taskForm.comment" placeholder="请输入审批意见" />
                 </el-form-item>
                 <el-form-item label="抄送人" prop="copyUserIds">
                   <el-tag :key="index" v-for="(item, index) in copyUser" closable :disable-transitions="false"
                     @close="handleClose('copy', item)">
                     {{ item.nickName }}
                   </el-tag>
-                  <el-button class="button-new-tag" type="primary" icon="el-icon-plus" circle
-                    @click="onSelectCopyUsers" />
+                  <el-button class="button-new-tag" type="primary" icon="Plus" circle @click="onSelectCopyUsers" />
                 </el-form-item>
                 <!-- <el-form-item label="指定审批人" prop="copyUserIds">
                   <el-tag :key="index" v-for="(item, index) in nextUser" closable :disable-transitions="false"
@@ -42,19 +41,19 @@
           </el-row>
           <el-row :gutter="10" type="flex" justify="center">
             <el-col :span="1.5">
-              <el-button icon="el-icon-circle-check" type="success" @click="handleComplete">通过</el-button>
+              <el-button type="success" @click="handleComplete">通过</el-button>
             </el-col>
             <el-col :span="1.5">
-              <el-button icon="el-icon-chat-line-square" type="primary" @click="handleDelegate">委派</el-button>
+              <el-button type="primary" @click="handleDelegate">委派</el-button>
             </el-col>
             <el-col :span="1.5">
-              <el-button icon="el-icon-thumb" type="success" @click="handleTransfer">转办</el-button>
+              <el-button type="success" @click="handleTransfer">转办</el-button>
             </el-col>
             <el-col :span="1.5">
-              <el-button icon="el-icon-refresh-left" type="warning" @click="handleReturn">退回</el-button>
+              <el-button type="warning" @click="handleReturn">退回</el-button>
             </el-col>
             <el-col :span="1.5">
-              <el-button icon="el-icon-circle-close" type="danger" @click="handleReject">拒绝</el-button>
+              <el-button type="danger" @click="handleReject">拒绝</el-button>
             </el-col>
           </el-row>
         </el-card>
@@ -67,9 +66,9 @@
               <span>{{ formInfo.title }}</span>
             </div>
             <!--流程处理表单模块-->
-            <el-col :span="20" :offset="2">
+            <!-- <el-col :span="20" :offset="2">
               <parser :form-conf="formInfo" />
-            </el-col>
+            </el-col> -->
           </el-card>
         </div>
       </el-tab-pane>
@@ -184,15 +183,15 @@ import Parser from '@/utils/generator/parser'
 import { complete, delegate, transfer, rejectTask, returnList, returnTask } from '@/api/workflow/task'
 import { selectUser, deptTreeSelect } from '@/api/system/user'
 import ProcessViewer from '@/components/ProcessViewer'
-import '@riophae/vue-treeselect/dist/vue-treeselect.css'
-import Treeselect from '@riophae/vue-treeselect'
+// import '@riophae/vue-treeselect/dist/vue-treeselect.css'
+// import Treeselect from '@riophae/vue-treeselect'
 
 export default {
   name: "WorkDetail",
   components: {
     ProcessViewer,
     Parser,
-    Treeselect
+    // Treeselect
   },
   props: {},
   computed: {

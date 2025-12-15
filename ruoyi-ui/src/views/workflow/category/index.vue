@@ -19,27 +19,27 @@
         <el-button type="primary" plain icon="Plus" @click="handleAdd"
           v-hasPermi="['workflow:category:add']">新增</el-button>
       </el-col>
-      <el-col :span="1.5">
+      <!-- <el-col :span="1.5">
         <el-button type="danger" plain icon="Delete" :disabled="multiple" @click="handleDelete"
           v-hasPermi="['workflow:category:remove']">删除</el-button>
-      </el-col>
+      </el-col> -->
       <el-col :span="1.5">
         <el-button type="warning" plain icon="Download" @click="handleExport"
           v-hasPermi="['workflow:category:export']">导出</el-button>
       </el-col>
     </el-row>
 
-    <el-table v-loading="loading" :data="categoryList" @selection-change="handleSelectionChange">
-      <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="分类编号" align="center" prop="categoryId" v-if="true" />
+    <el-table v-loading="loading" :data="categoryList">
+      <!-- <el-table-column type="selection" width="55" align="center" /> -->
+      <el-table-column label="分类ID" align="center" prop="categoryId" />
       <el-table-column label="分类名称" align="center" prop="categoryName" />
       <el-table-column label="分类编码" align="center" prop="code" />
       <el-table-column label="备注" align="center" prop="remark" />
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
-        <template slot-scope="scope">
-          <el-button type="text" icon="el-icon-edit" @click="handleUpdate(scope.row)"
+        <template #default="scope">
+          <el-button type="primary" link @click="handleUpdate(scope.row)"
             v-hasPermi="['workflow:category:edit']">修改</el-button>
-          <el-button type="text" icon="el-icon-delete" @click="handleDelete(scope.row)"
+          <el-button type="primary" link @click="handleDelete(scope.row)"
             v-hasPermi="['workflow:category:remove']">删除</el-button>
         </template>
       </el-table-column>
@@ -48,8 +48,8 @@
     <pagination v-show="total > 0" :total="total" v-model:page="queryParams.pageNum"
       v-model:limit="queryParams.pageSize" @pagination="getList" />
 
-    <el-dialog :title="title" :visible.sync="open" width="500px" append-to-body>
-      <el-form ref="form" :model="form" :rules="rules" label-width="80px">
+    <el-dialog :title="title" v-model="open" width="50%" append-to-body draggable destroy-on-close>
+      <el-form ref="formRef" :model="form" :rules="rules" label-width="80px">
         <el-form-item label="分类名称" prop="categoryName">
           <el-input v-model="form.categoryName" placeholder="请输入分类名称" />
         </el-form-item>
@@ -60,10 +60,10 @@
           <el-input v-model="form.remark" type="textarea" placeholder="请输入内容" />
         </el-form-item>
       </el-form>
-      <div slot="footer" class="dialog-footer">
+      <template #footer>
         <el-button :loading="buttonLoading" type="primary" @click="submitForm">确 定</el-button>
         <el-button @click="cancel">取 消</el-button>
-      </div>
+      </template>
     </el-dialog>
   </div>
 </template>
@@ -99,7 +99,11 @@ const queryParams = ref({
   code: undefined,
 })
 // 表单参数
-const form = ref({})
+const form = ref({
+  categoryName: undefined,
+  code: undefined,
+  remark: undefined,
+})
 // 表单校验
 const rules = ref({
   categoryName: [
@@ -125,24 +129,18 @@ function cancel () {
 }
 function reset () {
   form.value = {
-    categoryId: undefined,
     categoryName: undefined,
     code: undefined,
-    createBy: undefined,
-    createTime: undefined,
-    updateBy: undefined,
-    updateTime: undefined,
     remark: undefined,
-    delFlag: undefined
   };
-  proxy.$refs["form"].resetFields();
+  proxy.resetForm("formRef");
 }
 function handleQuery () {
   queryParams.value.pageNum = 1;
   getList();
 }
 function resetQuery () {
-  proxy.$refs["queryForm"].resetFields();
+  proxy.resetForm("queryForm");
   handleQuery();
 }
 // 多选框选中数据
@@ -169,7 +167,7 @@ function handleUpdate (row) {
   });
 }
 function submitForm () {
-  proxy.$refs["form"].validate(valid => {
+  proxy.$refs["formRef"].validate(valid => {
     if (valid) {
       buttonLoading.value = true;
       if (form.value.categoryId != null) {
@@ -195,7 +193,7 @@ function submitForm () {
 /** 删除按钮操作 */
 function handleDelete (row) {
   const categoryIds = row.categoryId || ids.value;
-  proxy.$modal.confirm('是否确认删除【请填写功能名称】编号为"' + categoryIds + '"的数据项？').then(() => {
+  proxy.$modal.confirm('是否确认删除选中的分类吗？').then(() => {
     loading.value = true;
     return delCategory(categoryIds);
   }).then(() => {
@@ -208,7 +206,7 @@ function handleDelete (row) {
 }
 /** 导出按钮操作 */
 function handleExport () {
-  proxy.download('workflow/category/export', {
+  proxy.download('http://172.16.13.9:8080/workflow/category/export', {
     ...queryParams.value
   }, `category_${new Date().getTime()}.xlsx`)
 }

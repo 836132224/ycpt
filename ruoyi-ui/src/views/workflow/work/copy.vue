@@ -9,14 +9,14 @@
           @keyup.enter.native="handleQuery" />
       </el-form-item>
       <el-form-item>
-        <el-button type="primary" icon="el-icon-search" @click="handleQuery">搜索</el-button>
-        <el-button icon="el-icon-refresh" @click="resetQuery">重置</el-button>
+        <el-button type="primary" icon="Search" @click="handleQuery">搜索</el-button>
+        <el-button icon="Refresh" @click="resetQuery">重置</el-button>
       </el-form-item>
     </el-form>
 
     <el-row :gutter="10" class="mb8">
       <el-col :span="1.5">
-        <el-button type="warning" plain icon="el-icon-download" v-hasPermi="['workflow:process:copyExport']"
+        <el-button type="warning" plain icon="Download" v-hasPermi="['workflow:process:copyExport']"
           @click="handleExport">导出</el-button>
       </el-col>
     </el-row>
@@ -34,7 +34,7 @@
       </el-table-column>
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template #default="scope">
-          <el-button type="text" icon="el-icon-tickets" @click="handleFlowRecord(scope.row)"
+          <el-button link type="primary" @click="handleFlowRecord(scope.row)"
             v-hasPermi="['workflow:process:query']">详情</el-button>
         </template>
       </el-table-column>

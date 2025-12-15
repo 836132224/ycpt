@@ -20,7 +20,7 @@ import CustomContentPadProvider from '@/plugins/package/designer/plugins/content
 import CustomPaletteProvider from '@/plugins/package/designer/plugins/palette';
 import vuePlugin from '@/plugins/package/highlight';
 import 'highlight.js/styles/atom-one-dark-reasonable.css';
-Vue.use(vuePlugin);
+
 const props = defineProps({
   bpmnXml: {
     type: String,
@@ -31,12 +31,14 @@ const props = defineProps({
     required: true
   }
 })
+console.log(props, '子组件');
+
 const height = ref(document.documentElement.clientHeight - 94.5 + "px;")
-const xmlString = ref(props.value.bpmnXml)
+const xmlString = ref(props?.bpmnXml || '')
 const modeler = ref(null)
 const controlForm = ref({
-  processId: props.value.designerForm.processKey || '',
-  processName: props.value.designerForm.processName || '',
+  processId: props?.designerForm.processKey || '',
+  processName: props?.designerForm.processName || '',
   simulation: false,
   labelEditing: false,
   labelVisible: false,
