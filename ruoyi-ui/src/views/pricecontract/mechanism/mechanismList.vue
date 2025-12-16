@@ -3,6 +3,11 @@
     <el-form :model="queryParams" ref="queryRef" :inline="true" v-show="showSearch" label-width="100px">
       <el-row :gutter="20">
         <el-col :xs="24" :sm="12" :md="12" :lg="6" :xl="6">
+          <el-form-item label="审批编号" prop="approveNo" style="width: 100%;">
+            <el-input v-model.trim="queryParams.approveNo" placeholder="请输入审批编号" clearable></el-input>
+          </el-form-item>
+        </el-col>
+        <el-col :xs="24" :sm="12" :md="12" :lg="6" :xl="6">
           <el-form-item label="渠道" prop="channel" style="width: 100%;">
             <el-select v-model="queryParams.channel" placeholder="请选择渠道" clearable>
               <el-option v-for="dict in price_contract_channel" :key="dict.value" :label="dict.label"
@@ -61,7 +66,7 @@
     </el-row>
 
     <el-table v-loading="loading" :data="mainList" @selection-change="handleSelectionChange"
-      :span-method="objectSpanMethod" border>
+      :span-method="objectSpanMethod" border height="60vh">
       <el-table-column v-for="item in filteredColumns" :key="item.prop" :label="item.label" :prop="item.prop"
         :width="item.width" show-overflow-tooltip :align="item.align || 'center'">
         <template #default="scope">
@@ -112,7 +117,7 @@
     </el-table>
 
     <pagination v-show="total > 0" :total="total" v-model:page="queryParams.pageNum"
-      v-model:limit="queryParams.pageSize" @pagination="getList" />
+      v-model:limit="queryParams.pageSize" :page-sizes="[50, 100, 150, 200]" @pagination="getList" />
     <el-dialog v-model="dialogVisible" title="是否确认撤回吗？" width="500" :before-close="handleClose">
       <span>是否确认撤回？一旦撤回，无法恢复。</span>
       <template #footer>
@@ -164,7 +169,7 @@ const finalJudgmentResult = [
 const data = reactive({
   queryParams: {
     pageNum: 1,
-    pageSize: 10,
+    pageSize: 50,
     approveNo: null,
     approveDeptId: null,
     approveDeptName: null,
@@ -188,6 +193,7 @@ const data = reactive({
 const { queryParams } = toRefs(data);
 const allColumns = [
   { label: '审批编号', prop: 'approveNo', width: '130px', visible: { 2: true, 3: true, 1: true }, formatter: (v) => v },
+  { label: '序号', prop: 'serialNum', width: '50px', visible: { 2: true, 3: true, 1: true }, formatter: (v) => v },
   { label: '机制ID', prop: 'sonId', width: '100px', visible: { 2: true, 3: true, 1: true }, formatter: (v) => v },
   { label: '机制名称', prop: 'def1', visible: { 2: true, 3: true, 1: true }, formatter: (v) => v },
   { label: '审批创建时间', prop: 'def4', width: '100px', visible: { 2: true, 3: true, 1: true }, formatter: (v) => v },

@@ -85,6 +85,7 @@
     <div style="float: right;margin-bottom: 10px;">
       <el-button type="primary" plain icon="Plus" @click="handleAddMain">新增</el-button>
       <el-button type="primary" plain icon="Plus" @click="handleImport">导入</el-button>
+      <el-button type="danger" plain icon="Delete" @click="handleBatchDelete">删除</el-button>
       <el-button type="primary" plain icon="Cpu" @click="handleSubmitForm('calculate')"
         :loading="submitLoading">测算</el-button>
       <el-button type="primary" :plain="saveIsplain" icon="CircleCheck" :loading="submitLoading"
@@ -96,10 +97,12 @@
     <el-table :data="mechanismList" @selection-change="handleSelectionChange" row-key="uniqueId" ref="tableRef"
       :expand-row-keys="expandedKeys" height="60vh" v-if="mainForm.channel">
       <el-table-column type="selection" width="55" align="center" />
+      <el-table-column label="序号" width="50px" type="index" />
       <el-table-column type="expand" fixed="left">
         <template #default="props">
           <el-table :data="props.row.priceContractApplicationGrandsons" :border="true" row-key="uniqueId"
             ref="tableProRef" style="width: 97vw;position: sticky;left: 10px;">
+            <el-table-column label="序号" width="50px" type="index" />
             <el-table-column v-for="value in filterColumns" :label="value.label" :prop="value.prop" :width="value.width"
               :fixed="value.fixed" show-overflow-tooltip :align="value.align || 'center'">
               <template #default="scope">
@@ -161,7 +164,7 @@
       </el-upload>
       <template #footer>
         <div class="dialog-footer">
-          <el-button type="primary" @click="submitFileForm">确 定</el-button>
+          <el-button type="primary" @click="submitFileForm" :loading="fileFormLoading">确 定</el-button>
           <el-button @click="cancelUpload">关 闭</el-button>
         </div>
       </template>
@@ -428,7 +431,7 @@ watch(() => route, (newRoute, oldRoute) => {
 }, { immediate: true, deep: true });
 // 多选框选中数据
 function handleSelectionChange (selection) {
-  ids.value = selection.map(item => item.id);
+  ids.value = selection.map(item => item.uniqueId);
   single.value = selection.length != 1;
   multiple.value = !selection.length;
 }
@@ -856,6 +859,24 @@ function cancelUpload () {
   fileForm.value.isUploading = false;
   fileFormLoading.value = false;
   proxy.$refs["uploadFileRef"].clearFiles();
+}
+function handleBatchDelete () {
+  proxy.$modal.confirm('确认删除选中项吗？', '提示', {
+    confirmButtonText: '确定',
+    cancelButtonText: '取消',
+    type: 'warning'
+  }).then(() => {
+    console.log(ids.value, '删除选中项');
+    ids.value.forEach(id => {
+      findIndex = mechanismList.value.findIndex(item => item.uniqueId == id);
+      console.log(findIndex, '删除项索引');
+      // if (findIndex !== -1) {
+      //   mechanismList.value.splice(findIndex, 1);
+      // }
+    })
+  }).catch(() => {
+    // 取消删除
+  });
 }
 </script>
 <style scoped lang="scss">

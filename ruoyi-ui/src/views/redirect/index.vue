@@ -166,9 +166,7 @@ onMounted(() => {
 
 
 })
-function routeToLogin() {
 
-}
 // 组件销毁前清理
 onUnmounted(() => {
   window.removeEventListener('message', handleMessage)
@@ -179,7 +177,7 @@ onUnmounted(() => {
 <style scoped>
 .iframe-container {
   width: 95vw;
-  height: 100vh;
+  height: 85vh;
   position: relative;
 }
 
@@ -206,10 +204,15 @@ onUnmounted(() => {
 }
 
 .iframe-loading {
-  position: absolute;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  /* position: absolute;
   top: 50%;
   left: 50%;
-  transform: translate(-50%, -50%);
+  transform: translate(-50%, -50%); */
   text-align: center;
   color: #909399;
 }

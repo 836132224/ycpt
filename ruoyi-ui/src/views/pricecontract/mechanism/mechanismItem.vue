@@ -90,6 +90,7 @@
     </el-row>
     <el-table :data="mechanismList" row-key="id" ref="tableRef" height="50vh" style="margin-top: 10px;"
       :span-method="objectSpanMethod">
+      <el-table-column label="序号" width="50px" type="index" align="center" fixed="left" />
       <el-table-column v-for="value in filteredColumns" :label="value.label" :prop="value.prop" :width="value.width"
         :show-overflow-tooltip="!value.isShow" align="center" :fixed="windowWidth > 767 ? value.fixed : false">
         <template #default="scope">
@@ -99,6 +100,9 @@
               <el-input v-model="scope.row.parent_grossMargin" @input="handleGrossMarginChange(scope.row)" />%
             </div>
             <div v-else> {{ value.formatter(scope.row[value.prop]) }} </div>
+          </div>
+          <div v-else-if="value.prop == 'parent_secondHandPriceEvaluation' || value.prop == 'parent_priceAEvaluation'">
+            <dict-tag :options="offline_result" :value="scope.row[value.prop]" />
           </div>
           <!-- 毛利率评估结果 -->
           <div v-else-if="value.prop == 'parent_grossMarginEvaluation'">
