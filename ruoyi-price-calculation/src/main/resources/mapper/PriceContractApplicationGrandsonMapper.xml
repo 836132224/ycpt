@@ -175,7 +175,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="terminalSalesArea != null  and terminalSalesArea != ''"> and pcam.terminal_sales_area = #{terminalSalesArea}</if>
             <if test="sonId != null "> and pcag.son_id = #{sonId}</if>
             <if test="mainId != null "> and pcag.main_id = #{mainId}</if>
-            <if test="approveNo != null "> and pcam.approve_no = #{approveNo}</if>
+            <if test="approveNo != null and approveNo != ''"> and FIND_IN_SET(pcam.approve_no, #{approveNo})</if>
             <if test="parentId != null "> and pcag.parent_id = #{parentId}</if>
             <if test="finalJudgmentResult != null "> and pcam.final_judgment_result = #{finalJudgmentResult}</if>
             <if test="productCode != null  and productCode != ''"> and pcag.product_code = #{productCode}</if>
