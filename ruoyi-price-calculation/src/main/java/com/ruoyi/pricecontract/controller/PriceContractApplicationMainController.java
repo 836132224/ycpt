@@ -348,18 +348,16 @@ public class PriceContractApplicationMainController extends BaseController {
             return getDataTable(grandsonList);
         }
 
-        // 根据 approveNo 对数据进行分组，并为每组内的数据添加序号
-        // 1. 按照 approveNo 分组
+        // 根据 approveNo 对数据进行分组，并为每组内的数据添加序号（不受分页影响）
         Map<String, List<PriceContractApplicationGrandson>> groupedByApproveNo = grandsonList.stream()
                 .collect(Collectors.groupingBy(PriceContractApplicationGrandson::getApproveNo));
 
-        // 2. 为每组内的数据添加序号
+        // 为每组内的数据添加序号（基于数据库中的完整顺序）
         for (Map.Entry<String, List<PriceContractApplicationGrandson>> entry : groupedByApproveNo.entrySet()) {
             List<PriceContractApplicationGrandson> groupList = entry.getValue();
             // 为当前组的每一个元素设置序号 (从 1 开始)
             for (int i = 0; i < groupList.size(); i++) {
-                // 使用 PriceContractApplicationGrandson 的 sort 字段或者自定义一个字段来存储序号
-                // 假设使用 def5 字段存储序号 (如果没有合适的字段, 请在实体类中添加一个)
+                // 使用 serialNum 字段存储序号
                 groupList.get(i).setSerialNum(String.valueOf(i + 1));
             }
         }
@@ -445,9 +443,6 @@ public class PriceContractApplicationMainController extends BaseController {
                     .collect(Collectors.joining("&"));
 
             grandson.setDef1(mainProductNames); // 设置拼接后的主品名称
-        }
-        for (int i = 0; i < grandsonList.size(); i++) {
-            String approveNo = grandsonList.get(i).getApproveNo();
         }
 
         return getDataTable(grandsonList);
