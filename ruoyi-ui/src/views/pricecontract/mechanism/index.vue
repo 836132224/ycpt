@@ -867,13 +867,32 @@ function handleBatchDelete () {
     type: 'warning'
   }).then(() => {
     console.log(ids.value, '删除选中项');
-    ids.value.forEach(id => {
-      findIndex = mechanismList.value.findIndex(item => item.uniqueId == id);
-      console.log(findIndex, '删除项索引');
-      // if (findIndex !== -1) {
-      //   mechanismList.value.splice(findIndex, 1);
-      // }
-    })
+    try {
+      ids.value.forEach(id => {
+        console.log('开始执行 forEach 循环');
+        console.log('mechanismList.value:', mechanismList.value, 'id:', id);
+
+        // 检查 mechanismList 是否存在且是数组
+        if (!mechanismList.value || !Array.isArray(mechanismList.value)) {
+          console.error('mechanismList.value 不是数组或未定义');
+          return;
+        }
+
+        console.log('准备执行 findIndex...');
+
+        let findIndex = mechanismList.value.findIndex(item => {
+          console.log('比较中:', item?.uniqueId, '==', id);
+          return item?.uniqueId == id;
+        });
+        if (findIndex !== -1) {
+          mechanismList.value.splice(findIndex, 1);
+        }
+        console.log('findIndex 结果:', findIndex, '删除项索引');
+      });
+    } catch (error) {
+      console.error('执行出错:', error);
+      console.error('错误堆栈:', error.stack);
+    }
   }).catch(() => {
     // 取消删除
   });
