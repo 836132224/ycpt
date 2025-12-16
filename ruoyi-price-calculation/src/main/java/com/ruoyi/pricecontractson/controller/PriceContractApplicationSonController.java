@@ -149,7 +149,7 @@ public class PriceContractApplicationSonController extends BaseController
 
 
         switch (channel){
-            // 线上分销
+            // 线下分销
             case "1":
                 if(!exclehead.equals(offlineDistributionModel)){
                     //模版和系统预设模板不一致，提示错误
@@ -187,6 +187,9 @@ public class PriceContractApplicationSonController extends BaseController
         Map<String, PriceControlRule> ruleCache = new java.util.HashMap<>();
         Map<String, MaterialArchive> materialCache = new java.util.HashMap<>();
 
+        // 收集所有异常物料信息
+        List<String> errorMessages = new ArrayList<>();
+
         for (int i = 0; i < list.size(); ) {
             // 1. 获取当前分组的 key (优先使用机制标识，如果为空则使用原逻辑)
             String currentKey = buildKeyWithMechanismMark(list.get(i));
@@ -204,7 +207,8 @@ public class PriceContractApplicationSonController extends BaseController
                 PriceContractApplicationGrandsonImport grandson = list2.get(list2Index++);
                 String productCode = grandson.getProductCode();
                 if (StringUtils.isBlank(productCode)) {
-                    throw new IllegalArgumentException("商品编码为空，请检查导入文件");
+                    errorMessages.add("第" + (list2Index) + "行商品编码为空，请检查导入文件");
+                    continue; // 继续处理下一个商品而不是中断
                 }
 
                 // 使用缓存获取 PriceControlRule
@@ -217,22 +221,24 @@ public class PriceContractApplicationSonController extends BaseController
                     grandson.setSecondHandPrice(rule.getPromotionPriceControl());
                     grandson.setPriceA(rule.getaPriceControl());
                 } else {
-                    // throw new IllegalArgumentException("商品:" + productCode + "未检索到A价、二手价,请联系李姝璇进行维护");
-
+                    // 收集错误信息而不是立即抛出异常
                     switch (channel){
-                        // 线上分销
+                        // 线下分销
                         case "1":
-                            throw new IllegalArgumentException("商品:" + productCode + "不在物料档案库中，请联系陈敏茹维护");
+                            errorMessages.add("商品:" + productCode + "不在物料档案库中，请联系陈敏茹维护");
+                            break;
                         // 京东
                         case "2":
-                            throw new IllegalArgumentException("商品:" + productCode + "不在物料档案库中，请联系陈敏茹维护");
+                            errorMessages.add("商品:" + productCode + "不在物料档案库中，请联系陈敏茹维护");
+                            break;
                         //CS/KA
                         case "3":
-                            throw new IllegalArgumentException("商品:" + productCode + "不在物料档案库中，请联系白羽维护");
+                            errorMessages.add("商品:" + productCode + "不在物料档案库中，请联系白羽维护");
+                            break;
                         default:
-                            throw new IllegalArgumentException("商品:" + productCode + "不在物料档案库中，请联系白羽维护");
+                            errorMessages.add("商品:" + productCode + "不在物料档案库中，请联系白羽维护");
+                            break;
                     }
-
                 }
 
                 // 使用缓存获取 MaterialArchive
@@ -247,7 +253,7 @@ public class PriceContractApplicationSonController extends BaseController
                     grandson.setProductSpec(materialArchive.getInventorySpec());
                     grandson.setRetailPrice(materialArchive.getUnitPrice());
                 } else {
-                    throw new IllegalArgumentException("商品:" + productCode + "未检索到物料成本,请联系赵永霞进行维护");
+                    errorMessages.add("商品:" + productCode + "未检索到物料成本,请联系赵永霞进行维护");
                 }
 
                 grandsons.add(grandson);
@@ -259,6 +265,11 @@ public class PriceContractApplicationSonController extends BaseController
             newList.add(base);
             // 6. 移动到下一组
             i = j;
+        }
+
+        // 如果有任何错误信息，一次性抛出所有错误
+        if (!errorMessages.isEmpty()) {
+            throw new IllegalArgumentException(String.join("; ", errorMessages));
         }
 
         for (PriceContractApplicationSonImport priceContractApplicationSonImport : newList) {
