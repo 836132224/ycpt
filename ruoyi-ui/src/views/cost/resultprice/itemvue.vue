@@ -21,11 +21,6 @@
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item label="包材成本" prop="packMaterialCost">
-              <el-input v-model="packMaterialCost" placeholder="请输入包材成本" disabled />
-            </el-form-item>
-          </el-col>
-          <el-col :span="12">
             <el-form-item label="内包材成本" prop="inPackMaterialCost">
               <el-input v-model="formModel.inPackMaterialCost" placeholder="请输入内包材成本" />
             </el-form-item>
@@ -33,6 +28,11 @@
           <el-col :span="12">
             <el-form-item label="外包材成本" prop="outPackMaterialCost">
               <el-input v-model="formModel.outPackMaterialCost" placeholder="请输入外包材成本" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="包材成本" prop="packMaterialCost">
+              <el-input v-model="packMaterialCost" placeholder="请输入包材成本" disabled />
             </el-form-item>
           </el-col>
           <el-col :span="12">
@@ -200,10 +200,10 @@ function reset () {
   proxy.resetForm("resultpriceRef");
 }
 const packMaterialCost = computed(() => {
-  return Number(formModel.value.inPackMaterialCost) + Number(formModel.value.outPackMaterialCost)
+  return (Number(formModel.value.inPackMaterialCost) + Number(formModel.value.outPackMaterialCost)).toFixed(2)
 })
 const totalCost = computed(() => {
-  return Number(formModel.value.rawMaterialCost) + Number(formModel.value.manufacturingCost) + Number(formModel.value.directLabor) + Number(packMaterialCost.value)
+  return (Number(formModel.value.rawMaterialCost) + Number(formModel.value.manufacturingCost) + Number(formModel.value.directLabor) + Number(packMaterialCost.value)).toFixed(2)
 })
 const rawMaterialPer = computed(() => {
   return ((formModel.value.rawMaterialCost / totalCost.value) * 100).toFixed(1)
