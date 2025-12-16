@@ -21,6 +21,8 @@ public class PriceContractApplicationGrandson extends BaseEntity
 {
     private static final long serialVersionUID = 1L;
 
+    private String serialNum;
+
     /** 唯一ID */
     private String uniqueId;
 
@@ -360,6 +362,14 @@ public class PriceContractApplicationGrandson extends BaseEntity
     private String mainDef4;
 
     private String mainDef5;
+
+    public String getSerialNum() {
+        return serialNum;
+    }
+
+    public void setSerialNum(String serialNum) {
+        this.serialNum = serialNum;
+    }
 
     public List<Long> getSonIdList() {
         return sonIdList;
