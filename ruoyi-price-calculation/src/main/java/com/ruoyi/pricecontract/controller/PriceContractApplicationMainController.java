@@ -163,8 +163,6 @@ public class PriceContractApplicationMainController extends BaseController {
         if (list.isEmpty()) {
             return getDataTable(list);
         }
-
-
         // 批量获取所有需要的数据
         List<Long> mainIds = list.stream()
                 .map(PriceContractApplicationMain::getId)
