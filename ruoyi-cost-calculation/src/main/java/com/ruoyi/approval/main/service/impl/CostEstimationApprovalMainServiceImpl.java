@@ -1094,9 +1094,11 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
             CostEstimationApprovalMain main = costEstimationApprovalMainMapper.selectCostEstimationApprovalMainById(approvalId);
             if (Objects.nonNull(main)) {  // 只处理main不为null的情况
                 String approvalNo = main.getApprovalNo();
+                //获取主审批状态
+                String mainStatus = main.getApprovalStatus();
                 //获取审批状态
                 Long approvalStatus = flow.getApprovalStatus();
-                if (approvalStatus == 0) {
+                if (approvalStatus == 0 && "0".equals(mainStatus)) {
                     Long approvalDetailsId = flow.getApprovalDetailsId();
                     String approvalDetail = String.valueOf(approvalDetailsId);
                     Long approvalNode = flow.getApprovalNode();
