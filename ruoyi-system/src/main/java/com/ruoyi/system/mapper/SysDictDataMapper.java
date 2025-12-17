@@ -107,6 +107,12 @@ public interface SysDictDataMapper
      */
     public int updateDictDataType(@Param("oldDictType") String oldDictType, @Param("newDictType") String newDictType);
 
+    /**
+     * 根据字典标签类型和字典标签值查询字典信息（物料档案表专用）
+     *
+     * @param brand 字典键值
+     * @return 字典数据信息
+     */
     SysDictData selectDictKeyByDictLabel(String brand);
 
     /**
