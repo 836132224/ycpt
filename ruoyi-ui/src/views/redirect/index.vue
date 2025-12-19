@@ -176,7 +176,7 @@ onUnmounted(() => {
 
 <style scoped>
 .iframe-container {
-  width: 95vw;
+  width: 98vw;
   height: 85vh;
   position: relative;
 }
@@ -192,7 +192,7 @@ onUnmounted(() => {
 
 .iframe-wrapper {
   width: 100%;
-  height: calc(100% - 50px);
+  height: 100%;
   overflow: hidden;
 }
 
