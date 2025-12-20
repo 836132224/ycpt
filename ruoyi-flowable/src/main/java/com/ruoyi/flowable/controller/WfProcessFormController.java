@@ -1,0 +1,46 @@
+package com.ruoyi.flowable.controller;
+
+import com.ruoyi.common.core.controller.BaseController;
+import com.ruoyi.common.core.page.TableDataInfo;
+import com.ruoyi.flowable.core.domain.ProcessQuery;
+import com.ruoyi.flowable.domain.WfTaskVo;
+import com.ruoyi.flowable.service.IWfProcessService;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+import java.util.Map;
+
+/**
+ * 流程表单过滤控制器
+ * @author 殷瑜泰
+ * @date 2025/12/20
+ */
+@Slf4j
+@RestController
+@RequiredArgsConstructor
+@RequestMapping("/workflow/process/form")
+public class WfProcessFormController extends BaseController {
+    private final IWfProcessService wfProcessService;
+    /**
+     * 根据表单字段过滤待办任务
+     *
+     * @param processKey 流程标识
+     * @param formFilters 表单过滤条件
+     * @return 过滤后的待办任务列表
+     */
+    @PostMapping("/todo/tasks")
+    public TableDataInfo getTodoTasksByFormFilter(
+            @RequestParam(required = false) String processKey,
+            @RequestBody(required = false) Map<String, Object> formFilters) {
+        ProcessQuery processQuery = new ProcessQuery();
+        processQuery.setProcessKey(processKey);
+        if (formFilters != null && !formFilters.isEmpty()) {
+            processQuery.setFormFilters(formFilters);
+            log.info("使用表单过滤条件: {}", formFilters);
+        }
+        List<WfTaskVo> taskList = wfProcessService.selectPageTodoProcessList(processQuery);
+        return getDataTable(taskList);
+    }
+}
