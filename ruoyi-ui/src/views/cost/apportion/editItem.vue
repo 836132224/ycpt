@@ -11,9 +11,10 @@
         </el-col>
       </template>
     </el-row>
+       <!-- v-if="mainItemInfo?.costEstimationProductList?.[0].scene != 2" -->
     <div style="text-align: right; padding-right: 30px" v-if="mainItemInfo.flag == '0' && isClick">
       <el-button type="primary" @click="handleOpenSubmitDialog" v-hasPermi="['cost:yumi:mainItemInfo']"
-        v-if="mainItemInfo?.costEstimationProductList?.[0].scene != 2">提交</el-button>
+     >提交</el-button>
       <el-button type="primary" @click="handleOpenDialogResolve" v-hasPermi="['cost:managerment:mainItemInfo']"
         v-if="mainItemInfo?.costEstimationProductList?.[0].scene == 2">提交</el-button>
       <el-button type="danger" @click="handleOpenDialogReject" v-hasPermi="['cost:managerment:mainItemInfo']"
@@ -114,7 +115,7 @@
             </el-form-item>
           </el-col>
         </el-row>
-        <div style="text-align: right" v-hasPermi="['cost:yumi:mainItemInfo']">
+        <div style="text-align: right" v-hasPermi="['cost:yumi:mainItemInfo']" v-if="mainItemInfo?.costEstimationProductList?.[0].scene != 2">
           <el-button type="primary" @click="handleTable(item, index)">历史成本参考</el-button>
         </div>
       </div>
@@ -275,17 +276,21 @@ function handleClose () {
 }
 function handleOpenSubmitDialog () {
   const arrestimatedCost = mainItemInfo.value.costEstimationProductList.filter((item) => (item.estimatedCost * 1) == 0);
-  if (arrestimatedCost.length > 0) {
-    const productNames = arrestimatedCost.map((item) => item.productName).join("、");
-    proxy.$message.error(`请检查 【${productNames}】 预估成本,预估成本不为0`);
-    return;
-  }
-  const arrexpenseRatio = mainItemInfo.value.costEstimationProductList.filter((item) => item.expenseRatio + item.packagingRatio + item.laborRatio != 100);
-  if (arrexpenseRatio.length > 0) {
-    console.log(arrexpenseRatio);
-    const productNames = arrexpenseRatio.map((item) => item.productName).join("、");
-    proxy.$message.error(`请检查 【${productNames}】 成本占比,合计应为100%`);
-    return;
+  console.log(mainItemInfo.value?.costEstimationProductList?.[0].scene);
+
+  if(mainItemInfo.value?.costEstimationProductList?.[0].scene != 2){
+    if (arrestimatedCost.length > 0) {
+      const productNames = arrestimatedCost.map((item) => item.productName).join("、");
+      proxy.$message.error(`请检查 【${productNames}】 预估成本,预估成本不为0`);
+      return;
+    }
+    const arrexpenseRatio = mainItemInfo.value.costEstimationProductList.filter((item) => item.expenseRatio + item.packagingRatio + item.laborRatio != 100);
+    if (arrexpenseRatio.length > 0) {
+      console.log(arrexpenseRatio);
+      const productNames = arrexpenseRatio.map((item) => item.productName).join("、");
+      proxy.$message.error(`请检查 【${productNames}】 成本占比,合计应为100%`);
+      return;
+    }
   }
   messageVisible.value = true;
 }
