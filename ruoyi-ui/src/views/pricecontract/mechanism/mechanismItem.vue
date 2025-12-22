@@ -163,7 +163,8 @@
       <el-table-column label="意见" align="center" width="100" :fixed="windowWidth > 767 ? 'right' : false"
         v-if="isShowSubmitButton" prop="parent_approvalComments">
         <template #default="scope">
-          <el-input v-model="scope.row.parent_approvalComments" type="textarea" placeholder="请输入意见"
+          <el-input v-model="scope.row.parent_approvalComments" type="textarea" maxlength="280" show-word-limit
+            word-limit-position="outside" placeholder="请输入意见"
             v-if="scope.row.parent_flag == 1 || scope.row.parent_flag == ''" @input="handleCommentChange(scope.row)" />
         </template>
       </el-table-column>
@@ -192,7 +193,8 @@
     <vueOffice v-model:officePreview="officePreview"></vueOffice>
     <el-dialog title="修改毛利率审批意见" v-model="updateOpen" width="400px" append-to-body draggable destroy-on-close
       :close-on-click-modal="false" :before-close="handleClose">
-      <el-input v-model="updateForm.parent_def1" type="textarea" placeholder="请输入意见" />
+      <el-input v-model="updateForm.parent_def1" maxlength="280" show-word-limit word-limit-position="outside"
+        type="textarea" placeholder="请输入意见" />
       <template #footer>
         <div class="dialog-footer">
           <el-button type="primary" @click="handleDefChange">确 定</el-button>
