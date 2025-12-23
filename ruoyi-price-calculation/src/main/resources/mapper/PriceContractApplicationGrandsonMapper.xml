@@ -76,6 +76,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="def9 != null  and def9 != ''"> and def9 = #{def9}</if>
             <if test="def10 != null  and def10 != ''"> and def10 = #{def10}</if>
         </where>
+        order by create_time, product_name desc
     </select>
 
     <select id="selectPriceContractApplicationGrandsonById" parameterType="Long" resultMap="PriceContractApplicationGrandsonResult">
@@ -210,7 +211,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             ${params.entityDataScope}
 
         </where>
-        order by pcag.create_time desc, pcag.son_id desc
+        order by pcag.create_time desc, pcag.product_name desc
     </select>
     <select id="selectBySonIdsAndNature"  resultMap="PriceContractApplicationGrandsonResult">
         <include refid="selectPriceContractApplicationGrandsonVo"/>

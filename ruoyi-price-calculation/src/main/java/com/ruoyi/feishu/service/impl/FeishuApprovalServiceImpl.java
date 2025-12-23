@@ -702,7 +702,6 @@ public class FeishuApprovalServiceImpl implements FeishuApprovalService {
     public JSONObject searchApprovalInstances(String instanceCode) {
         JSONObject approvalInstance = getApprovalStatus(instanceCode);
         return approvalInstance;
-
     }
 
     @Override

@@ -1343,8 +1343,8 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
         // 西巨公司配方确认人员
         if ("0".equals(subject)) {
             switch (nickName) {
-                case "张婧":
-                    return "bfd33a25";
+                case "杨潇":
+                    return "6g48ffag";
                 case "张瑞凡":
                     return "5b6e8e76";
                 case "彭丹":
@@ -3928,8 +3928,8 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
             String productName = costEstimationProduct.getProductName();
             product.append(productName);
         }
-        asynService.sendMsgToKj(nickName, submitTime, product, approvalNo);
-        sendRemindMessageAsync(main.getSubject(), approvalNo);
+//        asynService.sendMsgToKj(nickName, submitTime, product, approvalNo);
+//        sendRemindMessageAsync(main.getSubject(), approvalNo);
         CostEstimationApprovalTask costEstimationApprovalTask = costEstimationApprovalInstanceDetailMapper.selectTaskByInstanceIdAndNodeId(instanceCode, "0c388a5dc81a7549aa6ddd11326ae5eb");
         return costEstimationApprovalTask;
     }
