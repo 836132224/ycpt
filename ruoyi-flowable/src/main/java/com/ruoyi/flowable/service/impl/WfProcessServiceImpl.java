@@ -110,31 +110,26 @@ public class WfProcessServiceImpl extends FlowServiceFactory implements IWfProce
 
 
     /**
-     *
-     * 流程实例的启动
-     * @param procDefId 流程定义ID
-     * @param variables 扩展参数
-     *
-     */
-    @Override
-    /**
      * 根据流程定义ID启动流程实例
-     * 
+     *
      * @param procDefId 流程定义ID，用于标识特定的流程定义
      * @param variables 流程变量，用于在流程启动时传递参数
+     * @return 流程实例ID
      * @throws ServiceException 当流程启动失败时抛出异常
      */
     @Transactional(rollbackFor = Exception.class)
-    public void startProcessByDefId(String procDefId, Map<String, Object> variables) {
+    public String startProcessByDefId(String procDefId, Map<String, Object> variables) {
         try {
             // 根据流程定义ID查询流程定义信息
             ProcessDefinition processDefinition = repositoryService.createProcessDefinitionQuery()
                     .processDefinitionId(procDefId).singleResult();
 
-            startProcess(processDefinition, variables);
+            String processInstanceId = startProcess(processDefinition, variables);
+            return processInstanceId;
+
         } catch (Exception e) {
-            e.printStackTrace();
-            throw new ServiceException("流程启动错误");
+            log.error("启动流程实例失败: {}", procDefId, e);
+            throw new ServiceException("流程启动错误: " + e.getMessage());
         }
     }
 
@@ -146,9 +141,10 @@ public class WfProcessServiceImpl extends FlowServiceFactory implements IWfProce
      * 
      * @param procDef 流程定义对象，包含流程的定义信息
      * @param variables 启动流程时需要传递的变量集合
+     * @return 流程实例ID
      * @throws ServiceException 当流程已被挂起时抛出异常
      */
-    private void startProcess(ProcessDefinition procDef, Map<String, Object> variables) {
+    private String startProcess(ProcessDefinition procDef, Map<String, Object> variables) {
         // 检查流程定义是否存在且未被挂起
         if (ObjectUtil.isNotNull(procDef) && procDef.isSuspended()) {
             throw new ServiceException("流程已被挂起，请先激活流程");
@@ -164,6 +160,7 @@ public class WfProcessServiceImpl extends FlowServiceFactory implements IWfProce
         // 第一个用户任务为发起人，则自动完成任务
         wfTaskService.startFirstTask(processInstance, variables);
 
+        return processInstance.getProcessInstanceId();
     }
 
 
@@ -491,9 +488,12 @@ public class WfProcessServiceImpl extends FlowServiceFactory implements IWfProce
                 return "流程定义已挂起";
             }
             log.info("验证通过，开始启动流程: {} - {}", processDefId, processDefinition.getName());
-            startProcessByDefId(processDefinition.getId(), variables);
-            log.info("流程启动成功: {}", processDefId);
-            return "流程启动成功";
+
+            // 启动流程并获取流程实例ID
+            String processInstanceId = startProcessByDefId(processDefinition.getId(), variables);
+
+            log.info("流程启动成功: {}, 流程实例ID: {}", processDefId, processInstanceId);
+            return processInstanceId;
         } catch (ServiceException e) {
             log.error("流程启动失败: {}", processDefId, e);
             throw e;
