@@ -23,21 +23,20 @@ public interface IWfProcessService {
     List<WfTaskVo> selectPageTodoProcessList(ProcessQuery processQuery);
 
 
-
     /**
      * 启动流程实例
      * @param procDefId 流程定义ID
      * @param variables 扩展参数
+     * @return 流程实例ID
      */
-    void startProcessByDefId(String procDefId, Map<String, Object> variables);
-
+    String startProcessByDefId(String procDefId, Map<String, Object> variables);
 
     /**
      * 验证并启动流程实例
      *
      * @param processDefId 流程定义ID
      * @param variables 流程变量
-     * @return 返回启动结果信息
+     * @return 流程实例ID，成功时返回实例ID，失败时返回错误信息
      */
     String validateAndStartProcess(String processDefId, Map<String, Object> variables);
 
