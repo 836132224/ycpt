@@ -9,6 +9,7 @@ import com.ruoyi.flowable.domain.WfTaskVo;
 import com.ruoyi.flowable.service.IWfProcessService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -25,17 +26,8 @@ import java.util.Map;
 @RequestMapping("/workflow/process/form")
 public class WfProcessFormController extends BaseController {
 
-    private final IWfProcessService wfProcessService;
-
-    private final IWfProcessService processService;
-
-    /**
-     * 验证并启动流程实例
-     *
-     *
-     * @return AjaxResult结果对象
-     */
-    // 此方法已迁移到服务层，如需验证并启动流程，请直接调用 wfProcessService.validateAndStartProcess() 方法
+    @Autowired
+    private IWfProcessService wfProcessService;
 
     @RequestMapping("/getProcessList")
     public TableDataInfo getStartProcessList(ProcessQuery processQuery) {
