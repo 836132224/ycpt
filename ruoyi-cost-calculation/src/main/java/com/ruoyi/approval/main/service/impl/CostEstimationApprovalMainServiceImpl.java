@@ -62,6 +62,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.*;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestTemplate;
 
@@ -940,24 +941,46 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
     }
 
     @Override
+    @Transactional
     public int submitCostEstimationApprovalMain(CostEstimationApprovalMain costEstimationApprovalMain) {
-        //1、参数校验
-        checkParamIsNullOrEmpty(costEstimationApprovalMain);
-        //2、保存审批主数据
-        insertMainData(costEstimationApprovalMain);
-        //3、保存审批明细数据
-        insertDetailData(costEstimationApprovalMain);
-        //4、更新产品状态
-        updateProductStatus(costEstimationApprovalMain);
-        //5、提交审批
+        try {
+            String hasSecond = costEstimationApprovalMain.getHasSecond();
+            //1、参数校验
+            checkParamIsNullOrEmpty(costEstimationApprovalMain);
+            //2、保存审批主数据
+            insertMainData(costEstimationApprovalMain);
+            //3、保存审批明细数据
+            insertDetailData(costEstimationApprovalMain);
+            //4、更新产品状态
+            updateProductStatus(costEstimationApprovalMain);
+            //5、封装审批数据
+            Map<String, Object> variables = approvalData(costEstimationApprovalMain);
+            //6、提交审批,获取审批实例id
+            String instanceId = wfProcessService.validateAndStartProcess("Process_1765766998216", variables);
+            //7、更新审批主表的实例id
+            costEstimationApprovalMain.setApprovalId(instanceId);
+            int result = costEstimationApprovalMainMapper.updateCostEstimationApprovalMain(costEstimationApprovalMain);
+            return result;
+        } catch (Exception e) {
+            log.error("提交审批失败，审批编号：{}", costEstimationApprovalMain.getApprovalNo(), e);
+            throw new RuntimeException("提交审批失败: " + e.getMessage(), e);
+        }
+    }
+
+    private Map<String, Object> approvalData(CostEstimationApprovalMain costEstimationApprovalMain){
+        String scene = costEstimationApprovalMain.getScene();
+        String subject = costEstimationApprovalMain.getSubject();
+        String username = SecurityUtils.getUsername();
+        SysUser sysUser = sysUserMapper.selectUserByUserName(username);
+        String userId = sysUser.getUserId();
+        String deptId = SecurityUtils.getDeptId();
         Map<String, Object> variables = new HashMap<>();
-        variables.put("field101", 1);
+        variables.put("field101", scene);
         variables.put("field102", costEstimationApprovalMain.getApprovalNo());
-        variables.put("field105", 0);
-        variables.put("field107", "37gadf6e");
-        variables.put("field108", "财务信息部");
-        wfProcessService.validateAndStartProcess("Process_1765766998216", variables);
-        return 1;
+        variables.put("field105", subject);
+        variables.put("field107", userId);
+        variables.put("field108", deptId);
+        return variables;
     }
 
     /**
@@ -984,6 +1007,7 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
         List<CostEstimationApprovalDetails> detailsList = costEstimationApprovalMain.getCostEstimationApprovalDetailsList();
         String commonSubject = null;
         for (CostEstimationApprovalDetails details : detailsList) {
+            details.setApprovalId(costEstimationApprovalMain.getId());
             details.setCreateTime(DateUtils.getNowDate());
             details.setCreateBy(SecurityUtils.getUsername());
             details.setUpdateTime(DateUtils.getNowDate());
@@ -3825,37 +3849,6 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
 
     }
 
-
-//    public static String convertStatus(String status) {
-//        if (status == null) {
-//            return "无状态";
-//        }
-//
-//        switch (status.toUpperCase()) {
-//            case "PENDING":     // 待审批
-//                return "待审批";
-//            case "RUNNING":     // 审批中
-//                return "审批中";
-//            case "READ":        // 已读
-//                return "已读";
-//            case "TRANSFERRED": // 已转交
-//                return "已转交";
-//
-//            case "APPROVED":    // 已同意
-//                return "已通过";
-//            case "HIDDEN":      // 已隐藏
-//                return "已隐藏";
-//            case "REJECTED":    // 已拒绝或者已驳回
-//            case "ROLLBACK_SELECTED":    // 已拒绝或者已驳回
-//                return "已驳回";
-//            case "CANCELED":    // 已撤销
-//                return "已撤销";
-//            case "DELETED":     // 已删除
-//                return "已删除";
-//            default:
-//                return "未知状态(" + status + ")";
-//        }
-//    }
 
     @Override
     public int updateByInstanceCode(CostEstimationApprovalInstanceDetail instance) {
