@@ -39,7 +39,6 @@ import com.ruoyi.feishu.service.FeishuApprovalService;
 import com.ruoyi.framework.web.service.SysPermissionService;
 import com.ruoyi.framework.web.service.TokenService;
 import com.ruoyi.materialarchive.service.IMaterialArchiveService;
-import com.ruoyi.packprice.domain.CostEstimationInPackPrice;
 import com.ruoyi.packprice.mapper.CostEstimationInPackPriceMapper;
 import com.ruoyi.packprice.mapper.CostEstimationOutPackPriceMapper;
 import com.ruoyi.pricecontract.domain.PriceContractApplicationMain;
@@ -677,8 +676,11 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
                 throw new RuntimeException("审批明细的产品主体不一致，请检查数据");
             }
         }
+
         //2、生成新的id
         long newId = IdGenerator.generateTimestampWithRandom(4);
+
+
         if (costEstimationApprovalMain.getHasSecond().equals("0")) {
             String value = "";
             //1、获取提交需求时间
