@@ -472,23 +472,35 @@ public class WfProcessServiceImpl extends FlowServiceFactory implements IWfProce
     }
 
     @Override
+    @Transactional(rollbackFor = Exception.class)
     public String validateAndStartProcess(String processDefId, Map<String, Object> variables) {
-        ProcessQuery processQuery = new ProcessQuery();
-        WfDefinitionVo wfDefinitionVo = new WfDefinitionVo();
-        processQuery.setProcessKey(processDefId);
-        List<WfDefinitionVo> taskList = selectPageStartProcessList(processQuery);
-        if (taskList.isEmpty()) {
-            return "流程定义不存在";
-        } else if (taskList.size() > 1) {
-            return "流程定义重复";
-        } else {
-             wfDefinitionVo = taskList.get(0);
-            if (wfDefinitionVo.getSuspended()) {
+        log.info("开始验证并启动流程，流程定义ID: {}", processDefId);
+        try {
+            // 查询流程定义
+            ProcessDefinition processDefinition = repositoryService.createProcessDefinitionQuery()
+                    .processDefinitionKey(processDefId)
+                    .latestVersion()
+                    .singleResult();
+            if (processDefinition == null) {
+                log.warn("流程定义不存在: {}", processDefId);
+                return "流程定义不存在";
+            }
+            // 检查流程定义是否挂起
+            if (processDefinition.isSuspended()) {
+                log.warn("流程定义已挂起: {}", processDefId);
                 return "流程定义已挂起";
             }
+            log.info("验证通过，开始启动流程: {} - {}", processDefId, processDefinition.getName());
+            startProcessByDefId(processDefinition.getId(), variables);
+            log.info("流程启动成功: {}", processDefId);
+            return "流程启动成功";
+        } catch (ServiceException e) {
+            log.error("流程启动失败: {}", processDefId, e);
+            throw e;
+        } catch (Exception e) {
+            log.error("验证并启动流程时发生未知错误: {}", processDefId, e);
+            throw new ServiceException("流程启动失败: " + e.getMessage());
         }
-        startProcessByDefId(wfDefinitionVo.getProcessKey(), variables);
-        return "流程启动成功";
     }
 
 
