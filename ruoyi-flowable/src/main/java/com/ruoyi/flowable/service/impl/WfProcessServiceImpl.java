@@ -480,12 +480,12 @@ public class WfProcessServiceImpl extends FlowServiceFactory implements IWfProce
                     .singleResult();
             if (processDefinition == null) {
                 log.warn("流程定义不存在: {}", processDefId);
-                return "流程定义不存在";
+                throw new ServiceException("流程定义不存在");
             }
             // 检查流程定义是否挂起
             if (processDefinition.isSuspended()) {
                 log.warn("流程定义已挂起: {}", processDefId);
-                return "流程定义已挂起";
+                throw new ServiceException("流程定义已挂起");
             }
             log.info("验证通过，开始启动流程: {} - {}", processDefId, processDefinition.getName());
 
