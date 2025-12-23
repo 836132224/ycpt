@@ -1,5 +1,6 @@
 package com.ruoyi.approval.main.service.impl;
 
+import cn.hutool.core.util.IdUtil;
 import com.alibaba.fastjson2.JSON;
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
@@ -33,9 +34,11 @@ import com.ruoyi.common.utils.RedisSequenceGenerator;
 import com.ruoyi.common.utils.SecurityUtils;
 import com.ruoyi.common.utils.SnowflakeIdGenerator;
 import com.ruoyi.common.utils.bean.BeanUtils;
+import com.ruoyi.common.utils.uuid.IdUtils;
 import com.ruoyi.feishu.config.FeishuConfig;
 import com.ruoyi.feishu.domain.messageEntity.TextMessage;
 import com.ruoyi.feishu.service.FeishuApprovalService;
+import com.ruoyi.flowable.service.IWfProcessService;
 import com.ruoyi.framework.web.service.SysPermissionService;
 import com.ruoyi.framework.web.service.TokenService;
 import com.ruoyi.materialarchive.service.IMaterialArchiveService;
@@ -52,6 +55,7 @@ import com.ruoyi.resultprice.mapper.CostEstimationCalculationResultMapper;
 import com.ruoyi.system.mapper.SysUserMapper;
 import com.ruoyi.system.mapper.SysUserRoleMapper;
 import com.ruoyi.utils.ApiWorkdayCalculator;
+import liquibase.pro.packaged.S;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -149,6 +153,9 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
 
     @Autowired
     private CostEstimationOutPackPriceMapper costEstimationOutPackPriceMapper;
+
+    @Autowired
+    private IWfProcessService wfProcessService;
 
 
     /**
@@ -256,9 +263,9 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
             }
 
             List<CostEstimationApprovalDetails> detailsList = costEstimationApprovalDetailsMapper.selectDetailsListByApprovalNo(String.valueOf(id));
-            if (detailsList == null || detailsList.isEmpty()) {
-                throw new RuntimeException("审批产品明细数据为空！");
-            }
+//            if (detailsList == null || detailsList.isEmpty()) {
+//                throw new RuntimeException("审批产品明细数据为空！");
+//            }
             List<CostEstimationProduct> productList = new ArrayList<>();
             for (CostEstimationApprovalDetails detail : detailsList) {
                 Long productId = detail.getProductId();
@@ -870,7 +877,6 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
             }
         } else if (costEstimationApprovalMain.getHasSecond().equals("1")) {
             //4、获取自定义审批编号
-            //long approvalNo = IdGenerator.generateTimestampWithRandom(4);
             String approvalNo = redisSequenceGenerator.generateId();
 
             costEstimationApprovalMain.setApprovalNo(String.valueOf(approvalNo));
@@ -931,6 +937,105 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
             }
         }
         return 1;
+    }
+
+    @Override
+    public int submitCostEstimationApprovalMain(CostEstimationApprovalMain costEstimationApprovalMain) {
+        //1、参数校验
+        checkParamIsNullOrEmpty(costEstimationApprovalMain);
+        //2、保存审批主数据
+        insertMainData(costEstimationApprovalMain);
+        //3、保存审批明细数据
+        insertDetailData(costEstimationApprovalMain);
+        //4、更新产品状态
+        updateProductStatus(costEstimationApprovalMain);
+        //5、提交审批
+        Map<String, Object> variables = new HashMap<>();
+        variables.put("field101", 1);
+        variables.put("field102", costEstimationApprovalMain.getApprovalNo());
+        variables.put("field105", 0);
+        variables.put("field107", "37gadf6e");
+        variables.put("field108", "财务信息部");
+        wfProcessService.validateAndStartProcess("Process_1765766998216", variables);
+        return 1;
+    }
+
+    /**
+     * 更新产品状态
+     */
+    private void updateProductStatus(CostEstimationApprovalMain costEstimationApprovalMain) {
+        List<CostEstimationApprovalDetails> detailsList = costEstimationApprovalMain.getCostEstimationApprovalDetailsList();
+        List<CostEstimationProduct> productList = new ArrayList<>();
+        for (CostEstimationApprovalDetails detail : detailsList) {
+            Long productId = detail.getProductId();
+            CostEstimationProduct product = new CostEstimationProduct();
+            product.setId(productId);
+            product.setApproveStatus(1L);
+            productList.add(product);
+        }
+        costEstimationProductMapper.updateBatch(productList);
+    }
+
+    /**
+     * 插入审批明细数据
+     * @param costEstimationApprovalMain
+     */
+    private void insertDetailData(CostEstimationApprovalMain costEstimationApprovalMain) {
+        List<CostEstimationApprovalDetails> detailsList = costEstimationApprovalMain.getCostEstimationApprovalDetailsList();
+        String commonSubject = null;
+        for (CostEstimationApprovalDetails details : detailsList) {
+            details.setCreateTime(DateUtils.getNowDate());
+            details.setCreateBy(SecurityUtils.getUsername());
+            details.setUpdateTime(DateUtils.getNowDate());
+            details.setUpdateBy(SecurityUtils.getUsername());
+            long id = IdUtil.getSnowflakeNextId();
+            details.setId(id);
+            Long productId = details.getProductId();
+            CostEstimationProduct product = costEstimationProductMapper.selectCostEstimationProductById(productId);
+            if (product == null) {
+                throw new RuntimeException("找不到产品名称：" + product.getProductName());
+            }
+            if (product.getApproveStatus() == 1) {
+                throw new RuntimeException("产品名称：" + product.getProductName() + "已提交测算，请勿重复提交");
+            }
+            String subject = product.getSubject();
+            if (commonSubject == null) {
+                commonSubject = subject;
+            } else if (!commonSubject.equals(subject)) {
+                throw new RuntimeException("审批明细的产品主体不一致，请检查数据");
+            }
+        }
+        costEstimationApprovalDetailsMapper.insertBatch(detailsList);
+    }
+
+    /**
+     * 插入审批主数据
+     * @param costEstimationApprovalMain
+     */
+    private void insertMainData(CostEstimationApprovalMain costEstimationApprovalMain) {
+        long id = IdUtil.getSnowflakeNextId();
+        costEstimationApprovalMain.setId(id);
+        String approvalNo = redisSequenceGenerator.generateId();
+        costEstimationApprovalMain.setApprovalNo(approvalNo);
+        costEstimationApprovalMain.setApprovalStatus("0");
+        costEstimationApprovalMain.setCreateBy(SecurityUtils.getUsername());
+        costEstimationApprovalMainMapper.insertCostEstimationApprovalMain(costEstimationApprovalMain);
+    }
+
+    /**
+     * 参数校验
+     * @param costEstimationApprovalMain
+     */
+    private void checkParamIsNullOrEmpty(CostEstimationApprovalMain costEstimationApprovalMain) {
+        //校验审批主数据
+        if (Objects.isNull(costEstimationApprovalMain)){
+            throw new RuntimeException("参数不能为空！");
+        }
+        //获取审批明细数据
+        List<CostEstimationApprovalDetails> detailsList = costEstimationApprovalMain.getCostEstimationApprovalDetailsList();
+        if (Objects.isNull(detailsList)){
+            throw new RuntimeException("审批明细数据不能为空！");
+        }
     }
 
 
