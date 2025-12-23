@@ -122,6 +122,7 @@ public class FeishuApprovalController {
 
 
     @GetMapping("/getApprovalStatus")
+    @Anonymous
     public AjaxResult getApprovalStatus(@RequestParam String instanceId) {
         JSONObject jsonObject = feishuApprovalService.getApprovalStatus(instanceId);
         AjaxResult ajaxResult = AjaxResult.success();
