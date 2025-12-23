@@ -1,32 +1,41 @@
 package com.ruoyi.flowable.service.impl;
 
+import cn.hutool.core.util.ObjectUtil;
 import com.ruoyi.common.core.domain.entity.SysDept;
 import com.ruoyi.common.core.domain.entity.SysRole;
 import com.ruoyi.common.core.domain.entity.SysUser;
 import com.ruoyi.common.core.page.PageDomain;
 import com.ruoyi.common.core.page.TableSupport;
+import com.ruoyi.common.exception.ServiceException;
 import com.ruoyi.common.utils.SecurityUtils;
+import com.ruoyi.flowable.common.constant.ProcessConstants;
+import com.ruoyi.flowable.common.enums.ProcessStatus;
 import com.ruoyi.flowable.core.domain.ProcessQuery;
 import com.ruoyi.flowable.domain.WfDefinitionVo;
 import com.ruoyi.flowable.domain.WfTaskVo;
 import com.ruoyi.flowable.factory.FlowServiceFactory;
 import com.ruoyi.flowable.service.IWfProcessService;
+import com.ruoyi.flowable.service.IWfTaskService;
 import com.ruoyi.flowable.utils.ProcessUtils;
 import com.ruoyi.flowable.utils.TaskUtils;
 import com.ruoyi.system.service.ISysDeptService;
 import com.ruoyi.system.service.ISysUserService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.flowable.bpmn.constants.BpmnXMLConstants;
 import org.flowable.engine.history.HistoricProcessInstance;
 import org.flowable.engine.repository.Deployment;
 import org.flowable.engine.repository.ProcessDefinition;
 import org.flowable.engine.repository.ProcessDefinitionQuery;
+import org.flowable.engine.runtime.ProcessInstance;
 import org.flowable.task.api.Task;
 import org.flowable.task.api.TaskQuery;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 /**
  *
@@ -36,6 +45,7 @@ import java.util.List;
 @Slf4j
 public class WfProcessServiceImpl extends FlowServiceFactory implements IWfProcessService {
 
+    private final IWfTaskService wfTaskService;
     private final ISysUserService userService;
     private final ISysDeptService deptService;
     /**
@@ -45,6 +55,10 @@ public class WfProcessServiceImpl extends FlowServiceFactory implements IWfProce
      */
     @Override
     public List<WfDefinitionVo> selectPageStartProcessList(ProcessQuery processQuery) {
+        PageDomain pageDomain = TableSupport.buildPageRequest();
+        Integer pageNum = pageDomain.getPageNum() - 1;
+        Integer pageSize = pageDomain.getPageSize();
+
         // 流程定义列表数据查询
         ProcessDefinitionQuery processDefinitionQuery = repositoryService.createProcessDefinitionQuery()
             .latestVersion()
@@ -53,12 +67,7 @@ public class WfProcessServiceImpl extends FlowServiceFactory implements IWfProce
             .asc();
         // 构建搜索条件
         ProcessUtils.buildProcessSearch(processDefinitionQuery, processQuery);
-        long pageTotal = processDefinitionQuery.count();
-
-      //  int offset = pageQuery.getPageSize() * (pageQuery.getPageNum() - 1);
-
-        List<ProcessDefinition> definitionList = processDefinitionQuery.listPage(1, 10);
-
+        List<ProcessDefinition> definitionList = processDefinitionQuery.listPage(pageNum, pageSize);
         List<WfDefinitionVo> definitionVoList = new ArrayList<>();
         for (ProcessDefinition processDefinition : definitionList) {
             String deploymentId = processDefinition.getDeploymentId();
@@ -98,6 +107,65 @@ public class WfProcessServiceImpl extends FlowServiceFactory implements IWfProce
         // 转换为实体列表
         return convertToWfTaskVoList(taskList);
     }
+
+
+    /**
+     *
+     * 流程实例的启动
+     * @param procDefId 流程定义ID
+     * @param variables 扩展参数
+     *
+     */
+    @Override
+    /**
+     * 根据流程定义ID启动流程实例
+     * 
+     * @param procDefId 流程定义ID，用于标识特定的流程定义
+     * @param variables 流程变量，用于在流程启动时传递参数
+     * @throws ServiceException 当流程启动失败时抛出异常
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public void startProcessByDefId(String procDefId, Map<String, Object> variables) {
+        try {
+            // 根据流程定义ID查询流程定义信息
+            ProcessDefinition processDefinition = repositoryService.createProcessDefinitionQuery()
+                    .processDefinitionId(procDefId).singleResult();
+
+            startProcess(processDefinition, variables);
+        } catch (Exception e) {
+            e.printStackTrace();
+            throw new ServiceException("流程启动错误");
+        }
+    }
+
+
+
+
+    /**
+     * 启动流程实例的内部方法
+     * 
+     * @param procDef 流程定义对象，包含流程的定义信息
+     * @param variables 启动流程时需要传递的变量集合
+     * @throws ServiceException 当流程已被挂起时抛出异常
+     */
+    private void startProcess(ProcessDefinition procDef, Map<String, Object> variables) {
+        // 检查流程定义是否存在且未被挂起
+        if (ObjectUtil.isNotNull(procDef) && procDef.isSuspended()) {
+            throw new ServiceException("流程已被挂起，请先激活流程");
+        }
+        // 设置流程发起人Id到流程中
+        String userIdStr = TaskUtils.getUserId();
+        identityService.setAuthenticatedUserId(userIdStr);
+        variables.put(BpmnXMLConstants.ATTRIBUTE_EVENT_START_INITIATOR, userIdStr);
+        // 设置流程状态为进行中
+        variables.put(ProcessConstants.PROCESS_STATUS_KEY, ProcessStatus.RUNNING.getStatus());
+        // 发起流程实例
+        ProcessInstance processInstance = runtimeService.startProcessInstanceById(procDef.getId(), variables);
+        // 第一个用户任务为发起人，则自动完成任务
+        wfTaskService.startFirstTask(processInstance, variables);
+
+    }
+
 
     /**
      * 构建任务查询条件
@@ -402,4 +470,26 @@ public class WfProcessServiceImpl extends FlowServiceFactory implements IWfProce
         log.debug("应用仅本人数据权限，用户ID: {}", user.getUserId());
         // 标准流程权限已经处理了本人权限，这里不需要额外过滤
     }
+
+    @Override
+    public String validateAndStartProcess(String processDefId, Map<String, Object> variables) {
+        ProcessQuery processQuery = new ProcessQuery();
+        WfDefinitionVo wfDefinitionVo = new WfDefinitionVo();
+        processQuery.setProcessKey(processDefId);
+        List<WfDefinitionVo> taskList = selectPageStartProcessList(processQuery);
+        if (taskList.isEmpty()) {
+            return "流程定义不存在";
+        } else if (taskList.size() > 1) {
+            return "流程定义重复";
+        } else {
+             wfDefinitionVo = taskList.get(0);
+            if (wfDefinitionVo.getSuspended()) {
+                return "流程定义已挂起";
+            }
+        }
+        startProcessByDefId(wfDefinitionVo.getProcessKey(), variables);
+        return "流程启动成功";
+    }
+
+
 }

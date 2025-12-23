@@ -78,4 +78,15 @@ public class TaskUtils {
         }
     }
 
+    public static String getNickName() {
+        try {
+            SysUser user = SecurityUtils.getLoginUser().getUser();
+            return user.getNickName();
+        } catch (Exception e) {
+            log.warn("获取用户昵称失败: {}", e.getMessage());
+            return null;
+        }
+    }
+
+
 }
