@@ -1,125 +1,232 @@
 <template>
-  <div v-loading="loading" style="padding-bottom: 20px">
-    <el-row :gutter="20">
-      <template v-for="(col, index) in formColumns" :key="index">
-        <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6">
-          <el-form-item :label="col.label" :prop="col.prop" class="detail-form-item">
-            <div class="form-content">
-              {{ col.formatter(mainItemInfo[col.prop]) }}
-            </div>
-          </el-form-item>
-        </el-col>
-      </template>
-    </el-row>
-       <!-- v-if="mainItemInfo?.costEstimationProductList?.[0].scene != 2" -->
-    <div style="text-align: right; padding-right: 30px" v-if="mainItemInfo.flag == '0' && isClick">
+  <!-- v-if="mainItemInfo?.costEstimationProductList?.[0].scene != 2" -->
+  <!-- <div style="text-align: right; padding-right: 30px" v-if="mainItemInfo.flag == '0' && isClick">
       <el-button type="primary" @click="handleOpenSubmitDialog" v-hasPermi="['cost:yumi:mainItemInfo']"
      >提交</el-button>
       <el-button type="primary" @click="handleOpenDialogResolve" v-hasPermi="['cost:managerment:mainItemInfo']"
         v-if="mainItemInfo?.costEstimationProductList?.[0].scene == 2">提交</el-button>
       <el-button type="danger" @click="handleOpenDialogReject" v-hasPermi="['cost:managerment:mainItemInfo']"
         v-if="mainItemInfo?.costEstimationProductList?.[0].scene == 2">拒绝</el-button>
-    </div>
+    </div> -->
+  <div v-loading="loading" style="padding-bottom: 20px">
+    <ApprovalDetails>
+      <template #approvalDetails>
+        <div style="max-height: 80vh;overflow-y: auto;overflow-x: hidden;">
+          <el-row :gutter="20">
+            <template v-for="(col, index) in formColumns" :key="index">
+              <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6">
+                <el-form-item :label="col.label" :prop="col.prop" class="detail-form-item">
+                  <div class="form-content">
+                    {{ col.formatter(mainItemInfo[col.prop]) }}
+                  </div>
+                </el-form-item>
+              </el-col>
+            </template>
+          </el-row>
+          <div>
+            <div v-for="(item, index) in mainItemInfo.costEstimationProductList" :key="item.id" class="box">
+              <el-row :gutter="20">
+                <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" v-for="(col, index) in listColumns" :key="index">
+                  <el-form-item :label="col.label" :prop="col.prop">
+                    <div class="form-content" v-if="col.prop != 'costEstimationProductFileList'">
+                      {{ col.formatter(item[col.prop]) }}
+                    </div>
+                    <div class="form-content" v-else>
+                      <el-button link type="primary" @click="handleClick(item)"
+                        v-if="item.costEstimationProductFileList?.length > 0">
+                        查看
+                      </el-button>
+                      <span v-else>-</span>
+                    </div>
+                  </el-form-item>
+                </el-col>
+              </el-row>
+              <el-row :gutter="20">
+                <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin-bottom: 10px;"
+                  v-hasPermi="['cost:yumi:mainItemInfo']" v-if="item.scene != 2">
+                  <el-form-item label="预估成本" prop="estimatedCost">
+                    <div class="form-content">
+                      <el-input type="number" v-model.trim="item.estimatedCost" style="width: 60%;">
+                        <template #append>元</template>
+                      </el-input>
+                    </div>
+                  </el-form-item>
+                </el-col>
+                <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin-bottom: 10px;"
+                  v-hasPermi="['cost:yumi:mainItemInfo']" v-if="item.scene != 2">
+                  <el-form-item label="原材料成本占比" prop="expenseRatio">
+                    <div class="form-content">
+                      <el-input v-model.trim="item.expenseRatio" style="width: 60%;">
+                        <template #append>%</template>
+                      </el-input>
+                    </div>
+                  </el-form-item>
+                </el-col>
+                <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin-bottom: 10px;"
+                  v-hasPermi="['cost:yumi:mainItemInfo']" v-if="item.scene != 2">
+                  <el-form-item label="原材料成本上限">
+                    <div class="form-content">
+                      {{ (item.estimatedCost * item.expenseRatio / 100).toFixed(2) }} 元
+                    </div>
+                  </el-form-item>
+                </el-col>
+                <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin-bottom: 10px;"
+                  v-hasPermi="['cost:yumi:mainItemInfo']" v-if="item.scene != 2">
+                  <el-form-item label="包材成本占比" prop="packagingRatio">
+                    <div class="form-content">
+                      <el-input v-model.trim="item.packagingRatio" style="width: 60%;">
+                        <template #append>%</template>
+                      </el-input>
+                    </div>
+                  </el-form-item>
+                </el-col>
+                <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin-bottom: 10px;"
+                  v-hasPermi="['cost:yumi:mainItemInfo']" v-if="item.scene != 2">
+                  <el-form-item label="包材成本上限">
+                    <div class="form-content">
+                      {{ (item.estimatedCost * item.packagingRatio / 100).toFixed(2) }} 元
+                    </div>
+                  </el-form-item>
+                </el-col>
+                <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin-bottom: 10px;"
+                  v-hasPermi="['cost:yumi:mainItemInfo']" v-if="item.scene != 2">
+                  <el-form-item label="工费成本占比" prop="laborRatio">
+                    <div class="form-content">
+                      <el-input v-model.trim="item.laborRatio" style="width: 60%;">
+                        <template #append>%</template>
+                      </el-input>
+                    </div>
+                  </el-form-item>
+                </el-col>
+                <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin-bottom: 10px;"
+                  v-hasPermi="['cost:yumi:mainItemInfo']" v-if="item.scene != 2">
+                  <el-form-item label="工费成本上限">
+                    {{ (item.estimatedCost * item.laborRatio / 100).toFixed(2) }} 元
+                  </el-form-item>
+                </el-col>
+                <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin-bottom: 10px;"
+                  v-hasPermi="['cost:managerment:mainItemInfo']" v-if="item.scene == 2">
+                  <el-form-item label="预估成本(开发阶段)">
+                    <el-input v-model.trim="item.estimatedCostDev" style="width: 60%;" />
+                  </el-form-item>
+                </el-col>
+                <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin-bottom: 10px;"
+                  v-hasPermi="['cost:managerment:mainItemInfo']" v-if="item.scene == 2">
+                  <el-form-item label="备注">
+                    <el-input v-model.trim="item.estimatedCostDevRemark" style="width: 60%" type="textarea" />
+                  </el-form-item>
+                </el-col>
+              </el-row>
+              <div style="text-align: right" v-hasPermi="['cost:yumi:mainItemInfo']"
+                v-if="mainItemInfo?.costEstimationProductList?.[0].scene != 2">
+                <el-button type="primary" @click="handleTable(item, index)">历史成本参考</el-button>
+              </div>
+            </div>
+            <div v-for="(item, index) in mainItemInfo.costEstimationProductList" :key="item.id" class="box">
+              <el-row :gutter="20">
+                <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" v-for="(col, index) in listColumns" :key="index">
+                  <el-form-item :label="col.label" :prop="col.prop">
+                    <div class="form-content" v-if="col.prop != 'costEstimationProductFileList'">
+                      {{ col.formatter(item[col.prop]) }}
+                    </div>
+                    <div class="form-content" v-else>
+                      <el-button link type="primary" @click="handleClick(item)"
+                        v-if="item.costEstimationProductFileList?.length > 0">
+                        查看
+                      </el-button>
+                      <span v-else>-</span>
+                    </div>
+                  </el-form-item>
+                </el-col>
+              </el-row>
+              <el-row :gutter="20">
+                <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin-bottom: 10px;"
+                  v-hasPermi="['cost:yumi:mainItemInfo']" v-if="item.scene != 2">
+                  <el-form-item label="预估成本" prop="estimatedCost">
+                    <div class="form-content">
+                      <el-input type="number" v-model.trim="item.estimatedCost" style="width: 60%;">
+                        <template #append>元</template>
+                      </el-input>
+                    </div>
+                  </el-form-item>
+                </el-col>
+                <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin-bottom: 10px;"
+                  v-hasPermi="['cost:yumi:mainItemInfo']" v-if="item.scene != 2">
+                  <el-form-item label="原材料成本占比" prop="expenseRatio">
+                    <div class="form-content">
+                      <el-input v-model.trim="item.expenseRatio" style="width: 60%;">
+                        <template #append>%</template>
+                      </el-input>
+                    </div>
+                  </el-form-item>
+                </el-col>
+                <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin-bottom: 10px;"
+                  v-hasPermi="['cost:yumi:mainItemInfo']" v-if="item.scene != 2">
+                  <el-form-item label="原材料成本上限">
+                    <div class="form-content">
+                      {{ (item.estimatedCost * item.expenseRatio / 100).toFixed(2) }} 元
+                    </div>
+                  </el-form-item>
+                </el-col>
+                <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin-bottom: 10px;"
+                  v-hasPermi="['cost:yumi:mainItemInfo']" v-if="item.scene != 2">
+                  <el-form-item label="包材成本占比" prop="packagingRatio">
+                    <div class="form-content">
+                      <el-input v-model.trim="item.packagingRatio" style="width: 60%;">
+                        <template #append>%</template>
+                      </el-input>
+                    </div>
+                  </el-form-item>
+                </el-col>
+                <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin-bottom: 10px;"
+                  v-hasPermi="['cost:yumi:mainItemInfo']" v-if="item.scene != 2">
+                  <el-form-item label="包材成本上限">
+                    <div class="form-content">
+                      {{ (item.estimatedCost * item.packagingRatio / 100).toFixed(2) }} 元
+                    </div>
+                  </el-form-item>
+                </el-col>
+                <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin-bottom: 10px;"
+                  v-hasPermi="['cost:yumi:mainItemInfo']" v-if="item.scene != 2">
+                  <el-form-item label="工费成本占比" prop="laborRatio">
+                    <div class="form-content">
+                      <el-input v-model.trim="item.laborRatio" style="width: 60%;">
+                        <template #append>%</template>
+                      </el-input>
+                    </div>
+                  </el-form-item>
+                </el-col>
+                <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin-bottom: 10px;"
+                  v-hasPermi="['cost:yumi:mainItemInfo']" v-if="item.scene != 2">
+                  <el-form-item label="工费成本上限">
+                    {{ (item.estimatedCost * item.laborRatio / 100).toFixed(2) }} 元
+                  </el-form-item>
+                </el-col>
+                <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin-bottom: 10px;"
+                  v-hasPermi="['cost:managerment:mainItemInfo']" v-if="item.scene == 2">
+                  <el-form-item label="预估成本(开发阶段)">
+                    <el-input v-model.trim="item.estimatedCostDev" style="width: 60%;" />
+                  </el-form-item>
+                </el-col>
+                <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin-bottom: 10px;"
+                  v-hasPermi="['cost:managerment:mainItemInfo']" v-if="item.scene == 2">
+                  <el-form-item label="备注">
+                    <el-input v-model.trim="item.estimatedCostDevRemark" style="width: 60%" type="textarea" />
+                  </el-form-item>
+                </el-col>
+              </el-row>
+              <div style="text-align: right" v-hasPermi="['cost:yumi:mainItemInfo']"
+                v-if="mainItemInfo?.costEstimationProductList?.[0].scene != 2">
+                <el-button type="primary" @click="handleTable(item, index)">历史成本参考</el-button>
+              </div>
+            </div>
+          </div>
 
-    <div>
-      <div v-for="(item, index) in mainItemInfo.costEstimationProductList" :key="item.id" class="box">
-        <el-row :gutter="20">
-          <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" v-for="(col, index) in listColumns" :key="index">
-            <el-form-item :label="col.label" :prop="col.prop">
-              <div class="form-content" v-if="col.prop != 'costEstimationProductFileList'">
-                {{ col.formatter(item[col.prop]) }}
-              </div>
-              <div class="form-content" v-else>
-                <el-button link type="primary" @click="handleClick(item)"
-                  v-if="item.costEstimationProductFileList?.length > 0">
-                  查看
-                </el-button>
-                <span v-else>-</span>
-              </div>
-            </el-form-item>
-          </el-col>
-        </el-row>
-        <el-row :gutter="20">
-          <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin-bottom: 10px;"
-            v-hasPermi="['cost:yumi:mainItemInfo']" v-if="item.scene != 2">
-            <el-form-item label="预估成本" prop="estimatedCost">
-              <div class="form-content">
-                <el-input type="number" v-model.trim="item.estimatedCost" style="width: 60%;">
-                  <template #append>元</template>
-                </el-input>
-              </div>
-            </el-form-item>
-          </el-col>
-          <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin-bottom: 10px;"
-            v-hasPermi="['cost:yumi:mainItemInfo']" v-if="item.scene != 2">
-            <el-form-item label="原材料成本占比" prop="expenseRatio">
-              <div class="form-content">
-                <el-input v-model.trim="item.expenseRatio" style="width: 60%;">
-                  <template #append>%</template>
-                </el-input>
-              </div>
-            </el-form-item>
-          </el-col>
-          <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin-bottom: 10px;"
-            v-hasPermi="['cost:yumi:mainItemInfo']" v-if="item.scene != 2">
-            <el-form-item label="原材料成本上限">
-              <div class="form-content">
-                {{ (item.estimatedCost * item.expenseRatio / 100).toFixed(2) }} 元
-              </div>
-            </el-form-item>
-          </el-col>
-          <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin-bottom: 10px;"
-            v-hasPermi="['cost:yumi:mainItemInfo']" v-if="item.scene != 2">
-            <el-form-item label="包材成本占比" prop="packagingRatio">
-              <div class="form-content">
-                <el-input v-model.trim="item.packagingRatio" style="width: 60%;">
-                  <template #append>%</template>
-                </el-input>
-              </div>
-            </el-form-item>
-          </el-col>
-          <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin-bottom: 10px;"
-            v-hasPermi="['cost:yumi:mainItemInfo']" v-if="item.scene != 2">
-            <el-form-item label="包材成本上限">
-              <div class="form-content">
-                {{ (item.estimatedCost * item.packagingRatio / 100).toFixed(2) }} 元
-              </div>
-            </el-form-item>
-          </el-col>
-          <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin-bottom: 10px;"
-            v-hasPermi="['cost:yumi:mainItemInfo']" v-if="item.scene != 2">
-            <el-form-item label="工费成本占比" prop="laborRatio">
-              <div class="form-content">
-                <el-input v-model.trim="item.laborRatio" style="width: 60%;">
-                  <template #append>%</template>
-                </el-input>
-              </div>
-            </el-form-item>
-          </el-col>
-          <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin-bottom: 10px;"
-            v-hasPermi="['cost:yumi:mainItemInfo']" v-if="item.scene != 2">
-            <el-form-item label="工费成本上限">
-              {{ (item.estimatedCost * item.laborRatio / 100).toFixed(2) }} 元
-            </el-form-item>
-          </el-col>
-          <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin-bottom: 10px;"
-            v-hasPermi="['cost:managerment:mainItemInfo']" v-if="item.scene == 2">
-            <el-form-item label="预估成本(开发阶段)">
-              <el-input v-model.trim="item.estimatedCostDev" style="width: 60%;" />
-            </el-form-item>
-          </el-col>
-          <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin-bottom: 10px;"
-            v-hasPermi="['cost:managerment:mainItemInfo']" v-if="item.scene == 2">
-            <el-form-item label="备注">
-              <el-input v-model.trim="item.estimatedCostDevRemark" style="width: 60%" type="textarea" />
-            </el-form-item>
-          </el-col>
-        </el-row>
-        <div style="text-align: right" v-hasPermi="['cost:yumi:mainItemInfo']" v-if="mainItemInfo?.costEstimationProductList?.[0].scene != 2">
-          <el-button type="primary" @click="handleTable(item, index)">历史成本参考</el-button>
         </div>
-      </div>
-    </div>
+
+      </template>
+    </ApprovalDetails>
+
     <el-dialog v-model="prevListVisible" title="包装结构图缩略图" :before-close="handleClose" append-to-body draggable
       destroy-on-close>
       <imgLists v-model:fileList="prevList" v-model:prevType="prevType"></imgLists>
@@ -168,11 +275,16 @@
   </div>
 </template>
 <script setup name="ApportionItem">
+import useAppStore from '@/store/modules/app'
+import ApprovalDetails from "@/components/ApprovalDetails/index.vue";
+import { Splitpanes, Pane } from "splitpanes"
+import "splitpanes/dist/splitpanes.css"
 import { getApprovalDetail, getHistoricalCostNoPage, yumiApproval, zyxApproval } from "@/api/cost/historical.js";
 import imgLists from "../componts/imgLists.vue";
 import { parseTime } from "@/utils/ruoyi.js";
 const { proxy } = getCurrentInstance();
 const { scene, subject } = proxy.useDict("scene", "subject");
+const appStore = useAppStore()
 const route = useRoute();
 const loading = ref(true);
 const loadingTable = ref(true);
@@ -278,7 +390,7 @@ function handleOpenSubmitDialog () {
   const arrestimatedCost = mainItemInfo.value.costEstimationProductList.filter((item) => (item.estimatedCost * 1) == 0);
   console.log(mainItemInfo.value?.costEstimationProductList?.[0].scene);
 
-  if(mainItemInfo.value?.costEstimationProductList?.[0].scene != 2){
+  if (mainItemInfo.value?.costEstimationProductList?.[0].scene != 2) {
     if (arrestimatedCost.length > 0) {
       const productNames = arrestimatedCost.map((item) => item.productName).join("、");
       proxy.$message.error(`请检查 【${productNames}】 预估成本,预估成本不为0`);
