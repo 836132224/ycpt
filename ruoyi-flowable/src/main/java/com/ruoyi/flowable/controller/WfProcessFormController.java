@@ -10,8 +10,10 @@ import com.ruoyi.flowable.domain.WfTaskBo;
 import com.ruoyi.flowable.domain.WfTaskVo;
 import com.ruoyi.flowable.service.IWfProcessService;
 import com.ruoyi.flowable.service.IWfTaskService;
+import com.ruoyi.flowable.utils.TaskUtils;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
@@ -40,11 +42,13 @@ public class WfProcessFormController extends BaseController {
 
 
     /**
+     *
      * 根据表单字段过滤流程定义列表
      *
      * @param processQuery 流程查询条件，包含分页和过滤参数
      * @return 过滤后的流程定义列表（含分页信息）
      * @apiNote 该接口返回所有符合条件的流程定义，用于流程启动前的选择
+     *
      */
     @RequestMapping("/getProcessList")
     public TableDataInfo getStartProcessList(@Validated ProcessQuery processQuery) {
@@ -162,5 +166,218 @@ public class WfProcessFormController extends BaseController {
             return AjaxResult.error("任务审批失败: " + e.getMessage());
         }
     }
+
+
+
+    /**
+     * 拒绝任务操作，将工作流任务强制终止
+     * 该方法处理任务的拒绝审批操作，会将流程终止到结束节点并记录拒绝原因
+     *
+     * @param taskBo 任务业务对象，包含任务ID、流程实例ID、拒绝意见等信息
+     * @return 操作结果，成功返回成功信息，失败返回错误信息
+     * @apiNote 该操作需要确保任务存在且未被挂起，流程实例和定义信息均正常
+     */
+    @PostMapping(value = "/reject")
+    public AjaxResult taskReject(@RequestBody @Validated WfTaskBo taskBo) {
+        log.info("开始处理任务拒绝请求，任务ID: {}, 流程实例ID: {}", taskBo.getTaskId(), taskBo.getProcInsId());
+
+        if (taskBo.getTaskId() == null || taskBo.getTaskId().trim().isEmpty()) {
+            log.warn("任务拒绝失败：任务ID不能为空");
+            return AjaxResult.error("任务ID不能为空");
+        }
+
+        if (taskBo.getProcInsId() == null || taskBo.getProcInsId().trim().isEmpty()) {
+            log.warn("任务拒绝失败：流程实例ID不能为空");
+            return AjaxResult.error("流程实例ID不能为空");
+        }
+
+        try {
+            flowTaskService.taskReject(taskBo);
+            log.info("任务拒绝操作成功，任务ID: {}", taskBo.getTaskId());
+            return AjaxResult.success("任务拒绝成功");
+        } catch (ServiceException e) {
+            log.error("任务拒绝业务异常，任务ID: {}", taskBo.getTaskId(), e);
+            return AjaxResult.error(e.getMessage());
+        } catch (Exception e) {
+            log.error("任务拒绝系统异常，任务ID: {}", taskBo.getTaskId(), e);
+            return AjaxResult.error("任务拒绝失败: " + e.getMessage());
+        }
+    }
+
+
+
+    /**
+     * 撤回流程实例
+     * 该接口允许用户撤回已提交但尚未被下一节点处理的工作流任务
+     *
+     * @param bo 任务业务对象，包含任务ID、流程实例ID、撤回意见等信息
+     * @return 操作结果，成功返回成功信息，失败返回错误信息
+     * @apiNote 撤回操作需满足以下条件：1) 流程未结束 2) 用户有操作权限 3) 下一节点尚未处理
+     */
+    @PostMapping(value = "/revokeProcess")
+    public AjaxResult revokeProcess(@RequestBody @Validated WfTaskBo bo) {
+        log.info("开始处理流程撤回请求，任务ID: {}, 流程实例ID: {}", bo.getTaskId(), bo.getProcInsId());
+
+        if (bo.getTaskId() == null || bo.getTaskId().trim().isEmpty()) {
+            log.warn("流程撤回失败：任务ID不能为空");
+            return AjaxResult.error("任务ID不能为空");
+        }
+
+        if (bo.getProcInsId() == null || bo.getProcInsId().trim().isEmpty()) {
+            log.warn("流程撤回失败：流程实例ID不能为空");
+            return AjaxResult.error("流程实例ID不能为空");
+        }
+
+        try {
+            flowTaskService.revokeProcess(bo);
+            log.info("流程撤回操作成功，任务ID: {}", bo.getTaskId());
+            return AjaxResult.success("流程撤回成功");
+        } catch (ServiceException e) {
+            log.error("流程撤回业务异常，任务ID: {}", bo.getTaskId(), e);
+            return AjaxResult.error(e.getMessage());
+        } catch (Exception e) {
+            log.error("流程撤回系统异常，任务ID: {}", bo.getTaskId(), e);
+            return AjaxResult.error("流程撤回失败: " + e.getMessage());
+        }
+    }
+
+
+
+    /**
+     *
+     * 委派任务
+     * 将当前任务委派给其他用户处理，原处理人保持对任务的所有权
+     *
+     * @param bo 任务业务对象，包含任务ID、被委派用户ID、委派意见等信息
+     * @return 操作结果，成功返回成功信息，失败返回错误信息
+     * @apiNote 委派操作需满足：1) 任务存在且未挂起 2) 被委派用户存在 3) 不能委派给自己
+     */
+    @PostMapping(value = "/delegate")
+    public AjaxResult delegate(@RequestBody @Validated WfTaskBo bo) {
+        log.info("开始处理任务委派请求，任务ID: {}, 委派给用户ID: {}", bo.getTaskId(), bo.getUserId());
+
+        if (bo.getTaskId() == null || bo.getTaskId().trim().isEmpty()) {
+            log.warn("任务委派失败：任务ID不能为空");
+            return AjaxResult.error("任务ID不能为空");
+        }
+
+        if (bo.getUserId() == null || bo.getUserId().trim().isEmpty()) {
+            log.warn("任务委派失败：被委派用户ID不能为空");
+            return AjaxResult.error("被委派用户ID不能为空");
+        }
+
+        // 检查是否将任务委派给自己
+        String currentUserId = TaskUtils.getUserId();
+        if (StringUtils.equals(bo.getUserId(), currentUserId)) {
+            log.warn("任务委派失败：不能将任务委派给自己");
+            return AjaxResult.error("不能将任务委派给自己");
+        }
+
+        try {
+            flowTaskService.delegateTask(bo);
+            log.info("任务委派操作成功，任务ID: {}", bo.getTaskId());
+            return AjaxResult.success("任务委派成功");
+        } catch (ServiceException e) {
+            log.error("任务委派业务异常，任务ID: {}", bo.getTaskId(), e);
+            return AjaxResult.error(e.getMessage());
+        } catch (Exception e) {
+            log.error("任务委派系统异常，任务ID: {}", bo.getTaskId(), e);
+            return AjaxResult.error("任务委派失败: " + e.getMessage());
+        }
+    }
+
+
+
+
+    /**
+     * 转办任务
+     * 将当前任务完全转移给其他用户处理，原处理人失去对任务的控制权
+     * 与委托任务的区别：转办不可撤销，任务完全移交给新处理人
+     *
+     * @param bo 任务业务对象，包含任务ID、转办用户ID、转办意见等信息
+     * @return 操作结果，成功返回成功信息，失败返回错误信息
+     * @apiNote 转办操作需满足：1) 任务存在且未挂起 2) 转办用户存在 3) 不能转办给自己
+     */
+    @PostMapping(value = "/transfer")
+    public AjaxResult transfer(@RequestBody @Validated WfTaskBo bo) {
+        log.info("开始处理任务转办请求，任务ID: {}, 转办给用户ID: {}", bo.getTaskId(), bo.getUserId());
+
+        if (bo.getTaskId() == null || bo.getTaskId().trim().isEmpty()) {
+            log.warn("任务转办失败：任务ID不能为空");
+            return AjaxResult.error("任务ID不能为空");
+        }
+
+        if (bo.getUserId() == null || bo.getUserId().trim().isEmpty()) {
+            log.warn("任务转办失败：转办用户ID不能为空");
+            return AjaxResult.error("转办用户ID不能为空");
+        }
+
+        // 检查是否将任务转办给自己
+        String currentUserId = TaskUtils.getUserId();
+        if (StringUtils.equals(bo.getUserId(), currentUserId)) {
+            log.warn("任务转办失败：不能将任务转办给自己");
+            return AjaxResult.error("不能将任务转办给自己");
+        }
+
+        try {
+            flowTaskService.transferTask(bo);
+            log.info("任务转办操作成功，任务ID: {}", bo.getTaskId());
+            return AjaxResult.success("任务转办成功");
+        } catch (ServiceException e) {
+            log.error("任务转办业务异常，任务ID: {}", bo.getTaskId(), e);
+            return AjaxResult.error(e.getMessage());
+        } catch (Exception e) {
+            log.error("任务转办系统异常，任务ID: {}", bo.getTaskId(), e);
+            return AjaxResult.error("任务转办失败: " + e.getMessage());
+        }
+    }
+
+
+    /**
+     * 退回任务
+     * 将当前任务退回到指定的历史节点，支持按照流程定义的拓扑结构进行回退操作
+     *
+     * @param bo 任务业务对象，包含任务ID、目标节点Key、退回意见等信息
+     * @return 操作结果，成功返回成功信息，失败返回错误信息
+     * @apiNote 退回操作需满足：1) 任务存在且未挂起 2) 目标节点存在且可达 3) 节点间属于串行关系
+     */
+    @PostMapping(value = "/return")
+    public AjaxResult taskReturn(@RequestBody @Validated WfTaskBo bo) {
+        log.info("开始处理任务退回请求，任务ID: {}, 目标节点Key: {}", bo.getTaskId(), bo.getTargetKey());
+
+        if (bo.getTaskId() == null || bo.getTaskId().trim().isEmpty()) {
+            log.warn("任务退回失败：任务ID不能为空");
+            return AjaxResult.error("任务ID不能为空");
+        }
+
+        if (bo.getTargetKey() == null || bo.getTargetKey().trim().isEmpty()) {
+            log.warn("任务退回失败：目标节点Key不能为空");
+            return AjaxResult.error("目标节点Key不能为空");
+        }
+
+        try {
+            flowTaskService.taskReturn(bo);
+            log.info("任务退回操作成功，任务ID: {}", bo.getTaskId());
+            return AjaxResult.success("任务退回成功");
+        } catch (ServiceException e) {
+            log.error("任务退回业务异常，任务ID: {}", bo.getTaskId(), e);
+            return AjaxResult.error(e.getMessage());
+        } catch (Exception e) {
+            log.error("任务退回系统异常，任务ID: {}", bo.getTaskId(), e);
+            return AjaxResult.error("任务退回失败: " + e.getMessage());
+        }
+    }
+
+
+
+
+
+
+
+
+
+
+
+
 
 }

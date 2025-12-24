@@ -22,17 +22,20 @@ public interface IWfTaskService {
     void complete(WfTaskBo task);
 
     /**
-     * 拒绝任务
+     * 拒绝任务操作，将流程强制终止并跳转到结束节点
+     * 该方法执行完整的任务拒绝流程，包括验证、添加评论、设置流程状态、终止流程实例等
+     * @param taskBo 任务业务对象，包含任务ID、流程实例ID、拒绝意见等信息
      *
-     * @param taskBo
      */
     void taskReject(WfTaskBo taskBo);
 
 
     /**
      * 退回任务
+     * 将当前任务退回到指定的历史节点，允许按照流程定义的拓扑结构进行回退操作
      *
-     * @param bo 请求实体参数
+     * @param bo 任务业务对象，包含任务ID、目标节点Key、退回意见等信息
+     * @throws ServiceException 当退回操作失败时抛出，包括任务不存在、节点不可达、流程结构验证失败等情况
      */
     void taskReturn(WfTaskBo bo);
 
@@ -67,16 +70,21 @@ public interface IWfTaskService {
 
     /**
      * 委派任务
+     * 将当前任务委派给其他用户处理，原处理人成为任务的所有者
      *
-     * @param bo 请求实体参数
+     * @param bo 任务业务对象，包含任务ID、被委派用户ID、委派意见等信息
+     * @throws ServiceException 当委派操作失败时抛出，包括任务不存在、用户不存在等情况
      */
     void delegateTask(WfTaskBo bo);
 
 
     /**
      * 转办任务
+     * 将当前任务完全转移给其他用户处理，原处理人失去对任务的控制权
+     * 与委托任务的区别：转办是不可撤销的，任务完全移交给新处理人
      *
-     * @param bo 请求实体参数
+     * @param bo 任务业务对象，包含任务ID、转办用户ID、转办意见等信息
+     * @throws ServiceException 当转办操作失败时抛出，包括任务不存在、用户不存在等情况
      */
     void transferTask(WfTaskBo bo);
 
@@ -88,9 +96,11 @@ public interface IWfTaskService {
     void stopProcess(WfTaskBo bo);
 
     /**
-     * 撤回流程
-     * @param bo
-     * @return
+     * 撤回流程实例
+     * 该方法允许用户撤回已经提交但尚未被下一节点处理的工作流任务
+     *
+     * @param bo 任务业务对象，包含任务ID、流程实例ID等信息
+     * @throws ServiceException 当撤回操作失败时抛出，包括流程已结束、无权限或下一节点已处理等情况
      */
     void revokeProcess(WfTaskBo bo);
 

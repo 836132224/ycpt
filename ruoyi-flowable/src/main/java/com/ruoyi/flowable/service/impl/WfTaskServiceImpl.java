@@ -4,33 +4,46 @@ import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.convert.Convert;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
+import com.ruoyi.common.core.domain.entity.SysUser;
 import com.ruoyi.common.exception.ServiceException;
 import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.flowable.common.constant.ProcessConstants;
 import com.ruoyi.flowable.common.constant.TaskConstants;
 import com.ruoyi.flowable.common.enums.FlowComment;
+import com.ruoyi.flowable.common.enums.ProcessStatus;
 import com.ruoyi.flowable.domain.WfCopy;
 import com.ruoyi.flowable.domain.WfTaskBo;
 import com.ruoyi.flowable.factory.FlowServiceFactory;
+import com.ruoyi.flowable.flow.FlowableUtils;
 import com.ruoyi.flowable.mapper.WfCopyMapper;
 import com.ruoyi.flowable.service.IWfTaskService;
 import com.ruoyi.flowable.utils.ModelUtils;
 import com.ruoyi.flowable.utils.TaskUtils;
+import com.ruoyi.system.mapper.SysUserMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.flowable.bpmn.constants.BpmnXMLConstants;
 import org.flowable.bpmn.model.BpmnModel;
+import org.flowable.bpmn.model.EndEvent;
 import org.flowable.bpmn.model.FlowElement;
+import org.flowable.bpmn.model.UserTask;
+import org.flowable.common.engine.api.FlowableException;
+import org.flowable.common.engine.api.FlowableObjectNotFoundException;
 import org.flowable.engine.history.HistoricProcessInstance;
+import org.flowable.engine.repository.ProcessDefinition;
+import org.flowable.engine.runtime.Execution;
 import org.flowable.engine.runtime.ProcessInstance;
 import org.flowable.task.api.DelegationState;
 import org.flowable.task.api.Task;
+import org.flowable.task.api.history.HistoricTaskInstance;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.io.InputStream;
 import java.util.*;
+import java.util.stream.Collectors;
 
 ;
 
@@ -44,6 +57,9 @@ public class WfTaskServiceImpl extends FlowServiceFactory implements IWfTaskServ
 
     @Autowired
     private WfCopyMapper wfCopyMapper;
+
+    @Autowired
+    private SysUserMapper sysUserMapper;
 
 
     @Override
@@ -94,16 +110,260 @@ public class WfTaskServiceImpl extends FlowServiceFactory implements IWfTaskServ
     }
 
 
-
-
+    /**
+     *
+     * 拒绝任务
+     * @param taskBo
+     *
+     */
     @Override
+    @Transactional(rollbackFor = Exception.class)
     public void taskReject(WfTaskBo taskBo) {
+        log.info("开始拒绝任务，任务ID: {}, 流程实例ID: {}", taskBo.getTaskId(), taskBo.getProcInsId());
 
+        try {
+            // 查询并验证当前任务信息
+            Task task = taskService.createTaskQuery().taskId(taskBo.getTaskId()).singleResult();
+            if (ObjectUtil.isNull(task)) {
+                throw new ServiceException("任务不存在，任务ID: " + taskBo.getTaskId());
+            }
+            // 检查任务是否被挂起
+            if (task.isSuspended()) {
+                throw new ServiceException("任务处于挂起状态，无法执行拒绝操作");
+            }
+            // 查询流程实例信息
+            ProcessInstance processInstance = runtimeService.createProcessInstanceQuery()
+                    .processInstanceId(taskBo.getProcInsId())
+                    .singleResult();
+            if (processInstance == null) {
+                throw new ServiceException("流程实例不存在，流程实例ID: " + taskBo.getProcInsId());
+            }
+            // 查询流程定义信息
+            ProcessDefinition processDefinition = repositoryService.createProcessDefinitionQuery()
+                    .processDefinitionId(task.getProcessDefinitionId())
+                    .singleResult();
+
+            // 设置当前认证用户，用于流程操作权限验证
+            String userId = TaskUtils.getUserId();
+            identityService.setAuthenticatedUserId(userId);
+
+            // 添加拒绝审批的评论
+            String comment = StringUtils.isNotBlank(taskBo.getComment()) ? taskBo.getComment() : "用户拒绝审批";
+            taskService.addComment(taskBo.getTaskId(), taskBo.getProcInsId(), FlowComment.REJECT.getType(), comment);
+            log.debug("添加拒绝评论成功，评论类型: {}, 内容: {}", FlowComment.REJECT.getType(), comment);
+
+            // 设置流程状态为已终结，标记流程为终止状态
+            runtimeService.setVariable(processInstance.getId(), ProcessConstants.PROCESS_STATUS_KEY, ProcessStatus.TERMINATED.getStatus());
+            log.debug("设置流程状态为已终结，流程实例ID: {}", processInstance.getId());
+
+            // 获取BPMN模型和结束事件节点
+            BpmnModel bpmnModel = repositoryService.getBpmnModel(processDefinition.getId());
+            EndEvent endEvent = ModelUtils.getEndEvent(bpmnModel);
+            if (endEvent == null) {
+                throw new ServiceException("流程定义中未找到结束事件节点");
+            }
+
+            // 通过改变活动状态将流程强制终止到结束事件节点
+            List<Execution> executions = runtimeService.createExecutionQuery()
+                    .parentId(task.getProcessInstanceId())
+                    .list();
+            List<String> executionIds = executions.stream()
+                    .map(Execution::getId)
+                    .collect(Collectors.toList());
+
+            log.debug("正在终止流程，执行实例数量: {}, 目标结束节点: {}", executionIds.size(), endEvent.getId());
+            runtimeService.createChangeActivityStateBuilder()
+                    .processInstanceId(task.getProcessInstanceId())
+                    .moveExecutionsToSingleActivityId(executionIds, endEvent.getId())
+                    .changeState();
+            log.debug("流程终止操作完成");
+
+            // 处理抄送用户
+            if (!this.makeCopy(taskBo)) {
+                log.warn("抄送任务处理失败，但流程终止操作已完成");
+            }
+
+            log.info("任务拒绝成功，任务ID: {}, 流程实例ID: {}", taskBo.getTaskId(), taskBo.getProcInsId());
+        } catch (ServiceException e) {
+            log.error("任务拒绝业务异常，任务ID: {}, 流程实例ID: {}", taskBo.getTaskId(), taskBo.getProcInsId(), e);
+            throw e;
+        } catch (Exception e) {
+            log.error("任务拒绝系统异常，任务ID: {}, 流程实例ID: {}", taskBo.getTaskId(), taskBo.getProcInsId(), e);
+            throw new ServiceException("任务拒绝失败: " + e.getMessage());
+        }
+    }
+    /**
+     * 退回任务
+     * 将当前任务退回到指定的历史节点，允许按照流程定义的拓扑结构进行回退操作
+     *
+     * @param bo 任务业务对象，包含任务ID、目标节点Key、退回意见等信息
+     * @throws ServiceException 当退回操作失败时抛出，包括任务不存在、节点不可达、流程结构验证失败等情况
+     */
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void taskReturn(WfTaskBo bo) {
+        log.info("开始退回任务，任务ID: {}, 目标节点Key: {}", bo.getTaskId(), bo.getTargetKey());
+
+        try {
+            // 1. 参数验证
+            validateTaskReturnParams(bo);
+
+            // 2. 查询并验证任务信息
+            Task task = queryAndValidateTask(bo.getTaskId());
+
+            // 3. 验证流程结构和节点可达性
+            validateProcessStructureAndReachability(bo, task);
+
+            // 4. 执行退回操作
+            performTaskReturnOperation(bo, task);
+
+            log.info("任务退回成功，任务ID: {}, 目标节点: {}", bo.getTaskId(), bo.getTargetKey());
+
+        } catch (ServiceException e) {
+            log.error("任务退回业务异常，任务ID: {}, 目标节点: {}", bo.getTaskId(), bo.getTargetKey(), e);
+            throw e;
+        } catch (Exception e) {
+            log.error("任务退回系统异常，任务ID: {}, 目标节点: {}", bo.getTaskId(), bo.getTargetKey(), e);
+            throw new ServiceException("任务退回失败: " + e.getMessage());
+        }
     }
 
-    @Override
-    public void taskReturn(WfTaskBo bo) {
+    /**
+     * 验证退回任务的参数
+     *
+     * @param bo 任务业务对象
+     * @throws ServiceException 当参数不合法时抛出
+     */
+    private void validateTaskReturnParams(WfTaskBo bo) {
+        if (ObjectUtil.isNull(bo)) {
+            throw new ServiceException("任务业务对象不能为空");
+        }
+        if (StringUtils.isBlank(bo.getTaskId())) {
+            throw new ServiceException("任务ID不能为空");
+        }
+        if (StringUtils.isBlank(bo.getTargetKey())) {
+            throw new ServiceException("目标节点Key不能为空");
+        }
+        log.debug("退回任务参数验证通过，任务ID: {}, 目标节点: {}", bo.getTaskId(), bo.getTargetKey());
+    }
 
+    /**
+     * 验证流程结构和节点可达性
+     *
+     * @param bo 任务业务对象
+     * @param task 任务对象
+     * @throws ServiceException 当流程结构验证失败时抛出
+     */
+    private void validateProcessStructureAndReachability(WfTaskBo bo, Task task) {
+        // 获取流程定义信息
+        ProcessDefinition processDefinition = repositoryService.createProcessDefinitionQuery()
+                .processDefinitionId(task.getProcessDefinitionId())
+                .singleResult();
+        if (processDefinition == null) {
+            throw new ServiceException("流程定义不存在，定义ID: " + task.getProcessDefinitionId());
+        }
+
+        // 获取流程模型信息
+        BpmnModel bpmnModel = repositoryService.getBpmnModel(processDefinition.getId());
+        if (bpmnModel == null) {
+            throw new ServiceException("流程模型不存在，定义ID: " + processDefinition.getId());
+        }
+
+        // 获取当前任务节点元素
+        FlowElement source = ModelUtils.getFlowElementById(bpmnModel, task.getTaskDefinitionKey());
+        if (source == null) {
+            throw new ServiceException("当前任务节点不存在，节点Key: " + task.getTaskDefinitionKey());
+        }
+
+        // 获取跳转的目标节点元素
+        FlowElement target = ModelUtils.getFlowElementById(bpmnModel, bo.getTargetKey());
+        if (target == null) {
+            throw new ServiceException("目标节点不存在，节点Key: " + bo.getTargetKey());
+        }
+
+        // 验证节点可达性：从当前节点向前扫描，判断当前节点与目标节点是否属于串行关系
+        boolean isSequential = ModelUtils.isSequentialReachable(source, target, new HashSet<>());
+        if (!isSequential) {
+            throw new ServiceException("当前节点相对于目标节点，不属于串行关系，无法回退，当前节点: " +
+                    task.getTaskDefinitionKey() + ", 目标节点: " + bo.getTargetKey());
+        }
+
+        log.debug("流程结构验证通过，节点可达性验证通过");
+    }
+
+    /**
+     * 执行退回操作的核心逻辑
+     *
+     * @param bo 任务业务对象
+     * @param task 任务对象
+     */
+    private void performTaskReturnOperation(WfTaskBo bo, Task task) {
+        // 获取流程定义信息和模型
+        ProcessDefinition processDefinition = repositoryService.createProcessDefinitionQuery()
+                .processDefinitionId(task.getProcessDefinitionId())
+                .singleResult();
+        BpmnModel bpmnModel = repositoryService.getBpmnModel(processDefinition.getId());
+
+        // 获取所有正常进行的任务
+        List<Task> runTaskList = taskService.createTaskQuery()
+                .processInstanceId(task.getProcessInstanceId())
+                .list();
+        List<String> runTaskKeyList = runTaskList.stream()
+                .map(Task::getTaskDefinitionKey)
+                .collect(Collectors.toList());
+
+        // 获取需要退回的任务节点列表
+        FlowElement target = ModelUtils.getFlowElementById(bpmnModel, bo.getTargetKey());
+        List<UserTask> currentUserTaskList = FlowableUtils.iteratorFindChildUserTasks(target, runTaskKeyList, null, null);
+        List<String> currentIds = currentUserTaskList.stream()
+                .map(UserTask::getId)
+                .collect(Collectors.toList());
+
+        // 获取需要设置退回评论的任务ID列表
+        List<String> currentTaskIds = new ArrayList<>();
+        for (String currentId : currentIds) {
+            for (Task runTask : runTaskList) {
+                if (currentId.equals(runTask.getTaskDefinitionKey())) {
+                    currentTaskIds.add(runTask.getId());
+                    break;
+                }
+            }
+        }
+
+        // 设置当前认证用户
+        identityService.setAuthenticatedUserId(TaskUtils.getUserId());
+
+        // 设置退回意见
+        String comment = StringUtils.isNotBlank(bo.getComment()) ? bo.getComment() : "任务退回操作";
+        for (String currentTaskId : currentTaskIds) {
+            taskService.addComment(currentTaskId, task.getProcessInstanceId(),
+                    FlowComment.REBACK.getType(), comment);
+        }
+        log.debug("已添加退回评论，评论内容: {}", comment);
+
+        try {
+            // 执行退回操作：将当前任务回退到目标节点
+            log.debug("执行退回操作，目标节点: {}, 需要退回的任务数量: {}", bo.getTargetKey(), currentIds.size());
+            runtimeService.createChangeActivityStateBuilder()
+                    .processInstanceId(task.getProcessInstanceId())
+                    .moveActivityIdsToSingleActivityId(currentIds, bo.getTargetKey())
+                    .changeState();
+            log.debug("退回操作执行成功");
+
+        } catch (FlowableObjectNotFoundException e) {
+            throw new ServiceException("未找到流程实例，流程可能已发生变化或已结束");
+        } catch (FlowableException e) {
+            throw new ServiceException("无法执行退回操作: " + e.getMessage());
+        }
+
+        // 设置任务节点名称
+        bo.setTaskName(task.getName());
+        log.debug("已设置任务节点名称: {}", task.getName());
+
+        // 处理抄送用户
+        if (!this.makeCopy(bo)) {
+            log.warn("抄送任务处理失败，但退回操作已完成");
+        }
     }
 
     @Override
@@ -126,14 +386,297 @@ public class WfTaskServiceImpl extends FlowServiceFactory implements IWfTaskServ
 
     }
 
-    @Override
-    public void delegateTask(WfTaskBo bo) {
 
+
+
+    /**
+     *
+     * 委派任务
+     * 将当前任务委派给其他用户处理，原处理人成为任务的所有者
+     *
+     * @param bo 任务业务对象，包含任务ID、被委派用户ID、委派意见等信息
+     * @throws ServiceException 当委派操作失败时抛出，包括任务不存在、用户不存在等情况
+     */
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void delegateTask(WfTaskBo bo) {
+        log.info("开始委派任务，任务ID: {}, 委派给用户ID: {}", bo.getTaskId(), bo.getUserId());
+
+        try {
+            // 1. 参数验证
+            validateDelegateParams(bo);
+
+            // 2. 查询并验证相关数据
+            Task task = queryAndValidateTask(bo.getTaskId());
+            SysUser targetUser = queryAndValidateUser(bo.getUserId());
+
+            // 3. 执行委派操作
+            performDelegateOperation(bo, task, targetUser);
+
+            log.info("任务委派成功，任务ID: {}, 原处理人: {}, 新处理人: {}",
+                    bo.getTaskId(), TaskUtils.getUserId(), bo.getUserId());
+
+        } catch (ServiceException e) {
+            log.error("任务委派业务异常，任务ID: {}, 目标用户ID: {}", bo.getTaskId(), bo.getUserId(), e);
+            throw e;
+        } catch (Exception e) {
+            log.error("任务委派系统异常，任务ID: {}, 目标用户ID: {}", bo.getTaskId(), bo.getUserId(), e);
+            throw new ServiceException("任务委派失败: " + e.getMessage());
+        }
     }
 
-    @Override
-    public void transferTask(WfTaskBo bo) {
+    /**
+     * 验证委派操作的参数
+     *
+     * @param bo 任务业务对象
+     * @throws ServiceException 当参数不合法时抛出
+     */
+    private void validateDelegateParams(WfTaskBo bo) {
+        if (ObjectUtil.isNull(bo)) {
+            throw new ServiceException("任务业务对象不能为空");
+        }
+        if (StringUtils.isBlank(bo.getTaskId())) {
+            throw new ServiceException("任务ID不能为空");
+        }
+        if (StringUtils.isBlank(bo.getUserId())) {
+            throw new ServiceException("被委派用户ID不能为空");
+        }
 
+        // 检查是否将任务委派给自己
+        String currentUserId = TaskUtils.getUserId();
+        if (StringUtils.equals(bo.getUserId(), currentUserId)) {
+            throw new ServiceException("不能将任务委派给自己");
+        }
+    }
+
+    /**
+     * 查询并验证任务信息
+     *
+     * @param taskId 任务ID
+     * @return 任务对象
+     * @throws ServiceException 当任务不存在或已被挂起时抛出
+     */
+    private Task queryAndValidateTask(String taskId) {
+        Task task = taskService.createTaskQuery().taskId(taskId).singleResult();
+        if (ObjectUtil.isEmpty(task)) {
+            throw new ServiceException("任务不存在，任务ID: " + taskId);
+        }
+
+        // 检查任务是否被挂起
+        if (task.isSuspended()) {
+            throw new ServiceException("任务处于挂起状态，无法执行委派操作");
+        }
+
+        log.debug("任务验证通过，任务定义: {}, 流程实例: {}", task.getTaskDefinitionKey(), task.getProcessInstanceId());
+        return task;
+    }
+
+    /**
+     * 查询并验证用户信息
+     *
+     * @param userId 用户ID
+     * @return 用户对象
+     * @throws ServiceException 当用户不存在时抛出
+     */
+    private SysUser queryAndValidateUser(String userId) {
+        SysUser sysUser = sysUserMapper.selectUserById(userId);
+        if (sysUser == null) {
+            throw new ServiceException("被委派用户不存在，用户ID: " + userId);
+        }
+
+        log.debug("用户验证通过，用户昵称: {}, 用户ID: {}", sysUser.getNickName(), userId);
+        return sysUser;
+    }
+
+    /**
+     * 执行委派操作的核心逻辑
+     *
+     * @param bo 任务业务对象
+     * @param task 任务对象
+     * @param targetUser 被委派用户对象
+     */
+    private void performDelegateOperation(WfTaskBo bo, Task task, SysUser targetUser) {
+        // 设置当前认证用户，用于流程操作权限验证
+        String currentUserId = TaskUtils.getUserId();
+        identityService.setAuthenticatedUserId(currentUserId);
+
+        // 构建委派评论，格式: 原处理人->被委派人: 委派意见
+        String delegateComment = buildDelegateComment(currentUserId, targetUser, bo.getComment());
+        log.debug("构建委派评论: {}", delegateComment);
+
+        // 添加委派审批意见
+        taskService.addComment(bo.getTaskId(), task.getProcessInstanceId(),
+                FlowComment.DELEGATE.getType(), delegateComment);
+        log.debug("已添加委派评论");
+
+        // 设置任务所有者（原处理人保持对任务的所有权）
+        taskService.setOwner(bo.getTaskId(), currentUserId);
+        log.debug("已设置任务所有者: {}", currentUserId);
+
+        // 执行委派操作
+        taskService.delegateTask(bo.getTaskId(), bo.getUserId());
+        log.debug("已执行委派，新处理人: {}", bo.getUserId());
+
+        // 设置任务节点名称
+        bo.setTaskName(task.getName());
+        log.debug("已设置任务节点名称: {}", task.getName());
+
+        // 处理抄送用户
+        if (!this.makeCopy(bo)) {
+            log.warn("抄送任务处理失败，但委派操作已完成");
+        }
+    }
+
+    /**
+     * 构建委派评论
+     *
+     * @param currentUserId 当前用户ID
+     * @param targetUser 目标用户对象
+     * @param comment 委派意见
+     * @return 完整的委派评论
+     */
+    private String buildDelegateComment(String currentUserId, SysUser targetUser, String comment) {
+        StringBuilder commentBuilder = new StringBuilder();
+        String currentUserName = TaskUtils.getNickName();
+        String targetUserName = targetUser.getNickName();
+
+        // 格式: 原处理人昵称->被委派人昵称: 委派意见
+        commentBuilder.append(currentUserName).append("->").append(targetUserName);
+
+        if (StringUtils.isNotBlank(comment)) {
+            commentBuilder.append(": ").append(comment);
+        } else {
+            commentBuilder.append(": 任务委派");
+        }
+
+        return commentBuilder.toString();
+    }
+
+    /**
+     * 转办任务
+     * 将当前任务完全转移给其他用户处理，原处理人失去对任务的控制权
+     * 与委托任务的区别：转办是不可撤销的，任务完全移交给新处理人
+     *
+     * @param bo 任务业务对象，包含任务ID、转办用户ID、转办意见等信息
+     * @throws ServiceException 当转办操作失败时抛出，包括任务不存在、用户不存在等情况
+     */
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void transferTask(WfTaskBo bo) {
+        log.info("开始转办任务，任务ID: {}, 转办给用户ID: {}", bo.getTaskId(), bo.getUserId());
+
+        try {
+            // 1. 参数验证
+            validateTransferParams(bo);
+
+            // 2. 查询并验证相关数据
+            Task task = queryAndValidateTask(bo.getTaskId());
+            SysUser targetUser = queryAndValidateUser(bo.getUserId());
+
+            // 3. 执行转办操作
+            performTransferOperation(bo, task, targetUser);
+
+            log.info("任务转办成功，任务ID: {}, 原处理人: {}, 新处理人: {}",
+                    bo.getTaskId(), TaskUtils.getUserId(), bo.getUserId());
+
+        } catch (ServiceException e) {
+            log.error("任务转办业务异常，任务ID: {}, 目标用户ID: {}", bo.getTaskId(), bo.getUserId(), e);
+            throw e;
+        } catch (Exception e) {
+            log.error("任务转办系统异常，任务ID: {}, 目标用户ID: {}", bo.getTaskId(), bo.getUserId(), e);
+            throw new ServiceException("任务转办失败: " + e.getMessage());
+        }
+    }
+
+    /**
+     * 验证转办操作的参数
+     *
+     * @param bo 任务业务对象
+     * @throws ServiceException 当参数不合法时抛出
+     */
+    private void validateTransferParams(WfTaskBo bo) {
+        if (ObjectUtil.isNull(bo)) {
+            throw new ServiceException("任务业务对象不能为空");
+        }
+        if (StringUtils.isBlank(bo.getTaskId())) {
+            throw new ServiceException("任务ID不能为空");
+        }
+        if (StringUtils.isBlank(bo.getUserId())) {
+            throw new ServiceException("转办用户ID不能为空");
+        }
+
+        // 检查是否将任务转办给自己
+        String currentUserId = TaskUtils.getUserId();
+        if (StringUtils.equals(bo.getUserId(), currentUserId)) {
+            throw new ServiceException("不能将任务转办给自己");
+        }
+
+        log.debug("转办参数验证通过，当前用户: {}, 目标用户: {}", currentUserId, bo.getUserId());
+    }
+
+    /**
+     * 执行转办操作的核心逻辑
+     *
+     * @param bo 任务业务对象
+     * @param task 任务对象
+     * @param targetUser 转办用户对象
+     */
+    private void performTransferOperation(WfTaskBo bo, Task task, SysUser targetUser) {
+        // 设置当前认证用户，用于流程操作权限验证
+        String currentUserId = TaskUtils.getUserId();
+        identityService.setAuthenticatedUserId(currentUserId);
+
+        // 构建转办评论，格式: 原处理人->转办用户: 转办意见
+        String transferComment = buildTransferComment(currentUserId, targetUser, bo.getComment());
+        log.debug("构建转办评论: {}", transferComment);
+
+        // 添加转办审批意见
+        taskService.addComment(bo.getTaskId(), task.getProcessInstanceId(),
+                FlowComment.TRANSFER.getType(), transferComment);
+        log.debug("已添加转办评论");
+
+        // 设置任务所有者（原处理人保持对任务的所有权，便于追溯）
+        taskService.setOwner(bo.getTaskId(), currentUserId);
+        log.debug("已设置任务所有者: {}", currentUserId);
+
+        // 执行转办操作，任务完全转移给新处理人
+        taskService.setAssignee(bo.getTaskId(), bo.getUserId());
+        log.debug("已完成任务转办，新处理人: {}", bo.getUserId());
+
+        // 设置任务节点名称，便于后续操作
+        bo.setTaskName(task.getName());
+        log.debug("已设置任务节点名称: {}", task.getName());
+
+        // 处理抄送用户
+        if (!this.makeCopy(bo)) {
+            log.warn("抄送任务处理失败，但转办操作已完成");
+        }
+    }
+
+    /**
+     * 构建转办评论
+     * 转办评论格式：原处理人昵称->转办用户昵称: 转办意见
+     *
+     * @param currentUserId 当前用户ID
+     * @param targetUser 目标用户对象
+     * @param comment 转办意见
+     * @return 完整的转办评论
+     */
+    private String buildTransferComment(String currentUserId, SysUser targetUser, String comment) {
+        StringBuilder commentBuilder = new StringBuilder();
+        String currentUserName = TaskUtils.getNickName();
+        String targetUserName = targetUser.getNickName();
+
+        // 格式: 原处理人昵称->转办用户昵称: 转办意见
+        commentBuilder.append(currentUserName).append("->").append(targetUserName);
+
+        if (StringUtils.isNotBlank(comment)) {
+            commentBuilder.append(": ").append(comment);
+        } else {
+            commentBuilder.append(": 任务转办");
+        }
+
+        return commentBuilder.toString();
     }
 
     @Override
@@ -141,9 +684,189 @@ public class WfTaskServiceImpl extends FlowServiceFactory implements IWfTaskServ
 
     }
 
-    @Override
-    public void revokeProcess(WfTaskBo bo) {
 
+
+    /**
+     * 撤回流程实例
+     * 该方法允许用户撤回已经提交但尚未被下一节点处理的工作流任务
+     *
+     * @param taskBo 任务业务对象，包含任务ID、流程实例ID等信息
+     * @throws ServiceException 当撤回操作失败时抛出，包括流程已结束、无权限或下一节点已处理等情况
+     */
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void revokeProcess(WfTaskBo taskBo) {
+        log.info("开始撤回流程，任务ID: {}, 流程实例ID: {}", taskBo.getTaskId(), taskBo.getProcInsId());
+
+        try {
+            // 1. 参数验证
+            validateRevokeParams(taskBo);
+
+            // 2. 查询并验证相关数据
+            ProcessInstance processInstance = validateProcessInstanceActive(taskBo);
+            HistoricTaskInstance currentTask = validateUserPermissions(taskBo);
+            BpmnModel bpmnModel = repositoryService.getBpmnModel(currentTask.getProcessDefinitionId());
+
+            // 3. 验证业务逻辑完整性
+            validateBusinessLogic(taskBo, currentTask, bpmnModel);
+
+            // 4. 执行撤回操作
+            performRevokeOperation(taskBo, processInstance, currentTask, bpmnModel);
+
+            log.info("流程撤回成功，任务ID: {}, 流程实例ID: {}", taskBo.getTaskId(), taskBo.getProcInsId());
+
+        } catch (ServiceException e) {
+            log.error("流程撤回业务异常，任务ID: {}, 流程实例ID: {}", taskBo.getTaskId(), taskBo.getProcInsId(), e);
+            throw e;
+        } catch (Exception e) {
+            log.error("流程撤回系统异常，任务ID: {}, 流程实例ID: {}", taskBo.getTaskId(), taskBo.getProcInsId(), e);
+            throw new ServiceException("流程撤回失败: " + e.getMessage());
+        }
+    }
+
+    /**
+     * 验证撤回操作的参数
+     *
+     * @param taskBo 任务业务对象
+     * @throws ServiceException 当参数不合法时抛出
+     */
+    private void validateRevokeParams(WfTaskBo taskBo) {
+        if (ObjectUtil.isNull(taskBo)) {
+            throw new ServiceException("任务业务对象不能为空");
+        }
+        if (StringUtils.isBlank(taskBo.getTaskId())) {
+            throw new ServiceException("任务ID不能为空");
+        }
+        if (StringUtils.isBlank(taskBo.getProcInsId())) {
+            throw new ServiceException("流程实例ID不能为空");
+        }
+    }
+
+    /**
+     * 验证流程实例是否处于活动状态
+     *
+     * @param taskBo 任务业务对象
+     * @return 流程实例对象
+     * @throws ServiceException 当流程实例不存在或已结束时抛出
+     */
+    /**
+     * 验证流程实例是否处于活动状态
+     * 
+     * @param taskBo 任务业务对象，包含流程实例ID等信息
+     * @return ProcessInstance 活动的流程实例对象
+     * @throws ServiceException 当流程实例不存在或已结束时抛出
+     */
+    private ProcessInstance validateProcessInstanceActive(WfTaskBo taskBo) {
+        // 查询指定流程实例ID的活动实例
+        ProcessInstance processInstance = runtimeService.createProcessInstanceQuery()
+                .processInstanceId(taskBo.getProcInsId())
+                .active()
+                .singleResult();
+        if (ObjectUtil.isNull(processInstance)) {
+            throw new ServiceException("流程已结束或已挂起，无法执行撤回操作，流程实例ID: " + taskBo.getProcInsId());
+        }
+        log.debug("流程实例验证通过，当前状态: 活动");
+        return processInstance;
+    }
+
+    /**
+     * 验证用户撤回权限
+     *
+     * @param taskBo 任务业务对象
+     * @return 历史任务实例对象
+     * @throws ServiceException 当用户无权限或任务不存在时抛出
+     */
+    private HistoricTaskInstance validateUserPermissions(WfTaskBo taskBo) {
+        HistoricTaskInstance currentTask = historyService.createHistoricTaskInstanceQuery()
+                .taskId(taskBo.getTaskId())
+                .taskAssignee(TaskUtils.getUserId())
+                .singleResult();
+        if (ObjectUtil.isNull(currentTask)) {
+            throw new ServiceException("当前任务不存在或您无权操作此任务，无法执行撤回操作，任务ID: " + taskBo.getTaskId());
+        }
+        log.debug("用户权限验证通过，当前用户: {}", TaskUtils.getUserId());
+        return currentTask;
+    }
+
+    /**
+     * 验证业务逻辑完整性
+     *
+     * @param taskBo 任务业务对象
+     * @param currentTask 当前任务实例
+     * @param bpmnModel BPMN模型
+     * @throws ServiceException 当业务逻辑不允许撤回时抛出
+     */
+    private void validateBusinessLogic(WfTaskBo taskBo, HistoricTaskInstance currentTask, BpmnModel bpmnModel) {
+        // 获取当前用户任务节点
+        UserTask currentUserTask = ModelUtils.getUserTaskByKey(bpmnModel, currentTask.getTaskDefinitionKey());
+        if (currentUserTask == null) {
+            throw new ServiceException("无法找到对应的用户任务节点");
+        }
+
+        // 查找当前任务节点的下一级用户任务列表
+        List<UserTask> nextUserTaskList = ModelUtils.findNextUserTasks(currentUserTask);
+        List<String> nextUserTaskKeys = nextUserTaskList.stream()
+                .map(UserTask::getId)
+                .collect(Collectors.toList());
+
+        // 检查下一级任务是否已经处理，已处理的任务不允许撤回
+        List<HistoricTaskInstance> finishedTaskList = historyService.createHistoricTaskInstanceQuery()
+                .processInstanceId(taskBo.getProcInsId())
+                .taskCreatedAfter(currentTask.getEndTime())
+                .finished()
+                .list();
+
+        for (HistoricTaskInstance finishedTask : finishedTaskList) {
+            if (CollUtil.contains(nextUserTaskKeys, finishedTask.getTaskDefinitionKey())) {
+                throw new ServiceException("下一流程节点已处理，无法执行撤回操作，已处理节点: " + finishedTask.getTaskDefinitionKey());
+            }
+        }
+
+        log.debug("业务逻辑验证通过，下一节点尚未处理");
+    }
+
+    /**
+     * 执行撤回操作的核心逻辑
+     *
+     * @param taskBo 任务业务对象
+     * @param processInstance 流程实例对象
+     * @param currentTask 当前任务实例
+     * @param bpmnModel BPMN模型
+     */
+    private void performRevokeOperation(WfTaskBo taskBo, ProcessInstance processInstance,
+                                       HistoricTaskInstance currentTask, BpmnModel bpmnModel) {
+        // 设置当前操作用户身份
+        String currentUserId = TaskUtils.getUserId();
+        identityService.setAuthenticatedUserId(currentUserId);
+
+        // 获取当前流程实例的所有激活任务
+        List<Task> activateTaskList = taskService.createTaskQuery()
+                .processInstanceId(taskBo.getProcInsId())
+                .list();
+
+        log.debug("当前激活任务数量: {}", activateTaskList.size());
+
+        // 终止所有激活的任务
+        for (Task task : activateTaskList) {
+            try {
+                log.debug("正在终止任务: {}, 任务定义: {}", task.getId(), task.getTaskDefinitionKey());
+                runtimeService.deleteProcessInstance(taskBo.getProcInsId(),
+                    StringUtils.isNotBlank(taskBo.getComment()) ? taskBo.getComment() : "用户主动撤回");
+                break; // 终止流程实例后无需继续处理其他任务
+            } catch (Exception e) {
+                log.warn("终止任务失败: {}", task.getId(), e);
+                throw new ServiceException("撤回操作失败: " + e.getMessage());
+            }
+        }
+
+        // 添加撤回操作的评论
+        String comment = StringUtils.isNotBlank(taskBo.getComment()) ? taskBo.getComment() : "用户主动撤回流程";
+        taskService.addComment(taskBo.getTaskId(), taskBo.getProcInsId(), FlowComment.NORMAL.getType(), comment);
+        log.debug("已添加撤回评论: {}", comment);
+
+        // 设置流程状态
+        runtimeService.setVariable(processInstance.getId(), ProcessConstants.PROCESS_STATUS_KEY, ProcessStatus.CANCELED.getStatus());
+        log.debug("已设置流程状态为已取消");
     }
 
     @Override
