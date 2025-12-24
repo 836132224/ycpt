@@ -25,4 +25,10 @@ public interface WfCopyMapper {
      */
     int insertBatch(List<WfCopy> copyList);
 
+    /**
+     * 查询用户相关的抄送流程列表
+     * @param userId 用户ID
+     * @return 抄送流程列表
+     */
+    List<WfCopy> selectCopyProcessListByUserId(String userId);
 }

@@ -1,5 +1,7 @@
 package com.ruoyi.flowable.service.impl;
 
+import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.convert.Convert;
 import cn.hutool.core.util.ObjectUtil;
 import com.ruoyi.common.core.domain.entity.SysDept;
 import com.ruoyi.common.core.domain.entity.SysRole;
@@ -7,13 +9,16 @@ import com.ruoyi.common.core.domain.entity.SysUser;
 import com.ruoyi.common.core.page.PageDomain;
 import com.ruoyi.common.core.page.TableSupport;
 import com.ruoyi.common.exception.ServiceException;
+import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.common.utils.SecurityUtils;
+import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.flowable.common.constant.ProcessConstants;
 import com.ruoyi.flowable.common.enums.ProcessStatus;
 import com.ruoyi.flowable.core.domain.ProcessQuery;
 import com.ruoyi.flowable.domain.WfDefinitionVo;
 import com.ruoyi.flowable.domain.WfTaskVo;
 import com.ruoyi.flowable.factory.FlowServiceFactory;
+import com.ruoyi.flowable.mapper.WfCopyMapper;
 import com.ruoyi.flowable.service.IWfProcessService;
 import com.ruoyi.flowable.service.IWfTaskService;
 import com.ruoyi.flowable.utils.ProcessUtils;
@@ -24,18 +29,19 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowable.bpmn.constants.BpmnXMLConstants;
 import org.flowable.engine.history.HistoricProcessInstance;
+import org.flowable.engine.history.HistoricProcessInstanceQuery;
 import org.flowable.engine.repository.Deployment;
 import org.flowable.engine.repository.ProcessDefinition;
 import org.flowable.engine.repository.ProcessDefinitionQuery;
 import org.flowable.engine.runtime.ProcessInstance;
 import org.flowable.task.api.Task;
 import org.flowable.task.api.TaskQuery;
+import org.flowable.variable.api.history.HistoricVariableInstance;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
+import java.util.stream.Collectors;
 
 /**
  *
@@ -48,6 +54,7 @@ public class WfProcessServiceImpl extends FlowServiceFactory implements IWfProce
     private final IWfTaskService wfTaskService;
     private final ISysUserService userService;
     private final ISysDeptService deptService;
+    private final WfCopyMapper wfCopyMapper;
     /**
      * 流程定义列表
      *
@@ -88,6 +95,372 @@ public class WfProcessServiceImpl extends FlowServiceFactory implements IWfProce
         return definitionVoList;
     }
 
+    /**
+     * 查询个人发起的流程列表
+     * 查询当前用户发起的流程实例列表，包含流程状态、耗时等信息
+     *
+     * @param processQuery 流程查询条件，包含分页和筛选参数
+     * @return 个人发起的流程列表，包含流程基本信息和状态
+     */
+    @Override
+    public List<WfTaskVo> selectPageOwnProcessList(ProcessQuery processQuery) {
+        log.info("查询个人发起的流程列表，用户ID: {}, 查询条件: {}", TaskUtils.getUserId(), processQuery);
+
+        try {
+            // 1. 构建分页参数
+            PageDomain pageDomain = TableSupport.buildPageRequest();
+            Integer pageNum = pageDomain.getPageNum() - 1;
+            Integer pageSize = pageDomain.getPageSize();
+
+            // 2. 查询用户发起的流程实例
+            List<HistoricProcessInstance> historicProcessInstances = queryUserProcessInstances(processQuery, pageNum, pageSize);
+
+            // 3. 转换为业务对象列表
+            List<WfTaskVo> taskVoList = convertToWfTaskVoList(historicProcessInstances);
+
+            log.info("成功查询到{}条个人发起的流程记录", taskVoList.size());
+            return taskVoList;
+
+        } catch (Exception e) {
+            log.error("查询个人发起的流程列表失败，用户ID: {}", TaskUtils.getUserId(), e);
+            throw new ServiceException("查询个人发起的流程列表失败: " + e.getMessage());
+        }
+    }
+
+    /**
+     * 查询用户相关的综合流程列表
+     * 包含：我发起的、抄送我的、委派给我的、转交给我以及我有权限的所有流程数据
+     *
+     * @param processQuery 流程查询条件，包含分页和筛选参数
+     * @return 用户相关的综合流程列表，按类型分类
+     */
+    @Override
+    public List<WfTaskVo> selectPageUserRelatedProcessList(ProcessQuery processQuery) {
+        log.info("查询用户相关的综合流程列表，用户ID: {}, 查询条件: {}", TaskUtils.getUserId(), processQuery);
+
+        try {
+            List<WfTaskVo> allProcessList = new ArrayList<>();
+
+            // 1. 查询我发起的流程
+            List<WfTaskVo> ownProcessList = getOwnProcesses(processQuery);
+            log.info("查询到我发起的流程数量: {}", ownProcessList.size());
+
+            // 2. 查询抄送我的流程
+            List<WfTaskVo> copyProcessList = getCopyProcesses(processQuery);
+            log.info("查询到抄送我的流程数量: {}", copyProcessList.size());
+
+            // 3. 查询待办流程（包含委派和转交）
+            List<WfTaskVo> todoProcessList = getTodoProcesses(processQuery);
+            log.info("查询到待办流程数量: {}", todoProcessList.size());
+
+            // 4. 合并所有流程列表
+            allProcessList.addAll(ownProcessList);
+            allProcessList.addAll(copyProcessList);
+            allProcessList.addAll(todoProcessList);
+
+            // 5. 按创建时间降序排序
+            allProcessList.sort((a, b) -> {
+                Date dateA = a.getCreateTime() != null ? a.getCreateTime() : new Date(0);
+                Date dateB = b.getCreateTime() != null ? b.getCreateTime() : new Date(0);
+                return dateB.compareTo(dateA);
+            });
+            log.info("综合查询完成，总计流程数量: {}", allProcessList.size());
+            return allProcessList;
+
+        } catch (Exception e) {
+            log.error("查询用户相关的综合流程列表失败，用户ID: {}", TaskUtils.getUserId(), e);
+            throw new ServiceException("查询用户相关的综合流程列表失败: " + e.getMessage());
+        }
+    }
+
+    /**
+     * 查询我发起的流程
+     */
+    private List<WfTaskVo> getOwnProcesses(ProcessQuery processQuery) {
+        List<WfTaskVo> ownProcessList = selectPageOwnProcessList(processQuery);
+        // 标记流程类型
+        ownProcessList.forEach(task -> task.setFlowType("OWN"));
+        return ownProcessList;
+    }
+
+    /**
+     * 查询抄送我的流程
+     */
+    private List<WfTaskVo> getCopyProcesses(ProcessQuery processQuery) {
+        List<WfTaskVo> copyProcessList = new ArrayList<>();
+        String currentUserId = TaskUtils.getUserId();
+
+        try {
+            // 查询抄送记录
+            List<com.ruoyi.flowable.domain.WfCopy> copyRecords = wfCopyMapper.selectCopyProcessListByUserId(currentUserId);
+
+            for (com.ruoyi.flowable.domain.WfCopy copyRecord : copyRecords) {
+                WfTaskVo taskVo = convertCopyRecordToWfTaskVo(copyRecord);
+                if (taskVo != null) {
+                    copyProcessList.add(taskVo);
+                }
+            }
+
+            // 标记流程类型
+            copyProcessList.forEach(task -> task.setFlowType("COPY"));
+
+        } catch (Exception e) {
+            log.error("查询抄送流程失败，用户ID: {}", currentUserId, e);
+        }
+
+        return copyProcessList;
+    }
+
+    /**
+     * 将抄送记录转换为任务视图对象
+     */
+    private WfTaskVo convertCopyRecordToWfTaskVo(com.ruoyi.flowable.domain.WfCopy copyRecord) {
+        try {
+            WfTaskVo taskVo = new WfTaskVo();
+
+            // 设置基本信息
+            taskVo.setFlowType("COPY");
+            taskVo.setProcInsId(copyRecord.getInstanceId());
+            taskVo.setProcDefId(copyRecord.getProcessId());
+            taskVo.setProcDefName(copyRecord.getProcessName());
+            taskVo.setDeployId(copyRecord.getDeploymentId());
+            taskVo.setTaskName(copyRecord.getTitle());
+            taskVo.setCreateTime(copyRecord.getCreateTime());
+
+            // 尝试查询流程实例详细信息
+            HistoricProcessInstance processInstance = historyService.createHistoricProcessInstanceQuery()
+                    .processInstanceId(copyRecord.getInstanceId())
+                    .singleResult();
+
+            if (processInstance != null) {
+                taskVo.setStartUserId(processInstance.getStartUserId());
+                taskVo.setCreateTime(processInstance.getStartTime());
+                taskVo.setFinishTime(processInstance.getEndTime());
+
+                // 计算耗时
+                if (processInstance.getEndTime() != null) {
+                    taskVo.setDuration(DateUtils.timeDistance(processInstance.getEndTime(), processInstance.getStartTime()));
+                } else {
+                    taskVo.setDuration(DateUtils.timeDistance(DateUtils.getNowDate(), processInstance.getStartTime()));
+                }
+
+                // 设置流程状态
+                HistoricVariableInstance statusVariable = historyService.createHistoricVariableInstanceQuery()
+                        .processInstanceId(copyRecord.getInstanceId())
+                        .variableName(ProcessConstants.PROCESS_STATUS_KEY)
+                        .singleResult();
+
+                if (statusVariable != null) {
+                    taskVo.setProcessStatus(Convert.toStr(statusVariable.getValue()));
+                } else {
+                    taskVo.setProcessStatus(processInstance.getEndTime() != null ?
+                            ProcessStatus.COMPLETED.getStatus() : ProcessStatus.RUNNING.getStatus());
+                }
+            }
+
+            return taskVo;
+
+        } catch (Exception e) {
+            log.error("转换抄送记录失败，流程实例ID: {}", copyRecord.getInstanceId(), e);
+            return null;
+        }
+    }
+
+    /**
+     * 查询待办流程（包含委派和转交）
+     */
+    private List<WfTaskVo> getTodoProcesses(ProcessQuery processQuery) {
+        List<WfTaskVo> todoProcessList = selectPageTodoProcessList(processQuery);
+
+        // 标记流程类型为待办（包含委派和转交的任务都会在待办列表中，通过assignee可以区分）
+        todoProcessList.forEach(task -> {
+            if (task.getAssigneeId() != null && task.getAssigneeId().equals(TaskUtils.getUserId())) {
+                task.setFlowType("TODO");
+            } else {
+                task.setFlowType("TODO");
+            }
+        });
+
+        return todoProcessList;
+    }
+
+
+
+    /**
+     * 查询用户发起的流程实例列表
+     *
+     * @param processQuery 查询条件
+     * @param pageNum 页码（从0开始）
+     * @param pageSize 每页大小
+     * @return 历史流程实例列表
+     */
+    private List<HistoricProcessInstance> queryUserProcessInstances(ProcessQuery processQuery, int pageNum, int pageSize) {
+        String userId = TaskUtils.getUserId();
+
+        // 构建历史流程实例查询
+        HistoricProcessInstanceQuery historicProcessInstanceQuery = historyService.createHistoricProcessInstanceQuery()
+                .startedBy(userId)
+                .orderByProcessInstanceStartTime()
+                .desc();
+
+        // 应用查询条件
+        ProcessUtils.buildProcessSearch(historicProcessInstanceQuery, processQuery);
+
+        // 应用数据权限过滤
+        applyDataScopeToHistoricQuery(historicProcessInstanceQuery, userId);
+
+        log.debug("查询条件已应用，用户ID: {}", userId);
+
+        // 执行分页查询
+        List<HistoricProcessInstance> historicProcessInstances = historicProcessInstanceQuery
+                .listPage(pageNum, pageSize);
+
+        log.debug("查询到{}条流程实例记录", historicProcessInstances.size());
+        return historicProcessInstances;
+    }
+
+    /**
+     * 将历史流程实例列表转换为业务对象列表
+     *
+     * @param historicProcessInstances 历史流程实例列表
+     * @return 流程任务视图对象列表
+     */
+    private List<WfTaskVo> convertToWfTaskVoList(List<HistoricProcessInstance> historicProcessInstances) {
+        List<WfTaskVo> taskVoList = new ArrayList<>(historicProcessInstances.size());
+
+        for (HistoricProcessInstance hisIns : historicProcessInstances) {
+            WfTaskVo taskVo = convertHistoricProcessInstanceToWfTaskVo(hisIns);
+            taskVoList.add(taskVo);
+        }
+
+        return taskVoList;
+    }
+
+    /**
+     * 将单个历史流程实例转换为流程任务视图对象
+     *
+     * @param hisIns 历史流程实例
+     * @return 流程任务视图对象
+     */
+    private WfTaskVo convertHistoricProcessInstanceToWfTaskVo(HistoricProcessInstance hisIns) {
+        WfTaskVo taskVo = new WfTaskVo();
+
+        // 设置流程状态信息
+        setProcessStatus(taskVo, hisIns);
+
+        // 设置基础时间信息
+        setBasicTimeInfo(taskVo, hisIns);
+
+        // 设置流程部署信息
+        setDeploymentInfo(taskVo, hisIns);
+
+        // 设置当前任务信息
+        setCurrentTaskInfo(taskVo, hisIns);
+
+        log.debug("流程实例转换完成，流程ID: {}, 流程定义: {}", hisIns.getId(), hisIns.getProcessDefinitionName());
+        return taskVo;
+    }
+
+    /**
+     * 设置流程状态信息
+     *
+     * @param taskVo 任务视图对象
+     * @param hisIns 历史流程实例
+     */
+    private void setProcessStatus(WfTaskVo taskVo, HistoricProcessInstance hisIns) {
+        // 从流程变量中获取流程状态
+        HistoricVariableInstance processStatusVariable = historyService.createHistoricVariableInstanceQuery()
+                .processInstanceId(hisIns.getId())
+                .variableName(ProcessConstants.PROCESS_STATUS_KEY)
+                .singleResult();
+
+        String processStatus = null;
+        if (ObjectUtil.isNotNull(processStatusVariable)) {
+            processStatus = Convert.toStr(processStatusVariable.getValue());
+        }
+
+        // 兼容旧流程：如果没有设置流程状态变量，根据结束时间判断状态
+        if (processStatus == null) {
+            processStatus = ObjectUtil.isNull(hisIns.getEndTime()) ?
+                    ProcessStatus.RUNNING.getStatus() : ProcessStatus.COMPLETED.getStatus();
+        }
+
+        taskVo.setProcessStatus(processStatus);
+        log.debug("设置流程状态: {}，流程ID: {}", processStatus, hisIns.getId());
+    }
+
+    /**
+     * 设置基础时间信息
+     *
+     * @param taskVo 任务视图对象
+     * @param hisIns 历史流程实例
+     */
+    private void setBasicTimeInfo(WfTaskVo taskVo, HistoricProcessInstance hisIns) {
+        taskVo.setProcInsId(hisIns.getId());
+        taskVo.setCreateTime(hisIns.getStartTime());
+        taskVo.setFinishTime(hisIns.getEndTime());
+
+        // 计算流程耗时
+        if (Objects.nonNull(hisIns.getEndTime())) {
+            taskVo.setDuration(DateUtils.timeDistance(hisIns.getEndTime(), hisIns.getStartTime()));
+        } else {
+            taskVo.setDuration(DateUtils.timeDistance(DateUtils.getNowDate(), hisIns.getStartTime()));
+        }
+
+        log.debug("流程耗时计算完成: {}，流程ID: {}", taskVo.getDuration(), hisIns.getId());
+    }
+
+    /**
+     * 设置流程部署信息
+     *
+     * @param taskVo 任务视图对象
+     * @param hisIns 历史流程实例
+     */
+    private void setDeploymentInfo(WfTaskVo taskVo, HistoricProcessInstance hisIns) {
+        // 查询部署信息
+        Deployment deployment = repositoryService.createDeploymentQuery()
+                .deploymentId(hisIns.getDeploymentId())
+                .singleResult();
+
+        if (deployment != null) {
+            taskVo.setDeployId(hisIns.getDeploymentId());
+            taskVo.setProcDefId(hisIns.getProcessDefinitionId());
+            taskVo.setProcDefName(hisIns.getProcessDefinitionName());
+            taskVo.setProcDefVersion(hisIns.getProcessDefinitionVersion());
+            taskVo.setCategory(deployment.getCategory());
+
+            log.debug("部署信息设置完成，部署ID: {}, 分类: {}", hisIns.getDeploymentId(), deployment.getCategory());
+        } else {
+            log.warn("未找到流程部署信息，部署ID: {}", hisIns.getDeploymentId());
+        }
+    }
+
+    /**
+     * 设置当前任务信息
+     *
+     * @param taskVo 任务视图对象
+     * @param hisIns 历史流程实例
+     */
+    private void setCurrentTaskInfo(WfTaskVo taskVo, HistoricProcessInstance hisIns) {
+        // 查询流程实例的当前活动任务
+        List<Task> taskList = taskService.createTaskQuery()
+                .processInstanceId(hisIns.getId())
+                .includeIdentityLinks()
+                .list();
+
+        if (CollUtil.isNotEmpty(taskList)) {
+            // 合并所有任务名称，用逗号分隔
+            String taskNames = taskList.stream()
+                    .map(Task::getName)
+                    .filter(StringUtils::isNotEmpty)
+                    .collect(Collectors.joining(","));
+            taskVo.setTaskName(taskNames);
+            log.debug("设置当前任务名称: {}，流程ID: {}", taskNames, hisIns.getId());
+        } else {
+            log.debug("流程实例暂无活动任务，流程ID: {}", hisIns.getId());
+        }
+    }
+
 
     /**
      * 查询待办任务列表
@@ -105,7 +478,7 @@ public class WfProcessServiceImpl extends FlowServiceFactory implements IWfProce
         // 分页查询任务列表
         List<Task> taskList = taskQuery.listPage(pageNum, pageSize);
         // 转换为实体列表
-        return convertToWfTaskVoList(taskList);
+        return convertTaskListToWfTaskVoList(taskList);
     }
 
 
@@ -217,7 +590,7 @@ public class WfProcessServiceImpl extends FlowServiceFactory implements IWfProce
     /**
      * 将任务列表转换为WfTaskVo列表
      */
-    private List<WfTaskVo> convertToWfTaskVoList(List<Task> taskList) {
+    private List<WfTaskVo> convertTaskListToWfTaskVoList(List<Task> taskList) {
         List<WfTaskVo> flowList = new ArrayList<>(taskList.size());
         for (Task task : taskList) {
             //将单个任务转换为WfTaskVo
@@ -466,6 +839,114 @@ public class WfProcessServiceImpl extends FlowServiceFactory implements IWfProce
     private void applySelfDataScope(TaskQuery taskQuery, SysUser user) {
         log.debug("应用仅本人数据权限，用户ID: {}", user.getUserId());
         // 标准流程权限已经处理了本人权限，这里不需要额外过滤
+    }
+
+    /**
+     * 将数据权限应用到历史流程实例查询
+     * @param query 历史流程实例查询对象
+     * @param userId 用户ID
+     */
+    private void applyDataScopeToHistoricQuery(HistoricProcessInstanceQuery query, String userId) {
+        try {
+            SysUser user = userService.selectUserById(userId);
+            if (user == null || user.getRoles() == null) {
+                log.debug("用户信息或角色信息为空，跳过数据权限过滤");
+                return;
+            }
+
+            // 获取用户最高数据权限
+            String dataScope = user.getRoles().stream()
+                    .map(role -> role.getDataScope())
+                    .filter(scope -> scope != null && !scope.trim().isEmpty())
+                    .min(String::compareTo)
+                    .orElse("5"); // 默认仅本人权限
+
+            log.debug("应用历史流程数据权限: {}", getDataScopeDescription(dataScope));
+
+            // 根据数据权限应用不同的过滤条件
+            switch (dataScope) {
+                case "1": // 全部数据权限
+                    log.debug("用户拥有全部数据权限，无需额外过滤");
+                    break;
+                case "2": // 自定义数据权限
+                    applyCustomDataScopeToHistoric(query, user);
+                    break;
+                case "3": // 本部门数据权限
+                    query.variableValueEquals("deptId", user.getDeptId());
+                    break;
+                case "4": // 本部门及以下数据权限
+                    applyDeptAndChildDataScopeToHistoric(query, user);
+                    break;
+                case "5": // 仅本人数据权限
+                    // 历史查询已经通过startedBy过滤，无需额外处理
+                    break;
+                default:
+                    log.warn("未知数据权限范围: {}, 应用默认权限", dataScope);
+                    break;
+            }
+        } catch (Exception e) {
+            log.error("应用历史流程数据权限失败: {}", e.getMessage(), e);
+        }
+    }
+
+    /**
+     * 应用自定义数据权限到历史流程查询
+     */
+    private void applyCustomDataScopeToHistoric(HistoricProcessInstanceQuery query, SysUser user) {
+        log.debug("应用自定义数据权限到历史流程查询，用户ID: {}", user.getUserId());
+
+        // 获取用户所有角色的自定义部门权限
+        List<String> authorizedDeptIds = new ArrayList<>();
+        for (SysRole role : user.getRoles()) {
+            if ("2".equals(role.getDataScope())) { // 只处理自定义权限角色
+                List<String> roleDeptIds = getRoleDeptIds(role.getRoleId());
+                authorizedDeptIds.addAll(roleDeptIds);
+                log.debug("角色ID: {} 有{}个自定义权限部门", role.getRoleId(), roleDeptIds.size());
+            }
+        }
+
+        if (authorizedDeptIds.isEmpty()) {
+            log.warn("用户没有配置自定义权限部门，默认仅查看本部门");
+            query.variableValueEquals("deptId", user.getDeptId());
+            return;
+        }
+
+        // 添加OR条件查询所有授权部门的流程
+        query.or()
+            .variableValueEquals("deptId", user.getDeptId()); // 包含本部门
+
+        for (String deptId : authorizedDeptIds) {
+            query.variableValueEquals("deptId", deptId);
+        }
+
+        query.endOr();
+        log.debug("已添加{}个自定义权限部门的过滤条件", authorizedDeptIds.size());
+    }
+
+    /**
+     * 应用本部门及以下数据权限到历史流程查询
+     */
+    private void applyDeptAndChildDataScopeToHistoric(HistoricProcessInstanceQuery query, SysUser user) {
+        log.debug("应用本部门及以下数据权限到历史流程查询，部门ID: {}", user.getDeptId());
+
+        // 获取本部门及所有子部门ID
+        List<String> deptIds = getDeptAndChildIds(user.getDeptId());
+
+        if (deptIds.isEmpty()) {
+            log.warn("未找到部门ID: {} 的子部门，仅按本部门过滤", user.getDeptId());
+            query.variableValueEquals("deptId", user.getDeptId());
+        } else {
+            // 使用OR条件查询本部门及子部门的流程
+            query.or()
+                .variableValueEquals("deptId", user.getDeptId());
+
+            for (String deptId : deptIds) {
+                query.variableValueEquals("deptId", deptId);
+            }
+
+            query.endOr();
+            log.debug("已添加部门及{}个子部门的过滤条件", deptIds.size());
+        }
     }
 
     @Override

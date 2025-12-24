@@ -66,5 +66,29 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
 
     </insert>
 
+    <!-- 查询用户相关的抄送流程列表 -->
+    <select id="selectCopyProcessListByUserId" parameterType="String" resultMap="WfCopyResult">
+        SELECT
+            copy_id,
+            title,
+            process_id,
+            process_name,
+            category_id,
+            deployment_id,
+            instance_id,
+            task_id,
+            user_id,
+            originator_id,
+            originator_name,
+            del_flag,
+            create_by,
+            create_time,
+            update_by,
+            update_time
+        FROM wf_copy
+        WHERE user_id = #{userId}
+          AND del_flag = '0'
+        ORDER BY create_time DESC
+    </select>
 
 </mapper>

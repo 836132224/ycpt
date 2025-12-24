@@ -18,9 +18,27 @@ public interface IWfProcessService {
 
 
     /**
+     * 查询个人发起的流程列表
+     * 查询当前用户发起的流程实例列表，包含流程状态、耗时等信息
+     *
+     * @param processQuery 流程查询条件，包含分页和筛选参数
+     * @return 个人发起的流程列表，包含流程基本信息和状态
+     */
+    List<WfTaskVo> selectPageOwnProcessList(ProcessQuery processQuery);
+
+    /**
      * 查询代办任务列表
      */
     List<WfTaskVo> selectPageTodoProcessList(ProcessQuery processQuery);
+
+    /**
+     * 查询用户相关的综合流程列表
+     * 包含：我发起的、抄送我的、委派给我的、转交给我以及我有权限的所有流程数据
+     *
+     * @param processQuery 流程查询条件，包含分页和筛选参数
+     * @return 用户相关的综合流程列表，按类型分类
+     */
+    List<WfTaskVo> selectPageUserRelatedProcessList(ProcessQuery processQuery);
 
 
     /**
@@ -39,6 +57,9 @@ public interface IWfProcessService {
      * @return 流程实例ID，成功时返回实例ID，失败时返回错误信息
      */
     String validateAndStartProcess(String processDefId, Map<String, Object> variables);
+
+
+
 
 
 

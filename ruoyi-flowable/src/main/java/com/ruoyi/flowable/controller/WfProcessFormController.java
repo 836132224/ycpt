@@ -63,6 +63,32 @@ public class WfProcessFormController extends BaseController {
         }
     }
 
+
+
+
+
+    /**
+     * 查询用户相关的综合流程列表
+     * 获取当前用户所有相关的流程数据，包含：我发起的、抄送我的、委派给我的、转交给我的以及我有权限处理的流程
+     *
+     * @param processQuery 流程查询条件，支持分页和条件筛选
+     * @return 用户相关的综合流程列表数据（含分页信息）
+     * @apiNote 返回结果按流程类型分类，包含流程状态、创建时间、完成时间、耗时、部署信息等详细信息
+     */
+    @GetMapping(value = "/own/tasks")
+    public TableDataInfo userRelatedProcessList(ProcessQuery processQuery) {
+        log.info("查询用户相关的综合流程列表，用户ID: {}, 查询条件: {}", TaskUtils.getUserId(), processQuery);
+        try {
+            List<WfTaskVo> wfTaskVos = wfProcessService.selectPageUserRelatedProcessList(processQuery);
+            log.info("成功返回{}条用户相关的流程记录", wfTaskVos.size());
+            return getDataTable(wfTaskVos);
+        } catch (Exception e) {
+            log.error("查询用户相关的综合流程列表失败，用户ID: {}", TaskUtils.getUserId(), e);
+            throw new ServiceException("查询用户相关的综合流程列表失败: " + e.getMessage());
+        }
+    }
+
+
     /**
      * 根据表单字段过滤待办任务列表
      *
@@ -94,7 +120,6 @@ public class WfProcessFormController extends BaseController {
             throw new ServiceException("查询待办任务失败: " + e.getMessage());
         }
     }
-
 
     /**
      * 根据流程定义ID启动流程实例
