@@ -92,7 +92,7 @@
           <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="12">
             <el-form-item label="渠道商毛保比例" prop="channelPartnerGrossMarginGuarantee">
               <el-input v-model.trim="form.channelPartnerGrossMarginGuarantee" placeholder="请输入渠道商毛保比例" type="number"
-                :min="0" :max="100">
+                :min="0" :max="100" disabled>
                 <template #suffix>
                   %
                 </template>
@@ -186,7 +186,7 @@ const data = reactive({
     supplyFloorPrice: [{ required: true, message: '请输入供货底价', trigger: 'blur' }],
     supplyFloorDiscountRate: [{ required: true, message: '请输入供货底价折扣率', trigger: 'blur' }],
     distributorGrossMarginGuarantee: [{ required: true, message: '请输入经销商毛保比例', trigger: 'blur' }, { validator: validateRoi, message: '只能输入数字格式，小数保留2位', trigger: 'blur' }],
-    channelPartnerGrossMarginGuarantee: [{ required: true, message: '请输入渠道商毛保比例', trigger: 'blur' }, { validator: validateRoi, message: '只能输入数字格式，小数保留2位', trigger: 'blur' }],
+    // channelPartnerGrossMarginGuarantee: [{ required: true, message: '请输入渠道商毛保比例', trigger: 'blur' }, { validator: validateRoi, message: '只能输入数字格式，小数保留2位', trigger: 'blur' }],
     minPriceForGmg: [{ required: true, message: '请输入最小价格保障', trigger: 'blur' }],
     appliedDailyRetailPrice: [{ required: true, message: '请输入申请终端销售价-日常', trigger: 'blur' }, { validator: validateRoi, message: '只能输入数字格式，小数保留2位', trigger: 'blur' }],
     appliedDailyMechanism: [{ required: true, message: '请输入申请终端销售机制-日常', trigger: 'blur' }],
@@ -228,7 +228,7 @@ const data = reactive({
     supplyFloorPrice: null,
     supplyFloorDiscountRate: null,
     distributorGrossMarginGuarantee: null,
-    channelPartnerGrossMarginGuarantee: null,
+    channelPartnerGrossMarginGuarantee: 0,
     minPriceForGmg: null,
     appliedDailyRetailPrice: null,
     appliedDailyMechanism: null,
@@ -264,7 +264,8 @@ function submitForm () {
       }
       form.value.rebateGoodsRatio = form.value.rebateGoodsRatio == 0 ? 0 : Number(form.value.rebateGoodsRatio / 100)
       form.value.distributorGrossMarginGuarantee = Number(form.value.distributorGrossMarginGuarantee / 100)
-      form.value.channelPartnerGrossMarginGuarantee = Number(form.value.channelPartnerGrossMarginGuarantee / 100)
+      // form.value.channelPartnerGrossMarginGuarantee = Number(form.value.channelPartnerGrossMarginGuarantee / 100)
+      form.value.channelPartnerGrossMarginGuarantee = 0
       emits("submitForm", form.value)
     }
   });
@@ -292,7 +293,7 @@ function resetForm () {
     supplyFloorPrice: null,
     supplyFloorDiscountRate: null,
     distributorGrossMarginGuarantee: null,
-    channelPartnerGrossMarginGuarantee: null,
+    channelPartnerGrossMarginGuarantee: 0,
     minPriceForGmg: null,
     appliedDailyRetailPrice: null,
     appliedDailyMechanism: null,
