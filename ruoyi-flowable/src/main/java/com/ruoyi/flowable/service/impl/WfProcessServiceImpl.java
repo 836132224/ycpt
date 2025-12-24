@@ -953,6 +953,8 @@ public class WfProcessServiceImpl extends FlowServiceFactory implements IWfProce
     @Transactional(rollbackFor = Exception.class)
     public String validateAndStartProcess(String processDefId, Map<String, Object> variables) {
         log.info("开始验证并启动流程，流程定义ID: {}", processDefId);
+        log.info("开始验证并启动流程，流程定参数: {}", variables.toString());
+
         try {
             // 查询流程定义
             ProcessDefinition processDefinition = repositoryService.createProcessDefinitionQuery()
