@@ -101,6 +101,10 @@
             </div>
             <div v-else> {{ value.formatter(scope.row[value.prop]) }} </div>
           </div>
+          <div v-else-if="value.prop == 'parent_customerName'"
+            :class="{ 'text-red': !(scope.row.parent_customerCode != '' && scope.row.parent_customerCode != null && scope.row.parent_customerCode != undefined) }">
+            {{ value.formatter(scope.row[value.prop]) }}
+          </div>
           <div v-else-if="value.prop == 'parent_secondHandPriceEvaluation' || value.prop == 'parent_priceAEvaluation'">
             <dict-tag :options="offline_result" :value="scope.row[value.prop]" />
           </div>
@@ -705,6 +709,27 @@ async function downloadTemp (fileName, filePath) {
     &:hover {
       background: #00000094;
     }
+  }
+}
+
+.text-red {
+  position: relative;
+  display: block;
+  width: 100%;
+
+  &::after {
+    content: "新";
+    position: absolute;
+    top: -1px;
+    right: -13px;
+    width: 20px;
+    height: 15px;
+    border-radius: 10px;
+    color: #fff;
+    background: #f56c6cb0;
+    font-size: 10px;
+    line-height: 15px;
+    text-align: center;
   }
 }
 

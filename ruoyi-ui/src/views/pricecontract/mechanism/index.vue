@@ -1,5 +1,5 @@
 <template>
-  <div class="app-container">
+  <div class="app-container" v-loading="loading">
     <el-form ref="mainRef" :model="mainForm" :rules="mainRules" label-width="120px">
       <el-row :gutter="20">
         <el-col :xs="24" :sm="24" :md="6" :lg="6" :xl="6">
@@ -123,7 +123,11 @@
       <el-table-column v-for="value in filteredColumns" :label="value.label" :prop="value.prop" :width="value.width"
         show-overflow-tooltip align="center" :fixed="value.fixed">
         <template #default="scope">
-          {{ value.formatter(scope.row[value.prop]) }}
+          <div v-if="value.prop == 'customerName'"
+            :class="{ 'text-red': !(scope.row.customerCode != '' && scope.row.customerCode != null && scope.row.customerCode != undefined) }">
+            {{ value.formatter(scope.row[value.prop]) }}
+          </div>
+          <span v-else> {{ value.formatter(scope.row[value.prop]) }}</span>
         </template>
       </el-table-column>
       <el-table-column label="操作" align="center" width="200" fixed="right">
@@ -174,7 +178,7 @@
 </template>
 
 <script setup name="Mechanism">
-import { getDetail, calculate, updateDetail } from '@/api/mechanism'
+import { getDetail, calculate, updateDetail, getCustomerList } from '@/api/mechanism'
 import { listMain, getMain, delMain, addMain, updateMain } from "@/api/pricecontract/main";
 import mechanismCSKA from "@/views/pricecontract/compents/mechanismCSKA.vue";
 import mechanismDistribu from "@/views/pricecontract/compents/mechanismDistribu.vue";
@@ -214,6 +218,7 @@ const expandedKeys = ref([]);
 const uploadLoading = ref(false)
 const saveIsplain = ref(true)
 const submitLoading = ref(false)
+const loading = ref(false)
 const isExpandedShowall = ref(false)
 const officePreview = ref({
   open: false,
@@ -620,6 +625,7 @@ function handleSubmitForm (type) {
   })
 }
 function getInfo (id, handleType) {
+  loading.value = true
   listMain({ id }).then(res => {
     console.log(res.rows[0]);
     mainForm.value = res.rows[0];
@@ -660,6 +666,8 @@ function getInfo (id, handleType) {
       })
     }
     console.log(mechanismList.value, 'getInfo');
+  }).finally(() => {
+    loading.value = false
   })
 }
 function submitSuccess (type) {
@@ -922,6 +930,28 @@ function handleBatchDelete () {
   align-items: center;
   font-size: 14px;
   color: var(--el-color-primary);
+}
+
+.text-red {
+  position: relative;
+  display: block;
+  width: 100%;
+  line-height: 45px;
+
+  &::after {
+    content: "新";
+    position: absolute;
+    top: 0;
+    right: -12px;
+    width: 20px;
+    height: 15px;
+    border-radius: 10px;
+    color: #fff;
+    background: var(--el-color-danger);
+    font-size: 10px;
+    line-height: 15px;
+    text-align: center;
+  }
 }
 
 .preview-button {

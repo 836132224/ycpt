@@ -73,6 +73,10 @@
           <el-button link type="primary" @click="handleView(scope.row)" v-if="item.prop == 'approveNo'">
             {{ scope.row.approveNo }}
           </el-button>
+          <div v-else-if="item.prop == 'customerName'"
+            :class="{ 'text-red': !(scope.row.customerCode != '' && scope.row.customerCode != null && scope.row.customerCode != undefined) }">
+            {{ item.formatter(scope.row[item.prop]) }}
+          </div>
           <span v-else-if="item.prop == 'channel'">
             <dict-tag :options="price_contract_channel" :value="scope.row.channel" />
           </span>
@@ -520,3 +524,26 @@ function objectSpanMethod ({ row, column, rowIndex, columnIndex }) {
 }
 getList();
 </script>
+<style scoped lang="scss">
+.text-red {
+  position: relative;
+  display: block;
+  width: 100%;
+  line-height: 35px;
+
+  &::after {
+    content: "新";
+    position: absolute;
+    top: -1px;
+    right: -13px;
+    width: 20px;
+    height: 15px;
+    border-radius: 10px;
+    color: #fff;
+    background: #f56c6cb0;
+    font-size: 10px;
+    line-height: 15px;
+    text-align: center;
+  }
+}
+</style>
