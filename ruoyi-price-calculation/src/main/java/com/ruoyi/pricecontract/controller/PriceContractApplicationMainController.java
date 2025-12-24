@@ -42,7 +42,9 @@ import com.ruoyi.untils.SequenceGenerator;
 import com.ruoyi.untils.service.impl.CalculationServiceUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.ibatis.mapping.Environment;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
@@ -711,9 +713,12 @@ public class PriceContractApplicationMainController extends BaseController {
             priceGrossprotectPercentMapping.setDealerGrossPercent(son.getDistributorGrossMarginGuarantee());
             priceGrossprotectPercentMapping.setCreateBy(SecurityUtils.getUsername());
             priceGrossprotectPercentMapping.setCreateTime(DateUtils.getNowDate());
+
             //新增客户发送消息给白羽
-            TextMessage textMessage = new TextMessage("d38e7f2a", "【白羽】，您收到了一条毛保比例映射客户信息,客户名称：【" + son.getCustomerName() + "】请及时处理！");
+            TextMessage textMessage = new TextMessage("37gadf6e", "【白羽】，" +
+                        "您收到了一条毛保比例映射客户信息,客户名称：【" + son.getCustomerName() + "】请及时处理！");
             materialArchiveService.sendMessage(textMessage);
+
             priceGrossprotectPercentMappingService.insertPriceGrossprotectPercentMapping(priceGrossprotectPercentMapping);
         }
     }

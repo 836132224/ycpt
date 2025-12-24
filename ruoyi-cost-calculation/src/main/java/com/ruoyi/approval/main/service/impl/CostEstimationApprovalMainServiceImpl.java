@@ -941,10 +941,8 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
     }
 
     @Override
-    @Transactional
     public int submitCostEstimationApprovalMain(CostEstimationApprovalMain costEstimationApprovalMain) {
         try {
-            String hasSecond = costEstimationApprovalMain.getHasSecond();
             //1、参数校验
             checkParamIsNullOrEmpty(costEstimationApprovalMain);
             //2、保存审批主数据
@@ -1050,7 +1048,7 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
      * 参数校验
      * @param costEstimationApprovalMain
      */
-    private void checkParamIsNullOrEmpty(CostEstimationApprovalMain costEstimationApprovalMain) {
+    private CostEstimationApprovalMain checkParamIsNullOrEmpty(CostEstimationApprovalMain costEstimationApprovalMain) {
         //校验审批主数据
         if (Objects.isNull(costEstimationApprovalMain)){
             throw new RuntimeException("参数不能为空！");
@@ -1060,6 +1058,45 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
         if (Objects.isNull(detailsList)){
             throw new RuntimeException("审批明细数据不能为空！");
         }
+        List<CostEstimationProduct> productList = new ArrayList<>();
+        String commonSubject = null;
+        for (int i = 0; i < detailsList.size(); i++) {
+            CostEstimationApprovalDetails details = detailsList.get(i);
+            Long productId = details.getProductId();
+            CostEstimationProduct costEstimationProduct = costEstimationProductMapper.selectCostEstimationProductById(productId);
+            if (Objects.isNull(costEstimationProduct)){
+                throw new RuntimeException("找不到产品名称：" + costEstimationProduct.getProductName());
+            }
+            if (costEstimationProduct.getApproveStatus() == 1) {
+                throw new RuntimeException("产品名称：" + costEstimationProduct.getProductName() + "已提交测算，请勿重复提交");
+            }
+            String subject = costEstimationProduct.getSubject();
+            String scene = costEstimationProduct.getScene();
+            if (commonSubject == null) {
+                commonSubject = subject;
+            } else if (!commonSubject.equals(subject)) {
+                throw new RuntimeException("审批产品的生产公司不一致，请检查数据");
+            } else if (!"0".equals(subject) && !"1".equals(subject)) {
+                throw new RuntimeException("审批产品生产公司错误，请检查数据");
+            }
+            if (!"2".equals(scene) && !"3".equals(scene) && !"4".equals(scene)){
+                throw new RuntimeException("审批产品测算场景错误，请检查数据");
+            }
+            costEstimationApprovalMain.setSubject(subject);
+            costEstimationApprovalMain.setScene(scene);
+            productList.add(costEstimationProduct);
+        }
+        // 在所有产品添加完成后，检查列表中是否存在不同审批分支的scene组合
+        boolean hasScene2 = productList.stream().anyMatch(p -> "2".equals(p.getScene()));
+        boolean hasScene3 = productList.stream().anyMatch(p -> "3".equals(p.getScene()));
+        boolean hasScene4 = productList.stream().anyMatch(p -> "4".equals(p.getScene()));
+
+        if (hasScene2 && (hasScene3 || hasScene4)) {
+            throw new RuntimeException("产品列表中的测算场景配置冲突：【新品开品阶段】不能与【新品中试阶段】或【老品迭代升级】同时存在" +
+                    "，请调整后重新提交");
+        }
+
+        return costEstimationApprovalMain;
     }
 
 
