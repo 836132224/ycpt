@@ -235,7 +235,16 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
             }
 
             // 判断当前登录人是否具备审批权限
-            if (!openIdStr.isEmpty() && estimationApprovalMain.getOpenIds().contains(openIdStr)) {
+//            if (!openIdStr.isEmpty() && estimationApprovalMain.getOpenIds().contains(openIdStr)) {
+//                // 具备审批权限
+//                estimationApprovalMain.setFlag("0");
+//            } else {
+//                // 不具备审批权限
+//                estimationApprovalMain.setFlag("1");
+//            }
+            // 判断当前登录人是否具备审批权限
+            String openIds = estimationApprovalMain.getOpenIds();
+            if (StringUtils.isNotEmpty(openIdStr) && StringUtils.isNotEmpty(openIds) && openIds.contains(openIdStr)) {
                 // 具备审批权限
                 estimationApprovalMain.setFlag("0");
             } else {
