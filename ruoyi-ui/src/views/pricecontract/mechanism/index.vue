@@ -314,6 +314,10 @@ const allColumns = [
     formatter: (v) => Number(v * 100)?.toFixed(1) + '%'
   },
   {
+     label: '年框货返比例', prop: 'annualRebateRate', visible: { 2: false, 3: false, 1: true },
+     formatter: (v) => Number(v * 100)?.toFixed(1) + '%'
+  },
+  {
     label: '返现金额', prop: 'rebateCashAmount', visible: { 2: false, 3: false, 1: true },
     formatter: (v) => Number(v)?.toFixed(2)
   },
@@ -640,6 +644,8 @@ function getInfo (id, handleType) {
       mechanismList.value = res.rows[0].priceContractApplicationSons.map(item => {
         return {
           ...item,
+          // 添加 annualRebateRate 字段，如果不存在则给默认值 0
+          annualRebateRate: item.annualRebateRate || 0,
           uniqueId: item.id,
           id: null,
           contractApplicationMainId: null,

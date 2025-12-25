@@ -19,6 +19,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <result property="incentiveRatio"    column="incentive_ratio"    />
         <result property="rebateMethod"    column="rebate_method"    />
         <result property="rebateGoodsRatio"    column="rebate_goods_ratio"    />
+        <result property="annualRebateRate"    column="annual_rebate_rate"    />
         <result property="rebateCashAmount"    column="rebate_cash_amount"    />
         <result property="appliedTerminalPolicy"    column="applied_terminal_policy"    />
         <result property="supplyFloorPrice"    column="supply_floor_price"    />
@@ -56,7 +57,16 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     </resultMap>
 
     <sql id="selectPriceContractApplicationSonVo">
-        select id, contract_application_main_id, business_scenario, customer_code, customer_name, terminal_sales_channel, original_supply_price, original_supply_discount, applied_supply_price, applied_supply_discount, incentive_type, incentive_ratio, rebate_method, rebate_goods_ratio, rebate_cash_amount, applied_terminal_policy, supply_floor_price, supply_floor_discount_rate, distributor_gross_margin_guarantee, channel_partner_gross_margin_guarantee, min_price_for_gmg, applied_daily_retail_price, applied_daily_mechanism, applied_promo_retail_price, applied_promo_mechanism, effective_start_time, effective_end_time, remarks, price_a_evaluation, second_hand_price_sum, second_hand_price_evaluation, gross_margin, gross_margin_evaluation, create_by, create_time, update_by, update_time, del_flag, def1, def2, def3, def4, def5, def6, def7, def8, def9, def10 from price_contract_application_son
+        select id, contract_application_main_id, business_scenario, customer_code, customer_name,
+        terminal_sales_channel, original_supply_price, original_supply_discount, applied_supply_price,
+        applied_supply_discount, incentive_type, incentive_ratio, rebate_method, rebate_goods_ratio,
+        annual_rebate_rate,rebate_cash_amount, applied_terminal_policy, supply_floor_price, supply_floor_discount_rate,
+        distributor_gross_margin_guarantee, channel_partner_gross_margin_guarantee, min_price_for_gmg,
+        applied_daily_retail_price, applied_daily_mechanism, applied_promo_retail_price, applied_promo_mechanism,
+        effective_start_time, effective_end_time, remarks, price_a_evaluation, second_hand_price_sum,
+        second_hand_price_evaluation, gross_margin, gross_margin_evaluation, create_by, create_time, update_by,
+        update_time, del_flag, def1, def2, def3, def4, def5, def6, def7, def8, def9, def10
+        from price_contract_application_son
     </sql>
 
     <select id="selectPriceContractApplicationSonList" parameterType="PriceContractApplicationSon" resultMap="PriceContractApplicationSonResult">
@@ -76,6 +86,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="incentiveRatio != null "> and incentive_ratio = #{incentiveRatio}</if>
             <if test="rebateMethod != null  and rebateMethod != ''"> and rebate_method = #{rebateMethod}</if>
             <if test="rebateGoodsRatio != null "> and rebate_goods_ratio = #{rebateGoodsRatio}</if>
+            <if test="annualRebateRate != null "> and annual_rebate_rate = #{annualRebateRate}</if>
             <if test="rebateCashAmount != null "> and rebate_cash_amount = #{rebateCashAmount}</if>
             <if test="appliedTerminalPolicy != null  and appliedTerminalPolicy != ''"> and applied_terminal_policy = #{appliedTerminalPolicy}</if>
             <if test="supplyFloorPrice != null "> and supply_floor_price = #{supplyFloorPrice}</if>
@@ -136,6 +147,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="incentiveRatio != null">incentive_ratio,</if>
             <if test="rebateMethod != null">rebate_method,</if>
             <if test="rebateGoodsRatio != null">rebate_goods_ratio,</if>
+            <if test="annualRebateRate != null">annual_rebate_rate,</if>
             <if test="rebateCashAmount != null">rebate_cash_amount,</if>
             <if test="appliedTerminalPolicy != null">applied_terminal_policy,</if>
             <if test="supplyFloorPrice != null">supply_floor_price,</if>
@@ -186,6 +198,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="incentiveRatio != null">#{incentiveRatio},</if>
             <if test="rebateMethod != null">#{rebateMethod},</if>
             <if test="rebateGoodsRatio != null">#{rebateGoodsRatio},</if>
+            <if test="annualRebateRate != null">#{annualRebateRate},</if>
             <if test="rebateCashAmount != null">#{rebateCashAmount},</if>
             <if test="appliedTerminalPolicy != null">#{appliedTerminalPolicy},</if>
             <if test="supplyFloorPrice != null">#{supplyFloorPrice},</if>
@@ -239,6 +252,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="incentiveRatio != null">incentive_ratio = #{incentiveRatio},</if>
             <if test="rebateMethod != null">rebate_method = #{rebateMethod},</if>
             <if test="rebateGoodsRatio != null">rebate_goods_ratio = #{rebateGoodsRatio},</if>
+            <if test="annualRebateRate != null">annual_rebate_rate = #{annualRebateRate},</if>
             <if test="rebateCashAmount != null">rebate_cash_amount = #{rebateCashAmount},</if>
             <if test="appliedTerminalPolicy != null">applied_terminal_policy = #{appliedTerminalPolicy},</if>
             <if test="supplyFloorPrice != null">supply_floor_price = #{supplyFloorPrice},</if>

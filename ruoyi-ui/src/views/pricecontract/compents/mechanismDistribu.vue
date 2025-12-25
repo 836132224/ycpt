@@ -69,6 +69,15 @@
               </el-input>
             </el-form-item>
           </el-col>
+          <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="12">
+            <el-form-item label="年框货返比例" prop="annualRebateRate">
+              <el-input v-model.trim="form.annualRebateRate" placeholder="请输入年框货返比例" type="number" :min="0" :max="100">
+                <template #suffix>
+                  %
+                </template>
+              </el-input>
+            </el-form-item>
+          </el-col>
           <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="12"
             v-if="form.rebateMethod == '2' || form.rebateMethod == '4'">
             <el-form-item label="返现金额" prop="rebateCashAmount">
@@ -182,6 +191,7 @@ const data = reactive({
     appliedSupplyDiscount: [{ required: true, message: '请输入申请销售折扣', trigger: 'blur' }, { validator: validateRoi, message: '只能输入数字格式，小数保留2位', trigger: 'blur' }],
     rebateMethod: [{ required: true, message: '请输入返利方式', trigger: 'change' }],
     rebateGoodsRatio: [{ required: true, message: '请输入返货比例', trigger: 'blur' }, { validator: validateRoi, message: '只能输入数字格式，小数保留2位', trigger: 'blur' }],
+    annualRebateRate: [{ required: true, message: '请输入年框货返比例', trigger: 'blur' }, { validator: validateRoi, message: '只能输入数字格式，小数保留2位', trigger: 'blur' }],
     rebateCashAmount: [{ required: true, message: '请输入返现金额', trigger: 'blur' }, { validator: validateRoi, message: '只能输入数字格式，小数保留2位', trigger: 'blur' }],
     supplyFloorPrice: [{ required: true, message: '请输入供货底价', trigger: 'blur' }],
     supplyFloorDiscountRate: [{ required: true, message: '请输入供货底价折扣率', trigger: 'blur' }],
@@ -223,6 +233,7 @@ const data = reactive({
     incentiveRatio: null,
     rebateMethod: null,
     rebateGoodsRatio: null,
+    annualRebateRate: null,
     rebateCashAmount: null,
     appliedTerminalPolicy: null,
     supplyFloorPrice: null,
@@ -263,6 +274,7 @@ function submitForm () {
         form.value.rebateCashAmount = 0
       }
       form.value.rebateGoodsRatio = form.value.rebateGoodsRatio == 0 ? 0 : Number(form.value.rebateGoodsRatio / 100)
+      form.value.annualRebateRate = form.value.annualRebateRate == 0 ? 0 : Number(form.value.annualRebateRate / 100)
       form.value.distributorGrossMarginGuarantee = Number(form.value.distributorGrossMarginGuarantee / 100)
       // form.value.channelPartnerGrossMarginGuarantee = Number(form.value.channelPartnerGrossMarginGuarantee / 100)
       form.value.channelPartnerGrossMarginGuarantee = 0
@@ -288,6 +300,7 @@ function resetForm () {
     incentiveRatio: null,
     rebateMethod: null,
     rebateGoodsRatio: null,
+    annualRebateRate: null,
     rebateCashAmount: null,
     appliedTerminalPolicy: null,
     supplyFloorPrice: null,
@@ -337,6 +350,7 @@ function emiteditDate (val) {
   form.value = Object.assign({}, form.value, val)
   console.log();
   form.value.rebateGoodsRatio = Number(form.value.rebateGoodsRatio * 100).toFixed(1)
+  form.value.annualRebateRate = Number(form.value.annualRebateRate * 100).toFixed(1)
   form.value.distributorGrossMarginGuarantee = Number(form.value.distributorGrossMarginGuarantee * 100).toFixed(1)
   form.value.channelPartnerGrossMarginGuarantee = Number(form.value.channelPartnerGrossMarginGuarantee * 100).toFixed(1)
 }

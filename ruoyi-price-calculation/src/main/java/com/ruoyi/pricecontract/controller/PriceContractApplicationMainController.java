@@ -1335,6 +1335,7 @@ public class PriceContractApplicationMainController extends BaseController {
                             supplyBasePrice = appliedSupplyPrice
                                     .subtract(appliedSupplyPrice.multiply(rebateGoodsRatio))
                                     .subtract(rebateCashAmount)
+                                    .subtract(appliedSupplyPrice.multiply(son.getAnnualRebateRate()))
                                     .divide(BigDecimal.ONE.add(incentiveRatio), 2, RoundingMode.HALF_UP);
                             //供货底价折扣率
                             supplyBasePriceRatio = supplyBasePrice.divide(totalRetailPriceNum, 4, RoundingMode.HALF_UP);
@@ -1351,6 +1352,7 @@ public class PriceContractApplicationMainController extends BaseController {
                                     .subtract(giftSecondHandPriceSubtotal)
                                     .subtract(appliedSupplyPrice.multiply(rebateGoodsRatio))
                                     .subtract(rebateCashAmount)
+                                    .subtract(appliedSupplyPrice.multiply(son.getAnnualRebateRate()))
                                     .setScale(2, RoundingMode.HALF_UP);
                             supplyBasePriceRatio = supplyBasePrice.divide(totalRetailPriceNum, 4, RoundingMode.HALF_UP);
 
@@ -1365,6 +1367,7 @@ public class PriceContractApplicationMainController extends BaseController {
                             supplyBasePrice = appliedSupplyPrice
                                     .subtract(appliedSupplyPrice.multiply(rebateGoodsRatio))
                                     .subtract(rebateCashAmount)
+                                    .subtract(appliedSupplyPrice.multiply(son.getAnnualRebateRate()))
                                     .setScale(2, RoundingMode.HALF_UP);
                             supplyBasePriceRatio = supplyBasePrice.divide(totalRetailPriceNum, 4, RoundingMode.HALF_UP);
 
@@ -1472,7 +1475,10 @@ public class PriceContractApplicationMainController extends BaseController {
                 BigDecimal transportationCostRatio = configCoefficients.get(220L);
                 // 毛利率
                 BigDecimal grossProfitMargin = BigDecimal.ZERO;
-
+                BigDecimal annualRebateRate = son.getAnnualRebateRate();
+                if (Objects.isNull(annualRebateRate)){
+                    annualRebateRate = BigDecimal.ZERO;
+                }
                 switch (mainChannel) {
                     case "1":
                         // 分销
@@ -1488,7 +1494,7 @@ public class PriceContractApplicationMainController extends BaseController {
                             // 成本 = 产品成本 + 运输费 + 税费
                             // = (主品成本单价 * 数量 * (1 + 配赠比例) + 货返品成本单价 * 数量) + 收入 * 运输费费比（0.6%）+ 收入 * 税费费比（1.3%）
                             BigDecimal productCost = mainProductTotalCost.multiply(BigDecimal.ONE.add(incentiveRatio))
-                                    .add(returnOfGoodsTotalCost);
+                                    .add(returnOfGoodsTotalCost).add(mainProductTotalCost.multiply(annualRebateRate));
                             variableCost = income.multiply(transportationCostRatio.add(taxRateCoefficient));
                             grossProfitMargin = income.subtract(productCost.add(variableCost))
                                     .divide(income, 4, RoundingMode.HALF_UP);
@@ -1498,8 +1504,9 @@ public class PriceContractApplicationMainController extends BaseController {
                             // 成本 = 产品成本 + 运输费 + 税费
                             // = 成本单价 * 数量(含赠品及货返品) + 收入 * 运输费费比（0.6%）+ 收入 * 税费费比（1.3%）
                             variableCost = income.multiply(transportationCostRatio.add(taxRateCoefficient));
-                            grossProfitMargin = income.subtract(totalCost.add(variableCost))
-                                    .divide(income, 4, RoundingMode.HALF_UP);
+                            grossProfitMargin = income.subtract(totalCost.add(variableCost).
+                                            add(mainProductTotalCost.multiply(annualRebateRate)))
+                                            .divide(income, 4, RoundingMode.HALF_UP);
 
                         } else {
                             throw new RuntimeException("当前配赠类型：" + incentiveType + "未维护供计算公式,请联系财务信息部李旗!");
