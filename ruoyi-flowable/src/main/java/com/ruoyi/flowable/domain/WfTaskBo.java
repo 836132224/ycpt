@@ -8,8 +8,6 @@ import java.util.Map;
 /**
  * 流程任务业务对象
  *
- * @author KonBAI
- * @createTime 2022/3/10 00:12
  */
 @Data
 public class WfTaskBo {

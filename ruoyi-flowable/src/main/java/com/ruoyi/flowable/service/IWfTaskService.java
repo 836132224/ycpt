@@ -1,5 +1,6 @@
 package com.ruoyi.flowable.service;
 
+import com.ruoyi.flowable.domain.WfCurrentTaskInfo;
 import com.ruoyi.flowable.domain.WfTaskBo;
 import org.flowable.bpmn.model.FlowElement;
 import org.flowable.engine.runtime.ProcessInstance;
@@ -9,8 +10,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * @author KonBAI
- * @createTime 2022/3/10 00:12
+ * 工作流任务服务接口
  */
 public interface IWfTaskService {
 
@@ -124,4 +124,12 @@ public interface IWfTaskService {
      * @param variables 流程参数
      */
     void startFirstTask(ProcessInstance processInstance, Map<String, Object> variables);
+
+    /**
+     * 根据流程实例ID查询当前任务信息
+     *
+     * @param procInsId 流程实例ID
+     * @return 当前任务信息对象，包含任务ID、处理人等信息，如果流程已结束返回null
+     */
+    WfCurrentTaskInfo getCurrentTaskByProcessInstanceId(String procInsId);
 }

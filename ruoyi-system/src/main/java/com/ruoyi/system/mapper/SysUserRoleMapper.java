@@ -67,4 +67,12 @@ public interface SysUserRoleMapper
      * @return
      */
     List<String> selectRoleKeysByUserId(String userId);
+
+
+    /**
+     * 根据角色ID查询用户
+     * @param roleId
+     * @return
+     */
+    List<String> selectUserRoleByRoleId(String roleId);
 }

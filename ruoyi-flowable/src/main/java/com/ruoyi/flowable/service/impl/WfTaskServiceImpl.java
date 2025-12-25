@@ -12,6 +12,7 @@ import com.ruoyi.flowable.common.constant.TaskConstants;
 import com.ruoyi.flowable.common.enums.FlowComment;
 import com.ruoyi.flowable.common.enums.ProcessStatus;
 import com.ruoyi.flowable.domain.WfCopy;
+import com.ruoyi.flowable.domain.WfCurrentTaskInfo;
 import com.ruoyi.flowable.domain.WfTaskBo;
 import com.ruoyi.flowable.factory.FlowServiceFactory;
 import com.ruoyi.flowable.flow.FlowableUtils;
@@ -20,6 +21,7 @@ import com.ruoyi.flowable.service.IWfTaskService;
 import com.ruoyi.flowable.utils.ModelUtils;
 import com.ruoyi.flowable.utils.TaskUtils;
 import com.ruoyi.system.mapper.SysUserMapper;
+import com.ruoyi.system.mapper.SysUserRoleMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
@@ -60,6 +62,9 @@ public class WfTaskServiceImpl extends FlowServiceFactory implements IWfTaskServ
 
     @Autowired
     private SysUserMapper sysUserMapper;
+
+    @Autowired
+    private SysUserRoleMapper sysUserRoleMapper;
 
 
     @Override
@@ -1025,6 +1030,273 @@ public class WfTaskServiceImpl extends FlowServiceFactory implements IWfTaskServ
         int affectedRows = wfCopyMapper.insertBatch(copyList);
         log.info("成功添加{}条抄送记录", affectedRows);
         return affectedRows > 0;
+    }
+
+    /**
+     * 根据流程实例ID查询当前任务信息
+     *
+     * @param procInsId 流程实例ID
+     * @return 当前任务信息对象，包含任务ID、处理人等信息，如果流程已结束返回null
+     */
+    @Override
+    public WfCurrentTaskInfo getCurrentTaskByProcessInstanceId(String procInsId) {
+        log.info("根据流程实例ID查询当前任务信息，procInsId: {}", procInsId);
+
+        try {
+            if (StringUtils.isBlank(procInsId)) {
+                throw new ServiceException("流程实例ID不能为空");
+            }
+
+            // 验证流程实例是否存在且未结束
+            ProcessInstance processInstance = runtimeService.createProcessInstanceQuery()
+                    .processInstanceId(procInsId)
+                    .singleResult();
+
+            if (processInstance == null) {
+                log.warn("流程实例不存在或已结束，procInsId: {}", procInsId);
+                return null;
+            }
+
+            // 查询当前活动的任务（按创建时间排序，获取最新的活动任务）
+            List<Task> activeTasks = taskService.createTaskQuery()
+                    .processInstanceId(procInsId)
+                    .active()
+                    .orderByTaskCreateTime()
+                    .desc() // 改为降序，获取最新的任务
+                    .list();
+
+            if (CollUtil.isEmpty(activeTasks)) {
+                log.warn("流程实例没有活动的任务，procInsId: {}", procInsId);
+                return null;
+            }
+
+            // 获取最新的任务
+            Task currentTask = activeTasks.get(0);
+
+            // 构建完整任务信息对象
+            WfCurrentTaskInfo taskInfo = buildCurrentTaskInfo(currentTask, procInsId);
+
+            // 查询并设置候选用户和审批组信息
+            enrichCandidateInfo(taskInfo, currentTask);
+
+            log.info("找到当前任务信息，任务ID: {}, 处理人: {} ({})",
+                    taskInfo.getTaskId(),
+                    taskInfo.getAssigneeId(),
+                    taskInfo.getAssigneeName());
+
+            // 记录候选信息用于调试
+            if (taskInfo.getCandidateUserIds() != null && taskInfo.getCandidateUserIds().size() > 0) {
+                log.debug("候选用户: {}", taskInfo.getCandidateUserIds());
+            }
+            if (taskInfo.getCandidateGroupIds() != null && taskInfo.getCandidateGroupIds().size() > 0) {
+                log.debug("候选组: {}", taskInfo.getCandidateGroupIds());
+            }
+
+            return taskInfo;
+
+        } catch (ServiceException e) {
+            log.error("查询当前任务业务异常，procInsId: {}", procInsId, e);
+            throw e;
+        } catch (Exception e) {
+            log.error("查询当前任务系统异常，procInsId: {}", procInsId, e);
+            throw new ServiceException("查询当前任务失败: " + e.getMessage());
+        }
+    }
+
+    /**
+     * 构建当前任务信息对象
+     * @param task 任务对象
+     * @param procInsId 流程实例ID
+     * @return 当前任务信息对象
+     */
+    private WfCurrentTaskInfo buildCurrentTaskInfo(Task task, String procInsId) {
+        WfCurrentTaskInfo taskInfo = new WfCurrentTaskInfo();
+
+        // 设置基本信息
+        taskInfo.setTaskId(task.getId());
+        taskInfo.setTaskName(task.getName());
+        taskInfo.setTaskDefKey(task.getTaskDefinitionKey());
+        taskInfo.setAssigneeId(task.getAssignee());
+        taskInfo.setProcInsId(procInsId);
+        taskInfo.setCreateTime(task.getCreateTime());
+
+        // 根据处理人ID获取处理人名称
+        if (StringUtils.isNotBlank(task.getAssignee())) {
+            try {
+                SysUser assignee = sysUserMapper.selectUserById(task.getAssignee());
+                if (assignee != null) {
+                    taskInfo.setAssigneeName(assignee.getNickName());
+                } else {
+                    taskInfo.setAssigneeName("未知用户");
+                }
+            } catch (Exception e) {
+                log.warn("获取处理人名称失败，用户ID: {}", task.getAssignee(), e);
+                taskInfo.setAssigneeName("查询失败");
+            }
+        }
+
+        // 设置任务描述
+        taskInfo.setDescription(String.format("当前任务: %s (处理人: %s)",
+                task.getName(),
+                StringUtils.isNotBlank(taskInfo.getAssigneeName()) ? taskInfo.getAssigneeName() : "未分配"));
+
+        return taskInfo;
+    }
+
+    /**
+     * 丰富候选用户和审批组信息
+     * @param taskInfo 任务信息对象
+     * @param task 任务对象
+     */
+    private void enrichCandidateInfo(WfCurrentTaskInfo taskInfo, Task task) {
+        try {
+            // 查询候选用户信息
+            List<String> candidateUserIds = taskService.getIdentityLinksForTask(task.getId()).stream()
+                    .filter(identityLink -> identityLink.getUserId() != null)
+                    .map(identityLink -> identityLink.getUserId())
+                    .distinct()
+                    .collect(Collectors.toList());
+
+            // 查询候选用户组信息
+            List<String> candidateGroupIds = taskService.getIdentityLinksForTask(task.getId()).stream()
+                    .filter(identityLink -> identityLink.getGroupId() != null)
+                    .map(identityLink -> identityLink.getGroupId())
+                    .distinct()
+                    .collect(Collectors.toList());
+
+            // 设置候选用户信息
+            if (CollUtil.isNotEmpty(candidateUserIds)) {
+                // 设置List类型用户ID列表
+                taskInfo.setCandidateUserIds(candidateUserIds);
+                // 设置String类型用户ID列表（兼容）
+                taskInfo.setCandidateUserIdsStr(String.join(",", candidateUserIds));
+
+                // 查询候选用户姓名
+                List<String> candidateUserNames = new ArrayList<>();
+                for (String userId : candidateUserIds) {
+                    try {
+                        SysUser user = sysUserMapper.selectUserById(userId);
+                        if (user != null) {
+                            candidateUserNames.add(user.getNickName());
+                        } else {
+                            candidateUserNames.add("未知用户(" + userId + ")");
+                        }
+                    } catch (Exception e) {
+                        log.warn("查询候选用户名称失败，用户ID: {}", userId, e);
+                        candidateUserNames.add("查询失败(" + userId + ")");
+                    }
+                }
+                // 设置List类型用户名称列表
+                taskInfo.setCandidateUserNames(candidateUserNames);
+                // 设置String类型用户名称列表（兼容）
+                taskInfo.setCandidateUserNamesStr(String.join(",", candidateUserNames));
+            }
+
+            // 设置候选用户组信息
+            if (CollUtil.isNotEmpty(candidateGroupIds)) {
+                // 设置List类型组ID列表
+                taskInfo.setCandidateGroupIds(candidateGroupIds);
+                // 设置String类型组ID列表（兼容）
+                taskInfo.setCandidateGroupIdsStr(String.join(",", candidateGroupIds));
+                // 设置用户组名称（暂用ID代替）
+                taskInfo.setCandidateGroupNames(String.join(",", candidateGroupIds));
+            }
+
+            // 统一候选用户ID列表（候选用户 + 角色对应的用户）
+            Set<String> unifiedUserIds = new HashSet<>();
+            List<String> unifiedUserNames = new ArrayList<>();
+
+            // 添加候选用户
+            if (CollUtil.isNotEmpty(candidateUserIds)) {
+                unifiedUserIds.addAll(candidateUserIds);
+            }
+
+            // 添加角色对应的用户
+            if (CollUtil.isNotEmpty(candidateGroupIds)) {
+                for (String roleId : candidateGroupIds) {
+                    try {
+                        // 根据角色ID查询对应的用户ID列表
+                        List<String> userIdsByRole = sysUserRoleMapper.selectUserRoleByRoleId(roleId.replace(TaskConstants.ROLE_GROUP_PREFIX, ""));
+                        if (CollUtil.isNotEmpty(userIdsByRole)) {
+                            unifiedUserIds.addAll(userIdsByRole);
+                        }
+                    } catch (Exception e) {
+                        log.warn("根据角色ID查询用户失败，角色ID: {}", roleId, e);
+                    }
+                }
+            }
+
+            // 设置统一的候选用户ID列表
+            if (CollUtil.isNotEmpty(unifiedUserIds)) {
+                List<String> unifiedUserList = new ArrayList<>(unifiedUserIds);
+                taskInfo.setUnifiedCandidateUserIds(unifiedUserList);
+                taskInfo.setUnifiedCandidateUserIdsStr(String.join(",", unifiedUserList));
+
+                // 查询统一候选用户的名称
+//                for (String userId : unifiedUserList) {
+//                    try {
+//                        SysUser user = sysUserMapper.selectUserById(userId);
+//                        if (user != null) {
+//                            unifiedUserNames.add(user.getNickName());
+//                        } else {
+//                            unifiedUserNames.add("未知用户(" + userId + ")");
+//                        }
+//                    } catch (Exception e) {
+//                        log.warn("查询统一候选用户名称失败，用户ID: {}", userId, e);
+//                        unifiedUserNames.add("查询失败(" + userId + ")");
+//                    }
+//                }
+              //  taskInfo.setUnifiedCandidateUserNamesStr(String.join(",", unifiedUserNames));
+            }
+
+            log.debug("候选信息填充完成，候选用户数量: {}, 候选组数量: {}, 统一候选用户数量: {}",
+                    candidateUserIds.size(), candidateGroupIds.size(), unifiedUserIds.size());
+
+        } catch (Exception e) {
+            log.warn("填充候选信息失败，任务ID: {}", task.getId(), e);
+            // 失败时设置空值，不影响主要功能
+            taskInfo.setCandidateUserIds(Collections.emptyList());
+            taskInfo.setCandidateUserIdsStr("");
+            taskInfo.setCandidateUserNames(Collections.emptyList());
+            taskInfo.setCandidateUserNamesStr("");
+            taskInfo.setCandidateGroupIds(Collections.emptyList());
+            taskInfo.setCandidateGroupIdsStr("");
+            taskInfo.setCandidateGroupNames("");
+            taskInfo.setUnifiedCandidateUserIds(Collections.emptyList());
+            taskInfo.setUnifiedCandidateUserIdsStr("");
+            taskInfo.setUnifiedCandidateUserNamesStr("");
+        }
+    }
+
+    /**
+     * 根据角色ID获取用户ID列表
+     * @param roleId 角色ID
+     * @return 用户ID列表
+     */
+    private List<String> getUsersByRoleId(String roleId) {
+        List<String> userIds = new ArrayList<>();
+        try {
+
+            // 方案：通过用户服务查询有该角色的用户
+            List<com.ruoyi.common.core.domain.entity.SysUser> users = sysUserMapper.selectUserList(new com.ruoyi.common.core.domain.entity.SysUser());
+
+            for (com.ruoyi.common.core.domain.entity.SysUser user : users) {
+                if (user.getRoles() != null) {
+                    for (com.ruoyi.common.core.domain.entity.SysRole role : user.getRoles()) {
+                        if (roleId.equals(String.valueOf(role.getRoleId()))) {
+                            userIds.add(user.getUserId());
+                            break;
+                        }
+                    }
+                }
+            }
+
+            log.debug("根据角色ID: {} 查询到{}个用户", roleId, userIds.size());
+
+        } catch (Exception e) {
+            log.warn("通过角色ID查询用户失败，角色ID: {}", roleId, e);
+        }
+        return userIds;
     }
 
 }

@@ -73,6 +73,7 @@ public class WfProcessServiceImpl extends FlowServiceFactory implements IWfProce
             .orderByProcessDefinitionKey()
             .asc();
         // 构建搜索条件
+
         ProcessUtils.buildProcessSearch(processDefinitionQuery, processQuery);
         List<ProcessDefinition> definitionList = processDefinitionQuery.listPage(pageNum, pageSize);
         List<WfDefinitionVo> definitionVoList = new ArrayList<>();
@@ -146,8 +147,8 @@ public class WfProcessServiceImpl extends FlowServiceFactory implements IWfProce
             log.info("查询到我发起的流程数量: {}", ownProcessList.size());
 
             // 2. 查询抄送我的流程
-            List<WfTaskVo> copyProcessList = getCopyProcesses(processQuery);
-            log.info("查询到抄送我的流程数量: {}", copyProcessList.size());
+//            List<WfTaskVo> copyProcessList = getCopyProcesses(processQuery);
+//            log.info("查询到抄送我的流程数量: {}", copyProcessList.size());
 
             // 3. 查询待办流程（包含委派和转交）
             List<WfTaskVo> todoProcessList = getTodoProcesses(processQuery);
@@ -155,7 +156,7 @@ public class WfProcessServiceImpl extends FlowServiceFactory implements IWfProce
 
             // 4. 合并所有流程列表
             allProcessList.addAll(ownProcessList);
-            allProcessList.addAll(copyProcessList);
+            //allProcessList.addAll(copyProcessList);
             allProcessList.addAll(todoProcessList);
 
             // 5. 按创建时间降序排序

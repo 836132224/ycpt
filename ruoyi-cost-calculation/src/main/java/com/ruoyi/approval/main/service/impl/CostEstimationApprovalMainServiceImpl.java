@@ -34,11 +34,12 @@ import com.ruoyi.common.utils.RedisSequenceGenerator;
 import com.ruoyi.common.utils.SecurityUtils;
 import com.ruoyi.common.utils.SnowflakeIdGenerator;
 import com.ruoyi.common.utils.bean.BeanUtils;
-import com.ruoyi.common.utils.uuid.IdUtils;
 import com.ruoyi.feishu.config.FeishuConfig;
 import com.ruoyi.feishu.domain.messageEntity.TextMessage;
 import com.ruoyi.feishu.service.FeishuApprovalService;
+import com.ruoyi.flowable.domain.WfCurrentTaskInfo;
 import com.ruoyi.flowable.service.IWfProcessService;
+import com.ruoyi.flowable.service.IWfTaskService;
 import com.ruoyi.framework.web.service.SysPermissionService;
 import com.ruoyi.framework.web.service.TokenService;
 import com.ruoyi.materialarchive.service.IMaterialArchiveService;
@@ -55,14 +56,12 @@ import com.ruoyi.resultprice.mapper.CostEstimationCalculationResultMapper;
 import com.ruoyi.system.mapper.SysUserMapper;
 import com.ruoyi.system.mapper.SysUserRoleMapper;
 import com.ruoyi.utils.ApiWorkdayCalculator;
-import liquibase.pro.packaged.S;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.*;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestTemplate;
 
@@ -157,6 +156,9 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
 
     @Autowired
     private IWfProcessService wfProcessService;
+
+    @Autowired
+    private IWfTaskService wfTaskService;
 
 
     /**
@@ -3986,57 +3988,69 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
 
     @Override
     public CostEstimationApprovalMain getApprovalDetail(String approvalId) {
+        log.info("查询审批详情，审批ID: {}", approvalId);
+        try {
+            //当前登录人用户ID
+            String currentUserId = SecurityUtils.getUserId().toString(); // 获取当前登录人系统ID
+            // 查询审批主数据
+            CostEstimationApprovalMain costEstimationApprovalMain = costEstimationApprovalMainMapper.selectByApprovalNo(approvalId);
 
-        //当前登录人的飞书用户ID
-        String feishuUserId = SecurityUtils.getLoginUser().getUser().getFeishuUserId() == null ? "" : SecurityUtils.getLoginUser().getUser().getFeishuUserId();
-        CostEstimationApprovalMain costEstimationApprovalMain = costEstimationApprovalMainMapper.selectByApprovalNo(approvalId);
-        Long mainId = costEstimationApprovalMain.getId();
-        //当前审批节点的openIds
-        String openIds = costEstimationApprovalMain.getOpenIds();
-        List<CostEstimationApprovalDetails> costEstimationApprovalDetailsList = costEstimationApprovalDetailsMapper.selectByMainId(mainId);
-        List<CostEstimationProduct> costEstimationProductList = new ArrayList<>();
-        List<CostEstimationApprovalDetailsFlow> flowList = new ArrayList<>();
+            if (costEstimationApprovalMain == null) {
+                throw new RuntimeException("未找到对应的审批数据，审批ID: " + approvalId);
+            }
+            // 获取当前任务信息
+            WfCurrentTaskInfo wfCurrentTaskInfo = wfTaskService.getCurrentTaskByProcessInstanceId(costEstimationApprovalMain.getApprovalId());
 
-        //判断当前登录人是否具备权限
-        if (!feishuUserId.isEmpty() && openIds.contains(feishuUserId)) {
-            // 具备审批权限
-            costEstimationApprovalMain.setFlag("0");
-        } else {
-            // 不具备审批权限
-            costEstimationApprovalMain.setFlag("1");
+            // 设置任务ID和审批人标识
+            if (wfCurrentTaskInfo != null) {
+                costEstimationApprovalMain.setTaskId(wfCurrentTaskInfo.getTaskId());
+                // 更准确的审批人判断逻辑
+                List<String> assigneeIds = wfCurrentTaskInfo.getUnifiedCandidateUserIds();
+                log.debug("任务处理人ID: {}, 当前用户ID: {}", assigneeIds, currentUserId);
+                // 判断当前用户是否为审批人
+                if (assigneeIds.contains(currentUserId)) {
+                    // 情况1：明确分配且用户是处理人 -- 具备权限
+                    costEstimationApprovalMain.setFlag("0");
+                    log.debug("用户是明确分配的审批人");
+                } else {
+                    // 不是候选审批人
+                    costEstimationApprovalMain.setFlag("1");
+                    log.debug("用户不是候选审批人");
+                }
+            } else {
+                costEstimationApprovalMain.setTaskId(null);
+                // 流程已结束，不是当前审批人
+                costEstimationApprovalMain.setFlag("1");
+                log.debug("流程已结束，无当前审批人，审批ID: {}", approvalId);
+            }
+            Long mainId = costEstimationApprovalMain.getId();
+            // 查询审批明细数据
+            List<CostEstimationApprovalDetails> costEstimationApprovalDetailsList = costEstimationApprovalDetailsMapper.selectByMainId(mainId);
+            List<CostEstimationProduct> costEstimationProductList = new ArrayList<>();
+
+            // 处理产品信息和审批流程
+            for (CostEstimationApprovalDetails costEstimationApprovalDetails : costEstimationApprovalDetailsList) {
+                Long productId = costEstimationApprovalDetails.getProductId();
+                String products = String.valueOf(productId);
+                costEstimationApprovalDetails.setProductIds(products);
+
+                // 查询产品信息
+                CostEstimationProduct costEstimationProduct = costEstimationProductMapper.selectCostEstimationProductById(productId);
+                if (costEstimationProduct != null) {
+                    costEstimationProductList.add(costEstimationProduct);
+                }
+            }
+
+            // 设置返回数据
+            costEstimationApprovalMain.setCostEstimationProductList(costEstimationProductList);
+            costEstimationApprovalMain.setCostEstimationApprovalDetailsList(costEstimationApprovalDetailsList);
+
+            return costEstimationApprovalMain;
+
+        } catch (Exception e) {
+            log.error("查询审批详情失败，审批ID: {}", approvalId, e);
+            throw new RuntimeException("查询审批详情失败: " + e.getMessage(), e);
         }
-        // 清除openIds字段，避免泄露信息
-        costEstimationApprovalMain.setOpenIds("");
-
-        for (CostEstimationApprovalDetails costEstimationApprovalDetails : costEstimationApprovalDetailsList) {
-            Long productId = costEstimationApprovalDetails.getProductId();
-            Long detailsId = costEstimationApprovalDetails.getId();
-            String products = String.valueOf(productId);
-            costEstimationApprovalDetails.setProductIds(products);
-            String id = String.valueOf(detailsId);
-            //CostEstimationApprovalDetailsFlow flow = costEstimationApprovalDetailsFlowMapper.selectFlowByDetailIdAndLoginName(id, "13109534576");
-//            if(flow == null){
-//                throw new RuntimeException("该测算数据不存在该审批节点");
-//            }
-//            Long approvalStatus = flow.getApprovalStatus();
-//            if(approvalStatus.equals(1L)){
-//                //通过
-//                costEstimationApprovalMain.setFlag("1");
-//            }else {
-//                //未通过
-//                costEstimationApprovalMain.setFlag("0");
-//            }
-            CostEstimationProduct costEstimationProduct = costEstimationProductMapper.selectCostEstimationProductById(productId);
-            costEstimationProductList.add(costEstimationProduct);
-
-            //flowList.add(flow);
-        }
-        // costEstimationApprovalMain.setFlowList(flowList);
-
-
-        costEstimationApprovalMain.setCostEstimationProductList(costEstimationProductList);
-        costEstimationApprovalMain.setCostEstimationApprovalDetailsList(costEstimationApprovalDetailsList);
-        return costEstimationApprovalMain;
     }
 
     @Override
