@@ -136,7 +136,6 @@
                 scope.row.parent_def1 }}</span>
             </div>
           </div>
-          <!--  -->
           <!-- 经销商毛保比例 -->
           <div v-else-if="value.prop == 'parent_distributorGrossMarginGuarantee'">
             <span :style="{ color: getGrossMarginColor(scope.row.parent_distributorGrossMarginGuarantee) }">
@@ -167,9 +166,16 @@
       <el-table-column label="意见" align="center" width="100" :fixed="windowWidth > 767 ? 'right' : false"
         v-if="isShowSubmitButton" prop="parent_approvalComments">
         <template #default="scope">
-          <el-input v-model="scope.row.parent_approvalComments" type="textarea" maxlength="280" show-word-limit
+          <div v-if="scope.row.parent_flag == 1 || scope.row.parent_flag == ''"
+            style="max-height: 10vh;overflow-y: auto;">
+            <el-button type="primary" icon="Edit" @click="handleOpenComments(scope.row)"
+              v-if="!scope.row.parent_approvalComments"></el-button>
+            <span v-else @click="handleOpenComments(scope.row)" style="cursor: pointer;color:#409eff ;">{{
+              scope.row.parent_approvalComments }}</span>
+          </div>
+          <!-- <el-input v-model="scope.row.parent_approvalComments" type="textarea" maxlength="280" show-word-limit
             word-limit-position="outside" placeholder="请输入意见"
-            v-if="scope.row.parent_flag == 1 || scope.row.parent_flag == ''" @input="handleCommentChange(scope.row)" />
+            v-if="scope.row.parent_flag == 1 || scope.row.parent_flag == ''" @input="handleCommentChange(scope.row)" /> -->
         </template>
       </el-table-column>
       <el-table-column label="意见汇总" align="left" width="100" :fixed="windowWidth > 767 ? 'right' : false"
@@ -198,7 +204,7 @@
     <el-dialog title="修改毛利率审批意见" v-model="updateOpen" width="400px" append-to-body draggable destroy-on-close
       :close-on-click-modal="false" :before-close="handleClose">
       <el-input v-model="updateForm.parent_def1" maxlength="280" show-word-limit word-limit-position="outside"
-        type="textarea" placeholder="请输入意见" />
+        :autosize="{ minRows: 2 }" type="textarea" placeholder="请输入意见" />
       <template #footer>
         <div class="dialog-footer">
           <el-button type="primary" @click="handleDefChange">确 定</el-button>
@@ -206,7 +212,17 @@
         </div>
       </template>
     </el-dialog>
-
+    <el-dialog title="修改审批意见" v-model="updateOpenComment" width="400px" append-to-body draggable destroy-on-close
+      :close-on-click-modal="false" :before-close="handleCloseComment">
+      <el-input v-model="updateForm.parent_approvalComments" maxlength="280" show-word-limit :autosize="{ minRows: 2 }"
+        word-limit-position="outside" type="textarea" placeholder="请输入意见" />
+      <template #footer>
+        <div class="dialog-footer">
+          <el-button type="primary" @click="handleFlagChange">确 定</el-button>
+          <el-button @click="handleCloseComment">关 闭</el-button>
+        </div>
+      </template>
+    </el-dialog>
   </div>
 </template>
 
@@ -241,6 +257,7 @@ const officePreview = ref({
   currprevImg: []
 })
 const updateOpen = ref(false)
+const updateOpenComment = ref(false)
 const finalJudgmentResult = [
   { value: '0', label: '审批中', color: 'primary' },
   { value: '1', label: '已通过', color: 'success' },
@@ -354,7 +371,7 @@ const allColumns = [
     formatter: (v) => v
   },
   {
-    label: '备注', prop: 'parent_remarks', info: 'remarks', visible: { 2: true, 3: true, 1: true },
+    label: '备注', isShow: true, width: '200px', info: 'remarks', prop: 'parent_remarks', visible: { 2: true, 3: true, 1: true },
     formatter: (v) => v
   },
   {
@@ -472,7 +489,15 @@ function handleEvaluationChange (val) {
     }
   })
 }
-
+function handleFlagChange () {
+  mechanismList.value.forEach(item => {
+    if (item.parent_id == updateForm.value.parent_id) {
+      item.parent_approvalComments = updateForm.value.parent_approvalComments
+    }
+  })
+  updateOpenComment.value = false
+  updateForm.value = {}
+}
 function handleDefChange () {
   mechanismList.value.forEach(item => {
     if (item.parent_id == updateForm.value.parent_id) {
@@ -487,8 +512,16 @@ function handleOpen (row) {
   updateForm.value = { ...row }
   updateOpen.value = true
 }
+function handleOpenComments (row) {
+  updateForm.value = { ...row }
+  updateOpenComment.value = true
+}
 function handleClose () {
   updateOpen.value = false
+  updateForm.value = {}
+}
+function handleCloseComment () {
+  updateOpenComment.value = false
   updateForm.value = {}
 }
 function handleGrossMarginChange (val) {
