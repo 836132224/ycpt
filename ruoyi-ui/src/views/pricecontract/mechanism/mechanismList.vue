@@ -258,6 +258,10 @@ const allColumns = [
     formatter: (v) => Number(v * 100)?.toFixed(1) + '%'
   },
   {
+    label: '年框货返比例', prop: 'annualRebateRate', visible: { 2: false, 3: false, 1: true },
+    formatter: (v) => Number(v * 100 || 0)?.toFixed(1) + '%'
+  },
+  {
     label: '返现金额', prop: 'rebateCashAmount', visible: { 2: false, 3: false, 1: true },
     formatter: (v) => Number(v)?.toFixed(2)
   },
