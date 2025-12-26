@@ -14,10 +14,13 @@ import com.ruoyi.flowable.utils.TaskUtils;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
+import org.flowable.bpmn.model.FlowElement;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.util.CollectionUtils;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 
@@ -392,6 +395,65 @@ public class WfProcessFormController extends BaseController {
             return AjaxResult.error("任务退回失败: " + e.getMessage());
         }
     }
+
+
+
+    /**
+     * 获取当前任务可退回的节点列表
+     * 该方法查询指定流程任务可退回的上游节点列表，用于前端展示退回操作选项
+     *
+     * 业务流程:
+     * 1. 参数验证 - 检查任务ID和流程实例ID的有效性
+     * 2. 节点查询 - 调用服务层查询可退回节点
+     * 3. 结果转换 - 将Flowable节点对象转换为前端友好的格式
+     * 4. 响应返回 - 封装为AjaxResult返回给前端
+     * @param bo 任务业务对象，必须包含:
+     *           - taskId: 任务ID
+     *           - procInsId: 流程实例ID
+     * @return 包含可退回节点列表的统一响应对象
+     * @see IWfTaskService#findReturnTaskList(WfTaskBo)
+     */
+    @PostMapping(value = "/returnList")
+    public AjaxResult findReturnTaskList(@RequestBody WfTaskBo bo) {
+        log.info("【可退回节点查询】开始处理请求，任务ID: {}, 流程实例ID: {}",
+                bo.getTaskId(), bo.getProcInsId());
+
+        try {
+            // 1. 参数验证
+            if (StringUtils.isBlank(bo.getTaskId())) {
+                log.warn("【参数验证失败】任务ID为空");
+                return AjaxResult.error("任务ID不能为空");
+            }
+            if (StringUtils.isBlank(bo.getProcInsId())) {
+                log.warn("【参数验证失败】流程实例ID为空");
+                return AjaxResult.error("流程实例ID不能为空");
+            }
+
+            log.debug("【参数验证通过】开始查询可退回节点");
+
+            // 2. 调用服务层查询可退回节点
+            List<FlowElement> returnTaskList = flowTaskService.findReturnTaskList(bo);
+            if (CollectionUtils.isEmpty(returnTaskList)) {
+                log.info("【查询成功】未找到可退回节点");
+                return AjaxResult.success("无可用退回节点", Collections.emptyList());
+            }
+            log.info("【查询成功】共找到{}个可退回节点", returnTaskList.size());
+            // 3. 封装响应数据
+            return AjaxResult.success("查询成功", returnTaskList);
+
+        } catch (ServiceException e) {
+            log.error("【业务异常】可退回节点查询失败，任务ID: {}, 原因: {}",
+                     bo.getTaskId(), e.getMessage(), e);
+            return AjaxResult.error(e.getMessage());
+
+        } catch (Exception e) {
+            log.error("【系统异常】可退回节点查询发生未知错误，任务ID: {}, 异常信息: {}",
+                     bo.getTaskId(), e.getMessage(), e);
+            return AjaxResult.error("系统内部错误，请稍后重试");
+        }
+    }
+
+
 
 
 

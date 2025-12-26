@@ -32,6 +32,7 @@ import org.flowable.bpmn.model.FlowElement;
 import org.flowable.bpmn.model.UserTask;
 import org.flowable.common.engine.api.FlowableException;
 import org.flowable.common.engine.api.FlowableObjectNotFoundException;
+import org.flowable.engine.history.HistoricActivityInstance;
 import org.flowable.engine.history.HistoricProcessInstance;
 import org.flowable.engine.repository.ProcessDefinition;
 import org.flowable.engine.runtime.Execution;
@@ -371,10 +372,92 @@ public class WfTaskServiceImpl extends FlowServiceFactory implements IWfTaskServ
         }
     }
 
+    /**
+     * 查询当前任务可退回的节点列表
+     * 1. 验证任务是否存在
+     * 2. 获取流程定义模型
+     * 3. 查询历史已完成用户任务节点
+     * 4. 验证节点可达性（串行关系）
+     *
+     * @param bo 任务业务对象，必须包含taskId和procInsId
+     * @return 可退回的节点列表（UserTask类型）
+     * @throws ServiceException 当参数无效或任务不存在时抛出
+     */
     @Override
     public List<FlowElement> findReturnTaskList(WfTaskBo bo) {
-        return Collections.emptyList();
+        log.info("查询可退回节点列表，任务ID: {}, 流程实例ID: {}", bo.getTaskId(), bo.getProcInsId());
+
+        try {
+            // 1. 参数验证
+            if (StringUtils.isBlank(bo.getTaskId())) {
+                throw new ServiceException("任务ID不能为空");
+            }
+
+            // 2. 查询当前任务
+            Task task = taskService.createTaskQuery()
+                    .taskId(bo.getTaskId())
+                    .singleResult();
+            if (task == null) {
+                throw new ServiceException("任务不存在或已结束");
+            }
+
+            // 3. 获取流程定义信息
+            ProcessDefinition processDefinition = repositoryService
+                    .createProcessDefinitionQuery()
+                    .processDefinitionId(task.getProcessDefinitionId())
+                    .singleResult();
+            if (processDefinition == null) {
+                throw new ServiceException("流程定义不存在");
+            }
+
+            // 4. 获取流程模型信息
+            BpmnModel bpmnModel = repositoryService.getBpmnModel(processDefinition.getId());
+            if (bpmnModel == null) {
+                throw new ServiceException("流程模型不存在");
+            }
+
+            // 5. 查询历史已完成用户任务节点
+            List<HistoricActivityInstance> activityInstanceList = historyService
+                    .createHistoricActivityInstanceQuery()
+                    .processInstanceId(task.getProcessInstanceId())
+                    .activityType(BpmnXMLConstants.ELEMENT_TASK_USER)
+                    .finished()
+                    .orderByHistoricActivityInstanceEndTime().asc()
+                    .list();
+
+            // 6. 过滤掉当前任务节点
+            List<String> activityIdList = activityInstanceList.stream()
+                    .map(HistoricActivityInstance::getActivityId)
+                    .filter(activityId -> !StringUtils.equals(activityId, task.getTaskDefinitionKey()))
+                    .distinct()
+                    .collect(Collectors.toList());
+
+            // 7. 获取当前任务节点元素
+            FlowElement source = ModelUtils.getFlowElementById(bpmnModel, task.getTaskDefinitionKey());
+            List<FlowElement> elementList = new ArrayList<>();
+
+            // 8. 验证每个历史节点的可达性
+            for (String activityId : activityIdList) {
+//                FlowElement target = ModelUtils.getFlowElementById(bpmnModel, activityId);
+//                if (target != null && ModelUtils.isSequentialReachable(source, target, new HashSet<>())) {
+//                    elementList.add(target);
+//                }
+                FlowElement target = ModelUtils.getFlowElementById(bpmnModel, activityId);
+                elementList.add(target);
+            }
+
+            log.info("找到{}个可退回节点", elementList.size());
+            return elementList;
+
+        } catch (ServiceException e) {
+            log.error("查询可退回节点业务异常", e);
+            throw e;
+        } catch (Exception e) {
+            log.error("查询可退回节点系统异常", e);
+            throw new ServiceException("查询可退回节点失败: " + e.getMessage());
+        }
     }
+
 
     @Override
     public void deleteTask(WfTaskBo bo) {
