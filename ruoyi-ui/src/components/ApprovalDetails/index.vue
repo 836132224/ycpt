@@ -167,6 +167,21 @@ function confirmBtn () {
       proxy.$message.success(res.msg);
       openDialog.value = false;
     })
+  } else if (dateType.value === "transfer") {
+    const queryParams = {
+      comment: approvalForm.value.comment,
+      copyUserIds: approvalForm.value.copyUser.length ? approvalForm.value.copyUser.map(user => user.userId).join(',') : '',
+      nextUserIds: approvalForm.value.nextUser.length ? approvalForm.value.nextUser.map(user => user.userId).join(',') : '',
+      procInsId: approvalForm.value.procInsId,
+      targetKey: "",
+      usersId: approvalForm.value.transferUser.length ? approvalForm.value.transferUser.map(user => user.userId).join(',') : '',
+      taskId: approvalForm.value.taskId,
+      vars: approvalForm.value.vars
+    }
+    transferForm(queryParams).then(res => {
+      proxy.$message.success(res.msg);
+      openDialog.value = false;
+    })
   }
   openDialog.value = false
 }
@@ -240,7 +255,17 @@ function handleReturn () {
   })
 }
 function handleReject () {
-  rejectForm().then(res => {
+  const queryParams = {
+    comment: approvalForm.value.comment,
+    copyUserIds: approvalForm.value.copyUser.length ? approvalForm.value.copyUser.map(user => user.userId).join(',') : '',
+    nextUserIds: approvalForm.value.nextUser.length ? approvalForm.value.nextUser.map(user => user.userId).join(',') : '',
+    procInsId: approvalForm.value.procInsId,
+    targetKey: "",
+    taskId: approvalForm.value.taskId,
+    vars: approvalForm.value.vars,
+    values: null
+  }
+  rejectForm(queryParams).then(res => {
     if (res.code === 200) {
       proxy.$message({
         message: '拒绝成功',
