@@ -18,7 +18,7 @@ public class WfTaskVo implements Serializable {
      * 流程类型标识，用于区分不同场景的流程：
      * OWn - 我发起的流程
      * COPY - 抄送我的流程
-     * DELEGATE - 委派给我的流程
+     * DELEGATE - 加签给我的流程
      * TRANSFER - 转交给我的流程
      * TODO - 待办流程
      * DONE - 已办流程

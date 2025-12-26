@@ -479,16 +479,16 @@ public class WfTaskServiceImpl extends FlowServiceFactory implements IWfTaskServ
 
     /**
      *
-     * 委派任务
-     * 将当前任务委派给其他用户处理，原处理人成为任务的所有者
+     * 加签任务
+     * 将当前任务加签给其他用户处理，原处理人成为任务的所有者
      *
-     * @param bo 任务业务对象，包含任务ID、被委派用户ID、委派意见等信息
-     * @throws ServiceException 当委派操作失败时抛出，包括任务不存在、用户不存在等情况
+     * @param bo 任务业务对象，包含任务ID、被加签用户ID、加签意见等信息
+     * @throws ServiceException 当加签操作失败时抛出，包括任务不存在、用户不存在等情况
      */
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void delegateTask(WfTaskBo bo) {
-        log.info("开始委派任务，任务ID: {}, 委派给用户ID: {}", bo.getTaskId(), bo.getUserId());
+        log.info("开始加签任务，任务ID: {}, 加签给用户ID: {}", bo.getTaskId(), bo.getUsersId());
 
         try {
             // 1. 参数验证
@@ -496,19 +496,19 @@ public class WfTaskServiceImpl extends FlowServiceFactory implements IWfTaskServ
 
             // 2. 查询并验证相关数据
             Task task = queryAndValidateTask(bo.getTaskId());
-            SysUser targetUser = queryAndValidateUser(bo.getUserId());
+            SysUser targetUser = queryAndValidateUser(bo.getUsersId());
 
-            // 3. 执行委派操作
+            // 3. 执行加签操作
             performDelegateOperation(bo, task, targetUser);
 
-            log.info("任务委派成功，任务ID: {}, 原处理人: {}, 新处理人: {}",
-                    bo.getTaskId(), TaskUtils.getUserId(), bo.getUserId());
+            log.info("任务加签成功，任务ID: {}, 原处理人: {}, 新处理人: {}",
+                    bo.getTaskId(), TaskUtils.getUserId(), bo.getUsersId());
 
         } catch (ServiceException e) {
-            log.error("任务委派业务异常，任务ID: {}, 目标用户ID: {}", bo.getTaskId(), bo.getUserId(), e);
+            log.error("任务加签业务异常，任务ID: {}, 目标用户ID: {}", bo.getTaskId(), bo.getUsersId(), e);
             throw e;
         } catch (Exception e) {
-            log.error("任务委派系统异常，任务ID: {}, 目标用户ID: {}", bo.getTaskId(), bo.getUserId(), e);
+            log.error("任务加签系统异常，任务ID: {}, 目标用户ID: {}", bo.getTaskId(), bo.getUsersId(), e);
             throw new ServiceException("任务委派失败: " + e.getMessage());
         }
     }
@@ -526,13 +526,13 @@ public class WfTaskServiceImpl extends FlowServiceFactory implements IWfTaskServ
         if (StringUtils.isBlank(bo.getTaskId())) {
             throw new ServiceException("任务ID不能为空");
         }
-        if (StringUtils.isBlank(bo.getUserId())) {
+        if (StringUtils.isBlank(bo.getUsersId())) {
             throw new ServiceException("被委派用户ID不能为空");
         }
 
         // 检查是否将任务委派给自己
         String currentUserId = TaskUtils.getUserId();
-        if (StringUtils.equals(bo.getUserId(), currentUserId)) {
+        if (StringUtils.equals(bo.getUsersId(), currentUserId)) {
             throw new ServiceException("不能将任务委派给自己");
         }
     }
@@ -602,8 +602,8 @@ public class WfTaskServiceImpl extends FlowServiceFactory implements IWfTaskServ
         log.debug("已设置任务所有者: {}", currentUserId);
 
         // 执行委派操作
-        taskService.delegateTask(bo.getTaskId(), bo.getUserId());
-        log.debug("已执行委派，新处理人: {}", bo.getUserId());
+        taskService.delegateTask(bo.getTaskId(), bo.getUsersId());
+        log.debug("已执行委派，新处理人: {}", bo.getUsersId());
 
         // 设置任务节点名称
         bo.setTaskName(task.getName());

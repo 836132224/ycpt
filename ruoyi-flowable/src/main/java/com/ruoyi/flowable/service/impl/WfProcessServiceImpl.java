@@ -2,6 +2,8 @@ package com.ruoyi.flowable.service.impl;
 
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.convert.Convert;
+import cn.hutool.core.date.BetweenFormatter;
+import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.util.ObjectUtil;
 import com.ruoyi.common.core.domain.entity.SysDept;
 import com.ruoyi.common.core.domain.entity.SysRole;
@@ -13,9 +15,11 @@ import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.common.utils.SecurityUtils;
 import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.flowable.common.constant.ProcessConstants;
+import com.ruoyi.flowable.common.constant.TaskConstants;
 import com.ruoyi.flowable.common.enums.ProcessStatus;
 import com.ruoyi.flowable.core.domain.ProcessQuery;
 import com.ruoyi.flowable.domain.WfDefinitionVo;
+import com.ruoyi.flowable.domain.WfProcNodeVo;
 import com.ruoyi.flowable.domain.WfTaskVo;
 import com.ruoyi.flowable.factory.FlowServiceFactory;
 import com.ruoyi.flowable.mapper.WfCopyMapper;
@@ -24,18 +28,23 @@ import com.ruoyi.flowable.service.IWfTaskService;
 import com.ruoyi.flowable.utils.ProcessUtils;
 import com.ruoyi.flowable.utils.TaskUtils;
 import com.ruoyi.system.service.ISysDeptService;
+import com.ruoyi.system.service.ISysRoleService;
 import com.ruoyi.system.service.ISysUserService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowable.bpmn.constants.BpmnXMLConstants;
+import org.flowable.engine.history.HistoricActivityInstance;
 import org.flowable.engine.history.HistoricProcessInstance;
 import org.flowable.engine.history.HistoricProcessInstanceQuery;
 import org.flowable.engine.repository.Deployment;
 import org.flowable.engine.repository.ProcessDefinition;
 import org.flowable.engine.repository.ProcessDefinitionQuery;
 import org.flowable.engine.runtime.ProcessInstance;
+import org.flowable.engine.task.Comment;
+import org.flowable.identitylink.api.history.HistoricIdentityLink;
 import org.flowable.task.api.Task;
 import org.flowable.task.api.TaskQuery;
+import org.flowable.task.api.history.HistoricTaskInstance;
 import org.flowable.variable.api.history.HistoricVariableInstance;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -55,6 +64,7 @@ public class WfProcessServiceImpl extends FlowServiceFactory implements IWfProce
     private final ISysUserService userService;
     private final ISysDeptService deptService;
     private final WfCopyMapper wfCopyMapper;
+    private final ISysRoleService roleService;
     /**
      * 流程定义列表
      *
@@ -130,7 +140,7 @@ public class WfProcessServiceImpl extends FlowServiceFactory implements IWfProce
 
     /**
      * 查询用户相关的综合流程列表
-     * 包含：我发起的、抄送我的、委派给我的、转交给我以及我有权限的所有流程数据
+     * 包含：我发起的、抄送我的、加签给我的、转交给我以及我有权限的所有流程数据
      *
      * @param processQuery 流程查询条件，包含分页和筛选参数
      * @return 用户相关的综合流程列表，按类型分类
@@ -150,7 +160,7 @@ public class WfProcessServiceImpl extends FlowServiceFactory implements IWfProce
 //            List<WfTaskVo> copyProcessList = getCopyProcesses(processQuery);
 //            log.info("查询到抄送我的流程数量: {}", copyProcessList.size());
 
-            // 3. 查询待办流程（包含委派和转交）
+            // 3. 查询待办流程（包含加签和转交）
             List<WfTaskVo> todoProcessList = getTodoProcesses(processQuery);
             log.info("查询到待办流程数量: {}", todoProcessList.size());
 
@@ -268,12 +278,12 @@ public class WfProcessServiceImpl extends FlowServiceFactory implements IWfProce
     }
 
     /**
-     * 查询待办流程（包含委派和转交）
+     * 查询待办流程（包含加签和转交）
      */
     private List<WfTaskVo> getTodoProcesses(ProcessQuery processQuery) {
         List<WfTaskVo> todoProcessList = selectPageTodoProcessList(processQuery);
 
-        // 标记流程类型为待办（包含委派和转交的任务都会在待办列表中，通过assignee可以区分）
+        // 标记流程类型为待办（包含加签和转交的任务都会在待办列表中，通过assignee可以区分）
         todoProcessList.forEach(task -> {
             if (task.getAssigneeId() != null && task.getAssigneeId().equals(TaskUtils.getUserId())) {
                 task.setFlowType("TODO");
@@ -985,6 +995,121 @@ public class WfProcessServiceImpl extends FlowServiceFactory implements IWfProce
             log.error("验证并启动流程时发生未知错误: {}", processDefId, e);
             throw new ServiceException("流程启动失败: " + e.getMessage());
         }
+    }
+
+
+
+    @Override
+    public List<WfProcNodeVo> queryProcessDetail(String procInsId, String taskId) {
+
+        // 获取流程实例
+        HistoricProcessInstance historicProcIns = historyService.createHistoricProcessInstanceQuery()
+                .processInstanceId(procInsId)
+                .includeProcessVariables()
+                .singleResult();
+        if (StringUtils.isNotBlank(taskId)) {
+            HistoricTaskInstance taskIns = historyService.createHistoricTaskInstanceQuery()
+                    .taskId(taskId)
+                    .includeIdentityLinks()
+                    .includeProcessVariables()
+                    .includeTaskLocalVariables()
+                    .singleResult();
+            if (taskIns == null) {
+                throw new ServiceException("没有可办理的任务！");
+            }
+        }
+        List<WfProcNodeVo> detailVo =historyProcNodeList(historicProcIns);
+
+
+        return detailVo;
+    }
+
+    private List<WfProcNodeVo> historyProcNodeList(HistoricProcessInstance historicProcIns) {
+        String procInsId = historicProcIns.getId();
+        List<HistoricActivityInstance> historicActivityInstanceList =  historyService.createHistoricActivityInstanceQuery()
+                .processInstanceId(procInsId)
+                .activityTypes(CollUtil.newHashSet(BpmnXMLConstants.ELEMENT_EVENT_START, BpmnXMLConstants.ELEMENT_EVENT_END, BpmnXMLConstants.ELEMENT_TASK_USER))
+                .orderByHistoricActivityInstanceStartTime().desc()
+                .orderByHistoricActivityInstanceEndTime().desc()
+                .list();
+
+        List<Comment> commentList = taskService.getProcessInstanceComments(procInsId);
+
+        List<WfProcNodeVo> elementVoList = new ArrayList<>();
+        for (HistoricActivityInstance activityInstance : historicActivityInstanceList) {
+            WfProcNodeVo elementVo = new WfProcNodeVo();
+            elementVo.setProcDefId(activityInstance.getProcessDefinitionId());
+            elementVo.setActivityId(activityInstance.getActivityId());
+            elementVo.setActivityName(activityInstance.getActivityName());
+            elementVo.setActivityType(activityInstance.getActivityType());
+            elementVo.setCreateTime(activityInstance.getStartTime());
+            elementVo.setEndTime(activityInstance.getEndTime());
+            if (ObjectUtil.isNotNull(activityInstance.getDurationInMillis())) {
+                elementVo.setDuration(DateUtil.formatBetween(activityInstance.getDurationInMillis(), BetweenFormatter.Level.SECOND));
+            }
+
+            if (BpmnXMLConstants.ELEMENT_EVENT_START.equals(activityInstance.getActivityType())) {
+                if (ObjectUtil.isNotNull(historicProcIns)) {
+                    String userId = historicProcIns.getStartUserId();
+                    SysUser sysUser = userService.selectUserById(userId);
+                    String nickName =sysUser.getNickName();
+                    if (nickName != null) {
+                        elementVo.setAssigneeId(userId);
+                        elementVo.setAssigneeName(nickName);
+                    }
+                }
+            } else if (BpmnXMLConstants.ELEMENT_TASK_USER.equals(activityInstance.getActivityType())) {
+                if (StringUtils.isNotBlank(activityInstance.getAssignee())) {
+                    String userId = activityInstance.getAssignee();
+                    SysUser sysUser = userService.selectUserById(userId);
+                    String nickName =sysUser.getNickName();
+
+                    elementVo.setAssigneeId(userId);
+                    elementVo.setAssigneeName(nickName);
+                }
+                // 展示审批人员
+                List<HistoricIdentityLink> linksForTask = historyService.getHistoricIdentityLinksForTask(activityInstance.getTaskId());
+                StringBuilder stringBuilder = new StringBuilder();
+                for (HistoricIdentityLink identityLink : linksForTask) {
+                    if ("candidate".equals(identityLink.getType())) {
+                        if (StringUtils.isNotBlank(identityLink.getUserId())) {
+                            String userId = identityLink.getUserId();
+                            SysUser sysUser = userService.selectUserById(userId);
+                            String nickName =sysUser.getNickName();
+
+                            stringBuilder.append(nickName).append(",");
+                        }
+                        if (StringUtils.isNotBlank(identityLink.getGroupId())) {
+                            if (identityLink.getGroupId().startsWith(TaskConstants.ROLE_GROUP_PREFIX)) {
+                                String roleId = StringUtils.stripStart(identityLink.getGroupId(), TaskConstants.ROLE_GROUP_PREFIX);
+                                SysRole role = roleService.selectRoleById(Long.valueOf(roleId));
+                                stringBuilder.append(role.getRoleName()).append(",");
+                            } else if (identityLink.getGroupId().startsWith(TaskConstants.DEPT_GROUP_PREFIX)) {
+                                String deptId = StringUtils.stripStart(identityLink.getGroupId(), TaskConstants.DEPT_GROUP_PREFIX);
+                                SysDept dept = deptService.selectDeptById(deptId);
+                                stringBuilder.append(dept.getDeptName()).append(",");
+                            }
+                        }
+                    }
+                }
+                if (StringUtils.isNotBlank(stringBuilder)) {
+                    elementVo.setCandidate(stringBuilder.substring(0, stringBuilder.length() - 1));
+                }
+                // 获取意见评论内容
+                if (CollUtil.isNotEmpty(commentList)) {
+                    List<Comment> comments = new ArrayList<>();
+                    for (Comment comment : commentList) {
+
+                        if (comment.getTaskId().equals(activityInstance.getTaskId())) {
+                            comments.add(comment);
+                        }
+                    }
+                    elementVo.setCommentList(comments);
+                }
+            }
+            elementVoList.add(elementVo);
+        }
+        return elementVoList;
     }
 
 

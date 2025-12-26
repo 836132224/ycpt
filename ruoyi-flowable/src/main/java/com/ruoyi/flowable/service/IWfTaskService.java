@@ -69,11 +69,11 @@ public interface IWfTaskService {
     void unClaim(WfTaskBo bo);
 
     /**
-     * 委派任务
-     * 将当前任务委派给其他用户处理，原处理人成为任务的所有者
+     * 加签任务
+     * 将当前任务加签给其他用户处理，原处理人成为任务的所有者
      *
-     * @param bo 任务业务对象，包含任务ID、被委派用户ID、委派意见等信息
-     * @throws ServiceException 当委派操作失败时抛出，包括任务不存在、用户不存在等情况
+     * @param bo 任务业务对象，包含任务ID、被加签用户ID、加签意见等信息
+     * @throws ServiceException 当加签操作失败时抛出，包括任务不存在、用户不存在等情况
      */
     void delegateTask(WfTaskBo bo);
 

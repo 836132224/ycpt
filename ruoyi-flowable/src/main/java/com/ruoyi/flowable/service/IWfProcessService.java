@@ -3,6 +3,7 @@ package com.ruoyi.flowable.service;
 
 import com.ruoyi.flowable.core.domain.ProcessQuery;
 import com.ruoyi.flowable.domain.WfDefinitionVo;
+import com.ruoyi.flowable.domain.WfProcNodeVo;
 import com.ruoyi.flowable.domain.WfTaskVo;
 
 import java.util.List;
@@ -33,7 +34,7 @@ public interface IWfProcessService {
 
     /**
      * 查询用户相关的综合流程列表
-     * 包含：我发起的、抄送我的、委派给我的、转交给我以及我有权限的所有流程数据
+     * 包含：我发起的、抄送我的、加签给我的、转交给我以及我有权限的所有流程数据
      *
      * @param processQuery 流程查询条件，包含分页和筛选参数
      * @return 用户相关的综合流程列表，按类型分类
@@ -57,6 +58,14 @@ public interface IWfProcessService {
      * @return 流程实例ID，成功时返回实例ID，失败时返回错误信息
      */
     String validateAndStartProcess(String processDefId, Map<String, Object> variables);
+
+
+    /**
+     * 查询流程任务详情信息
+     * @param procInsId 流程实例ID
+     * @param taskId 任务ID
+     */
+    List<WfProcNodeVo> queryProcessDetail(String procInsId, String taskId);
 
 
 

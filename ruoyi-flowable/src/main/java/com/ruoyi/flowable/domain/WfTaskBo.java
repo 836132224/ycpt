@@ -23,6 +23,7 @@ public class WfTaskBo {
      * 用户Id
      */
     private String userId;
+    private String usersId;
     /**
      * 任务意见
      */

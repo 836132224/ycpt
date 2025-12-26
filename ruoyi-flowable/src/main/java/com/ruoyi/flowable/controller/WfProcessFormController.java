@@ -6,6 +6,7 @@ import com.ruoyi.common.core.page.TableDataInfo;
 import com.ruoyi.common.exception.ServiceException;
 import com.ruoyi.flowable.core.domain.ProcessQuery;
 import com.ruoyi.flowable.domain.WfDefinitionVo;
+import com.ruoyi.flowable.domain.WfProcNodeVo;
 import com.ruoyi.flowable.domain.WfTaskBo;
 import com.ruoyi.flowable.domain.WfTaskVo;
 import com.ruoyi.flowable.service.IWfProcessService;
@@ -72,7 +73,7 @@ public class WfProcessFormController extends BaseController {
 
     /**
      * 查询用户相关的综合流程列表
-     * 获取当前用户所有相关的流程数据，包含：我发起的、抄送我的、委派给我的、转交给我的以及我有权限处理的流程
+     * 获取当前用户所有相关的流程数据，包含：我发起的、抄送我的、加签给我的、转交给我的以及我有权限处理的流程
      *
      * @param processQuery 流程查询条件，支持分页和条件筛选
      * @return 用户相关的综合流程列表数据（含分页信息）
@@ -273,37 +274,37 @@ public class WfProcessFormController extends BaseController {
 
     /**
      *
-     * 委派任务
-     * 将当前任务委派给其他用户处理，原处理人保持对任务的所有权
+     * 加签任务
+     * 将当前任务加签给其他用户处理，原处理人保持对任务的所有权
      *
-     * @param bo 任务业务对象，包含任务ID、被委派用户ID、委派意见等信息
+     * @param bo 任务业务对象，包含任务ID、被加签用户ID、加签意见等信息
      * @return 操作结果，成功返回成功信息，失败返回错误信息
-     * @apiNote 委派操作需满足：1) 任务存在且未挂起 2) 被委派用户存在 3) 不能委派给自己
+     * @apiNote 加签操作需满足：1) 任务存在且未挂起 2) 被加签用户存在 3) 不能加签给自己
      */
     @PostMapping(value = "/delegate")
     public AjaxResult delegate(@RequestBody @Validated WfTaskBo bo) {
-        log.info("开始处理任务委派请求，任务ID: {}, 委派给用户ID: {}", bo.getTaskId(), bo.getUserId());
+        log.info("开始处理任务加签请求，任务ID: {}, 加签给用户ID: {}", bo.getTaskId(), bo.getUsersId());
 
         if (bo.getTaskId() == null || bo.getTaskId().trim().isEmpty()) {
-            log.warn("任务委派失败：任务ID不能为空");
+            log.warn("任务加签失败：任务ID不能为空");
             return AjaxResult.error("任务ID不能为空");
         }
 
-        if (bo.getUserId() == null || bo.getUserId().trim().isEmpty()) {
-            log.warn("任务委派失败：被委派用户ID不能为空");
-            return AjaxResult.error("被委派用户ID不能为空");
+        if (bo.getUsersId() == null || bo.getUsersId().trim().isEmpty()) {
+            log.warn("任务加签失败：被加签用户ID不能为空");
+            return AjaxResult.error("被加签用户ID不能为空");
         }
 
-        // 检查是否将任务委派给自己
+        // 检查是否将任务加签给自己
         String currentUserId = TaskUtils.getUserId();
-        if (StringUtils.equals(bo.getUserId(), currentUserId)) {
-            log.warn("任务委派失败：不能将任务委派给自己");
-            return AjaxResult.error("不能将任务委派给自己");
+        if (StringUtils.equals(bo.getUsersId(), currentUserId)) {
+            log.warn("任务加签失败：不能将任务加签给自己");
+            return AjaxResult.error("不能将任务加签给自己");
         }
 
         try {
             flowTaskService.delegateTask(bo);
-            log.info("任务委派操作成功，任务ID: {}", bo.getTaskId());
+            log.info("任务加签操作成功，任务ID: {}", bo.getTaskId());
             return AjaxResult.success("任务委派成功");
         } catch (ServiceException e) {
             log.error("任务委派业务异常，任务ID: {}", bo.getTaskId(), e);
@@ -451,6 +452,14 @@ public class WfProcessFormController extends BaseController {
                      bo.getTaskId(), e.getMessage(), e);
             return AjaxResult.error("系统内部错误，请稍后重试");
         }
+    }
+
+
+
+    @GetMapping("/detail")
+    public AjaxResult detail(String procInsId, String taskId) {
+        List<WfProcNodeVo> wfProcNodeVo = wfProcessService.queryProcessDetail(procInsId, taskId);
+        return AjaxResult.success(wfProcNodeVo);
     }
 
 
