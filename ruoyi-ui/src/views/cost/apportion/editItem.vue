@@ -9,7 +9,7 @@
         v-if="mainItemInfo?.costEstimationProductList?.[0].scene == 2">拒绝</el-button>
     </div> -->
   <div v-loading="loading" style="padding-bottom: 20px">
-    <ApprovalDetails>
+    <ApprovalDetails v-model:approvalInfo="mainItemInfo" v-model:pageType="route.query.pageType">
       <template #approvalDetails>
         <div style="max-height: 80vh;overflow-y: auto;overflow-x: hidden;">
           <el-row :gutter="20">
@@ -282,6 +282,7 @@ import "splitpanes/dist/splitpanes.css"
 import { getApprovalDetail, getHistoricalCostNoPage, yumiApproval, zyxApproval } from "@/api/cost/historical.js";
 import imgLists from "../componts/imgLists.vue";
 import { parseTime } from "@/utils/ruoyi.js";
+import { ro } from 'element-plus/es/locales.mjs';
 const { proxy } = getCurrentInstance();
 const { scene, subject } = proxy.useDict("scene", "subject");
 const appStore = useAppStore()

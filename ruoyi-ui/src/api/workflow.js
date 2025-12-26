@@ -50,3 +50,13 @@ export function returnForm(data) {
     data
   })
 }
+
+// /workflow/process/form/returnList
+// 退回任务列表
+export function returnList(data) {
+  return request({
+    url: '/workflow/process/form/returnList',
+    method: 'post',
+    data
+  })
+}
