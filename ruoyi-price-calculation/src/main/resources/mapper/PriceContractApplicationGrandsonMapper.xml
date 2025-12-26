@@ -119,6 +119,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         pcas.incentive_ratio as incentiveRatio, -- 配置比例
         pcas.rebate_method as rebateMethod, -- 返利方式
         pcas.rebate_goods_ratio as rebateGoodsRatio, -- 返货比例
+        pcas.annual_rebate_rate as annualRebateRate, -- 年框货返比例
         pcas.rebate_cash_amount as rebateCashAmount, -- 返现金额
         pcas.applied_terminal_policy as appliedTerminalPolicy, -- 申请终端销售政策
         pcas.supply_floor_price as supplyFloorPrice, -- 供货底价
