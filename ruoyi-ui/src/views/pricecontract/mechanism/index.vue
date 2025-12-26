@@ -180,6 +180,7 @@
 <script setup name="Mechanism">
 import { getDetail, calculate, updateDetail, getCustomerList } from '@/api/mechanism'
 import { listMain, getMain, delMain, addMain, updateMain } from "@/api/pricecontract/main";
+import { listMapping } from "@/api/pricegrossprotect/pricegrossprotect.js";
 import mechanismCSKA from "@/views/pricecontract/compents/mechanismCSKA.vue";
 import mechanismDistribu from "@/views/pricecontract/compents/mechanismDistribu.vue";
 import mechanismJD from "@/views/pricecontract/compents/mechanismJD.vue";
@@ -314,8 +315,8 @@ const allColumns = [
     formatter: (v) => Number(v * 100)?.toFixed(1) + '%'
   },
   {
-     label: '年框货返比例', prop: 'annualRebateRate', visible: { 2: false, 3: false, 1: true },
-     formatter: (v) => Number(v * 100)?.toFixed(1) + '%'
+    label: '年框货返比例', prop: 'annualRebateRate', visible: { 2: false, 3: false, 1: true },
+    formatter: (v) => Number(v * 100)?.toFixed(1) + '%'
   },
   {
     label: '返现金额', prop: 'rebateCashAmount', visible: { 2: false, 3: false, 1: true },
@@ -661,6 +662,20 @@ function getInfo (id, handleType) {
             // 清空毛利率评估结果字段
             grossMarginEvaluation: null,
           }))
+        }
+      })
+      mechanismList.value.forEach(async child => {
+        if (res.rows[0].channel == '1') {
+          child.channelPartnerGrossMarginGuarantee = 0
+        } else if (res.rows[0].channel == '3') {
+          const channelPartner = await listMapping({ pageNum: 1, pageSize: 10, customerName: child.customerName })
+          if (channelPartner.rows.length > 0) {
+            child.distributorGrossMarginGuarantee = channelPartner.rows[0].dealerGrossPercent
+            child.channelPartnerGrossMarginGuarantee = channelPartner.rows[0].channelGrossPercent
+          } else {
+            child.channelPartnerGrossMarginGuarantee = 0
+            child.distributorGrossMarginGuarantee = 0
+          }
         }
       })
     } else {
