@@ -303,11 +303,11 @@ const allColumns = [
     formatter: (v) => Number(v * 100)?.toFixed(1) + '%'
   },
   {
-    label: '配赠类型', info: 'incentiveType', prop: 'parent_incentiveType', width: '100px', visible: { 2: false, 3: true, 1: false },
+    label: '配赠类型', info: 'incentiveType', prop: 'parent_incentiveType', width: '100px', visible: { 2: false, 3: true, 1: true },
     formatter: (v) => offline_gift_type.value.find(item => item.value == v)?.label
   },
   {
-    label: '配赠比例', width: '100px', info: 'incentiveRatio', prop: 'parent_incentiveRatio', visible: { 2: false, 3: true, 1: false },
+    label: '配赠比例', width: '100px', info: 'incentiveRatio', prop: 'parent_incentiveRatio', visible: { 2: false, 3: true, 1: true },
     formatter: (v) => Number(v * 100)?.toFixed(1) + '%'
   },
   {
