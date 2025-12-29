@@ -456,10 +456,53 @@ public class WfProcessFormController extends BaseController {
 
 
 
+    /**
+     * 查询流程实例详情和节点信息
+     *
+     * 功能描述：
+     * 1. 获取指定流程实例的完整节点信息
+     * 2. 包括当前任务节点、历史节点和未来待处理节点
+     * 3. 显示每个节点的状态、处理人、处理时间等详细信息
+     *
+     * 业务场景：
+     * - 流程跟踪：查看流程执行进度
+     * - 任务处理：了解当前任务上下文
+     * - 审计追溯：查看历史审批记录
+     *
+     * @param procInsId 流程实例ID，必需的路径参数，标识要查询的流程实例
+     * @param taskId 任务ID，可选的查询参数，用于高亮显示当前任务节点
+     * @return 流程节点信息列表，包含所有节点的详细信息
+     * @see IWfProcessService#queryProcessDetail(String, String)
+     */
     @GetMapping("/detail")
-    public AjaxResult detail(String procInsId, String taskId) {
-        List<WfProcNodeVo> wfProcNodeVo = wfProcessService.queryProcessDetail(procInsId, taskId);
-        return AjaxResult.success(wfProcNodeVo);
+    public AjaxResult detail(
+            @RequestParam(value = "procInsId") String procInsId,
+            @RequestParam(value = "taskId", required = false) String taskId) {
+
+        log.info("【流程详情查询】开始处理请求，流程实例ID: {}, 任务ID: {}", procInsId, taskId);
+
+        try {
+            // 1. 参数验证
+            if (StringUtils.isBlank(procInsId)) {
+                log.warn("【参数验证失败】流程实例ID不能为空");
+                return AjaxResult.error("流程实例ID不能为空");
+            }
+            log.debug("【参数验证通过】开始查询流程详情");
+            // 2. 调用服务层查询流程详情
+            List<WfProcNodeVo> wfProcNodeVo = wfProcessService.queryProcessDetail(procInsId, taskId);
+
+            // 3. 返回查询结果
+            return AjaxResult.success("查询成功", wfProcNodeVo);
+        } catch (ServiceException e) {
+            log.error("【业务异常】流程详情查询失败，流程实例ID: {}, 原因: {}",
+                     procInsId, e.getMessage(), e);
+            return AjaxResult.error(e.getMessage());
+
+        } catch (Exception e) {
+            log.error("【系统异常】流程详情查询发生未知错误，流程实例ID: {}, 异常信息: {}",
+                     procInsId, e.getMessage(), e);
+            return AjaxResult.error("系统内部错误，请稍后重试");
+        }
     }
 
 

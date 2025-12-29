@@ -999,29 +999,96 @@ public class WfProcessServiceImpl extends FlowServiceFactory implements IWfProce
 
 
 
+    /**
+     * 查询流程实例的详细节点信息
+     *
+     * 功能描述：
+     * 1. 获取指定流程实例的完整历史信息
+     * 2. 可选地验证指定任务的有效性
+     * 3. 构建流程节点详情列表
+     * 4. 返回包含节点状态、处理人、时间等信息的视图对象列表
+     *
+     * 核心步骤：
+     * - 查询流程实例历史信息（包含流程变量）
+     * - 如果提供了任务ID，验证任务是否存在
+     * - 调用历史节点列表构建方法生成详情视图
+     *
+     * 业务场景：
+     * - 流程详情页面展示
+     * - 审批历史查看
+     * - 流程审计和追溯
+     *
+     * @param procInsId 流程实例ID，必需参数，用于标识要查询的流程实例
+     * @param taskId 任务ID，可选参数，用于验证特定任务的有效性
+     * @return 流程节点详情视图对象列表，包含每个节点的完整信息
+     * @throws ServiceException 当流程实例不存在或任务验证失败时抛出
+     * @see #historyProcNodeList(HistoricProcessInstance)
+     */
     @Override
     public List<WfProcNodeVo> queryProcessDetail(String procInsId, String taskId) {
+        log.info("【流程详情查询】开始处理，流程实例ID: {}, 任务ID: {}", procInsId, taskId);
 
-        // 获取流程实例
-        HistoricProcessInstance historicProcIns = historyService.createHistoricProcessInstanceQuery()
-                .processInstanceId(procInsId)
-                .includeProcessVariables()
-                .singleResult();
-        if (StringUtils.isNotBlank(taskId)) {
-            HistoricTaskInstance taskIns = historyService.createHistoricTaskInstanceQuery()
-                    .taskId(taskId)
-                    .includeIdentityLinks()
-                    .includeProcessVariables()
-                    .includeTaskLocalVariables()
-                    .singleResult();
-            if (taskIns == null) {
-                throw new ServiceException("没有可办理的任务！");
+        try {
+            // 1. 参数验证
+            if (StringUtils.isBlank(procInsId)) {
+                throw new ServiceException("流程实例ID不能为空");
             }
+
+            log.debug("【参数验证通过】开始查询流程实例信息");
+
+            // 2. 查询流程实例历史信息
+            HistoricProcessInstance historicProcIns = historyService.createHistoricProcessInstanceQuery()
+                    .processInstanceId(procInsId)
+                    .includeProcessVariables()  // 包含流程变量，用于后续处理
+                    .singleResult();
+
+            if (historicProcIns == null) {
+                log.warn("【查询失败】流程实例不存在，ID: {}", procInsId);
+                throw new ServiceException("流程实例不存在或已删除");
+            }
+
+            log.debug("【流程实例查询成功】流程定义ID: {}, 流程状态: {}",
+                     historicProcIns.getProcessDefinitionId(), historicProcIns.getEndTime() != null ? "已完成" : "进行中");
+
+            // 3. 如果提供了任务ID，验证任务有效性
+            if (StringUtils.isNotBlank(taskId)) {
+                log.debug("【任务验证】开始验证任务有效性，任务ID: {}", taskId);
+
+                HistoricTaskInstance taskIns = historyService.createHistoricTaskInstanceQuery()
+                        .taskId(taskId)
+                        .includeIdentityLinks()        // 包含身份链接信息
+                        .includeProcessVariables()     // 包含流程变量
+                        .includeTaskLocalVariables()   // 包含任务局部变量
+                        .singleResult();
+
+                if (taskIns == null) {
+                    log.warn("【任务验证失败】任务不存在，任务ID: {}", taskId);
+                    throw new ServiceException("指定的任务不存在");
+                }
+
+                // 验证任务是否属于当前流程实例
+                if (!procInsId.equals(taskIns.getProcessInstanceId())) {
+                    log.warn("【任务验证失败】任务不属于当前流程实例，任务ID: {}, 流程实例ID: {}",
+                            taskId, taskIns.getProcessInstanceId());
+                    throw new ServiceException("任务不属于当前流程实例");
+                }
+
+                log.debug("【任务验证成功】任务名称: {}, 处理人: {}",
+                         taskIns.getName(), taskIns.getAssignee());
+            }
+
+            // 4. 构建流程节点详情列表
+            log.debug("【开始构建节点详情】调用historyProcNodeList方法");
+            List<WfProcNodeVo> detailVo = historyProcNodeList(historicProcIns);
+            return detailVo;
+
+        } catch (ServiceException e) {
+            log.error("【业务异常】流程详情查询失败，流程实例ID: {}, 原因: {}", procInsId, e.getMessage(), e);
+            throw e;
+        } catch (Exception e) {
+            log.error("【系统异常】流程详情查询发生错误，流程实例ID: {}, 异常信息: {}", procInsId, e.getMessage(), e);
+            throw new ServiceException("查询流程详情失败: " + e.getMessage());
         }
-        List<WfProcNodeVo> detailVo =historyProcNodeList(historicProcIns);
-
-
-        return detailVo;
     }
 
     private List<WfProcNodeVo> historyProcNodeList(HistoricProcessInstance historicProcIns) {
