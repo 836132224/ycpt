@@ -69,6 +69,15 @@
               </el-input>
             </el-form-item>
           </el-col>
+          <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="12">
+            <el-form-item label="年框货返比例" prop="annualRebateRate">
+              <el-input v-model.trim="form.annualRebateRate" placeholder="请输入年框货返比例" type="number" :min="0" :max="100">
+                <template #suffix>
+                  %
+                </template>
+              </el-input>
+            </el-form-item>
+          </el-col>
           <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="12"
             v-if="form.rebateMethod == '2' || form.rebateMethod == '4'">
             <el-form-item label="返现金额" prop="rebateCashAmount">
@@ -92,7 +101,7 @@
           <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="12">
             <el-form-item label="渠道商毛保比例" prop="channelPartnerGrossMarginGuarantee">
               <el-input v-model.trim="form.channelPartnerGrossMarginGuarantee" placeholder="请输入渠道商毛保比例" type="number"
-                :min="0" :max="100">
+                :min="0" :max="100" disabled>
                 <template #suffix>
                   %
                 </template>
@@ -109,9 +118,13 @@
             </el-form-item>
           </el-col>
           <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="12">
-            <el-form-item label="申请终端销售机制-日常" prop="appliedDailyMechanism">
-              <el-input v-model.trim="form.appliedDailyMechanism" placeholder="请输入申请终端销售机制-日常" />
-            </el-form-item>
+            <el-tooltip class="box-item" effect="customized" content="请规范填写销售价值，如“买4盒大水膜赠5片单片大水膜”或“4盒大水膜+5片大片大水膜”"
+              placement="top">
+
+              <el-form-item label="申请终端销售机制-日常" prop="appliedDailyMechanism">
+                <el-input v-model.trim="form.appliedDailyMechanism" placeholder="请输入申请终端销售机制-日常" />
+              </el-form-item>
+            </el-tooltip>
           </el-col>
           <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="12">
             <el-form-item label="申请终端销售价-大促" prop="appliedPromoRetailPrice">
@@ -123,9 +136,13 @@
             </el-form-item>
           </el-col>
           <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="12">
-            <el-form-item label="申请终端销售机制-大促" prop="appliedPromoMechanism">
-              <el-input v-model.trim="form.appliedPromoMechanism" placeholder="请输入申请终端销售机制-大促" />
-            </el-form-item>
+            <el-tooltip class="box-item" effect="customized" content="请规范填写销售价值，如“买4盒大水膜赠5片单片大水膜”或“4盒大水膜+5片大片大水膜”"
+              placement="top">
+
+              <el-form-item label="申请终端销售机制-大促" prop="appliedPromoMechanism">
+                <el-input v-model.trim="form.appliedPromoMechanism" placeholder="请输入申请终端销售机制-大促" />
+              </el-form-item>
+            </el-tooltip>
           </el-col>
           <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="12">
             <el-form-item label="执行开始时间" prop="effectiveStartTime">
@@ -174,6 +191,18 @@ const validateRoi = (rule, value, callback) => {
     callback()
   }
 }
+const validateRoiPrice = (rule, value, callback) => {
+  const regex = /^(?:\d+(?:\.\d{1,2})?)?$/; // 正则表达式，匹配整数或两位小数
+  if (value <= 0) {
+    callback(new Error('请输入大于0的数字'));
+  } else {
+    if (!regex.test(value)) {
+      callback(new Error('只能输入数字格式，小数保留2位'));
+    } else {
+      callback()
+    }
+  }
+}
 const data = reactive({
   rules: {
     customerName: [{ required: true, message: '请输入客户名称', trigger: 'change' }],
@@ -182,15 +211,16 @@ const data = reactive({
     appliedSupplyDiscount: [{ required: true, message: '请输入申请销售折扣', trigger: 'blur' }, { validator: validateRoi, message: '只能输入数字格式，小数保留2位', trigger: 'blur' }],
     rebateMethod: [{ required: true, message: '请输入返利方式', trigger: 'change' }],
     rebateGoodsRatio: [{ required: true, message: '请输入返货比例', trigger: 'blur' }, { validator: validateRoi, message: '只能输入数字格式，小数保留2位', trigger: 'blur' }],
+    annualRebateRate: [{ required: true, message: '请输入年框货返比例', trigger: 'blur' }, { validator: validateRoi, message: '只能输入数字格式，小数保留2位', trigger: 'blur' }],
     rebateCashAmount: [{ required: true, message: '请输入返现金额', trigger: 'blur' }, { validator: validateRoi, message: '只能输入数字格式，小数保留2位', trigger: 'blur' }],
     supplyFloorPrice: [{ required: true, message: '请输入供货底价', trigger: 'blur' }],
     supplyFloorDiscountRate: [{ required: true, message: '请输入供货底价折扣率', trigger: 'blur' }],
     distributorGrossMarginGuarantee: [{ required: true, message: '请输入经销商毛保比例', trigger: 'blur' }, { validator: validateRoi, message: '只能输入数字格式，小数保留2位', trigger: 'blur' }],
-    channelPartnerGrossMarginGuarantee: [{ required: true, message: '请输入渠道商毛保比例', trigger: 'blur' }, { validator: validateRoi, message: '只能输入数字格式，小数保留2位', trigger: 'blur' }],
+    // channelPartnerGrossMarginGuarantee: [{ required: true, message: '请输入渠道商毛保比例', trigger: 'blur' }, { validator: validateRoi, message: '只能输入数字格式，小数保留2位', trigger: 'blur' }],
     minPriceForGmg: [{ required: true, message: '请输入最小价格保障', trigger: 'blur' }],
-    appliedDailyRetailPrice: [{ required: true, message: '请输入申请终端销售价-日常', trigger: 'blur' }, { validator: validateRoi, message: '只能输入数字格式，小数保留2位', trigger: 'blur' }],
+    appliedDailyRetailPrice: [{ required: true, message: '请输入申请终端销售价-日常', trigger: 'blur' }, { validator: validateRoiPrice, message: '只能输入数字格式，小数保留2位', trigger: 'blur' }],
     appliedDailyMechanism: [{ required: true, message: '请输入申请终端销售机制-日常', trigger: 'blur' }],
-    appliedPromoRetailPrice: [{ required: true, message: '请输入申请终端销售价-大促', trigger: 'blur' }, { validator: validateRoi, message: '只能输入数字格式，小数保留2位', trigger: 'blur' }],
+    appliedPromoRetailPrice: [{ required: true, message: '请输入申请终端销售价-大促', trigger: 'blur' }, { validator: validateRoiPrice, message: '只能输入数字格式，小数保留2位', trigger: 'blur' }],
     appliedPromoMechanism: [{ required: true, message: '请输入申请终端销售机制-大促', trigger: 'blur' }],
     effectiveStartTime: [{ required: true, message: '请输入执行开始时间', trigger: 'change' }],
     effectiveEndTime: [{ required: true, message: '请输入执行结束时间', trigger: 'change' }],
@@ -223,12 +253,13 @@ const data = reactive({
     incentiveRatio: null,
     rebateMethod: null,
     rebateGoodsRatio: null,
+    annualRebateRate: null,
     rebateCashAmount: null,
     appliedTerminalPolicy: null,
     supplyFloorPrice: null,
     supplyFloorDiscountRate: null,
     distributorGrossMarginGuarantee: null,
-    channelPartnerGrossMarginGuarantee: null,
+    channelPartnerGrossMarginGuarantee: 0,
     minPriceForGmg: null,
     appliedDailyRetailPrice: null,
     appliedDailyMechanism: null,
@@ -263,8 +294,10 @@ function submitForm () {
         form.value.rebateCashAmount = 0
       }
       form.value.rebateGoodsRatio = form.value.rebateGoodsRatio == 0 ? 0 : Number(form.value.rebateGoodsRatio / 100)
+      form.value.annualRebateRate = form.value.annualRebateRate == 0 ? 0 : Number(form.value.annualRebateRate / 100)
       form.value.distributorGrossMarginGuarantee = Number(form.value.distributorGrossMarginGuarantee / 100)
-      form.value.channelPartnerGrossMarginGuarantee = Number(form.value.channelPartnerGrossMarginGuarantee / 100)
+      // form.value.channelPartnerGrossMarginGuarantee = Number(form.value.channelPartnerGrossMarginGuarantee / 100)
+      form.value.channelPartnerGrossMarginGuarantee = 0
       emits("submitForm", form.value)
     }
   });
@@ -287,12 +320,13 @@ function resetForm () {
     incentiveRatio: null,
     rebateMethod: null,
     rebateGoodsRatio: null,
+    annualRebateRate: null,
     rebateCashAmount: null,
     appliedTerminalPolicy: null,
     supplyFloorPrice: null,
     supplyFloorDiscountRate: null,
     distributorGrossMarginGuarantee: null,
-    channelPartnerGrossMarginGuarantee: null,
+    channelPartnerGrossMarginGuarantee: 0,
     minPriceForGmg: null,
     appliedDailyRetailPrice: null,
     appliedDailyMechanism: null,
@@ -336,6 +370,7 @@ function emiteditDate (val) {
   form.value = Object.assign({}, form.value, val)
   console.log();
   form.value.rebateGoodsRatio = Number(form.value.rebateGoodsRatio * 100).toFixed(1)
+  form.value.annualRebateRate = Number(form.value.annualRebateRate * 100).toFixed(1)
   form.value.distributorGrossMarginGuarantee = Number(form.value.distributorGrossMarginGuarantee * 100).toFixed(1)
   form.value.channelPartnerGrossMarginGuarantee = Number(form.value.channelPartnerGrossMarginGuarantee * 100).toFixed(1)
 }

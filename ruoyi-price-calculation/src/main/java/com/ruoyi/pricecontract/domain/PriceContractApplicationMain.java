@@ -87,11 +87,34 @@ public class PriceContractApplicationMain extends BaseEntity
 
     private String type;
 
+    /** 创建时间 */
+    private String productCode;
+
+    private String productName;
+
+
+
     /** 创建人名称 */
     @Excel(name = "创建人" ,type = Excel.Type.EXPORT,sort =1)
     private String nickName;
 
     private String customerName;
+
+    public String getProductCode() {
+        return productCode;
+    }
+
+    public void setProductCode(String productCode) {
+        this.productCode = productCode;
+    }
+
+    public String getProductName() {
+        return productName;
+    }
+
+    public void setProductName(String productName) {
+        this.productName = productName;
+    }
 
     public String getCustomerName() {
         return customerName;

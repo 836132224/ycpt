@@ -298,6 +298,9 @@ public class PriceContractApplicationGrandson extends BaseEntity
     /** 库存成本 */
     private BigDecimal inventoryCost;
 
+    /** 年框货返比例 */
+    private BigDecimal annualRebateRate;
+
 
     /**
      * 子表字段
@@ -362,6 +365,14 @@ public class PriceContractApplicationGrandson extends BaseEntity
     private String mainDef4;
 
     private String mainDef5;
+
+    public BigDecimal getAnnualRebateRate() {
+        return annualRebateRate;
+    }
+
+    public void setAnnualRebateRate(BigDecimal annualRebateRate) {
+        this.annualRebateRate = annualRebateRate;
+    }
 
     public String getSerialNum() {
         return serialNum;

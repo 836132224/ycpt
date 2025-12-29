@@ -88,6 +88,29 @@
         <el-button type="danger" icon="CircleClose" @click="handleSubmitForm('reject')">驳回审批</el-button>
       </el-col>
     </el-row>
+    <el-form :model="queryParams" ref="queryRef" :inline="true" label-width="100px">
+      <el-row :gutter="20" style="margin-top: 10px;">
+        <el-col :xs="24" :sm="12" :md="12" :lg="6" :xl="6">
+          <el-form-item label="客户" prop="customerName" style="width: 100%;">
+            <el-input v-model.trim="queryParams.customerName" placeholder="请输入客户名称" clearable></el-input>
+          </el-form-item>
+        </el-col>
+        <el-col :xs="24" :sm="12" :md="12" :lg="6" :xl="6">
+          <el-form-item label="产品编码" prop="productCode" style="width: 100%;">
+            <el-input v-model.trim="queryParams.productCode" placeholder="请输入产品编码" clearable></el-input>
+          </el-form-item>
+        </el-col>
+        <el-col :xs="24" :sm="12" :md="12" :lg="6" :xl="6">
+          <el-form-item label="产品名称" prop="productName" style="width: 100%;">
+            <el-input v-model.trim="queryParams.productName" placeholder="请输入产品名称" clearable></el-input>
+          </el-form-item>
+        </el-col>
+        <el-form-item>
+          <el-button type="primary" icon="Search" @click="handleQuery">搜索</el-button>
+          <el-button icon="Refresh" @click="resetQuery">重置</el-button>
+        </el-form-item>
+      </el-row>
+    </el-form>
     <el-table :data="mechanismList" row-key="id" ref="tableRef" height="50vh" style="margin-top: 10px;"
       :span-method="objectSpanMethod">
       <el-table-column label="序号" width="50px" type="index" align="center" fixed="left" />
@@ -100,6 +123,10 @@
               <el-input v-model="scope.row.parent_grossMargin" @input="handleGrossMarginChange(scope.row)" />%
             </div>
             <div v-else> {{ value.formatter(scope.row[value.prop]) }} </div>
+          </div>
+          <div v-else-if="value.prop == 'parent_customerName'"
+            :class="{ 'text-red': !(scope.row.parent_customerCode != '' && scope.row.parent_customerCode != null && scope.row.parent_customerCode != undefined) }">
+            {{ value.formatter(scope.row[value.prop]) }}
           </div>
           <div v-else-if="value.prop == 'parent_secondHandPriceEvaluation' || value.prop == 'parent_priceAEvaluation'">
             <dict-tag :options="offline_result" :value="scope.row[value.prop]" />
@@ -116,12 +143,10 @@
               <!-- <el-switch v-model="scope.row.parent_grossMarginEvaluation" size="small" active-value="1"
                 inactive-value="2" @change="handleEvaluationChange(scope.row)" /> -->
             </div>
-            <div :style="{ color: scope.row.parent_grossMarginEvaluation == 2 ? 'red' : 'green' }">
-              {{ scope.row[value.prop] != '' ? value.formatter(scope.row[value.prop]) : '' }}
-            </div>
+            <dict-tag :options="offline_result" :value="scope.row[value.prop]" />
           </div>
           <!-- 毛利率审批意见 -->
-          <div v-else-if="value.prop == 'parent_def1'">
+          <div v-else-if="value.prop == 'parent_def1'" style="max-height: 10vh;overflow-y: auto;">
             <div v-if="!(userStore.roles.includes('tob_offline_managerment'))">
               {{ scope.row.parent_def1 }}
             </div>
@@ -132,7 +157,6 @@
                 scope.row.parent_def1 }}</span>
             </div>
           </div>
-          <!--  -->
           <!-- 经销商毛保比例 -->
           <div v-else-if="value.prop == 'parent_distributorGrossMarginGuarantee'">
             <span :style="{ color: getGrossMarginColor(scope.row.parent_distributorGrossMarginGuarantee) }">
@@ -149,13 +173,16 @@
           <div v-else>{{ value.formatter(scope.row[value.prop]) }}</div>
         </template>
       </el-table-column>
-      <el-table-column label="是否同意" align="center" width="80" :fixed="windowWidth > 767 ? 'right' : false"
+      <el-table-column label="是否同意" align="center" width="100" :fixed="windowWidth > 767 ? 'right' : false"
         v-if="isShowSubmitButton" prop="parent_judgmentResult">
         <template #default="scope">
           <div v-if="scope.row.parent_flag == '1' || scope.row.parent_flag == ''">
-            <el-switch v-model="scope.row.parent_judgmentResult" size="small" active-value="1" inactive-value="2"
-              @change="handleChange(scope.row)" />
-            <div> {{ scope.row.parent_judgmentResult == 1 ? '同意' : '拒绝' }}</div>
+            <el-radio-group v-model="scope.row.parent_judgmentResult" @change="handleChange(scope.row)">
+              <el-radio value="1" size="small"></el-radio>
+              <el-radio value="2" size="small"></el-radio>
+            </el-radio-group>
+            <el-tag type="success" v-if="scope.row.parent_judgmentResult == 1">同意</el-tag>
+            <el-tag type="danger" v-if="scope.row.parent_judgmentResult == 2">拒绝</el-tag>
           </div>
           <div v-else></div>
         </template>
@@ -163,9 +190,16 @@
       <el-table-column label="意见" align="center" width="100" :fixed="windowWidth > 767 ? 'right' : false"
         v-if="isShowSubmitButton" prop="parent_approvalComments">
         <template #default="scope">
-          <el-input v-model="scope.row.parent_approvalComments" type="textarea" maxlength="280" show-word-limit
+          <div v-if="scope.row.parent_flag == 1 || scope.row.parent_flag == ''"
+            style="max-height: 10vh;overflow-y: auto;">
+            <el-button type="primary" icon="Edit" @click="handleOpenComments(scope.row)"
+              v-if="!scope.row.parent_approvalComments"></el-button>
+            <span v-else @click="handleOpenComments(scope.row)" style="cursor: pointer;color:#409eff ;">{{
+              scope.row.parent_approvalComments }}</span>
+          </div>
+          <!-- <el-input v-model="scope.row.parent_approvalComments" type="textarea" maxlength="280" show-word-limit
             word-limit-position="outside" placeholder="请输入意见"
-            v-if="scope.row.parent_flag == 1 || scope.row.parent_flag == ''" @input="handleCommentChange(scope.row)" />
+            v-if="scope.row.parent_flag == 1 || scope.row.parent_flag == ''" @input="handleCommentChange(scope.row)" /> -->
         </template>
       </el-table-column>
       <el-table-column label="意见汇总" align="left" width="100" :fixed="windowWidth > 767 ? 'right' : false"
@@ -194,7 +228,7 @@
     <el-dialog title="修改毛利率审批意见" v-model="updateOpen" width="400px" append-to-body draggable destroy-on-close
       :close-on-click-modal="false" :before-close="handleClose">
       <el-input v-model="updateForm.parent_def1" maxlength="280" show-word-limit word-limit-position="outside"
-        type="textarea" placeholder="请输入意见" />
+        :autosize="{ minRows: 2 }" type="textarea" placeholder="请输入意见" />
       <template #footer>
         <div class="dialog-footer">
           <el-button type="primary" @click="handleDefChange">确 定</el-button>
@@ -202,7 +236,17 @@
         </div>
       </template>
     </el-dialog>
-
+    <el-dialog title="修改审批意见" v-model="updateOpenComment" width="400px" append-to-body draggable destroy-on-close
+      :close-on-click-modal="false" :before-close="handleCloseComment">
+      <el-input v-model="updateForm.parent_approvalComments" maxlength="280" show-word-limit :autosize="{ minRows: 2 }"
+        word-limit-position="outside" type="textarea" placeholder="请输入意见" />
+      <template #footer>
+        <div class="dialog-footer">
+          <el-button type="primary" @click="handleFlagChange">确 定</el-button>
+          <el-button @click="handleCloseComment">关 闭</el-button>
+        </div>
+      </template>
+    </el-dialog>
   </div>
 </template>
 
@@ -236,7 +280,16 @@ const officePreview = ref({
   imageOpen: false,
   currprevImg: []
 })
+const queryParams = ref({
+  customerName: '',
+  productCode: '',
+  productName: '',
+  pageNum: 1,
+  pageSize: 10,
+  id: null
+})
 const updateOpen = ref(false)
+const updateOpenComment = ref(false)
 const finalJudgmentResult = [
   { value: '0', label: '审批中', color: 'primary' },
   { value: '1', label: '已通过', color: 'success' },
@@ -282,11 +335,11 @@ const allColumns = [
     formatter: (v) => Number(v * 100)?.toFixed(1) + '%'
   },
   {
-    label: '配赠类型', info: 'incentiveType', prop: 'parent_incentiveType', width: '100px', visible: { 2: false, 3: true, 1: false },
+    label: '配赠类型', info: 'incentiveType', prop: 'parent_incentiveType', width: '100px', visible: { 2: false, 3: true, 1: true },
     formatter: (v) => offline_gift_type.value.find(item => item.value == v)?.label
   },
   {
-    label: '配赠比例', width: '100px', info: 'incentiveRatio', prop: 'parent_incentiveRatio', visible: { 2: false, 3: true, 1: false },
+    label: '配赠比例', width: '100px', info: 'incentiveRatio', prop: 'parent_incentiveRatio', visible: { 2: false, 3: true, 1: true },
     formatter: (v) => Number(v * 100)?.toFixed(1) + '%'
   },
   {
@@ -296,6 +349,10 @@ const allColumns = [
   {
     label: '返货比例', info: 'rebateGoodsRatio', prop: 'parent_rebateGoodsRatio', visible: { 2: false, 3: true, 1: true },
     formatter: (v) => Number(v * 100)?.toFixed(1) + '%'
+  },
+  {
+    label: '年框货返比例', info: 'annualRebateRate', prop: 'parent_annualRebateRate', visible: { 2: false, 3: false, 1: true },
+    formatter: (v) => Number(v * 100 || 0)?.toFixed(1) + '%'
   },
   {
     label: '返现金额', info: 'rebateCashAmount', prop: 'parent_rebateCashAmount', visible: { 2: false, 3: false, 1: true },
@@ -350,7 +407,7 @@ const allColumns = [
     formatter: (v) => v
   },
   {
-    label: '备注', prop: 'parent_remarks', info: 'remarks', visible: { 2: true, 3: true, 1: true },
+    label: '备注', isShow: true, width: '200px', info: 'remarks', prop: 'parent_remarks', visible: { 2: true, 3: true, 1: true },
     formatter: (v) => v
   },
   {
@@ -379,7 +436,7 @@ const allColumns = [
     formatter: (v) => offline_result.value.find(item => item.value == v)?.label, fixed: 'right'
   },
   {
-    label: '毛利率审批意见', width: '100px', info: 'def1', prop: 'parent_def1', visible: { 2: true, 3: true, 1: true },
+    label: '毛利率审批意见', width: '100px', isShow: true, info: 'def1', prop: 'parent_def1', visible: { 2: true, 3: true, 1: true },
     formatter: (v) => v, fixed: 'right'
   },
 ];
@@ -403,11 +460,14 @@ const getGrossMarginColor = (value) => {
 
 watch(() => route.params.mechanismId, value => {
   console.log(value, 'wwwwww');
-  if (value) getDetailInfo()
+  if (value) {
+    queryParams.value.id = value
+    getDetailInfo()
+  }
 }, { deep: true, immediate: true })
 function getDetailInfo () {
   pageLoading.value = true
-  listMain({ id: route.params.mechanismId }).then(res => {
+  listMain(queryParams.value).then(res => {
     console.log(res.rows[0]);
     mainForm.value = res.rows[0];
     expandedKeys.value = res.rows[0].priceContractApplicationSons.map(item => item.id)
@@ -425,15 +485,18 @@ function getDetailInfo () {
     });
     mechanismList.value.forEach(item => {
       item.parent_grossMargin = Number(item.parent_grossMargin * 100).toFixed(1)
-      if (item.parent_flag == '1' || item.parent_flag == '') {
+      if (item.parent_priceApprovalLogs.length > 0) {
+        item.parent_judgmentResult = item.parent_priceApprovalLogs[item.parent_priceApprovalLogs.length - 1].judgmentResult
+      } else {
         item.parent_judgmentResult = item.parent_judgmentResult ? item.parent_judgmentResult : '1'
+      }
+      if (item.parent_flag == '1' || item.parent_flag == '') {
         if (userStore.roles.includes('tob_offline_managerment')) {
           item.parent_grossMarginEvaluation = item.parent_grossMarginEvaluation ? item.parent_grossMarginEvaluation : '1'
         } else {
           item.parent_grossMarginEvaluation = item.parent_grossMarginEvaluation ? item.parent_grossMarginEvaluation : null
         }
       } else {
-        item.parent_judgmentResult = item.parent_judgmentResult ? item.parent_judgmentResult : '2'
         item.parent_grossMarginEvaluation = item.parent_grossMarginEvaluation ? item.parent_grossMarginEvaluation : null
       }
     })
@@ -453,6 +516,15 @@ function handleChange (val) {
     }
   })
 }
+function handleQuery () {
+  queryParams.value.pageNum = 1;
+  getDetailInfo()
+}
+/** 重置按钮操作 */
+function resetQuery () {
+  proxy.resetForm("queryRef");
+  handleQuery();
+}
 function handleCommentChange (val) {
   mechanismList.value.forEach(item => {
     if (item.parent_id == val.parent_id) {
@@ -468,7 +540,15 @@ function handleEvaluationChange (val) {
     }
   })
 }
-
+function handleFlagChange () {
+  mechanismList.value.forEach(item => {
+    if (item.parent_id == updateForm.value.parent_id) {
+      item.parent_approvalComments = updateForm.value.parent_approvalComments
+    }
+  })
+  updateOpenComment.value = false
+  updateForm.value = {}
+}
 function handleDefChange () {
   mechanismList.value.forEach(item => {
     if (item.parent_id == updateForm.value.parent_id) {
@@ -483,8 +563,16 @@ function handleOpen (row) {
   updateForm.value = { ...row }
   updateOpen.value = true
 }
+function handleOpenComments (row) {
+  updateForm.value = { ...row }
+  updateOpenComment.value = true
+}
 function handleClose () {
   updateOpen.value = false
+  updateForm.value = {}
+}
+function handleCloseComment () {
+  updateOpenComment.value = false
   updateForm.value = {}
 }
 function handleGrossMarginChange (val) {
@@ -514,12 +602,10 @@ function handleSubmitForm (type) {
       def1: item.parent_def1,
     }
   })
-  // 使用Map去重：以detailId为键，重复的键会被覆盖（保留最后出现的元素）
   const uniqueMap = new Map();
   resultdetailIdList.forEach(item => {
-    uniqueMap.set(item.detailId, item); // 相同detailId的元素，后面的会覆盖前面的
+    uniqueMap.set(item.detailId, item);
   });
-  // 将Map的值转换为数组，即去重后的结果
   const detailIdList = Array.from(uniqueMap.values());
   console.log(detailIdList, '提交~~~');
   if (type == 'resolve') {
@@ -705,6 +791,27 @@ async function downloadTemp (fileName, filePath) {
     &:hover {
       background: #00000094;
     }
+  }
+}
+
+.text-red {
+  position: relative;
+  display: block;
+  width: 100%;
+
+  &::after {
+    content: "新";
+    position: absolute;
+    top: -1px;
+    right: -13px;
+    width: 20px;
+    height: 15px;
+    border-radius: 10px;
+    color: #fff;
+    background: #f56c6cb0;
+    font-size: 10px;
+    line-height: 15px;
+    text-align: center;
   }
 }
 

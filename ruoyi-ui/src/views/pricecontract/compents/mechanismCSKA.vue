@@ -8,7 +8,7 @@
         <el-row :gutter="20">
           <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="12">
             <el-form-item label="客户名称" prop="customerName">
-              <el-tooltip class="box-item" effect="customized" content="如果是新客户，请联系【白羽】添加相关信息" placement="top">
+              <el-tooltip class="box-item" effect="customized" content="如果为新客户，请联系【白羽】添加相关信息" placement="top">
                 <el-select v-model.trim="form.customerName" filterable remote reserve-keyword placeholder="请填写客户全称"
                   :remote-method="remoteMethod" :loading="loading" style="width: 100%" @change="handleChange" clearable
                   allow-create default-first-option>

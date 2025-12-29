@@ -84,6 +84,10 @@ public class PriceContractApplicationSon extends BaseEntity
     @Excel(name = "返货比例")
     private BigDecimal rebateGoodsRatio;
 
+    /** 年框货返比例 */
+    @Excel(name = "年框货返比例")
+    private BigDecimal annualRebateRate;
+
     /** 返现金额 */
     @Excel(name = "返现金额")
     private BigDecimal rebateCashAmount;
@@ -214,6 +218,14 @@ public class PriceContractApplicationSon extends BaseEntity
     private  List<String> commentList;
 
     private  List<PriceApprovalLog> priceApprovalLogs;
+
+    public BigDecimal getAnnualRebateRate() {
+        return annualRebateRate;
+    }
+
+    public void setAnnualRebateRate(BigDecimal annualRebateRate) {
+        this.annualRebateRate = annualRebateRate;
+    }
 
     public String getFlag() {
         return flag;
