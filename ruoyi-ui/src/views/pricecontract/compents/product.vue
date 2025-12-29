@@ -10,7 +10,7 @@
             <el-form-item label="产品编码" prop="productCode">
               <el-select v-model.trim="form.productCode" filterable remote placeholder="请准确填写所申请的物料编码"
                 :remote-method="remoteMethod" :loading="loading" style="width: 100%" @change="handleChange" clearable>
-                <el-option v-for="item in options" :key="item.value" :label="item.value" :value="item.value" />
+                <el-option v-for="item in options" :key="item.id" :label="item.value" :value="item.value" />
               </el-select>
             </el-form-item>
           </el-col>
@@ -65,13 +65,13 @@
           <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="12" v-if="form.productNature == 1">
             <el-form-item label="申请单位供货价" prop="appliedSupplyPrice">
               <el-input v-model.trim="form.appliedSupplyPrice" placeholder="请输入申请单位供货价" type="number" :min="0"
-                @keyup.enter="handlePriceBlur" />
+                @input="handlePriceBlur" />
             </el-form-item>
           </el-col>
           <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="12" v-if="form.productNature == 1">
             <el-form-item label="申请单位供货折扣率" prop="appliedSupplyDiscount">
               <el-input v-model.trim="form.appliedSupplyDiscount" placeholder="请输入申请单位供货折扣率" type="number" :min="0"
-                @keyup.enter="handleDiscountBlur">
+                @input="handleDiscountBlur">
                 <template #suffix>
                   %
                 </template>
