@@ -1589,7 +1589,7 @@ public class PriceContractApplicationMainController extends BaseController {
                      son.setSecondHandPriceSum(sonSecondHandPriceSum);
                 }else if ("1".equals(mainChannel)) {
                     //机制二手价合计 （分销）
-                    //机制二手价合计 = 原二手价合计 + (年度返利比例 × 所有主品二手价*数量之和)
+                    //机制二手价合计 = 原二手价合计 + (年框货返比例 × 所有主品二手价*数量之和)
                     sonSecondHandPriceSum = Optional.ofNullable(son.getSecondHandPriceSum())
                             .orElse(BigDecimal.ZERO).add(annualRebateRate.multiply(mainTotalSecondHandPriceNum));
                     log.info("原二手价合计：{}", sonSecondHandPriceSum);
