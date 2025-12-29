@@ -120,12 +120,10 @@
               <!-- <el-switch v-model="scope.row.parent_grossMarginEvaluation" size="small" active-value="1"
                 inactive-value="2" @change="handleEvaluationChange(scope.row)" /> -->
             </div>
-            <div :style="{ color: scope.row.parent_grossMarginEvaluation == 2 ? 'red' : 'green' }">
-              {{ scope.row[value.prop] != '' ? value.formatter(scope.row[value.prop]) : '' }}
-            </div>
+            <dict-tag :options="offline_result" :value="scope.row[value.prop]" />
           </div>
           <!-- 毛利率审批意见 -->
-          <div v-else-if="value.prop == 'parent_def1'">
+          <div v-else-if="value.prop == 'parent_def1'" style="max-height: 10vh;overflow-y: auto;">
             <div v-if="!(userStore.roles.includes('tob_offline_managerment'))">
               {{ scope.row.parent_def1 }}
             </div>
@@ -152,13 +150,16 @@
           <div v-else>{{ value.formatter(scope.row[value.prop]) }}</div>
         </template>
       </el-table-column>
-      <el-table-column label="是否同意" align="center" width="80" :fixed="windowWidth > 767 ? 'right' : false"
+      <el-table-column label="是否同意" align="center" width="100" :fixed="windowWidth > 767 ? 'right' : false"
         v-if="isShowSubmitButton" prop="parent_judgmentResult">
         <template #default="scope">
           <div v-if="scope.row.parent_flag == '1' || scope.row.parent_flag == ''">
-            <el-switch v-model="scope.row.parent_judgmentResult" size="small" active-value="1" inactive-value="2"
-              @change="handleChange(scope.row)" />
-            <div> {{ scope.row.parent_judgmentResult == 1 ? '同意' : '拒绝' }}</div>
+            <el-radio-group v-model="scope.row.parent_judgmentResult" @change="handleChange(scope.row)">
+              <el-radio value="1" size="small"></el-radio>
+              <el-radio value="2" size="small"></el-radio>
+            </el-radio-group>
+            <el-tag type="success" v-if="scope.row.parent_judgmentResult == 1">同意</el-tag>
+            <el-tag type="danger" v-if="scope.row.parent_judgmentResult == 2">拒绝</el-tag>
           </div>
           <div v-else></div>
         </template>
@@ -404,7 +405,7 @@ const allColumns = [
     formatter: (v) => offline_result.value.find(item => item.value == v)?.label, fixed: 'right'
   },
   {
-    label: '毛利率审批意见', width: '100px', info: 'def1', prop: 'parent_def1', visible: { 2: true, 3: true, 1: true },
+    label: '毛利率审批意见', width: '100px', isShow: true, info: 'def1', prop: 'parent_def1', visible: { 2: true, 3: true, 1: true },
     formatter: (v) => v, fixed: 'right'
   },
 ];
@@ -450,15 +451,18 @@ function getDetailInfo () {
     });
     mechanismList.value.forEach(item => {
       item.parent_grossMargin = Number(item.parent_grossMargin * 100).toFixed(1)
-      if (item.parent_flag == '1' || item.parent_flag == '') {
+      if (item.parent_priceApprovalLogs.length > 0) {
+        item.parent_judgmentResult = item.parent_priceApprovalLogs[item.parent_priceApprovalLogs.length - 1].judgmentResult
+      } else {
         item.parent_judgmentResult = item.parent_judgmentResult ? item.parent_judgmentResult : '1'
+      }
+      if (item.parent_flag == '1' || item.parent_flag == '') {
         if (userStore.roles.includes('tob_offline_managerment')) {
           item.parent_grossMarginEvaluation = item.parent_grossMarginEvaluation ? item.parent_grossMarginEvaluation : '1'
         } else {
           item.parent_grossMarginEvaluation = item.parent_grossMarginEvaluation ? item.parent_grossMarginEvaluation : null
         }
       } else {
-        item.parent_judgmentResult = item.parent_judgmentResult ? item.parent_judgmentResult : '2'
         item.parent_grossMarginEvaluation = item.parent_grossMarginEvaluation ? item.parent_grossMarginEvaluation : null
       }
     })
@@ -555,12 +559,10 @@ function handleSubmitForm (type) {
       def1: item.parent_def1,
     }
   })
-  // 使用Map去重：以detailId为键，重复的键会被覆盖（保留最后出现的元素）
   const uniqueMap = new Map();
   resultdetailIdList.forEach(item => {
-    uniqueMap.set(item.detailId, item); // 相同detailId的元素，后面的会覆盖前面的
+    uniqueMap.set(item.detailId, item);
   });
-  // 将Map的值转换为数组，即去重后的结果
   const detailIdList = Array.from(uniqueMap.values());
   console.log(detailIdList, '提交~~~');
   if (type == 'resolve') {
