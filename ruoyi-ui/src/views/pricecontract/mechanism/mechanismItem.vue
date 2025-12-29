@@ -88,6 +88,29 @@
         <el-button type="danger" icon="CircleClose" @click="handleSubmitForm('reject')">驳回审批</el-button>
       </el-col>
     </el-row>
+    <el-form :model="queryParams" ref="queryRef" :inline="true" label-width="100px">
+      <el-row :gutter="20" style="margin-top: 10px;">
+        <el-col :xs="24" :sm="12" :md="12" :lg="6" :xl="6">
+          <el-form-item label="客户" prop="customerName" style="width: 100%;">
+            <el-input v-model.trim="queryParams.customerName" placeholder="请输入客户名称" clearable></el-input>
+          </el-form-item>
+        </el-col>
+        <el-col :xs="24" :sm="12" :md="12" :lg="6" :xl="6">
+          <el-form-item label="产品编码" prop="productCode" style="width: 100%;">
+            <el-input v-model.trim="queryParams.productCode" placeholder="请输入产品编码" clearable></el-input>
+          </el-form-item>
+        </el-col>
+        <el-col :xs="24" :sm="12" :md="12" :lg="6" :xl="6">
+          <el-form-item label="产品名称" prop="productName" style="width: 100%;">
+            <el-input v-model.trim="queryParams.productName" placeholder="请输入产品名称" clearable></el-input>
+          </el-form-item>
+        </el-col>
+        <el-form-item>
+          <el-button type="primary" icon="Search" @click="handleQuery">搜索</el-button>
+          <el-button icon="Refresh" @click="resetQuery">重置</el-button>
+        </el-form-item>
+      </el-row>
+    </el-form>
     <el-table :data="mechanismList" row-key="id" ref="tableRef" height="50vh" style="margin-top: 10px;"
       :span-method="objectSpanMethod">
       <el-table-column label="序号" width="50px" type="index" align="center" fixed="left" />
@@ -256,6 +279,14 @@ const officePreview = ref({
   fileType: null,
   imageOpen: false,
   currprevImg: []
+})
+const queryParams = ref({
+  customerName: '',
+  productCode: '',
+  productName: '',
+  pageNum: 1,
+  pageSize: 10,
+  id: null
 })
 const updateOpen = ref(false)
 const updateOpenComment = ref(false)
@@ -429,11 +460,14 @@ const getGrossMarginColor = (value) => {
 
 watch(() => route.params.mechanismId, value => {
   console.log(value, 'wwwwww');
-  if (value) getDetailInfo()
+  if (value) {
+    queryParams.value.id = value
+    getDetailInfo()
+  }
 }, { deep: true, immediate: true })
 function getDetailInfo () {
   pageLoading.value = true
-  listMain({ id: route.params.mechanismId }).then(res => {
+  listMain(queryParams.value).then(res => {
     console.log(res.rows[0]);
     mainForm.value = res.rows[0];
     expandedKeys.value = res.rows[0].priceContractApplicationSons.map(item => item.id)
@@ -481,6 +515,15 @@ function handleChange (val) {
       item.parent_judgmentResult = val.parent_judgmentResult
     }
   })
+}
+function handleQuery () {
+  queryParams.value.pageNum = 1;
+  getDetailInfo()
+}
+/** 重置按钮操作 */
+function resetQuery () {
+  proxy.resetForm("queryRef");
+  handleQuery();
 }
 function handleCommentChange (val) {
   mechanismList.value.forEach(item => {
