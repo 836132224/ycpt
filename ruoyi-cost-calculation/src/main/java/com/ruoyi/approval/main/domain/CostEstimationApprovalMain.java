@@ -14,9 +14,7 @@ import java.util.List;
 
 /**
  * 成本测算审批主对象 cost_estimation_approval_main
- * 
- * @author ruoyi
- * @date 2025-07-02
+ *
  */
 public class CostEstimationApprovalMain extends BaseEntity
 {
@@ -26,9 +24,12 @@ public class CostEstimationApprovalMain extends BaseEntity
     @JsonFormat(shape = JsonFormat.Shape.STRING)
     private Long id;
 
-    /** 飞书审批id */
-    @Excel(name = "飞书审批id")
+    /** 审批实例审批id */
+    @Excel(name = "审批实例审批id")
     private String approvalId;
+
+    /** 任务id */
+    private String taskId;
 
     /** 审批单号 */
     @Excel(name = "审批单号")
@@ -175,6 +176,14 @@ public class CostEstimationApprovalMain extends BaseEntity
 
     public void setCostEstimationApprovalDetailsList(List<CostEstimationApprovalDetails> costEstimationApprovalDetailsList) {
         this.costEstimationApprovalDetailsList = costEstimationApprovalDetailsList;
+    }
+
+    public String getTaskId() {
+        return taskId;
+    }
+
+    public void setTaskId(String taskId) {
+        this.taskId = taskId;
     }
 
     public void setId(Long id)

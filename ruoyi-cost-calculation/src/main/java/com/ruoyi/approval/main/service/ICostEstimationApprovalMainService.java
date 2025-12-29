@@ -64,6 +64,13 @@ public interface ICostEstimationApprovalMainService
     public int insertCostEstimationApprovalMain(CostEstimationApprovalMain costEstimationApprovalMain);
 
     /**
+     * 提交成本测算审批
+     * @param costEstimationApprovalMain
+     * @return
+     */
+    public int submitCostEstimationApprovalMain(CostEstimationApprovalMain costEstimationApprovalMain);
+
+    /**
      * 异步发送消息
      */
     public void sendRemindMessageAsync(String subject,String approvalNo);

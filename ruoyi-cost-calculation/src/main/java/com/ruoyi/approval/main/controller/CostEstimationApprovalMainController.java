@@ -726,7 +726,7 @@ public class CostEstimationApprovalMainController extends BaseController {
     @PostMapping
     @RepeatSubmit(interval = 2000, message = "请求过于频繁,请勿重复提交")
     public AjaxResult add(@RequestBody CostEstimationApprovalMain costEstimationApprovalMain) {
-        return toAjax(costEstimationApprovalMainService.insertCostEstimationApprovalMain(costEstimationApprovalMain));
+        return toAjax(costEstimationApprovalMainService.submitCostEstimationApprovalMain(costEstimationApprovalMain));
     }
 
     /**

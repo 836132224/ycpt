@@ -123,4 +123,10 @@ public interface CostEstimationApprovalDetailsMapper
      */
     int updateDevAndRemark(CostEstimationApprovalDetails details);
 
+    /**
+     * 批量插入审批明细数据
+     * @param list
+     * @return
+     */
+    int insertBatch(List<CostEstimationApprovalDetails> list);
 }

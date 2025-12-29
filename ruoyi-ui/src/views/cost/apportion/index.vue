@@ -19,9 +19,10 @@
     <calculationTable v-model:queryParams="queryParams" v-model:apiName="apiNameTable" ref="tableRef"
       :isApproval="true">
       <template #tableColumn="{ outerRow }">
-        <el-button link type="primary" @click="handleToPage(outerRow)"
-          v-if="outerRow.hasSecond != 1 && outerRow.approvalStatus == 0 && outerRow.flag == 0">修改成本</el-button>
-        <el-button link type="primary" @click="handleToPage(outerRow)" v-if="outerRow.hasSecond != 1">查看详情</el-button>
+        <!-- flag 通用判断审批权限 0有 1没有   v-if="outerRow.hasSecond != 1 && outerRow.approvalStatus == 0 && outerRow.flag == 0"-->
+        <el-button link type="primary" @click="handleToPage(outerRow, 'approval')">审批</el-button>
+        <!--    v-if="outerRow.hasSecond != 1" -->
+        <el-button link type="primary" @click="handleToPage(outerRow, 'view')">查看</el-button>
       </template>
     </calculationTable>
   </div>
@@ -71,9 +72,12 @@ function resetQuery () {
 }
 
 /** 跳转成本分摊详情页 */
-function handleToPage (row) {
+function handleToPage (row, type) {
   proxy.$router.push({
     path: '/cost/apportion-item/apportion/' + row.approvalNo,
+    query: {
+      pageType: type
+    }
   })
 }
 </script>
