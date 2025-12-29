@@ -201,6 +201,9 @@ public class PriceContractApplicationMainController extends BaseController {
         Map<Long, List<PriceContractApplicationSon>> sonMap = new HashMap<>();
         if (!mainIds.isEmpty()) {
             PriceContractApplicationSon sonQuery = new PriceContractApplicationSon();
+            if (priceContractApplicationMain.getCustomerName() != null) {
+                sonQuery.setCustomerName(priceContractApplicationMain.getCustomerName());
+            }
             List<PriceContractApplicationSon> allSons = priceContractApplicationSonService
                     .selectPriceContractApplicationSonList(sonQuery);
 
@@ -235,6 +238,12 @@ public class PriceContractApplicationMainController extends BaseController {
         Map<Long, List<PriceContractApplicationGrandson>> giftMap = new HashMap<>();
         if (!sonIds.isEmpty()) {
             PriceContractApplicationGrandson grandsonQuery = new PriceContractApplicationGrandson();
+            if (priceContractApplicationMain.getProductCode() != null){
+                grandsonQuery.setProductCode(priceContractApplicationMain.getProductCode());
+            }
+            if (priceContractApplicationMain.getProductName() != null){
+                grandsonQuery.setProductName(priceContractApplicationMain.getProductName());
+            }
             List<PriceContractApplicationGrandson> allGrandsons = priceContractApplicationGrandsonService
                     .selectPriceContractApplicationGrandsonList(grandsonQuery);
 
