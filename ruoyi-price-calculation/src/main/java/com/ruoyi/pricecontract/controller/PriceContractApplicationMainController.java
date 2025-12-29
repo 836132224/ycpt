@@ -1371,7 +1371,7 @@ public class PriceContractApplicationMainController extends BaseController {
 //                                    .subtract(appliedSupplyPrice.multiply(son.getAnnualRebateRate()))
 //                                    .divide(BigDecimal.ONE.add(incentiveRatio), 2, RoundingMode.HALF_UP);
                             // 供货底价 = (申请供货价-返现金额)
-                            supplyBasePrice = appliedSupplyPrice.divide(rebateCashAmount);
+                            supplyBasePrice = appliedSupplyPrice.subtract(rebateCashAmount);
                             //供货底价折扣率
                             supplyBasePriceRatio = supplyBasePrice.divide(totalRetailPriceNum, 4, RoundingMode.HALF_UP);
                             // 满足毛保要求的最低价格
@@ -1408,7 +1408,7 @@ public class PriceContractApplicationMainController extends BaseController {
 //                                    .subtract(appliedSupplyPrice.multiply(son.getAnnualRebateRate()))
 //                                    .setScale(2, RoundingMode.HALF_UP);
                             // 供货底价 = (申请供货价-返现金额)
-                            supplyBasePrice = appliedSupplyPrice.divide(rebateCashAmount);
+                            supplyBasePrice = appliedSupplyPrice.subtract(rebateCashAmount);
                             supplyBasePriceRatio = supplyBasePrice.divide(totalRetailPriceNum, 4, RoundingMode.HALF_UP);
 
                             // 满足毛保要求的最低价格
