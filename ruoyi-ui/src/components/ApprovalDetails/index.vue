@@ -57,7 +57,43 @@
                 </el-row>
               </el-tab-pane>
               <el-tab-pane label="流程" name="second">
-                测试
+                <div style="max-height: 70vh;overflow-y: auto;overflow-x: hidden;">
+                  <el-timeline>
+                    <el-timeline-item v-for="(activity, index) in detailList" :key="activity.activityId"
+                      :icon="activity.icon" :type="activity.type">
+                      <div style="font-size: 14px;font-weight: bold;"> {{ activity.activityName }}</div>
+                      <el-card style="margin-top: 10px;">
+                        <el-form>
+                          <el-form-item label="实际办理">
+                            {{ activity.assigneeName }}
+                          </el-form-item>
+                          <el-form-item label="接收时间">
+                            {{ activity.createTime }}
+                          </el-form-item>
+                          <el-form-item label="办结时间">
+                            {{ activity.endTime }}
+                          </el-form-item>
+                          <el-form-item label="耗时">
+                            {{ activity.duration }}
+                          </el-form-item>
+                          <div v-if="activity.commentList && activity.commentList.length > 0">
+                            <div v-for="(comment, index) in activity.commentList" :key="index">
+                              <div style="margin-bottom: 10px;">
+                                <el-tag :type="approveTypeTag(comment.type)">
+                                  {{ commentType(comment.type) }}
+                                </el-tag>
+                                <el-tag type="info" effect="plain" style="margin-left: 10px;">
+                                  {{ parseTime(comment.time, '{y}-{m}-{d} {h}:{i}:{s}') }}
+                                </el-tag>
+                              </div>
+                              <div style="margin-bottom: 10px;"> 审批意见：{{ comment.fullMessage }}</div>
+                            </div>
+                          </div>
+                        </el-form>
+                      </el-card>
+                    </el-timeline-item>
+                  </el-timeline>
+                </div>
               </el-tab-pane>
             </el-tabs>
           </el-col>
@@ -86,13 +122,24 @@
         <el-button @click="openReturnDialog = false">取 消</el-button>
       </div>
     </el-dialog>
+    <el-dialog v-model="rejectVisible" title="拒绝" append-to-body draggable destroy-on-close>
+      <span>提交后无法修改，流程将终止，请确认是否拒绝？</span>
+      <template #footer>
+        <div class="dialog-footer">
+          <el-button @click="rejectVisible = false">取消</el-button>
+          <el-button type="primary" @click="handleRejectBtn" :loading="loadingSubmit"
+            v-hasPermi="['cost:managerment:mainItemInfo']">确认</el-button>
+        </div>
+      </template>
+    </el-dialog>
   </div>
 </template>
 <script setup>
+import { parseTime } from "@/utils/ruoyi.js";
 import { Splitpanes, Pane } from "splitpanes"
 import "splitpanes/dist/splitpanes.css"
 import chooseUser from "./chooseUser.vue"
-import { completeForm, rejectForm, revokeProcess, delegateForm, transferForm, returnForm, returnList } from '@/api/workflow'
+import { completeForm, rejectForm, revokeProcess, delegateForm, transferForm, returnForm, returnList, getdetail } from '@/api/workflow'
 import useAppStore from '@/store/modules/app'
 import { watch } from "vue"
 const { proxy } = getCurrentInstance()
@@ -105,6 +152,8 @@ const activeName = ref('first')
 const title = ref("")
 const returnTaskList = ref([])
 const openReturnDialog = ref(false)
+const rejectVisible = ref(false)
+const loadingSubmit = ref(false)
 const dateType = ref("single")
 const approvalForm = ref({
   nextUser: [],
@@ -117,40 +166,87 @@ const approvalForm = ref({
   taskId: "",
   vars: "",
 })
+const detailList = ref([])
 watch(() => approvalInfo.value, (newVal) => {
   if (newVal) {
     console.log(newVal);
     approvalForm.value.procInsId = newVal.approvalId
     approvalForm.value.taskId = newVal.taskId
-    // approvalForm.value = newVal
+    if (newVal.approvalId) {
+      getApprovalDetail(newVal.approvalId)
+    }
   }
 }, { immediate: true, deep: true })
+
+const approveTypeTag = (val) => {
+  switch (val) {
+    case '1': return 'success'
+    case '2': return 'warning'
+    case '3': return 'danger'
+    case '4': return 'primary'
+    case '5': return 'success'
+    case '6': return 'danger'
+    case '7': return 'info'
+  }
+}
+const commentType = (val) => {
+  switch (val) {
+    case '1': return '通过'
+    case '2': return '退回'
+    case '3': return '驳回'
+    case '4': return '加签'
+    case '5': return '转办'
+    case '6': return '终止'
+    case '7': return '撤回'
+  }
+}
 function handleOpenUser (type) {
   dateType.value = type
   openDialog.value = true
   title.value = "指定审批人"
 }
-function selectionChange (data) {
-  currentList.value = data
-}
+function getApprovalDetail (val) {
+  getdetail({ procInsId: val }).then(res => {
+    if (res.code === 200) {
+      detailList.value = res.data.map(item => {
+        return {
+          ...item,
+          type: item.endTime ? 'success' : 'primary',
+          icon: item.endTime ? 'Check' : 'MoreFilled'
+        }
+      }).reverse()
 
+    }
+  })
+}
+function selectionChange (data) {
+  if (dateType.value === "copy") {
+    currentList.value = data
+  } else {
+    currentList.value = data
+    console.log(dateType.value, data);
+  }
+}
 function confirmBtn () {
   if (dateType.value === "next") {
-    const existingIds = new Set(approvalForm.value.nextUser.map(user => user.userId));
-    const uniqueUsers = currentList.value.filter(user => !existingIds.has(user.userId));
-    approvalForm.value.nextUser = approvalForm.value.nextUser.concat(uniqueUsers);
+    // const existingIds = new Set(approvalForm.value.nextUser.map(user => user.userId));
+    // const uniqueUsers = currentList.value.filter(user => !existingIds.has(user.userId));
+    // approvalForm.value.nextUser = approvalForm.value.nextUser.concat(uniqueUsers);
+    approvalForm.value.nextUser = currentList.value
   } else if (dateType.value === "copy") {
     const existingIds = new Set(approvalForm.value.copyUser.map(user => user.userId));
     const uniqueUsers = currentList.value.filter(user => !existingIds.has(user.userId));
     approvalForm.value.copyUser = approvalForm.value.copyUser.concat(uniqueUsers);
   } else if (dateType.value === "plus") {
-    const existingIds = new Set(approvalForm.value.plusUser.map(user => user.userId));
-    const uniqueUsers = currentList.value.filter(user => !existingIds.has(user.userId));
-    approvalForm.value.plusUser = approvalForm.value.plusUser.concat(uniqueUsers);
+    // const existingIds = new Set(approvalForm.value.plusUser.map(user => user.userId));
+    // const uniqueUsers = currentList.value.filter(user => !existingIds.has(user.userId));
+    // approvalForm.value.plusUser = approvalForm.value.plusUser.concat(uniqueUsers);
+    approvalForm.value.plusUser = currentList.value
   } else if (dateType.value === "transfer") {
-    const existingIds = new Set(approvalForm.value.transferUser.map(user => user.userId));
-    const uniqueUsers = currentList.value.filter(user => !existingIds.has(user.userId));
-    approvalForm.value.transferUser = approvalForm.value.transferUser.concat(uniqueUsers);
+    // const existingIds = new Set(approvalForm.value.transferUser.map(user => user.userId));
+    // const uniqueUsers = currentList.value.filter(user => !existingIds.has(user.userId));
+    // approvalForm.value.transferUser = approvalForm.value.transferUser.concat(uniqueUsers);
+    approvalForm.value.transferUser = currentList.value
   }
   if (dateType.value === "plus") {
     const queryParams = {
@@ -255,6 +351,10 @@ function handleReturn () {
   })
 }
 function handleReject () {
+  rejectVisible.value = true
+}
+function handleRejectBtn () {
+  loadingSubmit.value = true
   const queryParams = {
     comment: approvalForm.value.comment,
     copyUserIds: approvalForm.value.copyUser.length ? approvalForm.value.copyUser.map(user => user.userId).join(',') : '',
@@ -272,6 +372,8 @@ function handleReject () {
         type: 'success'
       })
     }
+  }).finally(() => {
+    loadingSubmit.value = false
   })
 }
 </script>

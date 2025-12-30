@@ -60,3 +60,13 @@ export function returnList(data) {
     data
   })
 }
+
+// /workflow/process/form/detail
+// 审批详情
+export function getdetail(data) {
+  return request({
+    url: '/workflow/process/form/detail',
+    method: 'get',
+    params: data
+  })
+}

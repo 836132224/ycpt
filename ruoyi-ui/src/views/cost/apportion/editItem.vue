@@ -1,17 +1,9 @@
 <template>
-  <!-- v-if="mainItemInfo?.costEstimationProductList?.[0].scene != 2" -->
-  <!-- <div style="text-align: right; padding-right: 30px" v-if="mainItemInfo.flag == '0' && isClick">
-      <el-button type="primary" @click="handleOpenSubmitDialog" v-hasPermi="['cost:yumi:mainItemInfo']"
-     >提交</el-button>
-      <el-button type="primary" @click="handleOpenDialogResolve" v-hasPermi="['cost:managerment:mainItemInfo']"
-        v-if="mainItemInfo?.costEstimationProductList?.[0].scene == 2">提交</el-button>
-      <el-button type="danger" @click="handleOpenDialogReject" v-hasPermi="['cost:managerment:mainItemInfo']"
-        v-if="mainItemInfo?.costEstimationProductList?.[0].scene == 2">拒绝</el-button>
-    </div> -->
-  <div v-loading="loading" style="padding-bottom: 20px">
+
+  <div style="padding-bottom: 20px">
     <ApprovalDetails v-model:approvalInfo="mainItemInfo" v-model:pageType="route.query.pageType">
       <template #approvalDetails>
-        <div style="max-height: 80vh;overflow-y: auto;overflow-x: hidden;">
+        <div style="max-height: 80vh;overflow-y: auto;overflow-x: hidden;" v-if="!loading">
           <el-row :gutter="20">
             <template v-for="(col, index) in formColumns" :key="index">
               <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6">
@@ -231,7 +223,7 @@
       destroy-on-close>
       <imgLists v-model:fileList="prevList" v-model:prevType="prevType"></imgLists>
     </el-dialog>
-    <el-dialog v-model="messageVisible" title="提交" :before-close="handleCloseS" append-to-body draggable
+    <!-- <el-dialog v-model="messageVisible" title="提交" :before-close="handleCloseS" append-to-body draggable
       destroy-on-close>
       <span>提交后无法修改，流程将进入下一环节，请确认是否提交？</span>
       <template #footer>
@@ -256,7 +248,7 @@
             v-hasPermi="['cost:managerment:mainItemInfo']">确认</el-button>
         </div>
       </template>
-    </el-dialog>
+    </el-dialog> -->
     <el-dialog v-model="tableVisible" title="历史成本参考" :before-close="handleCloseT" append-to-body draggable
       destroy-on-close width="80%">
       <el-table v-loading="loading" :data="grossmarginruleList" max-height="60vh" highlight-current-row
@@ -275,6 +267,7 @@
   </div>
 </template>
 <script setup name="ApportionItem">
+import { onUnmounted } from 'vue';
 import useAppStore from '@/store/modules/app'
 import ApprovalDetails from "@/components/ApprovalDetails/index.vue";
 import { Splitpanes, Pane } from "splitpanes"
@@ -282,7 +275,6 @@ import "splitpanes/dist/splitpanes.css"
 import { getApprovalDetail, getHistoricalCostNoPage, yumiApproval, zyxApproval } from "@/api/cost/historical.js";
 import imgLists from "../componts/imgLists.vue";
 import { parseTime } from "@/utils/ruoyi.js";
-import { ro } from 'element-plus/es/locales.mjs';
 const { proxy } = getCurrentInstance();
 const { scene, subject } = proxy.useDict("scene", "subject");
 const appStore = useAppStore()
@@ -452,6 +444,17 @@ function handleCurrentChange (row) {
     ...row
   };
 }
+// 添加销毁钩子
+onUnmounted(() => {
+  // 清理可能的全局事件监听
+  window.removeEventListener?.('resize', handleResize);
+
+  // 关闭所有打开的对话框
+  prevListVisible.value = false;
+  messageVisible.value = false;
+  rejectVisible.value = false;
+  tableVisible.value = false;
+});
 function handleConfirm () {
   if (!selection.value) {
     proxy.$message.error("请选择历史成本参考");

@@ -33,8 +33,10 @@
                 <el-button icon="Refresh" @click="resetQuery">重置</el-button>
               </el-form-item>
             </el-form>
-            <el-table v-loading="loading" :data="userList" @selection-change="handleSelectionChange" row-key="userId">
-              <el-table-column type="selection" width="50" align="center" reserve-selection />
+            <el-table v-loading="loading" :data="userList" @selection-change="handleSelectionChange"
+              :highlight-current-row="dateType != 'copy'" row-key="userId" @current-change="handleCurrentChange">
+              <el-table-column type="selection" width="50" align="center" :reserve-selection="dateType == 'copy'"
+                v-if="dateType == 'copy'" />
               <el-table-column label="用户昵称" align="center" key="nickName" prop="nickName"
                 :show-overflow-tooltip="true" />
               <el-table-column label="部门" align="center" key="deptName" prop="dept.deptName"
@@ -154,7 +156,11 @@ function resetQuery () {
 function handleSelectionChange (selection) {
   emit("selectionChange", selection)
 };
-
+function handleCurrentChange (row) {
+  const arr = []
+  arr.push(row)
+  emit("selectionChange", arr)
+}
 
 getDeptTree();
 getList();
