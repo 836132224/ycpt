@@ -90,14 +90,31 @@
           <dict-tag :options="offline_result" :value="scope.row[item.prop]"
             v-else-if="item.prop == 'priceAEvaluation' || item.prop == 'secondHandPriceEvaluation' || item.prop == 'grossMarginEvaluation'" />
           <span v-else-if="item.prop == 'distributorGrossMarginGuarantee'">
+            <span v-if="scope.row.distributorGrossMarginGuarantee != scope.row.distributorGrossMarginGuaranteeOriginal">
+              <span style="  color: #999;text-decoration: line-through;">
+                {{ (scope.row.distributorGrossMarginGuaranteeOriginal * 100 || 0).toFixed(1) }}%
+              </span>
+              /
+              <span style="color: #409eff;">{{ item.formatter(scope.row[item.prop]) }}</span>
+            </span>
             <span
-              :style="{ color: isHighMarginGuarantee(scope.row.distributorGrossMarginGuarantee) ? '#f56c6c' : 'inherit' }">
+              :style="{ color: isHighMarginGuarantee(scope.row.distributorGrossMarginGuarantee) ? '#f56c6c' : 'inherit' }"
+              v-else>
               {{ item.formatter(scope.row[item.prop]) }}
             </span>
           </span>
           <span v-else-if="item.prop == 'channelPartnerGrossMarginGuarantee'">
             <span
-              :style="{ color: isHighMarginGuarantee(scope.row.channelPartnerGrossMarginGuarantee) ? '#f56c6c' : 'inherit' }">
+              v-if="scope.row.channelPartnerGrossMarginGuarantee != scope.row.channelPartnerGrossMarginGuaranteeOriginal">
+              <span style="color: #999;text-decoration: line-through;">
+                {{ (scope.row.channelPartnerGrossMarginGuaranteeOriginal * 100 || 0).toFixed(1) }}%
+              </span>
+              /
+              <span style="color: #409eff;"> {{ item.formatter(scope.row[item.prop]) }}</span>
+            </span>
+            <span
+              :style="{ color: isHighMarginGuarantee(scope.row.channelPartnerGrossMarginGuarantee) ? '#f56c6c' : 'inherit' }"
+              v-else>
               {{ item.formatter(scope.row[item.prop]) }}
             </span>
           </span>

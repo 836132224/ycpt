@@ -839,6 +839,20 @@ function handleSuccess (response, file, fileList) {
       }
       mechanismList.value.push(newItem);
     })
+    mechanismList.value.forEach(async child => {
+      if (mainForm.value.channel == '1') {
+        child.channelPartnerGrossMarginGuarantee = 0
+      } else if (mainForm.value.channel == '3') {
+        const channelPartner = await listMapping({ pageNum: 1, pageSize: 10, customerName: child.customerName })
+        if (channelPartner.rows.length > 0) {
+          child.distributorGrossMarginGuarantee = channelPartner.rows[0].dealerGrossPercent
+          child.channelPartnerGrossMarginGuarantee = channelPartner.rows[0].channelGrossPercent
+        } else {
+          child.channelPartnerGrossMarginGuarantee = 0
+          child.distributorGrossMarginGuarantee = 0
+        }
+      }
+    })
     console.log(mechanismList.value, 'importTemp');
   } else {
     proxy.$modal.msgError(response.msg);
