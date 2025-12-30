@@ -62,6 +62,11 @@
         <include refid="selectPriceGrossprotectPercentMappingVo"/>
         where customer_code = #{customerCode}
     </select>
+
+    <select id="selectPriceGrossprotectPercentMappingByCustomerName" parameterType="String" resultMap="PriceGrossprotectPercentMappingResult">
+        <include refid="selectPriceGrossprotectPercentMappingVo"/>
+        where customer_name = #{customerName}
+    </select>
     <select id="selectBatchByCustomerCodes" parameterType="java.util.List" resultMap="PriceGrossprotectPercentMappingResult">
         select customer_code, customer_name, channel, rule, customer_simple_name,
         COALESCE(dealer_gross_percent, 0) as dealer_gross_percent,
