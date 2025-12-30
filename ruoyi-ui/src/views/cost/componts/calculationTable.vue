@@ -91,7 +91,8 @@
       destroy-on-close>
       <imgLists v-model:fileList="prevList" v-model:prevType="prevType"></imgLists>
     </el-dialog>
-    <stepItem v-model:stepList="stepList" v-model:stepListOpen="stepListOpen"></stepItem>
+    <stepItem v-model:procInsId="stepprocInsId" v-model:stepListOpen="stepListOpen" v-model:title="stepItemTitle">
+    </stepItem>
     <el-dialog title="历史测算链接" v-model="open" width="90%" append-to-body draggable destroy-on-close
       @close="open = false">
       <viewProduct ref="reportFormsRef" v-model:parentId="parentId" />
@@ -102,8 +103,8 @@
 import { watch } from "vue";
 import imgLists from "../componts/imgLists.vue";
 import viewProduct from "./viewProduct.vue";
-import stepItem from "../componts/stepItem.vue";
-import { getProcess } from "@/api/cost/index.js";
+// import stepItem from "../componts/stepItem.vue";
+import stepItem from "@/components/StepItem/index.vue";
 import { parseTime } from "@/utils/ruoyi.js";
 import useUserStore from '@/store/modules/user'
 const userStore = useUserStore();
@@ -116,6 +117,7 @@ const emit = defineEmits(['selection-change', 'copy', 'delete', 'revoke', 'submi
 const { proxy } = getCurrentInstance();
 const { scene, subject } = proxy.useDict('scene', 'subject');
 const open = ref(false)
+const stepItemTitle = ref('')
 const parentId = ref('')
 const prevListVisible = ref(false)
 const prevList = ref([])
@@ -129,6 +131,7 @@ const total = ref(0)
 const tableRef = ref(null)
 const stepList = ref([])
 const stepListOpen = ref(false)
+const stepprocInsId = ref('')
 const approvalStatusList = ref([
   { label: '审批中', value: '0', color: '#409EFF' },
   { label: '已通过', value: '1', color: '#67c23a' },
@@ -264,11 +267,9 @@ function handleClose () {
   prevListVisible.value = false
 }
 function handleReport (row) {
-  stepListOpen.value = false
-  getProcess({ instanceCode: row.approvalId }).then(res => {
-    stepList.value = res.data
-    stepListOpen.value = true
-  })
+  stepprocInsId.value = row.approvalId
+  stepListOpen.value = true
+  stepItemTitle.value = '成本测算审批流程'
 }
 function handleHistory (row) {
   open.value = true

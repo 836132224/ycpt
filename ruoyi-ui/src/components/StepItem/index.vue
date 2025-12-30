@@ -6,10 +6,10 @@
           <div v-for="(step, index) in stepList" :key="index" class="step" :class="getStatus(step.status)">
             <div class="step-icon"></div>
             <div class="step-content">
-              <div class="step-title">{{ step.nodeName }}</div>
-              <div class="step-description">{{ step.finishTime ? step.finishTime : step.status }}</div>
+              <div class="step-title">{{ step.activityName }}</div>
+              <div class="step-description">{{ commentType(step.status) }}</div>
+              <div class="step-description">{{ step.endTime ? step.endTime : step.status }}</div>
             </div>
-            <div class="step-line" :style="{ width: step.status === '结束' ? '100%' : 0 }"></div>
           </div>
         </div>
       </div>
@@ -34,37 +34,37 @@ watch(() => procInsId.value, (newVal) => {
 
 function getApprovalDetail () {
   getdetail({ procInsId: procInsId.value }).then(res => {
-    stepList.value = res.data.map(item => {
+    stepList.value = res.data.map((item, index) => {
+      console.log(item.commentList && item.commentList[0] ? item.commentList[0].type : (item.activityType == 'endEvent' || item.activityType == 'startEvent') ? '1' : '', index);
       return {
         ...item,
-        type: item.endTime ? 'success' : 'primary',
-        icon: item.endTime ? 'Check' : 'MoreFilled'
+        activityName: item.activityType == 'endEvent' ? '结束' : item.activityName,
+        status: item.commentList && item.commentList[0] ? item.commentList[0].type : (item.activityType == 'endEvent' || item.activityType == 'startEvent') ? '1' : ''
       }
     }).reverse()
+    console.log(stepList.value)
   })
 }
-const getStatus = (status) => {
-  if (status === '结束') return 'finish'
-  if (status === '进行中') return 'process'
-  if (status === '撤销') return 'wait'
-  if (status === '已驳回') return 'reject'
-  if (status === '待审批') return 'waring'
-  return 'wait'
+const getStatus = (val) => {
+  switch (val) {
+    case '1': return 'finish'
+    case '2': return 'warning'
+    case '3': return 'reject'
+    case '4': return 'wait'
+    case '5': return 'finish'
+    case '6': return 'reject'
+    case '7': return 'wait'
+  }
 }
-const routerMpa = {
-  "提交测算需求": '/cost/calculation',
-  "产品创新部总监审批": '/cost/apportion',
-  "配方确认": '/cost/formula',
-  "内包材报价": '/cost/inpackprice',
-  "外包材确认": '/cost/outpackprice',
-  "生产工时上报": '/cost/productionHours',
-  "测算结果反馈": '/cost/resultprice',
-  "财务主管审批": '/cost/apportion',
-}
-function handleClick (step) {
-  if (step.permissionPage == 0) {
-    stepListOpen.value = false
-    router.push(routerMpa[step.nodeName])
+function commentType (val) {
+  switch (val) {
+    case '1': return '通过'
+    case '2': return '退回'
+    case '3': return '驳回'
+    case '4': return '加签'
+    case '5': return '转办'
+    case '6': return '终止'
+    case '7': return '撤回'
   }
 }
 </script>

@@ -16,16 +16,16 @@
             </template>
           </el-row>
           <div>
-            <div v-for="(item, index) in mainItemInfo.costEstimationProductList" :key="item.id" class="box">
+            <div v-for="(mainItem, index) in mainItemInfo.costEstimationProductList" :key="mainItem.id" class="box">
               <el-row :gutter="20">
                 <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" v-for="(col, index) in listColumns" :key="index">
                   <el-form-item :label="col.label" :prop="col.prop">
                     <div class="form-content" v-if="col.prop != 'costEstimationProductFileList'">
-                      {{ col.formatter(item[col.prop]) }}
+                      {{ col.formatter(mainItem[col.prop]) }}
                     </div>
                     <div class="form-content" v-else>
-                      <el-button link type="primary" @click="handleClick(item)"
-                        v-if="item.costEstimationProductFileList?.length > 0">
+                      <el-button link type="primary" @click="handleClick(mainItem)"
+                        v-if="mainItem.costEstimationProductFileList?.length > 0">
                         查看
                       </el-button>
                       <span v-else>-</span>
@@ -33,222 +33,237 @@
                   </el-form-item>
                 </el-col>
               </el-row>
-              <el-row :gutter="20">
-                <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin-bottom: 10px;"
-                  v-hasPermi="['cost:yumi:mainItemInfo']" v-if="item.scene != 2">
-                  <el-form-item label="预估成本" prop="estimatedCost">
-                    <div class="form-content">
-                      <el-input type="number" v-model.trim="item.estimatedCost" style="width: 60%;">
-                        <template #append>元</template>
-                      </el-input>
-                    </div>
-                  </el-form-item>
-                </el-col>
-                <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin-bottom: 10px;"
-                  v-hasPermi="['cost:yumi:mainItemInfo']" v-if="item.scene != 2">
-                  <el-form-item label="原材料成本占比" prop="expenseRatio">
-                    <div class="form-content">
-                      <el-input v-model.trim="item.expenseRatio" style="width: 60%;">
-                        <template #append>%</template>
-                      </el-input>
-                    </div>
-                  </el-form-item>
-                </el-col>
-                <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin-bottom: 10px;"
-                  v-hasPermi="['cost:yumi:mainItemInfo']" v-if="item.scene != 2">
-                  <el-form-item label="原材料成本上限">
-                    <div class="form-content">
-                      {{ (item.estimatedCost * item.expenseRatio / 100).toFixed(2) }} 元
-                    </div>
-                  </el-form-item>
-                </el-col>
-                <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin-bottom: 10px;"
-                  v-hasPermi="['cost:yumi:mainItemInfo']" v-if="item.scene != 2">
-                  <el-form-item label="包材成本占比" prop="packagingRatio">
-                    <div class="form-content">
-                      <el-input v-model.trim="item.packagingRatio" style="width: 60%;">
-                        <template #append>%</template>
-                      </el-input>
-                    </div>
-                  </el-form-item>
-                </el-col>
-                <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin-bottom: 10px;"
-                  v-hasPermi="['cost:yumi:mainItemInfo']" v-if="item.scene != 2">
-                  <el-form-item label="包材成本上限">
-                    <div class="form-content">
-                      {{ (item.estimatedCost * item.packagingRatio / 100).toFixed(2) }} 元
-                    </div>
-                  </el-form-item>
-                </el-col>
-                <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin-bottom: 10px;"
-                  v-hasPermi="['cost:yumi:mainItemInfo']" v-if="item.scene != 2">
-                  <el-form-item label="工费成本占比" prop="laborRatio">
-                    <div class="form-content">
-                      <el-input v-model.trim="item.laborRatio" style="width: 60%;">
-                        <template #append>%</template>
-                      </el-input>
-                    </div>
-                  </el-form-item>
-                </el-col>
-                <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin-bottom: 10px;"
-                  v-hasPermi="['cost:yumi:mainItemInfo']" v-if="item.scene != 2">
-                  <el-form-item label="工费成本上限">
-                    {{ (item.estimatedCost * item.laborRatio / 100).toFixed(2) }} 元
-                  </el-form-item>
-                </el-col>
-                <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin-bottom: 10px;"
-                  v-hasPermi="['cost:managerment:mainItemInfo']" v-if="item.scene == 2">
-                  <el-form-item label="预估成本(开发阶段)">
-                    <el-input v-model.trim="item.estimatedCostDev" style="width: 60%;" />
-                  </el-form-item>
-                </el-col>
-                <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin-bottom: 10px;"
-                  v-hasPermi="['cost:managerment:mainItemInfo']" v-if="item.scene == 2">
-                  <el-form-item label="备注">
-                    <el-input v-model.trim="item.estimatedCostDevRemark" style="width: 60%" type="textarea" />
-                  </el-form-item>
-                </el-col>
-              </el-row>
-              <div style="text-align: right" v-hasPermi="['cost:yumi:mainItemInfo']"
-                v-if="mainItemInfo?.costEstimationProductList?.[0].scene != 2">
-                <el-button type="primary" @click="handleTable(item, index)">历史成本参考</el-button>
+              <div v-hasPermi="['cost:yumi:mainItemInfo']" v-if="mainItem.scene != 2">
+                <el-row :gutter="20">
+                  <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin-bottom: 10px;">
+                    <el-form-item label="预估成本" prop="estimatedCost">
+                      <div class="form-content">
+                        <el-input type="number" v-model.trim="mainItem.estimatedCost" style="width: 60%;">
+                          <template #append>元</template>
+                        </el-input>
+                      </div>
+                    </el-form-item>
+                  </el-col>
+                  <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin-bottom: 10px;">
+                    <el-form-item label="原材料成本占比" prop="expenseRatio">
+                      <div class="form-content">
+                        <el-input v-model.trim="mainItem.expenseRatio" style="width: 60%;">
+                          <template #append>%</template>
+                        </el-input>
+                      </div>
+                    </el-form-item>
+                  </el-col>
+                  <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin-bottom: 10px;">
+                    <el-form-item label="原材料成本上限">
+                      <div class="form-content">
+                        {{ (mainItem.estimatedCost * mainItem.expenseRatio / 100).toFixed(2) }} 元
+                      </div>
+                    </el-form-item>
+                  </el-col>
+                  <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin-bottom: 10px;">
+                    <el-form-item label="包材成本占比" prop="packagingRatio">
+                      <div class="form-content">
+                        <el-input v-model.trim="mainItem.packagingRatio" style="width: 60%;">
+                          <template #append>%</template>
+                        </el-input>
+                      </div>
+                    </el-form-item>
+                  </el-col>
+                  <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin-bottom: 10px;">
+                    <el-form-item label="包材成本上限">
+                      <div class="form-content">
+                        {{ (mainItem.estimatedCost * mainItem.packagingRatio / 100).toFixed(2) }} 元
+                      </div>
+                    </el-form-item>
+                  </el-col>
+                  <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin-bottom: 10px;">
+                    <el-form-item label="工费成本占比" prop="laborRatio">
+                      <div class="form-content">
+                        <el-input v-model.trim="mainItem.laborRatio" style="width: 60%;">
+                          <template #append>%</template>
+                        </el-input>
+                      </div>
+                    </el-form-item>
+                  </el-col>
+                  <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin-bottom: 10px;">
+                    <el-form-item label="工费成本上限">
+                      {{ (mainItem.estimatedCost * mainItem.laborRatio / 100).toFixed(2) }} 元
+                    </el-form-item>
+                  </el-col>
+
+                </el-row>
+                <div style="text-align: right" v-hasPermi="['cost:yumi:mainItemInfo']">
+                  <el-button type="primary" @click="handleTable(mainItem, index)">历史成本参考</el-button>
+                </div>
               </div>
-            </div>
-            <div v-for="(item, index) in mainItemInfo.costEstimationProductList" :key="item.id" class="box">
-              <el-row :gutter="20">
-                <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" v-for="(col, index) in listColumns" :key="index">
-                  <el-form-item :label="col.label" :prop="col.prop">
-                    <div class="form-content" v-if="col.prop != 'costEstimationProductFileList'">
-                      {{ col.formatter(item[col.prop]) }}
-                    </div>
-                    <div class="form-content" v-else>
-                      <el-button link type="primary" @click="handleClick(item)"
-                        v-if="item.costEstimationProductFileList?.length > 0">
-                        查看
-                      </el-button>
-                      <span v-else>-</span>
-                    </div>
-                  </el-form-item>
-                </el-col>
-              </el-row>
-              <el-row :gutter="20">
-                <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin-bottom: 10px;"
-                  v-hasPermi="['cost:yumi:mainItemInfo']" v-if="item.scene != 2">
-                  <el-form-item label="预估成本" prop="estimatedCost">
-                    <div class="form-content">
-                      <el-input type="number" v-model.trim="item.estimatedCost" style="width: 60%;">
-                        <template #append>元</template>
-                      </el-input>
-                    </div>
-                  </el-form-item>
-                </el-col>
-                <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin-bottom: 10px;"
-                  v-hasPermi="['cost:yumi:mainItemInfo']" v-if="item.scene != 2">
-                  <el-form-item label="原材料成本占比" prop="expenseRatio">
-                    <div class="form-content">
-                      <el-input v-model.trim="item.expenseRatio" style="width: 60%;">
-                        <template #append>%</template>
-                      </el-input>
-                    </div>
-                  </el-form-item>
-                </el-col>
-                <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin-bottom: 10px;"
-                  v-hasPermi="['cost:yumi:mainItemInfo']" v-if="item.scene != 2">
-                  <el-form-item label="原材料成本上限">
-                    <div class="form-content">
-                      {{ (item.estimatedCost * item.expenseRatio / 100).toFixed(2) }} 元
-                    </div>
-                  </el-form-item>
-                </el-col>
-                <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin-bottom: 10px;"
-                  v-hasPermi="['cost:yumi:mainItemInfo']" v-if="item.scene != 2">
-                  <el-form-item label="包材成本占比" prop="packagingRatio">
-                    <div class="form-content">
-                      <el-input v-model.trim="item.packagingRatio" style="width: 60%;">
-                        <template #append>%</template>
-                      </el-input>
-                    </div>
-                  </el-form-item>
-                </el-col>
-                <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin-bottom: 10px;"
-                  v-hasPermi="['cost:yumi:mainItemInfo']" v-if="item.scene != 2">
-                  <el-form-item label="包材成本上限">
-                    <div class="form-content">
-                      {{ (item.estimatedCost * item.packagingRatio / 100).toFixed(2) }} 元
-                    </div>
-                  </el-form-item>
-                </el-col>
-                <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin-bottom: 10px;"
-                  v-hasPermi="['cost:yumi:mainItemInfo']" v-if="item.scene != 2">
-                  <el-form-item label="工费成本占比" prop="laborRatio">
-                    <div class="form-content">
-                      <el-input v-model.trim="item.laborRatio" style="width: 60%;">
-                        <template #append>%</template>
-                      </el-input>
-                    </div>
-                  </el-form-item>
-                </el-col>
-                <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin-bottom: 10px;"
-                  v-hasPermi="['cost:yumi:mainItemInfo']" v-if="item.scene != 2">
-                  <el-form-item label="工费成本上限">
-                    {{ (item.estimatedCost * item.laborRatio / 100).toFixed(2) }} 元
-                  </el-form-item>
-                </el-col>
-                <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin-bottom: 10px;"
-                  v-hasPermi="['cost:managerment:mainItemInfo']" v-if="item.scene == 2">
+              <el-row :gutter="20" v-hasPermi="['cost:managerment:mainItemInfo']" v-if="mainItem.scene == 2">
+                <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin-bottom: 10px;">
                   <el-form-item label="预估成本(开发阶段)">
-                    <el-input v-model.trim="item.estimatedCostDev" style="width: 60%;" />
+                    <el-input v-model.trim="mainItem.estimatedCostDev" style="width: 60%;" />
                   </el-form-item>
                 </el-col>
-                <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin-bottom: 10px;"
-                  v-hasPermi="['cost:managerment:mainItemInfo']" v-if="item.scene == 2">
+                <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin-bottom: 10px;">
                   <el-form-item label="备注">
-                    <el-input v-model.trim="item.estimatedCostDevRemark" style="width: 60%" type="textarea" />
+                    <el-input v-model.trim="mainItem.estimatedCostDevRemark" style="width: 60%" type="textarea" />
                   </el-form-item>
                 </el-col>
               </el-row>
-              <div style="text-align: right" v-hasPermi="['cost:yumi:mainItemInfo']"
-                v-if="mainItemInfo?.costEstimationProductList?.[0].scene != 2">
-                <el-button type="primary" @click="handleTable(item, index)">历史成本参考</el-button>
-              </div>
+              <el-row v-hasPermi="['cost:managerment:mainItemInfo']">
+                <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin-bottom: 10px;">
+                  <el-form-item label="配方是否确认" label-width="130px">
+                    <el-radio-group v-model="packPriceList.hasSure" class="ml-4">
+                      <el-radio value="0" size="large">是</el-radio>
+                      <el-radio value="1" size="large">否</el-radio>
+                    </el-radio-group>
+                  </el-form-item>
+                </el-col>
+                <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin-bottom: 10px;">
+                  <el-form-item label="配方未确认原因" label-width="130px" v-if="packPriceList.hasSure == 1">
+                    <el-input v-model="packPriceList.reason" :rows="2" type="textarea" placeholder="请输入原因" />
+                  </el-form-item>
+                </el-col>
+              </el-row>
+              <el-row v-hasPermi="['cost:managerment:mainItemInfo']">
+                <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin-bottom: 10px;">
+                  <el-form-item label="生产工时是否上报" label-width="130px">
+                    <el-radio-group v-model="packPriceList.hasSure" class="ml-4">
+                      <el-radio value="0" size="large">是</el-radio>
+                      <el-radio value="1" size="large">否</el-radio>
+                    </el-radio-group>
+                  </el-form-item>
+                </el-col>
+                <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin-bottom: 10px;"
+                  v-if="packPriceList.hasSure == 1">
+                  <el-form-item label="生产工时未上报原因" label-width="130px">
+                    <el-input v-model="packPriceList.reason" :rows="2" type="textarea" placeholder="请输入原因" />
+                  </el-form-item>
+                </el-col>
+              </el-row>
+              <el-row v-hasPermi="['cost:managerment:mainItemInfo']">
+                <el-button type="primary" @click="handleAddInPackageQuote(mainItem)"
+                  style="margin-top: 10px;">新增内包材报价</el-button>
+                <el-button type="primary" @click="handleViewInPackageQuote(mainItem)"
+                  style="margin-top: 10px;">查看内包材报价</el-button>
+              </el-row>
+              <el-row v-hasPermi="['cost:managerment:mainItemInfo']">
+                <el-button type="primary" @click="handleAddOutPackageQuote(mainItem)"
+                  style="margin-top: 10px;">新增外包材报价</el-button>
+                <el-button type="primary" @click="handleViewOutPackageQuote(mainItem)"
+                  style="margin-top: 10px;">查看外包材报价</el-button>
+              </el-row>
+              <el-row v-hasPermi="['cost:managerment:mainItemInfo']">
+                <el-row :gutter="10">
+                  <el-col :span="12" style="margin-top: 10px;">
+                    <el-form-item label="零售价" prop="msrp">
+                      <el-input v-model="formModel.msrp" placeholder="请输入零售价" />
+                    </el-form-item>
+                  </el-col>
+                  <el-col :span="12" style="margin-top: 10px;">
+                    <el-form-item label="建议零售价区间" prop="msrpRange">
+                      <el-input v-model="formModel.msrpRange" placeholder="请输入零售价区间" disabled />
+                    </el-form-item>
+                  </el-col>
+                  <el-col :span="12" style="margin-top: 10px;">
+                    <el-form-item label="原料成本" prop="rawMaterialCost">
+                      <el-input v-model="formModel.rawMaterialCost" placeholder="请输入原料成本" />
+                    </el-form-item>
+                  </el-col>
+                  <el-col :span="12" style="margin-top: 10px;">
+                    <el-form-item label="内包材成本" prop="inPackMaterialCost">
+                      <el-input v-model="formModel.inPackMaterialCost" placeholder="请输入内包材成本" />
+                    </el-form-item>
+                  </el-col>
+                  <el-col :span="12" style="margin-top: 10px;">
+                    <el-form-item label="外包材成本" prop="outPackMaterialCost">
+                      <el-input v-model="formModel.outPackMaterialCost" placeholder="请输入外包材成本" />
+                    </el-form-item>
+                  </el-col>
+                  <el-col :span="12" style="margin-top: 10px;">
+                    <el-form-item label="包材成本" prop="packMaterialCost">
+                      <el-input v-model="packMaterialCost" placeholder="请输入包材成本" disabled />
+                    </el-form-item>
+                  </el-col>
+                  <el-col :span="12" style="margin-top: 10px;">
+                    <el-form-item label="直接人工" prop="directLabor">
+                      <el-input v-model="formModel.directLabor" placeholder="请输入直接人工" />
+                    </el-form-item>
+                  </el-col>
+                  <el-col :span="12" style="margin-top: 10px;">
+                    <el-form-item label="制造费用" prop="manufacturingCost">
+                      <el-input v-model="formModel.manufacturingCost" placeholder="请输入制造费用" />
+                    </el-form-item>
+                  </el-col>
+                  <el-col :span="12" style="margin-top: 10px;">
+                    <el-form-item label="成本合计" prop="totalCost">
+                      <el-input v-model="totalCost" placeholder="请输入成本合计" disabled />
+                    </el-form-item>
+                  </el-col>
+                  <el-col :span="12" style="margin-top: 10px;">
+                    <el-form-item label="原料占比" prop="rawMaterialPer">
+                      <el-input v-model="rawMaterialPer" placeholder="请输入原料占比" disabled>
+                        <template #append>%</template>
+                      </el-input>
+                    </el-form-item>
+                  </el-col>
+                  <el-col :span="12" style="margin-top: 10px;">
+                    <el-form-item label="包材成本占比" prop="packMaterialPer">
+                      <el-input v-model="packMaterialPer" placeholder="请输入包材成本占比" disabled>
+                        <template #append>%</template>
+                      </el-input>
+                    </el-form-item>
+                  </el-col>
+                  <el-col :span="12" style="margin-top: 10px;">
+                    <el-form-item label="直接人工占比" prop="directLaborPer">
+                      <el-input v-model="directLaborPer" placeholder="请输入直接人工占比" disabled>
+                        <template #append>%</template>
+                      </el-input>
+                    </el-form-item>
+                  </el-col>
+                  <el-col :span="12" style="margin-top: 10px;">
+                    <el-form-item label="制造费用占比" prop="manufacturingPer">
+                      <el-input v-model="manufacturingPer" placeholder="请输入制造费用占比" disabled>
+                        <template #append>%</template>
+                      </el-input>
+                    </el-form-item>
+                  </el-col>
+                  <el-col :span="12" style="margin-top: 10px;">
+                    <el-form-item label="原料占零售价比例" prop="rawMaterialPricePer">
+                      <el-input v-model="rawMaterialPricePer" placeholder="请输入原料占零售价比例" disabled>
+                        <template #append>%</template>
+                      </el-input>
+                    </el-form-item>
+                  </el-col>
+                  <el-col :span="12" style="margin-top: 10px;">
+                    <el-form-item label="包材占零售价比例" prop="packMaterialPricePer">
+                      <el-input v-model="packMaterialPricePer" placeholder="请输入包材占零售价比例" disabled>
+                        <template #append>%</template>
+                      </el-input>
+                    </el-form-item>
+                  </el-col>
+                  <el-col :span="12" style="margin-top: 10px;">
+                    <el-form-item label="直接材料占零售价比例" prop="directLaborPricePer">
+                      <el-input v-model="directLaborPricePer" placeholder="请输入直接材料占零售价比例" disabled>
+                        <template #append>%</template>
+                      </el-input>
+                    </el-form-item>
+                  </el-col>
+                  <el-col :span="12" style="margin-top: 10px;">
+                    <el-form-item label="备注" prop="remark">
+                      <el-input v-model="formModel.remark" type="textarea" placeholder="请输入内容" />
+                    </el-form-item>
+                  </el-col>
+                </el-row>
+                <!-- <el-button type="primary" @click="handleCostEstimation" style="margin-top: 10px;">新增测算结果</el-button> -->
+              </el-row>
             </div>
           </div>
-
         </div>
-
       </template>
     </ApprovalDetails>
-
     <el-dialog v-model="prevListVisible" title="包装结构图缩略图" :before-close="handleClose" append-to-body draggable
       destroy-on-close>
       <imgLists v-model:fileList="prevList" v-model:prevType="prevType"></imgLists>
     </el-dialog>
-    <!-- <el-dialog v-model="messageVisible" title="提交" :before-close="handleCloseS" append-to-body draggable
-      destroy-on-close>
-      <span>提交后无法修改，流程将进入下一环节，请确认是否提交？</span>
-      <template #footer>
-        <div class="dialog-footer">
-          <el-button @click="messageVisible = false">取消</el-button>
-          <el-button type="primary" @click="handleSubmit" :loading="loadingSubmit"
-            v-hasPermi="['cost:yumi:mainItemInfo']">
-            确认
-          </el-button>
-          <el-button type="primary" @click="handleSubmitBtn" :loading="loadingSubmit"
-            v-hasPermi="['cost:managerment:mainItemInfo']">确认</el-button>
-        </div>
-      </template>
-    </el-dialog>
-    <el-dialog v-model="rejectVisible" title="拒绝" :before-close="handleCloseR" append-to-body draggable
-      destroy-on-close>
-      <span>提交后无法修改，流程将终止，请确认是否拒绝？</span>
-      <template #footer>
-        <div class="dialog-footer">
-          <el-button @click="rejectVisible = false">取消</el-button>
-          <el-button type="primary" @click="handleRejectBtn" :loading="loadingSubmit"
-            v-hasPermi="['cost:managerment:mainItemInfo']">确认</el-button>
-        </div>
-      </template>
-    </el-dialog> -->
     <el-dialog v-model="tableVisible" title="历史成本参考" :before-close="handleCloseT" append-to-body draggable
       destroy-on-close width="80%">
       <el-table v-loading="loading" :data="grossmarginruleList" max-height="60vh" highlight-current-row
@@ -264,26 +279,34 @@
         <el-button type="primary" @click="handleConfirm">确认</el-button>
       </div>
     </el-dialog>
+    <packPriceListVue v-model:packPriceList="packPriceList" v-model:apiName="apiName" v-model:queryMaxApi="maxdef1"
+      @addQuote="handleAddPackPrice" ref="packPriceListRef">
+    </packPriceListVue>
   </div>
 </template>
 <script setup name="ApportionItem">
 import { onUnmounted } from 'vue';
 import useAppStore from '@/store/modules/app'
+import useUserStore from '@/store/modules/user'
 import ApprovalDetails from "@/components/ApprovalDetails/index.vue";
-import { Splitpanes, Pane } from "splitpanes"
-import "splitpanes/dist/splitpanes.css"
+import packPriceListVue from "../componts/packPriceList.vue";
 import { getApprovalDetail, getHistoricalCostNoPage, yumiApproval, zyxApproval } from "@/api/cost/historical.js";
+import { getMaxdef1, POSTBatchInpackprice, listNoPageInpackprice } from "@/api/cost/inpackprice";
+import { getOutMaxdef1, POSTBatchOutpackprice, listNoPageOutpackprice } from "@/api/cost/outpackprice";
 import imgLists from "../componts/imgLists.vue";
 import { parseTime } from "@/utils/ruoyi.js";
 const { proxy } = getCurrentInstance();
 const { scene, subject } = proxy.useDict("scene", "subject");
 const appStore = useAppStore()
+const userStore = useUserStore();
 const route = useRoute();
 const loading = ref(true);
 const loadingTable = ref(true);
 const loadingSubmit = ref(false);
 const prevListVisible = ref(false);
 const prevList = ref([]);
+const maxdef1 = ref(null)
+const apiName = ref(null)
 const prevType = ref("view");
 const tableVisible = ref(false);
 const messageVisible = ref(false);
@@ -291,6 +314,7 @@ const rejectVisible = ref(false);
 const isClick = ref(true);
 const grossmarginruleList = ref([]);
 const isTrue = ref(true);
+const hasSure = ref(null)
 const mainItemInfo = ref({
   createTime: "",
   approvalNo: "",
@@ -298,6 +322,12 @@ const mainItemInfo = ref({
   approvalStatus: "",
   costEstimationApprovalDetailsList: [],
 });
+const packPriceList = ref({
+  open: false,
+  id: null,
+  title: null,
+  info: {},
+})
 const approvalStatusList = ref([
   { label: "审批中", value: "0", color: "#409EFF" },
   { label: "已通过", value: "1", color: "#67c23a" },
@@ -310,16 +340,20 @@ const formColumns = ref([
   { label: "是否首次测算", prop: "hasSecond", formatter: (v) => (v == 1 ? "否" : "是"), },
   { label: "审批状态", prop: "approvalStatus", formatter: (v) => approvalStatusList.value.find((item) => item.value == v)?.label, fontCol: (v) => approvalStatusList.value.find((item) => item.value == v)?.color, },
 ]);
+const formModel = ref({
+  remark: "",
+})
+const priceRoles = ['pm', 'pm_leader', 'product_leader', 'yumi', 'sj_cost_result', 'cost_result', 'admin', 'systemManager'] // 零售价
 const listColumns = ref([
-  { label: "产品名称", prop: "productName", formatter: (v) => v },
+  { label: "产品名称", prop: "productName", formatter: (v) => v, },
   { label: "产品编码", prop: "productCode", formatter: (v) => v },
   { label: "产品简称", prop: "productShotName", formatter: (v) => v },
   { label: "测算提交时间", prop: "createTime", formatter: (v) => parseTime(v, "{y}-{m}-{d}"), },
   { label: "生产企业", prop: "subject", formatter: (v) => subject.value.find((item) => item.value == v)?.label, },
   { label: "规格", prop: "specs", formatter: (v) => v },
   { label: "计量单位", prop: "baseUnit", formatter: (v) => v },
-  { label: "建议零售价", prop: "msrp", formatter: (v) => proxy.$formatNumber(v), },
-  { label: "建议零售价区间", prop: "msrpRange", formatter: (v) => v },
+  { label: "建议零售价", prop: "msrp", formatter: (v) => proxy.$formatNumber(v), visible: priceRoles.some(role => userStore.roles.includes(role)) },
+  { label: "建议零售价区间", prop: "msrpRange", formatter: (v) => v, visible: priceRoles.some(role => userStore.roles.includes(role)) },
   { label: "产品级别", prop: "productGrade", formatter: (v) => v },
   { label: "主控渠道", prop: "mainControlChannel", formatter: (v) => v },
   { label: "预计上市时间", prop: "expectedTime", formatter: (v) => parseTime(v, "{y}-{m}-{d}"), },
@@ -534,6 +568,93 @@ function handleRejectBtn () {
       loadingSubmit.value = false;
     });
 }
+function handleConfirmRecipe () {
+
+}
+function handleReport () {
+
+}
+function handleAddInPackageQuote (row) {
+  console.log(row);
+  if (!row?.def3) {
+    proxy.$message.warning("此审批流暂无节点ID，请联系财务信息部【殷瑜泰】");
+    return;
+  }
+  maxdef1.value = getMaxdef1
+  apiName.value = listNoPageInpackprice
+  packPriceList.value.open = true;
+  packPriceList.value.id = row?.def3 ? JSON.parse(row?.def3)?.id : null
+  packPriceList.value.title = '新增内包材报价'
+  packPriceList.value.info = row
+}
+function handleViewInPackageQuote (row) {
+  if (!row?.def3) {
+    proxy.$message.warning("此审批流暂无节点ID，请联系财务信息部【殷瑜泰】");
+    return;
+  }
+  packPriceList.value.open = true;
+  packPriceList.value.id = row?.def3 ? JSON.parse(row?.def3)?.id : null
+  packPriceList.value.info = row
+  packPriceList.value.title = '查看内包材报价'
+}
+function handleAddOutPackageQuote (row) {
+  if (!row?.def3) {
+    proxy.$message.warning("此审批流暂无节点ID，请联系财务信息部【殷瑜泰】");
+    return;
+  }
+  maxdef1.value = getOutMaxdef1
+  apiName.value = listNoPageOutpackprice
+  packPriceList.value.open = true;
+  packPriceList.value.id = JSON.parse(row?.def3)?.id
+  packPriceList.value.title = '新增外包材报价'
+  packPriceList.value.info = row
+}
+function handleViewOutPackageQuote (row) {
+  if (!row?.def3) {
+    proxy.$message.warning("此审批流暂无节点ID，请联系财务信息部【殷瑜泰】");
+    return;
+  }
+  packPriceList.value.open = true;
+  packPriceList.value.id = JSON.parse(row?.def3)?.id
+  packPriceList.value.info = row
+  packPriceList.value.title = '查看外包材报价'
+}
+function handleAddPackPrice () {
+  // packPriceList.value.open = true;
+  // packPriceList.value.id = null
+  // packPriceList.value.title = '新增内包材报价'
+  // packPriceList.value.info = row
+}
+const packMaterialCost = computed(() => {
+  return (Number(formModel.value.inPackMaterialCost) + Number(formModel.value.outPackMaterialCost) || 0).toFixed(2)
+})
+const totalCost = computed(() => {
+  return (Number(formModel.value.rawMaterialCost) + Number(formModel.value.manufacturingCost) + Number(formModel.value.directLabor) + Number(packMaterialCost.value) || 0).toFixed(2)
+})
+const rawMaterialPer = computed(() => {
+  return ((formModel.value.rawMaterialCost / totalCost.value) * 100 || 0).toFixed(1)
+})
+const packMaterialPer = computed(() => {
+  return ((packMaterialCost.value / totalCost.value) * 100 || 0).toFixed(1)
+})
+const directLaborPer = computed(() => {
+  return ((formModel.value.directLabor / totalCost.value) * 100 || 0).toFixed(1)
+})
+const manufacturingPer = computed(() => {
+  return ((formModel.value.manufacturingCost / totalCost.value) * 100 || 0).toFixed(1)
+})
+const rawMaterialPricePer = computed(() => {
+  return ((formModel.value.rawMaterialCost / formModel.value.msrp) * 100 || 0).toFixed(1)
+})
+const packMaterialPricePer = computed(() => {
+  return ((packMaterialCost.value / formModel.value.msrp) * 100 || 0).toFixed(1)
+})
+const directLaborPricePer = computed(() => {
+  return (((Number(packMaterialCost.value) + Number(formModel.value.rawMaterialCost)) / Number(formModel.value.msrp)) * 100 || 0).toFixed(1)
+})
+// function toadd () { }
+
+// function toadd () { }
 getInfo();
 </script>
 <style scoped lang="scss">
