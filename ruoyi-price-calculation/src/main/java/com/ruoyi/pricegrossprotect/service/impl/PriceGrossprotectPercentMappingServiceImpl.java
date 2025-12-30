@@ -1,5 +1,6 @@
 package com.ruoyi.pricegrossprotect.service.impl;
 
+import java.util.Collections;
 import java.util.List;
 import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.pricegrossprotect.domain.PriceGrossprotectPercentMapping;
@@ -151,5 +152,11 @@ public class PriceGrossprotectPercentMappingServiceImpl implements IPriceGrosspr
             successMsg.insert(0, "恭喜您，数据已全部导入成功！共 " + successNum + " 条");
             return successMsg.toString();
         }
+    }
+
+    @Override
+    public List<PriceGrossprotectPercentMapping> selectBatchByCustomerCodes(List<String> customerCodes) {
+        List<PriceGrossprotectPercentMapping> mappings = priceGrossprotectPercentMappingMapper.selectBatchByCustomerCodes(customerCodes);
+        return mappings;
     }
 }

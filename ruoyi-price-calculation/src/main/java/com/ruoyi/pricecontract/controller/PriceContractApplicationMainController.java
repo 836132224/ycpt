@@ -206,6 +206,34 @@ public class PriceContractApplicationMainController extends BaseController {
             }
             List<PriceContractApplicationSon> allSons = priceContractApplicationSonService
                     .selectPriceContractApplicationSonList(sonQuery);
+            //批量获取客户编码
+            List<String> customerCodes = allSons.stream()
+                    .map(PriceContractApplicationSon::getCustomerCode)
+                    .filter(Objects::nonNull)
+                    .collect(Collectors.toList());
+
+            //毛保比例
+            List<PriceGrossprotectPercentMapping> mappings = priceGrossprotectPercentMappingService.selectBatchByCustomerCodes(customerCodes);
+            // 将毛保比例数据转换为Map，便于快速查找
+            Map<String, PriceGrossprotectPercentMapping> mappingMap = mappings.stream()
+                    .collect(Collectors.toMap(PriceGrossprotectPercentMapping::getCustomerCode,
+                            mapping -> mapping,
+                            (existing, replacement) -> existing));
+
+            // 遍历所有子表数据，设置对应的毛保比例
+            for (PriceContractApplicationSon son : allSons) {
+                String customerCode = son.getCustomerCode();
+                if (StringUtils.isNotEmpty(customerCode)) {
+                    PriceGrossprotectPercentMapping mapping = mappingMap.get(customerCode);
+                    if (mapping != null) {
+                        // 设置渠道商毛保比例
+                        son.setChannelPartnerGrossMarginGuaranteeOriginal(mapping.getChannelGrossPercent());
+                        // 设置经销商毛保比例
+                        son.setDistributorGrossMarginGuaranteeOriginal(mapping.getDealerGrossPercent());
+                    }
+                }
+            }
+
 
             sonMap = allSons.stream()
                     .filter(son -> son.getContractApplicationMainId() != null)
@@ -279,8 +307,6 @@ public class PriceContractApplicationMainController extends BaseController {
 
                 main.setDef2(hasPendingTask ? "1" : "0");
                 main.setDef3(taskId);
-//                main.setDef2("1");
-//                main.setDef3("7588390714329795770");
             } else {
                 main.setDef2("0");
             }

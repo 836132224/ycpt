@@ -1,6 +1,7 @@
 package com.ruoyi.pricegrossprotect.mapper;
 
 import com.ruoyi.pricegrossprotect.domain.PriceGrossprotectPercentMapping;
+import org.apache.ibatis.annotations.Param;
 
 import java.util.List;
 
@@ -60,4 +61,12 @@ public interface PriceGrossprotectPercentMappingMapper
      * @return 结果
      */
     public int deletePriceGrossprotectPercentMappingByCustomerCodes(String[] customerCodes);
+
+    /**
+     * 批量查询毛保比例映射
+     *
+     * @param customerCodes 需要查询的数据主键集合
+     * @return 结果
+     */
+    List<PriceGrossprotectPercentMapping> selectBatchByCustomerCodes(@Param("customerCodes") List<String> customerCodes);
 }

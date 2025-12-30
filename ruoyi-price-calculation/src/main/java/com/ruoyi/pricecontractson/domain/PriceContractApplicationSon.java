@@ -108,9 +108,17 @@ public class PriceContractApplicationSon extends BaseEntity
     @Excel(name = "经销商毛保比例")
     private BigDecimal distributorGrossMarginGuarantee;
 
+    /** 经销商毛保比例（数据库原始值） */
+    @Excel(name = "经销商毛保比例（数据库原始值）")
+    private BigDecimal distributorGrossMarginGuaranteeOriginal;
+
     /** 渠道商毛保比例 */
     @Excel(name = "渠道商毛保比例")
     private BigDecimal channelPartnerGrossMarginGuarantee;
+
+    /** 渠道商毛保比例（数据库原始值） */
+    @Excel(name = "渠道商毛保比例（数据库原始值）")
+    private BigDecimal channelPartnerGrossMarginGuaranteeOriginal;
 
     /** 满足毛保要求的最低价格 */
     @Excel(name = "满足毛保要求的最低价格")
@@ -218,6 +226,22 @@ public class PriceContractApplicationSon extends BaseEntity
     private  List<String> commentList;
 
     private  List<PriceApprovalLog> priceApprovalLogs;
+
+    public BigDecimal getDistributorGrossMarginGuaranteeOriginal() {
+        return distributorGrossMarginGuaranteeOriginal;
+    }
+
+    public void setDistributorGrossMarginGuaranteeOriginal(BigDecimal distributorGrossMarginGuaranteeOriginal) {
+        this.distributorGrossMarginGuaranteeOriginal = distributorGrossMarginGuaranteeOriginal;
+    }
+
+    public BigDecimal getChannelPartnerGrossMarginGuaranteeOriginal() {
+        return channelPartnerGrossMarginGuaranteeOriginal;
+    }
+
+    public void setChannelPartnerGrossMarginGuaranteeOriginal(BigDecimal channelPartnerGrossMarginGuaranteeOriginal) {
+        this.channelPartnerGrossMarginGuaranteeOriginal = channelPartnerGrossMarginGuaranteeOriginal;
+    }
 
     public BigDecimal getAnnualRebateRate() {
         return annualRebateRate;

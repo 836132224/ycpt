@@ -516,7 +516,7 @@ public class FeishuApprovalServiceImpl implements FeishuApprovalService {
         JSONObject jsonObject = submitXxApproval(userId, form);
         PriceContractApplicationMain priceContractApplicationMain = new PriceContractApplicationMain();
         priceContractApplicationMain.setApproveNo(approvalNo);
-        priceContractApplicationMain.setFinalJudgmentResult("1");
+        priceContractApplicationMain.setFinalJudgmentResult("0");
         int updateResult = priceContractApplicationMainMapper.updateStatus(priceContractApplicationMain);
         if (updateResult > 0){
             log.info("更新成功");
