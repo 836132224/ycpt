@@ -231,6 +231,11 @@ public class PriceContractApplicationMainController extends BaseController {
                         // 设置经销商毛保比例
                         son.setDistributorGrossMarginGuaranteeOriginal(mapping.getDealerGrossPercent());
                     }
+                }else {
+                    // 渠道商毛保比例
+                    son.setChannelPartnerGrossMarginGuaranteeOriginal(BigDecimal.ZERO);
+                    // 经销商毛保比例
+                    son.setDistributorGrossMarginGuaranteeOriginal(BigDecimal.ZERO);
                 }
             }
 
@@ -502,6 +507,11 @@ public class PriceContractApplicationMainController extends BaseController {
                     // 设置经销商毛保比例
                     grandson.setDistributorGrossMarginGuaranteeOriginal(mapping.getDealerGrossPercent());
                 }
+            }else {
+                // 渠道商毛保比例
+                grandson.setChannelPartnerGrossMarginGuaranteeOriginal(BigDecimal.ZERO);
+                // 经销商毛保比例
+                grandson.setDistributorGrossMarginGuaranteeOriginal(BigDecimal.ZERO);
             }
         }
         return getDataTable(grandsonList);
