@@ -479,7 +479,31 @@ public class PriceContractApplicationMainController extends BaseController {
 
             grandson.setDef1(mainProductNames); // 设置拼接后的主品名称
         }
+        //获取所有的客户编码
+        List<String> customerCodes = grandsonList.stream().
+                map(PriceContractApplicationGrandson::getCustomerCode)
+                .distinct().collect(Collectors.toList());
+        List<PriceGrossprotectPercentMapping> mappings = priceGrossprotectPercentMappingService.selectBatchByCustomerCodes(customerCodes);
 
+        // 将毛保比例数据转换为Map，便于快速查找
+        Map<String, PriceGrossprotectPercentMapping> mappingMap = mappings.stream()
+                .collect(Collectors.toMap(PriceGrossprotectPercentMapping::getCustomerCode,
+                        mapping -> mapping,
+                        (existing, replacement) -> existing));
+
+        // 遍历所有子表数据，设置对应的毛保比例
+        for (PriceContractApplicationGrandson grandson : grandsonList) {
+            String customerCode = grandson.getCustomerCode();
+            if (StringUtils.isNotEmpty(customerCode)) {
+                PriceGrossprotectPercentMapping mapping = mappingMap.get(customerCode);
+                if (mapping != null) {
+                    // 设置渠道商毛保比例
+                    grandson.setChannelPartnerGrossMarginGuaranteeOriginal(mapping.getChannelGrossPercent());
+                    // 设置经销商毛保比例
+                    grandson.setDistributorGrossMarginGuaranteeOriginal(mapping.getDealerGrossPercent());
+                }
+            }
+        }
         return getDataTable(grandsonList);
     }
 
