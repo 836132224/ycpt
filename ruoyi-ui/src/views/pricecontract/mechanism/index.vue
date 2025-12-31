@@ -384,7 +384,7 @@ const allColumns = [
   },
   {
     label: '最低价与二手价差额', width: '100px', prop: 'def2', visible: { 2: true, 3: true, 1: true },
-    formatter: (v) => Number(v)?.toFixed(2)
+    formatter: (v) => Number(v || 0)?.toFixed(2)
   },
 
   {
@@ -600,8 +600,8 @@ function handleSubmitForm (type) {
           return;
         }
       }
-      submitLoading.value = true
       if (type == 'calculate') {
+        submitLoading.value = true
         const restSecondHandPrice = mechanismList.value.every(item => item.priceContractApplicationGrandsons.filter(child => child.secondHandPrice == 0).length > 0)
         if (restSecondHandPrice) {
           proxy.$modal.msgError('产品二手价必须大于0，请联系李姝璇配置！');
@@ -613,15 +613,16 @@ function handleSubmitForm (type) {
             ...item
           }))
         }
-        const res = await calculate(obj).finally(() => {
+        await calculate(obj).then(res => {
+          mainForm.value = res;
+          mechanismList.value = res.priceContractApplicationSons.map(item => ({
+            ...item
+          }))
+          saveIsplain.value = false
+          proxy.$modal.msgSuccess('测算成功');
+        }).finally(() => {
           submitLoading.value = false
         })
-        mainForm.value = res;
-        mechanismList.value = res.priceContractApplicationSons.map(item => ({
-          ...item
-        }))
-        saveIsplain.value = false
-        proxy.$modal.msgSuccess('测算成功');
       } else {
         console.log(type, 'submittype');
         await submitSuccess(type)
