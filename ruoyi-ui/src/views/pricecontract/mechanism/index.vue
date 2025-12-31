@@ -601,7 +601,6 @@ function handleSubmitForm (type) {
         }
       }
       if (type == 'calculate') {
-        submitLoading.value = true
         const restSecondHandPrice = mechanismList.value.every(item => item.priceContractApplicationGrandsons.filter(child => child.secondHandPrice == 0).length > 0)
         if (restSecondHandPrice) {
           proxy.$modal.msgError('产品二手价必须大于0，请联系李姝璇配置！');
@@ -613,6 +612,7 @@ function handleSubmitForm (type) {
             ...item
           }))
         }
+        submitLoading.value = true
         await calculate(obj).then(res => {
           mainForm.value = res;
           mechanismList.value = res.priceContractApplicationSons.map(item => ({
