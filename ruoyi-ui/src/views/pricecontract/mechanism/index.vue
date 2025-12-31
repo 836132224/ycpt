@@ -871,13 +871,12 @@ function handleCloseT () {
   proxy.$refs["uploadFileRef"].clearFiles();
 }
 async function importTemp () {
-  console.log('环境地址：', import.meta.env.VITE_APP_BASE_API);
   if (mainForm.value.channel == '1') {
-    await downloadTemp('线上分销导入模版.xlsx', `${import.meta.env.VITE_APP_BASE_API}/profile/upload/2025/12/29/线上分销导入模版_20251229153642A003.xlsx`)
+    await downloadTemp('线上分销导入模版.xlsx', `/public/importFile/FENXIAO.xlsx`)
   } else if (mainForm.value.channel == '2') {
-    await downloadTemp('京东导入模版.xlsx', `${import.meta.env.VITE_APP_BASE_API}/profile/upload/2025/12/29/京东导入模版_20251229153642A002.xlsx`)
+    await downloadTemp('京东导入模版.xlsx', `/public/importFile/JINGDONG.xlsx`)
   } else if (mainForm.value.channel == '3') {
-    await downloadTemp('CSKA导入模版.xlsx', `${import.meta.env.VITE_APP_BASE_API}/profile/upload/2025/12/29/CSKA导入模版_20251229153642A001.xlsx`)
+    await downloadTemp('CSKA导入模版.xlsx', `/public/importFile/CSKA.xlsx`)
   }
 }
 async function downloadTemp (fileName, filePath) {
