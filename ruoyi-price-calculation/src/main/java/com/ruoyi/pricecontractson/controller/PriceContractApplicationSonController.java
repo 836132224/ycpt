@@ -16,6 +16,8 @@ import com.ruoyi.pricecontractson.domain.PriceContractApplicationSonImport;
 import com.ruoyi.pricecontractson.service.IPriceContractApplicationSonService;
 import com.ruoyi.pricecontrolrule.domain.PriceControlRule;
 import com.ruoyi.pricecontrolrule.service.IPriceControlRuleService;
+import com.ruoyi.pricegrossprotect.domain.PriceGrossprotectPercentMapping;
+import com.ruoyi.pricegrossprotect.service.IPriceGrossprotectPercentMappingService;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -44,16 +46,14 @@ public class PriceContractApplicationSonController extends BaseController
     @Autowired
     private IPriceContractApplicationSonService priceContractApplicationSonService;
 
-
-    @Autowired
-    private IMaterialArchiveService materialArchiveService;
-
     @Autowired
     private MaterialArchiveMapper materialArchiveMapper;
 
-
     @Autowired
     private IPriceControlRuleService priceControlRuleService;
+
+    @Autowired
+    private IPriceGrossprotectPercentMappingService priceGrossprotectPercentMappingService;
 
 
 
@@ -319,7 +319,48 @@ public class PriceContractApplicationSonController extends BaseController
                 grandson.setAppliedSupplyDiscount(applied == null ? BigDecimal.ZERO : applied.divide(retail, 10, RoundingMode.HALF_UP));
             }
         }
+        // 处理毛保比例
+        List<String> grossProtectErrorMessages = new ArrayList<>(); // 专门用于收集毛保比例相关的错误
+        // 处理毛保比例
+        for (PriceContractApplicationSonImport priceContractApplicationSonImport : newList) {
+            String customerName = priceContractApplicationSonImport.getCustomerName();
 
+            switch (channel) {
+                case "1": // 线下分销
+                    // 渠道商毛保比例设为0
+                    priceContractApplicationSonImport.setChannelPartnerGrossMarginGuarantee(BigDecimal.ZERO);
+                    break;
+
+                case "3": // CS/KA
+                    // 根据客户名称查询毛保比例映射表
+                    PriceGrossprotectPercentMapping mapping = priceGrossprotectPercentMappingService
+                            .selectPriceGrossprotectPercentMappingByCustomerName(customerName);
+
+                    if (mapping != null) {
+                        // 设置渠道商毛保比例和经销商毛保比例
+                        priceContractApplicationSonImport.setChannelPartnerGrossMarginGuarantee(mapping.getChannelGrossPercent());
+                        priceContractApplicationSonImport.setDistributorGrossMarginGuarantee(mapping.getDealerGrossPercent());
+                    } else {
+                        // 毛保比例映射表中没有对应客户，收集到专门的错误列表
+                        grossProtectErrorMessages.add(customerName);
+                    }
+                    break;
+
+                case "2": // 京东，保持原有逻辑
+                default:
+                    break;
+            }
+        }
+
+        // 处理毛保比例相关的错误 - 统一提示
+        if (!grossProtectErrorMessages.isEmpty()) {
+            String errorCustomers = String.join("、", grossProtectErrorMessages);
+            errorMessages.add("客户：" + errorCustomers + " 未在毛保比例映射表中找到，请联系财务管理部白羽维护");
+        }
+        // 再次检查错误列表并抛出异常
+        if (!errorMessages.isEmpty()) {
+            throw new IllegalArgumentException(String.join("; ", errorMessages));
+        }
         return success(newList);
     }
 

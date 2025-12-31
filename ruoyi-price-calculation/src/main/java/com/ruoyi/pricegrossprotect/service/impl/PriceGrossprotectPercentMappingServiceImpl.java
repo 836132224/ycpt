@@ -34,6 +34,17 @@ public class PriceGrossprotectPercentMappingServiceImpl implements IPriceGrosspr
     }
 
     /**
+     * 根据客户名称查询毛保比例映射
+     *
+     * @param customerName 客户名称
+     * @return 映射列表
+     */
+    @Override
+    public PriceGrossprotectPercentMapping selectPriceGrossprotectPercentMappingByCustomerName(String customerName) {
+        return priceGrossprotectPercentMappingMapper.selectPriceGrossprotectPercentMappingByCustomerName(customerName);
+    }
+
+    /**
      * 查询毛保比例映射列表
      * 
      * @param priceGrossprotectPercentMapping 毛保比例映射

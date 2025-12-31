@@ -16,11 +16,19 @@ public interface PriceGrossprotectPercentMappingMapper
 {
     /**
      * 查询毛保比例映射
-     * 
+     *
      * @param customerCode 毛保比例映射主键
      * @return 毛保比例映射
      */
     public PriceGrossprotectPercentMapping selectPriceGrossprotectPercentMappingByCustomerCode(String customerCode);
+
+    /**
+     * 查询毛保比例映射
+     *
+     * @param customerName 毛保比例映射主键
+     * @return 毛保比例映射
+     */
+    public PriceGrossprotectPercentMapping selectPriceGrossprotectPercentMappingByCustomerName(String customerName);
 
     /**
      * 查询毛保比例映射列表
