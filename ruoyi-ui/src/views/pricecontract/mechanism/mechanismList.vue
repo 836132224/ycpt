@@ -90,14 +90,31 @@
           <dict-tag :options="offline_result" :value="scope.row[item.prop]"
             v-else-if="item.prop == 'priceAEvaluation' || item.prop == 'secondHandPriceEvaluation' || item.prop == 'grossMarginEvaluation'" />
           <span v-else-if="item.prop == 'distributorGrossMarginGuarantee'">
+            <span v-if="scope.row.distributorGrossMarginGuarantee != scope.row.distributorGrossMarginGuaranteeOriginal">
+              <span style="  color: #999;text-decoration: line-through;">
+                {{ (scope.row.distributorGrossMarginGuaranteeOriginal * 100 || 0).toFixed(1) }}%
+              </span>
+              /
+              <span style="color: #409eff;">{{ item.formatter(scope.row[item.prop]) }}</span>
+            </span>
             <span
-              :style="{ color: isHighMarginGuarantee(scope.row.distributorGrossMarginGuarantee) ? '#f56c6c' : 'inherit' }">
+              :style="{ color: isHighMarginGuarantee(scope.row.distributorGrossMarginGuarantee) ? '#f56c6c' : 'inherit' }"
+              v-else>
               {{ item.formatter(scope.row[item.prop]) }}
             </span>
           </span>
           <span v-else-if="item.prop == 'channelPartnerGrossMarginGuarantee'">
             <span
-              :style="{ color: isHighMarginGuarantee(scope.row.channelPartnerGrossMarginGuarantee) ? '#f56c6c' : 'inherit' }">
+              v-if="scope.row.channelPartnerGrossMarginGuarantee != scope.row.channelPartnerGrossMarginGuaranteeOriginal">
+              <span style="color: #999;text-decoration: line-through;">
+                {{ (scope.row.channelPartnerGrossMarginGuaranteeOriginal * 100 || 0).toFixed(1) }}%
+              </span>
+              /
+              <span style="color: #409eff;"> {{ item.formatter(scope.row[item.prop]) }}</span>
+            </span>
+            <span
+              :style="{ color: isHighMarginGuarantee(scope.row.channelPartnerGrossMarginGuarantee) ? '#f56c6c' : 'inherit' }"
+              v-else>
               {{ item.formatter(scope.row[item.prop]) }}
             </span>
           </span>
@@ -449,55 +466,48 @@ function handleCancelApproval () {
 // 计算行合并的方法
 function computeSpanMethod () {
   const spanArrTemp = []
-  const approveNoGroups = {}
-  const sonIdGroups = {}
-
   // 初始化结果数组
   mainList.value.forEach(() => {
     spanArrTemp.push({ approveNoSpan: 0, sonIdSpan: 0 })
   })
-
-  // 按 approveNo 分组
-  mainList.value.forEach((item, index) => {
-    const approveNo = item.approveNo
-    if (!approveNoGroups[approveNo]) {
-      approveNoGroups[approveNo] = []
+  // 计算 approveNo 的连续合并
+  let approveNoIndex = 0
+  while (approveNoIndex < mainList.value.length) {
+    const currentApproveNo = mainList.value[approveNoIndex].approveNo
+    let count = 1
+    // 向后查找连续相同的 approveNo
+    while (
+      approveNoIndex + count < mainList.value.length &&
+      mainList.value[approveNoIndex + count].approveNo === currentApproveNo
+    ) {
+      count++
     }
-    approveNoGroups[approveNo].push(index)
-  })
-
-  // 按 sonId 分组
-  mainList.value.forEach((item, index) => {
-    const sonId = item.sonId
-    if (!sonIdGroups[sonId]) {
-      sonIdGroups[sonId] = []
+    // 设置合并信息
+    spanArrTemp[approveNoIndex].approveNoSpan = count
+    for (let i = 1; i < count; i++) {
+      spanArrTemp[approveNoIndex + i].approveNoSpan = 0
     }
-    sonIdGroups[sonId].push(index)
-  })
-
-  // 处理 approveNo 合并
-  Object.values(approveNoGroups).forEach(group => {
-    if (group.length > 1) {
-      spanArrTemp[group[0]].approveNoSpan = group.length
-      for (let i = 1; i < group.length; i++) {
-        spanArrTemp[group[i]].approveNoSpan = 0
-      }
-    } else {
-      spanArrTemp[group[0]].approveNoSpan = 1
+    approveNoIndex += count
+  }
+  // 计算 sonId 的连续合并
+  let sonIdIndex = 0
+  while (sonIdIndex < mainList.value.length) {
+    const currentSonId = mainList.value[sonIdIndex].sonId
+    let count = 1
+    // 向后查找连续相同的 sonId
+    while (
+      sonIdIndex + count < mainList.value.length &&
+      mainList.value[sonIdIndex + count].sonId === currentSonId
+    ) {
+      count++
     }
-  })
-
-  // 处理 sonId 合并
-  Object.values(sonIdGroups).forEach(group => {
-    if (group.length > 1) {
-      spanArrTemp[group[0]].sonIdSpan = group.length
-      for (let i = 1; i < group.length; i++) {
-        spanArrTemp[group[i]].sonIdSpan = 0
-      }
-    } else {
-      spanArrTemp[group[0]].sonIdSpan = 1
+    // 设置合并信息
+    spanArrTemp[sonIdIndex].sonIdSpan = count
+    for (let i = 1; i < count; i++) {
+      spanArrTemp[sonIdIndex + i].sonIdSpan = 0
     }
-  })
+    sonIdIndex += count
+  }
   spanArr.value = spanArrTemp
 }
 async function openProgressDialog (row) {

@@ -16,6 +16,8 @@ import com.ruoyi.pricecontractson.domain.PriceContractApplicationSonImport;
 import com.ruoyi.pricecontractson.service.IPriceContractApplicationSonService;
 import com.ruoyi.pricecontrolrule.domain.PriceControlRule;
 import com.ruoyi.pricecontrolrule.service.IPriceControlRuleService;
+import com.ruoyi.pricegrossprotect.domain.PriceGrossprotectPercentMapping;
+import com.ruoyi.pricegrossprotect.service.IPriceGrossprotectPercentMappingService;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -44,16 +46,14 @@ public class PriceContractApplicationSonController extends BaseController
     @Autowired
     private IPriceContractApplicationSonService priceContractApplicationSonService;
 
-
-    @Autowired
-    private IMaterialArchiveService materialArchiveService;
-
     @Autowired
     private MaterialArchiveMapper materialArchiveMapper;
 
-
     @Autowired
     private IPriceControlRuleService priceControlRuleService;
+
+    @Autowired
+    private IPriceGrossprotectPercentMappingService priceGrossprotectPercentMappingService;
 
 
 
@@ -136,12 +136,12 @@ public class PriceContractApplicationSonController extends BaseController
 
         // 预设模板（保持原有展示格式）
         //线下分销
-        String offlineDistributionModel = "[机制标识, 客户编码, 客户名称, 终端销售渠道, 物料编码, 产品性质, 数量, 申请单位供货价, 配赠类型, 配赠比例(%), 返利方式, 返货比例(%), 返现金额, 经销商毛保比例(%), 渠道商毛保比例(%), 申请终端销售价-日常, 申请终端销售机制-日常, 申请终端销售价-大促, 申请终端销售机制-大促, 执行开始时间, 执行结束时间, 备注]";
+        String offlineDistributionModel = "[机制标识, 客户编码, 客户名称, 终端销售渠道, 物料编码, 物料名称, 产品规格, 产品性质, 数量, 申请单位供货价, 配赠类型, 配赠比例(%), 返利方式, 返货比例(%), 返现金额, 经销商毛保比例(%), 渠道商毛保比例(%), 年框货返比例(%), 申请终端销售价-日常, 申请终端销售机制-日常, 申请终端销售价-大促, 申请终端销售机制-大促, 执行开始时间, 执行结束时间, 备注]";
 
         //京东
-        String jdModel = "[机制标识, 客户编码, 客户名称, 业务场景, 终端销售渠道, 物料编码, 产品性质, 数量, 原供货价, 申请单位供货价, 经销商毛保比例(%), 库存总量, 目标销售量, 申请终端销售价-日常, 申请终端销售机制-日常, 申请终端销售价-大促, 申请终端销售机制-大促, 执行开始时间, 执行结束时间, 备注]";
+        String jdModel = "[机制标识, 客户编码, 客户名称, 业务场景, 终端销售渠道, 物料编码, 物料名称, 产品规格, 产品性质, 数量, 原供货价, 申请单位供货价, 经销商毛保比例(%), 库存总量, 目标销售量, 申请终端销售价-日常, 申请终端销售机制-日常, 申请终端销售价-大促, 申请终端销售机制-大促, 执行开始时间, 执行结束时间, 备注]";
         //cska
-        String cskaModel = "[机制标识, 客户编码, 客户名称, 终端销售渠道, 物料编码, 产品性质, 数量, 申请单位供货价, 配赠类型, 配赠比例(%), 返利方式, 返货比例(%), 申请终端销售政策, 经销商毛保比例(%), 渠道商毛保比例(%), 执行开始时间, 执行结束时间, 备注]";
+        String cskaModel = "[机制标识, 客户编码, 客户名称, 终端销售渠道, 物料编码, 物料名称, 产品规格, 产品性质, 数量, 申请单位供货价, 配赠类型, 配赠比例(%), 返利方式, 返货比例(%), 申请终端销售政策, 经销商毛保比例(%), 渠道商毛保比例(%), 执行开始时间, 执行结束时间, 备注]";
 
         ExcelReader reader =  cn.hutool.poi.excel.ExcelUtil.getReader(file.getInputStream());
         // 读取Excel
@@ -319,7 +319,48 @@ public class PriceContractApplicationSonController extends BaseController
                 grandson.setAppliedSupplyDiscount(applied == null ? BigDecimal.ZERO : applied.divide(retail, 10, RoundingMode.HALF_UP));
             }
         }
+        // 处理毛保比例
+        List<String> grossProtectErrorMessages = new ArrayList<>(); // 专门用于收集毛保比例相关的错误
+        // 处理毛保比例
+        for (PriceContractApplicationSonImport priceContractApplicationSonImport : newList) {
+            String customerName = priceContractApplicationSonImport.getCustomerName();
 
+            switch (channel) {
+                case "1": // 线下分销
+                    // 渠道商毛保比例设为0
+                    priceContractApplicationSonImport.setChannelPartnerGrossMarginGuarantee(BigDecimal.ZERO);
+                    break;
+
+                case "3": // CS/KA
+                    // 根据客户名称查询毛保比例映射表
+                    PriceGrossprotectPercentMapping mapping = priceGrossprotectPercentMappingService
+                            .selectPriceGrossprotectPercentMappingByCustomerName(customerName);
+
+                    if (mapping != null) {
+                        // 设置渠道商毛保比例和经销商毛保比例
+                        priceContractApplicationSonImport.setChannelPartnerGrossMarginGuarantee(mapping.getChannelGrossPercent());
+                        priceContractApplicationSonImport.setDistributorGrossMarginGuarantee(mapping.getDealerGrossPercent());
+                    } else {
+                        // 毛保比例映射表中没有对应客户，收集到专门的错误列表
+                        grossProtectErrorMessages.add(customerName);
+                    }
+                    break;
+
+                case "2": // 京东，保持原有逻辑
+                default:
+                    break;
+            }
+        }
+
+        // 处理毛保比例相关的错误 - 统一提示
+        if (!grossProtectErrorMessages.isEmpty()) {
+            String errorCustomers = String.join("、", grossProtectErrorMessages);
+            errorMessages.add("客户：" + errorCustomers + " 未在毛保比例映射表中找到，请联系财务管理部白羽维护");
+        }
+        // 再次检查错误列表并抛出异常
+        if (!errorMessages.isEmpty()) {
+            throw new IllegalArgumentException(String.join("; ", errorMessages));
+        }
         return success(newList);
     }
 

@@ -159,13 +159,30 @@
           </div>
           <!-- 经销商毛保比例 -->
           <div v-else-if="value.prop == 'parent_distributorGrossMarginGuarantee'">
-            <span :style="{ color: getGrossMarginColor(scope.row.parent_distributorGrossMarginGuarantee) }">
+            <span
+              v-if="scope.row.parent_distributorGrossMarginGuarantee != scope.row.parent_distributorGrossMarginGuaranteeOriginal">
+              <span style="  color: #999;text-decoration: line-through;">
+
+                {{ (scope.row.parent_distributorGrossMarginGuaranteeOriginal * 100 || 0).toFixed(1) }}%
+              </span>
+              /
+              <span style="color: #409eff;"> {{ value.formatter(scope.row[value.prop]) }}</span>
+            </span>
+            <span :style="{ color: getGrossMarginColor(scope.row.parent_distributorGrossMarginGuarantee) }" v-else>
               {{ value.formatter(scope.row[value.prop]) }}
             </span>
           </div>
           <!-- 渠道商毛保比例 -->
           <div v-else-if="value.prop == 'parent_channelPartnerGrossMarginGuarantee'">
-            <span :style="{ color: getGrossMarginColor(scope.row.parent_channelPartnerGrossMarginGuarantee) }">
+            <span
+              v-if="scope.row.parent_channelPartnerGrossMarginGuarantee != scope.row.parent_channelPartnerGrossMarginGuaranteeOriginal">
+              <span style="  color: #999;text-decoration: line-through;">
+                {{ (scope.row.parent_channelPartnerGrossMarginGuaranteeOriginal * 100 || 0).toFixed(1) }}%
+              </span>
+              /
+              <span style="color: #409eff;"> {{ value.formatter(scope.row[value.prop]) }}</span>
+            </span>
+            <span :style="{ color: getGrossMarginColor(scope.row.parent_channelPartnerGrossMarginGuarantee) }" v-else>
               {{ value.formatter(scope.row[value.prop]) }}
             </span>
           </div>
@@ -371,11 +388,11 @@ const allColumns = [
     formatter: (v) => Number(v * 100)?.toFixed(1) + '%'
   },
   {
-    label: '经销商毛保比例', width: '80px', info: 'distributorGrossMarginGuarantee', prop: 'parent_distributorGrossMarginGuarantee', visible: { 2: true, 3: true, 1: true },
+    label: '经销商毛保比例', width: '110px', info: 'distributorGrossMarginGuarantee', prop: 'parent_distributorGrossMarginGuarantee', visible: { 2: true, 3: true, 1: true },
     formatter: (v) => Number(v * 100)?.toFixed(1) + '%'
   },
   {
-    label: '渠道商毛保比例', width: '80px', info: 'channelPartnerGrossMarginGuarantee', prop: 'parent_channelPartnerGrossMarginGuarantee', visible: { 2: false, 3: true, 1: true },
+    label: '渠道商毛保比例', width: '110px', info: 'channelPartnerGrossMarginGuarantee', prop: 'parent_channelPartnerGrossMarginGuarantee', visible: { 2: false, 3: true, 1: true },
     formatter: (v) => Number(v * 100)?.toFixed(1) + '%'
   },
   {

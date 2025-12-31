@@ -21,6 +21,15 @@ public interface IPriceGrossprotectPercentMappingService
      */
     public PriceGrossprotectPercentMapping selectPriceGrossprotectPercentMappingByCustomerCode(String customerCode);
 
+
+    /**
+     * 根据客户名称查询毛保比例映射
+     *
+     * @param customerName 毛保比例映射主键
+     * @return 毛保比例映射
+     */
+    public PriceGrossprotectPercentMapping selectPriceGrossprotectPercentMappingByCustomerName(String customerName);
+
     /**
      * 查询毛保比例映射列表
      * 
@@ -70,4 +79,13 @@ public interface IPriceGrossprotectPercentMappingService
      * @return 结果
      */
     public String importMapping(List<PriceGrossprotectPercentMapping> mappingList, boolean updateSupport, String operName);
+
+    /**
+     * 根据客户编号批量查询毛保比例映射
+     *
+     * @param customerCodes 客户编号列表
+     * @return 映射列表
+     */
+    List<PriceGrossprotectPercentMapping> selectBatchByCustomerCodes(List<String> customerCodes);
+
 }
