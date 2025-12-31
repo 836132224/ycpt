@@ -872,11 +872,11 @@ function handleCloseT () {
 }
 async function importTemp () {
   if (mainForm.value.channel == '1') {
-    await downloadTemp('线上分销导入模版.xlsx', `/public/importFile/FENXIAO.xlsx`)
+    await downloadTemp('线上分销导入模版.xlsx', `importFile/FENXIAO.xlsx`)
   } else if (mainForm.value.channel == '2') {
-    await downloadTemp('京东导入模版.xlsx', `/public/importFile/JINGDONG.xlsx`)
+    await downloadTemp('京东导入模版.xlsx', `importFile/JINGDONG.xlsx`)
   } else if (mainForm.value.channel == '3') {
-    await downloadTemp('CSKA导入模版.xlsx', `/public/importFile/CSKA.xlsx`)
+    await downloadTemp('CSKA导入模版.xlsx', `importFile/CSKA.xlsx`)
   }
 }
 async function downloadTemp (fileName, filePath) {
