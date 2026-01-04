@@ -1,4 +1,9 @@
-import { ElMessage, ElMessageBox, ElNotification, ElLoading } from 'element-plus'
+import {
+  ElMessage,
+  ElMessageBox,
+  ElNotification,
+  ElLoading
+} from 'element-plus'
 
 let loadingInstance;
 
@@ -9,7 +14,10 @@ export default {
   },
   // 错误消息
   msgError(content) {
-    ElMessage.error(content)
+    ElMessage.error({
+      dangerouslyUseHTMLString: true,
+      message: content,
+    })
   },
   // 成功消息
   msgSuccess(content) {
@@ -25,15 +33,21 @@ export default {
   },
   // 错误提示
   alertError(content) {
-    ElMessageBox.alert(content, "系统提示", { type: 'error' })
+    ElMessageBox.alert(content, "系统提示", {
+      type: 'error'
+    })
   },
   // 成功提示
   alertSuccess(content) {
-    ElMessageBox.alert(content, "系统提示", { type: 'success' })
+    ElMessageBox.alert(content, "系统提示", {
+      type: 'success'
+    })
   },
   // 警告提示
   alertWarning(content) {
-    ElMessageBox.alert(content, "系统提示", { type: 'warning' })
+    ElMessageBox.alert(content, "系统提示", {
+      type: 'warning'
+    })
   },
   // 通知提示
   notify(content) {

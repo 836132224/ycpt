@@ -231,7 +231,7 @@ public class PriceContractApplicationMainController extends BaseController {
                         // 设置经销商毛保比例
                         son.setDistributorGrossMarginGuaranteeOriginal(mapping.getDealerGrossPercent());
                     }
-                }else {
+                } else {
                     // 渠道商毛保比例
                     son.setChannelPartnerGrossMarginGuaranteeOriginal(BigDecimal.ZERO);
                     // 经销商毛保比例
@@ -271,10 +271,10 @@ public class PriceContractApplicationMainController extends BaseController {
         Map<Long, List<PriceContractApplicationGrandson>> giftMap = new HashMap<>();
         if (!sonIds.isEmpty()) {
             PriceContractApplicationGrandson grandsonQuery = new PriceContractApplicationGrandson();
-            if (priceContractApplicationMain.getProductCode() != null){
+            if (priceContractApplicationMain.getProductCode() != null) {
                 grandsonQuery.setProductCode(priceContractApplicationMain.getProductCode());
             }
-            if (priceContractApplicationMain.getProductName() != null){
+            if (priceContractApplicationMain.getProductName() != null) {
                 grandsonQuery.setProductName(priceContractApplicationMain.getProductName());
             }
             List<PriceContractApplicationGrandson> allGrandsons = priceContractApplicationGrandsonService
@@ -507,7 +507,7 @@ public class PriceContractApplicationMainController extends BaseController {
                     // 设置经销商毛保比例
                     grandson.setDistributorGrossMarginGuaranteeOriginal(mapping.getDealerGrossPercent());
                 }
-            }else {
+            } else {
                 // 渠道商毛保比例
                 grandson.setChannelPartnerGrossMarginGuaranteeOriginal(BigDecimal.ZERO);
                 // 经销商毛保比例
@@ -621,7 +621,6 @@ public class PriceContractApplicationMainController extends BaseController {
                 .orElse(terminalSalesArea); // 如果没找到，使用原始值
 
         //跳转页面链接
-//        String url = "www.baidu.com";
         String url = priceContractApplicationMainService.genertateUrl(applicationMainId);
         params.put("approvalNo", pricecontractMainSeq);
         params.put("channel", channelLabel);
@@ -671,7 +670,7 @@ public class PriceContractApplicationMainController extends BaseController {
                 priceContractApplicationMainFileService.insertPriceContractApplicationMainFile(file);
             }
         }
-
+        List<String> validationErrors = new ArrayList<>();
         // 机制子列表
         List<PriceContractApplicationSon> sons = priceContractApplicationMain.getPriceContractApplicationSons();
         if (Objects.nonNull(sons) && !sons.isEmpty()) {
@@ -698,8 +697,10 @@ public class PriceContractApplicationMainController extends BaseController {
                                     grandson.setMainId(applicationMainId);
                                     BigDecimal secondHandPrice = grandson.getSecondHandPrice();
                                     String productName = grandson.getProductName();
+                                    String productCode = grandson.getProductCode();
+                                    String productSpec = grandson.getProductSpec();
                                     if (Objects.isNull(secondHandPrice) || secondHandPrice.compareTo(BigDecimal.ZERO) <= 0){
-                                        return AjaxResult.error(productName+"的二手价为空或者为0，请检查");
+                                        validationErrors.add("<p>【"+productCode+"】" + " " + productName + " " + productSpec+"</p>");
                                     }
 
                                     // 插入商品明细
@@ -752,6 +753,12 @@ public class PriceContractApplicationMainController extends BaseController {
             }
         }
 
+        if (!validationErrors.isEmpty()) {
+            String errorMsg = String.join("", validationErrors);
+            errorMsg = errorMsg + "<p>以上二手价为空或者为0,请联系李姝璇维护</p>";
+            String newMsg = "<p>" + errorMsg + "</p>";
+            return AjaxResult.error(newMsg);
+        }
 
         priceContractApplicationMain.setId(applicationMainId);
         //执行主表数据插入操作
@@ -920,7 +927,7 @@ public class PriceContractApplicationMainController extends BaseController {
                 log.info("附件数据为空或null，跳过附件处理");
                 // 完全跳过附件处理，保持原附件不变
             }
-
+            List<String> errorMessagesList = new ArrayList<>();
             // 机制子列表 - 关键修复：只处理有数据的情况
             List<PriceContractApplicationSon> sons = priceContractApplicationMain.getPriceContractApplicationSons();
             if (sons != null && !sons.isEmpty()) {
@@ -951,20 +958,26 @@ public class PriceContractApplicationMainController extends BaseController {
                         log.info("更新机制子表 ID: {}", son.getId());
 
                         // 处理商品明细列表
-                        handleGrandsonData(son, i);
+                        List<String> errorMessages = handleGrandsonData(son, i);
+                        errorMessagesList.addAll(errorMessages);
                     } else {
                         // 新增机制子表数据
                         son.setGrossMarginEvaluation(null);
                         priceContractApplicationSonService.insertPriceContractApplicationSon(son);
                         // 处理商品明细列表
-                        handleGrandsonData(son, i);
+                        List<String> errorMessages = handleGrandsonData(son, i);
+                        errorMessagesList.addAll(errorMessages);
                         if (son.getId() != null) {
                             updatedSonIds.add(son.getId());
                         }
                         log.info("新增机制子表，新ID: {}", son.getId());
                     }
                 }
-
+                if (!errorMessagesList.isEmpty()){
+                    String errorMsg = String.join("\n", errorMessagesList);
+                    errorMsg = errorMsg + ",请联系李姝璇维护";
+                    return AjaxResult.error(errorMsg);
+                }
                 // 删除未更新的旧机制子表数据
                 existingSonIds.removeAll(updatedSonIds);
                 if (!existingSonIds.isEmpty()) {
@@ -1034,10 +1047,10 @@ public class PriceContractApplicationMainController extends BaseController {
     /**
      * 处理商品明细数据（包括新增、更新和删除）
      */
-    private void handleGrandsonData(PriceContractApplicationSon son, int sonIndex) {
+    private List<String> handleGrandsonData(PriceContractApplicationSon son, int sonIndex) {
         Long sonId = son.getId();
         Long mainId = son.getContractApplicationMainId();
-
+        List<String> errorMessages = new ArrayList<>();
         List<PriceContractApplicationGrandson> grandsons = son.getPriceContractApplicationGrandsons();
 
         // 关键修复：只有明确传递了商品明细数据时才处理
@@ -1061,8 +1074,10 @@ public class PriceContractApplicationMainController extends BaseController {
                     // 不处理sort字段
                     BigDecimal secondHandPrice = grandson.getSecondHandPrice();
                     String productName = grandson.getProductName();
-                    if (Objects.isNull(secondHandPrice) || secondHandPrice.compareTo(BigDecimal.ZERO) <= 0){
-                        throw new RuntimeException(productName+"的二手价为空或者为0，请检查");
+                    String productCode = grandson.getProductCode();
+                    String productSpec = grandson.getProductSpec();
+                    if (Objects.isNull(secondHandPrice) || secondHandPrice.compareTo(BigDecimal.ZERO) <= 0) {
+                        errorMessages.add(productCode + " " + productName + " " + productSpec + "的二手价为空或者为0");
                     }
                     if (grandson.getId() != null && grandson.getId() > 0) {
                         // 更新现有商品明细
@@ -1096,6 +1111,7 @@ public class PriceContractApplicationMainController extends BaseController {
             log.info("商品明细为null，sonId {} 的商品明细保持不变", sonId);
             // 如果grandsons为null，表示前端没有传递这个字段，不进行任何删除操作
         }
+        return errorMessages;
     }
 
     /**
@@ -1205,7 +1221,6 @@ public class PriceContractApplicationMainController extends BaseController {
                 //businessScenario 业务场景
                 String businessScenarioStr = son.getBusinessScenario();
 
-
                 // 商品明细列表（主品+赠品）
                 List<PriceContractApplicationGrandson> allMaterials = new ArrayList<>();
                 List<PriceContractApplicationGrandson> grandsons = son.getPriceContractApplicationGrandsons();
@@ -1230,7 +1245,6 @@ public class PriceContractApplicationMainController extends BaseController {
                     BigDecimal minNumber = (rule == null || rule.getMinNumber() == null || rule.getMinNumber().compareTo(BigDecimal.ZERO) == 0) ? BigDecimal.ONE : rule.getMinNumber();
                     material.setMinNumber(minNumber);
                     //二手价 、 存货成本物料档案信息
-                    // MaterialArchive materialArchive = materialArchiveService.selectAll(material.getProductCode()).stream().findFirst().orElse(null);
                     MaterialArchive materialArchive = materialArchiveMapper.selectAll(material.getProductCode()).stream().findFirst().orElse(null);
 
                     if (materialArchive != null && materialArchive.getInventoryCost() != null && !StringUtils.isBlank(materialArchive.getInventoryCost().toString())) {
@@ -1239,8 +1253,6 @@ public class PriceContractApplicationMainController extends BaseController {
                     } else {
                         throw new IllegalArgumentException("商品:" + materialArchive.getInventoryCost() + "未检索到物料成本,请联系赵永霞进行维护");
                     }
-
-
                 }
 
                 // 分类主品、赠品、货返品
@@ -1253,7 +1265,6 @@ public class PriceContractApplicationMainController extends BaseController {
                 List<PriceContractApplicationGrandson> returnOfgoodsMaterials = allMaterials.stream()
                         .filter(item -> "3".equals(item.getProductNature()))
                         .collect(Collectors.toList());
-
 
                 //返货比例
                 BigDecimal rebateGoodsRatio = son.getRebateGoodsRatio() == null ? BigDecimal.ZERO : son.getRebateGoodsRatio();
@@ -1268,7 +1279,6 @@ public class PriceContractApplicationMainController extends BaseController {
                 //申请单位供货价
                 BigDecimal appliedSupplyPrice = son.getAppliedSupplyPrice() == null ? BigDecimal.ZERO : son.getAppliedSupplyPrice();
 
-
                 // 货返品数量计算
                 for (PriceContractApplicationGrandson returnOfgoodsMaterial : returnOfgoodsMaterials) {
                     String productCode = returnOfgoodsMaterial.getProductCode();
@@ -1279,7 +1289,7 @@ public class PriceContractApplicationMainController extends BaseController {
                                             mainMaterial.getProductCode().equals(returnOfgoodsMaterial.getProductCode())
                             )
                             .findFirst();
-                    if (sameMainProduct.isPresent()){
+                    if (sameMainProduct.isPresent()) {
                         // 如果与主品相同，则数量 = 申请供货价除以对应主品的申请单位供货价
                         PriceContractApplicationGrandson mainProduct = sameMainProduct.get();
                         BigDecimal mainProductAppliedUnitPrice = mainProduct.getAppliedSupplyPrice() == null ? BigDecimal.ONE : mainProduct.getAppliedSupplyPrice();
@@ -1289,7 +1299,7 @@ public class PriceContractApplicationMainController extends BaseController {
                         }
                         BigDecimal returnOfgoodsNum = appliedSupplyPrice.divide(mainProductAppliedUnitPrice, 2, RoundingMode.HALF_UP);
                         returnOfgoodsMaterial.setQuantity(returnOfgoodsNum);
-                    }else{
+                    } else {
                         PriceContractFreeGift priceContractFreeGift = new PriceContractFreeGift();
                         priceContractFreeGift.setProductBarcode(productCode);
                         priceContractFreeGift.setCustomerCode(son.getCustomerCode());
@@ -1329,7 +1339,6 @@ public class PriceContractApplicationMainController extends BaseController {
                         .map(PriceContractApplicationGrandson::getQuantity)
                         .reduce(BigDecimal.ZERO, BigDecimal::add);
 
-
                 // 所有物料 成本单价* 数量 之和
                 BigDecimal totalCost = allMaterials.stream()
                         .map(item -> item.getInventoryCost().multiply(item.getQuantity()))
@@ -1345,14 +1354,12 @@ public class PriceContractApplicationMainController extends BaseController {
                         .map(item -> item.getInventoryCost().multiply(item.getQuantity()))
                         .reduce(BigDecimal.ZERO, BigDecimal::add);
 
-
                 // 取各类参数
                 //原供货价
                 BigDecimal originalSupplyPrice = son.getOriginalSupplyPrice() == null ? BigDecimal.ZERO : son.getOriginalSupplyPrice();
 
                 // 配赠类型
                 String incentiveType = son.getIncentiveType();
-
 
                 //配赠比例
                 BigDecimal incentiveRatio = son.getIncentiveRatio() == null ? BigDecimal.ZERO : son.getIncentiveRatio();
@@ -1373,20 +1380,17 @@ public class PriceContractApplicationMainController extends BaseController {
 
                 BigDecimal mainMaterialNum = mainMaterials.stream().map(PriceContractApplicationGrandson::getQuantity).reduce(BigDecimal.ZERO, BigDecimal::add);
 
-
                 // 所有商品零售价求和
                 BigDecimal retailPriceSum = allMaterials.stream().map(PriceContractApplicationGrandson::getRetailPrice).reduce(BigDecimal.ZERO, BigDecimal::add);
 
                 // 所有商品 零售价 * 数量 求和
                 BigDecimal totalRetailPriceNum = allMaterials.stream().map(item -> item.getRetailPrice().multiply(item.getQuantity())).reduce(BigDecimal.ZERO, BigDecimal::add);
 
-
                 // 所有商品A价求和
                 BigDecimal priceASum = allMaterials.stream().map(PriceContractApplicationGrandson::getPriceA).reduce(BigDecimal.ZERO, BigDecimal::add);
 
                 // 所有商品A价*数量求和
                 BigDecimal totalPriceANum = allMaterials.stream().map(item -> item.getPriceA().multiply(item.getQuantity())).reduce(BigDecimal.ZERO, BigDecimal::add);
-
 
                 BigDecimal secondHandPriceSum = allMaterials.stream().map(PriceContractApplicationGrandson::getSecondHandPrice).reduce(BigDecimal.ZERO, BigDecimal::add);
 
@@ -1410,7 +1414,6 @@ public class PriceContractApplicationMainController extends BaseController {
 
                 // 设置二手价小计
                 son.setSecondHandPriceSum(totalSecondHandPriceNum);
-
 
                 // 供货底价相关计算
                 BigDecimal mainMaterialminNumber = maxPriceMaterial.getMinNumber();
@@ -1555,8 +1558,13 @@ public class PriceContractApplicationMainController extends BaseController {
                 // 原供货折扣
                 //son.setOriginalSupplyDiscount(originalSupplyPrice.divide(retailPriceSum, 4, RoundingMode.HALF_UP));
                 //申请供货折扣
-                son.setAppliedSupplyDiscount(appliedSupplyPrice.divide(totalRetailPriceNum, 4, RoundingMode.HALF_UP));
+//                son.setAppliedSupplyDiscount(appliedSupplyPrice.divide(totalRetailPriceNum, 4, RoundingMode.HALF_UP));
 
+                if (totalRetailPriceNum.compareTo(BigDecimal.ZERO) != 0) {
+                    son.setAppliedSupplyDiscount(appliedSupplyPrice.divide(totalRetailPriceNum, 4, RoundingMode.HALF_UP));
+                } else {
+                    son.setAppliedSupplyDiscount(BigDecimal.ZERO); // 当零售价总和为0时，设置折扣为0
+                }
 
                 // 毛利率计算
 
@@ -1578,7 +1586,7 @@ public class PriceContractApplicationMainController extends BaseController {
                 // 毛利率
                 BigDecimal grossProfitMargin = BigDecimal.ZERO;
                 BigDecimal annualRebateRate = son.getAnnualRebateRate();
-                if (Objects.isNull(annualRebateRate)){
+                if (Objects.isNull(annualRebateRate)) {
                     annualRebateRate = BigDecimal.ZERO;
                 }
                 switch (mainChannel) {
@@ -1608,7 +1616,7 @@ public class PriceContractApplicationMainController extends BaseController {
                             variableCost = income.multiply(transportationCostRatio.add(taxRateCoefficient));
                             grossProfitMargin = income.subtract(totalCost.add(variableCost).
                                             add(mainProductTotalCost.multiply(annualRebateRate)))
-                                            .divide(income, 4, RoundingMode.HALF_UP);
+                                    .divide(income, 4, RoundingMode.HALF_UP);
 
                         } else {
                             throw new RuntimeException("当前配赠类型：" + incentiveType + "未维护供计算公式,请联系财务信息部李旗!");
@@ -1654,9 +1662,9 @@ public class PriceContractApplicationMainController extends BaseController {
                 //1、分销; 2、京东; 3、CS/KA
                 if ("2".equals(mainChannel) || "3".equals(mainChannel)) {
                     //机制二手价合计 （CS/KA、京东）
-                     sonSecondHandPriceSum = Optional.ofNullable(son.getSecondHandPriceSum()).orElse(BigDecimal.ZERO);
-                     son.setSecondHandPriceSum(sonSecondHandPriceSum);
-                }else if ("1".equals(mainChannel)) {
+                    sonSecondHandPriceSum = Optional.ofNullable(son.getSecondHandPriceSum()).orElse(BigDecimal.ZERO);
+                    son.setSecondHandPriceSum(sonSecondHandPriceSum);
+                } else if ("1".equals(mainChannel)) {
                     //机制二手价合计 （分销）
                     //机制二手价合计 = 原二手价合计 + (年框货返比例 × 所有主品二手价*数量之和)
                     sonSecondHandPriceSum = Optional.ofNullable(son.getSecondHandPriceSum())
@@ -1670,11 +1678,10 @@ public class PriceContractApplicationMainController extends BaseController {
                 BigDecimal difference = minPriceForGmg.subtract(sonSecondHandPriceSum).setScale(2, RoundingMode.HALF_UP);
                 son.setDef2(String.valueOf(difference));
             }
-
         }
 
-        return priceContractApplicationMain;
 
+        return priceContractApplicationMain;
     }
 
     // 提取公共方法：计算最低GMG价格
