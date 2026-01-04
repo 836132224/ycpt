@@ -754,9 +754,10 @@ public class PriceContractApplicationMainController extends BaseController {
         }
 
         if (!validationErrors.isEmpty()) {
-            String errorMsg = String.join("<br/>", validationErrors);
-            errorMsg = errorMsg + "的二手价为空或者为0,请联系李姝璇维护";
-            return AjaxResult.error(errorMsg);
+            String errorMsg = String.join("", validationErrors);
+            errorMsg = errorMsg + "<p>以上二手价为空或者为0,请联系李姝璇维护</p>";
+            String newMsg = "<p>" + errorMsg + "</p>";
+            return AjaxResult.error(newMsg);
         }
 
         priceContractApplicationMain.setId(applicationMainId);
