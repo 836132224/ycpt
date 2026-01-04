@@ -700,7 +700,7 @@ public class PriceContractApplicationMainController extends BaseController {
                                     String productCode = grandson.getProductCode();
                                     String productSpec = grandson.getProductSpec();
                                     if (Objects.isNull(secondHandPrice) || secondHandPrice.compareTo(BigDecimal.ZERO) <= 0){
-                                        validationErrors.add("【"+productCode+"】" + " " + productName + " " + productSpec + "的二手价为空或者为0");
+                                        validationErrors.add("【"+productCode+"】" + " " + productName + " " + productSpec);
                                     }
 
                                     // 插入商品明细
@@ -754,10 +754,11 @@ public class PriceContractApplicationMainController extends BaseController {
         }
 
         if (!validationErrors.isEmpty()) {
-            String errorMsg = String.join("\n", validationErrors);
-            errorMsg = errorMsg + ",请联系李姝璇维护";
+            String errorMsg = String.join("<br/>", validationErrors);
+            errorMsg = errorMsg + "的二手价为空或者为0,请联系李姝璇维护";
             return AjaxResult.error(errorMsg);
         }
+
         priceContractApplicationMain.setId(applicationMainId);
         //执行主表数据插入操作
 
