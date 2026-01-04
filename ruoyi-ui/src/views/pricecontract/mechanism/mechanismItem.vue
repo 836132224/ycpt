@@ -159,35 +159,47 @@
           </div>
           <!-- 经销商毛保比例 -->
           <div v-else-if="value.prop == 'parent_distributorGrossMarginGuarantee'">
-            <span
-              v-if="scope.row.parent_distributorGrossMarginGuarantee != scope.row.parent_distributorGrossMarginGuaranteeOriginal">
-              <span style="  color: #999;text-decoration: line-through;">
-
-                {{ (scope.row.parent_distributorGrossMarginGuaranteeOriginal * 100 || 0).toFixed(1) }}%
+            <div v-if="mainForm.channel == '3'">
+              <span
+                v-if="scope.row.parent_distributorGrossMarginGuarantee != scope.row.parent_distributorGrossMarginGuaranteeOriginal">
+                <span style="  color: #999;text-decoration: line-through;">
+                  {{ (scope.row.parent_distributorGrossMarginGuaranteeOriginal * 100 || 0).toFixed(1) }}%
+                </span>
+                /
+                <span style="color: #409eff;"> {{ value.formatter(scope.row[value.prop]) }}</span>
               </span>
-              /
-              <span style="color: #409eff;"> {{ value.formatter(scope.row[value.prop]) }}</span>
-            </span>
-            <span :style="{ color: getGrossMarginColor(scope.row.parent_distributorGrossMarginGuarantee) }" v-else>
-              {{ value.formatter(scope.row[value.prop]) }}
-            </span>
+              <span :style="{ color: getGrossMarginColor(scope.row.parent_distributorGrossMarginGuarantee) }" v-else>
+                {{ value.formatter(scope.row[value.prop]) }}
+              </span>
+            </div>
+            <div v-if="mainForm.channel != '3'">
+              <span :style="{ color: getGrossMarginColor(scope.row.parent_distributorGrossMarginGuarantee) }">
+                {{ value.formatter(scope.row[value.prop]) }}
+              </span>
+            </div>
           </div>
           <!-- 渠道商毛保比例 -->
           <div v-else-if="value.prop == 'parent_channelPartnerGrossMarginGuarantee'">
-            <span
-              v-if="scope.row.parent_channelPartnerGrossMarginGuarantee != scope.row.parent_channelPartnerGrossMarginGuaranteeOriginal">
-              <span style="  color: #999;text-decoration: line-through;">
-                {{ (scope.row.parent_channelPartnerGrossMarginGuaranteeOriginal * 100 || 0).toFixed(1) }}%
+            <div v-if="mainForm.channel == '3'">
+              <span
+                v-if="scope.row.parent_channelPartnerGrossMarginGuarantee != scope.row.parent_channelPartnerGrossMarginGuaranteeOriginal">
+                <span style="  color: #999;text-decoration: line-through;">
+                  {{ (scope.row.parent_channelPartnerGrossMarginGuaranteeOriginal * 100 || 0).toFixed(1) }}%
+                </span>
+                /
+                <span style="color: #409eff;"> {{ value.formatter(scope.row[value.prop]) }}</span>
               </span>
-              /
-              <span style="color: #409eff;"> {{ value.formatter(scope.row[value.prop]) }}</span>
-            </span>
-            <span :style="{ color: getGrossMarginColor(scope.row.parent_channelPartnerGrossMarginGuarantee) }" v-else>
-              {{ value.formatter(scope.row[value.prop]) }}
-            </span>
+              <span :style="{ color: getGrossMarginColor(scope.row.parent_channelPartnerGrossMarginGuarantee) }" v-else>
+                {{ value.formatter(scope.row[value.prop]) }}
+              </span>
+            </div>
+            <div v-else>
+              <span :style="{ color: getGrossMarginColor(scope.row.parent_channelPartnerGrossMarginGuarantee) }">
+                {{ value.formatter(scope.row[value.prop]) }}
+              </span>
+            </div>
           </div>
-
-          <div v-else>{{ value.formatter(scope.row[value.prop]) }}</div>
+          <div v-if="mainForm.channel != '3'">{{ value.formatter(scope.row[value.prop]) }}</div>
         </template>
       </el-table-column>
       <el-table-column label="是否同意" align="center" width="100" :fixed="windowWidth > 767 ? 'right' : false"
