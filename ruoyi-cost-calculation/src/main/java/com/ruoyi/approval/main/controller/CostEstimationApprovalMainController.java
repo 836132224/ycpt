@@ -401,6 +401,7 @@ public class CostEstimationApprovalMainController extends BaseController {
             // 2. 更新审批状态 (核心业务逻辑)
             List<CostEstimationApprovalDetailsFlow> costEstimationApprovalDetailsFlows =
                     costEstimationApprovalDetailsFlowService.selectCostEstimationApprovalDetailsFlowListFor1(entity);
+
             log.info("查询到 {} 条审批详情记录需要更新状态", costEstimationApprovalDetailsFlows.size());
             int updatedCount = 0;
             for (CostEstimationApprovalDetailsFlow flow : costEstimationApprovalDetailsFlows) {

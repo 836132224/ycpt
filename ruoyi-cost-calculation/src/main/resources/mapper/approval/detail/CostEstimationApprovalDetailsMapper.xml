@@ -21,11 +21,36 @@
         <result property="def5"    column="def5"    />
         <result property="estimatedCostDev"    column="estimated_cost_dev"    />
         <result property="estimatedCostDevRemark"    column="estimated_cost_dev_remark"    />
-
+        <result property="recipeStatus"    column="recipe_status"    />
+        <result property="recipeResion"    column="recipe_resion"    />
+        <result property="productionHoursStatus"    column="production_hours_status"    />
+        <result property="rproductionHoursReson"    column="rproduction_hours_reson"    />
     </resultMap>
 
     <sql id="selectCostEstimationApprovalDetailsVo">
-        select id, create_time, approval_id, product_id, product_code, create_by, update_by, update_time, del_flag, def1, def2, def3, def4, def5, estimated_cost_dev, estimated_cost_dev_remark from cost_estimation_approval_details
+        SELECT
+        id,
+        create_time,
+        approval_id,
+        product_id,
+        product_code,
+        create_by,
+        update_by,
+        update_time,
+        del_flag,
+        def1,
+        def2,
+        def3,
+        def4,
+        def5,
+        estimated_cost_dev,
+        estimated_cost_dev_remark,
+        recipe_status,
+        recipe_resion,
+        production_hours_status,
+        rproduction_hours_reson
+        FROM
+        cost_estimation_approval_details
     </sql>
 
     <select id="selectCostEstimationApprovalDetailsList" parameterType="CostEstimationApprovalDetails" resultMap="CostEstimationApprovalDetailsResult">
@@ -230,6 +255,10 @@
             <if test="def5 != null and def5 != ''">def5 = #{def5},</if>
             <if test="estimatedCostDev != null and estimatedCostDev != ''">estimated_cost_dev = #{estimatedCostDev},</if>
             <if test="estimatedCostDevRemark != null and estimatedCostDevRemark != ''">estimated_cost_dev_remark = #{estimatedCostDevRemark},</if>
+            <if test="recipeStatus != null">recipe_status = #{recipeStatus},</if>
+            <if test="reciperResion != null and reciperResion != ''">recipe_resion = #{reciperResion},</if>
+            <if test="productionHoursStatus != null">production_hours_status = #{productionHoursStatus},</if>
+            <if test="rproductionHoursReson != null and rproductionHoursReson != ''">rproduction_hours_reson = #{rproductionHoursReson},</if>
         </trim>
         where id = #{id}
     </update>
