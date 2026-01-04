@@ -700,7 +700,7 @@ public class PriceContractApplicationMainController extends BaseController {
                                     String productCode = grandson.getProductCode();
                                     String productSpec = grandson.getProductSpec();
                                     if (Objects.isNull(secondHandPrice) || secondHandPrice.compareTo(BigDecimal.ZERO) <= 0){
-                                        validationErrors.add("【"+productCode+"】" + " " + productName + " " + productSpec);
+                                        validationErrors.add("<p>【"+productCode+"】" + " " + productName + " " + productSpec+"</p>");
                                     }
 
                                     // 插入商品明细
