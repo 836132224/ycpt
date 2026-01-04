@@ -193,13 +193,12 @@
                 {{ value.formatter(scope.row[value.prop]) }}
               </span>
             </div>
-            <div v-else>
+            <div v-if="mainForm.channel != '3'">
               <span :style="{ color: getGrossMarginColor(scope.row.parent_channelPartnerGrossMarginGuarantee) }">
                 {{ value.formatter(scope.row[value.prop]) }}
               </span>
             </div>
           </div>
-          <div v-if="mainForm.channel != '3'">{{ value.formatter(scope.row[value.prop]) }}</div>
         </template>
       </el-table-column>
       <el-table-column label="是否同意" align="center" width="100" :fixed="windowWidth > 767 ? 'right' : false"
