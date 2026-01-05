@@ -584,11 +584,20 @@ public class PriceContractApplicationMainController extends BaseController {
         // 计算价格
         priceContractApplicationMain = this.calculate(priceContractApplicationMain, true);
 
-
         String type = priceContractApplicationMain.getType();
         if (Objects.isNull(type)) {
             return AjaxResult.error("保存或者提交功能缺少必要字段，请联系财务信息部罗莹莹！");
         }
+
+        // 数据验证前置
+        List<String> validationErrors = validateContractData(priceContractApplicationMain);
+        if (!validationErrors.isEmpty()) {
+            String errorMsg = String.join("", validationErrors);
+            errorMsg = errorMsg + "<p>以上二手价为空或者为0,请联系李姝璇维护</p>";
+            String newMsg = "<p>" + errorMsg + "</p>";
+            return AjaxResult.error(newMsg);
+        }
+
         // 主表ID生成
         long applicationMainId = IdUtil.getSnowflakeNextId();
         Map<String, Object> params = new HashMap<>();
@@ -626,6 +635,7 @@ public class PriceContractApplicationMainController extends BaseController {
         params.put("channel", channelLabel);
         params.put("terminalSalesArea", areaLabel);
         params.put("url", url);
+
         if (type.equals("1")) {
 
             JSONObject jsonObject = feishuApprovalService.submitFormData(params);
@@ -670,7 +680,7 @@ public class PriceContractApplicationMainController extends BaseController {
                 priceContractApplicationMainFileService.insertPriceContractApplicationMainFile(file);
             }
         }
-        List<String> validationErrors = new ArrayList<>();
+
         // 机制子列表
         List<PriceContractApplicationSon> sons = priceContractApplicationMain.getPriceContractApplicationSons();
         if (Objects.nonNull(sons) && !sons.isEmpty()) {
@@ -695,13 +705,6 @@ public class PriceContractApplicationMainController extends BaseController {
                                     grandson.setId(grandsonId);
                                     grandson.setSonId(sonId);
                                     grandson.setMainId(applicationMainId);
-                                    BigDecimal secondHandPrice = grandson.getSecondHandPrice();
-                                    String productName = grandson.getProductName();
-                                    String productCode = grandson.getProductCode();
-                                    String productSpec = grandson.getProductSpec();
-                                    if (Objects.isNull(secondHandPrice) || secondHandPrice.compareTo(BigDecimal.ZERO) <= 0){
-                                        validationErrors.add("<p>【"+productCode+"】" + " " + productName + " " + productSpec+"</p>");
-                                    }
 
                                     // 插入商品明细
                                     int result = priceContractApplicationGrandsonService.insertPriceContractApplicationGrandson(grandson);
@@ -753,13 +756,6 @@ public class PriceContractApplicationMainController extends BaseController {
             }
         }
 
-        if (!validationErrors.isEmpty()) {
-            String errorMsg = String.join("", validationErrors);
-            errorMsg = errorMsg + "<p>以上二手价为空或者为0,请联系李姝璇维护</p>";
-            String newMsg = "<p>" + errorMsg + "</p>";
-            return AjaxResult.error(newMsg);
-        }
-
         priceContractApplicationMain.setId(applicationMainId);
         //执行主表数据插入操作
 
@@ -774,6 +770,54 @@ public class PriceContractApplicationMainController extends BaseController {
         return AjaxResult.success(String.valueOf(applicationMainId));
 
     }
+
+    /**
+     * 验证合同数据的有效性
+     * @param priceContractApplicationMain 合同申请主表数据
+     * @return 验证错误列表
+     */
+    private List<String> validateContractData(PriceContractApplicationMain priceContractApplicationMain) {
+        List<String> validationErrors = new ArrayList<>();
+
+        // 验证机制子列表数据
+        List<PriceContractApplicationSon> sons = priceContractApplicationMain.getPriceContractApplicationSons();
+        if (Objects.nonNull(sons) && !sons.isEmpty()) {
+            for (PriceContractApplicationSon son : sons) {
+                // 验证商品明细列表数据
+                List<PriceContractApplicationGrandson> grandsons = son.getPriceContractApplicationGrandsons();
+                if (grandsons != null && !grandsons.isEmpty()) {
+                    for (PriceContractApplicationGrandson grandson : grandsons) {
+                        BigDecimal secondHandPrice = grandson.getSecondHandPrice();
+                        String productName = grandson.getProductName();
+                        String productCode = grandson.getProductCode();
+                        String productSpec = grandson.getProductSpec();
+
+                        if (Objects.isNull(secondHandPrice) || secondHandPrice.compareTo(BigDecimal.ZERO) <= 0) {
+                            validationErrors.add("<p>【" + productCode + "】" + " " + productName + " " + productSpec + "</p>");
+                        }
+
+                        // 验证赠品/货返品数据
+                        List<PriceContractApplicationGrandson> gifts = grandson.getPriceContractApplicationGrandsons();
+                        if (gifts != null && !gifts.isEmpty()) {
+                            for (PriceContractApplicationGrandson gift : gifts) {
+                                BigDecimal giftSecondHandPrice = gift.getSecondHandPrice();
+                                String giftProductName = gift.getProductName();
+                                String giftProductCode = gift.getProductCode();
+                                String giftProductSpec = gift.getProductSpec();
+
+                                if (Objects.isNull(giftSecondHandPrice) || giftSecondHandPrice.compareTo(BigDecimal.ZERO) <= 0) {
+                                    validationErrors.add("<p>【" + giftProductCode + "】" + " " + giftProductName + " " + giftProductSpec + "</p>");
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        return validationErrors;
+    }
+
 
     public void insertCustomer(PriceContractApplicationSon son, String channel) {
         //新客户自动保存
