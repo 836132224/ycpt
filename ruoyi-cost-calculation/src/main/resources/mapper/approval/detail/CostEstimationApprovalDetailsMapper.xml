@@ -22,7 +22,7 @@
         <result property="estimatedCostDev"    column="estimated_cost_dev"    />
         <result property="estimatedCostDevRemark"    column="estimated_cost_dev_remark"    />
         <result property="recipeStatus"    column="recipe_status"    />
-        <result property="recipeResion"    column="recipe_resion"    />
+        <result property="recipeReason"    column="recipe_reason"    />
         <result property="productionHoursStatus"    column="production_hours_status"    />
         <result property="productionHoursReason"    column="production_hours_reason"    />
     </resultMap>
@@ -46,7 +46,7 @@
         estimated_cost_dev,
         estimated_cost_dev_remark,
         recipe_status,
-        recipe_resion,
+        recipe_reason,
         production_hours_status,
         production_hours_reason
         FROM
@@ -245,7 +245,7 @@
             <if test="estimatedCostDev != null and estimatedCostDev != ''">estimated_cost_dev = #{estimatedCostDev},</if>
             <if test="estimatedCostDevRemark != null and estimatedCostDevRemark != ''">estimated_cost_dev_remark = #{estimatedCostDevRemark},</if>
             <if test="recipeStatus != null">recipe_status = #{recipeStatus},</if>
-            <if test="recipeResion != null">recipe_resion = #{recipeResion},</if>
+            <if test="recipeResion != null">recipe_reason = #{recipeReason},</if>
             <if test="productionHoursStatus != null">production_hours_status = #{productionHoursStatus},</if>
             <if test="productionHoursReason != null and productionHoursReason != ''">production_hours_reason = #{productionHoursReason},</if>
         </trim>
