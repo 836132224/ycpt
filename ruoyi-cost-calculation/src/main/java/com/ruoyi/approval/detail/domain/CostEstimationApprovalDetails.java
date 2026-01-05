@@ -68,14 +68,14 @@ public class CostEstimationApprovalDetails extends BaseEntity
 /*    配方确认是否确认（0：是 1:否）*/
     private Long recipeStatus;
 
-/*    配方确认原因*/
+    /** 配方确认原因 */
     private Long recipeResion;
 
-    /*生产工时是否确认（0：是 1:否）*/
+    /** 生产工时是否确认（0：是 1:否） */
     private String productionHoursStatus;
 
-    /*生产工时原因*/
-    private String rproductionHoursReson;
+    /** 生产工时原因 */
+    private String productionHoursReason;
 
 
     private List<CostEstimationApprovalDetailsFlow> flowList;
@@ -95,11 +95,9 @@ public class CostEstimationApprovalDetails extends BaseEntity
     public void setRecipeStatus(Long recipeStatus) {
         this.recipeStatus = recipeStatus;
     }
-
     public Long getRecipeResion() {
         return recipeResion;
     }
-
 
     public void setRecipeResion(Long recipeResion) {
         this.recipeResion = recipeResion;
@@ -113,12 +111,12 @@ public class CostEstimationApprovalDetails extends BaseEntity
         this.productionHoursStatus = productionHoursStatus;
     }
 
-    public String getRproductionHoursReson() {
-        return rproductionHoursReson;
+    public String getProductionHoursReason() {
+        return productionHoursReason;
     }
 
-    public void setRproductionHoursReson(String rproductionHoursReson) {
-        this.rproductionHoursReson = rproductionHoursReson;
+    public void setProductionHoursReason(String productionHoursReason) {
+        this.productionHoursReason = productionHoursReason;
     }
 
     public String getProductIds() {

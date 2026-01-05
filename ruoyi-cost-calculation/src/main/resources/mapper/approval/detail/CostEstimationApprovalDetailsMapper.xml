@@ -24,7 +24,7 @@
         <result property="recipeStatus"    column="recipe_status"    />
         <result property="recipeResion"    column="recipe_resion"    />
         <result property="productionHoursStatus"    column="production_hours_status"    />
-        <result property="rproductionHoursReson"    column="rproduction_hours_reson"    />
+        <result property="productionHoursReason"    column="production_hours_reason"    />
     </resultMap>
 
     <sql id="selectCostEstimationApprovalDetailsVo">
@@ -48,7 +48,7 @@
         recipe_status,
         recipe_resion,
         production_hours_status,
-        rproduction_hours_reson
+        production_hours_reason
         FROM
         cost_estimation_approval_details
     </sql>
@@ -184,56 +184,45 @@
             )
         </foreach>
     </insert>
-<!--    <insert id="insertBatch">-->
-<!--        insert into cost_estimation_approval_details (id, create_time, approval_id, product_id, product_code,-->
-<!--        create_by, update_by, update_time, def1, def2, def3, def4, def5,estimated_cost_dev,estimated_cost_dev_remark) values-->
-<!--        <foreach collection="list" item="item" separator=",">-->
-<!--            (-->
-<!--            #{item.id}, #{item.createTime}, #{item.approvalId}, #{item.productId}, #{item.productCode},-->
-<!--            #{item.createBy}, #{item.updateBy}, #{item.updateTime}, #{item.def1}, #{item.def2}, #{item.def3},-->
-<!--            #{item.def4}, #{item.def5}, #{item.estimatedCostDev}, #{item.estimatedCostDevRemark}-->
-<!--            )-->
-<!--        </foreach>-->
-<!--    </insert>-->
-
     <insert id="insertBatch" parameterType="java.util.List">
-        insert into cost_estimation_approval_details
-        <trim prefix="(" suffix=")" suffixOverrides=",">
-            <if test="list[0].id != null">id,</if>
-            <if test="list[0].createTime != null">create_time,</if>
-            <if test="list[0].approvalId != null">approval_id,</if>
-            <if test="list[0].productId != null">product_id,</if>
-            <if test="list[0].productCode != null">product_code,</if>
-            <if test="list[0].createBy != null and list[0].createBy != ''">create_by,</if>
-            <if test="list[0].updateBy != null and list[0].updateBy != ''">update_by,</if>
-            <if test="list[0].updateTime != null">update_time,</if>
-            <if test="list[0].def1 != null and list[0].def1 != ''">def1,</if>
-            <if test="list[0].def2 != null and list[0].def2 != ''">def2,</if>
-            <if test="list[0].def3 != null and list[0].def3 != ''">def3,</if>
-            <if test="list[0].def4 != null and list[0].def4 != ''">def4,</if>
-            <if test="list[0].def5 != null and list[0].def5 != ''">def5,</if>
-            <if test="list[0].estimatedCostDev != null and list[0].estimatedCostDev != ''">estimated_cost_dev,</if>
-            <if test="list[0].estimatedCostDevRemark != null and list[0].estimatedCostDevRemark != ''">estimated_cost_dev_remark,</if>
-        </trim>
-        values
+        insert into cost_estimation_approval_details (
+            id, create_time, approval_id, product_id, product_code,
+            create_by, update_by, update_time, def1, def2, def3,
+            def4, def5, estimated_cost_dev, estimated_cost_dev_remark
+        ) values
         <foreach collection="list" item="item" separator=",">
-            <trim prefix="(" suffix=")" suffixOverrides=",">
-                <if test="item.id != null">#{item.id},</if>
-                <if test="item.createTime != null">#{item.createTime},</if>
-                <if test="item.approvalId != null">#{item.approvalId},</if>
-                <if test="item.productId != null">#{item.productId},</if>
-                <if test="item.productCode != null">#{item.productCode},</if>
-                <if test="item.createBy != null and item.createBy != ''">#{item.createBy},</if>
-                <if test="item.updateBy != null and item.updateBy != ''">#{item.updateBy},</if>
-                <if test="item.updateTime != null">#{item.updateTime},</if>
-                <if test="item.def1 != null and item.def1 != ''">#{item.def1},</if>
-                <if test="item.def2 != null and item.def2 != ''">#{item.def2},</if>
-                <if test="item.def3 != null and item.def3 != ''">#{item.def3},</if>
-                <if test="item.def4 != null and item.def4 != ''">#{item.def4},</if>
-                <if test="item.def5 != null and item.def5 != ''">#{item.def5},</if>
-                <if test="item.estimatedCostDev != null and item.estimatedCostDev != ''">#{item.estimatedCostDev},</if>
-                <if test="item.estimatedCostDevRemark != null and item.estimatedCostDevRemark != ''">#{item.estimatedCostDevRemark},</if>
-            </trim>
+            (
+            #{item.id}, #{item.createTime}, #{item.approvalId}, #{item.productId}, #{item.productCode},
+            #{item.createBy}, #{item.updateBy}, #{item.updateTime},
+            <choose>
+                <when test="item.def1 != null and item.def1 != ''">#{item.def1}</when>
+                <otherwise>''</otherwise>
+            </choose>,
+            <choose>
+                <when test="item.def2 != null and item.def2 != ''">#{item.def2}</when>
+                <otherwise>''</otherwise>
+            </choose>,
+            <choose>
+                <when test="item.def3 != null and item.def3 != ''">#{item.def3}</when>
+                <otherwise>''</otherwise>
+            </choose>,
+            <choose>
+                <when test="item.def4 != null and item.def4 != ''">#{item.def4}</when>
+                <otherwise>''</otherwise>
+            </choose>,
+            <choose>
+                <when test="item.def5 != null and item.def5 != ''">#{item.def5}</when>
+                <otherwise>''</otherwise>
+            </choose>,
+            <choose>
+                <when test="item.estimatedCostDev != null and item.estimatedCostDev != ''">#{item.estimatedCostDev}</when>
+                <otherwise>''</otherwise>
+            </choose>,
+            <choose>
+                <when test="item.estimatedCostDevRemark != null and item.estimatedCostDevRemark != ''">#{item.estimatedCostDevRemark}</when>
+                <otherwise>''</otherwise>
+            </choose>
+            )
         </foreach>
     </insert>
 
@@ -256,11 +245,102 @@
             <if test="estimatedCostDev != null and estimatedCostDev != ''">estimated_cost_dev = #{estimatedCostDev},</if>
             <if test="estimatedCostDevRemark != null and estimatedCostDevRemark != ''">estimated_cost_dev_remark = #{estimatedCostDevRemark},</if>
             <if test="recipeStatus != null">recipe_status = #{recipeStatus},</if>
-            <if test="reciperResion != null and reciperResion != ''">recipe_resion = #{reciperResion},</if>
+            <if test="recipeResion != null">recipe_resion = #{recipeResion},</if>
             <if test="productionHoursStatus != null">production_hours_status = #{productionHoursStatus},</if>
-            <if test="rproductionHoursReson != null and rproductionHoursReson != ''">rproduction_hours_reson = #{rproductionHoursReson},</if>
+            <if test="productionHoursReason != null and productionHoursReason != ''">production_hours_reason = #{productionHoursReason},</if>
         </trim>
         where id = #{id}
+    </update>
+
+    
+    <update id="updateCostEstimationApprovalDetailsBatch" parameterType="java.util.List">
+        update cost_estimation_approval_details
+        <trim prefix="set" suffixOverrides=",">
+            <trim prefix="approval_id = case" suffix="end,">
+                <foreach collection="list" item="item">
+                    when id = #{item.id} then #{item.approvalId}
+                </foreach>
+            </trim>
+            <trim prefix="product_id = case" suffix="end,">
+                <foreach collection="list" item="item">
+                    when id = #{item.id} then #{item.productId}
+                </foreach>
+            </trim>
+            <trim prefix="product_code = case" suffix="end,">
+                <foreach collection="list" item="item">
+                    <choose>
+                        <when test="item.productCode != null and item.productCode != ''">
+                            when id = #{item.id} then #{item.productCode}
+                        </when>
+                        <otherwise>
+                            when id = #{item.id} then product_code
+                        </otherwise>
+                    </choose>
+                </foreach>
+            </trim>
+            <trim prefix="update_by = case" suffix="end,">
+                <foreach collection="list" item="item">
+                    <choose>
+                        <when test="item.updateBy != null and item.updateBy != ''">
+                            when id = #{item.id} then #{item.updateBy}
+                        </when>
+                        <otherwise>
+                            when id = #{item.id} then update_by
+                        </otherwise>
+                    </choose>
+                </foreach>
+            </trim>
+            <trim prefix="update_time = case" suffix="end,">
+                <foreach collection="list" item="item">
+                    when id = #{item.id} then #{item.updateTime}
+                </foreach>
+            </trim>
+            <trim prefix="recipe_status = case" suffix="end,">
+                <foreach collection="list" item="item">
+                    when id = #{item.id} then #{item.recipeStatus}
+                </foreach>
+            </trim>
+            <trim prefix="recipe_resion = case" suffix="end,">
+                <foreach collection="list" item="item">
+                    <choose>
+                        <when test="item.recipeResion != null">
+                            when id = #{item.id} then #{item.recipeResion}
+                        </when>
+                        <otherwise>
+                            when id = #{item.id} then recipe_resion
+                        </otherwise>
+                    </choose>
+                </foreach>
+            </trim>
+            <trim prefix="production_hours_status = case" suffix="end,">
+                <foreach collection="list" item="item">
+                    <choose>
+                        <when test="item.productionHoursStatus != null and item.productionHoursStatus != ''">
+                            when id = #{item.id} then #{item.productionHoursStatus}
+                        </when>
+                        <otherwise>
+                            when id = #{item.id} then production_hours_status
+                        </otherwise>
+                    </choose>
+                </foreach>
+            </trim>
+            <trim prefix="production_hours_reason = case" suffix="end,">
+                <foreach collection="list" item="item">
+                    <choose>
+                        <when test="item.productionHoursReason != null and item.productionHoursReason != ''">
+                            when id = #{item.id} then #{item.productionHoursReason}
+                        </when>
+                        <otherwise>
+                            when id = #{item.id} then production_hours_reason
+                        </otherwise>
+                    </choose>
+                </foreach>
+            </trim>
+        </trim>
+        where id in
+        <foreach collection="list" item="item" open="(" separator="," close=")">
+            #{item.id}
+        </foreach>
     </update>
 
     <delete id="deleteCostEstimationApprovalDetailsById" parameterType="Long">

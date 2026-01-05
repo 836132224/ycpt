@@ -48,9 +48,18 @@ public interface CostEstimationApprovalDetailsMapper
      */
     public int updateCostEstimationApprovalDetails(CostEstimationApprovalDetails costEstimationApprovalDetails);
 
+
+    /**
+     * 批量更新成本测算审批明细
+     *
+     * @param costEstimationApprovalDetails 成本测算审批明细列表
+     * @return 成功更新的记录数
+     */
+    public int updateCostEstimationApprovalDetailsBatch(List<CostEstimationApprovalDetails> costEstimationApprovalDetails);
+
     /**
      * 删除成本测算审批明细
-     * 
+     *
      * @param id 成本测算审批明细主键
      * @return 结果
      */
@@ -58,7 +67,7 @@ public interface CostEstimationApprovalDetailsMapper
 
     /**
      * 批量删除成本测算审批明细
-     * 
+     *
      * @param ids 需要删除的数据主键集合
      * @return 结果
      */
@@ -66,67 +75,81 @@ public interface CostEstimationApprovalDetailsMapper
 
     /**
      * 根据审批编号查询详情列表
-     * @param approvalId
-     * @return
+     *
+     * @param approvalId 审批编号
+     * @return 成本测算审批明细列表
      */
     List<CostEstimationApprovalDetails> selectDetailsListByApprovalNo(String approvalId);
 
     /**
      * 批量新增产品到测算基础信息列表
-     * @param costEstimationApprovalDetailsList
-     * @return
+     *
+     * @param costEstimationApprovalDetailsList 成本测算审批明细列表
+     * @return 成功插入的记录数
      */
     int addBatch(List<CostEstimationApprovalDetails> costEstimationApprovalDetailsList);
 
+    /**
+     * 统计西巨审批人数量
+     *
+     * @return 审批人数量
+     */
     @DataSource(DataSourceType.MASTER)
     int countNumber();
 
     /**
-     * 西巨审批人详情
-     * @param userId
-     * @return
+     * 查询西巨审批人详情
+     *
+     * @return 审批人详情列表
      */
     @DataSource(DataSourceType.MASTER)
     List<SysUserDetails> selectUserDetails();
 
-
-
     /**
-     * 陕巨数量
-     * @return
+     * 统计陕巨审批人数量
+     *
+     * @return 审批人数量
      */
     @DataSource(DataSourceType.MASTER)
     int countSJNumber();
 
     /**
-     * 陕巨审批人详情
-     * @param userId
-     * @return
+     * 查询陕巨审批人详情
+     *
+     * @return 审批人详情列表
      */
     @DataSource(DataSourceType.MASTER)
     List<SysUserDetails> selectSJUserDetails();
 
+    /**
+     * 根据审批编号批量删除
+     *
+     * @param approvalNo 审批编号
+     * @return 成功删除的记录数
+     */
     int deleteBatchByApprovalNo(String approvalNo);
 
     /**
      * 根据主表ID查询子表数据
      *
-     * @param id 主表ID
-     * @return List<CostEstimationApprovalDetails>
+     * @param approvalId 主表ID
+     * @return 成本测算审批明细列表
      */
     List<CostEstimationApprovalDetails> selectByMainId(Long approvalId);
 
     /**
      * 更新预估成本开发阶段和备注字段
-     * @param details
-     * @return
+     *
+     * @param details 成本测算审批明细
+     * @return 成功更新的记录数
      */
     int updateDevAndRemark(CostEstimationApprovalDetails details);
 
     /**
      * 批量插入审批明细数据
-     * @param list
-     * @return
+     *
+     * @param list 成本测算审批明细列表
+     * @return 成功插入的记录数
      */
     int insertBatch(List<CostEstimationApprovalDetails> list);
 }

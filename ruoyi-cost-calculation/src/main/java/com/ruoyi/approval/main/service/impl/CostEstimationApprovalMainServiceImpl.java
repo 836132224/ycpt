@@ -3999,8 +3999,8 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
     public CostEstimationApprovalMain getApprovalDetail(String approvalId) {
         log.info("查询审批详情，审批ID: {}", approvalId);
         try {
-            //当前登录人用户ID
-            String currentUserId = SecurityUtils.getUserId().toString(); // 获取当前登录人系统ID
+            // 获取当前登录人系统ID
+            String currentUserId = SecurityUtils.getUserId().toString();
             // 查询审批主数据
             CostEstimationApprovalMain costEstimationApprovalMain = costEstimationApprovalMainMapper.selectByApprovalNo(approvalId);
 
