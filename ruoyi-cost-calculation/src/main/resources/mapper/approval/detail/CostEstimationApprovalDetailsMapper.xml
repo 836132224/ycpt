@@ -252,20 +252,54 @@
         where id = #{id}
     </update>
 
-    
+
+    <!--
+        批量更新成本估算审批明细记录 - updateCostEstimationApprovalDetailsBatch
+        使用CASE WHEN语句进行高效批量更新，相比多次单条更新显著提升性能
+
+        性能优势：
+        1. 单次SQL执行，减少数据库连接开销和网络传输
+        2. 利用数据库批量操作优化，降低系统负载
+        3. 智能空值处理，避免不必要的字段更新
+
+        适用场景：
+        - 批量审批操作
+        - 批量状态更新
+        - 系统批量维护操作
+    -->
     <update id="updateCostEstimationApprovalDetailsBatch" parameterType="java.util.List">
         update cost_estimation_approval_details
         <trim prefix="set" suffixOverrides=",">
+            <!-- 审批ID更新 - 用于关联审批单主表 -->
             <trim prefix="approval_id = case" suffix="end,">
                 <foreach collection="list" item="item">
-                    when id = #{item.id} then #{item.approvalId}
+                    <choose>
+                        <when test="item.approvalId != null and item.approvalId != '' ">
+                            when when id = #{item.id} then #{item.approvalId}
+                        </when>
+                        <otherwise>
+                            when id = #{item.id} then approval_id
+                        </otherwise>
+                    </choose>
+
                 </foreach>
             </trim>
+
+            <!-- 产品ID更新 - 关联产品基础信息 -->
             <trim prefix="product_id = case" suffix="end,">
                 <foreach collection="list" item="item">
-                    when id = #{item.id} then #{item.productId}
+                    <choose>
+                        <when test="item.productId != null  and item.productId != '' ">
+                            when id = #{item.id} then #{item.productCode}
+                        </when>
+                        <otherwise>
+                            when id = #{item.id} then product_code
+                        </otherwise>
+                    </choose>
                 </foreach>
             </trim>
+
+            <!-- 产品编码更新 - 智能空值处理，为空时保持原值 -->
             <trim prefix="product_code = case" suffix="end,">
                 <foreach collection="list" item="item">
                     <choose>
@@ -278,6 +312,8 @@
                     </choose>
                 </foreach>
             </trim>
+
+            <!-- 更新人信息 - 智能空值处理，记录操作人 -->
             <trim prefix="update_by = case" suffix="end,">
                 <foreach collection="list" item="item">
                     <choose>
@@ -290,28 +326,43 @@
                     </choose>
                 </foreach>
             </trim>
+
+            <!-- 更新时间 - 系统自动更新，保证所有记录时间一致 -->
             <trim prefix="update_time = case" suffix="end,">
                 <foreach collection="list" item="item">
-                    when id = #{item.id} then #{item.updateTime}
+                    when id = #{item.id} then now()
                 </foreach>
             </trim>
+
+            <!-- 配方状态 - 记录配方审批结果状态 -->
             <trim prefix="recipe_status = case" suffix="end,">
                 <foreach collection="list" item="item">
-                    when id = #{item.id} then #{item.recipeStatus}
-                </foreach>
-            </trim>
-            <trim prefix="recipe_resion = case" suffix="end,">
-                <foreach collection="list" item="item">
                     <choose>
-                        <when test="item.recipeResion != null">
-                            when id = #{item.id} then #{item.recipeResion}
+                        <when test="item.recipeStatus != null">
+                            when id = #{item.id} then #{item.recipeStatus}
                         </when>
                         <otherwise>
-                            when id = #{item.id} then recipe_resion
+                            when id = #{item.id} then recipe_status
                         </otherwise>
                     </choose>
                 </foreach>
             </trim>
+
+            <!-- 配方审批原因 - 智能空值处理，记录配方审批明细 -->
+            <trim prefix="recipe_reason = case" suffix="end,">
+                <foreach collection="list" item="item">
+                    <choose>
+                        <when test="item.recipeReason != null and item.recipeReason != ''">
+                            when id = #{item.id} then #{item.recipeReason}
+                        </when>
+                        <otherwise>
+                            when id = #{item.id} then recipe_reason
+                        </otherwise>
+                    </choose>
+                </foreach>
+            </trim>
+
+            <!-- 生产工时状态 - 智能空值处理，记录工时审批结果 -->
             <trim prefix="production_hours_status = case" suffix="end,">
                 <foreach collection="list" item="item">
                     <choose>
@@ -324,6 +375,8 @@
                     </choose>
                 </foreach>
             </trim>
+
+            <!-- 生产工时原因 - 智能空值处理，记录工时审批明细 -->
             <trim prefix="production_hours_reason = case" suffix="end,">
                 <foreach collection="list" item="item">
                     <choose>
@@ -337,6 +390,8 @@
                 </foreach>
             </trim>
         </trim>
+
+        <!-- WHERE条件：限定批量更新的记录范围，只操作选中的记录 -->
         where id in
         <foreach collection="list" item="item" open="(" separator="," close=")">
             #{item.id}

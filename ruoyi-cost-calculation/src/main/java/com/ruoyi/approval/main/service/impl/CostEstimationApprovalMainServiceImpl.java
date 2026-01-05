@@ -3995,68 +3995,117 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
         asynService.sendSubmitMsg(nickName, submitTime, productInfoBuilder, msg, approvalNo);
     }
 
+    /**
+     * 获取审批详情信息
+     * <p>根据审批实例编号查询完整的审批详情信息，包括：</p>
+     * <ol>
+     *   <li>审批主数据信息</li>
+     *   <li>流程状态和当前任务信息</li>
+     *   <li>关联的产品详细信息</li>
+     *   <li>当前用户的审批权限判断</li>
+     *   <li>审批明细数据</li>
+     * </ol>
+     *
+     * @param approvalId 审批实例编号（必填）
+     * @return CostEstimationApprovalMain 包含完整审批详情的实体对象
+     *
+     * @throws RuntimeException 当审批ID无效或审批数据不存在时抛出业务异常
+     * @throws IllegalArgumentException 当审批ID为空时抛出参数异常
+     *
+     * @apiNote 该方法主要用于支撑前端审批页面的数据展示，通过流程引擎获取当前任务状态
+     *          并动态判断用户的审批权限，确保数据安全性和业务逻辑正确性。
+     */
     @Override
     public CostEstimationApprovalMain getApprovalDetail(String approvalId) {
-        log.info("查询审批详情，审批ID: {}", approvalId);
-        try {
-            // 获取当前登录人系统ID
-            String currentUserId = SecurityUtils.getUserId().toString();
-            // 查询审批主数据
-            CostEstimationApprovalMain costEstimationApprovalMain = costEstimationApprovalMainMapper.selectByApprovalNo(approvalId);
+        log.info("开始查询审批详情，审批ID: {}", approvalId);
 
+        // 步骤1：参数有效性验证
+        if (StringUtils.isEmpty(approvalId)) {
+            log.error("查询审批详情失败：审批ID参数为空");
+            throw new IllegalArgumentException("审批ID不能为空");
+        }
+
+        try {
+            // 步骤2：获取当前登录用户信息
+            String currentUserId = SecurityUtils.getUserId().toString();
+            log.debug("当前操作用户ID: {}", currentUserId);
+
+            // 步骤3：查询审批主数据
+            CostEstimationApprovalMain costEstimationApprovalMain = costEstimationApprovalMainMapper.selectByApprovalNo(approvalId);
             if (costEstimationApprovalMain == null) {
+                log.error("未找到对应的审批数据，审批ID: {}", approvalId);
                 throw new RuntimeException("未找到对应的审批数据，审批ID: " + approvalId);
             }
-            // 获取当前任务信息
+            log.debug("审批主数据查询成功，审批编号: {}", costEstimationApprovalMain.getApprovalNo());
+
+            // 步骤4：获取当前流程任务信息
             WfCurrentTaskInfo wfCurrentTaskInfo = wfTaskService.getCurrentTaskByProcessInstanceId(costEstimationApprovalMain.getApprovalId());
 
-            // 设置任务ID和审批人标识
+            // 步骤5：设置任务ID和审批权限标识
             if (wfCurrentTaskInfo != null) {
+                // 流程处于活跃状态，设置当前任务ID
                 costEstimationApprovalMain.setTaskId(wfCurrentTaskInfo.getTaskId());
-                // 更准确的审批人判断逻辑
+
+                // 判断当前用户是否具有审批权限
                 List<String> assigneeIds = wfCurrentTaskInfo.getUnifiedCandidateUserIds();
-                log.debug("任务处理人ID: {}, 当前用户ID: {}", assigneeIds, currentUserId);
-                // 判断当前用户是否为审批人
+                log.debug("流程任务处理人ID列表: {}, 当前用户ID: {}", assigneeIds, currentUserId);
+
                 if (assigneeIds.contains(currentUserId)) {
-                    // 情况1：明确分配且用户是处理人 -- 具备权限
+                    // 当前用户是任务处理人，具备审批权限
                     costEstimationApprovalMain.setFlag("0");
-                    log.debug("用户是明确分配的审批人");
+                    log.debug("用户具有当前任务的审批权限，审批ID: {}", approvalId);
                 } else {
-                    // 不是候选审批人
+                    // 当前用户不是任务处理人，不具备审批权限
                     costEstimationApprovalMain.setFlag("1");
-                    log.debug("用户不是候选审批人");
+                    log.debug("用户不具备当前任务的审批权限，审批ID: {}", approvalId);
                 }
             } else {
+                // 流程已结束或不存在活跃任务
                 costEstimationApprovalMain.setTaskId(null);
-                // 流程已结束，不是当前审批人
-                costEstimationApprovalMain.setFlag("1");
-                log.debug("流程已结束，无当前审批人，审批ID: {}", approvalId);
+                costEstimationApprovalMain.setFlag("1");  // 流程结束，无审批权限
+                log.debug("流程已结束或无活跃任务，用户不具备审批权限，审批ID: {}", approvalId);
             }
-            Long mainId = costEstimationApprovalMain.getId();
-            // 查询审批明细数据
-            List<CostEstimationApprovalDetails> costEstimationApprovalDetailsList = costEstimationApprovalDetailsMapper.selectByMainId(mainId);
-            List<CostEstimationProduct> costEstimationProductList = new ArrayList<>();
 
-            // 处理产品信息和审批流程
+            // 步骤6：查询审批明细数据
+            Long mainId = costEstimationApprovalMain.getId();
+            List<CostEstimationApprovalDetails> costEstimationApprovalDetailsList =
+                costEstimationApprovalDetailsMapper.selectByMainId(mainId);
+            log.debug("查询到 {} 条审批明细数据，主表ID: {}",
+                costEstimationApprovalDetailsList.size(), mainId);
+
+            // 步骤7：处理产品信息关联
+            List<CostEstimationProduct> costEstimationProductList = new ArrayList<>();
             for (CostEstimationApprovalDetails costEstimationApprovalDetails : costEstimationApprovalDetailsList) {
                 Long productId = costEstimationApprovalDetails.getProductId();
-                String products = String.valueOf(productId);
-                costEstimationApprovalDetails.setProductIds(products);
 
-                // 查询产品信息
+                // 设置产品ID字符串形式，便于前端处理
+                costEstimationApprovalDetails.setProductIds(String.valueOf(productId));
+
+                // 查询对应的产品详细信息
                 CostEstimationProduct costEstimationProduct = costEstimationProductMapper.selectCostEstimationProductById(productId);
                 if (costEstimationProduct != null) {
                     costEstimationProductList.add(costEstimationProduct);
+                    log.debug("成功加载产品信息，产品ID: {}, 产品名称: {}",
+                        productId, costEstimationProduct.getProductName());
+                } else {
+                    log.warn("未找到对应的产品信息，产品ID: {}", productId);
                 }
             }
 
-            // 设置返回数据
+            // 步骤8：组装返回数据
             costEstimationApprovalMain.setCostEstimationProductList(costEstimationProductList);
             costEstimationApprovalMain.setCostEstimationApprovalDetailsList(costEstimationApprovalDetailsList);
 
+            log.info("审批详情查询完成，审批ID: {}, 产品数量: {}",
+                approvalId, costEstimationProductList.size());
             return costEstimationApprovalMain;
 
+        } catch (IllegalArgumentException e) {
+            // 参数错误，直接抛出
+            log.error("审批详情查询参数错误，审批ID: {}", approvalId, e);
+            throw e;
         } catch (Exception e) {
+            // 业务异常，封装后抛出
             log.error("查询审批详情失败，审批ID: {}", approvalId, e);
             throw new RuntimeException("查询审批详情失败: " + e.getMessage(), e);
         }

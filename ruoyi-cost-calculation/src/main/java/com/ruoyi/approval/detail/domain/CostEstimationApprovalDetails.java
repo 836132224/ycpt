@@ -69,10 +69,10 @@ public class CostEstimationApprovalDetails extends BaseEntity
     private Long recipeStatus;
 
     /** 配方确认原因 */
-    private Long recipeResion;
+    private String recipeReason;
 
     /** 生产工时是否确认（0：是 1:否） */
-    private String productionHoursStatus;
+    private Long productionHoursStatus;
 
     /** 生产工时原因 */
     private String productionHoursReason;
@@ -95,19 +95,19 @@ public class CostEstimationApprovalDetails extends BaseEntity
     public void setRecipeStatus(Long recipeStatus) {
         this.recipeStatus = recipeStatus;
     }
-    public Long getRecipeResion() {
-        return recipeResion;
+    public String getRecipeReason() {
+        return recipeReason;
     }
 
-    public void setRecipeResion(Long recipeResion) {
-        this.recipeResion = recipeResion;
+    public void setRecipeReason(String recipeReason) {
+        this.recipeReason = recipeReason;
     }
 
-    public String getProductionHoursStatus() {
+    public Long getProductionHoursStatus() {
         return productionHoursStatus;
     }
 
-    public void setProductionHoursStatus(String productionHoursStatus) {
+    public void setProductionHoursStatus(Long productionHoursStatus) {
         this.productionHoursStatus = productionHoursStatus;
     }
 

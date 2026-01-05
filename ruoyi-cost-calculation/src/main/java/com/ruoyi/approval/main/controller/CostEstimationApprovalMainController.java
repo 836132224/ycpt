@@ -702,10 +702,40 @@ public class CostEstimationApprovalMainController extends BaseController {
         util.exportExcel(response, list, "成本测算审批主数据");
     }
 
+    /**
+     * 获取审批详情信息
+     * <p>根据审批实例ID查询完整的审批详情，包括主数据、流程状态、产品信息以及当前用户的审批权限</p>
+     *
+     * @param approvalId 审批实例编号（必填）
+     * @return AjaxResult 包含审批详情数据的响应结果
+     *         - 成功：返回包含审批详情数据的成功响应
+     *         - 失败：返回错误信息
+     *
+     * @apiNote 该方法主要用于前端审批页面展示，包含：
+     *          1. 审批主数据信息
+     *          2. 审批流程状态和当前任务信息
+     *          3. 关联的产品信息列表
+     *          4. 当前用户的审批权限标识
+     *
+     * @throws RuntimeException 当审批ID为空或审批数据不存在时抛出异常
+     */
     @GetMapping(value = "/getApprovalDetail")
     public AjaxResult getApprovalDetail(String approvalId) {
-        CostEstimationApprovalMain costEstimationApprovalMain = costEstimationApprovalMainService.getApprovalDetail(approvalId);
-        return AjaxResult.success(costEstimationApprovalMain);
+        // 参数校验
+        if (StringUtils.isEmpty(approvalId)) {
+            log.error("获取审批详情失败：审批ID不能为空");
+            return AjaxResult.error("审批ID不能为空");
+        }
+
+        try {
+            log.info("开始查询审批详情，审批ID: {}", approvalId);
+            CostEstimationApprovalMain costEstimationApprovalMain = costEstimationApprovalMainService.getApprovalDetail(approvalId);
+            log.info("查询审批详情成功，审批ID: {}", approvalId);
+            return AjaxResult.success(costEstimationApprovalMain);
+        } catch (Exception e) {
+            log.error("查询审批详情异常，审批ID: {}", approvalId, e);
+            return AjaxResult.error("查询审批详情失败: " + e.getMessage());
+        }
     }
 
     /**
