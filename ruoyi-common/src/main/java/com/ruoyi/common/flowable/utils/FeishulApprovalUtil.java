@@ -1,25 +1,25 @@
-package com.ruoyi.flowable.utils;
+package com.ruoyi.common.flowable.utils;
 
 
+import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.http.HttpUtil;
 import cn.hutool.json.JSONObject;
 import cn.hutool.json.JSONUtil;
-import com.ruoyi.flowable.dto.BotMessageDTO;
-import com.ruoyi.flowable.dto.InstanceDTO;
+import com.ruoyi.common.flowable.dto.BotMessageDTO;
+import com.ruoyi.common.flowable.dto.InstanceDTO;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
+import org.springframework.stereotype.Component;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.concurrent.locks.ReentrantLock;
 
 
 @Slf4j
+@Component
 public class FeishulApprovalUtil {
 
     @Value("${app.appId}")
@@ -28,8 +28,7 @@ public class FeishulApprovalUtil {
     @Value("${app.appSecret}")
     private String appSecret;
 
-    //自定义Code
-    private  static final String approvalCode = "E3FE1B3B-4CAF-4EC8-A5AC-36F43D1031D6";
+    private String approvalCode="FCDDA8B1-3663-4B25-A737-1C9E6E79AD87";
 
     private static final String FEISHU_API = "https://open.feishu.cn/open-apis";
 
@@ -88,49 +87,10 @@ public class FeishulApprovalUtil {
             String token = getTenantAccessToken();
 
             Map<String, Object> request = new HashMap<>();
-            request.put("approval_name", "审批流程名");
+            request.put("approval_name", "成本测算审批流测试");
             request.put("approval_code", approvalCode);
-
-            // 审批节点配置
-            Map<String, Object> nodeConfig = new HashMap<>();
-            // 并行审批
-            nodeConfig.put("type", "AND");
-            // 外部节点
-            nodeConfig.put("node_type", "EXTERNAL");
-
-            List<Map<String, Object>> nodeList = new ArrayList<>();
-
-            // 审批节点
-            Map<String, Object> approveNode = new HashMap<>();
-            approveNode.put("id", "APPROVE");
-            approveNode.put("name", "审批节点");
-            approveNode.put("node_type", "EXTERNAL");
-            // 系统指定审批人
-            approveNode.put("approver", "{\"type\":\"NONE\"}");
-            nodeList.add(approveNode);
-
-            // 抄送节点
-            Map<String, Object> ccNode = new HashMap<>();
-            ccNode.put("id", "CC");
-            ccNode.put("name", "抄送节点");
-            ccNode.put("node_type", "CC");
-            ccNode.put("approver", "{\"type\":\"NONE\"}");
-            nodeList.add(ccNode);
-
-            nodeConfig.put("node_list", nodeList);
-            request.put("node_config", nodeConfig);
-
-            // 表单配置
-            List<Map<String, Object>> formConfig = new ArrayList<>();
-            //审批标题
-            Map<String, Object> titleField = new HashMap<>();
-            formConfig.add(titleField);
-
-            //审批状态
-            Map<String, Object> statusField = new HashMap<>();
-            formConfig.add(statusField);
-
-            request.put("form_config", formConfig);
+            request.put("group_code", "work_group");
+            request.put("external", new JSONObject());
 
             String url = FEISHU_API + "/approval/v4/external_approvals";
             String response = HttpUtil.createPost(url)
@@ -142,7 +102,7 @@ public class FeishulApprovalUtil {
 
             JSONObject json = JSONUtil.parseObj(response);
             if (json.getInt("code") == 0) {
-                String approvalCode = json.getJSONObject("data").getStr("approval_code");
+                approvalCode = json.getJSONObject("data").getStr("approval_code");
                 log.info("三方审批定义创建成功: {}", approvalCode);
                 return approvalCode;
             }
@@ -157,61 +117,87 @@ public class FeishulApprovalUtil {
     /**
      * 同步三方审批实例（创建/更新）
      */
-    public String syncApprovalCodeInstance(InstanceDTO instanceDTO) {
+    public String syncInstance(InstanceDTO instanceDTO) {
         try {
             String token = getTenantAccessToken();
 
             Map<String, Object> request = new HashMap<>();
             request.put("approval_code", approvalCode);
-            request.put("instance_code", instanceDTO.getInstanceCode());
+            request.put("status", instanceDTO.getStatus());
+            request.put("instance_id", instanceDTO.getInstanceId());
             request.put("user_id", instanceDTO.getUserId());
             request.put("user_name", instanceDTO.getUserName());
-            request.put("open_id", instanceDTO.getOpenId());
-            request.put("department_id", instanceDTO.getDepartmentId());
             request.put("start_time", instanceDTO.getStartTime());
             request.put("end_time", instanceDTO.getEndTime());
-            request.put("serial_number", instanceDTO.getSerialNumber());
+            request.put("update_time", System.currentTimeMillis());
+            request.put("display_method", "BROWSER");
+            request.put("update_mode", "UPDATE");
+
+            // 审批实例链接信息
+            JSONObject jsonObject = new JSONObject();
+            jsonObject.put("pc_link", instanceDTO.getPcUrl());
+            request.put("links", jsonObject);
+
+            // 国际化文案
+            List<Map<String, Object>> i8nList = new ArrayList<>();
+            Map<String, Object> i8nItem = new HashMap<>();
+            i8nItem.put("locale", "zh-CN");
+            i8nItem.put("is_default", true);
+            List<Map<String, Object>> textList = new ArrayList<>();
+            Map<String, Object> textItem = new HashMap<>();
+            textItem.put("key", "@i18n@1");
+            textItem.put("value", "people");
+            textList.add(textItem);
+            i8nItem.put("texts", textList);
+            i8nList.add(i8nItem);
+            request.put("i18n_resources", i8nList);
 
             // 表单数据
             List<Map<String, Object>> formList = new ArrayList<>();
             for (Map.Entry<String, Object> entry : instanceDTO.getFormData().entrySet()) {
                 Map<String, Object> formItem = new HashMap<>();
-                formItem.put("id", entry.getKey());
-                formItem.put("type", "input");
                 formItem.put("value", entry.getValue());
                 formList.add(formItem);
             }
             request.put("form", formList);
 
-            // 节点信息
+            // 普通节点信息
             List<Map<String, Object>> tasks = new ArrayList<>();
             for (InstanceDTO.TaskNode task : instanceDTO.getTaskNodes()) {
                 Map<String, Object> taskNode = new HashMap<>();
-                taskNode.put("id", task.getId());
-                taskNode.put("name", task.getName());
-                taskNode.put("node_type", task.getNodeType());
-                taskNode.put("custom_node_id", task.getCustomNodeId());
+                taskNode.put("task_id", task.getId());
                 taskNode.put("user_id", task.getUserId());
-                taskNode.put("open_id", task.getOpenId());
+                taskNode.put("title", instanceDTO.getTitle());
+                JSONObject jsonObj = new JSONObject();
+                jsonObj.put("pc_link", instanceDTO.getPcUrl());
+                taskNode.put("links", jsonObj);
                 taskNode.put("status", task.getStatus());
-                taskNode.put("start_time", task.getStartTime());
-                taskNode.put("end_time", task.getEndTime());
-
-                // 处理抄送节点
-                if ("CC".equals(task.getNodeType())) {
-                    List<Map<String, Object>> ccUsers = new ArrayList<>();
-                    for (String ccUserId : task.getCcUsers()) {
-                        Map<String, Object> ccUser = new HashMap<>();
-                        ccUser.put("user_id", ccUserId);
-                        ccUser.put("type", "CC");
-                        ccUsers.add(ccUser);
-                    }
-                    taskNode.put("cc_list", ccUsers);
-                }
-
+                taskNode.put("create_time", task.getStartTime());
+                taskNode.put("update_time", System.currentTimeMillis());
+                taskNode.put("end_time", 0L);
                 tasks.add(taskNode);
             }
-            request.put("tasks", tasks);
+            request.put("task_list", tasks);
+
+            // 抄送节点
+            List<Map<String, Object>> ccUsers = new ArrayList<>();
+            // 处理抄送节点
+            if (CollectionUtil.isNotEmpty(instanceDTO.getCcUsers())) {
+                for (String ccUserId : instanceDTO.getCcUsers()) {
+                    Map<String, Object> ccUser = new HashMap<>();
+                    ccUser.put("title", instanceDTO.getTitle());
+                    ccUser.put("cc_id", UUID.randomUUID().toString());
+                    ccUser.put("user_id", ccUserId);
+                    ccUser.put("read_status", "UNREAD");
+                    ccUser.put("create_time", System.currentTimeMillis());
+                    ccUser.put("update_time", System.currentTimeMillis());
+                    JSONObject jsonObj = new JSONObject();
+                    jsonObj.put("pc_link", instanceDTO.getPcUrl());
+                    ccUser.put("links", jsonObj);
+                    ccUsers.add(ccUser);
+                }
+            }
+            request.put("cc_list", ccUsers);
 
             String url = FEISHU_API + "/approval/v4/external_instances";
             String response = HttpUtil.createPost(url)
@@ -234,6 +220,7 @@ public class FeishulApprovalUtil {
             throw new RuntimeException("同步三方审批实例异常", e);
         }
     }
+
 
     /**
      * 校验三方审批实例
@@ -270,15 +257,33 @@ public class FeishulApprovalUtil {
             String token = getTenantAccessToken();
 
             Map<String, Object> request = new HashMap<>();
-            request.put("approval_code", messageDTO.getApprovalCode());
-            request.put("instance_code", messageDTO.getInstanceCode());
+            request.put("template_id", "1021");
             request.put("user_id", messageDTO.getUserId());
-            request.put("open_id", messageDTO.getOpenId());
-            request.put("msg_type", "interactive");
+            request.put("custom_title", "@i18n@1");
+            request.put("custom_content", "@i18n@2");
 
-            // 构建卡片消息
-            Map<String, Object> card = buildMessageCard(messageDTO);
-            request.put("content", JSONUtil.toJsonStr(card));
+            //操作区
+            List<Map<String, Object>> actionList = new ArrayList<>();
+            Map<String, Object> actionItem = new HashMap<>();
+            actionItem.put("action_name", "@i18n@3");
+            actionItem.put("url", messageDTO.getTaskUrl());
+            actionItem.put("android_url", messageDTO.getTaskUrl());
+            actionItem.put("ios_url", messageDTO.getTaskUrl());
+            actionItem.put("pc_url", messageDTO.getTaskUrl());
+            actionList.add(actionItem);
+            request.put("actions", actionList);
+            // 国际化文案
+            List<Map<String, Object>> i8nList = new ArrayList<>();
+            Map<String, Object> i8nItem = new HashMap<>();
+            i8nItem.put("locale", "zh-CN");
+            i8nItem.put("is_default", true);
+            Map<String, Object> textItem = new HashMap<>();
+            textItem.put("@i18n@1", messageDTO.getTitle());
+            textItem.put("@i18n@2", messageDTO.getContent());
+            textItem.put("@i18n@3", "操作");
+            i8nItem.put("texts",textItem);
+            i8nList.add(i8nItem);
+            request.put("i18n_resources", i8nList);
 
             String url = "https://www.feishu.cn/approval/openapi/v1/message/send";
             String response = HttpUtil.createPost(url)

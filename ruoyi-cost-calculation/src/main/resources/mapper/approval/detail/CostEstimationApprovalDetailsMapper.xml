@@ -4,7 +4,7 @@
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.ruoyi.approval.detail.mapper.CostEstimationApprovalDetailsMapper">
 
-    <resultMap type="CostEstimationApprovalDetails" id="CostEstimationApprovalDetailsResult">
+    <resultMap type="com.ruoyi.approval.detail.domain.CostEstimationApprovalDetails" id="CostEstimationApprovalDetailsResult">
         <result property="id"    column="id"    />
         <result property="createTime"    column="create_time"    />
         <result property="approvalId"    column="approval_id"    />
@@ -25,32 +25,27 @@
         <result property="recipeReason"    column="recipe_reason"    />
         <result property="productionHoursStatus"    column="production_hours_status"    />
         <result property="productionHoursReason"    column="production_hours_reason"    />
+        <result property="productionHoursReason"    column="production_hours_reason"    />
+        <result property="productShotName"    column="product_shot_name"    />
+        <result property="productName"    column="product_name"    />
+        <result property="specs"    column="specs"    />
+        <result property="baseUnit"    column="base_unit"    />
+        <result property="msrp"    column="msrp"    />
+        <result property="msrpRange"    column="msrp_range"    />
+        <result property="productGrade"    column="product_grade"    />
+        <result property="mainControlChannel"    column="main_control_channel"    />
+        <result property="expectedTime"    column="expected_time"    />
+        <result property="estimatedCost"    column="estimated_cost"    />
+        <result property="subject"    column="subject"    />
+        <result property="scene"    column="scene"    />
     </resultMap>
 
     <sql id="selectCostEstimationApprovalDetailsVo">
-        SELECT
-        id,
-        create_time,
-        approval_id,
-        product_id,
-        product_code,
-        create_by,
-        update_by,
-        update_time,
-        del_flag,
-        def1,
-        def2,
-        def3,
-        def4,
-        def5,
-        estimated_cost_dev,
-        estimated_cost_dev_remark,
-        recipe_status,
-        recipe_reason,
-        production_hours_status,
-        production_hours_reason
-        FROM
-        cost_estimation_approval_details
+        select id, create_time, approval_id, product_id, product_code, create_by, update_by, update_time, del_flag,
+        def1, def2, def3, def4, def5, estimated_cost_dev, estimated_cost_dev_remark, recipe_status, recipe_reason,
+        production_hours_status, production_hours_reason, product_shot_name, product_name, specs, base_unit, msrp,
+        msrp_range, product_grade, main_control_channel, expected_time, estimated_cost, subject, scene
+        from cost_estimation_approval_details
     </sql>
 
     <select id="selectCostEstimationApprovalDetailsList" parameterType="CostEstimationApprovalDetails" resultMap="CostEstimationApprovalDetailsResult">
@@ -149,6 +144,22 @@
             <if test="def5 != null and def5 != ''">def5,</if>
             <if test="estimatedCostDev != null and estimatedCostDev != ''">estimated_cost_dev,</if>
             <if test="estimatedCostDevRemark != null and estimatedCostDevRemark != ''">estimated_cost_dev_remark,</if>
+            <if test="recipeStatus != null">recipe_status,</if>
+            <if test="recipeReason != null">recipe_reason,</if>
+            <if test="productionHoursStatus != null">production_hours_status,</if>
+            <if test="productionHoursReason != null">production_hours_reason,</if>
+            <if test="productShotName != null">product_shot_name,</if>
+            <if test="productName != null">product_name,</if>
+            <if test="specs != null">specs,</if>
+            <if test="baseUnit != null">base_unit,</if>
+            <if test="msrp != null">msrp,</if>
+            <if test="msrpRange != null">msrp_range,</if>
+            <if test="productGrade != null">product_grade,</if>
+            <if test="mainControlChannel != null">main_control_channel,</if>
+            <if test="expectedTime != null">expected_time,</if>
+            <if test="estimatedCost != null">estimated_cost,</if>
+            <if test="subject != null">subject,</if>
+            <if test="scene != null">scene,</if>
         </trim>
         <trim prefix="values (" suffix=")" suffixOverrides=",">
             <if test="id != null">#{id},</if>
@@ -167,6 +178,22 @@
             <if test="def5 != null and def5 != ''">#{def5},</if>
             <if test="estimatedCostDev != null and estimatedCostDev != ''">#{estimatedCostDev},</if>
             <if test="estimatedCostDevRemark != null and estimatedCostDevRemark != ''">#{estimatedCostDevRemark},</if>
+            <if test="recipeStatus != null">#{recipeStatus},</if>
+            <if test="recipeReason != null">#{recipeReason},</if>
+            <if test="productionHoursStatus != null">#{productionHoursStatus},</if>
+            <if test="productionHoursReason != null">#{productionHoursReason},</if>
+            <if test="productShotName != null">#{productShotName},</if>
+            <if test="productName != null">#{productName},</if>
+            <if test="specs != null">#{specs},</if>
+            <if test="baseUnit != null">#{baseUnit},</if>
+            <if test="msrp != null">#{msrp},</if>
+            <if test="msrpRange != null">#{msrpRange},</if>
+            <if test="productGrade != null">#{productGrade},</if>
+            <if test="mainControlChannel != null">#{mainControlChannel},</if>
+            <if test="expectedTime != null">#{expectedTime},</if>
+            <if test="estimatedCost != null">#{estimatedCost},</if>
+            <if test="subject != null">#{subject},</if>
+            <if test="scene != null">#{scene},</if>
         </trim>
     </insert>
     <insert id="addBatch">
@@ -188,7 +215,10 @@
         insert into cost_estimation_approval_details (
             id, create_time, approval_id, product_id, product_code,
             create_by, update_by, update_time, def1, def2, def3,
-            def4, def5, estimated_cost_dev, estimated_cost_dev_remark
+            def4, def5, estimated_cost_dev, estimated_cost_dev_remark,
+            product_shot_name, product_name, specs, base_unit,
+            msrp, msrp_range, product_grade, main_control_channel,
+            expected_time, estimated_cost, subject, scene
         ) values
         <foreach collection="list" item="item" separator=",">
             (
@@ -221,8 +251,10 @@
             <choose>
                 <when test="item.estimatedCostDevRemark != null and item.estimatedCostDevRemark != ''">#{item.estimatedCostDevRemark}</when>
                 <otherwise>''</otherwise>
-            </choose>
-            )
+            </choose>,
+            #{item.productShotName}, #{item.productName}, #{item.specs},#{item.baseUnit}, #{item.msrp},
+            #{item.msrpRange}, #{item.productGrade}, #{item.mainControlChannel}, #{item.expectedTime},
+            #{item.estimatedCost}, #{item.subject}, #{item.scene},)
         </foreach>
     </insert>
 
@@ -245,9 +277,21 @@
             <if test="estimatedCostDev != null and estimatedCostDev != ''">estimated_cost_dev = #{estimatedCostDev},</if>
             <if test="estimatedCostDevRemark != null and estimatedCostDevRemark != ''">estimated_cost_dev_remark = #{estimatedCostDevRemark},</if>
             <if test="recipeStatus != null">recipe_status = #{recipeStatus},</if>
-            <if test="recipeResion != null">recipe_reason = #{recipeReason},</if>
+            <if test="recipeReason != null">recipe_reason = #{recipeReason},</if>
             <if test="productionHoursStatus != null">production_hours_status = #{productionHoursStatus},</if>
             <if test="productionHoursReason != null and productionHoursReason != ''">production_hours_reason = #{productionHoursReason},</if>
+            <if test="productShotName != null">product_shot_name = #{productShotName},</if>
+            <if test="productName != null">product_name = #{productName},</if>
+            <if test="specs != null">specs = #{specs},</if>
+            <if test="baseUnit != null">base_unit = #{baseUnit},</if>
+            <if test="msrp != null">msrp = #{msrp},</if>
+            <if test="msrpRange != null">msrp_range = #{msrpRange},</if>
+            <if test="productGrade != null">product_grade = #{productGrade},</if>
+            <if test="mainControlChannel != null">main_control_channel = #{mainControlChannel},</if>
+            <if test="expectedTime != null">expected_time = #{expectedTime},</if>
+            <if test="estimatedCost != null">estimated_cost = #{estimatedCost},</if>
+            <if test="subject != null">subject = #{subject},</if>
+            <if test="scene != null">scene = #{scene},</if>
         </trim>
         where id = #{id}
     </update>
@@ -267,6 +311,7 @@
         - 批量状态更新
         - 系统批量维护操作
     -->
+
     <update id="updateCostEstimationApprovalDetailsBatch" parameterType="java.util.List">
         update cost_estimation_approval_details
         <trim prefix="set" suffixOverrides=",">

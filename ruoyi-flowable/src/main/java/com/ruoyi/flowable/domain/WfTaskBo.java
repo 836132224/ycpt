@@ -60,4 +60,9 @@ public class WfTaskBo {
      * 下一节点审批人
      */
     private String nextUserIds;
+
+    /**
+     * // 状态(PENDING/APPROVED/REJECTED/TRANSFERRED)
+     */
+    private String status;
 }

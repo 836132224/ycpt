@@ -612,6 +612,17 @@ public class CostEstimationApprovalMainController extends BaseController {
         return getDataTable(list);
     }
 
+    /**
+     * 查询成本测算审批主列表新版
+     */
+    @GetMapping("/newList")
+    public TableDataInfo newList(CostEstimationApprovalMain costEstimationApprovalMain) {
+        startPage();
+        List<CostEstimationApprovalMain> list = costEstimationApprovalMainService.selectCostEstimationApprovalMainListNew(costEstimationApprovalMain);
+        return getDataTable(list);
+    }
+
+
     @PreAuthorize("@ss.hasPermi('approval:main:listOfProduct')")
     @GetMapping("/listOfProduct")
     public TableDataInfo listOfProduct(@RequestParam Map<String, Object> map) {
@@ -798,5 +809,6 @@ public class CostEstimationApprovalMainController extends BaseController {
     public AjaxResult remove(@PathVariable Long[] ids) {
         return toAjax(costEstimationApprovalMainService.deleteCostEstimationApprovalMainByIds(ids));
     }
+
 
 }

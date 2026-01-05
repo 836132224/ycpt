@@ -702,6 +702,7 @@ public class WfProcessServiceImpl extends FlowServiceFactory implements IWfProce
                     log.debug("用户拥有全部数据权限，无需额外过滤");
                     break;
                 case "2": // 自定义数据权限
+                    // todo 待优化
                     applyCustomDataScope(taskQuery, user);
                     break;
                 case "3": // 本部门数据权限

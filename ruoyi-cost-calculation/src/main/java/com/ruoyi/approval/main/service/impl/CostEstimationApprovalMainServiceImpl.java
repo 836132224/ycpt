@@ -24,11 +24,15 @@ import com.ruoyi.approval.main.service.ICostEstimationApprovalMainService;
 import com.ruoyi.approval.main.vo.ApprovalProcessVo;
 import com.ruoyi.common.AsynService;
 import com.ruoyi.common.IdGenerator;
+import com.ruoyi.common.constant.FlowableStatus;
 import com.ruoyi.common.core.domain.BaseEntity;
 import com.ruoyi.common.core.domain.entity.SysRole;
 import com.ruoyi.common.core.domain.entity.SysUser;
 import com.ruoyi.common.core.domain.model.LoginUser;
 import com.ruoyi.common.exception.FeishuApiException;
+import com.ruoyi.common.flowable.dto.BotMessageDTO;
+import com.ruoyi.common.flowable.dto.InstanceDTO;
+import com.ruoyi.common.flowable.utils.FeishulApprovalUtil;
 import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.common.utils.RedisSequenceGenerator;
 import com.ruoyi.common.utils.SecurityUtils;
@@ -38,8 +42,10 @@ import com.ruoyi.feishu.config.FeishuConfig;
 import com.ruoyi.feishu.domain.messageEntity.TextMessage;
 import com.ruoyi.feishu.service.FeishuApprovalService;
 import com.ruoyi.flowable.domain.WfCurrentTaskInfo;
+import com.ruoyi.flowable.factory.FlowServiceFactory;
 import com.ruoyi.flowable.service.IWfProcessService;
 import com.ruoyi.flowable.service.IWfTaskService;
+import com.ruoyi.flowable.utils.TaskUtils;
 import com.ruoyi.framework.web.service.SysPermissionService;
 import com.ruoyi.framework.web.service.TokenService;
 import com.ruoyi.materialarchive.service.IMaterialArchiveService;
@@ -58,6 +64,7 @@ import com.ruoyi.system.mapper.SysUserRoleMapper;
 import com.ruoyi.utils.ApiWorkdayCalculator;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
+import org.flowable.task.api.Task;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.*;
 import org.springframework.scheduling.annotation.Async;
@@ -65,6 +72,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestTemplate;
 
+import javax.annotation.Resource;
 import java.math.BigDecimal;
 import java.net.URLEncoder;
 import java.text.SimpleDateFormat;
@@ -82,7 +90,7 @@ import static com.ruoyi.common.utils.PageUtils.startPage;
  */
 @Service
 @Slf4j
-public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApprovalMainService {
+public class CostEstimationApprovalMainServiceImpl extends FlowServiceFactory implements ICostEstimationApprovalMainService {
     @Autowired
     private CostEstimationApprovalMainMapper costEstimationApprovalMainMapper;
 
@@ -160,6 +168,8 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
     @Autowired
     private IWfTaskService wfTaskService;
 
+    @Resource
+    private FeishulApprovalUtil feishulApprovalUtil;
 
     /**
      * 查询成本测算审批主
@@ -194,6 +204,42 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
      * @return 成本测算审批主
      */
     @Override
+    public List<CostEstimationApprovalMain> selectCostEstimationApprovalMainListNew(CostEstimationApprovalMain costEstimationApprovalMain) {
+        //查看当前用户参与流程
+        String currentUserId = TaskUtils.getUserId();
+        costEstimationApprovalMain.setUserId(TaskUtils.getUserId());
+        List<CostEstimationApprovalMain> list = costEstimationApprovalMainMapper.selectCostEstimationApprovalMainListNew(costEstimationApprovalMain);
+        for (CostEstimationApprovalMain main : list) {
+            String approvalId = main.getApprovalId();
+            WfCurrentTaskInfo wfCurrentTaskInfo = wfTaskService.getCurrentTaskByProcessInstanceId(approvalId);
+            // 步骤5：设置任务ID和审批权限标识
+            if (wfCurrentTaskInfo != null) {
+                // 流程处于活跃状态，设置当前任务ID
+                main.setTaskId(wfCurrentTaskInfo.getTaskId());
+                // 判断当前用户是否具有审批权限
+                List<String> assigneeIds = wfCurrentTaskInfo.getUnifiedCandidateUserIds();
+                log.debug("流程任务处理人ID列表: {}, 当前用户ID: {}", assigneeIds, currentUserId);
+
+                if (assigneeIds.contains(currentUserId)) {
+                    // 当前用户是任务处理人，具备审批权限
+                    main.setFlag("0");
+                    log.debug("用户具有当前任务的审批权限，审批ID: {}", approvalId);
+                } else {
+                    // 当前用户不是任务处理人，不具备审批权限
+                    main.setFlag("1");
+                    log.debug("用户不具备当前任务的审批权限，审批ID: {}", approvalId);
+                }
+            } else {
+                // 流程已结束或不存在活跃任务
+                main.setTaskId(null);
+                main.setFlag("1");  // 流程结束，无审批权限
+                log.debug("流程已结束或无活跃任务，用户不具备审批权限，审批ID: {}", approvalId);
+            }
+        }
+        return list;
+    }
+
+
     public List<CostEstimationApprovalMain> selectCostEstimationApprovalMainList(CostEstimationApprovalMain costEstimationApprovalMain) {
         String isManagerTmp = "false";
         String pmcaiwuStr = "";
@@ -428,6 +474,7 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
         }
         return costEstimationApprovalMains;
     }
+
 
     private String defaultIfNull(String value, String defaultValue) {
         return value != null ? value : defaultValue;
@@ -965,9 +1012,18 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
             //5、封装审批数据
             Map<String, Object> variables = approvalData(costEstimationApprovalMain);
             //6、提交审批,获取审批实例id
+            // todo Process_1765766998216 动态化
             String instanceId = wfProcessService.validateAndStartProcess("Process_1765766998216", variables);
             //7、更新审批主表的实例id
             costEstimationApprovalMain.setApprovalId(instanceId);
+            // TODO 飞书相关暂时注释测试整体流程
+            //8、创建飞书三方审批实例
+            //InstanceDTO instanceDTO = buildInstanceDTO(costEstimationApprovalMain);
+            //feishulApprovalUtil.syncInstance(instanceDTO);
+            ////9、发送消息给第一个审批人
+            //sendTaskNotifications(instanceId);
+            ////流程变量
+            //runtimeService.setVariable(instanceId, "stratUserId", instanceDTO.getUserId());
             int result = costEstimationApprovalMainMapper.updateCostEstimationApprovalMain(costEstimationApprovalMain);
             return result;
         } catch (Exception e) {
@@ -975,6 +1031,79 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
             throw new RuntimeException("提交审批失败: " + e.getMessage(), e);
         }
     }
+
+    /**
+     * 构建飞书三方审批实例DTO
+     */
+    private InstanceDTO buildInstanceDTO(CostEstimationApprovalMain main) {
+        InstanceDTO dto = new InstanceDTO();
+        dto.setTitle("成本测算审批");
+        dto.setInstanceId(main.getApprovalId());
+        dto.setUserId(TaskUtils.getUserId());
+        dto.setUserName(TaskUtils.getNickName());
+        dto.setStatus(FlowableStatus.PENDING);
+        dto.setStartTime(System.currentTimeMillis());
+        //TODO 跳转地址内容根据用户角色展示
+        dto.setPcUrl("https://applink.feishu.cn/client/mini_program/open?mode=appCenter&appId=cli_9c90fc38e07a9101&path=pc/pages/detail?id=1234");
+        //审批实例结束时间。未结束的审批为0
+        dto.setEndTime(0L);
+        // 表单数据
+        Map<String, Object> formData = new HashMap<>();
+        formData.put("title", dto.getTitle());
+        formData.put("审批编号", "");
+        formData.put("产品名称", "");
+        dto.setFormData(formData);
+        // 构建任务节点（当前节点）
+        List<InstanceDTO.TaskNode> taskNodes = new ArrayList<>();
+        // 获取当前任务
+        List<Task> tasks = taskService.createTaskQuery()
+                .processInstanceId(main.getApprovalId())
+                .active()
+                .list();
+
+        for (Task task : tasks) {
+            InstanceDTO.TaskNode taskNode = new InstanceDTO.TaskNode();
+            taskNode.setId(task.getId());
+            taskNode.setName("成本测算审批");
+            taskNode.setNodeType("APPROVE");
+            taskNode.setCustomNodeId(task.getTaskDefinitionKey());
+            // 设置审批人
+            if (StringUtils.isNotBlank(task.getAssignee())) {
+                taskNode.setUserId(task.getAssignee());
+                taskNode.setStatus(FlowableStatus.PENDING);
+            }
+            taskNode.setStartTime(task.getCreateTime().getTime());
+            taskNodes.add(taskNode);
+        }
+        dto.setTaskNodes(taskNodes);
+        return dto;
+    }
+
+
+    /**
+     * 发送任务通知
+     */
+    private void sendTaskNotifications(String processInstanceId) {
+        List<Task> tasks = taskService.createTaskQuery()
+                .processInstanceId(processInstanceId)
+                .active()
+                .list();
+
+        for (Task task : tasks) {
+            String assignee = task.getAssignee();
+            if (StringUtils.isNotBlank(assignee)) {
+                BotMessageDTO messageDTO = new BotMessageDTO();
+                messageDTO.setUserId(assignee);
+                messageDTO.setTitle(task.getName());
+                messageDTO.setContent("您有一个新的审批任务需要处理");
+                messageDTO.setStatus("待审批");
+                messageDTO.setTaskUrl("https://applink.feishu.cn/client/mini_program/open?mode=appCenter&appId=cli_9c90fc38e07a9101&path=pc/pages/detail?id=1234");
+
+                feishulApprovalUtil.sendBotMessage(messageDTO);
+            }
+        }
+    }
+
 
     private Map<String, Object> approvalData(CostEstimationApprovalMain costEstimationApprovalMain){
         String scene = costEstimationApprovalMain.getScene();
@@ -1013,19 +1142,24 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
      * @param costEstimationApprovalMain
      */
     private void insertDetailData(CostEstimationApprovalMain costEstimationApprovalMain) {
-        List<CostEstimationApprovalDetails> detailsList = costEstimationApprovalMain.getCostEstimationApprovalDetailsList();
         String commonSubject = null;
-        for (CostEstimationApprovalDetails details : detailsList) {
-            details.setApprovalId(costEstimationApprovalMain.getId());
-            details.setCreateTime(DateUtils.getNowDate());
-            details.setCreateBy(SecurityUtils.getUsername());
-            details.setUpdateTime(DateUtils.getNowDate());
-            details.setUpdateBy(SecurityUtils.getUsername());
-            long id = IdUtil.getSnowflakeNextId();
-            details.setId(id);
-            Long productId = details.getProductId();
-            CostEstimationProduct product = costEstimationProductMapper.selectCostEstimationProductById(productId);
-            if (product == null) {
+        List<CostEstimationApprovalDetails> detailsList = costEstimationApprovalMain.getCostEstimationApprovalDetailsList();
+        List<Long> idList = detailsList.stream().distinct().map(CostEstimationApprovalDetails::getProductId).collect(Collectors.toList());
+        List<CostEstimationProduct> productList = costEstimationProductMapper.selectCostEstimationProductByIds(idList.toArray(new Long[idList.size()]));
+
+        for (CostEstimationApprovalDetails detail : detailsList) {
+            detail.setId(IdUtil.getSnowflakeNextId());
+            detail.setApprovalId(costEstimationApprovalMain.getId());
+            detail.setCreateTime(DateUtils.getNowDate());
+            detail.setCreateBy(SecurityUtils.getUsername());
+            detail.setUpdateTime(DateUtils.getNowDate());
+            detail.setUpdateBy(SecurityUtils.getUsername());
+            Long productId = detail.getProductId();
+            CostEstimationProduct product = new CostEstimationProduct();
+            Optional<CostEstimationProduct> result = productList.stream().filter(p -> Objects.equals(productId, p.getId())).findFirst();
+            if (result.isPresent()) {
+                product = result.get();
+            } else {
                 throw new RuntimeException("找不到产品名称：" + product.getProductName());
             }
             if (product.getApproveStatus() == 1) {
@@ -1037,6 +1171,7 @@ public class CostEstimationApprovalMainServiceImpl implements ICostEstimationApp
             } else if (!commonSubject.equals(subject)) {
                 throw new RuntimeException("审批明细的产品主体不一致，请检查数据");
             }
+            BeanUtils.copyProperties(product, detail);
         }
         costEstimationApprovalDetailsMapper.insertBatch(detailsList);
     }

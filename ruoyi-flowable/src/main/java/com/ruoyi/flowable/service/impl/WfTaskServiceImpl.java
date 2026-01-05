@@ -1,11 +1,16 @@
 package com.ruoyi.flowable.service.impl;
 
 import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.core.convert.Convert;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
+import com.ruoyi.common.constant.FlowableStatus;
 import com.ruoyi.common.core.domain.entity.SysUser;
 import com.ruoyi.common.exception.ServiceException;
+import com.ruoyi.common.flowable.dto.BotMessageDTO;
+import com.ruoyi.common.flowable.dto.InstanceDTO;
+import com.ruoyi.common.flowable.utils.FeishulApprovalUtil;
 import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.flowable.common.constant.ProcessConstants;
 import com.ruoyi.flowable.common.constant.TaskConstants;
@@ -41,9 +46,11 @@ import org.flowable.task.api.DelegationState;
 import org.flowable.task.api.Task;
 import org.flowable.task.api.history.HistoricTaskInstance;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import javax.annotation.Resource;
 import java.io.InputStream;
 import java.util.*;
 import java.util.stream.Collectors;
@@ -67,6 +74,11 @@ public class WfTaskServiceImpl extends FlowServiceFactory implements IWfTaskServ
     @Autowired
     private SysUserRoleMapper sysUserRoleMapper;
 
+    @Resource
+    private FeishulApprovalUtil feishulApprovalUtil;
+
+    @Value("${app.approvalCode}")
+    private String approvalCode;
 
     @Override
     public void complete(WfTaskBo taskBo) {
@@ -109,10 +121,127 @@ public class WfTaskServiceImpl extends FlowServiceFactory implements IWfTaskServ
         if (StringUtils.isNotBlank(taskBo.getNextUserIds())) {
             this.assignNextUsers(bpmnModel, taskBo.getProcInsId(), taskBo.getNextUserIds());
         }
+        // TODO 飞书相关暂时注释测试整体流程
+        //  更新飞书三方审批实例
+        //taskBo.setStatus(FlowableStatus.APPROVED);
+        //updateFeishuInstance(task, taskBo);
+
+        // 发送任务的通知
+        //sendTaskNotifications(task.getProcessInstanceId());
         // 处理抄送用户
         if (!this.makeCopy(taskBo)) {
             throw new RuntimeException("抄送任务失败");
         }
+    }
+
+    /**
+     * 更新飞书实例状态
+     */
+    private void updateFeishuInstance(Task task, WfTaskBo taskBo) {
+        // 状态值初始化
+        String status = taskBo.getStatus();
+        // 获取当前所有任务节点状态
+        List<InstanceDTO.TaskNode> taskNodes = new ArrayList<>();
+        //抄送用户
+        List<String> ccUsers = new ArrayList<>();
+        // 当前审批节点
+        InstanceDTO.TaskNode comNode = new InstanceDTO.TaskNode();
+        comNode.setId(task.getId());
+        comNode.setName(task.getName());
+        comNode.setCustomNodeId(task.getTaskDefinitionKey());
+        comNode.setUserId(task.getAssignee());
+        comNode.setStartTime(task.getCreateTime().getTime());
+        comNode.setEndTime(System.currentTimeMillis());
+        //通过操作赋值状态
+        if (FlowableStatus.APPROVED.equals(taskBo.getStatus())) {
+            if (StringUtils.isNotBlank(taskBo.getCopyUserIds())) {
+                String copyUserIds = taskBo.getCopyUserIds();
+                ccUsers.addAll(Arrays.asList(copyUserIds.split(",")));
+            }
+            //添加任务监听器配置的抄送人员
+            //TODO可以根据预留字段及不同条件添加抄送人员
+            ccUsers.addAll(handleCcDataByTask(task));
+            // 下一审批节点
+            List<Task> activeTasks = taskService.createTaskQuery().processInstanceId(task.getProcessInstanceId()).
+                    active().list();
+            if (CollectionUtil.isNotEmpty(activeTasks)) {
+                status = FlowableStatus.PENDING;
+                for (Task activeTask : activeTasks) {
+                    InstanceDTO.TaskNode taskNode = new InstanceDTO.TaskNode();
+                    taskNode.setId(activeTask.getId());
+                    taskNode.setName(activeTask.getName());
+                    taskNode.setCustomNodeId(activeTask.getTaskDefinitionKey());
+                    taskNode.setUserId(activeTask.getAssignee());
+                    taskNode.setStatus(status);
+                    taskNode.setStartTime(activeTask.getCreateTime().getTime());
+                    taskNodes.add(taskNode);
+                }
+            }
+        } else if (FlowableStatus.REJECTED.equals(taskBo.getStatus())) {
+            status = FlowableStatus.REJECTED;
+        } else if (FlowableStatus.CANCELED.equals(taskBo.getStatus())) {
+            status = FlowableStatus.CANCELED;
+        }
+        comNode.setStatus(status);
+        taskNodes.add(comNode);
+        // 构建实例DTO
+        InstanceDTO instanceDTO = new InstanceDTO();
+        instanceDTO.setTitle("成本测算审批");
+        instanceDTO.setUserId((String) runtimeService.getVariable(task.getProcessInstanceId(), "stratUserId"));
+        instanceDTO.setStatus(status);
+        instanceDTO.setInstanceId(task.getProcessInstanceId());
+        instanceDTO.setStartTime(System.currentTimeMillis());
+        //TODO 跳转地址内容根据用户角色展示
+        instanceDTO.setPcUrl("https://applink.feishu.cn/client/mini_program/open?mode=appCenter&appId=cli_9c90fc38e07a9101&path=pc/pages/detail?id=1234");
+        instanceDTO.setEndTime(System.currentTimeMillis());
+        instanceDTO.setTaskNodes(taskNodes);
+        instanceDTO.setCcUsers(ccUsers);
+        // 更新表单
+        Map<String, Object> formData = new HashMap<>();
+        formData.put("lastComment", "");
+        instanceDTO.setFormData(formData);
+        // 同步到飞书
+        feishulApprovalUtil.syncInstance(instanceDTO);
+    }
+
+    /**
+     * 发送任务通知
+     */
+    private void sendTaskNotifications(String processInstanceId) {
+        List<Task> tasks = taskService.createTaskQuery()
+                .processInstanceId(processInstanceId)
+                .active()
+                .list();
+        if (CollectionUtil.isNotEmpty(tasks)) {
+            for (Task task : tasks) {
+                String assignee = task.getAssignee();
+                if (com.ruoyi.common.utils.StringUtils.isNotBlank(assignee)) {
+                    BotMessageDTO messageDTO = new BotMessageDTO();
+                    messageDTO.setUserId(assignee);
+                    messageDTO.setTitle(task.getName());
+                    messageDTO.setContent("您有一个新的审批任务需要处理");
+                    messageDTO.setStatus("待审批");
+                    messageDTO.setTaskUrl("https://applink.feishu.cn/client/mini_program/open?mode=appCenter&appId=cli_9c90fc38e07a9101&path=pc/pages/detail?id=1234");
+
+                    feishulApprovalUtil.sendBotMessage(messageDTO);
+                }
+            }
+        }
+    }
+
+    /**
+     * 获取监听器数据
+     */
+    public List<String> handleCcDataByTask(Task task) {
+        List<String> list = new ArrayList<>();
+        if (task != null) {
+            // 获取所有流程变量
+            String ccData = (String) runtimeService.getVariable(task.getProcessInstanceId(), "ccData");
+            if (StringUtils.isNotBlank(ccData)) {
+                list.addAll(Arrays.asList(ccData.split(",")));
+            }
+        }
+        return list;
     }
 
 
@@ -787,6 +916,10 @@ public class WfTaskServiceImpl extends FlowServiceFactory implements IWfTaskServ
         log.info("开始撤回流程，任务ID: {}, 流程实例ID: {}", taskBo.getTaskId(), taskBo.getProcInsId());
 
         try {
+            Task task = taskService.createTaskQuery().taskId(taskBo.getTaskId()).singleResult();
+            if (ObjectUtil.isNull(task)) {
+                throw new ServiceException("任务不存在，任务ID: " + taskBo.getTaskId());
+            }
             // 1. 参数验证
             validateRevokeParams(taskBo);
 
@@ -801,6 +934,10 @@ public class WfTaskServiceImpl extends FlowServiceFactory implements IWfTaskServ
             // 4. 执行撤回操作
             performRevokeOperation(taskBo, processInstance, currentTask, bpmnModel);
 
+            // TODO 飞书相关暂时注释测试整体流程
+            // 更新飞书三方审批实例
+            //taskBo.setStatus(FlowableStatus.REJECTED);
+            //updateFeishuInstance(task, taskBo);
             log.info("流程撤回成功，任务ID: {}, 流程实例ID: {}", taskBo.getTaskId(), taskBo.getProcInsId());
 
         } catch (ServiceException e) {
@@ -839,7 +976,7 @@ public class WfTaskServiceImpl extends FlowServiceFactory implements IWfTaskServ
      */
     /**
      * 验证流程实例是否处于活动状态
-     * 
+     *
      * @param taskBo 任务业务对象，包含流程实例ID等信息
      * @return ProcessInstance 活动的流程实例对象
      * @throws ServiceException 当流程实例不存在或已结束时抛出
@@ -1043,7 +1180,6 @@ public class WfTaskServiceImpl extends FlowServiceFactory implements IWfTaskServ
             }
         }
     }
-
 
 
     private Boolean makeCopy(WfTaskBo taskBo) {
@@ -1353,6 +1489,7 @@ public class WfTaskServiceImpl extends FlowServiceFactory implements IWfTaskServ
 
     /**
      * 根据角色ID获取用户ID列表
+     *
      * @param roleId 角色ID
      * @return 用户ID列表
      */

@@ -39,6 +39,8 @@ public interface CostEstimationApprovalMainMapper
     @DataScope(deptAlias = "d", userAlias = "u",conditions = "or")
     public List<CostEstimationApprovalMain> selectCostEstimationApprovalMainList(CostEstimationApprovalMain costEstimationApprovalMain);
 
+    public List<CostEstimationApprovalMain> selectCostEstimationApprovalMainListNew(CostEstimationApprovalMain costEstimationApprovalMain);
+
 
     @DataScope(deptAlias = "d", userAlias = "u")
     public List<Map<String,Object>> selectCostEstimationApprovallistOfProduct(BaseEntity baseEntity);

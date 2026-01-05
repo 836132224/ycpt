@@ -1,269 +1,183 @@
 package com.ruoyi.approval.detail.domain;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
-import com.ruoyi.approval.flow.domain.CostEstimationApprovalDetailsFlow;
 import com.ruoyi.common.annotation.Excel;
 import com.ruoyi.common.core.domain.BaseEntity;
+import lombok.Data;
 import org.apache.commons.lang3.builder.ToStringBuilder;
 import org.apache.commons.lang3.builder.ToStringStyle;
 
-import java.util.List;
+import java.util.Date;
 
 /**
  * 成本测算审批明细对象 cost_estimation_approval_details
- * 
+ *
  * @author ruoyi
  * @date 2025-07-02
  */
-public class CostEstimationApprovalDetails extends BaseEntity
-{
+@Data
+public class CostEstimationApprovalDetails extends BaseEntity {
     private static final long serialVersionUID = 1L;
 
-    /** 主键ID */
+    /**
+     * 主键ID
+     */
     @JsonFormat(shape = JsonFormat.Shape.STRING)
     private Long id;
 
-    /** 审批主表主键ID（外键） */
+    /**
+     * 审批主表主键ID（外键）
+     */
     @Excel(name = "审批主表主键ID", readConverterExp = "外=键")
     private Long approvalId;
 
-    /** 产品信息表ID（外键） */
+    /**
+     * 产品信息表ID（外键）
+     */
     @Excel(name = "产品信息表ID", readConverterExp = "外=键")
     private Long productId;
 
     private String productIds;
 
-    /** 产品编码 */
+    /**
+     * 产品编码
+     */
     @Excel(name = "产品编码")
     private String productCode;
 
-    /** 删除标识（0:正常 1：删除） */
+    /**
+     * 删除标识（0:正常 1：删除）
+     */
     private Long delFlag;
 
     /** 预留字段1 */
     @Excel(name = "预留字段1")
     private String def1;
 
-    /** 预留字段2 */
-    @Excel(name = "预留字段2")
+    /** 预留字段2(包材分摊比例) */
+    @Excel(name = "预留字段2(包材分摊比例)")
     private String def2;
 
-    /** 预留字段3 */
-    @Excel(name = "预留字段3")
+    /** 预留字段3(工时分摊比例) */
+    @Excel(name = "预留字段3(工时分摊比例)")
     private String def3;
 
-    /** 预留字段4 */
-    @Excel(name = "预留字段4")
+    /** 预留字段4(费用分摊比例) */
+    @Excel(name = "预留字段4(费用分摊比例)")
     private String def4;
 
     /** 预留字段5 */
     @Excel(name = "预留字段5")
     private String def5;
 
-    /** 预估成本（开发阶段） */
+    /** 预估成本(开发阶段) */
+    @Excel(name = "预估成本(开发阶段)")
     private String estimatedCostDev;
-    /** 预估成本（开发阶段）备注 */
+
+    /** 预估成本(开发阶段)_备注 */
+    @Excel(name = "预估成本(开发阶段)_备注")
     private String estimatedCostDevRemark;
 
-/*    配方确认是否确认（0：是 1:否）*/
+    /** 配方确认是否确认（0：是 1:否） */
+    @Excel(name = "配方确认是否确认", readConverterExp = "0=：是,1=:否")
     private Long recipeStatus;
 
     /** 配方确认原因 */
+    @Excel(name = "配方确认原因")
     private String recipeReason;
 
     /** 生产工时是否确认（0：是 1:否） */
+    @Excel(name = "生产工时是否确认", readConverterExp = "0=：是,1=:否")
     private Long productionHoursStatus;
 
     /** 生产工时原因 */
+    @Excel(name = "生产工时原因")
     private String productionHoursReason;
 
+    /** 产品简称 */
+    @Excel(name = "产品简称")
+    private String productShotName;
 
-    private List<CostEstimationApprovalDetailsFlow> flowList;
+    /** 产品名称 */
+    @Excel(name = "产品名称")
+    private String productName;
 
-    public List<CostEstimationApprovalDetailsFlow> getFlowList() {
-        return flowList;
-    }
+    /** 规格 */
+    @Excel(name = "规格")
+    private String specs;
 
-    public void setFlowList(List<CostEstimationApprovalDetailsFlow> flowList) {
-        this.flowList = flowList;
-    }
+    /** 计量单位 */
+    @Excel(name = "计量单位")
+    private String baseUnit;
 
-    public Long getRecipeStatus() {
-        return recipeStatus;
-    }
+    /** 建议零售价 */
+    @Excel(name = "建议零售价")
+    private Long msrp;
 
-    public void setRecipeStatus(Long recipeStatus) {
-        this.recipeStatus = recipeStatus;
-    }
-    public String getRecipeReason() {
-        return recipeReason;
-    }
+    /** 零售价区间 */
+    @Excel(name = "零售价区间")
+    private String msrpRange;
 
-    public void setRecipeReason(String recipeReason) {
-        this.recipeReason = recipeReason;
-    }
+    /** 产品等级 */
+    @Excel(name = "产品等级")
+    private String productGrade;
 
-    public Long getProductionHoursStatus() {
-        return productionHoursStatus;
-    }
+    /** 主控渠道 */
+    @Excel(name = "主控渠道")
+    private String mainControlChannel;
 
-    public void setProductionHoursStatus(Long productionHoursStatus) {
-        this.productionHoursStatus = productionHoursStatus;
-    }
+    /** 预计上市时间 */
+    @JsonFormat(pattern = "yyyy-MM-dd")
+    @Excel(name = "预计上市时间", width = 30, dateFormat = "yyyy-MM-dd")
+    private Date expectedTime;
 
-    public String getProductionHoursReason() {
-        return productionHoursReason;
-    }
+    /** 预估成本 */
+    @Excel(name = "预估成本")
+    private Long estimatedCost;
 
-    public void setProductionHoursReason(String productionHoursReason) {
-        this.productionHoursReason = productionHoursReason;
-    }
+    /** 主体（陕巨,西巨） */
+    @Excel(name = "主体", readConverterExp = "陕=巨,西巨")
+    private String subject;
 
-    public String getProductIds() {
-        return productIds;
-    }
-
-
-
-    public void setProductIds(String productIds) {
-        this.productIds = productIds;
-    }
-
-    public void setId(Long id)
-    {
-        this.id = id;
-    }
-
-    public Long getId() 
-    {
-        return id;
-    }
-
-    public void setApprovalId(Long approvalId) 
-    {
-        this.approvalId = approvalId;
-    }
-
-    public Long getApprovalId() 
-    {
-        return approvalId;
-    }
-
-    public void setProductId(Long productId) 
-    {
-        this.productId = productId;
-    }
-
-    public Long getProductId() 
-    {
-        return productId;
-    }
-
-    public void setProductCode(String productCode) 
-    {
-        this.productCode = productCode;
-    }
-
-    public String getProductCode() 
-    {
-        return productCode;
-    }
-
-    public void setDelFlag(Long delFlag) 
-    {
-        this.delFlag = delFlag;
-    }
-
-    public Long getDelFlag() 
-    {
-        return delFlag;
-    }
-
-    public void setDef1(String def1) 
-    {
-        this.def1 = def1;
-    }
-
-    public String getDef1() 
-    {
-        return def1;
-    }
-
-    public void setDef2(String def2) 
-    {
-        this.def2 = def2;
-    }
-
-    public String getDef2() 
-    {
-        return def2;
-    }
-
-    public void setDef3(String def3) 
-    {
-        this.def3 = def3;
-    }
-
-    public String getDef3() 
-    {
-        return def3;
-    }
-
-    public void setDef4(String def4) 
-    {
-        this.def4 = def4;
-    }
-
-    public String getDef4() 
-    {
-        return def4;
-    }
-
-    public void setDef5(String def5) 
-    {
-        this.def5 = def5;
-    }
-
-    public String getDef5()
-    {
-        return def5;
-    }
-
-    public String getEstimatedCostDev() {
-        return estimatedCostDev;
-    }
-
-    public void setEstimatedCostDev(String estimatedCostDev) {
-        this.estimatedCostDev = estimatedCostDev;
-    }
-
-    public String getEstimatedCostDevRemark() {
-        return estimatedCostDevRemark;
-    }
-
-    public void setEstimatedCostDevRemark(String estimatedCostDevRemark) {
-        this.estimatedCostDevRemark = estimatedCostDevRemark;
-    }
+    /** 测算场景（老品升级、新品开发） */
+    @Excel(name = "测算场景", readConverterExp = "老=品升级、新品开发")
+    private String scene;
 
     @Override
     public String toString() {
-        return new ToStringBuilder(this,ToStringStyle.MULTI_LINE_STYLE)
-            .append("id", getId())
-            .append("createTime", getCreateTime())
-            .append("approvalId", getApprovalId())
-            .append("productId", getProductId())
-            .append("productCode", getProductCode())
-            .append("createBy", getCreateBy())
-            .append("updateBy", getUpdateBy())
-            .append("updateTime", getUpdateTime())
-            .append("delFlag", getDelFlag())
-            .append("def1", getDef1())
-            .append("def2", getDef2())
-            .append("def3", getDef3())
-            .append("def4", getDef4())
-            .append("def5", getDef5())
-            .append("estimatedCostDev", getEstimatedCostDev())
-            .append("estimatedCostDevRemark", getEstimatedCostDevRemark())
-            .toString();
+        return new ToStringBuilder(this, ToStringStyle.MULTI_LINE_STYLE)
+                .append("id", getId())
+                .append("createTime", getCreateTime())
+                .append("approvalId", getApprovalId())
+                .append("productId", getProductId())
+                .append("productCode", getProductCode())
+                .append("createBy", getCreateBy())
+                .append("updateBy", getUpdateBy())
+                .append("updateTime", getUpdateTime())
+                .append("delFlag", getDelFlag())
+                .append("def1", getDef1())
+                .append("def2", getDef2())
+                .append("def3", getDef3())
+                .append("def4", getDef4())
+                .append("def5", getDef5())
+                .append("estimatedCostDev", getEstimatedCostDev())
+                .append("estimatedCostDevRemark", getEstimatedCostDevRemark())
+                .append("recipeStatus", getRecipeStatus())
+                .append("recipeResion", getRecipeReason())
+                .append("productionHoursStatus", getProductionHoursStatus())
+                .append("rproductionHoursReson", getProductionHoursReason())
+                .append("productShotName", getProductShotName())
+                .append("productName", getProductName())
+                .append("specs", getSpecs())
+                .append("baseUnit", getBaseUnit())
+                .append("msrp", getMsrp())
+                .append("msrpRange", getMsrpRange())
+                .append("productGrade", getProductGrade())
+                .append("mainControlChannel", getMainControlChannel())
+                .append("expectedTime", getExpectedTime())
+                .append("estimatedCost", getEstimatedCost())
+                .append("subject", getSubject())
+                .append("scene", getScene())
+                .toString();
     }
 }

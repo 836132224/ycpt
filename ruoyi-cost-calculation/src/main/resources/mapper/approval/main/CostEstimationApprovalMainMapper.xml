@@ -22,9 +22,59 @@
         <result property="def3"    column="def3"    />
         <result property="def4"    column="def4"    />
         <result property="def5"    column="def5"    />
-        <result property="nickName"    column="nick_name"    />
-        <result property="openIds"    column="openIds"    />
+        <result property="nickName"    column="nickName"    />
     </resultMap>
+
+    <resultMap id="CostEstimationApprovalMainDetailsResult" type="CostEstimationApprovalMain"
+               extends="CostEstimationApprovalMainResult">
+        <collection property="costEstimationApprovalDetailsList" ofType="CostEstimationApprovalDetails" column="{mainId = id}"
+                    select="selectCostEstimationApprovalDetailsList"/>
+    </resultMap>
+
+    <resultMap type="com.ruoyi.approval.detail.domain.CostEstimationApprovalDetails"
+               id="CostEstimationApprovalDetailsResult">
+        <result property="id" column="id"/>
+        <result property="createTime" column="create_time"/>
+        <result property="approvalId" column="approval_id"/>
+        <result property="productId" column="product_id"/>
+        <result property="productCode" column="product_code"/>
+        <result property="createBy" column="create_by"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="delFlag" column="del_flag"/>
+        <result property="def1" column="def1"/>
+        <result property="def2" column="def2"/>
+        <result property="def3" column="def3"/>
+        <result property="def4" column="def4"/>
+        <result property="def5" column="def5"/>
+        <result property="estimatedCostDev" column="estimated_cost_dev"/>
+        <result property="estimatedCostDevRemark" column="estimated_cost_dev_remark"/>
+        <result property="recipeStatus" column="recipe_status"/>
+        <result property="recipeReason" column="recipe_reason"/>
+        <result property="productionHoursStatus" column="production_hours_status"/>
+        <result property="productionHoursReason" column="production_hours_reason"/>
+        <result property="productShotName" column="product_shot_name"/>
+        <result property="productName" column="product_name"/>
+        <result property="specs" column="specs"/>
+        <result property="baseUnit" column="base_unit"/>
+        <result property="msrp" column="msrp"/>
+        <result property="msrpRange" column="msrp_range"/>
+        <result property="productGrade" column="product_grade"/>
+        <result property="mainControlChannel" column="main_control_channel"/>
+        <result property="expectedTime" column="expected_time"/>
+        <result property="estimatedCost" column="estimated_cost"/>
+        <result property="subject" column="subject"/>
+        <result property="scene" column="scene"/>
+    </resultMap>
+
+    <select id="selectCostEstimationApprovalDetailsList" resultMap="CostEstimationApprovalDetailsResult">
+        select id, create_time, approval_id, product_id, product_code, create_by, update_by, update_time, del_flag,
+        def1, def2, def3, def4, def5, estimated_cost_dev, estimated_cost_dev_remark, recipe_status, recipe_reason,
+        production_hours_status, production_hours_reason, product_shot_name, product_name, specs, base_unit, msrp,
+        msrp_range, product_grade, main_control_channel, expected_time, estimated_cost, subject, scene
+        from cost_estimation_approval_details
+        where approval_id = #{mainId}
+    </select>
 
     <sql id="selectCostEstimationApprovalMainVo">
         select cost_estimation_approval_main.id,
@@ -46,8 +96,67 @@
         cost_estimation_approval_main.def5
         from
         cost_estimation_approval_main cost_estimation_approval_main
-
     </sql>
+
+    <sql id="selectCostEstimationApprovalMainDetailVo">
+        select DISTINCT main.id,
+        main.create_time,
+        main.approval_id,
+        main.approval_no,
+        main.subject,
+        main.scene,
+        main.has_second,
+        main.approval_status,
+        main.create_by,
+        main.update_by,
+        main.update_time,
+        main.del_flag,
+        main.def1,
+        main.def2,
+        main.def3,
+        main.def4,
+        main.def5
+        from
+        cost_estimation_approval_main main
+    </sql>
+
+    <select id="selectCostEstimationApprovalMainListNew" parameterType="CostEstimationApprovalMain" resultMap="CostEstimationApprovalMainDetailsResult">
+        <include refid="selectCostEstimationApprovalMainDetailVo"/>
+        LEFT JOIN
+        <if test="params.dataSourceAlias != null and params.dataSourceAlias != ''">
+            ${params.dataSourceAlias}
+        </if>
+        sys_user u
+        ON u.user_name = main.create_by
+        AND u.del_flag = '0' and u.user_name != '' and u.user_name is not null
+        LEFT JOIN
+        <if test="params.dataSourceAlias != null and params.dataSourceAlias != ''">
+            ${params.dataSourceAlias}
+        </if>
+        sys_dept d ON u.dept_id = d.dept_id AND d.del_flag = '0'
+        LEFT JOIN
+        <if test="params.dataSourceAlias != null and params.dataSourceAlias != ''">
+            ${params.dataSourceAlias}
+        </if>
+        act_hi_identitylink ahi ON main.approval_id=ahi.PROC_INST_ID_
+        <where>main.del_flag = 0
+            <if test="approvalId != null  and approvalId != ''">and main.approval_id = #{approvalId}</if>
+            <if test="approvalNo != null  and approvalNo != ''">and main.approval_no = #{approvalNo}</if>
+            <if test="subject != null  and subject != ''">and main.subject = #{subject}</if>
+            <if test="scene != null  and scene != ''">and main.scene = #{scene}</if>
+            <if test="hasSecond != null  and hasSecond != ''">and main.has_second = #{hasSecond}</if>
+            <if test="approvalStatus != null  and approvalStatus != ''">and
+                find_in_set(main.approval_status,#{approvalStatus})
+            </if>
+            <if test="def1 != null  and def1 != ''">and main.def1 = #{def1}</if>
+            <if test="def2 != null  and def2 != ''">and main.def2 = #{def2}</if>
+            <if test="def3 != null  and def3 != ''">and main.def3 = #{def3}</if>
+            <if test="def4 != null  and def4 != ''">and main.def4 = #{def4}</if>
+            <if test="def5 != null  and def5 != ''">and main.def5 = #{def5}</if>
+            <if test="userId != null  and userId != ''">and ahi.USER_ID_ = #{userId}</if>
+        </where>
+        order by main.create_time desc
+    </select>
 
     <select id="selectCostEstimationApprovalMainList" parameterType="CostEstimationApprovalMain" resultMap="CostEstimationApprovalMainResult">
         <include refid="selectCostEstimationApprovalMainVo"/>

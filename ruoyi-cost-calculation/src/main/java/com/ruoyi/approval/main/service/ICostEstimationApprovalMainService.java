@@ -38,6 +38,8 @@ public interface ICostEstimationApprovalMainService
      */
     public List<CostEstimationApprovalMain> selectCostEstimationApprovalMainList(CostEstimationApprovalMain costEstimationApprovalMain);
 
+    public List<CostEstimationApprovalMain> selectCostEstimationApprovalMainListNew(CostEstimationApprovalMain costEstimationApprovalMain);
+
 
     List<Map<String,Object>> selectCostEstimationApprovallistOfProduct(Map<String,Object> map);
 

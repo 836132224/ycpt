@@ -1,4 +1,4 @@
-package com.ruoyi.flowable.dto;
+package com.ruoyi.common.flowable.dto;
 
 import lombok.Data;
 
