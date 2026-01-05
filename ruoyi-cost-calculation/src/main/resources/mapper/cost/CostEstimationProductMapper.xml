@@ -300,7 +300,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="estimatedCostDev != null">estimated_cost_dev,</if>
             <if test="estimatedCostDevRemark != null">estimated_cost_dev_remark,</if>
             <if test="remark != null">remark,</if>
-            <if test="parentId != null">parentId,</if>
+            <if test="parentId != null">parent_id,</if>
             <if test="ancestors != null">ancestors,</if>
          </trim>
         <trim prefix="values (" suffix=")" suffixOverrides=",">
