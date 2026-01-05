@@ -707,6 +707,7 @@ function submitSuccess (type) {
       ...item
     }))
   }
+  submitLoading.value = true
   if (mainForm.value.id) {
     updateDetail(obj).then(async (res) => {
       console.log(res);
