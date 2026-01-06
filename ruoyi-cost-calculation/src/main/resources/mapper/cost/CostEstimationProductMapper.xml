@@ -200,7 +200,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         where material_code like concat('%',#{materialCode},'%')
     </select>
 
-    <select id="selectCostEstimationProductFileById" parameterType="Long">
+    <select id="selectCostEstimationProductFileById" parameterType="Long" resultType="java.util.Map">
         SELECT
         id,
         create_time AS 'createTime',

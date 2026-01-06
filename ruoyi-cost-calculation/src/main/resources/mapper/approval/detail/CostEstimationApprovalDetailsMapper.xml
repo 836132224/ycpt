@@ -338,7 +338,7 @@
                             when id = #{item.id} then #{item.productCode}
                         </when>
                         <otherwise>
-                            when id = #{item.id} then product_code
+                            when id = #{item.id} then product_id
                         </otherwise>
                     </choose>
                 </foreach>
