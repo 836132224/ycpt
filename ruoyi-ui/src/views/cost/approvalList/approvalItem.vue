@@ -887,7 +887,7 @@ async function handleTransmit (type) {
 
   }
 
-  approvalDetailsRef.value?.handleComplete(mainItemInfo.value, type)
+  approvalDetailsRef.value?.handleSubmit(mainItemInfo.value, type)
 }
 
 getInfo();
