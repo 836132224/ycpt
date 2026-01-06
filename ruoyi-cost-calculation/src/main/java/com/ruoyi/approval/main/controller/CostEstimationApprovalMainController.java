@@ -717,7 +717,7 @@ public class CostEstimationApprovalMainController extends BaseController {
      * 获取审批详情信息
      * <p>根据审批实例ID查询完整的审批详情，包括主数据、流程状态、产品信息以及当前用户的审批权限</p>
      *
-     * @param approvalId 审批实例编号（必填）
+     * @param approvalNo 审批实例编号（必填）
      * @return AjaxResult 包含审批详情数据的响应结果
      *         - 成功：返回包含审批详情数据的成功响应
      *         - 失败：返回错误信息
@@ -730,24 +730,38 @@ public class CostEstimationApprovalMainController extends BaseController {
      *
      * @throws RuntimeException 当审批ID为空或审批数据不存在时抛出异常
      */
-    @GetMapping(value = "/getApprovalDetail")
-    public AjaxResult getApprovalDetail(String approvalId) {
+    @GetMapping(value = "/flowable/getApprovalDetail")
+    public AjaxResult getApprovalFlowableDetail(String approvalNo) {
         // 参数校验
-        if (StringUtils.isEmpty(approvalId)) {
-            log.error("获取审批详情失败：审批ID不能为空");
-            return AjaxResult.error("审批ID不能为空");
+        if (StringUtils.isEmpty(approvalNo)) {
+            log.error("获取审批详情失败：审批编号不能为空");
+            return AjaxResult.error("审批编号不能为空");
         }
-
         try {
-            log.info("开始查询审批详情，审批ID: {}", approvalId);
-            CostEstimationApprovalMain costEstimationApprovalMain = costEstimationApprovalMainService.getApprovalDetail(approvalId);
-            log.info("查询审批详情成功，审批ID: {}", approvalId);
+            log.info("开始查询审批详情，审批编号: {}", approvalNo);
+            CostEstimationApprovalMain costEstimationApprovalMain = costEstimationApprovalMainService.getApprovalFlowDetail(approvalNo);
+            log.info("查询审批详情成功，审批编号: {}", approvalNo);
             return AjaxResult.success(costEstimationApprovalMain);
         } catch (Exception e) {
-            log.error("查询审批详情异常，审批ID: {}", approvalId, e);
+            log.error("查询审批详情异常，审批编号: {}", approvalNo, e);
             return AjaxResult.error("查询审批详情失败: " + e.getMessage());
         }
     }
+
+
+    @GetMapping(value = "/getApprovalDetail")
+    public AjaxResult getApprovalDetail(String approvalId) {
+        CostEstimationApprovalMain costEstimationApprovalMain = costEstimationApprovalMainService.getApprovalDetail(approvalId);
+        return AjaxResult.success(costEstimationApprovalMain);
+
+
+
+    }
+
+
+
+
+
 
     /**
      * 获取成本测算审批主详细信息

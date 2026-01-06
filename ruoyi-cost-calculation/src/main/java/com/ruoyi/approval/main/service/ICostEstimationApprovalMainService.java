@@ -151,6 +151,8 @@ public interface ICostEstimationApprovalMainService
 
     void sendMsgToKj(BaseEntity entity);
 
+    CostEstimationApprovalMain getApprovalFlowDetail(String approvalNo);
+
     CostEstimationApprovalMain getApprovalDetail(String approvalNo);
 
     CostEstimationApprovalTask yumiApproval(CostEstimationApprovalMain costEstimationApprovalMain);

@@ -492,7 +492,6 @@ public class CostEstimationApprovalMainServiceImpl extends FlowServiceFactory im
             roleStr += roleKey;
         }
 
-
         for (SysRole sysRole : sysRoleList) {
             String roleKey = sysRole.getRoleKey();
             if (roleKey.contains("admin") || roleKey.contains("systemManager") || roleKey.contains("cost_result") || roleKey.contains("product_leader")) {
@@ -504,7 +503,6 @@ public class CostEstimationApprovalMainServiceImpl extends FlowServiceFactory im
         }
         // 零售价、成本
         boolean priceRoles = roleStr.contains("admin") || roleStr.contains("systemManager") || roleStr.contains("pm") || roleStr.contains("pm_leader") || roleStr.contains("product_leader") || roleStr.contains("yumi") | roleStr.contains("sj_cost_result") || roleStr.contains("cost_result");
-
 
         baseEntity.getParams().putAll(map);
         List<Map<String, Object>> list = costEstimationApprovalMainMapper.selectCostEstimationApprovallistOfProduct(baseEntity);
@@ -525,7 +523,6 @@ public class CostEstimationApprovalMainServiceImpl extends FlowServiceFactory im
                 map1.put("fileList", new ApprovalProcessVo());
             }
         }
-
         return list;
     }
 
@@ -561,7 +558,7 @@ public class CostEstimationApprovalMainServiceImpl extends FlowServiceFactory im
 //            if (roleKey.contains("pm_leader")) {
 //                //权限SQL拼接
 //                map.put("isPmLeader", "true");
-//                // 获取当前登录用户下的飞书下级列表
+
 //                // sysUsers = sysUserMapper.selectFeishuSonListByUserId(SecurityUtils.getUserId());
 //
 //                //获取当前登录用户下的自定义下级列表
@@ -4141,7 +4138,7 @@ public class CostEstimationApprovalMainServiceImpl extends FlowServiceFactory im
      *   <li>审批明细数据</li>
      * </ol>
      *
-     * @param approvalId 审批实例编号（必填）
+     * @param approvalNo 审批实例编号（必填）
      * @return CostEstimationApprovalMain 包含完整审批详情的实体对象
      *
      * @throws RuntimeException 当审批ID无效或审批数据不存在时抛出业务异常
@@ -4151,12 +4148,12 @@ public class CostEstimationApprovalMainServiceImpl extends FlowServiceFactory im
      *          并动态判断用户的审批权限，确保数据安全性和业务逻辑正确性。
      */
     @Override
-    public CostEstimationApprovalMain getApprovalDetail(String approvalId) {
-        log.info("开始查询审批详情，审批ID: {}", approvalId);
+    public CostEstimationApprovalMain getApprovalFlowDetail(String approvalNo) {
+        log.info("开始查询审批详情，审批编号: {}", approvalNo);
 
         // 步骤1：参数有效性验证
-        if (StringUtils.isEmpty(approvalId)) {
-            log.error("查询审批详情失败：审批ID参数为空");
+        if (StringUtils.isEmpty(approvalNo)) {
+            log.error("查询审批详情失败：审批编号参数为空");
             throw new IllegalArgumentException("审批ID不能为空");
         }
 
@@ -4166,10 +4163,10 @@ public class CostEstimationApprovalMainServiceImpl extends FlowServiceFactory im
             log.debug("当前操作用户ID: {}", currentUserId);
 
             // 步骤3：查询审批主数据
-            CostEstimationApprovalMain costEstimationApprovalMain = costEstimationApprovalMainMapper.selectByApprovalNo(approvalId);
+            CostEstimationApprovalMain costEstimationApprovalMain = costEstimationApprovalMainMapper.selectByApprovalNo(approvalNo);
             if (costEstimationApprovalMain == null) {
-                log.error("未找到对应的审批数据，审批ID: {}", approvalId);
-                throw new RuntimeException("未找到对应的审批数据，审批ID: " + approvalId);
+                log.error("未找到对应的审批数据，审批编号: {}", approvalNo);
+                throw new RuntimeException("未找到对应的审批数据，审批编号: " + approvalNo);
             }
             log.debug("审批主数据查询成功，审批编号: {}", costEstimationApprovalMain.getApprovalNo());
 
@@ -4188,17 +4185,17 @@ public class CostEstimationApprovalMainServiceImpl extends FlowServiceFactory im
                 if (assigneeIds.contains(currentUserId)) {
                     // 当前用户是任务处理人，具备审批权限
                     costEstimationApprovalMain.setFlag("0");
-                    log.debug("用户具有当前任务的审批权限，审批ID: {}", approvalId);
+                    log.debug("用户具有当前任务的审批权限，审批ID: {}", approvalNo);
                 } else {
                     // 当前用户不是任务处理人，不具备审批权限
                     costEstimationApprovalMain.setFlag("1");
-                    log.debug("用户不具备当前任务的审批权限，审批ID: {}", approvalId);
+                    log.debug("用户不具备当前任务的审批权限，审批ID: {}", approvalNo);
                 }
             } else {
                 // 流程已结束或不存在活跃任务
                 costEstimationApprovalMain.setTaskId(null);
                 costEstimationApprovalMain.setFlag("1");  // 流程结束，无审批权限
-                log.debug("流程已结束或无活跃任务，用户不具备审批权限，审批ID: {}", approvalId);
+                log.debug("流程已结束或无活跃任务，用户不具备审批权限，审批ID: {}", approvalNo);
             }
 
             // 步骤6：查询审批明细数据
@@ -4210,20 +4207,41 @@ public class CostEstimationApprovalMainServiceImpl extends FlowServiceFactory im
 
             // 步骤7：处理产品信息关联
             List<CostEstimationProduct> costEstimationProductList = new ArrayList<>();
-            for (CostEstimationApprovalDetails costEstimationApprovalDetails : costEstimationApprovalDetailsList) {
-                Long productId = costEstimationApprovalDetails.getProductId();
 
-                // 设置产品ID字符串形式，便于前端处理
-                costEstimationApprovalDetails.setProductIds(String.valueOf(productId));
+            if (!costEstimationApprovalDetailsList.isEmpty()) {
+                // 步骤7.1：收集所有产品ID
+                List<Long> productIds = costEstimationApprovalDetailsList.stream()
+                    .map(CostEstimationApprovalDetails::getProductId)
+                    .distinct()
+                    .collect(Collectors.toList());
 
-                // 查询对应的产品详细信息
-                CostEstimationProduct costEstimationProduct = costEstimationProductMapper.selectCostEstimationProductById(productId);
-                if (costEstimationProduct != null) {
-                    costEstimationProductList.add(costEstimationProduct);
-                    log.debug("成功加载产品信息，产品ID: {}, 产品名称: {}",
-                        productId, costEstimationProduct.getProductName());
-                } else {
-                    log.warn("未找到对应的产品信息，产品ID: {}", productId);
+                log.debug("需要查询的产品ID列表: {}", productIds);
+
+                // 步骤7.2：批量查询产品信息
+                Long[] idsArray = productIds.toArray(new Long[0]);
+                List<CostEstimationProduct> allProducts = costEstimationProductMapper.selectCostEstimationProductByIds(idsArray);
+                log.debug("批量查询到 {} 条产品信息", allProducts.size());
+
+                // 步骤7.3：将产品信息转换为Map便于快速查找
+                Map<Long, CostEstimationProduct> productMap = allProducts.stream()
+                    .collect(Collectors.toMap(CostEstimationProduct::getId, p -> p));
+
+                // 步骤7.4：关联产品信息到审批明细
+                for (CostEstimationApprovalDetails costEstimationApprovalDetails : costEstimationApprovalDetailsList) {
+                    Long productId = costEstimationApprovalDetails.getProductId();
+
+                    // 设置产品ID字符串形式，便于前端处理
+                    costEstimationApprovalDetails.setProductIds(String.valueOf(productId));
+
+                    // 从内存Map中获取产品信息（避免数据库查询）
+                    CostEstimationProduct costEstimationProduct = productMap.get(productId);
+                    if (costEstimationProduct != null) {
+                        costEstimationProductList.add(costEstimationProduct);
+                        log.debug("内存映射产品信息，产品编号: {}, 产品名称: {}",
+                            productId, costEstimationProduct.getProductName());
+                    } else {
+                        log.warn("未找到对应的产品信息，产品编号: {}", productId);
+                    }
                 }
             }
 
@@ -4231,20 +4249,77 @@ public class CostEstimationApprovalMainServiceImpl extends FlowServiceFactory im
             costEstimationApprovalMain.setCostEstimationProductList(costEstimationProductList);
             costEstimationApprovalMain.setCostEstimationApprovalDetailsList(costEstimationApprovalDetailsList);
 
-            log.info("审批详情查询完成，审批ID: {}, 产品数量: {}",
-                approvalId, costEstimationProductList.size());
+            log.info("审批详情查询完成，审批编号: {}, 产品数量: {}",
+                    approvalNo, costEstimationProductList.size());
             return costEstimationApprovalMain;
 
         } catch (IllegalArgumentException e) {
             // 参数错误，直接抛出
-            log.error("审批详情查询参数错误，审批ID: {}", approvalId, e);
+            log.error("审批详情查询参数错误，审批编号: {}", approvalNo, e);
             throw e;
         } catch (Exception e) {
             // 业务异常，封装后抛出
-            log.error("查询审批详情失败，审批ID: {}", approvalId, e);
+            log.error("查询审批详情失败，审批编号: {}", approvalNo, e);
             throw new RuntimeException("查询审批详情失败: " + e.getMessage(), e);
         }
     }
+
+
+
+
+
+    @Override
+    public CostEstimationApprovalMain getApprovalDetail(String approvalId) {
+        //当前登录人的飞书用户ID
+        String feishuUserId = SecurityUtils.getLoginUser().getUser().getFeishuUserId() == null ? "" : SecurityUtils.getLoginUser().getUser().getFeishuUserId();
+        CostEstimationApprovalMain costEstimationApprovalMain = costEstimationApprovalMainMapper.selectByApprovalNo(approvalId);
+        Long mainId = costEstimationApprovalMain.getId();
+        //当前审批节点的openIds
+        String openIds = costEstimationApprovalMain.getOpenIds();
+        List<CostEstimationApprovalDetails> costEstimationApprovalDetailsList = costEstimationApprovalDetailsMapper.selectByMainId(mainId);
+        List<CostEstimationProduct> costEstimationProductList = new ArrayList<>();
+        List<CostEstimationApprovalDetailsFlow> flowList = new ArrayList<>();
+        //判断当前登录人是否具备权限
+        if (!feishuUserId.isEmpty() && openIds.contains(feishuUserId)) {
+            // 具备审批权限
+            costEstimationApprovalMain.setFlag("0");
+        } else {
+            // 不具备审批权限
+            costEstimationApprovalMain.setFlag("1");
+        }
+        // 清除openIds字段，避免泄露信息
+        costEstimationApprovalMain.setOpenIds("");
+        for (CostEstimationApprovalDetails costEstimationApprovalDetails : costEstimationApprovalDetailsList) {
+            Long productId = costEstimationApprovalDetails.getProductId();
+            Long detailsId = costEstimationApprovalDetails.getId();
+            String products = String.valueOf(productId);
+            costEstimationApprovalDetails.setProductIds(products);
+            String id = String.valueOf(detailsId);
+            //CostEstimationApprovalDetailsFlow flow = costEstimationApprovalDetailsFlowMapper.selectFlowByDetailIdAndLoginName(id, "13109534576");
+//            if(flow == null){
+//                throw new RuntimeException("该测算数据不存在该审批节点");
+//            }
+//            Long approvalStatus = flow.getApprovalStatus();
+//            if(approvalStatus.equals(1L)){
+//                //通过
+//                costEstimationApprovalMain.setFlag("1");
+//            }else {
+//                //未通过
+//                costEstimationApprovalMain.setFlag("0");
+//            }
+            CostEstimationProduct costEstimationProduct = costEstimationProductMapper.selectCostEstimationProductById(productId);
+            costEstimationProductList.add(costEstimationProduct);
+
+            //flowList.add(flow);
+        }
+        // costEstimationApprovalMain.setFlowList(flowList);
+        costEstimationApprovalMain.setCostEstimationProductList(costEstimationProductList);
+        costEstimationApprovalMain.setCostEstimationApprovalDetailsList(costEstimationApprovalDetailsList);
+        return costEstimationApprovalMain;
+    }
+
+
+
 
     @Override
     public CostEstimationApprovalTask yumiApproval(CostEstimationApprovalMain costEstimationApprovalMain) {
