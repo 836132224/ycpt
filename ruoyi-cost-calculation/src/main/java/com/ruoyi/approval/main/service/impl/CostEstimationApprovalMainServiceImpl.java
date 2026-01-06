@@ -1190,6 +1190,7 @@ public class CostEstimationApprovalMainServiceImpl extends FlowServiceFactory im
         String approvalNo = redisSequenceGenerator.generateId();
         costEstimationApprovalMain.setApprovalNo(approvalNo);
         costEstimationApprovalMain.setApprovalStatus("0");
+        costEstimationApprovalMain.setVersion("1");
         costEstimationApprovalMain.setCreateBy(SecurityUtils.getUsername());
         costEstimationApprovalMainMapper.insertCostEstimationApprovalMain(costEstimationApprovalMain);
     }

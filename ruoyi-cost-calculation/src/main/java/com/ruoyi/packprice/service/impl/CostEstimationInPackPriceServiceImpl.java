@@ -6,6 +6,7 @@ import com.ruoyi.common.exception.ServiceException;
 import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.common.utils.SecurityUtils;
 import com.ruoyi.common.utils.StringUtils;
+import com.ruoyi.common.utils.poi.ExcelUtil;
 import com.ruoyi.common.utils.spring.SpringUtils;
 import com.ruoyi.packprice.domain.CostEstimationInPackPrice;
 import com.ruoyi.packprice.mapper.CostEstimationInPackPriceMapper;
@@ -69,27 +70,36 @@ public class CostEstimationInPackPriceServiceImpl implements ICostEstimationInPa
     }
 
     /**
-     * 新增内包材报价
-     * 
-     * @param costEstimationInPackPrice 内包材报价
-     * @return 结果
+     * 新增单条内包材报价
+     * <p>
+     * 处理单条内包材报价数据的插入，包含以下步骤：
+     * 1. 自动生成主键ID（使用雪花算法）
+     * 2. 设置创建人信息（当前登录用户）
+     * 3. 设置创建时间（当前时间）
+     * 4. 设置更新人信息（当前登录用户）
+     * 5. 设置更新时间（当前时间）
+     * 6. 调用Mapper执行数据库插入操作
+     *
+     * @param costEstimationInPackPrice 内包材报价对象，包含报价相关信息
+     * @return 插入操作影响的行数，1表示成功，0表示失败
      */
     @Override
-    public int insertCostEstimationInPackPrice(CostEstimationInPackPrice costEstimationInPackPrice)
-    {
-
+    public int insertCostEstimationInPackPrice(CostEstimationInPackPrice costEstimationInPackPrice) {
+        // 获取当前登录用户名和当前时间
         String loginUserName = SecurityUtils.getUsername();
         Date nowDate = DateUtils.getNowDate();
-        //自动生成id
+        // 自动生成主键ID（使用雪花算法生成唯一ID）
         costEstimationInPackPrice.setId(IdUtil.getSnowflakeNextId());
-        //设置创建人
+        // 设置创建人信息
         costEstimationInPackPrice.setCreateBy(loginUserName);
-        //设置创建时间
+        // 设置创建时间
         costEstimationInPackPrice.setCreateTime(nowDate);
-        //设置更新人
+        // 设置更新人信息
         costEstimationInPackPrice.setUpdateBy(loginUserName);
-        //设置更新时间
+        // 设置更新时间
         costEstimationInPackPrice.setUpdateTime(nowDate);
+
+        // 调用Mapper执行数据库插入操作并返回结果
         return costEstimationInPackPriceMapper.insertCostEstimationInPackPrice(costEstimationInPackPrice);
     }
 
@@ -116,18 +126,30 @@ public class CostEstimationInPackPriceServiceImpl implements ICostEstimationInPa
 
     /**
      * 修改内包材报价
-     * 
-     * @param costEstimationInPackPrice 内包材报价
-     * @return 结果
+     * <p>
+     * 更新单条内包材报价记录，包含以下处理逻辑：
+     * 1. 清空创建人信息（避免更新操作影响原创建信息）
+     * 2. 清空创建时间信息（保持原创建时间不变）
+     * 3. 设置更新人信息（当前登录用户）
+     * 4. 设置更新时间（当前时间）
+     * 5. 调用Mapper执行数据库更新操作
+     *
+     * @param costEstimationInPackPrice 内包材报价对象，包含要更新的字段信息
+     * @return 更新操作影响的行数，1表示成功，0表示失败
      */
     @Override
-    public int updateCostEstimationInPackPrice(CostEstimationInPackPrice costEstimationInPackPrice)
-    {
+    public int updateCostEstimationInPackPrice(CostEstimationInPackPrice costEstimationInPackPrice) {
+        // 清空创建人和创建时间，避免更新操作覆盖原始创建信息
         costEstimationInPackPrice.setCreateBy(null);
         costEstimationInPackPrice.setCreateTime(null);
+
+        // 设置更新人信息（当前登录用户）
         costEstimationInPackPrice.setUpdateBy(SecurityUtils.getUsername());
+
+        // 设置更新时间（当前时间）
         costEstimationInPackPrice.setUpdateTime(DateUtils.getNowDate());
 
+        // 调用Mapper执行数据库更新操作并返回结果
         return costEstimationInPackPriceMapper.updateCostEstimationInPackPrice(costEstimationInPackPrice);
     }
 
@@ -144,10 +166,37 @@ public class CostEstimationInPackPriceServiceImpl implements ICostEstimationInPa
     }
 
     public int selectMaxDef1(String approvalDetailsId){
-
         return costEstimationInPackPriceMapper.selectMaxDef1(approvalDetailsId);
     }
 
+    @Override
+    public int importCostEstimationData(java.io.InputStream inputStream, String approvalDetailsId) throws Exception {
+        // 使用synchronized确保同一审批明细ID下的导入操作串行执行
+        synchronized (("import_batch_" + approvalDetailsId).intern()) {
+            // 1. 获取当前最大批次号并加1作为新批次号
+            int currentBatchNumber = costEstimationInPackPriceMapper.selectMaxDef1(approvalDetailsId) + 1;
+            // 2. 使用Excel工具类解析Excel文件
+            ExcelUtil<CostEstimationInPackPrice> excelUtil = new ExcelUtil<>(CostEstimationInPackPrice.class);
+            List<CostEstimationInPackPrice> importDataList = excelUtil.importExcel(inputStream);
+            // 3. 设置每条记录的公共字段
+            String loginUserName = SecurityUtils.getUsername();
+            Date nowDate = DateUtils.getNowDate();
+
+            importDataList.forEach(item -> {
+                item.setId(IdUtil.getSnowflakeNextId());
+                item.setApprovalDetailsId(Long.valueOf(approvalDetailsId));
+                item.setDef1(String.valueOf(currentBatchNumber));
+                item.setDef2("1");
+                item.setCreateBy(loginUserName);
+                item.setCreateTime(nowDate);
+                item.setUpdateBy(loginUserName);
+                item.setUpdateTime(nowDate);
+            });
+
+            // 4. 批量插入数据并返回结果
+            return costEstimationInPackPriceMapper.batchInsertCostEstimationInPackPrice(importDataList);
+        }
+    }
 
     /**
      * 删除内包材报价信息

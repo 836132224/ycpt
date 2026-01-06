@@ -121,6 +121,9 @@ public class CostEstimationApprovalMain extends BaseEntity {
 
     private String userId;
 
+    //用于区分新旧数据
+    private String version;
+
     private List<CostEstimationApprovalDetails> costEstimationApprovalDetailsList = new ArrayList<>();
 
     private List<CostEstimationProduct> costEstimationProductList;

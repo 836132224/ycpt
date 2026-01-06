@@ -174,7 +174,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         </if>
     </select>
 
-    
+
     <select id="selectCostEstimationProductById" parameterType="Long" resultMap="CostEstimationProductCostEstimationProductFileResult">
         select id, create_time, product_code, product_shot_name, product_name, specs,
         base_unit, msrp, msrp_range, product_grade, main_control_channel, expected_time,
@@ -392,7 +392,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             #{id}
         </foreach>
     </update>
-    
+
     <update id="deleteCostEstimationProductFileByProductIds" parameterType="String">
         update cost_estimation_product_file
         set del_flag = '1'
@@ -407,6 +407,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         set del_flag = '1'
         where product_id = #{productId}
     </update>
+
     <update id="updateBatch">
         <foreach collection="list" item="item" separator=";">
             UPDATE cost_estimation_product
@@ -417,7 +418,144 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         </foreach>
     </update>
 
+    <!-- 批量更新产品基本信息（通用字段）- 使用CASE WHEN优化性能 -->
+    <update id="batchUpdateProductFields">
+        UPDATE cost_estimation_product
+        <trim prefix="set" suffixOverrides=",">
+            <!-- 产品编码 -->
+            <trim prefix="product_code = case" suffix="end,">
+                <foreach collection="list" item="item">
+                    <if test="item.productCode != null and item.productCode != ''">
+                        when id = #{item.id} then #{item.productCode}
+                    </if>
+                </foreach>
+                else product_code
+            </trim>
 
+            <!-- 产品简称 -->
+            <trim prefix="product_shot_name = case" suffix="end,">
+                <foreach collection="list" item="item">
+                    <if test="item.productShotName != null and item.productShotName != ''">
+                        when id = #{item.id} then #{item.productShotName}
+                    </if>
+                </foreach>
+                else product_shot_name
+            </trim>
+
+            <!-- 产品名称 -->
+            <trim prefix="product_name = case" suffix="end,">
+                <foreach collection="list" item="item">
+                    <if test="item.productName != null and item.productName != ''">
+                        when id = #{item.id} then #{item.productName}
+                    </if>
+                </foreach>
+                else product_name
+            </trim>
+
+            <!-- 预估成本 -->
+            <trim prefix="estimated_cost = case" suffix="end,">
+                <foreach collection="list" item="item">
+                    <if test="item.estimatedCost != null">
+                        when id = #{item.id} then #{item.estimatedCost}
+                    </if>
+                </foreach>
+                else estimated_cost
+            </trim>
+
+            <!-- 包材分摊比例 -->
+            <trim prefix="packaging_ratio = case" suffix="end,">
+                <foreach collection="list" item="item">
+                    <if test="item.packagingRatio != null and item.packagingRatio != ''">
+                        when id = #{item.id} then #{item.packagingRatio}
+                    </if>
+                </foreach>
+                else packaging_ratio
+            </trim>
+
+            <!-- 工时分摊比例 -->
+            <trim prefix="labor_ratio = case" suffix="end,">
+                <foreach collection="list" item="item">
+                    <if test="item.laborRatio != null and item.laborRatio != ''">
+                        when id = #{item.id} then #{item.laborRatio}
+                    </if>
+                </foreach>
+                else labor_ratio
+            </trim>
+
+            <!-- 费用分摊比例 -->
+            <trim prefix="expense_ratio = case" suffix="end,">
+                <foreach collection="list" item="item">
+                    <if test="item.expenseRatio != null and item.expenseRatio != ''">
+                        when id = #{item.id} then #{item.expenseRatio}
+                    </if>
+                </foreach>
+                else expense_ratio
+            </trim>
+
+            <!-- 预留字段2 -->
+            <trim prefix="def2 = case" suffix="end,">
+                <foreach collection="list" item="item">
+                    <if test="item.def2 != null and item.def2 != ''">
+                        when id = #{item.id} then #{item.def2}
+                    </if>
+                </foreach>
+                else def2
+            </trim>
+
+            <!-- 预留字段3 -->
+            <trim prefix="def3 = case" suffix="end,">
+                <foreach collection="list" item="item">
+                    <if test="item.def3 != null and item.def3 != ''">
+                        when id = #{item.id} then #{item.def3}
+                    </if>
+                </foreach>
+                else def3
+            </trim>
+
+            <!-- 预留字段4 -->
+            <trim prefix="def4 = case" suffix="end,">
+                <foreach collection="list" item="item">
+                    <if test="item.def4 != null and item.def4 != ''">
+                        when id = #{item.id} then #{item.def4}
+                    </if>
+                </foreach>
+                else def4
+            </trim>
+
+            <!-- 预留字段5 -->
+            <trim prefix="def5 = case" suffix="end,">
+                <foreach collection="list" item="item">
+                    <if test="item.def5 != null and  item.def5 != ''">
+                        when id = #{item.id} then #{item.def5}
+                    </if>
+                </foreach>
+                else def5
+            </trim>
+
+            <!-- 更新人和更新时间 -->
+            <trim prefix="update_by = case" suffix="end,">
+                <foreach collection="list" item="item">
+                    <if test="item.updateBy != null and item.updateBy != ''">
+                        when id = #{item.id} then #{item.updateBy}
+                    </if>
+                </foreach>
+                else update_by
+            </trim>
+
+            <trim prefix="update_time = case" suffix="end,">
+                <foreach collection="list" item="item">
+                    <if test="item.updateTime != null">
+                        when id = #{item.id} then #{item.updateTime}
+                    </if>
+                </foreach>
+                else update_time
+            </trim>
+        </trim>
+        WHERE id IN
+        <foreach collection="list" item="item" open="(" separator="," close=")">
+            #{item.id}
+        </foreach>
+    </update>
 
     <insert id="batchCostEstimationProductFile">
         insert into cost_estimation_product_file( id, create_time, product_id, file_suffix, file_type, file_path, create_by, update_by, update_time, del_flag) values
