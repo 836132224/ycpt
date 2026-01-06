@@ -206,6 +206,12 @@ public class CostEstimationApprovalMainServiceImpl extends FlowServiceFactory im
      */
     @Override
     public List<CostEstimationApprovalMain> selectCostEstimationApprovalMainListNew(CostEstimationApprovalMain costEstimationApprovalMain) {
+        List<SysRole> sysRoleList = SecurityUtils.getLoginUser().getUser().getRoles();
+        List<String> roleKeyList = sysRoleList.stream()
+                .flatMap(s -> Arrays.stream(s.getRoleKey().split(","))).collect(Collectors.toList());
+        if (roleKeyList.contains("admin") || roleKeyList.contains("systemManager") || roleKeyList.contains("cost_result")) {
+            costEstimationApprovalMain.getParams().put("isManager", "1");
+        }
         //查看当前用户参与流程
         String currentUserId = TaskUtils.getUserId();
         costEstimationApprovalMain.setUserId(TaskUtils.getUserId());
@@ -1146,7 +1152,6 @@ public class CostEstimationApprovalMainServiceImpl extends FlowServiceFactory im
         List<CostEstimationProduct> productList = costEstimationProductMapper.selectCostEstimationProductByIds(idList.toArray(new Long[idList.size()]));
 
         for (CostEstimationApprovalDetails detail : detailsList) {
-            detail.setId(IdUtil.getSnowflakeNextId());
             detail.setApprovalId(costEstimationApprovalMain.getId());
             detail.setCreateTime(DateUtils.getNowDate());
             detail.setCreateBy(SecurityUtils.getUsername());
@@ -1170,6 +1175,7 @@ public class CostEstimationApprovalMainServiceImpl extends FlowServiceFactory im
                 throw new RuntimeException("审批明细的产品主体不一致，请检查数据");
             }
             BeanUtils.copyProperties(product, detail);
+            detail.setId(IdUtil.getSnowflakeNextId());
         }
         costEstimationApprovalDetailsMapper.insertBatch(detailsList);
     }
