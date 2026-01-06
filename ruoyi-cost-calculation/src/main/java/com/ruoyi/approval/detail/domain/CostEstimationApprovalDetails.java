@@ -68,8 +68,8 @@ public class CostEstimationApprovalDetails extends BaseEntity {
     @Excel(name = "预留字段4(费用分摊比例)")
     private String def4;
 
-    /** 预留字段5 */
-    @Excel(name = "预留字段5")
+    /** 预留字段5(预估成本) */
+    @Excel(name = "预留字段5(预估成本)")
     private String def5;
 
     /** 预估成本(开发阶段) */

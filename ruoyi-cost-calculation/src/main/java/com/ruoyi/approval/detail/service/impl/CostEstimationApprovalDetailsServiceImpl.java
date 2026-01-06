@@ -6,12 +6,18 @@ import com.ruoyi.approval.detail.service.ICostEstimationApprovalDetailsService;
 import com.ruoyi.approval.instances.dto.ApprovalNode;
 import com.ruoyi.approval.instances.mapper.CostEstimationApprovalInstanceDetailMapper;
 import com.ruoyi.common.utils.DateUtils;
+import com.ruoyi.common.utils.SecurityUtils;
 import com.ruoyi.common.utils.SnowflakeIdGenerator;
+import com.ruoyi.common.utils.StringUtils;
+import com.ruoyi.product.domain.CostEstimationProduct;
+import com.ruoyi.product.mapper.CostEstimationProductMapper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
@@ -44,6 +50,9 @@ public class CostEstimationApprovalDetailsServiceImpl implements ICostEstimation
 
     @Autowired
     private CostEstimationApprovalInstanceDetailMapper costEstimationApprovalInstanceDetailMapper;
+
+    @Autowired
+    private CostEstimationProductMapper costEstimationProductMapper;
 
     /**
      * 查询成本测算审批明细
@@ -83,23 +92,130 @@ public class CostEstimationApprovalDetailsServiceImpl implements ICostEstimation
     }
 
     /**
-     * 修改成本测算审批明细
+     * 修改成本测算审批明细记录
      *
-     * @param costEstimationApprovalDetails 成本测算审批明细
-     * @return 结果
+     * 本方法不仅更新审批明细表，还会同步更新产品表的对应字段，确保数据一致性。
+     *
+     * 业务逻辑流程：
+     * 1. 参数校验：确保输入数据不为空且包含必要的ID信息
+     * 2. 设置更新时间：记录当前系统时间为更新时间
+     * 3. 更新审批明细表：调用Mapper更新审批明细记录
+     * 4. 同步更新产品表：如果产品ID存在且def2-def5字段有值，则同步更新产品表
+     *
+     * 字段映射关系：
+     * - def2 (包材分摊比例) → packagingRatio (包材分摊比例)
+     * - def3 (工时分摊比例) → laborRatio (工时分摊比例)
+     * - def4 (费用分摊比例) → expenseRatio (费用分摊比例)
+     * - def5 (预估成本) → estimatedCost (预估成本)
+     *
+     * 注意事项：
+     * - 采用条件更新策略，只有有值的字段才会被更新
+     * - 防止空值覆盖产品表中的已有数据
+     * - 确保更新的原子性和数据一致性
+     *
+     * 适用场景：
+     * - 单个成本测算审批明细记录的修改
+     * - 与产品表关联字段的同步更新
+     * - 人工审核和修改操作
+     *
+     * @param costEstimationApprovalDetails 成本测算审批明细对象，包含待更新的字段信息
+     * @return 成功更新的记录数，1表示成功，0表示失败或无更新
+     * @throws IllegalArgumentException 当参数为空或缺少必要字段时抛出
      */
     @Override
     public int updateCostEstimationApprovalDetails(CostEstimationApprovalDetails costEstimationApprovalDetails)
     {
-        costEstimationApprovalDetails.setUpdateTime(DateUtils.getNowDate());
-        return costEstimationApprovalDetailsMapper.updateCostEstimationApprovalDetails(costEstimationApprovalDetails);
+        // 参数有效性校验：确保输入数据不为空且包含必要的主键ID
+        if (costEstimationApprovalDetails == null) {
+            logger.warn("更新成本测算审批明细失败：参数为空");
+            throw new IllegalArgumentException("成本测算审批明细对象不能为空");
+        }
+
+        if (costEstimationApprovalDetails.getId() == null) {
+            logger.warn("更新成本测算审批明细失败：缺少主键ID");
+            throw new IllegalArgumentException("成本测算审批明细主键ID不能为空");
+        }
+
+        logger.debug("开始更新成本测算审批明细，ID：{}", costEstimationApprovalDetails.getId());
+
+        try {
+            // 设置更新时间和更新人
+            String username = SecurityUtils.getUsername();
+            Date nowDate = DateUtils.getNowDate();
+            costEstimationApprovalDetails.setUpdateTime(nowDate);
+            costEstimationApprovalDetails.setUpdateBy(username);
+
+            // 1. 更新成本测算审批明细表
+            int result = costEstimationApprovalDetailsMapper.updateCostEstimationApprovalDetails(costEstimationApprovalDetails);
+
+            // 2. 同步更新产品表对应字段（如果产品ID存在且字段有值）
+            if (result > 0 && costEstimationApprovalDetails.getProductId() != null) {
+                boolean hasProductUpdate = false;
+                CostEstimationProduct product = new CostEstimationProduct();
+                product.setId(costEstimationApprovalDetails.getProductId());
+
+                // 检查并设置需要更新的字段
+                if (StringUtils.isNotEmpty(costEstimationApprovalDetails.getDef2())) {
+                    product.setPackagingRatio(costEstimationApprovalDetails.getDef2());
+                    hasProductUpdate = true;
+                    logger.debug("产品表将更新包材分摊比例：{}", costEstimationApprovalDetails.getDef2());
+                }
+
+                if (StringUtils.isNotEmpty(costEstimationApprovalDetails.getDef3())) {
+                    product.setLaborRatio(costEstimationApprovalDetails.getDef3());
+                    hasProductUpdate = true;
+                    logger.debug("产品表将更新工时分摊比例：{}", costEstimationApprovalDetails.getDef3());
+                }
+
+                if (StringUtils.isNotEmpty(costEstimationApprovalDetails.getDef4())) {
+                    product.setExpenseRatio(costEstimationApprovalDetails.getDef4());
+                    hasProductUpdate = true;
+                    logger.debug("产品表将更新费用分摊比例：{}", costEstimationApprovalDetails.getDef4());
+                }
+
+                if (StringUtils.isNotEmpty(costEstimationApprovalDetails.getDef5())) {
+                    try {
+                        product.setEstimatedCost(new BigDecimal(costEstimationApprovalDetails.getDef5().trim()));
+                        hasProductUpdate = true;
+                        logger.debug("产品表将更新预估成本：{}", costEstimationApprovalDetails.getDef5());
+                    } catch (NumberFormatException e) {
+                        logger.warn("产品ID {} 的预估成本格式错误，跳过更新：{}",
+                                   costEstimationApprovalDetails.getProductId(),
+                                   costEstimationApprovalDetails.getDef5());
+                    }
+                }
+
+                // 如果有字段需要更新，则执行产品表更新
+                if (hasProductUpdate) {
+                    product.setUpdateTime(nowDate);
+                    product.setUpdateBy(username);
+                    int productUpdateResult = costEstimationProductMapper.updateCostEstimationProduct(product);
+                    logger.debug("产品表同步更新{}，ID：{}",
+                               productUpdateResult > 0 ? "成功" : "失败",
+                               costEstimationApprovalDetails.getProductId());
+                }
+            }
+
+            // 记录操作结果
+            if (result > 0) {
+                logger.info("成本测算审批明细更新成功，ID：{}", costEstimationApprovalDetails.getId());
+            } else {
+                logger.warn("成本测算审批明细更新完成，但未影响记录，ID：{}", costEstimationApprovalDetails.getId());
+            }
+
+            return result;
+        } catch (Exception e) {
+            // 记录详细的错误信息，便于问题定位
+            logger.error("成本测算审批明细更新失败，ID：{}，错误信息：{}",
+                        costEstimationApprovalDetails.getId(), e.getMessage(), e);
+            throw new RuntimeException("更新成本测算审批明细记录失败，ID：" + costEstimationApprovalDetails.getId(), e);
+        }
     }
 
 
     /**
      * 批量修改成本测算审批明细
      *
-     * 本方法采用Doris数据库的READ_COMMITTED隔离级别，确保事务的一致性和隔离性。
      * 在批量更新过程中，所有更新操作将作为一个原子事务执行，保证数据一致性。
      *
      * 业务逻辑流程：
@@ -132,22 +248,69 @@ public class CostEstimationApprovalDetailsServiceImpl implements ICostEstimation
             logger.warn("批量更新请求参数为空，跳过处理");
             return 0;
         }
-
         // 记录操作前的详细信息，便于问题追踪
         logger.debug("开始批量更新成本测算审批明细，记录数量：{}", costEstimationApprovalDetails.size());
-
         try {
-            // 统一设置更新时间：使用相同的时间戳确保所有记录更新时间一致
+            String username = SecurityUtils.getUsername();
+            // 统一设置更新时间
             Date nowDate = DateUtils.getNowDate();
             costEstimationApprovalDetails.forEach(item -> {
-                // 为每条记录设置统一更新时间，避免多次获取时间戳的系统开销
+                // 为每条记录设置统一更新时间
                 item.setUpdateTime(nowDate);
-                // TODO: 可根据业务需要设置更新人信息
-                // item.setUpdateBy(getCurrentUser());
+                item.setUpdateBy(username);
             });
 
-            // 执行批量更新操作，使用数据库层面的批量更新优化
+            // 1. 执行批量更新操作，更新审批明细表
             int result = costEstimationApprovalDetailsMapper.updateCostEstimationApprovalDetailsBatch(costEstimationApprovalDetails);
+
+            // 2. 同步更新产品表对应字段（批量方式）
+            List<CostEstimationProduct> productsToUpdate = new ArrayList<>();
+            for (CostEstimationApprovalDetails detail : costEstimationApprovalDetails) {
+                if (detail.getProductId() != null) {
+                    CostEstimationProduct product = new CostEstimationProduct();
+                    product.setId(detail.getProductId());
+                    boolean hasUpdate = false;
+
+                    // 只处理有值的字段
+                    if (StringUtils.isNotEmpty(detail.getDef2())) {
+                        // 包材占比
+                        product.setPackagingRatio(detail.getDef2());
+                        hasUpdate = true;
+                    }
+                    if (StringUtils.isNotEmpty(detail.getDef3())) {
+                        // 工时占比
+                        product.setLaborRatio(detail.getDef3());
+                        hasUpdate = true;
+                    }
+
+                    if (StringUtils.isNotEmpty(detail.getDef4())) {
+                        // 采购占比
+                        product.setExpenseRatio(detail.getDef4());
+                        hasUpdate = true;
+                    }
+                    if (StringUtils.isNotEmpty(detail.getDef5())) {
+                        try {
+                            // 预估成本
+                            product.setEstimatedCost(new BigDecimal(detail.getDef5().trim()));
+                            hasUpdate = true;
+                        } catch (NumberFormatException e) {
+                            logger.warn("产品ID {} 的预估成本格式错误: {}", detail.getProductId(), detail.getDef5());
+                        }
+                    }
+
+                    if (hasUpdate) {
+                        product.setUpdateTime(nowDate);
+                        product.setUpdateBy(username);
+                        productsToUpdate.add(product);
+                    }
+                }
+            }
+
+            // 批量更新产品表
+            if (!productsToUpdate.isEmpty()) {
+                costEstimationProductMapper.batchUpdateProductFields(productsToUpdate);
+                logger.debug("批量更新产品表成功，更新记录数：{}", productsToUpdate.size());
+            }
 
             // 记录操作结果，便于监控和调试
             if (result > 0) {
