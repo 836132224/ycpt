@@ -323,6 +323,7 @@ const isClick = ref(true);
 const grossmarginruleList = ref([]);
 const isTrue = ref(true);
 const hasSure = ref(null)
+const packPriceListRef = ref(null)
 const mainItemInfo = ref({
   createTime: "",
   approvalNo: "",
@@ -621,54 +622,77 @@ function handleReport () {
 }
 function handleAddInPackageQuote (row) {
   console.log(row);
-  if (!row?.def3) {
+  if (!row?.id) {
     proxy.$message.warning("此审批流暂无节点ID，请联系财务信息部【殷瑜泰】");
     return;
   }
   maxdef1.value = getMaxdef1
   apiName.value = listNoPageInpackprice
   packPriceList.value.open = true;
-  packPriceList.value.id = row?.def3 ? JSON.parse(row?.def3)?.id : null
+  packPriceList.value.id = row?.id
   packPriceList.value.title = '新增内包材报价'
   packPriceList.value.info = row
 }
 function handleViewInPackageQuote (row) {
-  if (!row?.def3) {
+  if (!row?.id) {
     proxy.$message.warning("此审批流暂无节点ID，请联系财务信息部【殷瑜泰】");
     return;
   }
+  maxdef1.value = getMaxdef1
+  apiName.value = listNoPageInpackprice
   packPriceList.value.open = true;
-  packPriceList.value.id = row?.def3 ? JSON.parse(row?.def3)?.id : null
+  packPriceList.value.id = row?.id
   packPriceList.value.info = row
   packPriceList.value.title = '查看内包材报价'
 }
 function handleAddOutPackageQuote (row) {
-  if (!row?.def3) {
+  if (!row?.id) {
     proxy.$message.warning("此审批流暂无节点ID，请联系财务信息部【殷瑜泰】");
     return;
   }
   maxdef1.value = getOutMaxdef1
   apiName.value = listNoPageOutpackprice
   packPriceList.value.open = true;
-  packPriceList.value.id = JSON.parse(row?.def3)?.id
+  packPriceList.value.id = row?.id
   packPriceList.value.title = '新增外包材报价'
   packPriceList.value.info = row
 }
 function handleViewOutPackageQuote (row) {
-  if (!row?.def3) {
+  if (!row?.id) {
     proxy.$message.warning("此审批流暂无节点ID，请联系财务信息部【殷瑜泰】");
     return;
   }
+  maxdef1.value = getOutMaxdef1
+  apiName.value = listNoPageOutpackprice
   packPriceList.value.open = true;
-  packPriceList.value.id = JSON.parse(row?.def3)?.id
+  packPriceList.value.id = row?.id
   packPriceList.value.info = row
   packPriceList.value.title = '查看外包材报价'
 }
-function handleAddPackPrice () {
+function handleAddPackPrice (list) {
   // packPriceList.value.open = true;
   // packPriceList.value.id = null
   // packPriceList.value.title = '新增内包材报价'
   // packPriceList.value.info = row
+  console.log(list);
+  if (packPriceList.value.title === '新增内包材报价') {
+    POSTBatchInpackprice(list).then(res => {
+      proxy.$modal.msgSuccess("新增成功");
+      packPriceList.value.title = '查看内包材报价'
+      packPriceListRef.value.getList();
+      packPriceList.value.open = true;
+      getInfo()
+    })
+  } else if (packPriceList.value.title === '新增外包材报价') {
+    POSTBatchOutpackprice(list).then(res => {
+      proxy.$modal.msgSuccess("新增成功");
+      packPriceList.value.title = '查看外包材报价'
+      packPriceListRef.value.getList();
+      packPriceList.value.open = true;
+      getInfo()
+    })
+  }
+
 }
 const computedCosts = computed(() => {
   return mainItemInfo.value.costEstimationApprovalDetailsList.map(item => {

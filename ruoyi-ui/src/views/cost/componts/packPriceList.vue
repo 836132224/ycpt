@@ -101,7 +101,7 @@
       <el-upload ref="uploadRef" :limit="1" accept=".xlsx, .xls" :headers="upload.headers"
         :action="upload.url + '?updateSupport=' + upload.updateSupport + '&approvalDetailsId=' + packPriceList.id"
         :disabled="upload.isUploading" :on-progress="handleFileUploadProgress" :on-success="handleFileSuccess"
-        :auto-upload="false" drag>
+        :auto-upload="false" drag :on-error="handleError">
         <el-icon class="el-icon--upload"><upload-filled /></el-icon>
         <div class="el-upload__text">将文件拖到此处，或<em>点击上传</em></div>
         <template #tip>
@@ -429,6 +429,11 @@ const handleFileSuccess = (response, file, fileList) => {
   proxy.$alert("<div style='overflow: auto;overflow-x: hidden;max-height: 70vh;padding: 10px 20px 0;'>" + response.msg + "</div>", "导入结果", { dangerouslyUseHTMLString: true });
   getList();
 };
+function handleError (error, uploadFile, uploadFiles) {
+  console.log("文件上传失败：", error, uploadFile, uploadFiles);
+  upload.isUploading = false;
+  uploadLoading.value = false;
+}
 /** 模版下载 */
 function importTemplate () {
   proxy.download(packPriceList.value.title?.includes('内包材') ? 'cost/inpackprice/importTemplate' : 'cost/outpackprice/importTemplate', {
