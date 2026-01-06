@@ -804,21 +804,18 @@ function initCalculatedFields (item) {
 // function toadd () { }
 
 // function toadd () { }
-function handleTransmit () {
+async function handleTransmit (type) {
   let queryParams = null
-
   // 配方确认
   if (checkRole(['sj_cost_formula', 'cost_formula'])) {
     const allProductChecked = mainItemInfo.value.costEstimationApprovalDetailsList.every(item =>
       (item.recipeStatus == 0 || item.recipeStatus == 1) &&
       (item.recipeStatus != 1 || (item.recipeResion != null && item.recipeResion !== ''))
     );
-    console.log(mainItemInfo.value.costEstimationApprovalDetailsList, allProductChecked);
     if (!allProductChecked) {
       proxy.$modal.msgError("请先确认配方");
       return;
     }
-
     queryParams = mainItemInfo.value.costEstimationApprovalDetailsList.map(mainItem => {
       return {
         id: mainItem.id,
@@ -826,6 +823,13 @@ function handleTransmit () {
         recipeResion: mainItem.recipeResion,
       }
     })
+    if (queryParams) {
+      console.log(queryParams, 'rrrrrrrrrrrrrrrrr');
+      putApprovalDetails(queryParams).then(res => {
+        proxy.$modal.msgSuccess("操作成功");
+        console.log(mainItemInfo.value);
+      })
+    }
   }
   // 生产工时是否上报
   if (checkRole(['sj_cost_production_hours', 'cost_production_hours'])) {
@@ -834,32 +838,56 @@ function handleTransmit () {
       proxy.$modal.msgError("请先确认生产工时");
       return;
     }
-    console.log(mainItemInfo.value, allManhourChecked);
     queryParams = mainItemInfo.value.costEstimationApprovalDetailsList.map(mainItem => {
       return {
         id: mainItem.id,
         productionHoursStatus: mainItem.productionHoursStatus,
       }
     })
+    if (queryParams) {
+      console.log(queryParams, 'rrrrrrrrrrrrrrrrr');
+      putApprovalDetails(queryParams).then(res => {
+        proxy.$modal.msgSuccess("操作成功");
+        console.log(mainItemInfo.value);
+      })
+    }
+  }
+  // 内包材
+  if (checkRole(['sj_in_pack_quotation', 'in_pack_quotation'])) {
+    const checks = await Promise.all(
+      mainItemInfo.value.costEstimationApprovalDetailsList.map(async item => {
+        const response = await listNoPageInpackprice({ approvalDetailsId: item.id });
+        const isEmpty = Object.keys(response.data).length === 0;
+        return isEmpty;
+      })
+    );
+    const allInpackPriceEmpty = checks.every(result => result);
+    if (!allInpackPriceEmpty) {
+      proxy.$modal.msgError("请先提交内包材报价");
+      return;
+    }
+  }
+  // 内包材
+  if (checkRole(['sj_cost_out_pack_quotation', 'cost_out_pack_quotation'])) {
+    const checks = await Promise.all(
+      mainItemInfo.value.costEstimationApprovalDetailsList.map(async item => {
+        const response = await listNoPageOutpackprice({ approvalDetailsId: item.id });
+        const isEmpty = Object.keys(response.data).length === 0;
+        return isEmpty;
+      })
+    );
+    const allInpackPriceEmpty = checks.every(result => result);
+    if (!allInpackPriceEmpty) {
+      proxy.$modal.msgError("请先提交外包材报价");
+      return;
+    }
   }
   // 测算结果
   if (checkRole(['sj_cost_result', 'cost_result'])) {
 
   }
-  if (queryParams) {
-    // if (userStore.roles?.includes('admin')) {
-    //   proxy.$modal.msgError("admin不能操作");
-    //   return
-    // }
-    console.log(queryParams, 'rrrrrrrrrrrrrrrrr');
 
-    putApprovalDetails(queryParams).then(res => {
-      proxy.$modal.msgSuccess("操作成功");
-      console.log(mainItemInfo.value);
-
-      // approvalDetailsRef.value?.handleComplete(mainItemInfo.value)
-    })
-  }
+  approvalDetailsRef.value?.handleComplete(mainItemInfo.value, type)
 }
 
 getInfo();

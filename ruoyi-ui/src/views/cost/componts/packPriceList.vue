@@ -156,7 +156,7 @@ const queryParams = ref({
   quotePriceBackground: null,
   remark: null,
 })
-const upload = reactive({
+const upload = ref({
   // 是否显示弹出层（用户导入）
   open: false,
   // 弹出层标题（用户导入）
@@ -168,7 +168,7 @@ const upload = reactive({
   // 设置上传的请求头部
   headers: { Authorization: "Bearer " + getToken() },
   // 上传的地址
-  url: import.meta.env.VITE_APP_BASE_API + packPriceList.value.title?.includes('内包材') ? "/cost/inpackprice/importData" : "/cost/outpackprice/importData"
+  url: ''
 });
 const uploadLoading = ref(false)
 const columnList = ref([
@@ -202,6 +202,11 @@ watch(() => [apiName.value, packPriceList.value, queryMaxApi.value], ([newApi, n
       getQuery(newQuery.id)
     }
     getList()
+    if (newQuery.title.includes('内包材')) {
+      upload.value.url = import.meta.env.VITE_APP_BASE_API + "/cost/inpackprice/importData"
+    } else {
+      upload.value.url = import.meta.env.VITE_APP_BASE_API + "/cost/outpackprice/importData"
+    }
   }
 }, { deep: true, immediate: true })
 function handleClose () {
@@ -355,8 +360,8 @@ defineExpose({
   getList
 })
 function handleExportQuote () {
-  upload.title = packPriceList.value.title?.includes('内包材') ? "导入内包材报价" : "导入外包材报价";
-  upload.open = true;
+  upload.value.title = packPriceList.value.title?.includes('内包材') ? "导入内包材报价" : "导入外包材报价";
+  upload.value.open = true;
 }
 
 async function getBipDWList () {
@@ -416,14 +421,14 @@ function submitFileForm () {
 
 /**文件上传中处理 */
 const handleFileUploadProgress = (event, file, fileList) => {
-  upload.isUploading = true;
+  upload.value.isUploading = true;
   uploadLoading.value = true;
 };
 
 /** 文件上传成功处理 */
 const handleFileSuccess = (response, file, fileList) => {
-  upload.open = false;
-  upload.isUploading = false;
+  upload.value.open = false;
+  upload.value.isUploading = false;
   uploadLoading.value = false;
   proxy.$refs["uploadRef"].handleRemove(file);
   proxy.$alert("<div style='overflow: auto;overflow-x: hidden;max-height: 70vh;padding: 10px 20px 0;'>" + response.msg + "</div>", "导入结果", { dangerouslyUseHTMLString: true });
@@ -431,7 +436,7 @@ const handleFileSuccess = (response, file, fileList) => {
 };
 function handleError (error, uploadFile, uploadFiles) {
   console.log("文件上传失败：", error, uploadFile, uploadFiles);
-  upload.isUploading = false;
+  upload.value.isUploading = false;
   uploadLoading.value = false;
 }
 /** 模版下载 */

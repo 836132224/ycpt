@@ -16,7 +16,7 @@
                     <el-input v-model="approvalForm.comment" type="textarea" :autosize="{ minRows: 5, maxRows: 5 }" />
                   </el-form-item>
                   <el-form-item label="抄送人" style="min-height: 5vh;max-height: 10vh; margin: 10px 0;overflow-y: auto;">
-                    <el-button type="primary" icon="Plus" circle @click="handleOpenUser('copy')"
+                    <el-button type="primary" icon="Plus" circle @click="handleTransmit('copy')"
                       style="margin: 10px;" />
                     <el-tag :key="index" v-for="(item, index) in approvalForm.copyUser" closable
                       @close="handleClose('copy', item)" style="margin-right: 10px;margin-bottom: 10px;">
@@ -24,7 +24,7 @@
                     </el-tag>
                   </el-form-item>
                   <el-form-item label="指定审批人" style="min-height: 5vh;max-height: 10vh; overflow-y: auto;">
-                    <el-button type="primary" icon="Plus" circle @click="handleOpenUser('next')"
+                    <el-button type="primary" icon="Plus" circle @click="handleTransmit('next')"
                       style="margin: 10px;" />
                     <el-tag :key="index" v-for="(item, index) in approvalForm.nextUser" closable
                       @close="handleClose('next', item)" style="margin-right: 10px;margin-bottom: 10px;">
@@ -34,25 +34,26 @@
                 </el-form>
                 <el-row :gutter="20" style="width: 100%;margin-top: 20px;">
                   <el-col :span="1.5" style="margin-bottom: 10px;">
-                    <el-button type="success" style="margin-left: 10px;" @click="handleTransmit">通过</el-button>
+                    <el-button type="success" style="margin-left: 10px;" @click="handleTransmit('pass')">通过</el-button>
                   </el-col>
                   <el-col :span="1.5" style="margin-bottom: 10px;">
                     <el-tooltip class="box-item" effect="customized" content="加签人审批完需要再次审批" placement="top">
                       <el-button type="primary" style="margin-left: 10px;"
-                        @click="handleOpenUser('plus')">加签</el-button>
+                        @click="handleTransmit('plus')">加签</el-button>
                     </el-tooltip>
                   </el-col>
                   <el-col :span="1.5" style="margin-bottom: 10px;">
                     <el-tooltip class="box-item" effect="customized" content="转办人审批完流转到下一个审批节点" placement="top">
                       <el-button type="success" style="margin-left: 10px;"
-                        @click="handleOpenUser('transfer')">转办</el-button>
+                        @click="handleTransmit('transfer')">转办</el-button>
                     </el-tooltip>
                   </el-col>
                   <el-col :span="1.5" style="margin-bottom: 10px;">
-                    <el-button type="warning" style="margin-left: 10px;" @click="handleReturn">退回</el-button>
+                    <el-button type="warning" style="margin-left: 10px;"
+                      @click="handleTransmit('return')">退回</el-button>
                   </el-col>
                   <el-col :span="1.5" style="margin-bottom: 10px;">
-                    <el-button type="danger" style="margin-left: 10px;" @click="handleReject">拒绝</el-button>
+                    <el-button type="danger" style="margin-left: 10px;" @click="handleTransmit('reject')">拒绝</el-button>
                   </el-col>
                 </el-row>
               </el-tab-pane>
@@ -142,6 +143,7 @@ import chooseUser from "./chooseUser.vue"
 import { completeForm, rejectForm, revokeProcess, delegateForm, transferForm, returnForm, returnList, getdetail } from '@/api/workflow'
 import useAppStore from '@/store/modules/app'
 import { watch } from "vue"
+import { ca } from "element-plus/es/locales.mjs";
 const { proxy } = getCurrentInstance()
 const appStore = useAppStore()
 const pageType = defineModel('pageType', { type: String, default: () => ('approval') });
@@ -199,10 +201,12 @@ const commentType = (val) => {
     case '7': return '撤回'
   }
 }
-function handleOpenUser (type) {
+function handleOpenUser (formVal, type) {
   dateType.value = type
   openDialog.value = true
   title.value = "指定审批人"
+  approvalForm.value.procInsId = formVal.approvalId
+  approvalForm.value.taskId = formVal.taskId
 }
 function getApprovalList (val) {
   getdetail({ procInsId: val }).then(res => {
@@ -330,7 +334,9 @@ function handleComplete (formVal) {
     }
   })
 }
-function handleReturn () {
+function handleReturn (formVal) {
+  approvalForm.value.procInsId = formVal.approvalId
+  approvalForm.value.taskId = formVal.taskId
   const queryParams = {
     comment: approvalForm.value.comment,
     copyUserIds: approvalForm.value.copyUser.length ? approvalForm.value.copyUser.map(user => user.userId).join(',') : '',
@@ -347,7 +353,9 @@ function handleReturn () {
     openReturnDialog.value = true;
   })
 }
-function handleReject () {
+function handleReject (formVal) {
+  approvalForm.value.procInsId = formVal.approvalId
+  approvalForm.value.taskId = formVal.taskId
   rejectVisible.value = true
 }
 function handleRejectBtn () {
@@ -374,12 +382,35 @@ function handleRejectBtn () {
   })
 }
 
-function handleTransmit () {
-  emit('transmit')
+function handleTransmit (type) {
+  emit('transmit', type)
 }
+
+function handleSubmit (formVal, type) {
+  switch (type) {
+    case 'pass':
+      handleComplete(formVal)
+      break;
+    case 'return':
+      handleReturn(formVal)
+      break;
+    case 'reject':
+      handleReject(formVal)
+      break;
+    case 'transmit':
+      handleOpenUser(formVal, type)
+      break;
+    default:
+      break;
+  }
+
+
+}
+
 
 defineExpose({
   handleComplete,
+  handleSubmit,
   getApprovalList
 })
 </script>
