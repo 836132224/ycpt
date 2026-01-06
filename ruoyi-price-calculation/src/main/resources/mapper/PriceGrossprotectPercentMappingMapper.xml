@@ -80,6 +80,19 @@
         </foreach>
     </select>
 
+    <select id="selectBatchByCustomerNames" parameterType="java.util.List" resultMap="PriceGrossprotectPercentMappingResult">
+        select customer_code, customer_name, channel, rule, customer_simple_name,
+        COALESCE(dealer_gross_percent, 0) as dealer_gross_percent,
+        COALESCE(channel_gross_percent, 0) as channel_gross_percent,
+        create_by, create_time, update_by,
+        update_time, del_flag, def1, def2, def3, def4, def5, def6, def7, def8, def9, def10
+        from price_grossprotect_percent_mapping
+        where customer_name in
+        <foreach collection="customerNames" item="customerName" open="(" separator="," close=")">
+            #{customerName}
+        </foreach>
+    </select>
+
 
     <insert id="insertPriceGrossprotectPercentMapping" parameterType="PriceGrossprotectPercentMapping">
         insert into price_grossprotect_percent_mapping

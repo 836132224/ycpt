@@ -77,4 +77,12 @@ public interface PriceGrossprotectPercentMappingMapper
      * @return 结果
      */
     List<PriceGrossprotectPercentMapping> selectBatchByCustomerCodes(@Param("customerCodes") List<String> customerCodes);
+
+    /**
+     * 根据客户编码批量查询毛保比例映射
+     *
+     * @param customerNames 需要查询的数据主键集合
+     * @return 结果
+     */
+    List<PriceGrossprotectPercentMapping> selectBatchByCustomerNames(@Param("customerNames") List<String> customerNames);
 }

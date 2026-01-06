@@ -170,4 +170,10 @@ public class PriceGrossprotectPercentMappingServiceImpl implements IPriceGrosspr
         List<PriceGrossprotectPercentMapping> mappings = priceGrossprotectPercentMappingMapper.selectBatchByCustomerCodes(customerCodes);
         return mappings;
     }
+
+    @Override
+    public List<PriceGrossprotectPercentMapping> selectBatchByCustomerNames(List<String> customerNames) {
+        List<PriceGrossprotectPercentMapping> mappings = priceGrossprotectPercentMappingMapper.selectBatchByCustomerNames(customerNames);
+        return mappings;
+    }
 }
