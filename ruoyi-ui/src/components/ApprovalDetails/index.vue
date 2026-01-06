@@ -204,7 +204,7 @@ function handleOpenUser (type) {
   openDialog.value = true
   title.value = "指定审批人"
 }
-function getApprovalDetail (val) {
+function getApprovalList (val) {
   getdetail({ procInsId: val }).then(res => {
     if (res.code === 200) {
       detailList.value = res.data.map(item => {
@@ -380,6 +380,7 @@ function handleTransmit () {
 
 defineExpose({
   handleComplete,
+  getApprovalList
 })
 </script>
 

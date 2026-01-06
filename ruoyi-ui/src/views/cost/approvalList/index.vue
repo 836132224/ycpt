@@ -27,11 +27,11 @@
 </template>
 
 <script setup name="Apportion">
-import { listMain, } from "@/api/cost/calculation/main.js";
+import { listMain, mainnewList } from "@/api/cost/calculation/main.js";
 import calculationTable from "../componts/calculationTable.vue";
 
 const { proxy } = getCurrentInstance();
-const apiNameTable = ref(listMain)
+const apiNameTable = ref(mainnewList)
 const showSearch = ref(true);
 const tableRef = ref(null)
 const data = reactive({

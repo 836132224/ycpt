@@ -71,10 +71,19 @@ export function zyxApproval(data) {
 }
 
 //approval/details/editBatch 更新详情
-export function getApprovalDetails(data) {
+export function putApprovalDetails(data) {
   return request({
     url: '/approval/details/editBatch',
     method: 'put',
     data: data
+  })
+}
+
+// /flowable/getApprovalDetail get 查询详情
+export function getFlowableDetail(data) {
+  return request({
+    url: '/approval/main/flowable/getApprovalDetail',
+    method: 'get',
+    params: data
   })
 }

@@ -6,7 +6,9 @@
       <el-table-column type="selection" width="55" align="center" :reserve-selection="true" />
       <el-table-column type="expand">
         <template #default="props">
-          <el-table :data="props.row.costEstimationProductList" :border="true" :span-method="objectSpanMethod" border>
+          <el-table
+            :data="props.row.costEstimationProductList && props.row.costEstimationProductList?.length > 0 ? props.row.costEstimationProductList : props.row.costEstimationApprovalDetailsList"
+            :border="true" :span-method="objectSpanMethod" border>
             <el-table-column :label="item.label" align="center" :prop="item.prop" :fixed="item.fixed"
               show-overflow-tooltip v-for="item in filteredColumns" :key="item.prop" :width="item.width">
               <template #default="scope">

@@ -69,3 +69,12 @@ export function delDetailsBatch(ids) {
     method: 'delete'
   })
 }
+
+// /approval/main/newList
+export function mainnewList(data) {
+  return request({
+    url: '/approval/main/newList',
+    method: 'get',
+    params: data
+  })
+}
