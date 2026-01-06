@@ -216,18 +216,35 @@ public class CostEstimationApprovalMainController extends BaseController {
                     response.sendRedirect(targetUrl);
                 }
             }else if(roleKeys.contains("cost_financial_manager") || roleKeys.contains("cost_financial_cfo")){
-                log.info("CFO、财务管理部经理");
-                String targetUrl = String.format(
-                        "https://applink.feishu.cn/client/web_url/open?app_id=" + config.getAppId() + "&url=%s",
-                        URLEncoder.encode(
-                                String.format(
-                                        "https://yc.xajuzi.com/cost/resultprice?approvalNo=%s",
-                                        approvalNo
-                                ),
-                                StandardCharsets.UTF_8.toString()
-                        )
-                );
-                response.sendRedirect(targetUrl);
+                //根据审批编号查询审批主数据
+                String approvalCode = costEstimationApprovalMainService.selectCostEstimationApprovalMainByApprovalNo(approvalNo);
+                if (config.getApprovalCodeNew().equals(approvalCode) ){
+                    log.info("CFO、财务管理部经理");
+                    String targetUrl = String.format(
+                            "https://applink.feishu.cn/client/web_url/open?app_id=" + config.getAppId() + "&url=%s",
+                            URLEncoder.encode(
+                                    String.format(
+                                            "https://yc.xajuzi.com/cost/resultprice?approvalNo=%s",
+                                            approvalNo
+                                    ),
+                                    StandardCharsets.UTF_8.toString()
+                            )
+                    );
+                    response.sendRedirect(targetUrl);
+                }else{
+                    String targetUrl = String.format(
+                            "https://applink.feishu.cn/client/web_url/open?app_id=" + config.getAppId() + "&url=%s",
+                            URLEncoder.encode(
+                                    //测算基本信息页面
+                                    String.format(
+                                            "https://yc.xajuzi.com/cost/calculation?approvalNo=%s",
+                                            approvalNo
+                                    ),
+                                    StandardCharsets.UTF_8.toString()
+                            )
+                    );
+                    response.sendRedirect(targetUrl);
+                }
             }else {
                 String roleKey = roleKeys.get(0);
                 //配方确认
