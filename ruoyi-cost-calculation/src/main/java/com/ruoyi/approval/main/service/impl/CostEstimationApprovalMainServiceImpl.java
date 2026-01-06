@@ -199,7 +199,7 @@ public class CostEstimationApprovalMainServiceImpl extends FlowServiceFactory im
     }
 
     /**
-     * 查询成本测算审批主列表
+     * 查询成本测算审批主列表新
      *
      * @param costEstimationApprovalMain 成本测算审批
      * @return 成本测算审批
@@ -239,14 +239,21 @@ public class CostEstimationApprovalMainServiceImpl extends FlowServiceFactory im
             } else {
                 // 流程已结束或不存在活跃任务
                 main.setTaskId(null);
-                main.setFlag("1");  // 流程结束，无审批权限
+                // 流程结束，无审批权限
+                main.setFlag("1");
                 log.debug("流程已结束或无活跃任务，用户不具备审批权限，审批ID: {}", approvalId);
             }
         }
         return list;
     }
 
-
+    /**
+     * 查询成本测算审批主列表旧
+     *
+     * @param costEstimationApprovalMain 成本测算审批
+     * @return 成本测算审批
+     */
+    @Override
     public List<CostEstimationApprovalMain> selectCostEstimationApprovalMainList(CostEstimationApprovalMain costEstimationApprovalMain) {
         String isManagerTmp = "false";
         String pmcaiwuStr = "";
@@ -533,7 +540,150 @@ public class CostEstimationApprovalMainServiceImpl extends FlowServiceFactory im
         return list;
     }
 
+    public List<Map<String, Object>> selectCostEstimationApprovalcbReportNew(Map<String, Object> map) {
 
+        BaseEntity baseEntity = new BaseEntity();
+
+        StringBuffer sqlStr = new StringBuffer();
+        List<SysRole> sysRoleList = SecurityUtils.getLoginUser().getUser().getRoles();
+        List<String> roleKeyList = sysRoleList.stream()
+                .flatMap(s -> Arrays.stream(s.getRoleKey().split(","))).collect(Collectors.toList());
+        if (roleKeyList.contains("admin") || roleKeyList.contains("systemManager") || roleKeyList.contains("cost_result") || roleKeyList.contains("product_leader")) {
+            map.put("username", "");
+        } else {
+            map.put("username", SecurityUtils.getUsername());
+        }
+        List<SysUser> sysUsers = sysUserMapper.selectSelfSonListByUserId(SecurityUtils.getUserId());
+
+        //拼接权限SQL
+        for (SysUser sysUser : sysUsers) {
+            sqlStr.append(" OR FIND_IN_SET('" + sysUser.getUserName() + "', concat(b1.def16Name,',',b1.def18LoginName,',',b1.def20LoginName,',',b1.def22LoginName,',',b1.def24LoginName)) ");
+        }
+        map.put("sqlStr", sqlStr);
+
+        baseEntity.getParams().putAll(map);
+
+        if (!Boolean.TRUE.equals(map.get("noPage"))) {
+            startPage();
+        }
+        List<Map<String, Object>> list = costEstimationApprovalMainMapper.selectCostEstimationApprovalcbReport(baseEntity);
+
+        //循环查询出产品对应的附件图片
+        for (Map<String, Object> map1 : list) {
+            if (map1.get("productId") == null || "".equals(map1.get("productId").toString())) {
+                System.err.println(map1);
+            }
+            Long productId = Long.parseLong(map1.get("productId").toString());
+            List<Map<String, Object>> costEstimationProduct = costEstimationProductMapper.selectCostEstimationProductFileById(productId);
+            if (costEstimationProduct != null) {
+                map1.put("def14", costEstimationProduct);
+            } else {
+                map1.put("def14", new ApprovalProcessVo());
+            }
+        }
+
+
+        // 零售价
+        boolean priceRoles = roleKeyList.contains("admin") || roleKeyList.contains("systemManager") || roleKeyList.contains("pm") || roleKeyList.contains("pm_leader") || roleKeyList.contains("product_leader") || roleKeyList.contains("yumi") | roleKeyList.contains("sj_cost_result") || roleKeyList.contains("cost_result");
+        //预估成本
+        boolean costRoles = roleKeyList.contains("admin") || roleKeyList.contains("systemManager") || roleKeyList.contains("pm_leader") || roleKeyList.contains("product_leader") || roleKeyList.contains("yumi") | roleKeyList.contains("sj_cost_result") || roleKeyList.contains("cost_result");
+        // 测算结果
+        boolean resultRoles = roleKeyList.contains("admin") || roleKeyList.contains("systemManager") || roleKeyList.contains("product_leader") || roleKeyList.contains("yumi") || roleKeyList.contains("sj_cost_result") || roleKeyList.contains("cost_result");
+        // 配方确认不需要包材图
+        boolean formulaRoles = roleKeyList.contains("sj_cost_formula") || roleKeyList.contains("cost_formula");
+        // 配方确认
+        boolean formulaUsers = roleKeyList.contains("admin") || roleKeyList.contains("systemManager") || roleKeyList.contains("pm") || roleKeyList.contains("pm_leader") || roleKeyList.contains("sj_cost_result") || roleKeyList.contains("cost_result") || roleKeyList.contains("sj_cost_formula") || roleKeyList.contains("cost_formula");
+        // 内包材
+        boolean inpackUsers = roleKeyList.contains("admin") || roleKeyList.contains("systemManager") || roleKeyList.contains("pm") || roleKeyList.contains("pm_leader") || roleKeyList.contains("sj_cost_result") || roleKeyList.contains("cost_result") || roleKeyList.contains("sj_in_pack_quotation") || roleKeyList.contains("in_pack_quotation");
+        // 外包材
+        boolean outpackUsers = roleKeyList.contains("admin") || roleKeyList.contains("systemManager") || roleKeyList.contains("pm") || roleKeyList.contains("pm_leader") || roleKeyList.contains("sj_cost_result") || roleKeyList.contains("cost_result") || roleKeyList.contains("cost_out_pack_quotation") || roleKeyList.contains("sj_cost_out_pack_quotation");
+        // 工时
+        boolean hoursUsers = roleKeyList.contains("admin") || roleKeyList.contains("systemManager") || roleKeyList.contains("pm") || roleKeyList.contains("pm_leader") || roleKeyList.contains("sj_cost_result") || roleKeyList.contains("cost_result") || roleKeyList.contains("sj_cost_production_hours") || roleKeyList.contains("cost_production_hours");
+
+        // 预估成本（开发阶段）和 备注权限
+        boolean hasEstimatedCostDev = roleKeyList.contains("admin") || roleKeyList.contains("yumi") || roleKeyList.contains("cfo") || roleKeyList.contains("systemManager") || roleKeyList.contains("financialanalysismanager");
+
+
+        //包材信息置空
+        for (Map<String, Object> map1 : list) {
+            // 零售价
+            if (!priceRoles) {
+                map1.put("def9", "");
+            }
+            // 预估成本
+            if (!costRoles) {
+                map1.put("def13", "");
+            }
+            // 预估成本（开发阶段）和 备注权限
+            if (!hasEstimatedCostDev) {
+                map1.put("estimatedCostDev", "");
+                map1.put("estimatedCostDevRemark", "");
+            }
+
+            // 测算结果
+            if (!resultRoles) {
+                map1.put("def25", "");
+                map1.put("def26", "");
+                map1.put("def27", "");
+                map1.put("def28", "");
+                map1.put("def29", "");
+                map1.put("def30", "");
+                map1.put("def31", "");
+                map1.put("def32", "");
+                map1.put("def33", "");
+                map1.put("def34", "");
+                map1.put("def35", "");
+                map1.put("def36", "");
+                map1.put("def37", "");
+                map1.put("def38", "");
+                map1.put("def39", "");
+            }
+
+            //配方确认不需要包材图
+            if (formulaRoles) {
+                map1.put("def14", new ArrayList<>());
+            }
+
+            //配方确认
+            if (!formulaUsers) {
+                map1.put("def17", "");
+                map1.put("def18", "");
+            }
+
+            //内包材
+            if (!inpackUsers) {
+                map1.put("def19", "");
+                map1.put("def20", "");
+            }
+
+            //外包材
+            if (!outpackUsers) {
+                map1.put("def21", "");
+                map1.put("def22", "");
+            }
+
+            //工时
+            if (!hoursUsers) {
+                map1.put("def23", "");
+                map1.put("def24", "");
+            }
+            BigDecimal cost = safeBigDecimal(map1.get("def13"));
+            BigDecimal expensenRatio = safeBigDecimal(map1.get("expensenRatio"));
+            BigDecimal laborRatio = safeBigDecimal(map1.get("laborRatio"));
+            BigDecimal packagingRatio = safeBigDecimal(map1.get("packagingRatio"));
+            BigDecimal expensenValue = cost.multiply(expensenRatio);
+            BigDecimal laborValue = cost.multiply(laborRatio);
+            BigDecimal packagingValue = cost.multiply(packagingRatio);
+            map1.put("expensenValue", expensenValue);
+            map1.put("laborValue", laborValue);
+            map1.put("packagingValue", packagingValue);
+        }
+
+        return list;
+    }
+
+
+    @Override
     public List<Map<String, Object>> selectCostEstimationApprovalcbReport(Map<String, Object> map) {
 
         BaseEntity baseEntity = new BaseEntity();
@@ -751,7 +901,7 @@ public class CostEstimationApprovalMainServiceImpl extends FlowServiceFactory im
         long newId = IdGenerator.generateTimestampWithRandom(4);
 
 
-        if (costEstimationApprovalMain.getHasSecond().equals("0")) {
+        if ("0".equals(costEstimationApprovalMain.getHasSecond())) {
             String value = "";
             //1、获取提交需求时间
             Date createTime = DateUtils.getNowDate();

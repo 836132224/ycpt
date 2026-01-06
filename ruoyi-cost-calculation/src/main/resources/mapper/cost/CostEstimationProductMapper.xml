@@ -492,6 +492,26 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
                 else expense_ratio
             </trim>
 
+            <!-- 预估成本（开发阶段） -->
+            <trim prefix="estimated_cost_dev = case" suffix="end,">
+                <foreach collection="list" item="item">
+                    <if test="item.estimatedCostDev != null and item.estimatedCostDev != ''">
+                        when id = #{item.id} then #{item.estimatedCostDev}
+                    </if>
+                </foreach>
+                else estimated_cost_dev
+            </trim>
+
+            <!-- 预估成本（开发阶段）_备注 -->
+            <trim prefix="estimated_cost_dev_remark = case" suffix="end,">
+                <foreach collection="list" item="item">
+                    <if test="item.estimatedCostDevRemark != null and item.estimatedCostDevRemark != ''">
+                        when id = #{item.id} then #{item.estimatedCostDevRemark}
+                    </if>
+                </foreach>
+                else estimated_cost_dev_remark
+            </trim>
+
             <!-- 预留字段2 -->
             <trim prefix="def2 = case" suffix="end,">
                 <foreach collection="list" item="item">
