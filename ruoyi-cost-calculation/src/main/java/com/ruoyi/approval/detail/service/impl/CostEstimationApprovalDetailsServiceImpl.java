@@ -185,6 +185,20 @@ public class CostEstimationApprovalDetailsServiceImpl implements ICostEstimation
                     }
                 }
 
+                if (StringUtils.isNotEmpty(costEstimationApprovalDetails.getEstimatedCostDev())) {
+                    //预估成本(开发阶段)
+                    product.setEstimatedCostDev(costEstimationApprovalDetails.getEstimatedCostDev());
+                    hasProductUpdate = true;
+                    logger.debug("预估成本(开发阶段)：{}", costEstimationApprovalDetails.getEstimatedCostDev());
+                }
+
+                if (StringUtils.isNotEmpty(costEstimationApprovalDetails.getEstimatedCostDevRemark())) {
+                    //预估成本(开发阶段)备注
+                    product.setEstimatedCostDevRemark(costEstimationApprovalDetails.getEstimatedCostDevRemark());
+                    hasProductUpdate = true;
+                    logger.debug("预估成本(开发阶段)备注：{}", costEstimationApprovalDetails.getEstimatedCostDevRemark());
+                }
+
                 // 如果有字段需要更新，则执行产品表更新
                 if (hasProductUpdate) {
                     product.setUpdateTime(nowDate);
@@ -296,6 +310,21 @@ public class CostEstimationApprovalDetailsServiceImpl implements ICostEstimation
                         } catch (NumberFormatException e) {
                             logger.warn("产品ID {} 的预估成本格式错误: {}", detail.getProductId(), detail.getDef5());
                         }
+                    }
+
+
+                    if (StringUtils.isNotEmpty(detail.getEstimatedCostDev())) {
+                        //预估成本(开发阶段)
+                        product.setEstimatedCostDev(detail.getEstimatedCostDev());
+                        hasUpdate = true;
+                        logger.debug("预估成本(开发阶段)：{}", detail.getEstimatedCostDev());
+                    }
+
+                    if (StringUtils.isNotEmpty(detail.getEstimatedCostDevRemark())) {
+                        //预估成本(开发阶段)备注
+                        product.setEstimatedCostDevRemark(detail.getEstimatedCostDevRemark());
+                        hasUpdate = true;
+                        logger.debug("预估成本(开发阶段)备注：{}", detail.getEstimatedCostDevRemark());
                     }
 
                     if (hasUpdate) {
