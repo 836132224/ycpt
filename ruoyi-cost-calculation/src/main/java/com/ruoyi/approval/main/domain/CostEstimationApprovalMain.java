@@ -129,9 +129,6 @@ public class CostEstimationApprovalMain extends BaseEntity {
 
     private List<InstanceNode> instanceDetails;
 
-    //角色查询传参
-    private String roleParams;
-
 
     @Override
     public String toString() {
