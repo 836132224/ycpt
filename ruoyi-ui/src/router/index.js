@@ -121,6 +121,21 @@ export const dynamicRoutes = [{
     }]
   },
   {
+    path: '/cost/approval-item',
+    component: Layout,
+    hidden: true,
+    permissions: ['approval:main:list'],
+    children: [{
+      path: 'approval/:approvalNo([a-zA-Z0-9-]+)',
+      component: () => import('@/views/cost/approvalList/approvalItem.vue'),
+      name: 'ApprovalItem',
+      meta: {
+        title: '审批详情',
+        activeMenu: '/cost/approvalList'
+      }
+    }]
+  },
+  {
     path: '/system/user-auth',
     component: Layout,
     hidden: true,

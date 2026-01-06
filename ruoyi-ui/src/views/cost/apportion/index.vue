@@ -20,9 +20,11 @@
       :isApproval="true">
       <template #tableColumn="{ outerRow }">
         <!-- flag 通用判断审批权限 0有 1没有   v-if="outerRow.hasSecond != 1 && outerRow.approvalStatus == 0 && outerRow.flag == 0"-->
-        <el-button link type="primary" @click="handleToPage(outerRow, 'approval')">审批</el-button>
+        <el-button link type="primary" @click="handleToPage(outerRow, 'approval')"
+          v-if="outerRow.hasSecond != 1 && outerRow.approvalStatus == 0 && outerRow.flag == 0">审批</el-button>
         <!--    v-if="outerRow.hasSecond != 1" -->
-        <el-button link type="primary" @click="handleToPage(outerRow, 'view')">查看</el-button>
+        <el-button link type="primary" @click="handleToPage(outerRow, 'view')"
+          v-if="outerRow.hasSecond != 1">查看</el-button>
       </template>
     </calculationTable>
   </div>

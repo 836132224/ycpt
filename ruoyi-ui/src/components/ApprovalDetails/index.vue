@@ -34,7 +34,7 @@
                 </el-form>
                 <el-row :gutter="20" style="width: 100%;margin-top: 20px;">
                   <el-col :span="1.5" style="margin-bottom: 10px;">
-                    <el-button type="success" style="margin-left: 10px;" @click="handleComplete">通过</el-button>
+                    <el-button type="success" style="margin-left: 10px;" @click="handleTransmit">通过</el-button>
                   </el-col>
                   <el-col :span="1.5" style="margin-bottom: 10px;">
                     <el-tooltip class="box-item" effect="customized" content="加签人审批完需要再次审批" placement="top">
@@ -145,7 +145,8 @@ import { watch } from "vue"
 const { proxy } = getCurrentInstance()
 const appStore = useAppStore()
 const pageType = defineModel('pageType', { type: String, default: () => ('approval') });
-const approvalInfo = defineModel('approvalInfo', { type: Object, default: () => ({}) });
+// const approvalInfo = defineModel('approvalInfo', { type: Object, default: () => ({}) });
+const emit = defineEmits(['transmit'])
 const openDialog = ref(false)
 const currentList = ref([])
 const activeName = ref('first')
@@ -167,16 +168,14 @@ const approvalForm = ref({
   vars: "",
 })
 const detailList = ref([])
-watch(() => approvalInfo.value, (newVal) => {
-  if (newVal) {
-    console.log(newVal);
-    approvalForm.value.procInsId = newVal.approvalId
-    approvalForm.value.taskId = newVal.taskId
-    if (newVal.approvalId) {
-      getApprovalDetail(newVal.approvalId)
-    }
-  }
-}, { immediate: true, deep: true })
+// watch(() => approvalInfo.value, (newVal) => {
+//   if (newVal) {
+
+//     // if (newVal.approvalId) {
+//     //   getApprovalDetail(newVal.approvalId)
+//     // }
+//   }
+// }, { immediate: true, deep: true })
 
 const approveTypeTag = (val) => {
   switch (val) {
@@ -215,7 +214,6 @@ function getApprovalDetail (val) {
           icon: item.endTime ? 'Check' : 'MoreFilled'
         }
       }).reverse()
-
     }
   })
 }
@@ -310,8 +308,9 @@ function confirmReturnBtn () {
     openReturnDialog.value = false;
   })
 }
-function handleComplete () {
-  console.log(approvalForm.value);
+function handleComplete (formVal) {
+  approvalForm.value.procInsId = formVal.approvalId
+  approvalForm.value.taskId = formVal.taskId
   const queryParams = {
     comment: approvalForm.value.comment,
     copyUserIds: approvalForm.value.copyUser.length ? approvalForm.value.copyUser.map(user => user.userId).join(',') : '',
@@ -322,14 +321,12 @@ function handleComplete () {
     vars: approvalForm.value.vars
   }
   console.log(queryParams);
-
   completeForm(queryParams).then(res => {
     if (res.code === 200) {
       proxy.$message({
         message: '通过成功',
         type: 'success'
       })
-      proxy.$emit('refreshList')
     }
   })
 }
@@ -376,6 +373,14 @@ function handleRejectBtn () {
     loadingSubmit.value = false
   })
 }
+
+function handleTransmit () {
+  emit('transmit')
+}
+
+defineExpose({
+  handleComplete,
+})
 </script>
 
 <style lang='scss' scoped>

@@ -69,3 +69,12 @@ export function zyxApproval(data) {
     data: data
   })
 }
+
+//approval/details/editBatch 更新详情
+export function getApprovalDetails(data) {
+  return request({
+    url: '/approval/details/editBatch',
+    method: 'put',
+    data: data
+  })
+}
