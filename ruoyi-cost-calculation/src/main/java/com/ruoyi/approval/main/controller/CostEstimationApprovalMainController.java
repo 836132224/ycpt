@@ -182,12 +182,12 @@ public class CostEstimationApprovalMainController extends BaseController {
                 );
                 log.debug("准备重定向到: {}", targetUrl);
                 response.sendRedirect(targetUrl);
-            } else if (roleKeys.contains("financialanalysismanager") || roleKeys.contains("cfo")) {
-                log.info("财务分析主管或cfo");
+            } else if (roleKeys.contains("financialanalysismanager")) {
+                log.info("财务分析主管");
                 //根据审批编号查询审批主数据
                 String approvalCode = costEstimationApprovalMainService.selectCostEstimationApprovalMainByApprovalNo(approvalNo);
                 // 财务分析主管跳转结果测算页面
-                if (config.getApprovalCodeNew().equals(approvalCode)) {
+                if (config.getApprovalCodeNew().equals(approvalCode) ) {
                     // 4. 构建重定向URL（双层编码确保飞书URL安全）
                     String targetUrl = String.format(
                             "https://applink.feishu.cn/client/web_url/open?app_id=" + config.getAppId() + "&url=%s",
@@ -215,8 +215,20 @@ public class CostEstimationApprovalMainController extends BaseController {
                     log.debug("准备重定向到: {}", targetUrl);
                     response.sendRedirect(targetUrl);
                 }
-
-            } else {
+            }else if(roleKeys.contains("cost_financial_manager") || roleKeys.contains("cost_financial_cfo")){
+                log.info("CFO、财务管理部经理");
+                String targetUrl = String.format(
+                        "https://applink.feishu.cn/client/web_url/open?app_id=" + config.getAppId() + "&url=%s",
+                        URLEncoder.encode(
+                                String.format(
+                                        "https://yc.xajuzi.com/cost/resultprice?approvalNo=%s",
+                                        approvalNo
+                                ),
+                                StandardCharsets.UTF_8.toString()
+                        )
+                );
+                response.sendRedirect(targetUrl);
+            }else {
                 String roleKey = roleKeys.get(0);
                 //配方确认
                 if (roleKey.equals("cost_formula") || roleKey.equals("sj_cost_formula")) {
