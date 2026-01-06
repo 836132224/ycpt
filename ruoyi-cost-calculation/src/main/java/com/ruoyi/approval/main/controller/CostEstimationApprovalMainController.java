@@ -806,6 +806,12 @@ public class CostEstimationApprovalMainController extends BaseController {
         }
     }
 
+    @PutMapping("/updateStatus")
+    @Log(title = "根据流程ID修改流程状态", businessType = BusinessType.UPDATE)
+    public AjaxResult updateStatus(String approvalId ,String status) {
+        return toAjax(costEstimationApprovalMainService.updateStatus(approvalId,status));
+    }
+
     @PostMapping("/sendMsg")
     @Anonymous
     public AjaxResult sendMsg() {

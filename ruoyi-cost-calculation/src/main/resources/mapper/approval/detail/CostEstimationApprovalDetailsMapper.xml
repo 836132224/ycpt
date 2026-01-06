@@ -254,7 +254,7 @@
             </choose>,
             #{item.productShotName}, #{item.productName}, #{item.specs},#{item.baseUnit}, #{item.msrp},
             #{item.msrpRange}, #{item.productGrade}, #{item.mainControlChannel}, #{item.expectedTime},
-            #{item.estimatedCost}, #{item.subject}, #{item.scene},)
+            #{item.estimatedCost}, #{item.subject}, #{item.scene})
         </foreach>
     </insert>
 

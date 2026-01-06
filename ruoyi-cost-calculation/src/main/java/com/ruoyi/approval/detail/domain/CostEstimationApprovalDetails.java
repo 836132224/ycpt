@@ -29,12 +29,14 @@ public class CostEstimationApprovalDetails extends BaseEntity {
      * 审批主表主键ID（外键）
      */
     @Excel(name = "审批主表主键ID", readConverterExp = "外=键")
+    @JsonFormat(shape = JsonFormat.Shape.STRING)
     private Long approvalId;
 
     /**
      * 产品信息表ID（外键）
      */
     @Excel(name = "产品信息表ID", readConverterExp = "外=键")
+    @JsonFormat(shape = JsonFormat.Shape.STRING)
     private Long productId;
 
     private String productIds;

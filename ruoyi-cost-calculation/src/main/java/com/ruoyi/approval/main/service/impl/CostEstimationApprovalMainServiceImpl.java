@@ -1,5 +1,6 @@
 package com.ruoyi.approval.main.service.impl;
 
+import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.core.util.IdUtil;
 import com.alibaba.fastjson2.JSON;
 import com.alibaba.fastjson2.JSONArray;
@@ -200,8 +201,8 @@ public class CostEstimationApprovalMainServiceImpl extends FlowServiceFactory im
     /**
      * 查询成本测算审批主列表
      *
-     * @param costEstimationApprovalMain 成本测算审批主
-     * @return 成本测算审批主
+     * @param costEstimationApprovalMain 成本测算审批
+     * @return 成本测算审批
      */
     @Override
     public List<CostEstimationApprovalMain> selectCostEstimationApprovalMainListNew(CostEstimationApprovalMain costEstimationApprovalMain) {
@@ -212,7 +213,7 @@ public class CostEstimationApprovalMainServiceImpl extends FlowServiceFactory im
         for (CostEstimationApprovalMain main : list) {
             String approvalId = main.getApprovalId();
             WfCurrentTaskInfo wfCurrentTaskInfo = wfTaskService.getCurrentTaskByProcessInstanceId(approvalId);
-            // 步骤5：设置任务ID和审批权限标识
+            // 设置任务ID和审批权限标识
             if (wfCurrentTaskInfo != null) {
                 // 流程处于活跃状态，设置当前任务ID
                 main.setTaskId(wfCurrentTaskInfo.getTaskId());
@@ -4910,4 +4911,17 @@ public class CostEstimationApprovalMainServiceImpl extends FlowServiceFactory im
         }
     }
 
+    @Override
+    public int updateStatus(String approvalId, String status) {
+        CostEstimationApprovalMain main = new CostEstimationApprovalMain();
+        main.setApprovalId(approvalId);
+        //根据不同状态修改表状态，当前通过为最后一节点状态变为已通过
+        List<Task> activeTasks = taskService.createTaskQuery().processInstanceId(approvalId).
+                active().list();
+        if ("0".equals(status) && CollectionUtil.isEmpty(activeTasks)) {
+            status = "1";
+        }
+        main.setApprovalStatus(status);
+        return costEstimationApprovalMainMapper.updateStatusByInstanceCode(main);
+    }
 }
