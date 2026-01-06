@@ -23,6 +23,7 @@
         <result property="def4"    column="def4"    />
         <result property="def5"    column="def5"    />
         <result property="nickName"    column="nickName"    />
+        <result property="version"    column="version"    />
     </resultMap>
 
     <resultMap id="CostEstimationApprovalMainDetailsResult" type="CostEstimationApprovalMain"
@@ -94,6 +95,7 @@
         cost_estimation_approval_main.def3,
         cost_estimation_approval_main.def4,
         cost_estimation_approval_main.def5,
+        cost_estimation_approval_main.version,
         COALESCE(task_summary.approval_openId,'') as openIds
         from
         cost_estimation_approval_main cost_estimation_approval_main
@@ -129,7 +131,8 @@
         main.def2,
         main.def3,
         main.def4,
-        main.def5
+        main.def5,
+        main.version
         from
         cost_estimation_approval_main main
     </sql>
@@ -154,7 +157,7 @@
             ${params.dataSourceAlias}
         </if>
         act_hi_identitylink ahi ON main.approval_id=ahi.PROC_INST_ID_
-        <where>main.del_flag = 0
+        <where>main.del_flag = 0 and main.version='1'
             <if test="approvalId != null  and approvalId != ''">and main.approval_id = #{approvalId}</if>
             <if test="approvalNo != null  and approvalNo != ''">and main.approval_no = #{approvalNo}</if>
             <if test="subject != null  and subject != ''">and main.subject = #{subject}</if>
@@ -189,6 +192,7 @@
         sys_dept d ON u.dept_id = d.dept_id AND d.del_flag = '0'
         <where>
             1=1
+            and cost_estimation_approval_main.version='0'
             and cost_estimation_approval_main.del_flag = 0
             <!-- 对于approvalStatus=3的数据，只有创建人才能查看
             <if test="approvalStatus == null or approvalStatus == ''">
@@ -852,6 +856,7 @@
         ceam.def3,
         ceam.def4,
         ceam.def5,
+        ceam.version,
         b.nick_name
         from
         cost_estimation_approval_main ceam
@@ -897,6 +902,7 @@
             <if test="def3 != null and def3 != ''">def3,</if>
             <if test="def4 != null and def4 != ''">def4,</if>
             <if test="def5 != null and def5 != ''">def5,</if>
+            <if test="version != null and version != ''">version,</if>
         </trim>
         <trim prefix="values (" suffix=")" suffixOverrides=",">
             <if test="id != null">#{id},</if>
@@ -915,6 +921,7 @@
             <if test="def3 != null and def3 != ''">#{def3},</if>
             <if test="def4 != null and def4 != ''">#{def4},</if>
             <if test="def5 != null and def5 != ''">#{def5},</if>
+            <if test="version != null and version != ''">#{version},</if>
         </trim>
     </insert>
 
@@ -936,6 +943,7 @@
             <if test="def3 != null and def3 != ''">def3 = #{def3},</if>
             <if test="def4 != null and def4 != ''">def4 = #{def4},</if>
             <if test="def5 != null and def5 != ''">def5 = #{def5},</if>
+            <if test="version != null and version != ''">version = #{version},</if>
         </trim>
         where id = #{id}
     </update>
