@@ -10,7 +10,7 @@
         <pane :size="pageType == 'approval' ? 25 : 0">
           <el-col>
             <el-tabs v-model="activeName" type="card" class="demo-tabs">
-              <el-tab-pane label="操作" name="first">
+              <el-tab-pane label="操作" name="first" v-if="approvalInfo.flag == 0">
                 <el-form :model="approvalForm" label-width="auto">
                   <el-form-item label="审批意见">
                     <el-input v-model="approvalForm.comment" type="textarea" :autosize="{ minRows: 5, maxRows: 5 }" />
@@ -151,13 +151,14 @@ const pageType = defineModel('pageType', { type: String, default: () => ('approv
 const emit = defineEmits(['transmit'])
 const openDialog = ref(false)
 const currentList = ref([])
-const activeName = ref('first')
+// const activeName = ref('first')
 const title = ref("")
 const returnTaskList = ref([])
 const openReturnDialog = ref(false)
 const rejectVisible = ref(false)
 const loadingSubmit = ref(false)
 const dateType = ref("single")
+const approvalInfo = ref({})
 const approvalForm = ref({
   nextUser: [],
   copyUser: [],
@@ -170,6 +171,7 @@ const approvalForm = ref({
   vars: "",
 })
 const detailList = ref([])
+const activeName = computed(() => approvalInfo.value.flag == 0 ? 'first' : 'second')
 // watch(() => approvalInfo.value, (newVal) => {
 //   if (newVal) {
 
@@ -201,15 +203,16 @@ const commentType = (val) => {
     case '7': return '撤回'
   }
 }
-function handleOpenUser (formVal, type) {
+function handleOpenUser (type) {
   dateType.value = type
   openDialog.value = true
-  title.value = "指定审批人"
+  title.value = "选择用户"
+}
+function getApprovalList (formVal) {
+  console.log(approvalInfo.value);
   approvalForm.value.procInsId = formVal.approvalId
   approvalForm.value.taskId = formVal.taskId
-}
-function getApprovalList (val) {
-  getdetail({ procInsId: val }).then(res => {
+  getdetail({ procInsId: approvalForm.value.procInsId }).then(res => {
     if (res.code === 200) {
       detailList.value = res.data.map(item => {
         return {
@@ -312,9 +315,7 @@ function confirmReturnBtn () {
     openReturnDialog.value = false;
   })
 }
-function handleComplete (formVal) {
-  approvalForm.value.procInsId = formVal.approvalId
-  approvalForm.value.taskId = formVal.taskId
+function handleComplete () {
   const queryParams = {
     comment: approvalForm.value.comment,
     copyUserIds: approvalForm.value.copyUser.length ? approvalForm.value.copyUser.map(user => user.userId).join(',') : '',
@@ -334,9 +335,7 @@ function handleComplete (formVal) {
     }
   })
 }
-function handleReturn (formVal) {
-  approvalForm.value.procInsId = formVal.approvalId
-  approvalForm.value.taskId = formVal.taskId
+function handleReturn () {
   const queryParams = {
     comment: approvalForm.value.comment,
     copyUserIds: approvalForm.value.copyUser.length ? approvalForm.value.copyUser.map(user => user.userId).join(',') : '',
@@ -353,9 +352,7 @@ function handleReturn (formVal) {
     openReturnDialog.value = true;
   })
 }
-function handleReject (formVal) {
-  approvalForm.value.procInsId = formVal.approvalId
-  approvalForm.value.taskId = formVal.taskId
+function handleReject () {
   rejectVisible.value = true
 }
 function handleRejectBtn () {
@@ -386,25 +383,23 @@ function handleTransmit (type) {
   emit('transmit', type)
 }
 
-function handleSubmit (formVal, type) {
+function handleSubmit (type) {
   switch (type) {
     case 'pass':
-      handleComplete(formVal)
+      handleComplete(type)
       break;
     case 'return':
-      handleReturn(formVal)
+      handleReturn(type)
       break;
     case 'reject':
-      handleReject(formVal)
+      handleReject(type)
       break;
     case 'transmit':
-      handleOpenUser(formVal, type)
+      handleOpenUser(type)
       break;
     default:
       break;
   }
-
-
 }
 
 

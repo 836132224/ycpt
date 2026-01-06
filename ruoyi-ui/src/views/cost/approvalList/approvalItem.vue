@@ -39,18 +39,18 @@
                 <div v-if="mainItem.scene != 2" v-hasPermi="['cost:yumi:mainItemInfo']">
                   <el-row :gutter="20">
                     <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin-bottom: 10px;">
-                      <el-form-item label="预估成本" prop="estimatedCost">
+                      <el-form-item label="预估成本" prop="def5">
                         <div class="form-content">
-                          <el-input type="number" v-model.trim="mainItem.estimatedCost" style="width: 60%;">
+                          <el-input type="number" v-model.trim="mainItem.def5" style="width: 60%;">
                             <template #append>元</template>
                           </el-input>
                         </div>
                       </el-form-item>
                     </el-col>
                     <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin-bottom: 10px;">
-                      <el-form-item label="原材料成本占比" prop="expenseRatio">
+                      <el-form-item label="原材料成本占比" prop="def4">
                         <div class="form-content">
-                          <el-input v-model.trim="mainItem.expenseRatio" style="width: 60%;">
+                          <el-input v-model.trim="mainItem.def4" style="width: 60%;">
                             <template #append>%</template>
                           </el-input>
                         </div>
@@ -59,14 +59,14 @@
                     <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin-bottom: 10px;">
                       <el-form-item label="原材料成本上限">
                         <div class="form-content">
-                          {{ (mainItem.estimatedCost * mainItem.expenseRatio / 100).toFixed(2) }} 元
+                          {{ (mainItem.def5 * mainItem.def4 / 100).toFixed(2) }} 元
                         </div>
                       </el-form-item>
                     </el-col>
                     <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin-bottom: 10px;">
-                      <el-form-item label="包材成本占比" prop="packagingRatio">
+                      <el-form-item label="包材成本占比" prop="def2">
                         <div class="form-content">
-                          <el-input v-model.trim="mainItem.packagingRatio" style="width: 60%;">
+                          <el-input v-model.trim="mainItem.def2" style="width: 60%;">
                             <template #append>%</template>
                           </el-input>
                         </div>
@@ -75,14 +75,14 @@
                     <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin-bottom: 10px;">
                       <el-form-item label="包材成本上限">
                         <div class="form-content">
-                          {{ (mainItem.estimatedCost * mainItem.packagingRatio / 100).toFixed(2) }} 元
+                          {{ (mainItem.def5 * mainItem.def2 / 100).toFixed(2) }} 元
                         </div>
                       </el-form-item>
                     </el-col>
                     <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin-bottom: 10px;">
-                      <el-form-item label="工费成本占比" prop="laborRatio">
+                      <el-form-item label="工费成本占比" prop="def3">
                         <div class="form-content">
-                          <el-input v-model.trim="mainItem.laborRatio" style="width: 60%;">
+                          <el-input v-model.trim="mainItem.def3" style="width: 60%;">
                             <template #append>%</template>
                           </el-input>
                         </div>
@@ -90,7 +90,7 @@
                     </el-col>
                     <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin-bottom: 10px;">
                       <el-form-item label="工费成本上限">
-                        {{ (mainItem.estimatedCost * mainItem.laborRatio / 100).toFixed(2) }} 元
+                        {{ (mainItem.def5 * mainItem.def3 / 100).toFixed(2) }} 元
                       </el-form-item>
                     </el-col>
                   </el-row>
@@ -427,7 +427,7 @@ async function getInfo () {
         item.laborRatio = Number((item.laborRatio * 100 || 0).toFixed(2));
       });
       isTrue.value = mainItemInfo.value.costEstimationApprovalDetailsList.every((item) => item.expenseRatio + item.packagingRatio + item.laborRatio == 100);
-      approvalDetailsRef.value?.getApprovalList(mainItemInfo.value.approvalId)
+      approvalDetailsRef.value?.getApprovalList(mainItemInfo.value)
       loading.value = false;
     })
     .catch((err) => {
@@ -540,9 +540,12 @@ function handleConfirm () {
     proxy.$message.error("请选择历史成本参考");
     return;
   }
-  mainItemInfo.value.costEstimationApprovalDetailsList[currentIndex.value].laborRatio = Number((selection.value.laborCostRatio * 100).toFixed(2));
-  mainItemInfo.value.costEstimationApprovalDetailsList[currentIndex.value].expenseRatio = Number((selection.value.materialCostRatio * 100).toFixed(2));
-  mainItemInfo.value.costEstimationApprovalDetailsList[currentIndex.value].packagingRatio = Number((selection.value.packagingCostRatio * 100).toFixed(2));
+  // 工费
+  mainItemInfo.value.costEstimationApprovalDetailsList[currentIndex.value].def3 = Number((selection.value.laborCostRatio * 100).toFixed(2));
+  // 原材料
+  mainItemInfo.value.costEstimationApprovalDetailsList[currentIndex.value].def4 = Number((selection.value.materialCostRatio * 100).toFixed(2));
+  // 包材
+  mainItemInfo.value.costEstimationApprovalDetailsList[currentIndex.value].def2 = Number((selection.value.packagingCostRatio * 100).toFixed(2));
   tableVisible.value = false;
 }
 function handleOpenDialogResolve () {
@@ -805,7 +808,6 @@ function initCalculatedFields (item) {
 
 // function toadd () { }
 async function handleTransmit (type) {
-  let queryParams = null
   // 配方确认
   if (checkRole(['sj_cost_formula', 'cost_formula'])) {
     const allProductChecked = mainItemInfo.value.costEstimationApprovalDetailsList.every(item =>
@@ -816,14 +818,14 @@ async function handleTransmit (type) {
       proxy.$modal.msgError("请先确认配方");
       return;
     }
-    queryParams = mainItemInfo.value.costEstimationApprovalDetailsList.map(mainItem => {
+    let queryParams = mainItemInfo.value.costEstimationApprovalDetailsList.map(mainItem => {
       return {
         id: mainItem.id,
         recipeStatus: mainItem.recipeStatus,
         recipeResion: mainItem.recipeResion,
       }
     })
-    if (queryParams) {
+    if (queryParams && queryParams.length > 0) {
       console.log(queryParams, 'rrrrrrrrrrrrrrrrr');
       putApprovalDetails(queryParams).then(res => {
         proxy.$modal.msgSuccess("操作成功");
@@ -838,13 +840,13 @@ async function handleTransmit (type) {
       proxy.$modal.msgError("请先确认生产工时");
       return;
     }
-    queryParams = mainItemInfo.value.costEstimationApprovalDetailsList.map(mainItem => {
+    let queryParams = mainItemInfo.value.costEstimationApprovalDetailsList.map(mainItem => {
       return {
         id: mainItem.id,
         productionHoursStatus: mainItem.productionHoursStatus,
       }
     })
-    if (queryParams) {
+    if (queryParams && queryParams.length > 0) {
       console.log(queryParams, 'rrrrrrrrrrrrrrrrr');
       putApprovalDetails(queryParams).then(res => {
         proxy.$modal.msgSuccess("操作成功");
@@ -867,7 +869,7 @@ async function handleTransmit (type) {
       return;
     }
   }
-  // 内包材
+  // 外包材
   if (checkRole(['sj_cost_out_pack_quotation', 'cost_out_pack_quotation'])) {
     const checks = await Promise.all(
       mainItemInfo.value.costEstimationApprovalDetailsList.map(async item => {
@@ -882,12 +884,71 @@ async function handleTransmit (type) {
       return;
     }
   }
+  if (checkRole(['yumi'])) {
+    if (mainItemInfo.value.costEstimationApprovalDetailsList[0].scene != 2) {
+      const arrestimatedCost = mainItemInfo.value.costEstimationApprovalDetailsList.filter((item) => (item.def5 * 1) == 0);
+      console.log(mainItemInfo.value?.costEstimationApprovalDetailsList?.[0].scene);
+      if (arrestimatedCost.length > 0) {
+        const productNames = arrestimatedCost.map((item) => item.productName).join("、");
+        proxy.$message.error(`请检查 【${productNames}】 预估成本,预估成本不为0`);
+        return;
+      }
+      const arrexpenseRatio = mainItemInfo.value.costEstimationApprovalDetailsList.filter((item) => item.def2 + item.def3 + item.def4 != 100);
+      if (arrexpenseRatio.length > 0) {
+        console.log(arrexpenseRatio);
+        const productNames = arrexpenseRatio.map((item) => item.productName).join("、");
+        proxy.$message.error(`请检查 【${productNames}】 成本占比,合计应为100%`);
+        return;
+      }
+      let queryParams = mainItemInfo.value.costEstimationApprovalDetailsList.map(mainItem => {
+        return {
+          id: mainItem.id,
+          def5: mainItem.def5,
+          def2: (mainItem.def2 / 100).toFixed(2),
+          def3: (mainItem.def3 / 100).toFixed(2),
+          def4: (mainItem.def4 / 100).toFixed(2),
+        }
+      })
+      if (queryParams && queryParams.length > 0) {
+        console.log(queryParams, 'rrrrrrrrrrrrrrrrr');
+        putApprovalDetails(queryParams).then(res => {
+          proxy.$modal.msgSuccess("操作成功");
+          console.log(mainItemInfo.value);
+        })
+      }
+    }
+  }
+
+  if (checkRole(['financialanalysismanager'])) {
+    if (mainItemInfo.value.costEstimationApprovalDetailsList[0].scene == 2) {
+      const arrestimatedCost = mainItemInfo.value.costEstimationApprovalDetailsList.filter(item => item.estimatedCostDev == null || item.estimatedCostDev === '');
+      if (arrestimatedCost.length > 0) {
+        const productNames = arrestimatedCost.map((item) => item.productName).join("、");
+        proxy.$message.error(`请检查 【${productNames}】 预估成本(开发阶段),预估成本(开发阶段)不为空`);
+        return;
+      }
+      let queryParams = mainItemInfo.value.costEstimationApprovalDetailsList.map(mainItem => {
+        return {
+          id: mainItem.id,
+          estimatedCostDev: mainItem.estimatedCostDev,
+          estimatedCostDevRemark: mainItem.estimatedCostDevRemark,
+        }
+      })
+      if (queryParams && queryParams.length > 0) {
+        console.log(queryParams, 'rrrrrrrrrrrrrrrrr');
+        putApprovalDetails(queryParams).then(res => {
+          proxy.$modal.msgSuccess("操作成功");
+          console.log(mainItemInfo.value);
+        })
+      }
+    }
+  }
   // 测算结果
   if (checkRole(['sj_cost_result', 'cost_result'])) {
 
   }
 
-  approvalDetailsRef.value?.handleSubmit(mainItemInfo.value, type)
+  // approvalDetailsRef.value?.handleSubmit( type)
 }
 
 getInfo();
