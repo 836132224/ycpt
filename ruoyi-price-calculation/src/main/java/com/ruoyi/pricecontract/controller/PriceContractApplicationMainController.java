@@ -1,5 +1,6 @@
 package com.ruoyi.pricecontract.controller;
 
+import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.IdUtil;
 import com.alibaba.fastjson2.JSONObject;
 import com.ruoyi.approvallog.service.IPriceApprovalLogService;
@@ -40,6 +41,8 @@ import com.ruoyi.system.service.ISysDictDataService;
 import com.ruoyi.system.service.ISysUserService;
 import com.ruoyi.untils.SequenceGenerator;
 import com.ruoyi.untils.service.impl.CalculationServiceUtils;
+import lombok.AllArgsConstructor;
+import lombok.Data;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -54,6 +57,7 @@ import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.text.SimpleDateFormat;
 import java.util.*;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 /**
@@ -66,6 +70,10 @@ import java.util.stream.Collectors;
 @RequestMapping("/pricecontract/main")
 @Slf4j
 public class PriceContractApplicationMainController extends BaseController {
+    // 定义常量
+    private static final String MAIN_KEY = "main";
+    private static final String GIFT_KEY = "gift";
+
     @Autowired
     private IPriceContractApplicationMainService priceContractApplicationMainService;
 
@@ -150,219 +158,522 @@ public class PriceContractApplicationMainController extends BaseController {
     /**
      * 查询合同价格申请主表列表
      */
+//    @PreAuthorize("@ss.hasPermi('pricecontract:main:list')")
+//    @GetMapping("/list")
+//    public TableDataInfo list(PriceContractApplicationMain priceContractApplicationMain) {
+//        String userId = SecurityUtils.getUserId();
+//        SysUser sysUser = sysUserService.selectUserById(userId);
+//        String openId = sysUser.getFeishuUserId();
+//
+//        startPage();
+//        List<PriceContractApplicationMain> list = priceContractApplicationMainService.selectPriceContractApplicationMainList(priceContractApplicationMain);
+//
+//        if (list.isEmpty()) {
+//            return getDataTable(list);
+//        }
+//        // 批量获取所有需要的数据
+//        List<Long> mainIds = list.stream()
+//                .map(PriceContractApplicationMain::getId)
+//                .filter(Objects::nonNull)
+//                .collect(Collectors.toList());
+//
+//        // 批量获取所有审批实例编号
+//        List<String> instanceCodes = list.stream()
+//                .map(PriceContractApplicationMain::getDef1)
+//                .filter(StringUtils::isNotEmpty)
+//                .distinct()
+//                .collect(Collectors.toList());
+//
+//        // 批量查询审批任务信息（非管理员用户）
+//        Map<String, List<CostEstimationApprovalTaskDto>> taskMap = new HashMap<>();
+//        if (!SecurityUtils.isAdmin(userId) && !instanceCodes.isEmpty()) {
+//            for (String instanceCode : instanceCodes) {
+//                List<CostEstimationApprovalTaskDto> taskList = priceContractApplicationMainService.selectInstanceDetail(instanceCode);
+//                taskMap.put(instanceCode, taskList);
+//            }
+//        }
+//
+//        // 批量查询附件信息
+//        Map<Long, List<PriceContractApplicationMainFile>> fileMap = new HashMap<>();
+//        if (!mainIds.isEmpty()) {
+//            PriceContractApplicationMainFile fileQuery = new PriceContractApplicationMainFile();
+//            List<PriceContractApplicationMainFile> allFiles = priceContractApplicationMainFileService
+//                    .selectPriceContractApplicationMainFileList(fileQuery);
+//
+//            fileMap = allFiles.stream()
+//                    .filter(file -> file.getContractApplicationMainId() != null)
+//                    .collect(Collectors.groupingBy(PriceContractApplicationMainFile::getContractApplicationMainId));
+//        }
+//
+//        // 批量查询子表数据
+//        Map<Long, List<PriceContractApplicationSon>> sonMap = new HashMap<>();
+//        if (!mainIds.isEmpty()) {
+//            PriceContractApplicationSon sonQuery = new PriceContractApplicationSon();
+//            if (priceContractApplicationMain.getCustomerName() != null) {
+//                sonQuery.setCustomerName(priceContractApplicationMain.getCustomerName());
+//            }
+//            List<PriceContractApplicationSon> allSons = priceContractApplicationSonService
+//                    .selectPriceContractApplicationSonList(sonQuery);
+//            //批量获取客户编码
+//            List<String> customerCodes = allSons.stream()
+//                    .map(PriceContractApplicationSon::getCustomerCode)
+//                    .filter(Objects::nonNull)
+//                    .collect(Collectors.toList());
+//
+//            //毛保比例
+//            List<PriceGrossprotectPercentMapping> mappings = priceGrossprotectPercentMappingService.selectBatchByCustomerCodes(customerCodes);
+//            // 将毛保比例数据转换为Map，便于快速查找
+//            Map<String, PriceGrossprotectPercentMapping> mappingMap = mappings.stream()
+//                    .collect(Collectors.toMap(PriceGrossprotectPercentMapping::getCustomerCode,
+//                            mapping -> mapping,
+//                            (existing, replacement) -> existing));
+//
+//            // 遍历所有子表数据，设置对应的毛保比例
+//            for (PriceContractApplicationSon son : allSons) {
+//                String customerCode = son.getCustomerCode();
+//                if (StringUtils.isNotEmpty(customerCode)) {
+//                    PriceGrossprotectPercentMapping mapping = mappingMap.get(customerCode);
+//                    if (mapping != null) {
+//                        // 设置渠道商毛保比例
+//                        son.setChannelPartnerGrossMarginGuaranteeOriginal(mapping.getChannelGrossPercent());
+//                        // 设置经销商毛保比例
+//                        son.setDistributorGrossMarginGuaranteeOriginal(mapping.getDealerGrossPercent());
+//                    }
+//                } else {
+//                    // 渠道商毛保比例
+//                    son.setChannelPartnerGrossMarginGuaranteeOriginal(BigDecimal.ZERO);
+//                    // 经销商毛保比例
+//                    son.setDistributorGrossMarginGuaranteeOriginal(BigDecimal.ZERO);
+//                }
+//            }
+//
+//
+//            sonMap = allSons.stream()
+//                    .filter(son -> son.getContractApplicationMainId() != null)
+//                    .collect(Collectors.groupingBy(PriceContractApplicationSon::getContractApplicationMainId));
+//        }
+//
+//        // 批量获取子表ID列表用于后续查询
+//        List<Long> sonIds = sonMap.values().stream()
+//                .flatMap(List::stream)
+//                .map(PriceContractApplicationSon::getId)
+//                .filter(Objects::nonNull)
+//                .collect(Collectors.toList());
+//
+//        // 批量查询审批意见
+//        Map<Long, PriceContractApplicationSon> approvalCommentMap = new HashMap<>();
+//        if (!sonIds.isEmpty()) {
+//            for (Long sonId : sonIds) {
+//                try {
+//                    PriceContractApplicationSon approvalComment = priceApprovalLogService
+//                            .getApprovalComment(String.valueOf(sonId));
+//                    approvalCommentMap.put(sonId, approvalComment);
+//                } catch (Exception e) {
+//                    log.warn("获取审批意见失败，sonId: {}", sonId, e);
+//                }
+//            }
+//        }
+//
+//        // 批量查询孙表数据
+//        Map<Long, List<PriceContractApplicationGrandson>> grandsonMap = new HashMap<>();
+//        Map<Long, List<PriceContractApplicationGrandson>> giftMap = new HashMap<>();
+//        if (!sonIds.isEmpty()) {
+//            PriceContractApplicationGrandson grandsonQuery = new PriceContractApplicationGrandson();
+//            if (priceContractApplicationMain.getProductCode() != null) {
+//                grandsonQuery.setProductCode(priceContractApplicationMain.getProductCode());
+//            }
+//            if (priceContractApplicationMain.getProductName() != null) {
+//                grandsonQuery.setProductName(priceContractApplicationMain.getProductName());
+//            }
+//            List<PriceContractApplicationGrandson> allGrandsons = priceContractApplicationGrandsonService
+//                    .selectPriceContractApplicationGrandsonList(grandsonQuery);
+//
+//            // 按sonId分组主商品
+//            grandsonMap = allGrandsons.stream()
+//                    .filter(g -> g.getSonId() != null && Objects.equals(g.getParentId(), 0L))
+//                    .collect(Collectors.groupingBy(PriceContractApplicationGrandson::getSonId));
+//
+//            // 按parentId分组赠品/货返品
+//            giftMap = allGrandsons.stream()
+//                    .filter(g -> g.getParentId() != null && !Objects.equals(g.getParentId(), 0L))
+//                    .collect(Collectors.groupingBy(PriceContractApplicationGrandson::getParentId));
+//        }
+//
+//        // 处理主表数据
+//        for (PriceContractApplicationMain main : list) {
+//            // 处理审批任务逻辑
+//            if (!SecurityUtils.isAdmin(userId)) {
+//                String instanceCode = main.getDef1();
+//                List<CostEstimationApprovalTaskDto> taskList = taskMap.getOrDefault(instanceCode, Collections.emptyList());
+//                boolean hasPendingTask = false;
+//                String taskId = null;
+//
+//                if (!taskList.isEmpty()) {
+//                    for (CostEstimationApprovalTaskDto taskDto : taskList) {
+//                        if (openId.equals(taskDto.getOpenId()) && "PENDING".equals(taskDto.getStatus())) {
+//                            hasPendingTask = true;
+//                            taskId = taskDto.getTaskId();
+//                            break;
+//                        }
+//                    }
+//                }
+//
+//                main.setDef2(hasPendingTask ? "1" : "0");
+//                main.setDef3(taskId);
+//            } else {
+//                main.setDef2("0");
+//            }
+//
+//            // 填充附件信息
+//            List<PriceContractApplicationMainFile> files = fileMap.getOrDefault(main.getId(), Collections.emptyList());
+//            main.setPriceContractApplicationMainFiles(files);
+//
+//            // 填充子表数据
+//            List<PriceContractApplicationSon> sons = sonMap.getOrDefault(main.getId(), Collections.emptyList());
+//
+//            // 填充子表的详细信息
+//            for (PriceContractApplicationSon son : sons) {
+//                Long sonId = son.getId();
+//                if (sonId == null) continue;
+//
+//                // 填充审批意见
+//                PriceContractApplicationSon approvalComment = approvalCommentMap.get(sonId);
+//                if (approvalComment != null) {
+//                    son.setPriceApprovalLog(approvalComment.getPriceApprovalLog());
+//                    son.setCommentList(approvalComment.getCommentList());
+//                    son.setPriceApprovalLogs(approvalComment.getPriceApprovalLogs());
+//                    son.setFlag(approvalComment.getFlag());
+//                }
+//
+//                // 填充商品明细
+//                List<PriceContractApplicationGrandson> grandsons = grandsonMap.getOrDefault(sonId, Collections.emptyList());
+//
+//                // 填充每个主商品的赠品/货返品信息
+//                for (PriceContractApplicationGrandson grandson : grandsons) {
+//                    List<PriceContractApplicationGrandson> gifts = giftMap.getOrDefault(grandson.getId(), Collections.emptyList());
+//                    grandson.setPriceContractApplicationGrandsons(gifts);
+//                }
+//
+//                son.setPriceContractApplicationGrandsons(grandsons);
+//            }
+//
+//            // 对子项按照flag进行排序：flag为1的放前面，为0的放后面
+//            if (!sons.isEmpty()) {
+//                sons.sort((son1, son2) -> {
+//                    String flag1 = son1.getFlag() != null ? son1.getFlag() : "0";
+//                    String flag2 = son2.getFlag() != null ? son2.getFlag() : "0";
+//                    // flag为1的排在前面（降序），为0的排在后面
+//                    return flag2.compareTo(flag1);
+//                });
+//            }
+//
+//            main.setPriceContractApplicationSons(sons);
+//        }
+//        return getDataTable(list);
+//    }
+
     @PreAuthorize("@ss.hasPermi('pricecontract:main:list')")
     @GetMapping("/list")
     public TableDataInfo list(PriceContractApplicationMain priceContractApplicationMain) {
-        String userId = SecurityUtils.getUserId();
-        SysUser sysUser = sysUserService.selectUserById(userId);
-        String openId = sysUser.getFeishuUserId();
+        // 1. 获取当前用户上下文信息（一次性获取）
+        UserInfoContext userContext = getCurrentUserContext();
 
+        // 2. 查询主表数据并分页
         startPage();
         List<PriceContractApplicationMain> list = priceContractApplicationMainService.selectPriceContractApplicationMainList(priceContractApplicationMain);
-
         if (list.isEmpty()) {
             return getDataTable(list);
         }
-        // 批量获取所有需要的数据
-        List<Long> mainIds = list.stream()
-                .map(PriceContractApplicationMain::getId)
-                .filter(Objects::nonNull)
+
+        // 3. 准备ID集合
+        List<Long> mainIds = list.stream().map(PriceContractApplicationMain::getId).filter(Objects::nonNull).collect(Collectors.toList());
+
+        // 4. 批量加载关联数据 (避免N+1，并行加载不相关的数据)
+
+        // 4.1 审批任务信息 (非管理员)
+        Map<String, List<CostEstimationApprovalTaskDto>> taskMap = Collections.emptyMap();
+        if (!userContext.isAdmin && CollUtil.isNotEmpty(mainIds)) {
+            List<String> instanceCodes = list.stream()
+                    .map(PriceContractApplicationMain::getDef1)
+                    .filter(StringUtils::isNotEmpty)
+                    .distinct()
+                    .collect(Collectors.toList());
+            taskMap = loadApprovalTasks(instanceCodes);
+        }
+
+        // 4.2 附件信息
+        Map<Long, List<PriceContractApplicationMainFile>> fileMap = loadFilesByMainIds(mainIds);
+
+        // 4.3 子表信息 (包含毛保比例计算逻辑)
+        Map<Long, List<PriceContractApplicationSon>> sonMap = loadSonsWithGrossMargin(mainIds);
+
+        // 4.4 审批意见 (基于SonId)
+        List<Long> sonIds = sonMap.values().stream().flatMap(List::stream).map(PriceContractApplicationSon::getId).filter(Objects::nonNull).collect(Collectors.toList());
+        Map<Long, PriceContractApplicationSon> approvalCommentMap = Collections.emptyMap();
+        if (CollUtil.isNotEmpty(sonIds)) {
+            approvalCommentMap = loadApprovalComments(sonIds);
+        }
+
+        // 4.5 孙表信息 (主商品与赠品)
+        Map<Long, List<PriceContractApplicationGrandson>> grandsonMap = Collections.emptyMap();
+        Map<Long, List<PriceContractApplicationGrandson>> giftMap = Collections.emptyMap();
+        if (CollUtil.isNotEmpty(sonIds)) {
+            // 注意：这里不再使用主表的 productCode/name 作为过滤条件，因为它们属于不同的业务维度
+            Map<String, Map<Long, List<PriceContractApplicationGrandson>>> grandsonMaps = loadGrandsonsBySonIds(sonIds);
+            grandsonMap = grandsonMaps.get("main");
+            giftMap = grandsonMaps.get("gift");
+        }
+
+        // 5. 组装数据
+        for (PriceContractApplicationMain main : list) {
+            // 5.1 设置审批状态
+            setApprovalStatus(main, taskMap, userContext);
+
+            // 5.2 设置附件
+            main.setPriceContractApplicationMainFiles(fileMap.getOrDefault(main.getId(), Collections.emptyList()));
+
+            // 5.3 设置子表及孙表
+            List<PriceContractApplicationSon> sons = sonMap.getOrDefault(main.getId(), Collections.emptyList());
+            fillSonDetails(sons, approvalCommentMap, grandsonMap, giftMap);
+
+            // 5.4 排序：flag为1的排前面
+            sons.sort((s1, s2) -> {
+                String f1 = s1.getFlag() != null ? s1.getFlag() : "0";
+                String f2 = s2.getFlag() != null ? s2.getFlag() : "0";
+                return f2.compareTo(f1); // 降序
+            });
+
+            main.setPriceContractApplicationSons(sons);
+        }
+
+        return getDataTable(list);
+    }
+
+// ==================== 私有辅助方法 ====================
+
+    /**
+     * 获取当前用户上下文
+     */
+    private UserInfoContext getCurrentUserContext() {
+        String userId = SecurityUtils.getUserId();
+        SysUser sysUser = sysUserService.selectUserById(userId);
+        return new UserInfoContext(userId, sysUser.getFeishuUserId(), SecurityUtils.isAdmin(userId));
+    }
+
+    /**
+     * 批量加载审批任务
+     */
+    private Map<String, List<CostEstimationApprovalTaskDto>> loadApprovalTasks(List<String> instanceCodes) {
+        Map<String, List<CostEstimationApprovalTaskDto>> taskMap = new HashMap<>();
+        if (CollUtil.isEmpty(instanceCodes)) {
+            return taskMap;
+        }
+        // 如果service支持批量查询最好，如果只能单个查，保持逻辑但建议后续优化service层
+        for (String instanceCode : instanceCodes) {
+            try {
+                List<CostEstimationApprovalTaskDto> taskList = priceContractApplicationMainService.selectInstanceDetail(instanceCode);
+                taskMap.put(instanceCode, taskList);
+            } catch (Exception e) {
+                log.warn("查询审批实例失败, instanceCode: {}", instanceCode, e);
+            }
+        }
+        return taskMap;
+    }
+
+    /**
+     * 批量加载附件
+     */
+    private Map<Long, List<PriceContractApplicationMainFile>> loadFilesByMainIds(List<Long> mainIds) {
+        if (CollUtil.isEmpty(mainIds)) return Collections.emptyMap();
+
+        // 建议：Service层增加 selectListByMainIds(List<Long> mainIds) 方法以提高性能
+        PriceContractApplicationMainFile fileQuery = new PriceContractApplicationMainFile();
+        List<PriceContractApplicationMainFile> allFiles = priceContractApplicationMainFileService.selectPriceContractApplicationMainFileList(fileQuery);
+
+        return allFiles.stream()
+                .filter(file -> file.getContractApplicationMainId() != null && mainIds.contains(file.getContractApplicationMainId()))
+                .collect(Collectors.groupingBy(PriceContractApplicationMainFile::getContractApplicationMainId));
+    }
+
+    /**
+     * 批量加载子表并计算毛保比例
+     */
+    private Map<Long, List<PriceContractApplicationSon>> loadSonsWithGrossMargin(List<Long> mainIds) {
+        if (CollUtil.isEmpty(mainIds)) return Collections.emptyMap();
+
+        PriceContractApplicationSon sonQuery = new PriceContractApplicationSon();
+
+        // 这里假设是查询所有关联的子表
+        List<PriceContractApplicationSon> allSons = priceContractApplicationSonService.selectPriceContractApplicationSonList(sonQuery);
+
+        // 过滤出属于当前主表ID的子表
+        List<PriceContractApplicationSon> filteredSons = allSons.stream()
+                .filter(son -> son.getContractApplicationMainId() != null && mainIds.contains(son.getContractApplicationMainId()))
                 .collect(Collectors.toList());
 
-        // 批量获取所有审批实例编号
-        List<String> instanceCodes = list.stream()
-                .map(PriceContractApplicationMain::getDef1)
+        if (filteredSons.isEmpty()) {
+            return Collections.emptyMap();
+        }
+
+        //获取所有的客户名称
+        List<String> customerNames = filteredSons.stream()
+                .map(PriceContractApplicationSon::getCustomerName)
                 .filter(StringUtils::isNotEmpty)
                 .distinct()
                 .collect(Collectors.toList());
 
-        // 批量查询审批任务信息（非管理员用户）
-        Map<String, List<CostEstimationApprovalTaskDto>> taskMap = new HashMap<>();
-        if (!SecurityUtils.isAdmin(userId) && !instanceCodes.isEmpty()) {
-            for (String instanceCode : instanceCodes) {
-                List<CostEstimationApprovalTaskDto> taskList = priceContractApplicationMainService.selectInstanceDetail(instanceCode);
-                taskMap.put(instanceCode, taskList);
-            }
+        Map<String, PriceGrossprotectPercentMapping> customerNameMap = Collections.emptyMap();
+        if (CollUtil.isNotEmpty(customerNames)) {
+            List<PriceGrossprotectPercentMapping> mappings = priceGrossprotectPercentMappingService.selectBatchByCustomerNames(customerNames);
+            customerNameMap = mappings.stream().collect(Collectors.toMap(
+                    PriceGrossprotectPercentMapping::getCustomerName,
+                    Function.identity(),
+                    (v1, v2) -> v1));
         }
 
-        // 批量查询附件信息
-        Map<Long, List<PriceContractApplicationMainFile>> fileMap = new HashMap<>();
-        if (!mainIds.isEmpty()) {
-            PriceContractApplicationMainFile fileQuery = new PriceContractApplicationMainFile();
-            List<PriceContractApplicationMainFile> allFiles = priceContractApplicationMainFileService
-                    .selectPriceContractApplicationMainFileList(fileQuery);
+        // 设置毛保比例
+        for (PriceContractApplicationSon son : filteredSons) {
+            String customerName = son.getCustomerName();
+            PriceGrossprotectPercentMapping mapping = customerNameMap.get(customerName);
 
-            fileMap = allFiles.stream()
-                    .filter(file -> file.getContractApplicationMainId() != null)
-                    .collect(Collectors.groupingBy(PriceContractApplicationMainFile::getContractApplicationMainId));
+            BigDecimal channelPercent = (mapping != null && mapping.getChannelGrossPercent() != null)
+                    ? mapping.getChannelGrossPercent() : BigDecimal.ZERO;
+            BigDecimal dealerPercent = (mapping != null && mapping.getDealerGrossPercent() != null)
+                    ? mapping.getDealerGrossPercent() : BigDecimal.ZERO;
+
+            son.setChannelPartnerGrossMarginGuaranteeOriginal(channelPercent);
+            son.setDistributorGrossMarginGuaranteeOriginal(dealerPercent);
         }
 
-        // 批量查询子表数据
-        Map<Long, List<PriceContractApplicationSon>> sonMap = new HashMap<>();
-        if (!mainIds.isEmpty()) {
-            PriceContractApplicationSon sonQuery = new PriceContractApplicationSon();
-            if (priceContractApplicationMain.getCustomerName() != null) {
-                sonQuery.setCustomerName(priceContractApplicationMain.getCustomerName());
-            }
-            List<PriceContractApplicationSon> allSons = priceContractApplicationSonService
-                    .selectPriceContractApplicationSonList(sonQuery);
-            //批量获取客户编码
-            List<String> customerCodes = allSons.stream()
-                    .map(PriceContractApplicationSon::getCustomerCode)
-                    .filter(Objects::nonNull)
-                    .collect(Collectors.toList());
+        return filteredSons.stream()
+                .collect(Collectors.groupingBy(PriceContractApplicationSon::getContractApplicationMainId));
+    }
 
-            //毛保比例
-            List<PriceGrossprotectPercentMapping> mappings = priceGrossprotectPercentMappingService.selectBatchByCustomerCodes(customerCodes);
-            // 将毛保比例数据转换为Map，便于快速查找
-            Map<String, PriceGrossprotectPercentMapping> mappingMap = mappings.stream()
-                    .collect(Collectors.toMap(PriceGrossprotectPercentMapping::getCustomerCode,
-                            mapping -> mapping,
-                            (existing, replacement) -> existing));
-
-            // 遍历所有子表数据，设置对应的毛保比例
-            for (PriceContractApplicationSon son : allSons) {
-                String customerCode = son.getCustomerCode();
-                if (StringUtils.isNotEmpty(customerCode)) {
-                    PriceGrossprotectPercentMapping mapping = mappingMap.get(customerCode);
-                    if (mapping != null) {
-                        // 设置渠道商毛保比例
-                        son.setChannelPartnerGrossMarginGuaranteeOriginal(mapping.getChannelGrossPercent());
-                        // 设置经销商毛保比例
-                        son.setDistributorGrossMarginGuaranteeOriginal(mapping.getDealerGrossPercent());
-                    }
-                } else {
-                    // 渠道商毛保比例
-                    son.setChannelPartnerGrossMarginGuaranteeOriginal(BigDecimal.ZERO);
-                    // 经销商毛保比例
-                    son.setDistributorGrossMarginGuaranteeOriginal(BigDecimal.ZERO);
+    /**
+     * 批量加载审批意见
+     */
+    private Map<Long, PriceContractApplicationSon> loadApprovalComments(List<Long> sonIds) {
+        Map<Long, PriceContractApplicationSon> map = new HashMap<>();
+        for (Long sonId : sonIds) {
+            try {
+                PriceContractApplicationSon comment = priceApprovalLogService.getApprovalComment(String.valueOf(sonId));
+                if (comment != null) {
+                    map.put(sonId, comment);
                 }
+            } catch (Exception e) {
+                log.warn("获取审批意见失败，sonId: {}", sonId, e);
             }
-
-
-            sonMap = allSons.stream()
-                    .filter(son -> son.getContractApplicationMainId() != null)
-                    .collect(Collectors.groupingBy(PriceContractApplicationSon::getContractApplicationMainId));
         }
+        return map;
+    }
 
-        // 批量获取子表ID列表用于后续查询
-        List<Long> sonIds = sonMap.values().stream()
-                .flatMap(List::stream)
-                .map(PriceContractApplicationSon::getId)
-                .filter(Objects::nonNull)
+    /**
+     * 批量加载孙表及赠品
+     */
+    private Map<String, Map<Long, List<PriceContractApplicationGrandson>>> loadGrandsonsBySonIds(List<Long> sonIds) {
+        PriceContractApplicationGrandson grandsonQuery = new PriceContractApplicationGrandson();
+        // 同样，不建议在此处使用主表传过来的 productCode 过滤孙表，确保数据完整性
+        List<PriceContractApplicationGrandson> allGrandsons = priceContractApplicationGrandsonService.selectPriceContractApplicationGrandsonList(grandsonQuery);
+
+        // 过滤出属于当前SonId的数据
+        List<PriceContractApplicationGrandson> filteredGrandsons = allGrandsons.stream()
+                .filter(g -> g.getSonId() != null && sonIds.contains(g.getSonId()))
                 .collect(Collectors.toList());
 
-        // 批量查询审批意见
-        Map<Long, PriceContractApplicationSon> approvalCommentMap = new HashMap<>();
-        if (!sonIds.isEmpty()) {
-            for (Long sonId : sonIds) {
-                try {
-                    PriceContractApplicationSon approvalComment = priceApprovalLogService
-                            .getApprovalComment(String.valueOf(sonId));
-                    approvalCommentMap.put(sonId, approvalComment);
-                } catch (Exception e) {
-                    log.warn("获取审批意见失败，sonId: {}", sonId, e);
-                }
-            }
-        }
-
-        // 批量查询孙表数据
-        Map<Long, List<PriceContractApplicationGrandson>> grandsonMap = new HashMap<>();
+        // 分组：主商品和赠品
+        Map<Long, List<PriceContractApplicationGrandson>> mainMap = new HashMap<>();
         Map<Long, List<PriceContractApplicationGrandson>> giftMap = new HashMap<>();
-        if (!sonIds.isEmpty()) {
-            PriceContractApplicationGrandson grandsonQuery = new PriceContractApplicationGrandson();
-            if (priceContractApplicationMain.getProductCode() != null) {
-                grandsonQuery.setProductCode(priceContractApplicationMain.getProductCode());
-            }
-            if (priceContractApplicationMain.getProductName() != null) {
-                grandsonQuery.setProductName(priceContractApplicationMain.getProductName());
-            }
-            List<PriceContractApplicationGrandson> allGrandsons = priceContractApplicationGrandsonService
-                    .selectPriceContractApplicationGrandsonList(grandsonQuery);
 
-            // 按sonId分组主商品
-            grandsonMap = allGrandsons.stream()
-                    .filter(g -> g.getSonId() != null && Objects.equals(g.getParentId(), 0L))
-                    .collect(Collectors.groupingBy(PriceContractApplicationGrandson::getSonId));
-
-            // 按parentId分组赠品/货返品
-            giftMap = allGrandsons.stream()
-                    .filter(g -> g.getParentId() != null && !Objects.equals(g.getParentId(), 0L))
-                    .collect(Collectors.groupingBy(PriceContractApplicationGrandson::getParentId));
-        }
-
-        // 处理主表数据
-        for (PriceContractApplicationMain main : list) {
-            // 处理审批任务逻辑
-            if (!SecurityUtils.isAdmin(userId)) {
-                String instanceCode = main.getDef1();
-                List<CostEstimationApprovalTaskDto> taskList = taskMap.getOrDefault(instanceCode, Collections.emptyList());
-                boolean hasPendingTask = false;
-                String taskId = null;
-
-                if (!taskList.isEmpty()) {
-                    for (CostEstimationApprovalTaskDto taskDto : taskList) {
-                        if (openId.equals(taskDto.getOpenId()) && "PENDING".equals(taskDto.getStatus())) {
-                            hasPendingTask = true;
-                            taskId = taskDto.getTaskId();
-                            break;
-                        }
+        for (PriceContractApplicationGrandson grandson : filteredGrandsons) {
+            if (grandson != null) {
+                if (grandson.getParentId() != null && Objects.equals(grandson.getParentId(), 0L)) {
+                    // 主商品：parentId为0
+                    Long sonId = grandson.getSonId();
+                    if (sonId != null) {
+                        mainMap.computeIfAbsent(sonId, k -> new ArrayList<>()).add(grandson);
                     }
+                } else if (grandson.getParentId() != null && !Objects.equals(grandson.getParentId(), 0L)) {
+                    // 赠品：parentId不为null且不为0
+                    Long parentId = grandson.getParentId();
+                    giftMap.computeIfAbsent(parentId, k -> new ArrayList<>()).add(grandson);
                 }
-
-                main.setDef2(hasPendingTask ? "1" : "0");
-                main.setDef3(taskId);
-            } else {
-                main.setDef2("0");
             }
-
-            // 填充附件信息
-            List<PriceContractApplicationMainFile> files = fileMap.getOrDefault(main.getId(), Collections.emptyList());
-            main.setPriceContractApplicationMainFiles(files);
-
-            // 填充子表数据
-            List<PriceContractApplicationSon> sons = sonMap.getOrDefault(main.getId(), Collections.emptyList());
-
-            // 填充子表的详细信息
-            for (PriceContractApplicationSon son : sons) {
-                Long sonId = son.getId();
-                if (sonId == null) continue;
-
-                // 填充审批意见
-                PriceContractApplicationSon approvalComment = approvalCommentMap.get(sonId);
-                if (approvalComment != null) {
-                    son.setPriceApprovalLog(approvalComment.getPriceApprovalLog());
-                    son.setCommentList(approvalComment.getCommentList());
-                    son.setPriceApprovalLogs(approvalComment.getPriceApprovalLogs());
-                    son.setFlag(approvalComment.getFlag());
-                }
-
-                // 填充商品明细
-                List<PriceContractApplicationGrandson> grandsons = grandsonMap.getOrDefault(sonId, Collections.emptyList());
-
-                // 填充每个主商品的赠品/货返品信息
-                for (PriceContractApplicationGrandson grandson : grandsons) {
-                    List<PriceContractApplicationGrandson> gifts = giftMap.getOrDefault(grandson.getId(), Collections.emptyList());
-                    grandson.setPriceContractApplicationGrandsons(gifts);
-                }
-
-                son.setPriceContractApplicationGrandsons(grandsons);
-            }
-
-            // 对子项按照flag进行排序：flag为1的放前面，为0的放后面
-            if (!sons.isEmpty()) {
-                sons.sort((son1, son2) -> {
-                    String flag1 = son1.getFlag() != null ? son1.getFlag() : "0";
-                    String flag2 = son2.getFlag() != null ? son2.getFlag() : "0";
-                    // flag为1的排在前面（降序），为0的排在后面
-                    return flag2.compareTo(flag1);
-                });
-            }
-
-            main.setPriceContractApplicationSons(sons);
         }
-        return getDataTable(list);
+
+        Map<String, Map<Long, List<PriceContractApplicationGrandson>>> result = new HashMap<>();
+        result.put(MAIN_KEY, mainMap);
+        result.put(GIFT_KEY, giftMap);
+        return result;
     }
+
+    /**
+     * 设置审批状态
+     */
+    private void setApprovalStatus(PriceContractApplicationMain main,
+                                   Map<String, List<CostEstimationApprovalTaskDto>> taskMap,
+                                   UserInfoContext userContext) {
+        if (userContext.isAdmin) {
+            main.setDef2("0");
+            return;
+        }
+
+        String instanceCode = main.getDef1();
+        List<CostEstimationApprovalTaskDto> tasks = taskMap.getOrDefault(instanceCode, Collections.emptyList());
+
+        boolean hasPendingTask = tasks.stream()
+                .anyMatch(task -> userContext.openId.equals(task.getOpenId()) && "PENDING".equals(task.getStatus()));
+
+        String taskId = tasks.stream()
+                .filter(task -> userContext.openId.equals(task.getOpenId()) && "PENDING".equals(task.getStatus()))
+                .map(CostEstimationApprovalTaskDto::getTaskId)
+                .findFirst()
+                .orElse(null);
+
+        main.setDef2(hasPendingTask ? "1" : "0");
+        main.setDef3(taskId);
+    }
+
+    /**
+     * 填充子表详细信息
+     */
+    private void fillSonDetails(List<PriceContractApplicationSon> sons,
+                                Map<Long, PriceContractApplicationSon> approvalCommentMap,
+                                Map<Long, List<PriceContractApplicationGrandson>> grandsonMap,
+                                Map<Long, List<PriceContractApplicationGrandson>> giftMap) {
+        for (PriceContractApplicationSon son : sons) {
+            Long sonId = son.getId();
+            if (sonId == null) continue;
+
+            // 审批意见
+            PriceContractApplicationSon comment = approvalCommentMap.get(sonId);
+            if (comment != null) {
+                son.setPriceApprovalLog(comment.getPriceApprovalLog());
+                son.setCommentList(comment.getCommentList());
+                son.setPriceApprovalLogs(comment.getPriceApprovalLogs());
+                son.setFlag(comment.getFlag());
+            }
+
+            // 孙商品
+            List<PriceContractApplicationGrandson> grandsons = grandsonMap.getOrDefault(sonId, Collections.emptyList());
+            for (PriceContractApplicationGrandson grandson : grandsons) {
+                List<PriceContractApplicationGrandson> gifts = giftMap.getOrDefault(grandson.getId(), Collections.emptyList());
+                grandson.setPriceContractApplicationGrandsons(gifts);
+            }
+            son.setPriceContractApplicationGrandsons(grandsons);
+        }
+    }
+
+    /**
+     * 内部类：用户上下文，减少参数传递
+     */
+    @Data
+    @AllArgsConstructor
+    private static class UserInfoContext {
+        private String userId;
+        private String openId;
+        private boolean isAdmin;
+    }
+
 
 
     @GetMapping("/sonList")
@@ -485,22 +796,22 @@ public class PriceContractApplicationMainController extends BaseController {
             grandson.setDef1(mainProductNames); // 设置拼接后的主品名称
         }
         //获取所有的客户编码
-        List<String> customerCodes = grandsonList.stream().
-                map(PriceContractApplicationGrandson::getCustomerCode)
+        List<String> customerNames = grandsonList.stream().
+                map(PriceContractApplicationGrandson::getCustomerName)
                 .distinct().collect(Collectors.toList());
-        List<PriceGrossprotectPercentMapping> mappings = priceGrossprotectPercentMappingService.selectBatchByCustomerCodes(customerCodes);
+        List<PriceGrossprotectPercentMapping> mappings = priceGrossprotectPercentMappingService.selectBatchByCustomerNames(customerNames);
 
         // 将毛保比例数据转换为Map，便于快速查找
         Map<String, PriceGrossprotectPercentMapping> mappingMap = mappings.stream()
-                .collect(Collectors.toMap(PriceGrossprotectPercentMapping::getCustomerCode,
+                .collect(Collectors.toMap(PriceGrossprotectPercentMapping::getCustomerName,
                         mapping -> mapping,
                         (existing, replacement) -> existing));
 
         // 遍历所有子表数据，设置对应的毛保比例
         for (PriceContractApplicationGrandson grandson : grandsonList) {
-            String customerCode = grandson.getCustomerCode();
-            if (StringUtils.isNotEmpty(customerCode)) {
-                PriceGrossprotectPercentMapping mapping = mappingMap.get(customerCode);
+            String customerName = grandson.getCustomerName();
+            if (StringUtils.isNotEmpty(customerName)) {
+                PriceGrossprotectPercentMapping mapping = mappingMap.get(customerName);
                 if (mapping != null) {
                     // 设置渠道商毛保比例
                     grandson.setChannelPartnerGrossMarginGuaranteeOriginal(mapping.getChannelGrossPercent());

@@ -88,4 +88,12 @@ public interface IPriceGrossprotectPercentMappingService
      */
     List<PriceGrossprotectPercentMapping> selectBatchByCustomerCodes(List<String> customerCodes);
 
+    /**
+     * 根据客户名称批量查询毛保比例映射
+     *
+     * @param customerNames 客户编号列表
+     * @return 映射列表
+     */
+    List<PriceGrossprotectPercentMapping> selectBatchByCustomerNames(List<String> customerNames);
+
 }
