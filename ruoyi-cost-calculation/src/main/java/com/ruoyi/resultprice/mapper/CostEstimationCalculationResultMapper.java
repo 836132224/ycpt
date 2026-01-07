@@ -60,8 +60,24 @@ public interface CostEstimationCalculationResultMapper
     /**
      * 批量删除测算结果
      * 
-     * @param ids 需要删除的数据主键集合
+     * @param ids 需要删除的数据主极集合
      * @return 结果
      */
     public int deleteCostEstimationCalculationResultByIds(Long[] ids);
+
+    /**
+     * 批量新增测算结果
+     *
+     * @param costEstimationCalculationResults 测算结果列表
+     * @return 结果
+     */
+    public int insertCostEstimationCalculationResultBatch(List<CostEstimationCalculationResult> costEstimationCalculationResults);
+
+    /**
+     * 批量修改测算结果
+     *
+     * @param costEstimationCalculationResults 测算结果列表
+     * @return 结果
+     */
+    public int updateCostEstimationCalculationResultBatch(List<CostEstimationCalculationResult> costEstimationCalculationResults);
 }
