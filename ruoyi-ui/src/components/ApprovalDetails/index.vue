@@ -209,7 +209,8 @@ function handleOpenUser (type) {
   title.value = "选择用户"
 }
 function getApprovalList (formVal) {
-  console.log(approvalInfo.value);
+  console.log(formVal, 'approvalInfo.value');
+  approvalInfo.value = formVal
   approvalForm.value.procInsId = formVal.approvalId
   approvalForm.value.taskId = formVal.taskId
   getdetail({ procInsId: approvalForm.value.procInsId }).then(res => {
@@ -394,7 +395,16 @@ function handleSubmit (type) {
     case 'reject':
       handleReject(type)
       break;
-    case 'transmit':
+    case 'transfer':
+      handleOpenUser(type)
+      break;
+    case 'plus':
+      handleOpenUser(type)
+      break;
+    case 'copy':
+      handleOpenUser(type)
+      break;
+    case 'next':
       handleOpenUser(type)
       break;
     default:

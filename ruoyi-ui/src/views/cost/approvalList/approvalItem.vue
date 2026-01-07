@@ -41,7 +41,7 @@
                     <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin-bottom: 10px;">
                       <el-form-item label="预估成本" prop="def5">
                         <div class="form-content">
-                          <el-input type="number" v-model.trim="mainItem.def5" style="width: 60%;">
+                          <el-input type="number" v-model.trim="mainItem.def5" :min="1" style="width: 60%;">
                             <template #append>元</template>
                           </el-input>
                         </div>
@@ -808,6 +808,8 @@ function initCalculatedFields (item) {
 
 // function toadd () { }
 async function handleTransmit (type) {
+  console.log('测试：：：：：', userStore.roles);
+
   // 配方确认
   if (checkRole(['sj_cost_formula', 'cost_formula'])) {
     const allProductChecked = mainItemInfo.value.costEstimationApprovalDetailsList.every(item =>
