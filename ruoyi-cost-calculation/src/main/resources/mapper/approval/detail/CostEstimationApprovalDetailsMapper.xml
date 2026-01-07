@@ -485,7 +485,7 @@
                             WHEN id = #{item.id} THEN #{item.estimatedCostDev}
                         </when>
                         <otherwise>
-                            WHEN id = #{item.id} THEN estimatedCostDev
+                            WHEN id = #{item.id} THEN estimated_cost_dev
                         </otherwise>
                     </choose>
                 </foreach>
@@ -499,7 +499,7 @@
                             WHEN id = #{item.id} THEN #{item.estimatedCostDevRemark}
                         </when>
                         <otherwise>
-                            WHEN id = #{item.id} THEN estimatedCostDevRemark
+                            WHEN id = #{item.id} THEN estimated_cost_dev_remark
                         </otherwise>
                     </choose>
                 </foreach>
