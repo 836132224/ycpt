@@ -143,7 +143,6 @@ import chooseUser from "./chooseUser.vue"
 import { completeForm, rejectForm, revokeProcess, delegateForm, transferForm, returnForm, returnList, getdetail } from '@/api/workflow'
 import useAppStore from '@/store/modules/app'
 import { watch } from "vue"
-import { ca } from "element-plus/es/locales.mjs";
 const { proxy } = getCurrentInstance()
 const appStore = useAppStore()
 const pageType = defineModel('pageType', { type: String, default: () => ('approval') });

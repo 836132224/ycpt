@@ -87,3 +87,12 @@ export function getFlowableDetail(data) {
     params: data
   })
 }
+
+// /cost/resultprice/addBatch post 新增
+export function addBatchResultPrice(data) {
+  return request({
+    url: '/cost/resultprice/addBatch',
+    method: 'post',
+    data: data
+  })
+}

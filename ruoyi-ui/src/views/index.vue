@@ -60,13 +60,13 @@
               </div>
               <div style="display: flex;flex-direction: column;align-items: center;">
                 <div style="font-size: 14px;color: #6b7280;">已提交</div>
-                <div style="margin-top: 8px;color: #2563eb;">{{ list?.成本测算系统已提交审批数 || 0 }}</div>
+                <div style="margin-top: 8px;color: #2563eb;">{{ costList?.成本测算系统已提交审批数 || 0 }}</div>
               </div>
             </div>
           </template>
-          <div style="margin-bottom: 10px;">待办事项：{{ list?.成本测算待审批数据?.length || 0 }} 条 </div>
+          <div style="margin-bottom: 10px;">待办事项：{{ costList?.成本测算待审批数据?.length || 0 }} 条 </div>
           <div class="card-content">
-            <div v-for="item in list.成本测算待审批数据" :key="item.id" class="card-item" @click="toCostPage(item)">
+            <div v-for="item in costList?.成本测算待审批数据" :key="item.id" class="card-item" @click="toCostPage(item)">
               <div style="width: 100%;overflow: hidden;white-space: nowrap;text-overflow: ellipsis;">
                 {{ item.nickName || '' }} {{ item.createTime ? " " + item.createTime : '' }} {{ item.productName ? " "
                   +
@@ -124,7 +124,7 @@
 
 <script setup>
 import { ref, computed } from 'vue';
-import { getIndexDetail, getUserDetail } from "@/api/index.js";
+import { getIndexDetail, getUserDetail, getCostTodoList } from "@/api/index.js";
 import useUserStore from '@/store/modules/user'
 import usePermissionStore from '@/store/modules/permission'
 const { proxy } = getCurrentInstance();
@@ -141,10 +141,16 @@ const isTOB = routeMap.value.some(item => ["/priceOffline"].includes(item))
 console.log(isPrice, isCost, isTOB);
 const typeValueMap = ref({})
 const list = ref({})
+const costList = ref([])
 function getList () {
   loading.value = true;
   getIndexDetail().then(res => {
     list.value = res.data
+  }).finally(() => {
+    loading.value = false;
+  })
+  getCostTodoList().then(res => {
+    costList.value = res.data
   }).finally(() => {
     loading.value = false;
   })
