@@ -320,7 +320,7 @@
                 <foreach collection="list" item="item">
                     <choose>
                         <when test="item.approvalId != null and item.approvalId != '' ">
-                            when when id = #{item.id} then #{item.approvalId}
+                            when id = #{item.id} then #{item.approvalId}
                         </when>
                         <otherwise>
                             when id = #{item.id} then approval_id
@@ -335,7 +335,7 @@
                 <foreach collection="list" item="item">
                     <choose>
                         <when test="item.productId != null  and item.productId != '' ">
-                            when id = #{item.id} then #{item.productCode}
+                            when id = #{item.id} then #{item.productId}
                         </when>
                         <otherwise>
                             when id = #{item.id} then product_id
@@ -434,10 +434,152 @@
                     </choose>
                 </foreach>
             </trim>
+            <!-- 成本信息字段 -->
+            <trim prefix="estimated_cost = CASE" suffix="END,">
+                <foreach collection="list" item="item">
+                    <choose>
+                        <when test="item.estimatedCost != null">
+                            WHEN id = #{item.id} THEN #{item.estimatedCost}
+                        </when>
+                        <otherwise>
+                            WHEN id = #{item.id} THEN estimated_cost
+                        </otherwise>
+                    </choose>
+                </foreach>
+                ELSE estimated_cost
+            </trim>
+
+            <!-- 产品信息字段 -->
+            <trim prefix="product_name = CASE" suffix="END,">
+                <foreach collection="list" item="item">
+                    <choose>
+                        <when test="item.productName != null and item.productName != ''">
+                            WHEN id = #{item.id} THEN #{item.productName}
+                        </when>
+                        <otherwise>
+                            WHEN id = #{item.id} THEN product_name
+                        </otherwise>
+                    </choose>
+                </foreach>
+                ELSE product_name
+            </trim>
+
+            <trim prefix="specs = CASE" suffix="END,">
+                <foreach collection="list" item="item">
+                    <choose>
+                        <when test="item.specs != null and item.specs != ''">
+                            WHEN id = #{item.id} THEN #{item.specs}
+                        </when>
+                        <otherwise>
+                            WHEN id = #{item.id} THEN specs
+                        </otherwise>
+                    </choose>
+                </foreach>
+                ELSE specs
+            </trim>
+
+            <trim prefix="estimated_cost_dev = CASE" suffix="END,">
+                <foreach collection="list" item="item">
+                    <choose>
+                        <when test="item.estimatedCostDev != null and item.estimatedCostDev != ''">
+                            WHEN id = #{item.id} THEN #{item.estimatedCostDev}
+                        </when>
+                        <otherwise>
+                            WHEN id = #{item.id} THEN estimatedCostDev
+                        </otherwise>
+                    </choose>
+                </foreach>
+                ELSE estimated_cost_dev
+            </trim>
+
+            <trim prefix="estimated_cost_dev_remark = CASE" suffix="END,">
+                <foreach collection="list" item="item">
+                    <choose>
+                        <when test="item.estimatedCostDevRemark != null and item.estimatedCostDevRemark != ''">
+                            WHEN id = #{item.id} THEN #{item.estimatedCostDevRemark}
+                        </when>
+                        <otherwise>
+                            WHEN id = #{item.id} THEN estimatedCostDevRemark
+                        </otherwise>
+                    </choose>
+                </foreach>
+                ELSE estimated_cost_dev_remark
+            </trim>
+
+            <!-- 预留字段更新 -->
+            <trim prefix="def1 = CASE" suffix="END,">
+                <foreach collection="list" item="item">
+                    <choose>
+                        <when test="item.def1 != null and item.def1 != ''">
+                            WHEN id = #{item.id} THEN #{item.def1}
+                        </when>
+                        <otherwise>
+                            WHEN id = #{item.id} THEN def1
+                        </otherwise>
+                    </choose>
+                </foreach>
+                ELSE def1
+            </trim>
+
+            <trim prefix="def2 = CASE" suffix="END,">
+                <foreach collection="list" item="item">
+                    <choose>
+                        <when test="item.def2 != null and item.def2 != ''">
+                            WHEN id = #{item.id} THEN #{item.def2}
+                        </when>
+                        <otherwise>
+                            WHEN id = #{item.id} THEN def2
+                        </otherwise>
+                    </choose>
+                </foreach>
+                ELSE def2
+            </trim>
+
+            <trim prefix="def3 = CASE" suffix="END,">
+                <foreach collection="list" item="item">
+                    <choose>
+                        <when test="item.def3 != null and item.def3 != ''">
+                            WHEN id = #{item.id} THEN #{item.def3}
+                        </when>
+                        <otherwise>
+                            WHEN id = #{item.id} THEN def3
+                        </otherwise>
+                    </choose>
+                </foreach>
+                ELSE def3
+            </trim>
+
+            <trim prefix="def4 = CASE" suffix="END,">
+                <foreach collection="list" item="item">
+                    <choose>
+                        <when test="item.def4 != null and item.def4 != ''">
+                            WHEN id = #{item.id} THEN #{item.def4}
+                        </when>
+                        <otherwise>
+                            WHEN id = #{item.id} THEN def4
+                        </otherwise>
+                    </choose>
+                </foreach>
+                ELSE def4
+            </trim>
+
+            <trim prefix="def5 = CASE" suffix="END,">
+                <foreach collection="list" item="item">
+                    <choose>
+                        <when test="item.def5 != null and item.def5 != ''">
+                            WHEN id = #{item.id} THEN #{item.def5}
+                        </when>
+                        <otherwise>
+                            WHEN id = #{item.id} THEN def5
+                        </otherwise>
+                    </choose>
+                </foreach>
+                ELSE def5
+            </trim>
         </trim>
 
         <!-- WHERE条件：限定批量更新的记录范围，只操作选中的记录 -->
-        where id in
+        WHERE id IN
         <foreach collection="list" item="item" open="(" separator="," close=")">
             #{item.id}
         </foreach>

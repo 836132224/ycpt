@@ -425,19 +425,28 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <!-- 产品编码 -->
             <trim prefix="product_code = case" suffix="end,">
                 <foreach collection="list" item="item">
-                    <if test="item.productCode != null and item.productCode != ''">
-                        when id = #{item.id} then #{item.productCode}
-                    </if>
+                    <choose>
+                        <when test="item.productCode != null and item.productCode != ''">
+                            when id = #{item.id} then #{item.productCode}
+                        </when>
+                        <otherwise>
+                            when id = #{item.id} then product_code
+                        </otherwise>
+                    </choose>
                 </foreach>
-                else product_code
             </trim>
 
             <!-- 产品简称 -->
             <trim prefix="product_shot_name = case" suffix="end,">
                 <foreach collection="list" item="item">
-                    <if test="item.productShotName != null and item.productShotName != ''">
-                        when id = #{item.id} then #{item.productShotName}
-                    </if>
+                    <choose>
+                        <when test="item.productShotName != null and item.productShotName != ''">
+                            when id = #{item.id} then #{item.productShotName}
+                        </when>
+                        <otherwise>
+                            when id = #{item.id} then product_shot_name
+                        </otherwise>
+                    </choose>
                 </foreach>
                 else product_shot_name
             </trim>
@@ -445,19 +454,28 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <!-- 产品名称 -->
             <trim prefix="product_name = case" suffix="end,">
                 <foreach collection="list" item="item">
-                    <if test="item.productName != null and item.productName != ''">
-                        when id = #{item.id} then #{item.productName}
-                    </if>
+                    <choose>
+                        <when test="item.productName != null and item.productName != ''">
+                            when id = #{item.id} then #{item.productName}
+                        </when>
+                        <otherwise>
+                            when id = #{item.id} then product_name
+                        </otherwise>
+                    </choose>
                 </foreach>
-                else product_name
             </trim>
 
             <!-- 预估成本 -->
             <trim prefix="estimated_cost = case" suffix="end,">
                 <foreach collection="list" item="item">
-                    <if test="item.estimatedCost != null">
-                        when id = #{item.id} then #{item.estimatedCost}
-                    </if>
+                    <choose>
+                        <when test="item.estimatedCost != null">
+                            when id = #{item.id} then #{item.estimatedCost}
+                        </when>
+                        <otherwise>
+                            when id = #{item.id} then estimated_cost
+                        </otherwise>
+                    </choose>
                 </foreach>
                 else estimated_cost
             </trim>
@@ -465,110 +483,154 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <!-- 包材分摊比例 -->
             <trim prefix="packaging_ratio = case" suffix="end,">
                 <foreach collection="list" item="item">
-                    <if test="item.packagingRatio != null and item.packagingRatio != ''">
-                        when id = #{item.id} then #{item.packagingRatio}
-                    </if>
+                    <choose>
+                        <when test="item.packagingRatio != null and item.packagingRatio != ''">
+                            when id = #{item.id} then #{item.packagingRatio}
+                        </when>
+                        <otherwise>
+                            when id = #{item.id} then packaging_ratio
+                        </otherwise>
+                    </choose>
                 </foreach>
-                else packaging_ratio
             </trim>
 
             <!-- 工时分摊比例 -->
             <trim prefix="labor_ratio = case" suffix="end,">
                 <foreach collection="list" item="item">
-                    <if test="item.laborRatio != null and item.laborRatio != ''">
-                        when id = #{item.id} then #{item.laborRatio}
-                    </if>
+                    <choose>
+                        <when test="item.laborRatio != null and item.laborRatio != ''">
+                            when id = #{item.id} then #{item.laborRatio}
+                        </when>
+                        <otherwise>
+                            when id = #{item.id} then labor_ratio
+                        </otherwise>
+                    </choose>
                 </foreach>
-                else labor_ratio
             </trim>
 
             <!-- 费用分摊比例 -->
             <trim prefix="expense_ratio = case" suffix="end,">
                 <foreach collection="list" item="item">
-                    <if test="item.expenseRatio != null and item.expenseRatio != ''">
-                        when id = #{item.id} then #{item.expenseRatio}
-                    </if>
+                    <choose>
+                        <when test="item.expenseRatio != null and item.expenseRatio != ''">
+                            when id = #{item.id} then #{item.expenseRatio}
+                        </when>
+                        <otherwise>
+                            when id = #{item.id} then expense_ratio
+                        </otherwise>
+                    </choose>
                 </foreach>
-                else expense_ratio
             </trim>
 
             <!-- 预估成本（开发阶段） -->
             <trim prefix="estimated_cost_dev = case" suffix="end,">
                 <foreach collection="list" item="item">
-                    <if test="item.estimatedCostDev != null and item.estimatedCostDev != ''">
-                        when id = #{item.id} then #{item.estimatedCostDev}
-                    </if>
+                    <choose>
+                        <when test="item.estimatedCostDev != null and item.estimatedCostDev != ''">
+                            when id = #{item.id} then #{item.estimatedCostDev}
+                        </when>
+                        <otherwise>
+                            when id = #{item.id} then estimated_cost_dev
+                        </otherwise>
+                    </choose>
                 </foreach>
-                else estimated_cost_dev
             </trim>
 
             <!-- 预估成本（开发阶段）_备注 -->
             <trim prefix="estimated_cost_dev_remark = case" suffix="end,">
                 <foreach collection="list" item="item">
-                    <if test="item.estimatedCostDevRemark != null and item.estimatedCostDevRemark != ''">
-                        when id = #{item.id} then #{item.estimatedCostDevRemark}
-                    </if>
+                    <choose>
+                        <when test="item.estimatedCostDevRemark != null and item.estimatedCostDevRemark != ''">
+                            when id = #{item.id} then #{item.estimatedCostDevRemark}
+                        </when>
+                        <otherwise>
+                            when id = #{item.id} then estimated_cost_dev_remark
+                        </otherwise>
+                    </choose>
                 </foreach>
-                else estimated_cost_dev_remark
             </trim>
 
             <!-- 预留字段2 -->
             <trim prefix="def2 = case" suffix="end,">
                 <foreach collection="list" item="item">
-                    <if test="item.def2 != null and item.def2 != ''">
-                        when id = #{item.id} then #{item.def2}
-                    </if>
+                    <choose>
+                        <when test="item.def2 != null and item.def2 != ''">
+                            when id = #{item.id} then #{item.def2}
+                        </when>
+                        <otherwise>
+                            when id = #{item.id} then def2
+                        </otherwise>
+                    </choose>
                 </foreach>
-                else def2
             </trim>
 
             <!-- 预留字段3 -->
             <trim prefix="def3 = case" suffix="end,">
                 <foreach collection="list" item="item">
-                    <if test="item.def3 != null and item.def3 != ''">
-                        when id = #{item.id} then #{item.def3}
-                    </if>
+                    <choose>
+                        <when test="item.def3 != null and item.def3 != ''">
+                            when id = #{item.id} then #{item.def3}
+                        </when>
+                        <otherwise>
+                            when id = #{item.id} then def3
+                        </otherwise>
+                    </choose>
                 </foreach>
-                else def3
             </trim>
 
             <!-- 预留字段4 -->
             <trim prefix="def4 = case" suffix="end,">
                 <foreach collection="list" item="item">
-                    <if test="item.def4 != null and item.def4 != ''">
-                        when id = #{item.id} then #{item.def4}
-                    </if>
+                    <choose>
+                        <when test="item.def4 != null and item.def4 != ''">
+                            when id = #{item.id} then #{item.def4}
+                        </when>
+                        <otherwise>
+                            when id = #{item.id} then def4
+                        </otherwise>
+                    </choose>
                 </foreach>
-                else def4
             </trim>
 
             <!-- 预留字段5 -->
             <trim prefix="def5 = case" suffix="end,">
                 <foreach collection="list" item="item">
-                    <if test="item.def5 != null and  item.def5 != ''">
-                        when id = #{item.id} then #{item.def5}
-                    </if>
+                    <choose>
+                        <when test="item.def5 != null and item.def5 != ''">
+                            when id = #{item.id} then #{item.def5}
+                        </when>
+                        <otherwise>
+                            when id = #{item.id} then def5
+                        </otherwise>
+                    </choose>
                 </foreach>
-                else def5
             </trim>
 
             <!-- 更新人和更新时间 -->
             <trim prefix="update_by = case" suffix="end,">
                 <foreach collection="list" item="item">
-                    <if test="item.updateBy != null and item.updateBy != ''">
-                        when id = #{item.id} then #{item.updateBy}
-                    </if>
+                    <choose>
+                        <when test="item.updateBy != null and item.updateBy != ''">
+                            when id = #{item.id} then #{item.updateBy}
+                        </when>
+                        <otherwise>
+                            when id = #{item.id} then update_by
+                        </otherwise>
+                    </choose>
                 </foreach>
-                else update_by
             </trim>
 
             <trim prefix="update_time = case" suffix="end,">
                 <foreach collection="list" item="item">
-                    <if test="item.updateTime != null">
-                        when id = #{item.id} then #{item.updateTime}
-                    </if>
+                    <choose>
+                        <when test="item.updateTime != null">
+                            when id = #{item.id} then #{item.updateTime}
+                        </when>
+                        <otherwise>
+                            when id = #{item.id} then update_time
+                        </otherwise>
+                    </choose>
                 </foreach>
-                else update_time
             </trim>
         </trim>
         WHERE id IN
