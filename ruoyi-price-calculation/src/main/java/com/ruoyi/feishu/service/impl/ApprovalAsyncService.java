@@ -153,7 +153,7 @@ public class ApprovalAsyncService {
             //正式环境
             String url = feishuConfig.getXxprodUrl();
             //测试环境
-            String testUrl = feishuConfig.getXxprodUrl();
+            String testUrl = feishuConfig.getTestUrl();
 
             ResponseEntity<String> result = restTemplate.postForEntity(url, params, String.class);
             log.info("调用正式环境接口返回：" + result.getBody());
