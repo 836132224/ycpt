@@ -622,6 +622,15 @@ public class CostEstimationApprovalMainController extends BaseController {
         return getDataTable(list);
     }
 
+    /**
+     * 代办列表
+     */
+    @GetMapping("/todoList")
+    public AjaxResult todoList(CostEstimationApprovalMain costEstimationApprovalMain) {
+        List<CostEstimationApprovalMain> list = costEstimationApprovalMainService.selectTodoList(costEstimationApprovalMain);
+        return success(list);
+    }
+
 
     @PreAuthorize("@ss.hasPermi('approval:main:listOfProduct')")
     @GetMapping("/listOfProduct")

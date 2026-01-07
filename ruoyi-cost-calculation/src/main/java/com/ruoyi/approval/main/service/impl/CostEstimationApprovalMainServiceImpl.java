@@ -247,6 +247,12 @@ public class CostEstimationApprovalMainServiceImpl extends FlowServiceFactory im
         return list;
     }
 
+    @Override
+    public List<CostEstimationApprovalMain> selectTodoList(CostEstimationApprovalMain costEstimationApprovalMain) {
+        costEstimationApprovalMain.setUserId(TaskUtils.getUserId());
+        return costEstimationApprovalMainMapper.selectTodoList(costEstimationApprovalMain);
+    }
+
     /**
      * 查询成本测算审批主列表旧
      *

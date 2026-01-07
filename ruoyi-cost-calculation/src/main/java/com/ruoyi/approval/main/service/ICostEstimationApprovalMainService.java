@@ -174,4 +174,7 @@ public interface ICostEstimationApprovalMainService
     String selectCostEstimationApprovalMainByApprovalNo(String approvalNo);
 
     int updateStatus(String approvalId, String status);
+
+    List<CostEstimationApprovalMain> selectTodoList(CostEstimationApprovalMain costEstimationApprovalMain);
+
 }
