@@ -151,6 +151,11 @@
             ${params.dataSourceAlias}
             wf_copy wc ON main.approval_id=wc.instance_id
         </if>
+        <if test="params.dataSourceAlias != null and params.dataSourceAlias != ''">
+            left join
+            ${params.dataSourceAlias}
+            sys_user su on main.create_by = su.user_name
+        </if>
         <where>main.del_flag = 0 and main.version='1'
             <if test="approvalId != null  and approvalId != ''">and main.approval_id = #{approvalId}</if>
             <if test="approvalNo != null  and approvalNo != ''">and main.approval_no = #{approvalNo}</if>
