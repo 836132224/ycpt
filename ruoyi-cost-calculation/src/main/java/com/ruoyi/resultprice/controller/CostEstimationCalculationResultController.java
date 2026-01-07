@@ -75,6 +75,17 @@ public class CostEstimationCalculationResultController extends BaseController
     }
 
     /**
+     * 批量新增测算结果
+     */
+    @PreAuthorize("@ss.hasPermi('cost:resultprice:add')")
+    @Log(title = "测算结果", businessType = BusinessType.INSERT)
+    @PostMapping("/addBatch")
+    public AjaxResult addBatch(@RequestBody List<CostEstimationCalculationResult> costEstimationCalculationResults)
+    {
+        return toAjax(costEstimationCalculationResultService.insertCostEstimationCalculationResultBatch(costEstimationCalculationResults));
+    }
+
+    /**
      * 修改测算结果
      */
     @PreAuthorize("@ss.hasPermi('cost:resultprice:edit')")
@@ -83,6 +94,17 @@ public class CostEstimationCalculationResultController extends BaseController
     public AjaxResult edit(@RequestBody CostEstimationCalculationResult costEstimationCalculationResult)
     {
         return toAjax(costEstimationCalculationResultService.updateCostEstimationCalculationResult(costEstimationCalculationResult));
+    }
+
+    /**
+     * 批量修改测算结果
+     */
+    @PreAuthorize("@ss.hasPermi('cost:resultprice:edit')")
+    @Log(title = "测算结果", businessType = BusinessType.UPDATE)
+    @PutMapping("/editBatch")
+    public AjaxResult editBatch(@RequestBody List<CostEstimationCalculationResult> costEstimationCalculationResults)
+    {
+        return toAjax(costEstimationCalculationResultService.updateCostEstimationCalculationResultBatch(costEstimationCalculationResults));
     }
 
     /**
