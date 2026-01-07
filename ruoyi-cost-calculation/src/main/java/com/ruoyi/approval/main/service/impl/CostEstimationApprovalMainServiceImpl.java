@@ -248,9 +248,21 @@ public class CostEstimationApprovalMainServiceImpl extends FlowServiceFactory im
     }
 
     @Override
-    public List<CostEstimationApprovalMain> selectTodoList(CostEstimationApprovalMain costEstimationApprovalMain) {
+    public Map<String, Object> selectTodoList(CostEstimationApprovalMain costEstimationApprovalMain) {
+        Map<String, Object> result = new HashMap<>();
+        //提交数量
+        Integer cbCount = costEstimationApprovalMainMapper.submitCount(SecurityUtils.getUsername());
+        result.put("成本测算系统已提交审批数", cbCount != null ? cbCount : 0);
         costEstimationApprovalMain.setUserId(TaskUtils.getUserId());
-        return costEstimationApprovalMainMapper.selectTodoList(costEstimationApprovalMain);
+        List<CostEstimationApprovalMain> list = costEstimationApprovalMainMapper.selectTodoList(costEstimationApprovalMain);
+        for (CostEstimationApprovalMain main : list) {
+            List<CostEstimationApprovalDetails> detailsList = main.getCostEstimationApprovalDetailsList();
+            if (CollectionUtil.isNotEmpty(detailsList)) {
+                main.setProductName(detailsList.get(0).getProductName());
+            }
+        }
+        result.put("成本测算待审批数据", CollectionUtil.isNotEmpty(list) ? list : Collections.emptyList());
+        return result;
     }
 
     /**

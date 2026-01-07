@@ -175,6 +175,6 @@ public interface ICostEstimationApprovalMainService
 
     int updateStatus(String approvalId, String status);
 
-    List<CostEstimationApprovalMain> selectTodoList(CostEstimationApprovalMain costEstimationApprovalMain);
+    Map<String, Object> selectTodoList(CostEstimationApprovalMain costEstimationApprovalMain);
 
 }

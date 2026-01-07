@@ -627,8 +627,7 @@ public class CostEstimationApprovalMainController extends BaseController {
      */
     @GetMapping("/todoList")
     public AjaxResult todoList(CostEstimationApprovalMain costEstimationApprovalMain) {
-        List<CostEstimationApprovalMain> list = costEstimationApprovalMainService.selectTodoList(costEstimationApprovalMain);
-        return success(list);
+        return success(costEstimationApprovalMainService.selectTodoList(costEstimationApprovalMain));
     }
 
 

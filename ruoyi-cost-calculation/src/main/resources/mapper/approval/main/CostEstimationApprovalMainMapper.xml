@@ -74,7 +74,7 @@
         production_hours_status, production_hours_reason, product_shot_name, product_name, specs, base_unit, msrp,
         msrp_range, product_grade, main_control_channel, expected_time, estimated_cost, subject, scene
         from cost_estimation_approval_details
-        where approval_id = #{mainId}
+        where approval_id = #{mainId} order by create_time desc
     </select>
 
     <sql id="selectCostEstimationApprovalMainVo">
@@ -132,7 +132,8 @@
         main.def3,
         main.def4,
         main.def5,
-        main.version
+        main.version,
+        su.nick_name as nickName
         from
         cost_estimation_approval_main main
     </sql>
@@ -880,6 +881,9 @@
             LEFT JOIN
             ${params.dataSourceAlias}
             act_ru_task art ON main.approval_id = art.PROC_INST_ID_
+            left join
+            ${params.dataSourceAlias}
+            sys_user su on main.create_by = su.user_name
         </if>
         <where>main.del_flag = 0 and main.version='1'
             <if test="userId != null  and userId != ''">and art.ASSIGNEE_ = #{userId}</if>
