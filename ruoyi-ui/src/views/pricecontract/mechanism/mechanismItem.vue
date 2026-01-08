@@ -486,15 +486,10 @@ const getGrossMarginColor = (value) => {
 }
 
 
-watch(() => route.params.mechanismId, value => {
-  console.log(value, 'wwwwww');
-  if (value) {
-    queryParams.value.id = value
-    getDetailInfo()
-  }
-}, { deep: true, immediate: true })
+getDetailInfo()
 function getDetailInfo () {
   pageLoading.value = true
+  queryParams.value.id = route.params.mechanismId
   listMain(queryParams.value).then(res => {
     console.log(res.rows[0]);
     mainForm.value = res.rows[0];
