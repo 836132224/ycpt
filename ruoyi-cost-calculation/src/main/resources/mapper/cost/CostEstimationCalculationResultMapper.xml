@@ -223,72 +223,71 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             #{id}
         </foreach>
     </delete>
-
     <!-- 批量新增测算结果 -->
     <insert id="insertCostEstimationCalculationResultBatch" parameterType="java.util.List">
         insert into cost_estimation_calculation_result
         <trim prefix="(" suffix=")" suffixOverrides=",">
-            id,
-            create_time,
-            approval_details_id,
-            msrp,
-            raw_material_cost,
-            pack_material_cost,
-            in_pack_material_cost,
-            out_pack_material_cost,
-            direct_labor,
-            manufacturing_cost,
-            total_cost,
-            raw_material_per,
-            pack_material_per,
-            direct_labor_per,
-            manufacturing_per,
-            raw_material_price_per,
-            pack_material_price_per,
-            direct_labor_price_per,
-            remark,
-            create_by,
-            update_by,
-            update_time,
-            del_flag,
-            def1,
-            def2,
-            def3,
-            def4,
-            def5
+            <if test="list[0].id != null">id,</if>
+            <if test="list[0].createTime != null">create_time,</if>
+            <if test="list[0].approvalDetailsId != null">approval_details_id,</if>
+            <if test="list[0].msrp != null">msrp,</if>
+            <if test="list[0].rawMaterialCost != null">raw_material_cost,</if>
+            <if test="list[0].packMaterialCost != null">pack_material_cost,</if>
+            <if test="list[0].inPackMaterialCost != null">in_pack_material_cost,</if>
+            <if test="list[0].outPackMaterialCost != null">out_pack_material_cost,</if>
+            <if test="list[0].directLabor != null">direct_labor,</if>
+            <if test="list[0].manufacturingCost != null">manufacturing_cost,</if>
+            <if test="list[0].totalCost != null">total_cost,</if>
+            <if test="list[0].rawMaterialPer != null">raw_material_per,</if>
+            <if test="list[0].packMaterialPer != null">pack_material_per,</if>
+            <if test="list[0].directLaborPer != null">direct_labor_per,</if>
+            <if test="list[0].manufacturingPer != null">manufacturing_per,</if>
+            <if test="list[0].rawMaterialPricePer != null">raw_material_price_per,</if>
+            <if test="list[0].packMaterialPricePer != null">pack_material_price_per,</if>
+            <if test="list[0].directLaborPricePer != null">direct_labor_price_per,</if>
+            <if test="list[0].remark != null">remark,</if>
+            <if test="list[0].createBy != null and list[0].createBy != ''">create_by,</if>
+            <if test="list[0].updateBy != null and list[0].updateBy != ''">update_by,</if>
+            <if test="list[0].updateTime != null">update_time,</if>
+            <if test="list[0].delFlag != null">del_flag,</if>
+            <if test="list[0].def1 != null and list[0].def1 != ''">def1,</if>
+            <if test="list[0].def2 != null and list[0].def2 != ''">def2,</if>
+            <if test="list[0].def3 != null and list[0].def3 != ''">def3,</if>
+            <if test="list[0].def4 != null and list[0].def4 != ''">def4,</if>
+            <if test="list[0].def5 != null and list[0].def5 != ''">def5,</if>
         </trim>
         values
         <foreach collection="list" item="item" separator=",">
-        (
-            #{item.id},
-            #{item.createTime},
-            #{item.approvalDetailsId},
-            #{item.msrp},
-            #{item.rawMaterialCost},
-            #{item.packMaterialCost},
-            #{item.inPackMaterialCost},
-            #{item.outPackMaterialCost},
-            #{item.directLabor},
-            #{item.manufacturingCost},
-            #{item.totalCost},
-            #{item.rawMaterialPer},
-            #{item.packMaterialPer},
-            #{item.directLaborPer},
-            #{item.manufacturingPer},
-            #{item.rawMaterialPricePer},
-            #{item.packMaterialPricePer},
-            #{item.directLaborPricePer},
-            #{item.remark},
-            #{item.createBy},
-            #{item.updateBy},
-            #{item.updateTime},
-            #{item.delFlag},
-            #{item.def1},
-            #{item.def2},
-            #{item.def3},
-            #{item.def4},
-            #{item.def5}
-        )
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="item.id != null">#{item.id},</if>
+            <if test="item.createTime != null">#{item.createTime},</if>
+            <if test="item.approvalDetailsId != null">#{item.approvalDetailsId},</if>
+            <if test="item.msrp != null">#{item.msrp},</if>
+            <if test="item.rawMaterialCost != null">#{item.rawMaterialCost},</if>
+            <if test="item.packMaterialCost != null">#{item.packMaterialCost},</if>
+            <if test="item.inPackMaterialCost != null">#{item.inPackMaterialCost},</if>
+            <if test="item.outPackMaterialCost != null">#{item.outPackMaterialCost},</if>
+            <if test="item.directLabor != null">#{item.directLabor},</if>
+            <if test="item.manufacturingCost != null">#{item.manufacturingCost},</if>
+            <if test="item.totalCost != null">#{item.totalCost},</if>
+            <if test="item.rawMaterialPer != null">#{item.rawMaterialPer},</if>
+            <if test="item.packMaterialPer != null">#{item.packMaterialPer},</if>
+            <if test="item.directLaborPer != null">#{item.directLaborPer},</if>
+            <if test="item.manufacturingPer != null">#{item.manufacturingPer},</if>
+            <if test="item.rawMaterialPricePer != null">#{item.rawMaterialPricePer},</if>
+            <if test="item.packMaterialPricePer != null">#{item.packMaterialPricePer},</if>
+            <if test="item.directLaborPricePer != null">#{item.directLaborPricePer},</if>
+            <if test="item.remark != null">#{item.remark},</if>
+            <if test="item.createBy != null and item.createBy != ''">#{item.createBy},</if>
+            <if test="item.updateBy != null and item.updateBy != ''">#{item.updateBy},</if>
+            <if test="item.updateTime != null">#{item.updateTime},</if>
+            <if test="item.delFlag != null">#{item.delFlag},</if>
+            <if test="item.def1 != null and item.def1 != ''">#{item.def1},</if>
+            <if test="item.def2 != null and item.def2 != ''">#{item.def2},</if>
+            <if test="item.def3 != null and item.def3 != ''">#{item.def3},</if>
+            <if test="item.def4 != null and item.def4 != ''">#{item.def4},</if>
+            <if test="item.def5 != null and item.def5 != ''">#{item.def5},</if>
+        </trim>
         </foreach>
     </insert>
 
