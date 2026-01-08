@@ -4382,13 +4382,11 @@ public class CostEstimationApprovalMainServiceImpl extends FlowServiceFactory im
     @Override
     public CostEstimationApprovalMain getApprovalFlowDetail(String approvalNo) {
         log.info("开始查询审批详情，审批编号: {}", approvalNo);
-
         // 步骤1：参数有效性验证
         if (StringUtils.isEmpty(approvalNo)) {
             log.error("查询审批详情失败：审批编号参数为空");
             throw new IllegalArgumentException("审批ID不能为空");
         }
-
         try {
             // 步骤2：获取当前登录用户信息
             String currentUserId = SecurityUtils.getUserId().toString();
@@ -4481,6 +4479,35 @@ public class CostEstimationApprovalMainServiceImpl extends FlowServiceFactory im
                         log.warn("未找到对应的产品信息，产品编号: {}", productId);
                     }
                 }
+            }
+
+            // 收集所有明细ID,用于查询测算结果
+            List<Long> approvalDetailsIds = costEstimationApprovalDetailsList.stream()
+                    .map(CostEstimationApprovalDetails::getId)
+                    .distinct()
+                    .collect(Collectors.toList());
+
+            // 查询测算结果（一个审批明细对应一个测算结果）
+            if (!approvalDetailsIds.isEmpty()) {
+                List<CostEstimationCalculationResult> calculationResults =
+                    costEstimationCalculationResultMapper.selectByApprovalDetailsIds(approvalDetailsIds);
+
+                // 将测算结果按审批明细ID映射（一对一关系）
+                Map<Long, CostEstimationCalculationResult> resultMap = calculationResults.stream()
+                    .collect(Collectors.toMap(
+                        CostEstimationCalculationResult::getApprovalDetailsId,
+                        result -> result,
+                        (existing, replacement) -> existing // 如果重复，保留第一个
+                    ));
+
+                // 将测算结果设置到对应的审批明细中
+                for (CostEstimationApprovalDetails details : costEstimationApprovalDetailsList) {
+                    CostEstimationCalculationResult result = resultMap.get(details.getId());
+                    if (result != null) {
+                        details.setCalculationResult(result);
+                    }
+                }
+
             }
 
             // 步骤8：组装返回数据

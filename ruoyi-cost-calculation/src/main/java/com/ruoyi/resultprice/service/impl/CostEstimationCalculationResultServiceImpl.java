@@ -6,6 +6,7 @@ import com.ruoyi.common.utils.SecurityUtils;
 import com.ruoyi.resultprice.domain.CostEstimationCalculationResult;
 import com.ruoyi.resultprice.mapper.CostEstimationCalculationResultMapper;
 import com.ruoyi.resultprice.service.ICostEstimationCalculationResultService;
+import com.ruoyi.resultprice.utils.BatchUpdateUtil;
 import org.slf4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -13,6 +14,7 @@ import org.springframework.stereotype.Service;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import java.util.Map;
 
 /**
  * 测算结果Service业务层处理
@@ -309,5 +311,169 @@ public class CostEstimationCalculationResultServiceImpl implements ICostEstimati
     public int deleteCostEstimationCalculationResultById(Long id)
     {
         return costEstimationCalculationResultMapper.deleteCostEstimationCalculationResultById(id);
+    }
+
+    /**
+     * 高效批量更新测算结果
+     * 根据数据量自动选择最优策略
+     *
+     * @param costEstimationCalculationResults 测算结果列表
+     * @return 结果
+     */
+    @Override
+    public int updateCostEstimationCalculationResultBatchOptimized(List<CostEstimationCalculationResult> costEstimationCalculationResults)
+    {
+        // 参数有效性校验
+        if (costEstimationCalculationResults == null || costEstimationCalculationResults.isEmpty()) {
+            logger.warn("高效批量更新成本测算结果失败：参数列表为空");
+            return 0;
+        }
+
+        logger.debug("开始高效批量更新成本测算结果，记录数量：{}", costEstimationCalculationResults.size());
+
+        try {
+            // 统一设置更新信息
+            String username = SecurityUtils.getUsername();
+            Date nowDate = DateUtils.getNowDate();
+
+            // 为每条记录设置统一的更新信息
+            for (CostEstimationCalculationResult result : costEstimationCalculationResults) {
+                if (result != null) {
+                    result.setUpdateBy(username);
+                    result.setUpdateTime(nowDate);
+                    // 确保不会误更新创建信息
+                    result.setCreateBy(null);
+                    result.setCreateTime(null);
+                }
+            }
+
+            // 执行优化后的批量更新操作
+            int resultCount = costEstimationCalculationResultMapper.updateCostEstimationCalculationResultBatchOptimized(costEstimationCalculationResults);
+
+            // 记录操作结果
+            if (resultCount > 0) {
+                logger.info("高效批量更新成本测算结果成功，影响记录数：{}，实际处理记录数：{}",
+                           resultCount, costEstimationCalculationResults.size());
+            } else {
+                logger.warn("高效批量更新成本测算结果完成，但未影响任何记录");
+            }
+
+            return resultCount;
+        } catch (Exception e) {
+            logger.error("高效批量更新成本测算结果失败，记录数量：{}，错误信息：{}",
+                        costEstimationCalculationResults.size(), e.getMessage(), e);
+            throw new RuntimeException("高效批量更新" + costEstimationCalculationResults.size() +
+                                     "条成本测算结果记录失败", e);
+        }
+    }
+
+    /**
+     * 智能批量更新测算结果
+     * 根据数据量和字段特征自动选择最优更新策略
+     *
+     * @param costEstimationCalculationResults 测算结果列表
+     * @return 结果
+     */
+    @Override
+    public int updateCostEstimationCalculationResultBatchSmart(List<CostEstimationCalculationResult> costEstimationCalculationResults)
+    {
+        // 参数有效性校验
+        if (costEstimationCalculationResults == null || costEstimationCalculationResults.isEmpty()) {
+            logger.warn("智能批量更新成本测算结果失败：参数列表为空");
+            return 0;
+        }
+
+        int dataSize = costEstimationCalculationResults.size();
+        logger.info("智能批量更新成本测算结果，记录数量：{}", dataSize);
+
+        try {
+            // 统一设置更新信息
+            String username = SecurityUtils.getUsername();
+            Date nowDate = DateUtils.getNowDate();
+
+            // 为每条记录设置统一的更新信息
+            for (CostEstimationCalculationResult result : costEstimationCalculationResults) {
+                if (result != null) {
+                    result.setUpdateBy(username);
+                    result.setUpdateTime(nowDate);
+                    result.setCreateBy(null);
+                    result.setCreateTime(null);
+                }
+            }
+
+            // 根据数据量推荐策略
+            BatchUpdateUtil.BatchUpdateStrategy strategy = BatchUpdateUtil.recommendStrategy(dataSize);
+            logger.info("推荐批量更新策略：{}，数据量：{}", strategy.name(), dataSize);
+
+            int resultCount = 0;
+
+            switch (strategy) {
+                case SINGLE_BATCH:
+                    // 小数据量：使用原始批量更新
+                    resultCount = costEstimationCalculationResultMapper.updateCostEstimationCalculationResultBatch(costEstimationCalculationResults);
+                    break;
+
+                case OPTIMIZED_BATCH:
+                    // 中等数据量：使用优化批量更新（临时表方式）
+                    resultCount = costEstimationCalculationResultMapper.updateCostEstimationCalculationResultBatchOptimized(costEstimationCalculationResults);
+                    break;
+
+                case CHUNK_BATCH:
+                    // 大数据量：使用分批次更新
+                    resultCount = executeChunkBatchUpdate(costEstimationCalculationResults);
+                    break;
+
+                default:
+                    // 默认使用原始批量更新
+                    resultCount = costEstimationCalculationResultMapper.updateCostEstimationCalculationResultBatch(costEstimationCalculationResults);
+                    break;
+            }
+
+            logger.info("智能批量更新成本测算结果完成，策略：{}，影响记录数：{}，实际处理记录数：{}",
+                       strategy.name(), resultCount, dataSize);
+
+            return resultCount;
+
+        } catch (Exception e) {
+            logger.error("智能批量更新成本测算结果失败，记录数量：{}，错误信息：{}",
+                        costEstimationCalculationResults.size(), e.getMessage(), e);
+            throw new RuntimeException("智能批量更新" + costEstimationCalculationResults.size() +
+                                     "条成本测算结果记录失败", e);
+        }
+    }
+
+    /**
+     * 执行分批次批量更新
+     * 
+     * @param costEstimationCalculationResults 测算结果列表
+     * @return 总影响记录数
+     */
+    private int executeChunkBatchUpdate(List<CostEstimationCalculationResult> costEstimationCalculationResults) {
+        int totalResultCount = 0;
+        int batchSize = BatchUpdateUtil.calculateBatchSize(costEstimationCalculationResults.size());
+        List<List<CostEstimationCalculationResult>> chunkList = BatchUpdateUtil.splitList(costEstimationCalculationResults, batchSize);
+
+        logger.info("分批次批量更新，总记录数：{}，批次大小：{}，批次数量：{}",
+                   costEstimationCalculationResults.size(), batchSize, chunkList.size());
+
+        for (int i = 0; i < chunkList.size(); i++) {
+            List<CostEstimationCalculationResult> chunk = chunkList.get(i);
+            Map<String, Object> params = BatchUpdateUtil.createChunkParams(chunk);
+
+            try {
+                int chunkResultCount = costEstimationCalculationResultMapper.updateCostEstimationCalculationResultBatchChunk(params);
+                totalResultCount += chunkResultCount;
+
+                logger.debug("批次 {}/{} 更新完成，影响记录数：{}，当前批次记录数：{}",
+                           i + 1, chunkList.size(), chunkResultCount, chunk.size());
+
+            } catch (Exception e) {
+                logger.error("批次 {}/{} 更新失败，批次大小：{}，错误信息：{}",
+                           i + 1, chunkList.size(), chunk.size(), e.getMessage(), e);
+                throw new RuntimeException("第" + (i + 1) + "批次更新失败", e);
+            }
+        }
+
+        return totalResultCount;
     }
 }

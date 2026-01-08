@@ -294,244 +294,268 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
 
     <!-- 批量更新测算结果-->
     <update id="updateCostEstimationCalculationResultBatch" parameterType="java.util.List">
-        UPDATE cost_estimation_calculation_result
-        <trim prefix="SET" suffixOverrides=",">
-            <trim prefix="approval_details_id = CASE" suffix="END,">
-                <foreach collection="list" item="item">
-                    <if test="item.approvalDetailsId != null">
-                        WHEN id = #{item.id} THEN #{item.approvalDetailsId}
-                    </if>
-                </foreach>
-                ELSE approval_details_id
-            </trim>
+        <if test="list != null and list.size() > 0">
+            UPDATE cost_estimation_calculation_result
+            <trim prefix="SET" suffixOverrides=",">
+                <trim prefix="approval_details_id = CASE" suffix="END">
+                    <foreach collection="list" item="item">
+                        <if test="item.approvalDetailsId != null">
+                            WHEN id = #{item.id} THEN #{item.approvalDetailsId}
+                        </if>
+                    </foreach>
+                    ELSE approval_details_id
+                </trim>,
 
             <!-- 零售价 -->
-            <trim prefix="msrp = CASE" suffix="END,">
+            <trim prefix="msrp = CASE" suffix="END">
                 <foreach collection="list" item="item">
                     <if test="item.msrp != null">
                         WHEN id = #{item.id} THEN #{item.msrp}
                     </if>
                 </foreach>
                 ELSE msrp
-            </trim>
+            </trim>,
 
             <!-- 原料成本 -->
-            <trim prefix="raw_material_cost = CASE" suffix="END,">
+            <trim prefix="raw_material_cost = CASE" suffix="END">
                 <foreach collection="list" item="item">
                     <if test="item.rawMaterialCost != null">
                         WHEN id = #{item.id} THEN #{item.rawMaterialCost}
                     </if>
                 </foreach>
                 ELSE raw_material_cost
-            </trim>
+            </trim>,
 
             <!-- 包材成本 -->
-            <trim prefix="pack_material_cost = CASE" suffix="END,">
+            <trim prefix="pack_material_cost = CASE" suffix="END">
                 <foreach collection="list" item="item">
                     <if test="item.packMaterialCost != null">
                         WHEN id = #{item.id} THEN #{item.packMaterialCost}
                     </if>
                 </foreach>
                 ELSE pack_material_cost
-            </trim>
+            </trim>,
 
             <!-- 内包材成本 -->
-            <trim prefix="in_pack_material_cost = CASE" suffix="END,">
+            <trim prefix="in_pack_material_cost = CASE" suffix="END">
                 <foreach collection="list" item="item">
                     <if test="item.inPackMaterialCost != null">
                         WHEN id = #{item.id} THEN #{item.inPackMaterialCost}
                     </if>
                 </foreach>
                 ELSE in_pack_material_cost
-            </trim>
+            </trim>,
 
             <!-- 外包材成本 -->
-            <trim prefix="out_pack_material_cost = CASE" suffix="END,">
+            <trim prefix="out_pack_material_cost = CASE" suffix="END">
                 <foreach collection="list" item="item">
                     <if test="item.outPackMaterialCost != null">
                         WHEN id = #{item.id} THEN #{item.outPackMaterialCost}
                     </if>
                 </foreach>
                 ELSE out_pack_material_cost
-            </trim>
+            </trim>,
 
             <!-- 直接人工 -->
-            <trim prefix="direct_labor = CASE" suffix="END,">
+            <trim prefix="direct_labor = CASE" suffix="END">
                 <foreach collection="list" item="item">
                     <if test="item.directLabor != null">
                         WHEN id = #{item.id} THEN #{item.directLabor}
                     </if>
                 </foreach>
                 ELSE direct_labor
-            </trim>
+            </trim>,
 
             <!-- 制造费用 -->
-            <trim prefix="manufacturing_cost = CASE" suffix="END,">
+            <trim prefix="manufacturing_cost = CASE" suffix="END">
                 <foreach collection="list" item="item">
                     <if test="item.manufacturingCost != null">
                         WHEN id = #{item.id} THEN #{item.manufacturingCost}
                     </if>
                 </foreach>
                 ELSE manufacturing_cost
-            </trim>
+            </trim>,
 
             <!-- 成本合计 -->
-            <trim prefix="total_cost = CASE" suffix="END,">
+            <trim prefix="total_cost = CASE" suffix="END">
                 <foreach collection="list" item="item">
                     <if test="item.totalCost != null">
                         WHEN id = #{item.id} THEN #{item.totalCost}
                     </if>
                 </foreach>
                 ELSE total_cost
-            </trim>
+            </trim>,
 
             <!-- 原料占比 -->
-            <trim prefix="raw_material_per = CASE" suffix="END,">
+            <trim prefix="raw_material_per = CASE" suffix="END">
                 <foreach collection="list" item="item">
                     <if test="item.rawMaterialPer != null">
                         WHEN id = #{item.id} THEN #{item.rawMaterialPer}
                     </if>
                 </foreach>
                 ELSE raw_material_per
-            </trim>
-
+            </trim>,
             <!-- 包材成本占比 -->
-            <trim prefix="pack_material_per = CASE" suffix="END,">
+            <trim prefix="pack_material_per = CASE" suffix="END">
                 <foreach collection="list" item="item">
                     <if test="item.packMaterialPer != null">
                         WHEN id = #{item.id} THEN #{item.packMaterialPer}
                     </if>
                 </foreach>
                 ELSE pack_material_per
-            </trim>
+            </trim>,
 
             <!-- 直接人工占比 -->
-            <trim prefix="direct_labor_per = CASE" suffix="END,">
+            <trim prefix="direct_labor_per = CASE" suffix="END">
                 <foreach collection="list" item="item">
                     <if test="item.directLaborPer != null">
                         WHEN id = #{item.id} THEN #{item.directLaborPer}
                     </if>
                 </foreach>
                 ELSE direct_labor_per
-            </trim>
+            </trim>,
 
             <!-- 制造费用占比 -->
-            <trim prefix="manufacturing_per = CASE" suffix="END,">
+            <trim prefix="manufacturing_per = CASE" suffix="END">
                 <foreach collection="list" item="item">
                     <if test="item.manufacturingPer != null">
                         WHEN id = #{item.id} THEN #{item.manufacturingPer}
                     </if>
                 </foreach>
                 ELSE manufacturing_per
-            </trim>
+            </trim>,
 
             <!-- 原料占零售价比例 -->
-            <trim prefix="raw_material_price_per = CASE" suffix="END,">
+            <trim prefix="raw_material_price_per = CASE" suffix="END">
                 <foreach collection="list" item="item">
                     <if test="item.rawMaterialPricePer != null">
                         WHEN id = #{item.id} THEN #{item.rawMaterialPricePer}
                     </if>
                 </foreach>
                 ELSE raw_material_price_per
-            </trim>
+            </trim>,
 
             <!-- 包材占零售价比例 -->
-            <trim prefix="pack_material_price_per = CASE" suffix="END,">
+            <trim prefix="pack_material_price_per = CASE" suffix="END">
                 <foreach collection="list" item="item">
                     <if test="item.packMaterialPricePer != null">
                         WHEN id = #{item.id} THEN #{item.packMaterialPricePer}
                     </if>
                 </foreach>
                 ELSE pack_material_price_per
-            </trim>
+            </trim>,
 
             <!-- 直接人工占零售价比例 -->
-            <trim prefix="direct_labor_price_per = CASE" suffix="END,">
+            <trim prefix="direct_labor_price_per = CASE" suffix="END">
                 <foreach collection="list" item="item">
                     <if test="item.directLaborPricePer != null">
                         WHEN id = #{item.id} THEN #{item.directLaborPricePer}
                     </if>
                 </foreach>
                 ELSE direct_labor_price_per
-            </trim>
+            </trim>,
 
             <!-- 备注 -->
-            <trim prefix="remark = CASE" suffix="END,">
+            <trim prefix="remark = CASE" suffix="END">
                 <foreach collection="list" item="item">
-                    <if test="item.remark != null">
-                        WHEN id = #{item.id} THEN #{item.remark}
-                    </if>
+                    <choose>
+                        <when test="item.remark != null and item.remark != ''">
+                            WHEN id = #{item.id} THEN #{item.remark}
+                        </when>
+                        <otherwise>
+                            WHEN id = #{item.id} THEN remark
+                        </otherwise>
+                    </choose>
                 </foreach>
-                ELSE remark
-            </trim>
+            </trim>,
 
             <!-- 删除标识 -->
-            <trim prefix="del_flag = CASE" suffix="END,">
+            <trim prefix="del_flag = CASE" suffix="END">
                 <foreach collection="list" item="item">
                     <if test="item.delFlag != null">
                         WHEN id = #{item.id} THEN #{item.delFlag}
                     </if>
                 </foreach>
                 ELSE del_flag
-            </trim>
+            </trim>,
 
-            <!-- 预留字段 -->
-            <trim prefix="def1 = CASE" suffix="END,">
+            <!-- 预留字段  -->
+            <trim prefix="def1 = CASE" suffix="END">
                 <foreach collection="list" item="item">
-                    <if test="item.def1 != null and item.def1 != ''">
-                        WHEN id = #{item.id} THEN #{item.def1}
-                    </if>
+                    <choose>
+                        <when test="item.def1 != null and item.def1 != ''">
+                            WHEN id = #{item.id} THEN #{item.def1}
+                        </when>
+                        <otherwise>
+                            WHEN id = #{item.id} THEN def1
+                        </otherwise>
+                    </choose>
                 </foreach>
-                ELSE def1
-            </trim>
+            </trim>,
 
-            <trim prefix="def2 = CASE" suffix="END,">
+            <trim prefix="def2 = CASE" suffix="END">
                 <foreach collection="list" item="item">
-                    <if test="item.def2 != null and item.def2 != ''">
-                        WHEN id = #{item.id} THEN #{item.def2}
-                    </if>
+                    <choose>
+                        <when test="item.def2 != null and item.def2 != ''">
+                            WHEN id = #{item.id} THEN #{item.def2}
+                        </when>
+                        <otherwise>
+                            WHEN id = #{item.id} THEN def2
+                        </otherwise>
+                    </choose>
                 </foreach>
-                ELSE def2
-            </trim>
+            </trim>,
 
-            <trim prefix="def3 = CASE" suffix="END,">
+            <trim prefix="def3 = CASE" suffix="END">
                 <foreach collection="list" item="item">
-                    <if test="item.def3 != null and item.def3 != ''">
-                        WHEN id = #{item.id} THEN #{item.def3}
-                    </if>
+                    <choose>
+                        <when test="item.def3 != null and item.def3 != ''">
+                            WHEN id = #{item.id} THEN #{item.def3}
+                        </when>
+                        <otherwise>
+                            WHEN id = #{item.id} THEN def3
+                        </otherwise>
+                    </choose>
                 </foreach>
-                ELSE def3
-            </trim>
+            </trim>,
 
-            <trim prefix="def4 = CASE" suffix="END,">
+            <trim prefix="def4 = CASE" suffix="END">
                 <foreach collection="list" item="item">
-                    <if test="item.def4 != null and item.def4 != ''">
-                        WHEN id = #{item.id} THEN #{item.def4}
-                    </if>
+                    <choose>
+                        <when test="item.def4 != null and item.def4 != ''">
+                            WHEN id = #{item.id} THEN #{item.def4}
+                        </when>
+                        <otherwise>
+                            WHEN id = #{item.id} THEN def4
+                        </otherwise>
+                    </choose>
                 </foreach>
-                ELSE def4
-            </trim>
+            </trim>,
 
-            <trim prefix="def5 = CASE" suffix="END,">
+            <trim prefix="def5 = CASE" suffix="END">
                 <foreach collection="list" item="item">
-                    <if test="item.def5 != null and item.def5 != ''">
-                        WHEN id = #{item.id} THEN #{item.def5}
-                    </if>
+                    <choose>
+                        <when test="item.def5 != null and item.def5 != ''">
+                            WHEN id = #{item.id} THEN #{item.def5}
+                        </when>
+                        <otherwise>
+                            WHEN id = #{item.id} THEN def5
+                        </otherwise>
+                    </choose>
                 </foreach>
-                ELSE def5
-            </trim>
+            </trim>,
 
             <!-- 更新人和更新时间 -->
-            <trim prefix="update_by = CASE" suffix="END,">
+            <trim prefix="update_by = CASE" suffix="END">
                 <foreach collection="list" item="item">
                     <if test="item.updateBy != null">
                         WHEN id = #{item.id} THEN #{item.updateBy}
                     </if>
                 </foreach>
                 ELSE update_by
-            </trim>
+            </trim>,
 
-            <trim prefix="update_time = CASE" suffix="END,">
+            <trim prefix="update_time = CASE" suffix="END">
                 <foreach collection="list" item="item">
                     <if test="item.updateTime != null">
                         WHEN id = #{item.id} THEN #{item.updateTime}
@@ -544,5 +568,273 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <foreach collection="list" item="item" open="(" separator="," close=")">
             #{item.id}
         </foreach>
+        </if>
     </update>
+
+    <!-- 高效批量更新测算结果 - 临时表方式 -->
+    <update id="updateCostEstimationCalculationResultBatchOptimized" parameterType="java.util.List">
+        UPDATE cost_estimation_calculation_result cecr
+        INNER JOIN (
+            <foreach collection="list" item="item" separator="UNION ALL">
+                SELECT 
+                    #{item.id} as id,
+                    #{item.approvalDetailsId} as approval_details_id,
+                    #{item.msrp} as msrp,
+                    #{item.rawMaterialCost} as raw_material_cost,
+                    #{item.packMaterialCost} as pack_material_cost,
+                    #{item.inPackMaterialCost} as in_pack_material_cost,
+                    #{item.outPackMaterialCost} as out_pack_material_cost,
+                    #{item.directLabor} as direct_labor,
+                    #{item.manufacturingCost} as manufacturing_cost,
+                    #{item.totalCost} as total_cost,
+                    #{item.rawMaterialPer} as raw_material_per,
+                    #{item.packMaterialPer} as pack_material_per,
+                    #{item.directLaborPer} as direct_labor_per,
+                    #{item.manufacturingPer} as manufacturing_per,
+                    #{item.rawMaterialPricePer} as raw_material_price_per,
+                    #{item.packMaterialPricePer} as pack_material_price_per,
+                    #{item.directLaborPricePer} as direct_labor_price_per,
+                    #{item.remark} as remark,
+                    #{item.delFlag} as del_flag,
+                    #{item.def1} as def1,
+                    #{item.def2} as def2,
+                    #{item.def3} as def3,
+                    #{item.def4} as def4,
+                    #{item.def5} as def5,
+                    #{item.updateBy} as update_by,
+                    #{item.updateTime} as update_time
+            </foreach>
+        ) temp ON cecr.id = temp.id
+        SET 
+            <if test="list[0].approvalDetailsId != null">cecr.approval_details_id = temp.approval_details_id,</if>
+            <if test="list[0].msrp != null">cecr.msrp = temp.msrp,</if>
+            <if test="list[0].rawMaterialCost != null">cecr.raw_material_cost = temp.raw_material_cost,</if>
+            <if test="list[0].packMaterialCost != null">cecr.pack_material_cost = temp.pack_material_cost,</if>
+            <if test="list[0].inPackMaterialCost != null">cecr.in_pack_material_cost = temp.in_pack_material_cost,</if>
+            <if test="list[0].outPackMaterialCost != null">cecr.out_pack_material_cost = temp.out_pack_material_cost,</if>
+            <if test="list[0].directLabor != null">cecr.direct_labor = temp.direct_labor,</if>
+            <if test="list[0].manufacturingCost != null">cecr.manufacturing_cost = temp.manufacturing_cost,</if>
+            <if test="list[0].totalCost != null">cecr.total_cost = temp.total_cost,</if>
+            <if test="list[0].rawMaterialPer != null">cecr.raw_material_per = temp.raw_material_per,</if>
+            <if test="list[0].packMaterialPer != null">cecr.pack_material_per = temp.pack_material_per,</if>
+            <if test="list[0].directLaborPer != null">cecr.direct_labor_per = temp.direct_labor_per,</if>
+            <if test="list[0].manufacturingPer != null">cecr.manufacturing_per = temp.manufacturing_per,</if>
+            <if test="list[0].rawMaterialPricePer != null">cecr.raw_material_price_per = temp.raw_material_price_per,</if>
+            <if test="list[0].packMaterialPricePer != null">cecr.pack_material_price_per = temp.pack_material_price_per,</if>
+            <if test="list[0].directLaborPricePer != null">cecr.direct_labor_price_per = temp.direct_labor_price_per,</if>
+            <if test="list[0].remark != null">cecr.remark = temp.remark,</if>
+            <if test="list[0].delFlag != null">cecr.del_flag = temp.del_flag,</if>
+            <if test="list[0].def1 != null and list[0].def1 != ''">cecr.def1 = temp.def1,</if>
+            <if test="list[0].def2 != null and list[0].def2 != ''">cecr.def2 = temp.def2,</if>
+            <if test="list[0].def3 != null and list[0].def3 != ''">cecr.def3 = temp.def3,</if>
+            <if test="list[0].def4 != null and list[0].def4 != ''">cecr.def4 = temp.def4,</if>
+            <if test="list[0].def5 != null and list[0].def5 != ''">cecr.def5 = temp.def5,</if>
+            <if test="list[0].updateBy != null">cecr.update_by = temp.update_by,</if>
+            <if test="list[0].updateTime != null">cecr.update_time = temp.update_time</if>
+    </update>
+
+    <!-- 分批次批量更新 - 适用于超大数据量 -->
+    <update id="updateCostEstimationCalculationResultBatchChunk" parameterType="map">
+        UPDATE cost_estimation_calculation_result
+        SET 
+            approval_details_id = CASE id
+                <foreach collection="chunkList" item="item">
+                    <if test="item.approvalDetailsId != null">
+                        WHEN #{item.id} THEN #{item.approvalDetailsId}
+                    </if>
+                </foreach>
+                ELSE approval_details_id END,
+            msrp = CASE id
+                <foreach collection="chunkList" item="item">
+                    <if test="item.msrp != null">
+                        WHEN #{item.id} THEN #{item.msrp}
+                    </if>
+                </foreach>
+                ELSE msrp END,
+            raw_material_cost = CASE id
+                <foreach collection="chunkList" item="item">
+                    <if test="item.rawMaterialCost != null">
+                        WHEN #{item.id} THEN #{item.rawMaterialCost}
+                    </if>
+                </foreach>
+                ELSE raw_material_cost END,
+            pack_material_cost = CASE id
+                <foreach collection="chunkList" item="item">
+                    <if test="item.packMaterialCost != null">
+                        WHEN #{item.id} THEN #{item.packMaterialCost}
+                    </if>
+                </foreach>
+                ELSE pack_material_cost END,
+            in_pack_material_cost = CASE id
+                <foreach collection="chunkList" item="item">
+                    <if test="item.inPackMaterialCost != null">
+                        WHEN #{item.id} THEN #{item.inPackMaterialCost}
+                    </if>
+                </foreach>
+                ELSE in_pack_material_cost END,
+            out_pack_material_cost = CASE id
+                <foreach collection="chunkList" item="item">
+                    <if test="item.outPackMaterialCost != null">
+                        WHEN #{item.id} THEN #{item.outPackMaterialCost}
+                    </if>
+                </foreach>
+                ELSE out_pack_material_cost END,
+            direct_labor = CASE id
+                <foreach collection="chunkList" item="item">
+                    <if test="item.directLabor != null">
+                        WHEN #{item.id} THEN #{item.directLabor}
+                    </if>
+                </foreach>
+                ELSE direct_labor END,
+            manufacturing_cost = CASE id
+                <foreach collection="chunkList" item="item">
+                    <if test="item.manufacturingCost != null">
+                        WHEN #{item.id} THEN #{item.manufacturingCost}
+                    </if>
+                </foreach>
+                ELSE manufacturing_cost END,
+            total_cost = CASE id
+                <foreach collection="chunkList" item="item">
+                    <if test="item.totalCost != null">
+                        WHEN #{item.id} THEN #{item.totalCost}
+                    </if>
+                </foreach>
+                ELSE total_cost END,
+            raw_material_per = CASE id
+                <foreach collection="chunkList" item="item">
+                    <if test="item.rawMaterialPer != null">
+                        WHEN #{item.id} THEN #{item.rawMaterialPer}
+                    </if>
+                </foreach>
+                ELSE raw_material_per END,
+            pack_material_per = CASE id
+                <foreach collection="chunkList" item="item">
+                    <if test="item.packMaterialPer != null">
+                        WHEN #{item.id} THEN #{item.packMaterialPer}
+                    </if>
+                </foreach>
+                ELSE pack_material_per END,
+            direct_labor_per = CASE id
+                <foreach collection="chunkList" item="item">
+                    <if test="item.directLaborPer != null">
+                        WHEN #{item.id} THEN #{item.directLaborPer}
+                    </if>
+                </foreach>
+                ELSE direct_labor_per END,
+            manufacturing_per = CASE id
+                <foreach collection="chunkList" item="item">
+                    <if test="item.manufacturingPer != null">
+                        WHEN #{item.id} THEN #{item.manufacturingPer}
+                    </if>
+                </foreach>
+                ELSE manufacturing_per END,
+            raw_material_price_per = CASE id
+                <foreach collection="chunkList" item="item">
+                    <if test="item.rawMaterialPricePer != null">
+                        WHEN #{item.id} THEN #{item.rawMaterialPricePer}
+                    </if>
+                </foreach>
+                ELSE raw_material_price_per END,
+            pack_material_price_per = CASE id
+                <foreach collection="chunkList" item="item">
+                    <if test="item.packMaterialPricePer != null">
+                        WHEN #{item.id} THEN #{item.packMaterialPricePer}
+                    </if>
+                </foreach>
+                ELSE pack_material_price_per END,
+            direct_labor_price_per = CASE id
+                <foreach collection="chunkList" item="item">
+                    <if test="item.directLaborPricePer != null">
+                        WHEN #{item.id} THEN #{item.directLaborPricePer}
+                    </if>
+                </foreach>
+                ELSE direct_labor_price_per END,
+            remark = CASE id
+                <foreach collection="chunkList" item="item">
+                    <if test="item.remark != null">
+                        WHEN #{item.id} THEN #{item.remark}
+                    </if>
+                </foreach>
+                ELSE remark END,
+            del_flag = CASE id
+                <foreach collection="chunkList" item="item">
+                    <if test="item.delFlag != null">
+                        WHEN #{item.id} THEN #{item.delFlag}
+                    </if>
+                </foreach>
+                ELSE del_flag END,
+            def1 = CASE id
+                <foreach collection="chunkList" item="item">
+                    <if test="item.def1 != null and item.def1 != ''">
+                        WHEN #{item.id} THEN #{item.def1}
+                    </if>
+                </foreach>
+                ELSE def1 END,
+            def2 = CASE id
+                <foreach collection="chunkList" item="item">
+                    <if test="item.def2 != null and item.def2 != ''">
+                        WHEN #{item.id} THEN #{item.def2}
+                    </if>
+                </foreach>
+                ELSE def2 END,
+            def3 = CASE id
+                <foreach collection="chunkList" item="item">
+                    <if test="item.def3 != null and item.def3 != ''">
+                        WHEN #{item.id} THEN #{item.def3}
+                    </if>
+                </foreach>
+                ELSE def3 END,
+            def4 = CASE id
+                <foreach collection="chunkList" item="item">
+                    <if test="item.def4 != null and item.def4 != ''">
+                        WHEN #{item.id} THEN #{item.def4}
+                    </if>
+                </foreach>
+                ELSE def4 END,
+            def5 = CASE id
+                <foreach collection="chunkList" item="item">
+                    <if test="item.def5 != null and item.def5 != ''">
+                        WHEN #{item.id} THEN #{item.def5}
+                    </if>
+                </foreach>
+                ELSE def5 END,
+            update_by = CASE id
+                <foreach collection="chunkList" item="item">
+                    <if test="item.updateBy != null">
+                        WHEN #{item.id} THEN #{item.updateBy}
+                    </if>
+                </foreach>
+                ELSE update_by END,
+            update_time = CASE id
+                <foreach collection="chunkList" item="item">
+                    <if test="item.updateTime != null">
+                        WHEN #{item.id} THEN #{item.updateTime}
+                    </if>
+                </foreach>
+                ELSE update_time END
+        WHERE id IN
+        <foreach collection="chunkList" item="item" open="(" separator="," close=")">
+            #{item.id}
+        </foreach>
+    </update>
+
+    <!-- 根据ID列表批量查询测算结果 -->
+    <select id="selectCostEstimationCalculationResultByIds" parameterType="java.util.List" resultMap="CostEstimationCalculationResultResult">
+        <include refid="selectCostEstimationCalculationResultVo"/>
+        WHERE cecr.del_flag = '0'
+        AND cecr.id IN
+        <foreach collection="list" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </select>
+
+    <!-- 根据审批明细ID列表批量查询测算结果 -->
+    <select id="selectByApprovalDetailsIds" parameterType="java.util.List" resultMap="CostEstimationCalculationResultResult">
+        <include refid="selectCostEstimationCalculationResultVo"/>
+        WHERE cecr.del_flag = '0'
+        AND cecr.approval_details_id IN
+        <foreach collection="list" item="approvalDetailsId" open="(" separator="," close=")">
+            #{approvalDetailsId}
+        </foreach>
+    </select>
 </mapper>

@@ -3,6 +3,7 @@ package com.ruoyi.approval.detail.domain;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.ruoyi.common.annotation.Excel;
 import com.ruoyi.common.core.domain.BaseEntity;
+import com.ruoyi.resultprice.domain.CostEstimationCalculationResult;
 import lombok.Data;
 import org.apache.commons.lang3.builder.ToStringBuilder;
 import org.apache.commons.lang3.builder.ToStringStyle;
@@ -144,6 +145,9 @@ public class CostEstimationApprovalDetails extends BaseEntity {
     /** 测算场景（老品升级、新品开发） */
     @Excel(name = "测算场景", readConverterExp = "老=品升级、新品开发")
     private String scene;
+
+    /** 测算结果列表 */
+    private CostEstimationCalculationResult calculationResult;
 
     @Override
     public String toString() {

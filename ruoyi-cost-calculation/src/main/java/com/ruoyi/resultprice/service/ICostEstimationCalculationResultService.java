@@ -68,6 +68,24 @@ public interface ICostEstimationCalculationResultService
     public int updateCostEstimationCalculationResultBatch(List<CostEstimationCalculationResult> costEstimationCalculationResults);
 
     /**
+     * 高效批量更新测算结果
+     * 根据数据量自动选择最优策略
+     *
+     * @param costEstimationCalculationResults 测算结果列表
+     * @return 结果
+     */
+    public int updateCostEstimationCalculationResultBatchOptimized(List<CostEstimationCalculationResult> costEstimationCalculationResults);
+
+    /**
+     * 智能批量更新测算结果
+     * 根据数据量和字段特征自动选择最优更新策略
+     *
+     * @param costEstimationCalculationResults 测算结果列表
+     * @return 结果
+     */
+    public int updateCostEstimationCalculationResultBatchSmart(List<CostEstimationCalculationResult> costEstimationCalculationResults);
+
+    /**
      * 删除测算结果信息
      * 
      * @param id 测算结果主键
