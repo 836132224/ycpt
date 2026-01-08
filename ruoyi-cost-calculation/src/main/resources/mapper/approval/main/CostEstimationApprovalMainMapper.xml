@@ -504,7 +504,7 @@
         ceipc.step_quantity AS 'stepQuantity',
         ceipc.quote_price AS 'quotePrice',
         ceipc.quote_price_background AS 'quotePriceBackground',
-        ceipc.create_by AS 'a1.flowLogin',
+        ceipc.create_by AS 'flowLogin',
         ceipc.create_time AS 'flowUpdateTime',
         ceipc.remark AS 'remarkIn',
         ceipc.def3 AS 'def3'
