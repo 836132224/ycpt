@@ -199,6 +199,9 @@
               </span>
             </div>
           </div>
+          <div v-else>
+            {{ value.formatter(scope.row[value.prop]) }}
+          </div>
         </template>
       </el-table-column>
       <el-table-column label="是否同意" align="center" width="100" :fixed="windowWidth > 767 ? 'right' : false"
@@ -286,7 +289,6 @@ import vueOffice from "../../cost/componts/vueOffice.vue";
 import useUserStore from '@/store/modules/user'
 import { onMounted, ref, watch, onUnmounted } from "vue";
 import { useRouter, useRoute } from 'vue-router';
-import { fa } from "element-plus/es/locales.mjs";
 const route = useRoute();
 const windowWidth = ref(null)
 
@@ -659,11 +661,10 @@ function handleSubmitForm (type) {
 const isShowSubmitButton = computed(() => {
   return mainForm.value ? (mainForm.value.def2 == 1) : false
 })
-
-onMounted(() => {
-  const handleResize = () => {
-    windowWidth.value = window.innerWidth
-  };
+const handleResize = () => {
+  windowWidth.value = window.innerWidth
+};
+onMounted(async () => {
   window.addEventListener('resize', handleResize);
   handleResize();
 });
