@@ -8,6 +8,14 @@
           </el-form-item>
         </el-col>
         <el-col :xs="24" :sm="24" :md="12" :lg="8" :xl="6">
+          <el-form-item label="是否待办" prop="flag" style="width: 100%;">
+            <el-select v-model="queryParams.flag" placeholder="请选择是否待办">
+              <el-option label="待办" value="0" />
+              <el-option label="已办" value="1" />
+            </el-select>
+          </el-form-item>
+        </el-col>
+        <el-col :xs="24" :sm="24" :md="12" :lg="8" :xl="6">
           <el-form-item>
             <el-button type="primary" icon="Search" @click="handleQuery">搜索</el-button>
             <el-button icon="Refresh" @click="resetQuery">重置</el-button>
@@ -19,31 +27,21 @@
       <el-col :span="1.5">
         <el-button type="primary" plain icon="Plus" @click="handleAdd" v-hasPermi="['cost:main:add']">新增</el-button>
       </el-col>
-      <!-- <el-col :span="1.5">
-        <el-button type="success" plain icon="Edit" :disabled="multiple" @click="handleRevoke"
-          v-hasPermi="['cost:main:edit']">批量撤销</el-button>
-      </el-col>
-      <el-col :span="1.5">
-        <el-button type="danger" plain icon="Delete" :disabled="multiple" @click="handleDelete"
-          v-hasPermi="['cost:main:remove']">批量删除</el-button>
-      </el-col> -->
     </el-row>
     <calculationTable v-model:queryParams="queryParams" v-model:apiName="apiNameTable" ref="tableRef" @copy="handleCopy"
       @revoke="handleRevoke" :isApproval="true">
       <template #tableColumn="{ outerRow }">
-        <el-button link type="primary" @click="handleToPage(outerRow, 'approval')">审批</el-button>
-        <el-button link type="primary" @click="handleToPage(outerRow, 'view')">查看</el-button>
+        <el-button link type="primary" @click="handleToPage(outerRow, 'approval')">审批详情</el-button>
         <el-button link type="primary" @click="handleRevoke(outerRow)" v-hasPermi="['approval:main:edit']"
-          v-if="outerRow.approvalStatus == '0' && outerRow.def5 < 1">撤销</el-button>
+          v-if="outerRow.approvalStatus == '0'">撤销</el-button>
         <el-button link type="primary" @click="handleCopy(outerRow)" v-hasPermi="['approval:main:edit']"
           v-if="outerRow.approvalStatus == '4'">复用</el-button>
       </template>
-
     </calculationTable>
   </div>
 </template>
 
-<script setup name="Apportion">
+<script setup name="CostApprovalList">
 import { listMain, mainnewList } from "@/api/cost/calculation/main.js";
 import { revokeProcess } from "@/api/workflow.js";
 import calculationTable from "../componts/calculationTable.vue";
@@ -57,20 +55,12 @@ const data = reactive({
   queryParams: {
     pageNum: 1,
     pageSize: 10,
-    params: {
-      approvalNode: 6,
-    },
     approvalId: null,
     approvalNo: null,
     subject: null,
     scene: null,
     hasSecond: null,
     approvalStatus: null,
-    def1: null,
-    def2: null,
-    def3: null,
-    def4: null,
-    def5: null
   },
 });
 

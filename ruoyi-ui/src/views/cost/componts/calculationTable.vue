@@ -48,8 +48,6 @@
                 <div v-else></div>
               </template>
             </el-table-column>
-
-
             <el-table-column v-if="$slots.productColumn" label="操作" align="center" fixed="right" width="120">
               <template #default="innerScope">
                 <slot name="productColumn" :outerRow="props.row" :innerRow="innerScope.row"></slot>
@@ -66,18 +64,21 @@
           </span>
         </template>
       </el-table-column>
-      <el-table-column label="流程状态" align="center" fixed="right">
+      <el-table-column label="查看流程进度" align="center">
         <template #default="scope">
           <el-button link type="primary" @click="handleReport(scope.row)"
             v-if="scope.row.hasSecond != 1">查看流程</el-button>
         </template>
       </el-table-column>
+      <el-table-column label="是否待办" align="center">
+        <template #default="scope">
+          <el-tag type="success" v-if="scope.row.flag == 0">待办</el-tag>
+          <el-tag type="warning" v-if="scope.row.flag == 1">已办</el-tag>
+        </template>
+      </el-table-column>
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width" fixed="right">
         <template #default="scope">
           <div v-if="isEdit">
-
-            <!-- <el-button link type="primary" @click="handleDelete(scope.row)" v-hasPermi="['approval:main:remove']"
-              v-if="scope.row.approvalStatus == '3'">删除</el-button> -->
           </div>
           <slot name="tableColumn" :outerRow="scope.row" v-if="$slots.tableColumn"></slot>
         </template>

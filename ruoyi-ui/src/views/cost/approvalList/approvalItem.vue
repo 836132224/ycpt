@@ -766,17 +766,18 @@ function calculateItemCosts (index) {
     const rawMaterial = Number(item.calculationResult?.rawMaterialCost) || 0
     const directLabor = Number(item.calculationResult?.directLabor) || 0
     const manufacturing = Number(item.calculationResult?.manufacturingCost) || 0
-    const msrp = Number(item.calculationResult?.msrp) || 0
+    const msrp = Number(item.msrp) || 0
     console.log(item.calculationResult, 'litem.calculationResult');
 
     // 包材成本
     item.calculationResult && (item.calculationResult.packMaterialCost = (inPack + outPack).toFixed(2))
+    console.log(item.calculationResult.packMaterialCost, '包材成本');
 
     // 成本合计
     item.calculationResult && (item.calculationResult.totalCost = (rawMaterial + manufacturing + directLabor + Number(item.calculationResult.packMaterialCost)).toFixed(2))
 
     // 各种占比计算
-    const totalCostNum = Number(item.totalCost)
+    const totalCostNum = Number(item.calculationResult?.totalCost) || 0
     const msrpNum = Number(msrp)
 
     item.calculationResult && (item.calculationResult.rawMaterialPer = totalCostNum > 0 ?
@@ -857,6 +858,10 @@ async function handleTransmit (type) {
       putApprovalDetails(queryParams).then(res => {
         proxy.$modal.msgSuccess("操作成功");
         console.log(mainItemInfo.value);
+        approvalDetailsRef.value?.handleSubmit(type)
+        setTimeout(() => {
+          getInfo();
+        }, 500);
       })
     }
   }
@@ -880,6 +885,10 @@ async function handleTransmit (type) {
       putApprovalDetails(queryParams).then(res => {
         proxy.$modal.msgSuccess("操作成功");
         console.log(mainItemInfo.value);
+        approvalDetailsRef.value?.handleSubmit(type)
+        setTimeout(() => {
+          getInfo();
+        }, 500);
       })
     }
   }
@@ -895,11 +904,20 @@ async function handleTransmit (type) {
         };
       })
     );
+
+
     const allInpackPriceEmpty = checks.every(result => result.isEmpty);
+    console.log(checks, allInpackPriceEmpty);
+    return
     if (!allInpackPriceEmpty) {
       const productNames = checks.filter((item) => !item.isEmpty).map((item) => item.productName).join("、");
       proxy.$modal.msgError(`请检查【${productNames}】内包材报价是否提交`);
       return;
+    } else {
+      approvalDetailsRef.value?.handleSubmit(type)
+      setTimeout(() => {
+        getInfo();
+      }, 500);
     }
   }
   // 外包材
@@ -919,6 +937,11 @@ async function handleTransmit (type) {
       const productNames = checks.filter((item) => !item.isEmpty).map((item) => item.productName).join("、");
       proxy.$modal.msgError(`请检查【${productNames}】外包材报价是否提交`);
       return;
+    } else {
+      approvalDetailsRef.value?.handleSubmit(type)
+      setTimeout(() => {
+        getInfo();
+      }, 500);
     }
   }
   // yumi 
@@ -950,10 +973,14 @@ async function handleTransmit (type) {
       })
       if (queryParams && queryParams.length > 0) {
         console.log(queryParams, 'rrrrrrrrrrrrrrrrr');
-        // putApprovalDetails(queryParams).then(res => {
-        //   proxy.$modal.msgSuccess("操作成功");
-        //   console.log(mainItemInfo.value);
-        // })
+        putApprovalDetails(queryParams).then(res => {
+          proxy.$modal.msgSuccess("操作成功");
+          console.log(mainItemInfo.value);
+          approvalDetailsRef.value?.handleSubmit(type)
+          setTimeout(() => {
+            getInfo();
+          }, 500);
+        })
       }
     }
   }
@@ -979,6 +1006,10 @@ async function handleTransmit (type) {
         putApprovalDetails(queryParams).then(res => {
           proxy.$modal.msgSuccess("操作成功");
           console.log(mainItemInfo.value);
+          approvalDetailsRef.value?.handleSubmit(type)
+          setTimeout(() => {
+            getInfo();
+          }, 500);
         })
       }
     }
@@ -1021,19 +1052,24 @@ async function handleTransmit (type) {
         editBatchResultPrice(queryParams).then(res => {
           proxy.$modal.msgSuccess("操作成功");
           console.log(mainItemInfo.value);
+          approvalDetailsRef.value?.handleSubmit(type)
+          setTimeout(() => {
+            getInfo();
+          }, 500);
         })
       } else {
         addBatchResultPrice(queryParams).then(res => {
           proxy.$modal.msgSuccess("操作成功");
           console.log(mainItemInfo.value);
+          approvalDetailsRef.value?.handleSubmit(type)
+          setTimeout(() => {
+            getInfo();
+          }, 500);
         })
       }
     }
   }
-  approvalDetailsRef.value?.handleSubmit(type)
-  setTimeout(() => {
-    getInfo();
-  }, 500);
+
 }
 
 getInfo();
