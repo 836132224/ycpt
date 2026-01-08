@@ -521,8 +521,8 @@ public class CostEstimationApprovalMainServiceImpl extends FlowServiceFactory im
         return value != null ? value : defaultValue;
     }
 
-
-    public List<Map<String, Object>> selectCostEstimationApprovallistOfProductOld(Map<String, Object> map) {
+    @Override
+    public List<Map<String, Object>> selectCostEstimationApprovallistOfProduct(Map<String, Object> map) {
         BaseEntity baseEntity = new BaseEntity();
         List<SysRole> sysRoleList = SecurityUtils.getLoginUser().getUser().getRoles();
 
@@ -568,8 +568,8 @@ public class CostEstimationApprovalMainServiceImpl extends FlowServiceFactory im
         return list;
     }
 
-    @Override
-    public List<Map<String, Object>> selectCostEstimationApprovallistOfProduct(Map<String, Object> map) {
+
+    public List<Map<String, Object>> selectCostEstimationApprovallistOfProductNew(Map<String, Object> map) {
         BaseEntity baseEntity = new BaseEntity();
         List<SysRole> sysRoleList = SecurityUtils.getLoginUser().getUser().getRoles();
         List<String> roleKeyList = sysRoleList.stream()
@@ -632,7 +632,7 @@ public class CostEstimationApprovalMainServiceImpl extends FlowServiceFactory im
         if (!Boolean.TRUE.equals(map.get("noPage"))) {
             startPage();
         }
-        List<Map<String, Object>> list = costEstimationApprovalMainMapper.selectCostEstimationApprovalcbReportNew(baseEntity);
+        List<Map<String, Object>> list = costEstimationApprovalMainMapper.selectCostEstimationApprovalcbReport(baseEntity);
 
         //循环查询出产品对应的附件图片
         for (Map<String, Object> map1 : list) {

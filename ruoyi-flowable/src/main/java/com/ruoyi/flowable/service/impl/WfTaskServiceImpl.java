@@ -171,6 +171,9 @@ public class WfTaskServiceImpl extends FlowServiceFactory implements IWfTaskServ
         comNode.setStartTime(task.getCreateTime().getTime());
         comNode.setEndTime(System.currentTimeMillis());
         comNode.setStatus(status);
+        if (FlowableStatus.CANCELED.equals(status)) {
+            comNode.setStatus(FlowableStatus.DONE);
+        }
         taskNodes.add(comNode);
         //通过操作赋值状态
         if (FlowableStatus.APPROVED.equals(taskBo.getStatus())) {
@@ -964,16 +967,8 @@ public class WfTaskServiceImpl extends FlowServiceFactory implements IWfTaskServ
             // 1. 参数验证
             validateRevokeParams(taskBo);
 
-            // 2. 查询并验证相关数据
-            ProcessInstance processInstance = validateProcessInstanceActive(taskBo);
-            HistoricTaskInstance currentTask = validateUserPermissions(taskBo);
-            BpmnModel bpmnModel = repositoryService.getBpmnModel(currentTask.getProcessDefinitionId());
-
-            // 3. 验证业务逻辑完整性
-            validateBusinessLogic(taskBo, currentTask, bpmnModel);
-
-            // 4. 执行撤回操作
-            performRevokeOperation(taskBo, processInstance, currentTask, bpmnModel);
+            // 2. 执行撤回操作
+            deleteActiveTasks(taskBo.getProcInsId());
 
             // 更新飞书三方审批实例
             taskBo.setStatus(FlowableStatus.CANCELED);
@@ -987,6 +982,56 @@ public class WfTaskServiceImpl extends FlowServiceFactory implements IWfTaskServ
             log.error("流程撤回系统异常，任务ID: {}, 流程实例ID: {}", taskBo.getTaskId(), taskBo.getProcInsId(), e);
             throw new ServiceException("流程撤回失败: " + e.getMessage());
         }
+    }
+
+    /**
+     * 检查用户是否为流程发起人
+     */
+    private boolean isProcessInitiator(String processInstanceId, String userId) {
+        HistoricProcessInstance processInstance = historyService
+                .createHistoricProcessInstanceQuery()
+                .processInstanceId(processInstanceId)
+                .singleResult();
+
+        return userId.equals(processInstance.getStartUserId());
+    }
+
+    /**
+     * 检查下一审批人是否已处理
+     */
+    private boolean isNextApproverProcessed(Task currentTask) {
+        // 获取当前任务的后续任务
+        List<HistoricTaskInstance> subsequentTasks = historyService
+                .createHistoricTaskInstanceQuery()
+                .processInstanceId(currentTask.getProcessInstanceId())
+                .taskCreatedAfter(currentTask.getCreateTime())
+                .orderByTaskCreateTime()
+                .asc()
+                .list();
+
+        // 如果有后续任务且已完成，说明下一审批人已处理
+        return subsequentTasks.stream()
+                .anyMatch(task -> task.getEndTime() != null);
+    }
+
+    /**
+     * 删除运行中的任务
+     */
+    private void deleteActiveTasks(String processInstanceId) {
+        List<Task> activeTasks = taskService.createTaskQuery()
+                .processInstanceId(processInstanceId)
+                .list();
+
+        for (Task task : activeTasks) {
+            try {
+                taskService.deleteTask(task.getId(), "流程撤回");
+                log.debug("删除任务: {}", task.getId());
+            } catch (Exception e) {
+                log.warn("删除任务失败: {}, 错误: {}", task.getId(), e.getMessage());
+            }
+        }
+        runtimeService.deleteProcessInstance(processInstanceId,
+                String.format("发起人%s撤回流程", TaskUtils.getUserId()));
     }
 
     /**
@@ -1559,5 +1604,4 @@ public class WfTaskServiceImpl extends FlowServiceFactory implements IWfTaskServ
         }
         return userIds;
     }
-
 }
