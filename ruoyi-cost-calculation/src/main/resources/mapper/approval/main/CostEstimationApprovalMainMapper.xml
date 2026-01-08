@@ -167,6 +167,8 @@
             <if test="def3 != null  and def3 != ''">and main.def3 = #{def3}</if>
             <if test="def4 != null  and def4 != ''">and main.def4 = #{def4}</if>
             <if test="def5 != null  and def5 != ''">and main.def5 = #{def5}</if>
+            <if test="flag == 0">and (main.approval_status ='0' or main.approval_status ='1') </if>
+            <if test="flag == 1">and (main.approval_status ='2' or main.approval_status ='3'or main.approval_status ='4') </if>
             <if test="params.isManager != 1">and ahi.USER_ID_ = #{userId}</if>
             <if test="copy==1">and wc.user_id = #{userId}</if>
         </where>
@@ -463,6 +465,125 @@
             AND a1.flowUpdateTime &lt;= #{params.endTime}
         </if>
         ORDER BY a1.mainApprovalNo desc,a1.productId,a1.approvalNode,a1.materialCode,a1.purchasePrice,a1.stepQuantity
+    </select>
+
+    <select id="selectCostEstimationApprovallistOfProductNew" parameterType="com.ruoyi.common.core.domain.BaseEntity" resultType="java.util.Map">
+        SELECT
+        su.nick_name As 'createByMainName',
+        a1.*
+        from
+        (
+        SELECT
+        '内包材' AS 'type',
+        ceam.id AS 'mainId',
+        ceam.approval_id AS 'approvalId',
+        ceam.approval_no AS 'mainApprovalNo',
+        ceam.has_second AS 'hasSecond',
+        ceam.approval_status AS 'mainApprovalStatus',
+        ceam.create_by AS 'createByMain',
+        ceam.create_time AS 'createTimeMain',
+        cead.product_id AS 'productId',
+        cead.product_code AS 'productCode',
+        cead.product_shot_name AS 'productShotName',
+        cead.product_name AS 'productName',
+        cead.specs AS 'specs',
+        cead.msrp AS 'msrp',
+        cead.msrp_range AS 'msrpRange',
+        cead.product_grade AS 'productGrade',
+        cead.main_control_channel AS 'mainControlChannel',
+        cead.expected_time AS 'expectedTime',
+        cead.estimated_cost AS 'estimatedCost',
+        cead.SUBJECT AS 'SUBJECT',
+        cead.scene AS 'scene',
+        ceipc.id AS 'id',
+        ceipc.material_code AS 'materialCode',
+        ceipc.min_mum AS 'minMum',
+        ceipc.specs AS 'materialSpecs',
+        ceipc.material_name AS 'materialName',
+        ceipc.purchase_price AS 'purchasePrice',
+        ceipc.step_quantity AS 'stepQuantity',
+        ceipc.quote_price AS 'quotePrice',
+        ceipc.quote_price_background AS 'quotePriceBackground',
+        ceipc.remark AS 'remarkIn',
+        ceipc.def3 AS 'def3'
+        FROM
+        cost_estimation_in_pack_price ceipc
+        LEFT JOIN cost_estimation_approval_details cead ON ceipc.approval_details_id = cead.id
+        AND cead.del_flag = '0'
+        LEFT JOIN cost_estimation_approval_main ceam ON ceam.id = cead.approval_id
+        AND ceam.del_flag = '0'
+        WHERE
+        ceipc.del_flag = '0'
+        <!--AND ceipc.def2 != '1'--> UNION ALL
+        SELECT DISTINCT
+        '外包材' AS 'type',
+        ceam.id AS 'mainId',
+        ceam.approval_id AS 'approvalId',
+        ceam.approval_no AS 'mainApprovalNo',
+        ceam.has_second AS 'hasSecond',
+        ceam.approval_status AS 'mainApprovalStatus',
+        ceam.create_by AS 'createByMain',
+        ceam.create_time AS 'createTimeMain',
+        cead.product_id AS 'productId',
+        cead.product_code AS 'productCode',
+        cead.product_shot_name AS 'productShotName',
+        cead.product_name AS 'productName',
+        cead.specs AS 'specs',
+        cead.msrp AS 'msrp',
+        cead.msrp_range AS 'msrpRange',
+        cead.product_grade AS 'productGrade',
+        cead.main_control_channel AS 'mainControlChannel',
+        cead.expected_time AS 'expectedTime',
+        cead.estimated_cost AS 'estimatedCost',
+        cead.SUBJECT AS 'SUBJECT',
+        cead.scene AS 'scene',
+        ceopc.id AS 'id',
+        ceopc.material_code AS 'materialCode',
+        ceopc.min_mum AS 'minMum',
+        ceopc.specs AS 'materialSpecs',
+        ceopc.material_name AS 'materialName',
+        ceopc.purchase_price AS 'purchasePrice',
+        ceopc.step_quantity AS 'stepQuantity',
+        ceopc.quote_price AS 'quotePrice',
+        ceopc.quote_price_background AS 'quotePriceBackground',
+        ceopc.remark AS 'remarkIn',
+        ceopc.def3 AS 'def3'
+        FROM
+        cost_estimation_out_pack_price ceopc
+        LEFT JOIN cost_estimation_approval_details cead ON ceopc.approval_details_id = cead.id
+        AND cead.del_flag = '0'
+        LEFT JOIN cost_estimation_approval_main ceam ON ceam.id = cead.approval_id
+        AND ceam.del_flag = '0' and ceam.version = '1'
+        WHERE
+        ceopc.del_flag = '0'
+        <!--AND ceopc.def2 != '1'-->) a1
+        left join
+        <if test="params.dataSourceAlias != null and params.dataSourceAlias != ''">
+            ${params.dataSourceAlias}
+        </if>
+        sys_user  su
+        on a1.createByMain = su.user_name
+        and su.del_flag = '0'
+        where 1=1
+        <if test="params.username != null  and params.username != ''">
+            and a1.flowLogin = #{params.username}
+        </if>
+        <if test="params.productCode != null  and params.productCode != ''">
+            AND a1.productCode LIKE CONCAT('%', #{params.productCode}, '%')
+        </if>
+        <if test="params.subject != null and (params.subject != '' or params.subject == '0')">
+            and a1.subject =  #{params.subject}
+        </if>
+        <if test="params.productName != null  and params.productName != ''">
+            AND a1.productName LIKE CONCAT('%', #{params.productName}, '%')
+        </if>
+        <if test="params.startTime != null  and params.startTime != ''">
+            AND a1.flowUpdateTime >= #{params.startTime}
+        </if>
+        <if test="params.endTime != null  and params.endTime != ''">
+            AND a1.flowUpdateTime &lt;= #{params.endTime}
+        </if>
+        ORDER BY a1.mainApprovalNo desc,a1.productId,a1.materialCode,a1.purchasePrice,a1.stepQuantity
     </select>
 
 
@@ -830,6 +951,7 @@
         select count(1) from cost_estimation_approval_main
         <where>
             cost_estimation_approval_main.del_flag = 0
+            and cost_estimation_approval_main.version = '1'
             <if test="createBy != null and createBy != ''">
                 AND cost_estimation_approval_main.create_by = #{username}
             </if>

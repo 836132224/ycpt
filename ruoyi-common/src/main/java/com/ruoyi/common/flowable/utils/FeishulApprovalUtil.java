@@ -156,7 +156,7 @@ public class FeishulApprovalUtil {
             List<Map<String, Object>> formList = new ArrayList<>();
             for (Map.Entry<String, Object> entry : instanceDTO.getFormData().entrySet()) {
                 Map<String, Object> formItem = new HashMap<>();
-                formItem.put("value", entry.getValue());
+                formItem.put("value", entry.getKey() + ":" + entry.getValue());
                 formList.add(formItem);
             }
             request.put("form", formList);

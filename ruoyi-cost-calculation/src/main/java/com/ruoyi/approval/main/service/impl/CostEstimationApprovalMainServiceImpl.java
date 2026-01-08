@@ -1262,7 +1262,6 @@ public class CostEstimationApprovalMainServiceImpl extends FlowServiceFactory im
         dto.setEndTime(0L);
         // 表单数据
         Map<String, Object> formData = new HashMap<>();
-        formData.put("title", dto.getTitle());
         formData.put("审批编号", main.getApprovalNo());
         formData.put("产品名称", main.getProductName());
         SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
@@ -5176,9 +5175,8 @@ public class CostEstimationApprovalMainServiceImpl extends FlowServiceFactory im
     }
 
     @Override
-    public int updateStatus(String approvalId, String status) {
+    public int updateStatus(String approvalId ,String status) {
         CostEstimationApprovalMain main = new CostEstimationApprovalMain();
-        main.setApprovalId(approvalId);
         //根据不同状态修改表状态，当前通过为最后一节点状态变为已通过
         List<Task> activeTasks = taskService.createTaskQuery().processInstanceId(approvalId).
                 active().list();

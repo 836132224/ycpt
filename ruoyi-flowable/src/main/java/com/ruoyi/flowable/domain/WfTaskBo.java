@@ -2,6 +2,7 @@ package com.ruoyi.flowable.domain;
 
 import lombok.Data;
 
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -39,7 +40,7 @@ public class WfTaskBo {
     /**
      * 流程变量信息
      */
-    private Map<String, Object> variables;
+    private Map<String, Object> variables = new HashMap<>();
     /**
      * 审批人
      */
