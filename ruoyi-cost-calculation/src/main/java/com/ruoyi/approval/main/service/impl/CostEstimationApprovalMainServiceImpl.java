@@ -218,23 +218,32 @@ public class CostEstimationApprovalMainServiceImpl extends FlowServiceFactory im
         List<CostEstimationApprovalMain> list = costEstimationApprovalMainMapper.selectCostEstimationApprovalMainListNew(costEstimationApprovalMain);
         for (CostEstimationApprovalMain main : list) {
             String approvalId = main.getApprovalId();
-            WfCurrentTaskInfo wfCurrentTaskInfo = wfTaskService.getCurrentTaskByProcessInstanceId(approvalId);
+            List<WfCurrentTaskInfo> wfCurrentTaskInfos = wfTaskService.getCurrentTasksByProcessInstanceId(approvalId);
             // 设置任务ID和审批权限标识
-            if (wfCurrentTaskInfo != null) {
-                // 流程处于活跃状态，设置当前任务ID
-                main.setTaskId(wfCurrentTaskInfo.getTaskId());
+            if (CollectionUtil.isNotEmpty(wfCurrentTaskInfos)) {
+                // 流程处于活跃状态，设置当前任务ID（取第一个任务的ID）
+                main.setTaskId(wfCurrentTaskInfos.get(0).getTaskId());
                 // 判断当前用户是否具有审批权限
-                List<String> assigneeIds = wfCurrentTaskInfo.getUnifiedCandidateUserIds();
-                log.debug("流程任务处理人ID列表: {}, 当前用户ID: {}", assigneeIds, currentUserId);
+                boolean hasApprovalPermission = false;
+                for (WfCurrentTaskInfo taskInfo : wfCurrentTaskInfos) {
+                    List<String> assigneeIds = taskInfo.getUnifiedCandidateUserIds();
+                    log.debug("流程任务处理人ID列表: {}, 当前用户ID: {}", assigneeIds, currentUserId);
 
-                if (assigneeIds.contains(currentUserId)) {
-                    // 当前用户是任务处理人，具备审批权限
+                    if (assigneeIds != null && assigneeIds.contains(currentUserId)) {
+                        hasApprovalPermission = true;
+                        log.debug("用户在任务ID: {} 上具有审批权限，审批ID: {}", taskInfo.getTaskId(), approvalId);
+                        break;
+                    }
+                }
+
+                if (hasApprovalPermission) {
+                    // 当前用户是某个任务的处理人，具备审批权限
                     main.setFlag("0");
-                    log.debug("用户具有当前任务的审批权限，审批ID: {}", approvalId);
+                    log.debug("用户具有当前流程的审批权限，审批ID: {}", approvalId);
                 } else {
-                    // 当前用户不是任务处理人，不具备审批权限
+                    // 当前用户不是任何任务的处理人，不具备审批权限
                     main.setFlag("1");
-                    log.debug("用户不具备当前任务的审批权限，审批ID: {}", approvalId);
+                    log.debug("用户不具备当前流程的审批权限，审批ID: {}", approvalId);
                 }
             } else {
                 // 流程已结束或不存在活跃任务
@@ -4346,27 +4355,33 @@ public class CostEstimationApprovalMainServiceImpl extends FlowServiceFactory im
             }
             log.debug("审批主数据查询成功，审批编号: {}", costEstimationApprovalMain.getApprovalNo());
 
-            // 步骤4：获取当前流程任务信息
-            WfCurrentTaskInfo wfCurrentTaskInfo = wfTaskService.getCurrentTaskByProcessInstanceId(costEstimationApprovalMain.getApprovalId());
+            // 步骤4：获取当前流程所有活动任务信息
+            List<WfCurrentTaskInfo> wfCurrentTaskInfos = wfTaskService.getCurrentTasksByProcessInstanceId(costEstimationApprovalMain.getApprovalId());
 
             // 步骤5：设置任务ID和审批权限标识
-            if (wfCurrentTaskInfo != null) {
-                // 流程处于活跃状态，设置当前任务ID
-                costEstimationApprovalMain.setTaskId(wfCurrentTaskInfo.getTaskId());
-
+            if (CollectionUtil.isNotEmpty(wfCurrentTaskInfos)) {
+                // 流程处于活跃状态，设置当前任务ID（取第一个任务的ID）
+                costEstimationApprovalMain.setTaskId(wfCurrentTaskInfos.get(0).getTaskId());
                 // 判断当前用户是否具有审批权限
-                List<String> assigneeIds = wfCurrentTaskInfo.getUnifiedCandidateUserIds();
-                log.debug("流程任务处理人ID列表: {}, 当前用户ID: {}", assigneeIds, currentUserId);
+                boolean hasApprovalPermission = false;
 
-                if (assigneeIds.contains(currentUserId)) {
-                    // 当前用户是任务处理人，具备审批权限
-                    costEstimationApprovalMain.setFlag("0");
-                    log.debug("用户具有当前任务的审批权限，审批ID: {}", approvalNo);
-                } else {
-                    // 当前用户不是任务处理人，不具备审批权限
-                    costEstimationApprovalMain.setFlag("1");
-                    log.debug("用户不具备当前任务的审批权限，审批ID: {}", approvalNo);
+                // 合并所有任务的候选用户ID到一个新的集合
+                Set<String> allAssigneeIds = new HashSet<>();
+                for (WfCurrentTaskInfo taskInfo : wfCurrentTaskInfos) {
+                    List<String> assigneeIds = taskInfo.getUnifiedCandidateUserIds();
+                    log.debug("流程任务ID: {} 的处理人ID列表: {}", taskInfo.getTaskId(), assigneeIds);
+
+                    if (assigneeIds != null && !assigneeIds.isEmpty()) {
+                        allAssigneeIds.addAll(assigneeIds);
+                    }
                 }
+                log.debug("合并后的所有处理人ID列表: {}, 当前用户ID: {}", allAssigneeIds, currentUserId);
+
+                if (allAssigneeIds.contains(currentUserId)) {
+                    hasApprovalPermission = true;
+                    log.debug("用户在审批流程中具有审批权限，审批ID: {}", approvalNo);
+                }
+                costEstimationApprovalMain.setFlag(hasApprovalPermission ? "0" : "1");
             } else {
                 // 流程已结束或不存在活跃任务
                 costEstimationApprovalMain.setTaskId(null);

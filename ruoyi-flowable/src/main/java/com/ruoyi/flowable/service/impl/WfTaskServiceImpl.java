@@ -1252,14 +1252,14 @@ public class WfTaskServiceImpl extends FlowServiceFactory implements IWfTaskServ
     }
 
     /**
-     * 根据流程实例ID查询当前任务信息
+     * 根据流程实例ID查询当前所有活动任务信息
      *
      * @param procInsId 流程实例ID
-     * @return 当前任务信息对象，包含任务ID、处理人等信息，如果流程已结束返回null
+     * @return 当前所有活动任务信息列表，包含任务ID、处理人等信息，如果流程已结束返回空列表
      */
     @Override
-    public WfCurrentTaskInfo getCurrentTaskByProcessInstanceId(String procInsId) {
-        log.info("根据流程实例ID查询当前任务信息，procInsId: {}", procInsId);
+    public List<WfCurrentTaskInfo> getCurrentTasksByProcessInstanceId(String procInsId) {
+        log.info("根据流程实例ID查询当前所有活动任务信息，procInsId: {}", procInsId);
 
         try {
             if (StringUtils.isBlank(procInsId)) {
@@ -1273,45 +1273,45 @@ public class WfTaskServiceImpl extends FlowServiceFactory implements IWfTaskServ
 
             if (processInstance == null) {
                 log.warn("流程实例不存在或已结束，procInsId: {}", procInsId);
-                return null;
+                return Collections.emptyList();
             }
 
-            // 查询当前活动的任务（按创建时间排序，获取最新的活动任务）
+            // 查询当前所有活动的任务（按创建时间排序）
             List<Task> activeTasks = taskService.createTaskQuery()
                     .processInstanceId(procInsId)
                     .active()
                     .orderByTaskCreateTime()
-                    .desc() // 改为降序，获取最新的任务
+                    .asc() // 按创建时间升序，保持任务顺序
                     .list();
 
             if (CollUtil.isEmpty(activeTasks)) {
                 log.warn("流程实例没有活动的任务，procInsId: {}", procInsId);
-                return null;
+                return Collections.emptyList();
             }
 
-            // 获取最新的任务
-            Task currentTask = activeTasks.get(0);
+            List<WfCurrentTaskInfo> taskInfoList = new ArrayList<>();
 
-            // 构建完整任务信息对象
-            WfCurrentTaskInfo taskInfo = buildCurrentTaskInfo(currentTask, procInsId);
+            // 处理所有活动任务
+            for (Task task : activeTasks) {
+                // 构建完整任务信息对象
+                WfCurrentTaskInfo taskInfo = buildCurrentTaskInfo(task, procInsId);
 
-            // 查询并设置候选用户和审批组信息
-            enrichCandidateInfo(taskInfo, currentTask);
+                // 查询并设置候选用户和审批组信息
+                enrichCandidateInfo(taskInfo, task);
 
-            log.info("找到当前任务信息，任务ID: {}, 处理人: {} ({})",
-                    taskInfo.getTaskId(),
-                    taskInfo.getAssigneeId(),
-                    taskInfo.getAssigneeName());
+                taskInfoList.add(taskInfo);
 
-            // 记录候选信息用于调试
-            if (taskInfo.getCandidateUserIds() != null && taskInfo.getCandidateUserIds().size() > 0) {
-                log.debug("候选用户: {}", taskInfo.getCandidateUserIds());
+                log.info("找到活动任务信息，任务ID: {}, 任务名称: {}, 处理人: {} ({}), 候选用户: {}, 候选组: {}",
+                        taskInfo.getTaskId(),
+                        taskInfo.getTaskName(),
+                        taskInfo.getAssigneeId(),
+                        taskInfo.getAssigneeName(),
+                        taskInfo.getCandidateUserIds() != null ? taskInfo.getCandidateUserIds().size() : 0,
+                        taskInfo.getCandidateGroupIds() != null ? taskInfo.getCandidateGroupIds().size() : 0);
             }
-            if (taskInfo.getCandidateGroupIds() != null && taskInfo.getCandidateGroupIds().size() > 0) {
-                log.debug("候选组: {}", taskInfo.getCandidateGroupIds());
-            }
 
-            return taskInfo;
+            log.info("共找到 {} 个活动任务，procInsId: {}", taskInfoList.size(), procInsId);
+            return taskInfoList;
 
         } catch (ServiceException e) {
             log.error("查询当前任务业务异常，procInsId: {}", procInsId, e);
@@ -1321,12 +1321,13 @@ public class WfTaskServiceImpl extends FlowServiceFactory implements IWfTaskServ
             throw new ServiceException("查询当前任务失败: " + e.getMessage());
         }
     }
-
     /**
+     *
      * 构建当前任务信息对象
      * @param task 任务对象
      * @param procInsId 流程实例ID
      * @return 当前任务信息对象
+     *
      */
     private WfCurrentTaskInfo buildCurrentTaskInfo(Task task, String procInsId) {
         WfCurrentTaskInfo taskInfo = new WfCurrentTaskInfo();

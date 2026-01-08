@@ -126,10 +126,12 @@ public interface IWfTaskService {
     void startFirstTask(ProcessInstance processInstance, Map<String, Object> variables);
 
     /**
-     * 根据流程实例ID查询当前任务信息
+     * 根据流程实例ID查询当前所有活动任务信息
      *
      * @param procInsId 流程实例ID
-     * @return 当前任务信息对象，包含任务ID、处理人等信息，如果流程已结束返回null
+     * @return 当前所有活动任务信息列表，包含任务ID、处理人等信息，如果流程已结束返回空列表
      */
-    WfCurrentTaskInfo getCurrentTaskByProcessInstanceId(String procInsId);
+    List<WfCurrentTaskInfo> getCurrentTasksByProcessInstanceId(String procInsId);
+
+
 }
