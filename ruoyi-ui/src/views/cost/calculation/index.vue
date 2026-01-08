@@ -16,7 +16,7 @@
       </el-row>
     </el-form>
 
-    <el-row :gutter="10" class="mb8">
+    <!-- <el-row :gutter="10" class="mb8">
       <el-col :span="1.5">
         <el-button type="primary" plain icon="Plus" @click="handleAdd" v-hasPermi="['cost:main:add']">新增</el-button>
       </el-col>
@@ -28,7 +28,7 @@
         <el-button type="danger" plain icon="Delete" :disabled="multiple" @click="handleDelete"
           v-hasPermi="['cost:main:remove']">批量删除</el-button>
       </el-col>
-    </el-row>
+    </el-row> -->
     <calculationTable v-model:queryParams="queryParams" v-model:isEdit="isEdit" v-model:isApproval="isEdit"
       v-model:apiName="apiNameTable" @selection-change="handleSelectionChange" @copy="handleCopy" @revoke="handleRevoke"
       @delete="handleDelete" ref="tableRef">

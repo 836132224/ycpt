@@ -70,3 +70,12 @@ export function getdetail(data) {
     params: data
   })
 }
+
+// /approval/main/updateStatus  更新审批状态
+export function updateStatus(data) {
+  return request({
+    url: '/approval/main/updateStatus',
+    method: 'put',
+    data
+  })
+}

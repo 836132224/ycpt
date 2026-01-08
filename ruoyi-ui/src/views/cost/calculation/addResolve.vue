@@ -521,7 +521,8 @@ function cancelBtn () {
   cancelForm()
   prodList.value = []
   productTableRef.value?.cleartable()
-  const obj = { path: "/cost/calculation" };
+  // const obj = { path: "/cost/calculation" };
+  const obj = { path: "/cost/costApprovalList" };
   proxy.$tab.closeOpenPage(obj);
 }
 function handleSelectionProd (selection) {

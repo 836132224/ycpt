@@ -15,7 +15,19 @@
         </el-col>
       </el-row>
     </el-form>
-
+    <el-row :gutter="10" class="mb8">
+      <el-col :span="1.5">
+        <el-button type="primary" plain icon="Plus" @click="handleAdd" v-hasPermi="['cost:main:add']">新增</el-button>
+      </el-col>
+      <!-- <el-col :span="1.5">
+        <el-button type="success" plain icon="Edit" :disabled="multiple" @click="handleRevoke"
+          v-hasPermi="['cost:main:edit']">批量撤销</el-button>
+      </el-col>
+      <el-col :span="1.5">
+        <el-button type="danger" plain icon="Delete" :disabled="multiple" @click="handleDelete"
+          v-hasPermi="['cost:main:remove']">批量删除</el-button>
+      </el-col> -->
+    </el-row>
     <calculationTable v-model:queryParams="queryParams" v-model:apiName="apiNameTable" ref="tableRef"
       :isApproval="true">
       <template #tableColumn="{ outerRow }">
@@ -31,6 +43,7 @@ import { listMain, mainnewList } from "@/api/cost/calculation/main.js";
 import calculationTable from "../componts/calculationTable.vue";
 
 const { proxy } = getCurrentInstance();
+const router = useRouter()
 const apiNameTable = ref(mainnewList)
 const showSearch = ref(true);
 const tableRef = ref(null)
@@ -75,6 +88,21 @@ function handleToPage (row, type) {
     path: '/cost/approval-item/approval/' + row.approvalNo,
     query: {
       pageType: type
+    }
+  })
+}
+function handleAdd () {
+  // cancelBtn()
+  // cancelForm()
+  // open.value = true;
+  // productInfo.value.queryParams.approvalId = null
+  // apiName.value = listProduct
+  // title.value = "添加产品信息";
+  // return
+  router.push({
+    path: '/cost/addResolve',
+    query: {
+      type: 'addresolve'
     }
   })
 }

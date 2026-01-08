@@ -62,19 +62,23 @@
                   <el-timeline>
                     <el-timeline-item v-for="(activity, index) in detailList" :key="activity.activityId"
                       :icon="activity.icon" :type="activity.type">
-                      <div style="font-size: 14px;font-weight: bold;"> {{ activity.activityName }}</div>
+                      <div style="font-size: 14px;font-weight: bold;">
+                        {{ activity.activityType == 'endEvent' ? '结束' : activity.activityName }}
+                      </div>
                       <el-card style="margin-top: 10px;">
                         <el-form>
-                          <el-form-item label="实际办理">
+                          <el-form-item :label="activity.activityType == 'startEvent' ? '发起人' : '实际办理'"
+                            v-if="!(activity.activityType == 'endEvent')">
                             {{ activity.assigneeName }}
                           </el-form-item>
-                          <el-form-item label="接收时间">
+                          <el-form-item label="接收时间" v-if="!(activity.activityType == 'endEvent')">
                             {{ activity.createTime }}
                           </el-form-item>
-                          <el-form-item label="办结时间">
+                          <el-form-item label="办结时间" v-if="!(activity.activityType == 'startEvent')">
                             {{ activity.endTime }}
                           </el-form-item>
-                          <el-form-item label="耗时">
+                          <el-form-item label="耗时"
+                            v-if="!(activity.activityType == 'endEvent' || activity.activityType == 'startEvent')">
                             {{ activity.duration }}
                           </el-form-item>
                           <div v-if="activity.commentList && activity.commentList.length > 0">
@@ -140,7 +144,7 @@ import { parseTime } from "@/utils/ruoyi.js";
 import { Splitpanes, Pane } from "splitpanes"
 import "splitpanes/dist/splitpanes.css"
 import chooseUser from "./chooseUser.vue"
-import { completeForm, rejectForm, revokeProcess, delegateForm, transferForm, returnForm, returnList, getdetail } from '@/api/workflow'
+import { completeForm, rejectForm, revokeProcess, delegateForm, transferForm, returnForm, returnList, getdetail, updateStatus } from '@/api/workflow'
 import useAppStore from '@/store/modules/app'
 import { watch } from "vue"
 const { proxy } = getCurrentInstance()
@@ -326,12 +330,15 @@ function handleComplete () {
     vars: approvalForm.value.vars
   }
   console.log(queryParams);
-  completeForm(queryParams).then(res => {
+  completeForm(queryParams).then(async res => {
     if (res.code === 200) {
-      proxy.$message({
-        message: '通过成功',
-        type: 'success'
-      })
+      await updateStatus({ approvalId: approvalForm.value.procInsId, status: 0 })
+      setTimeout(() => {
+        proxy.$message({
+          message: '通过成功',
+          type: 'success'
+        })
+      }, 500)
     }
   })
 }
@@ -367,12 +374,15 @@ function handleRejectBtn () {
     vars: approvalForm.value.vars,
     values: null
   }
-  rejectForm(queryParams).then(res => {
+  rejectForm(queryParams).then(async res => {
     if (res.code === 200) {
-      proxy.$message({
-        message: '拒绝成功',
-        type: 'success'
-      })
+      await updateStatus({ approvalId: approvalForm.value.procInsId, status: 0 })
+      setTimeout(() => {
+        proxy.$message({
+          message: '拒绝成功',
+          type: 'success'
+        })
+      }, 500)
     }
   }).finally(() => {
     loadingSubmit.value = false
