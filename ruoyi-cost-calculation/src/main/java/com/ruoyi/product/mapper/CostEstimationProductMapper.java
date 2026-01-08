@@ -5,6 +5,7 @@ import com.ruoyi.common.annotation.DataSource;
 import com.ruoyi.common.enums.DataSourceType;
 import com.ruoyi.product.domain.CostEstimationProduct;
 import com.ruoyi.product.domain.CostEstimationProductFile;
+import org.apache.ibatis.annotations.Param;
 
 import java.util.List;
 import java.util.Map;
@@ -143,4 +144,9 @@ public interface CostEstimationProductMapper
      * @return
      */
     List<String> getFy(String flag);
+
+
+
+    List<CostEstimationProduct> selectCostEstimationProductsByIds(@Param("productIds") List<Long> productIds);
+
 }
