@@ -543,7 +543,45 @@ public class CostEstimationApprovalMainServiceImpl extends FlowServiceFactory im
             }
         }
         // 零售价、成本
-        boolean priceRoles = roleStr.contains("admin") || roleStr.contains("systemManager") || roleStr.contains("pm") || roleStr.contains("pm_leader") || roleStr.contains("product_leader") || roleStr.contains("yumi") | roleStr.contains("sj_cost_result") || roleStr.contains("cost_result");
+        boolean priceRoles = roleStr.contains("admin") || roleStr.contains("systemManager") || roleStr.contains("pm") ||
+                roleStr.contains("pm_leader") || roleStr.contains("product_leader") || roleStr.contains("yumi") | roleStr.contains("sj_cost_result") || roleStr.contains("cost_result");
+
+        baseEntity.getParams().putAll(map);
+        List<Map<String, Object>> list = costEstimationApprovalMainMapper.selectCostEstimationApprovallistOfProduct(baseEntity);
+
+        //循环查询出产品对应的附件图片
+        for (Map<String, Object> map1 : list) {
+
+            if (!priceRoles) {
+                map1.put("msrp", null);
+                map1.put("msrpRange", null);
+            }
+            if (map1.get("productId")!=null){
+                Long productId = Long.parseLong(map1.get("productId").toString());
+                List<Map<String, Object>> costEstimationProduct = costEstimationProductMapper.selectCostEstimationProductFileById(productId);
+                if (costEstimationProduct != null) {
+                    map1.put("fileList", costEstimationProduct);
+                } else {
+                    map1.put("fileList", new ApprovalProcessVo());
+                }
+            }
+        }
+        return list;
+    }
+
+    public List<Map<String, Object>> selectCostEstimationApprovallistOfProductNew(Map<String, Object> map) {
+        BaseEntity baseEntity = new BaseEntity();
+        List<SysRole> sysRoleList = SecurityUtils.getLoginUser().getUser().getRoles();
+        List<String> roleKeyList = sysRoleList.stream()
+                .flatMap(s -> Arrays.stream(s.getRoleKey().split(","))).collect(Collectors.toList());
+        if (roleKeyList.contains("admin") || roleKeyList.contains("systemManager") || roleKeyList.contains("cost_result") || roleKeyList.contains("product_leader")) {
+            map.put("username", "");
+        } else {
+            map.put("username", SecurityUtils.getUsername());
+        }
+        // 零售价、成本
+        boolean priceRoles = sysRoleList.contains("admin") || sysRoleList.contains("systemManager") || sysRoleList.contains("pm")
+                || sysRoleList.contains("pm_leader") || sysRoleList.contains("product_leader") || sysRoleList.contains("yumi") | sysRoleList.contains("sj_cost_result") || sysRoleList.contains("cost_result");
 
         baseEntity.getParams().putAll(map);
         List<Map<String, Object>> list = costEstimationApprovalMainMapper.selectCostEstimationApprovallistOfProduct(baseEntity);
@@ -1197,14 +1235,8 @@ public class CostEstimationApprovalMainServiceImpl extends FlowServiceFactory im
             String instanceId = wfProcessService.validateAndStartProcess("Process_1765766998216", variables);
             //7、更新审批主表的实例id
             costEstimationApprovalMain.setApprovalId(instanceId);
-            // TODO 飞书相关暂时注释测试整体流程
             //8、创建飞书三方审批实例
-            //InstanceDTO instanceDTO = buildInstanceDTO(costEstimationApprovalMain);
-            //feishulApprovalUtil.syncInstance(instanceDTO);
-            ////9、发送消息给第一个审批人
-            //sendTaskNotifications(instanceId);
-            ////流程变量
-            //runtimeService.setVariable(instanceId, "stratUserId", instanceDTO.getUserId());
+            createFeishuInstance(costEstimationApprovalMain);
             int result = costEstimationApprovalMainMapper.updateCostEstimationApprovalMain(costEstimationApprovalMain);
             return result;
         } catch (Exception e) {
@@ -1214,9 +1246,9 @@ public class CostEstimationApprovalMainServiceImpl extends FlowServiceFactory im
     }
 
     /**
-     * 构建飞书三方审批实例DTO
+     * 创建飞书三方审批实例
      */
-    private InstanceDTO buildInstanceDTO(CostEstimationApprovalMain main) {
+    private void createFeishuInstance(CostEstimationApprovalMain main) {
         InstanceDTO dto = new InstanceDTO();
         dto.setTitle("成本测算审批");
         dto.setInstanceId(main.getApprovalId());
@@ -1231,8 +1263,11 @@ public class CostEstimationApprovalMainServiceImpl extends FlowServiceFactory im
         // 表单数据
         Map<String, Object> formData = new HashMap<>();
         formData.put("title", dto.getTitle());
-        formData.put("审批编号", "");
-        formData.put("产品名称", "");
+        formData.put("审批编号", main.getApprovalNo());
+        formData.put("产品名称", main.getProductName());
+        SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
+        String submitTime = sdf.format(new Date());
+        formData.put("需求提交时间", submitTime);
         dto.setFormData(formData);
         // 构建任务节点（当前节点）
         List<InstanceDTO.TaskNode> taskNodes = new ArrayList<>();
@@ -1257,7 +1292,14 @@ public class CostEstimationApprovalMainServiceImpl extends FlowServiceFactory im
             taskNodes.add(taskNode);
         }
         dto.setTaskNodes(taskNodes);
-        return dto;
+        feishulApprovalUtil.syncInstance(dto);
+        //9、发送消息给第一个审批人
+        //sendTaskNotifications(instanceId);
+        //流程变量
+        runtimeService.setVariable(main.getApprovalId(), "stratUserId", dto.getUserId());
+        runtimeService.setVariable(main.getApprovalId(), "approvalNo", main.getApprovalNo());
+        runtimeService.setVariable(main.getApprovalId(), "productName", main.getProductName());
+        runtimeService.setVariable(main.getApprovalId(), "submitTime", submitTime);
     }
 
 
@@ -1328,6 +1370,7 @@ public class CostEstimationApprovalMainServiceImpl extends FlowServiceFactory im
         List<Long> idList = detailsList.stream().distinct().map(CostEstimationApprovalDetails::getProductId).collect(Collectors.toList());
         List<CostEstimationProduct> productList = costEstimationProductMapper.selectCostEstimationProductByIds(idList.toArray(new Long[idList.size()]));
 
+        StringBuilder builder = new StringBuilder();
         for (CostEstimationApprovalDetails detail : detailsList) {
             detail.setApprovalId(costEstimationApprovalMain.getId());
             detail.setCreateTime(DateUtils.getNowDate());
@@ -1339,6 +1382,7 @@ public class CostEstimationApprovalMainServiceImpl extends FlowServiceFactory im
             Optional<CostEstimationProduct> result = productList.stream().filter(p -> Objects.equals(productId, p.getId())).findFirst();
             if (result.isPresent()) {
                 product = result.get();
+                builder.append(product.getProductName()).append(",");
             } else {
                 throw new RuntimeException("找不到产品名称：" + product.getProductName());
             }
@@ -1353,6 +1397,9 @@ public class CostEstimationApprovalMainServiceImpl extends FlowServiceFactory im
             }
             BeanUtils.copyProperties(product, detail);
             detail.setId(IdUtil.getSnowflakeNextId());
+        }
+        if (StringUtils.isNotBlank(builder)){
+            costEstimationApprovalMain.setProductName(builder.substring(0,builder.length()-1));
         }
         costEstimationApprovalDetailsMapper.insertBatch(detailsList);
     }
@@ -5108,8 +5155,8 @@ public class CostEstimationApprovalMainServiceImpl extends FlowServiceFactory im
         //根据不同状态修改表状态，当前通过为最后一节点状态变为已通过
         List<Task> activeTasks = taskService.createTaskQuery().processInstanceId(approvalId).
                 active().list();
-        if ("0".equals(status) && CollectionUtil.isEmpty(activeTasks)) {
-            status = "1";
+        if ("1".equals(status) && CollectionUtil.isEmpty(activeTasks)) {
+            status = "2";
         }
         main.setApprovalStatus(status);
         return costEstimationApprovalMainMapper.updateStatusByInstanceCode(main);
