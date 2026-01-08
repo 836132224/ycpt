@@ -504,6 +504,8 @@
         ceipc.step_quantity AS 'stepQuantity',
         ceipc.quote_price AS 'quotePrice',
         ceipc.quote_price_background AS 'quotePriceBackground',
+        ceipc.create_by AS 'a1.flowLogin',
+        ceipc.create_time AS 'flowUpdateTime',
         ceipc.remark AS 'remarkIn',
         ceipc.def3 AS 'def3'
         FROM
@@ -514,7 +516,7 @@
         AND ceam.del_flag = '0'
         WHERE
         ceipc.del_flag = '0'
-        <!--AND ceipc.def2 != '1'--> UNION ALL
+        AND ceipc.def2 != '1' UNION ALL
         SELECT DISTINCT
         '外包材' AS 'type',
         ceam.id AS 'mainId',
@@ -546,6 +548,8 @@
         ceopc.step_quantity AS 'stepQuantity',
         ceopc.quote_price AS 'quotePrice',
         ceopc.quote_price_background AS 'quotePriceBackground',
+        ceopc.create_by AS 'a1.flowLogin',
+        ceopc.create_time AS 'flowUpdateTime',
         ceopc.remark AS 'remarkIn',
         ceopc.def3 AS 'def3'
         FROM
@@ -556,7 +560,7 @@
         AND ceam.del_flag = '0' and ceam.version = '1'
         WHERE
         ceopc.del_flag = '0'
-        <!--AND ceopc.def2 != '1'-->) a1
+        AND ceopc.def2 != '1') a1
         left join
         <if test="params.dataSourceAlias != null and params.dataSourceAlias != ''">
             ${params.dataSourceAlias}
@@ -585,7 +589,6 @@
         </if>
         ORDER BY a1.mainApprovalNo desc,a1.productId,a1.materialCode,a1.purchasePrice,a1.stepQuantity
     </select>
-
 
     <select id="selectCostEstimationApprovalMainById" parameterType="Long" resultMap="CostEstimationApprovalMainResult">
         <include refid="selectCostEstimationApprovalMainVo"/>
@@ -931,7 +934,122 @@
         order by b1.def1 desc
     </select>
 
+    <select id="selectCostEstimationApprovalcbReportNew" parameterType="com.ruoyi.common.core.domain.BaseEntity"
+            resultType="java.util.Map">
+        SELECT
+        b1.*
+        from(
+        select
+        main.create_time AS 'def1',
+        main.`subject` AS 'def2',
+        main.approval_no AS 'def3',
+        concat(d.product_id, '') AS 'productId',
+        d.product_code AS 'def4',
+        d.product_name AS 'def5',
+        d.product_shot_name AS 'def6',
+        d.specs AS 'def7',
+        d.base_unit AS 'def8',
+        d.msrp AS 'def9',
+        d.product_grade AS 'def10',
+        d.main_control_channel AS 'def11',
+        d.expected_time AS 'def12',
+        d.estimated_cost AS 'def13',
+        '包装结构图' AS 'def14',
+        d.scene AS 'def15',
+        main.create_by AS 'def16Name',
+        c.nick_name AS 'def16',
+        ifnull(main.approval_id, '') AS 'approvalId',
+        main.has_second,
+        main.approval_status,
+        r.raw_material_cost AS 'def25',
+        r.pack_material_cost AS 'def26',
+        r.in_pack_material_cost AS 'def27',
+        r.out_pack_material_cost AS 'def28',
+        r.direct_labor AS 'def29',
+        r.manufacturing_cost AS 'def30',
+        r.total_cost AS 'def31',
+        r.raw_material_per AS 'def32',
+        r.pack_material_per AS 'def33',
+        r.direct_labor_per AS 'def34',
+        r.raw_material_per AS 'def35',
+        r.raw_material_price_per AS 'def36',
+        r.pack_material_price_per AS 'def37',
+        r.direct_labor_price_per AS 'def38',
+        d.msrp_range AS 'def40',
+        d.def2 AS 'packagingRatio',
+        d.def3 AS 'laborRatio',
+        d.def4 AS 'expensenRatio',
+        d.estimated_cost_dev AS 'estimatedCostDev',
+        d.estimated_cost_dev_remark AS 'estimatedCostDevRemark'
+        from
+        cost_estimation_approval_main main
+        left join cost_estimation_approval_details d on d.approval_id = main.id
+        and d.del_flag = '0'
+        and main.del_flag = '0'
+        <if test="params.dataSourceAlias != null and params.dataSourceAlias != ''">
+            left join
+            ${params.dataSourceAlias}
+            sys_user c on c.user_name = main.create_by
+            and c.del_flag = '0'
+        </if>
+        left join cost_estimation_calculation_result r ON d.id = r.approval_details_id
+        ) b1
+        <where>
+            b1.productId is not null
+            <if test="params.username != null and params.username != ''">
+                and
+                (
+                FIND_IN_SET(#{params.username},
+                concat(b1.def16Name,',',b1.def18LoginName,',',b1.def20LoginName,',',b1.def22LoginName,',',b1.def24LoginName))
+                <if test="@org.apache.commons.lang3.StringUtils@containsIgnoreCase(params.dataScopeRoles, 'pm')
+                    and !@org.apache.commons.lang3.StringUtils@containsIgnoreCase(params.dataScopeRoles, 'cost_result')
+                    and !@org.apache.commons.lang3.StringUtils@containsIgnoreCase(params.dataScopeRoles, 'product_leader')
+                    and !@org.apache.commons.lang3.StringUtils@containsIgnoreCase(params.dataScopeRoles, 'quotation')
+                    and !@org.apache.commons.lang3.StringUtils@containsIgnoreCase(params.dataScopeRoles, 'admin')
+                    and !@org.apache.commons.lang3.StringUtils@containsIgnoreCase(params.dataScopeRoles, 'systemManager')">
+                    ${params.sqlStr}
+                </if>
+                )
+            </if>
+            <if test="params.productCode != null and params.productCode != ''">
+                and b1.def4 like CONCAT('%', #{params.productCode},'%')
+            </if>
+            <!--产品追溯-->
+            <if test="params.productIdLink != null and params.productIdLink != ''">
+                and find_in_set(b1.productId, (SELECT ancestors from cost_estimation_product
+                where 1=1
+                and FIND_IN_SET(#{params.productIdLink},ancestors)
+                ORDER BY LENGTH(ancestors) desc
+                limit 1))
+            </if>
+            <!--审批编号-->
+            <if test="params.def3 != null and params.def3 != ''">
+                and b1.def3 like CONCAT('%', #{params.def3},'%')
+            </if>
+            <!--产品简称-->
+            <if test="params.def6 != null and params.def6 != ''">
+                and b1.def6 like CONCAT('%', #{params.def6},'%')
+            </if>
 
+            <if test="params.productName != null and params.productName != ''">
+                and b1.def5 like CONCAT('%', #{params.productName},'%')
+            </if>
+
+            <if test="params.startTime != null and params.startTime != ''">
+                and b1.def1 >= #{params.startTime}
+            </if>
+            <if test="params.endTime != null and params.endTime != ''">
+                and b1.def1 &lt;= #{params.endTime}
+            </if>
+            <if test="params.productCode != null and params.productCode != ''">
+                and b1.def4 like CONCAT('%', #{params.productCode},'%')
+            </if>
+            <if test="params.subject != null and params.subject != ''">
+                and b1.def2 = #{params.subject}
+            </if>
+        </where>
+        order by b1.def1 desc
+    </select>
 
     <select id="selectBipDW" resultType="java.util.Map">
         select name,ename from oracle_bip_29.YONBIP.bd_measdoc

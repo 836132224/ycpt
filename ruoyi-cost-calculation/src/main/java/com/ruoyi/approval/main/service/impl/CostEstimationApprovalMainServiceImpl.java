@@ -522,8 +522,7 @@ public class CostEstimationApprovalMainServiceImpl extends FlowServiceFactory im
     }
 
 
-    @Override
-    public List<Map<String, Object>> selectCostEstimationApprovallistOfProduct(Map<String, Object> map) {
+    public List<Map<String, Object>> selectCostEstimationApprovallistOfProductOld(Map<String, Object> map) {
         BaseEntity baseEntity = new BaseEntity();
         List<SysRole> sysRoleList = SecurityUtils.getLoginUser().getUser().getRoles();
 
@@ -569,7 +568,8 @@ public class CostEstimationApprovalMainServiceImpl extends FlowServiceFactory im
         return list;
     }
 
-    public List<Map<String, Object>> selectCostEstimationApprovallistOfProductNew(Map<String, Object> map) {
+    @Override
+    public List<Map<String, Object>> selectCostEstimationApprovallistOfProduct(Map<String, Object> map) {
         BaseEntity baseEntity = new BaseEntity();
         List<SysRole> sysRoleList = SecurityUtils.getLoginUser().getUser().getRoles();
         List<String> roleKeyList = sysRoleList.stream()
@@ -584,7 +584,7 @@ public class CostEstimationApprovalMainServiceImpl extends FlowServiceFactory im
                 || sysRoleList.contains("pm_leader") || sysRoleList.contains("product_leader") || sysRoleList.contains("yumi") | sysRoleList.contains("sj_cost_result") || sysRoleList.contains("cost_result");
 
         baseEntity.getParams().putAll(map);
-        List<Map<String, Object>> list = costEstimationApprovalMainMapper.selectCostEstimationApprovallistOfProduct(baseEntity);
+        List<Map<String, Object>> list = costEstimationApprovalMainMapper.selectCostEstimationApprovallistOfProductNew(baseEntity);
 
         //循环查询出产品对应的附件图片
         for (Map<String, Object> map1 : list) {
@@ -605,7 +605,8 @@ public class CostEstimationApprovalMainServiceImpl extends FlowServiceFactory im
         return list;
     }
 
-    public List<Map<String, Object>> selectCostEstimationApprovalcbReportNew(Map<String, Object> map) {
+    @Override
+    public List<Map<String, Object>> selectCostEstimationApprovalcbReport(Map<String, Object> map) {
 
         BaseEntity baseEntity = new BaseEntity();
 
@@ -631,7 +632,7 @@ public class CostEstimationApprovalMainServiceImpl extends FlowServiceFactory im
         if (!Boolean.TRUE.equals(map.get("noPage"))) {
             startPage();
         }
-        List<Map<String, Object>> list = costEstimationApprovalMainMapper.selectCostEstimationApprovalcbReport(baseEntity);
+        List<Map<String, Object>> list = costEstimationApprovalMainMapper.selectCostEstimationApprovalcbReportNew(baseEntity);
 
         //循环查询出产品对应的附件图片
         for (Map<String, Object> map1 : list) {
@@ -748,8 +749,7 @@ public class CostEstimationApprovalMainServiceImpl extends FlowServiceFactory im
     }
 
 
-    @Override
-    public List<Map<String, Object>> selectCostEstimationApprovalcbReport(Map<String, Object> map) {
+    public List<Map<String, Object>> selectCostEstimationApprovalcbReportOld(Map<String, Object> map) {
 
         BaseEntity baseEntity = new BaseEntity();
         List<SysUser> sysUsers = new ArrayList<>();
@@ -5175,10 +5175,10 @@ public class CostEstimationApprovalMainServiceImpl extends FlowServiceFactory im
     }
 
     @Override
-    public int updateStatus(String approvalId ,String status) {
-        CostEstimationApprovalMain main = new CostEstimationApprovalMain();
+    public int updateStatus(CostEstimationApprovalMain main) {
+        String status = main.getApprovalStatus();
         //根据不同状态修改表状态，当前通过为最后一节点状态变为已通过
-        List<Task> activeTasks = taskService.createTaskQuery().processInstanceId(approvalId).
+        List<Task> activeTasks = taskService.createTaskQuery().processInstanceId(main.getApprovalId()).
                 active().list();
         if ("1".equals(status) && CollectionUtil.isEmpty(activeTasks)) {
             status = "2";
