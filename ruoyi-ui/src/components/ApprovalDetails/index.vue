@@ -2,12 +2,12 @@
   <div class="openDialog">
     <el-row :gutter="20">
       <splitpanes :horizontal="appStore.device === 'mobile'" class="default-theme">
-        <pane :size="pageType == 'approval' ? 75 : 100">
+        <pane size="75">
           <el-col style="max-height: calc(100vh - 15vh);overflow-y: auto;overflow-x: hidden;">
             <slot name="approvalDetails"></slot>
           </el-col>
         </pane>
-        <pane :size="pageType == 'approval' ? 25 : 0">
+        <pane size="25">
           <el-col>
             <el-tabs v-model="activeName" type="card" class="demo-tabs">
               <el-tab-pane label="操作" name="first" v-if="approvalInfo.flag == 0">
@@ -149,7 +149,7 @@ import useAppStore from '@/store/modules/app'
 import { watch } from "vue"
 const { proxy } = getCurrentInstance()
 const appStore = useAppStore()
-const pageType = defineModel('pageType', { type: String, default: () => ('approval') });
+// const pageType = defineModel('pageType', { type: String, default: () => ('approval') });
 // const approvalInfo = defineModel('approvalInfo', { type: Object, default: () => ({}) });
 const emit = defineEmits(['transmit'])
 const openDialog = ref(false)
@@ -332,7 +332,7 @@ function handleComplete () {
   console.log(queryParams);
   completeForm(queryParams).then(async res => {
     if (res.code === 200) {
-      await updateStatus({ approvalId: approvalForm.value.procInsId, status: 0 })
+      await updateStatus({ approvalId: approvalForm.value.procInsId, approvalStatus: 1 })
       setTimeout(() => {
         proxy.$message({
           message: '通过成功',
@@ -376,7 +376,7 @@ function handleRejectBtn () {
   }
   rejectForm(queryParams).then(async res => {
     if (res.code === 200) {
-      await updateStatus({ approvalId: approvalForm.value.procInsId, status: 0 })
+      await updateStatus({ approvalId: approvalForm.value.procInsId, approvalStatus: 0 })
       setTimeout(() => {
         proxy.$message({
           message: '拒绝成功',

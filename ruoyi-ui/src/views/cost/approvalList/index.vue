@@ -28,18 +28,24 @@
           v-hasPermi="['cost:main:remove']">批量删除</el-button>
       </el-col> -->
     </el-row>
-    <calculationTable v-model:queryParams="queryParams" v-model:apiName="apiNameTable" ref="tableRef"
-      :isApproval="true">
+    <calculationTable v-model:queryParams="queryParams" v-model:apiName="apiNameTable" ref="tableRef" @copy="handleCopy"
+      @revoke="handleRevoke" :isApproval="true">
       <template #tableColumn="{ outerRow }">
         <el-button link type="primary" @click="handleToPage(outerRow, 'approval')">审批</el-button>
         <el-button link type="primary" @click="handleToPage(outerRow, 'view')">查看</el-button>
+        <el-button link type="primary" @click="handleRevoke(outerRow)" v-hasPermi="['approval:main:edit']"
+          v-if="outerRow.approvalStatus == '0' && outerRow.def5 < 1">撤销</el-button>
+        <el-button link type="primary" @click="handleCopy(outerRow)" v-hasPermi="['approval:main:edit']"
+          v-if="outerRow.approvalStatus == '4'">复用</el-button>
       </template>
+
     </calculationTable>
   </div>
 </template>
 
 <script setup name="Apportion">
 import { listMain, mainnewList } from "@/api/cost/calculation/main.js";
+import { revokeProcess } from "@/api/workflow.js";
 import calculationTable from "../componts/calculationTable.vue";
 
 const { proxy } = getCurrentInstance();
@@ -104,6 +110,31 @@ function handleAdd () {
     query: {
       type: 'addresolve'
     }
+  })
+}
+/** 修改按钮操作 */
+function handleCopy (row) {
+  router.push({
+    path: '/cost/addResolve',
+    query: {
+      type: 'copyresolve',
+      id: row.id,
+    }
+  })
+}
+function handleRevoke (row) {
+  proxy.$modal.confirm("确认撤销此审批流吗？", "提示", {
+    confirmButtonText: "确定",
+    cancelButtonText: "取消",
+    type: "warning"
+  }).then(() => {
+    console.log(row);
+    revokeProcess({
+      procInsId: row.approvalId,
+    }).then(res => {
+      proxy.$modal.msgSuccess("操作成功");
+      tableRef.value?.getList();
+    })
   })
 }
 </script>

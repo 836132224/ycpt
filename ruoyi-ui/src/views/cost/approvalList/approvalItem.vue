@@ -161,113 +161,114 @@
                   <el-button type="primary" @click="handleViewOutPackageQuote(mainItem)"
                     style="margin-top: 10px;">查看外包材报价</el-button>
                 </el-row>
-                <el-row>
-                  <el-row :gutter="10" v-hasPermi="['cost:costresult:mainItemInfo']">
-                    <el-col :span="12" style="margin-top: 10px;">
-                      <el-form-item label="零售价" prop="msrp" label-width="155px">
-                        <el-input v-model="mainItem.msrp" placeholder="请输入零售价" :disabled="mainItemInfo.flag != 0" />
-                      </el-form-item>
-                    </el-col>
-                    <el-col :span="12" style="margin-top: 10px;">
-                      <el-form-item label="建议零售价区间" prop="msrpRange" label-width="155px">
-                        <el-input v-model="mainItem.msrpRange" placeholder="请输入零售价区间" disabled />
-                      </el-form-item>
-                    </el-col>
-                    <el-col :span="12" style="margin-top: 10px;">
-                      <el-form-item label="原料成本" prop="rawMaterialCost" label-width="155px">
-                        <el-input v-model="mainItem.rawMaterialCost" placeholder="请输入原料成本"
-                          :disabled="mainItemInfo.flag != 0" />
-                      </el-form-item>
-                    </el-col>
-                    <el-col :span="12" style="margin-top: 10px;">
-                      <el-form-item label="内包材成本" prop="inPackMaterialCost" label-width="155px">
-                        <el-input v-model="mainItem.inPackMaterialCost" placeholder="请输入内包材成本"
-                          :disabled="mainItemInfo.flag != 0" />
-                      </el-form-item>
-                    </el-col>
-                    <el-col :span="12" style="margin-top: 10px;">
-                      <el-form-item label="外包材成本" prop="outPackMaterialCost" label-width="155px">
-                        <el-input v-model="mainItem.outPackMaterialCost" placeholder="请输入外包材成本"
-                          :disabled="mainItemInfo.flag != 0" />
-                      </el-form-item>
-                    </el-col>
-                    <el-col :span="12" style="margin-top: 10px;">
-                      <el-form-item label="包材成本" prop="packMaterialCost" label-width="155px">
-                        <el-input v-model="mainItem.packMaterialCost" placeholder="请输入包材成本" disabled />
-                      </el-form-item>
-                    </el-col>
-                    <el-col :span="12" style="margin-top: 10px;">
-                      <el-form-item label="直接人工" prop="directLabor" label-width="155px">
-                        <el-input v-model="mainItem.directLabor" placeholder="请输入直接人工"
-                          :disabled="mainItemInfo.flag != 0" />
-                      </el-form-item>
-                    </el-col>
-                    <el-col :span="12" style="margin-top: 10px;">
-                      <el-form-item label="制造费用" prop="manufacturingCost" label-width="155px">
-                        <el-input v-model="mainItem.manufacturingCost" placeholder="请输入制造费用"
-                          :disabled="mainItemInfo.flag != 0" />
-                      </el-form-item>
-                    </el-col>
-                    <el-col :span="12" style="margin-top: 10px;">
-                      <el-form-item label="成本合计" prop="totalCost" label-width="155px">
-                        <el-input v-model="mainItem.totalCost" placeholder="请输入成本合计" disabled />
-                      </el-form-item>
-                    </el-col>
-                    <el-col :span="12" style="margin-top: 10px;">
-                      <el-form-item label="原料占比" prop="rawMaterialPer" label-width="155px">
-                        <el-input v-model="mainItem.rawMaterialPer" placeholder="请输入原料占比" disabled>
-                          <template #append>%</template>
-                        </el-input>
-                      </el-form-item>
-                    </el-col>
-                    <el-col :span="12" style="margin-top: 10px;">
-                      <el-form-item label="包材成本占比" prop="packMaterialPer" label-width="155px">
-                        <el-input v-model="mainItem.packMaterialPer" placeholder="请输入包材成本占比" disabled>
-                          <template #append>%</template>
-                        </el-input>
-                      </el-form-item>
-                    </el-col>
-                    <el-col :span="12" style="margin-top: 10px;">
-                      <el-form-item label="直接人工占比" prop="directLaborPer" label-width="155px">
-                        <el-input v-model="mainItem.directLaborPer" placeholder="请输入直接人工占比" disabled>
-                          <template #append>%</template>
-                        </el-input>
-                      </el-form-item>
-                    </el-col>
-                    <el-col :span="12" style="margin-top: 10px;">
-                      <el-form-item label="制造费用占比" prop="manufacturingPer" label-width="155px">
-                        <el-input v-model="mainItem.manufacturingPer" placeholder="请输入制造费用占比" disabled>
-                          <template #append>%</template>
-                        </el-input>
-                      </el-form-item>
-                    </el-col>
-                    <el-col :span="12" style="margin-top: 10px;">
-                      <el-form-item label="原料占零售价比例" prop="rawMaterialPricePer" label-width="155px">
-                        <el-input v-model="mainItem.rawMaterialPricePer" placeholder="请输入原料占零售价比例" disabled>
-                          <template #append>%</template>
-                        </el-input>
-                      </el-form-item>
-                    </el-col>
-                    <el-col :span="12" style="margin-top: 10px;">
-                      <el-form-item label="包材占零售价比例" prop="packMaterialPricePer" label-width="155px">
-                        <el-input v-model="mainItem.packMaterialPricePer" placeholder="请输入包材占零售价比例" disabled>
-                          <template #append>%</template>
-                        </el-input>
-                      </el-form-item>
-                    </el-col>
-                    <el-col :span="12" style="margin-top: 10px;">
-                      <el-form-item label="直接材料占零售价比例" prop="directLaborPricePer" label-width="155px">
-                        <el-input v-model="mainItem.directLaborPricePer" placeholder="请输入直接材料占零售价比例" disabled>
-                          <template #append>%</template>
-                        </el-input>
-                      </el-form-item>
-                    </el-col>
-                    <el-col :span="12" style="margin-top: 10px;">
-                      <el-form-item label="备注" prop="remark" label-width="155px">
-                        <el-input v-model="mainItem.remark" type="textarea" placeholder="请输入内容" />
-                      </el-form-item>
-                    </el-col>
-                  </el-row>
+                <el-row :gutter="10" v-hasPermi="['cost:costresult:mainItemInfo']">
+                  <el-col :span="12" style="margin-top: 10px;">
+                    <el-form-item label="零售价" prop="msrp" label-width="155px">
+                      <el-input v-model="mainItem.msrp" placeholder="请输入零售价" :disabled="mainItemInfo.flag != 0" />
+                    </el-form-item>
+                  </el-col>
+                  <el-col :span="12" style="margin-top: 10px;">
+                    <el-form-item label="建议零售价区间" prop="msrpRange" label-width="155px">
+                      <el-input v-model="mainItem.msrpRange" placeholder="请输入零售价区间" disabled />
+                    </el-form-item>
+                  </el-col>
+                  <el-col :span="12" style="margin-top: 10px;">
+                    <el-form-item label="原料成本" prop="rawMaterialCost" label-width="155px">
+                      <el-input v-model="mainItem.calculationResult.rawMaterialCost" placeholder="请输入原料成本"
+                        :disabled="mainItemInfo.flag != 0" />
+                    </el-form-item>
+                  </el-col>
+                  <el-col :span="12" style="margin-top: 10px;">
+                    <el-form-item label="内包材成本" prop="inPackMaterialCost" label-width="155px">
+                      <el-input v-model="mainItem.calculationResult.inPackMaterialCost" placeholder="请输入内包材成本"
+                        :disabled="mainItemInfo.flag != 0" />
+                    </el-form-item>
+                  </el-col>
+                  <el-col :span="12" style="margin-top: 10px;">
+                    <el-form-item label="外包材成本" prop="outPackMaterialCost" label-width="155px">
+                      <el-input v-model="mainItem.calculationResult.outPackMaterialCost" placeholder="请输入外包材成本"
+                        :disabled="mainItemInfo.flag != 0" />
+                    </el-form-item>
+                  </el-col>
+                  <el-col :span="12" style="margin-top: 10px;">
+                    <el-form-item label="包材成本" prop="packMaterialCost" label-width="155px">
+                      <el-input v-model="mainItem.calculationResult.packMaterialCost" placeholder="请输入包材成本" disabled />
+                    </el-form-item>
+                  </el-col>
+                  <el-col :span="12" style="margin-top: 10px;">
+                    <el-form-item label="直接人工" prop="directLabor" label-width="155px">
+                      <el-input v-model="mainItem.calculationResult.directLabor" placeholder="请输入直接人工"
+                        :disabled="mainItemInfo.flag != 0" />
+                    </el-form-item>
+                  </el-col>
+                  <el-col :span="12" style="margin-top: 10px;">
+                    <el-form-item label="制造费用" prop="manufacturingCost" label-width="155px">
+                      <el-input v-model="mainItem.calculationResult.manufacturingCost" placeholder="请输入制造费用"
+                        :disabled="mainItemInfo.flag != 0" />
+                    </el-form-item>
+                  </el-col>
+                  <el-col :span="12" style="margin-top: 10px;">
+                    <el-form-item label="成本合计" prop="totalCost" label-width="155px">
+                      <el-input v-model="mainItem.calculationResult.totalCost" placeholder="请输入成本合计" disabled />
+                    </el-form-item>
+                  </el-col>
+                  <el-col :span="12" style="margin-top: 10px;">
+                    <el-form-item label="原料占比" prop="rawMaterialPer" label-width="155px">
+                      <el-input v-model="mainItem.calculationResult.rawMaterialPer" placeholder="请输入原料占比" disabled>
+                        <template #append>%</template>
+                      </el-input>
+                    </el-form-item>
+                  </el-col>
+                  <el-col :span="12" style="margin-top: 10px;">
+                    <el-form-item label="包材成本占比" prop="packMaterialPer" label-width="155px">
+                      <el-input v-model="mainItem.calculationResult.packMaterialPer" placeholder="请输入包材成本占比" disabled>
+                        <template #append>%</template>
+                      </el-input>
+                    </el-form-item>
+                  </el-col>
+                  <el-col :span="12" style="margin-top: 10px;">
+                    <el-form-item label="直接人工占比" prop="directLaborPer" label-width="155px">
+                      <el-input v-model="mainItem.calculationResult.directLaborPer" placeholder="请输入直接人工占比" disabled>
+                        <template #append>%</template>
+                      </el-input>
+                    </el-form-item>
+                  </el-col>
+                  <el-col :span="12" style="margin-top: 10px;">
+                    <el-form-item label="制造费用占比" prop="manufacturingPer" label-width="155px">
+                      <el-input v-model="mainItem.calculationResult.manufacturingPer" placeholder="请输入制造费用占比" disabled>
+                        <template #append>%</template>
+                      </el-input>
+                    </el-form-item>
+                  </el-col>
+                  <el-col :span="12" style="margin-top: 10px;">
+                    <el-form-item label="原料占零售价比例" prop="rawMaterialPricePer" label-width="155px">
+                      <el-input v-model="mainItem.calculationResult.rawMaterialPricePer" placeholder="请输入原料占零售价比例"
+                        disabled>
+                        <template #append>%</template>
+                      </el-input>
+                    </el-form-item>
+                  </el-col>
+                  <el-col :span="12" style="margin-top: 10px;">
+                    <el-form-item label="包材占零售价比例" prop="packMaterialPricePer" label-width="155px">
+                      <el-input v-model="mainItem.calculationResult.packMaterialPricePer" placeholder="请输入包材占零售价比例"
+                        disabled>
+                        <template #append>%</template>
+                      </el-input>
+                    </el-form-item>
+                  </el-col>
+                  <el-col :span="12" style="margin-top: 10px;">
+                    <el-form-item label="直接材料占零售价比例" prop="directLaborPricePer" label-width="155px">
+                      <el-input v-model="mainItem.calculationResult.directLaborPricePer" placeholder="请输入直接材料占零售价比例"
+                        disabled>
+                        <template #append>%</template>
+                      </el-input>
+                    </el-form-item>
+                  </el-col>
+                  <el-col :span="12" style="margin-top: 10px;">
+                    <el-form-item label="备注" prop="remark" label-width="155px">
+                      <el-input v-model="mainItem.calculationResult.remark" type="textarea" placeholder="请输入内容" />
+                    </el-form-item>
+                  </el-col>
                 </el-row>
               </el-form>
             </div>
@@ -306,7 +307,7 @@ import useUserStore from '@/store/modules/user'
 import ApprovalDetails from "@/components/ApprovalDetails/index.vue";
 import packPriceListVue from "../componts/packPriceList.vue";
 import { checkRole } from "@/utils/permission.js";
-import { getApprovalDetail, getHistoricalCostNoPage, yumiApproval, zyxApproval, putApprovalDetails, getFlowableDetail, addBatchResultPrice } from "@/api/cost/historical.js";
+import { getApprovalDetail, getHistoricalCostNoPage, yumiApproval, zyxApproval, putApprovalDetails, getFlowableDetail, addBatchResultPrice, editBatchResultPrice } from "@/api/cost/historical.js";
 import { getMaxdef1, POSTBatchInpackprice, listNoPageInpackprice } from "@/api/cost/inpackprice";
 import { getOutMaxdef1, POSTBatchOutpackprice, listNoPageOutpackprice } from "@/api/cost/outpackprice";
 import imgLists from "../componts/imgLists.vue";
@@ -401,21 +402,10 @@ const tableProps = ref([
 ]);
 // 监听列表变化，初始化计算字段
 watch(() => mainItemInfo.value.costEstimationApprovalDetailsList, (newList) => {
-
   if (newList && newList.length > 0) {
     console.log(newList, 'newList')
-    newList?.forEach((item, index) => {
-      calculateItemCosts(index)
-    })
-  }
-}, { deep: true, immediate: true })
-async function getInfo () {
-  if (!route.params.approvalNo) return;
-  loading.value = true;
-  getFlowableDetail({ approvalNo: route.params.approvalNo })
-    .then((response) => {
-      mainItemInfo.value = response.data;
-      mainItemInfo.value.costEstimationApprovalDetailsList.forEach((item) => {
+    try {
+      newList?.forEach((item, index) => {
         const calculatedFields = [
           'packMaterialCost',
           'totalCost',
@@ -425,14 +415,28 @@ async function getInfo () {
           'manufacturingPer',
           'rawMaterialPricePer',
           'packMaterialPricePer',
-          'directLaborPricePer'
+          'directLaborPricePer',
         ]
-
         calculatedFields.forEach(field => {
-          if (item[field] === undefined) {
-            item[field] = 0
+          if (!item.calculationResult) {
+            item.calculationResult = {}
           }
         })
+        calculateItemCosts(index)
+      })
+    } catch (err) {
+      console.log(err);
+    }
+  }
+}, { deep: true, immediate: true })
+async function getInfo () {
+  if (!route.params.approvalNo) return;
+  loading.value = true;
+  getFlowableDetail({ approvalNo: route.params.approvalNo })
+    .then((response) => {
+      mainItemInfo.value = response.data;
+      mainItemInfo.value.costEstimationApprovalDetailsList.forEach((item) => {
+
         item.def5 = Number(item.def5 || 0);
         item.def2 = Number((item.def2 * 100 || 0).toFixed(2));
         item.def3 = Number((item.def3 * 100 || 0).toFixed(2));
@@ -751,47 +755,54 @@ const computedCosts = computed(() => {
   })
 })
 function calculateItemCosts (index) {
-  const item = mainItemInfo.value.costEstimationApprovalDetailsList[index]
-  if (!item) return
 
-  // 确保数值类型
-  const inPack = Number(item.inPackMaterialCost) || 0
-  const outPack = Number(item.outPackMaterialCost) || 0
-  const rawMaterial = Number(item.rawMaterialCost) || 0
-  const directLabor = Number(item.directLabor) || 0
-  const manufacturing = Number(item.manufacturingCost) || 0
-  const msrp = Number(item.msrp) || 0
 
-  // 包材成本
-  item.packMaterialCost = (inPack + outPack).toFixed(2)
+  try {
+    const item = mainItemInfo.value.costEstimationApprovalDetailsList[index]
+    if (!item) return
+    // 确保数值类型
+    const inPack = Number(item.calculationResult?.inPackMaterialCost) || 0
+    const outPack = Number(item.calculationResult?.outPackMaterialCost) || 0
+    const rawMaterial = Number(item.calculationResult?.rawMaterialCost) || 0
+    const directLabor = Number(item.calculationResult?.directLabor) || 0
+    const manufacturing = Number(item.calculationResult?.manufacturingCost) || 0
+    const msrp = Number(item.calculationResult?.msrp) || 0
+    console.log(item.calculationResult, 'litem.calculationResult');
 
-  // 成本合计
-  item.totalCost = (rawMaterial + manufacturing + directLabor + Number(item.packMaterialCost)).toFixed(2)
+    // 包材成本
+    item.calculationResult && (item.calculationResult.packMaterialCost = (inPack + outPack).toFixed(2))
 
-  // 各种占比计算
-  const totalCostNum = Number(item.totalCost)
-  const msrpNum = Number(msrp)
+    // 成本合计
+    item.calculationResult && (item.calculationResult.totalCost = (rawMaterial + manufacturing + directLabor + Number(item.calculationResult.packMaterialCost)).toFixed(2))
 
-  item.rawMaterialPer = totalCostNum > 0 ?
-    ((rawMaterial / totalCostNum) * 100).toFixed(1) : '0.0'
+    // 各种占比计算
+    const totalCostNum = Number(item.totalCost)
+    const msrpNum = Number(msrp)
 
-  item.packMaterialPer = totalCostNum > 0 ?
-    ((Number(item.packMaterialCost) / totalCostNum) * 100).toFixed(1) : '0.0'
+    item.calculationResult && (item.calculationResult.rawMaterialPer = totalCostNum > 0 ?
+      ((rawMaterial / totalCostNum) * 100).toFixed(1) : '0.0')
 
-  item.directLaborPer = totalCostNum > 0 ?
-    ((directLabor / totalCostNum) * 100).toFixed(1) : '0.0'
+    item.calculationResult && (item.calculationResult.packMaterialPer = totalCostNum > 0 ?
+      ((Number(item.calculationResult.packMaterialCost) / totalCostNum) * 100).toFixed(1) : '0.0')
 
-  item.manufacturingPer = totalCostNum > 0 ?
-    ((manufacturing / totalCostNum) * 100).toFixed(1) : '0.0'
+    item.calculationResult && (item.calculationResult.directLaborPer = totalCostNum > 0 ?
+      ((directLabor / totalCostNum) * 100).toFixed(1) : '0.0')
 
-  item.rawMaterialPricePer = msrpNum > 0 ?
-    ((rawMaterial / msrpNum) * 100).toFixed(1) : '0.0'
+    item.calculationResult && (item.calculationResult.manufacturingPer = totalCostNum > 0 ?
+      ((manufacturing / totalCostNum) * 100).toFixed(1) : '0.0')
 
-  item.packMaterialPricePer = msrpNum > 0 ?
-    ((Number(item.packMaterialCost) / msrpNum) * 100).toFixed(1) : '0.0'
+    item.calculationResult.rawMaterialPricePer = msrpNum > 0 ?
+      ((rawMaterial / msrpNum) * 100).toFixed(1) : '0.0'
 
-  item.directLaborPricePer = msrpNum > 0 ?
-    (((Number(item.packMaterialCost) + rawMaterial) / msrpNum) * 100).toFixed(1) : '0.0'
+    item.calculationResult && (item.calculationResult.packMaterialPricePer = msrpNum > 0 ?
+      ((Number(item.calculationResult.packMaterialCost) / msrpNum) * 100).toFixed(1) : '0.0')
+
+    item.calculationResult && (item.calculationResult.directLaborPricePer = msrpNum > 0 ?
+      (((Number(item.calculationResult.packMaterialCost) + rawMaterial) / msrpNum) * 100).toFixed(1) : '0.0')
+  } catch (err) {
+    console.log(err);
+
+  }
 }
 
 // 初始化计算字段
@@ -975,7 +986,7 @@ async function handleTransmit (type) {
   // 测算结果
   if (userStore.permissions.includes('cost:costresult:mainItemInfo')) {
     const incompleteCostData = mainItemInfo.value.costEstimationApprovalDetailsList.filter(item =>
-      item.rawMaterialCost == null || item.rawMaterialCost == "" || item.rawMaterialCost == 0 || item.inPackMaterialCost == null || item.inPackMaterialCost == "" || item.inPackMaterialCost == 0 || item.directLabor == null || item.directLabor == "" || item.directLabor == 0 || item.manufacturingCost == null || item.manufacturingCost == "" || item.manufacturingCost == 0
+      item.calculationResult && (item.calculationResult?.rawMaterialCost == null || item.calculationResult?.rawMaterialCost == "" || item.calculationResult?.rawMaterialCost == 0 || item.calculationResult?.inPackMaterialCost == null || item.calculationResult?.inPackMaterialCost == "" || item.calculationResult?.inPackMaterialCost == 0 || item.calculationResult?.directLabor == null || item.calculationResult?.directLabor == "" || item.calculationResult?.directLabor == 0 || item.calculationResult?.manufacturingCost == null || item.calculationResult?.manufacturingCost == "" || item.calculationResult?.manufacturingCost == 0)
     );
     console.log(incompleteCostData, '测算结果');
     if (incompleteCostData.length > 0) {
@@ -987,29 +998,36 @@ async function handleTransmit (type) {
       return {
         approvalDetailsId: mainItem.id,
         msrp: mainItem.msrp,
-        rawMaterialCost: mainItem.rawMaterialCost,
-        inPackMaterialCost: mainItem.inPackMaterialCost,
-        outPackMaterialCost: mainItem.outPackMaterialCost,
-        packMaterialCost: mainItem.packMaterialCost,
-        directLabor: mainItem.directLabor,
-        manufacturingCost: mainItem.manufacturingCost,
-        totalCost: mainItem.totalCost,
-        rawMaterialPer: (mainItem.rawMaterialPer / 100).toFixed(2),
-        packMaterialPer: (mainItem.packMaterialPer / 100).toFixed(2),
-        directLaborPer: (mainItem.directLaborPer / 100).toFixed(2),
-        manufacturingPer: (mainItem.manufacturingPer / 100).toFixed(2),
-        rawMaterialPricePer: (mainItem.rawMaterialPricePer / 100).toFixed(2),
-        packMaterialPricePer: (mainItem.packMaterialPricePer / 100).toFixed(2),
-        directLaborPricePer: (mainItem.directLaborPricePer / 100).toFixed(2),
-        remark: mainItem.remark,
+        rawMaterialCost: mainItem.calculationResult?.rawMaterialCost,
+        inPackMaterialCost: mainItem.calculationResult?.inPackMaterialCost,
+        outPackMaterialCost: mainItem.calculationResult?.outPackMaterialCost,
+        packMaterialCost: mainItem.calculationResult?.packMaterialCost,
+        directLabor: mainItem.calculationResult?.directLabor,
+        manufacturingCost: mainItem.calculationResult?.manufacturingCost,
+        totalCost: mainItem.calculationResult?.totalCost,
+        rawMaterialPer: (mainItem.calculationResult?.rawMaterialPer / 100).toFixed(2),
+        packMaterialPer: (mainItem.calculationResult?.packMaterialPer / 100).toFixed(2),
+        directLaborPer: (mainItem.calculationResult?.directLaborPer / 100).toFixed(2),
+        manufacturingPer: (mainItem.calculationResult?.manufacturingPer / 100).toFixed(2),
+        rawMaterialPricePer: (mainItem.calculationResult?.rawMaterialPricePer / 100).toFixed(2),
+        packMaterialPricePer: (mainItem.calculationResult?.packMaterialPricePer / 100).toFixed(2),
+        directLaborPricePer: (mainItem.calculationResult?.directLaborPricePer / 100).toFixed(2),
+        remark: mainItem.calculationResult?.remark,
       }
     })
     if (queryParams && queryParams.length > 0) {
       console.log(queryParams, 'rrrrrrrrrrrrrrrrr');
-      addBatchResultPrice(queryParams).then(res => {
-        proxy.$modal.msgSuccess("操作成功");
-        console.log(mainItemInfo.value);
-      })
+      if (mainItemInfo.value.costEstimationApprovalDetailsList[0].calculationResult && mainItemInfo.value.costEstimationApprovalDetailsList[0].calculationResult.id) {
+        editBatchResultPrice(queryParams).then(res => {
+          proxy.$modal.msgSuccess("操作成功");
+          console.log(mainItemInfo.value);
+        })
+      } else {
+        addBatchResultPrice(queryParams).then(res => {
+          proxy.$modal.msgSuccess("操作成功");
+          console.log(mainItemInfo.value);
+        })
+      }
     }
   }
   approvalDetailsRef.value?.handleSubmit(type)

@@ -75,10 +75,7 @@
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width" fixed="right">
         <template #default="scope">
           <div v-if="isEdit">
-            <el-button link type="primary" @click="handleRevoke(scope.row)" v-hasPermi="['approval:main:edit']"
-              v-if="scope.row.approvalStatus == '0' && scope.row.def5 < 1">撤销</el-button>
-            <el-button link type="primary" @click="handleCopy(scope.row)" v-hasPermi="['approval:main:edit']"
-              v-if="scope.row.approvalStatus == '3'">复用</el-button>
+
             <!-- <el-button link type="primary" @click="handleDelete(scope.row)" v-hasPermi="['approval:main:remove']"
               v-if="scope.row.approvalStatus == '3'">删除</el-button> -->
           </div>
@@ -134,11 +131,13 @@ const tableRef = ref(null)
 const stepList = ref([])
 const stepListOpen = ref(false)
 const stepprocInsId = ref('')
+// 0:已提交未审批可以撤回,1:审批中不可撤回,2:已通过3:审批驳回
 const approvalStatusList = ref([
   { label: '审批中', value: '0', color: '#409EFF' },
-  { label: '已通过', value: '1', color: '#67c23a' },
-  { label: '已驳回', value: '2', color: '#f56c6c' },
-  { label: '已撤销', value: '3', color: '#909399' },
+  { label: '审批中', value: '1', color: '#409EFF' },
+  { label: '已通过', value: '2', color: '#67c23a' },
+  { label: '已驳回', value: '3', color: '#f56c6c' },
+  { label: '已撤销', value: '4', color: '#909399' },
 ])
 const approvalList = ref([
   { label: '待提交', value: '0' },

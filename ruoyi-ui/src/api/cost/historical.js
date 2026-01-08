@@ -96,3 +96,12 @@ export function addBatchResultPrice(data) {
     data: data
   })
 }
+
+// /cost/resultprice/editBatch put 更新
+export function editBatchResultPrice(data) {
+  return request({
+    url: '/cost/resultprice/editBatch',
+    method: 'put',
+    data: data
+  })
+}
