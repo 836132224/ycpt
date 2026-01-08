@@ -403,9 +403,10 @@ public class PriceContractApplicationMainController extends BaseController {
 
         // 4.2 附件信息
         Map<Long, List<PriceContractApplicationMainFile>> fileMap = loadFilesByMainIds(mainIds);
-
+        String customerName = priceContractApplicationMain != null ?
+                priceContractApplicationMain.getCustomerName() : null;
         // 4.3 子表信息 (包含毛保比例计算逻辑)
-        Map<Long, List<PriceContractApplicationSon>> sonMap = loadSonsWithGrossMargin(mainIds);
+        Map<Long, List<PriceContractApplicationSon>> sonMap = loadSonsWithGrossMargin(mainIds, customerName);
 
         // 4.4 审批意见 (基于SonId)
         List<Long> sonIds = sonMap.values().stream().flatMap(List::stream).map(PriceContractApplicationSon::getId).filter(Objects::nonNull).collect(Collectors.toList());
@@ -418,8 +419,15 @@ public class PriceContractApplicationMainController extends BaseController {
         Map<Long, List<PriceContractApplicationGrandson>> grandsonMap = Collections.emptyMap();
         Map<Long, List<PriceContractApplicationGrandson>> giftMap = Collections.emptyMap();
         if (CollUtil.isNotEmpty(sonIds)) {
+            String productCode = (priceContractApplicationMain != null &&
+                    priceContractApplicationMain.getProductCode() != null) ?
+                    priceContractApplicationMain.getProductCode() : null;
+            String productName = (priceContractApplicationMain != null &&
+                    priceContractApplicationMain.getProductName() != null) ?
+                    priceContractApplicationMain.getProductName() : null;
             // 注意：这里不再使用主表的 productCode/name 作为过滤条件，因为它们属于不同的业务维度
-            Map<String, Map<Long, List<PriceContractApplicationGrandson>>> grandsonMaps = loadGrandsonsBySonIds(sonIds);
+            Map<String, Map<Long, List<PriceContractApplicationGrandson>>> grandsonMaps = loadGrandsonsBySonIds(sonIds,
+                    productCode, productName);
             grandsonMap = grandsonMaps.get("main");
             giftMap = grandsonMaps.get("gift");
         }
@@ -498,11 +506,12 @@ public class PriceContractApplicationMainController extends BaseController {
     /**
      * 批量加载子表并计算毛保比例
      */
-    private Map<Long, List<PriceContractApplicationSon>> loadSonsWithGrossMargin(List<Long> mainIds) {
+    private Map<Long, List<PriceContractApplicationSon>> loadSonsWithGrossMargin(List<Long> mainIds,
+                                                                                 String customer) {
         if (CollUtil.isEmpty(mainIds)) return Collections.emptyMap();
 
         PriceContractApplicationSon sonQuery = new PriceContractApplicationSon();
-
+        sonQuery.setCustomerName(customer);
         // 这里假设是查询所有关联的子表
         List<PriceContractApplicationSon> allSons = priceContractApplicationSonService.selectPriceContractApplicationSonList(sonQuery);
 
@@ -570,9 +579,13 @@ public class PriceContractApplicationMainController extends BaseController {
     /**
      * 批量加载孙表及赠品
      */
-    private Map<String, Map<Long, List<PriceContractApplicationGrandson>>> loadGrandsonsBySonIds(List<Long> sonIds) {
+    private Map<String, Map<Long, List<PriceContractApplicationGrandson>>> loadGrandsonsBySonIds(List<Long> sonIds,
+                                                                                                 String productCode,
+                                                                                                 String productName) {
         PriceContractApplicationGrandson grandsonQuery = new PriceContractApplicationGrandson();
         // 同样，不建议在此处使用主表传过来的 productCode 过滤孙表，确保数据完整性
+        grandsonQuery.setProductCode(productCode);
+        grandsonQuery.setProductName(productName);
         List<PriceContractApplicationGrandson> allGrandsons = priceContractApplicationGrandsonService.selectPriceContractApplicationGrandsonList(grandsonQuery);
 
         // 过滤出属于当前SonId的数据
