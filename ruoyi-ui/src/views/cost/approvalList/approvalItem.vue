@@ -114,7 +114,7 @@
                     </el-form-item>
                   </el-col>
                 </el-row>
-                <el-row v-hasPermi="['cost:formula:mainItemInfo']">
+                <el-row v-hasPermi="['cost:formula:mainItemInfo']" v-if="mainItem.scene != 2">
                   <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin: 10px 0;">
                     <el-form-item label="配方是否确认" prop="recipeStatus" label-width="135px">
                       <el-radio-group v-model="mainItem.recipeStatus" class="ml-4" :disabled="mainItemInfo.flag != 0">
@@ -131,7 +131,7 @@
                     </el-form-item>
                   </el-col>
                 </el-row>
-                <el-row v-hasPermi="['cost:productionhours:mainItemInfo']">
+                <el-row v-hasPermi="['cost:productionhours:mainItemInfo']" v-if="mainItem.scene != 2">
                   <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin: 10px 0;">
                     <el-form-item label="生产工时是否上报" prop="productionHoursStatus" label-width="135px">
                       <el-radio-group v-model="mainItem.productionHoursStatus" class="ml-4"
@@ -149,19 +149,19 @@
                     </el-form-item>
                   </el-col> -->
                 </el-row>
-                <el-row v-hasPermi="['cost:inpackquotation:mainItemInfo']">
+                <el-row v-hasPermi="['cost:inpackquotation:mainItemInfo']" v-if="mainItem.scene != 2">
                   <el-button type="primary" @click="handleAddInPackageQuote(mainItem)"
                     style="margin-top: 10px;">新增内包材报价</el-button>
                   <el-button type="primary" @click="handleViewInPackageQuote(mainItem)"
                     style="margin-top: 10px;">查看内包材报价</el-button>
                 </el-row>
-                <el-row v-hasPermi="['cost:outpackquotation:mainItemInfo']">
+                <el-row v-hasPermi="['cost:outpackquotation:mainItemInfo']" v-if="mainItem.scene != 2">
                   <el-button type="primary" @click="handleAddOutPackageQuote(mainItem)"
                     style="margin-top: 10px;">新增外包材报价</el-button>
                   <el-button type="primary" @click="handleViewOutPackageQuote(mainItem)"
                     style="margin-top: 10px;">查看外包材报价</el-button>
                 </el-row>
-                <el-row :gutter="10" v-hasPermi="['cost:costresult:mainItemInfo']">
+                <el-row :gutter="10" v-hasPermi="['cost:costresult:mainItemInfo']" v-if="mainItem.scene != 2">
                   <el-col :span="12" style="margin-top: 10px;">
                     <el-form-item label="零售价" prop="msrp" label-width="155px">
                       <el-input v-model="mainItem.msrp" placeholder="请输入零售价" :disabled="mainItemInfo.flag != 0" />

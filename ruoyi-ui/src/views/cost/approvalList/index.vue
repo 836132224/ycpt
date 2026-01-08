@@ -121,6 +121,7 @@ function handleRevoke (row) {
     console.log(row);
     revokeProcess({
       procInsId: row.approvalId,
+      taskId: row.taskId,
     }).then(res => {
       proxy.$modal.msgSuccess("操作成功");
       tableRef.value?.getList();

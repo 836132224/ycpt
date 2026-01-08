@@ -72,8 +72,8 @@
       </el-table-column>
       <el-table-column label="是否待办" align="center">
         <template #default="scope">
-          <el-tag type="success" v-if="scope.row.flag == 0">待办</el-tag>
-          <el-tag type="warning" v-if="scope.row.flag == 1">已办</el-tag>
+          <el-tag type="warning" v-if="scope.row.flag == 0">待办</el-tag>
+          <!-- <el-tag type="warning" v-if="scope.row.flag == 1">已办</el-tag> -->
         </template>
       </el-table-column>
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width" fixed="right">
