@@ -75,8 +75,8 @@
           </el-col>
           <el-col :span="6">
             <el-form-item label="主控渠道" prop="mainControlChannel">
-              <el-tooltip class="box-item" effect="customized" content="填写该产品核心销售的渠道名称（例如：电商/CSKA/OTC/院线/问壹声/新零售/启原/巨悠）"
-                placement="top">
+              <el-tooltip class="box-item" effect="customized"
+                content="填写该产品核心销售的渠道名称（例如：电商/CSKA/OTC/院线/问壹声/新零售/启原/巨悠/境外）" placement="top">
                 <el-input v-model.trim="form.mainControlChannel" placeholder="请输入主控渠道" clearable />
               </el-tooltip>
             </el-form-item>
