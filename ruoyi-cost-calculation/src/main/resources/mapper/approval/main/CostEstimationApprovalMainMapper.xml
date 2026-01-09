@@ -113,7 +113,7 @@
                 where 1=1
                 and FIND_IN_SET(flow.approval_node,#{params.approvalNode})
                 and flow.login_name = #{params.loginName}
-                <if test="params.approvalNode == 6">
+                <if test="params.approvalNode != null and @org.apache.commons.lang3.StringUtils@contains(params.approvalNode, '6')">
                 union all
                 select  m.id as approval_id  from cost_estimation_approval_main m
                 left join cost_estimation_approval_instance_detail d
