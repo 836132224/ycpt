@@ -326,8 +326,8 @@
                             when id = #{item.id} then approval_id
                         </otherwise>
                     </choose>
-
                 </foreach>
+                ELSE approval_id
             </trim>
 
             <!-- 产品ID更新 - 关联产品基础信息 -->
@@ -342,6 +342,7 @@
                         </otherwise>
                     </choose>
                 </foreach>
+                ELSE product_id
             </trim>
 
             <!-- 产品编码更新 - 智能空值处理，为空时保持原值 -->
@@ -356,6 +357,7 @@
                         </otherwise>
                     </choose>
                 </foreach>
+                ELSE product_code
             </trim>
 
             <!-- 更新人信息 - 智能空值处理，记录操作人 -->
@@ -370,6 +372,7 @@
                         </otherwise>
                     </choose>
                 </foreach>
+                ELSE update_by
             </trim>
 
             <!-- 更新时间 - 系统自动更新，保证所有记录时间一致 -->
@@ -391,6 +394,7 @@
                         </otherwise>
                     </choose>
                 </foreach>
+                ELSE recipe_status
             </trim>
 
             <!-- 配方审批原因 - 智能空值处理，记录配方审批明细 -->
@@ -405,6 +409,7 @@
                         </otherwise>
                     </choose>
                 </foreach>
+                else recipe_reason
             </trim>
 
             <!-- 生产工时状态 - 智能空值处理，记录工时审批结果 -->
@@ -419,6 +424,7 @@
                         </otherwise>
                     </choose>
                 </foreach>
+                else production_hours_status
             </trim>
 
             <!-- 生产工时原因 - 智能空值处理，记录工时审批明细 -->
@@ -433,6 +439,7 @@
                         </otherwise>
                     </choose>
                 </foreach>
+                else production_hours_reason
             </trim>
             <!-- 成本信息字段 -->
             <trim prefix="estimated_cost = CASE" suffix="END,">

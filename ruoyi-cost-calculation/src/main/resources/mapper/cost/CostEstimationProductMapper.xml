@@ -434,6 +434,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
                         </otherwise>
                     </choose>
                 </foreach>
+                else product_code
             </trim>
 
             <!-- 产品简称 -->
@@ -463,6 +464,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
                         </otherwise>
                     </choose>
                 </foreach>
+                else product_name
             </trim>
 
             <!-- 预估成本 -->
@@ -492,6 +494,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
                         </otherwise>
                     </choose>
                 </foreach>
+                else packaging_ratio
             </trim>
 
             <!-- 工时分摊比例 -->
@@ -506,6 +509,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
                         </otherwise>
                     </choose>
                 </foreach>
+                else labor_ratio
             </trim>
 
             <!-- 费用分摊比例 -->
@@ -520,6 +524,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
                         </otherwise>
                     </choose>
                 </foreach>
+                else expense_ratio
             </trim>
 
             <!-- 预估成本（开发阶段） -->
@@ -534,6 +539,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
                         </otherwise>
                     </choose>
                 </foreach>
+                else estimated_cost_dev
             </trim>
 
             <!-- 预估成本（开发阶段）_备注 -->
@@ -548,6 +554,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
                         </otherwise>
                     </choose>
                 </foreach>
+                else estimated_cost_dev_remark
             </trim>
 
             <!-- 预留字段2 -->
@@ -562,6 +569,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
                         </otherwise>
                     </choose>
                 </foreach>
+                else def2
             </trim>
 
             <!-- 预留字段3 -->
@@ -576,6 +584,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
                         </otherwise>
                     </choose>
                 </foreach>
+                else def3
             </trim>
 
             <!-- 预留字段4 -->
@@ -590,6 +599,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
                         </otherwise>
                     </choose>
                 </foreach>
+                else def4
             </trim>
 
             <!-- 预留字段5 -->
@@ -604,6 +614,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
                         </otherwise>
                     </choose>
                 </foreach>
+                else def5
             </trim>
 
             <!-- 更新人和更新时间 -->
@@ -618,6 +629,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
                         </otherwise>
                     </choose>
                 </foreach>
+                else update_by
             </trim>
 
             <trim prefix="update_time = case" suffix="end,">
@@ -631,6 +643,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
                         </otherwise>
                     </choose>
                 </foreach>
+                else update_time
             </trim>
         </trim>
         WHERE id IN
