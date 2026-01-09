@@ -182,7 +182,8 @@ public class CostEstimationApprovalMainController extends BaseController {
                 );
                 log.debug("准备重定向到: {}", targetUrl);
                 response.sendRedirect(targetUrl);
-            } else if (roleKeys.contains("financialanalysismanager")) {
+            }
+            else if (roleKeys.contains("financialanalysismanager")) {
                 log.info("财务分析主管");
                 //根据审批编号查询审批主数据
                 String approvalCode = costEstimationApprovalMainService.selectCostEstimationApprovalMainByApprovalNo(approvalNo);
@@ -215,7 +216,8 @@ public class CostEstimationApprovalMainController extends BaseController {
                     log.debug("准备重定向到: {}", targetUrl);
                     response.sendRedirect(targetUrl);
                 }
-            }else if(roleKeys.contains("cost_financial_manager") || roleKeys.contains("cost_financial_cfo")){
+            }
+            else if(roleKeys.contains("cost_financial_manager") || roleKeys.contains("cost_financial_cfo")){
                 //根据审批编号查询审批主数据
                 String approvalCode = costEstimationApprovalMainService.selectCostEstimationApprovalMainByApprovalNo(approvalNo);
                 if (config.getApprovalCodeNew().equals(approvalCode) ){
@@ -245,7 +247,8 @@ public class CostEstimationApprovalMainController extends BaseController {
                     );
                     response.sendRedirect(targetUrl);
                 }
-            }else {
+            }
+            else {
                 String roleKey = roleKeys.get(0);
                 //配方确认
                 if (roleKey.equals("cost_formula") || roleKey.equals("sj_cost_formula")) {
@@ -261,7 +264,8 @@ public class CostEstimationApprovalMainController extends BaseController {
                             )
                     );
                     response.sendRedirect(targetUrl);
-                } else if (roleKey.equals("cost_production_hours") || roleKey.equals("sj_cost_production_hours")) {
+                }
+                else if (roleKey.equals("cost_production_hours") || roleKey.equals("sj_cost_production_hours")) {
                     //生产工时上报
                     String targetUrl = String.format(
                             "https://applink.feishu.cn/client/web_url/open?app_id=" + config.getAppId() + "&url=%s",
@@ -274,7 +278,8 @@ public class CostEstimationApprovalMainController extends BaseController {
                             )
                     );
                     response.sendRedirect(targetUrl);
-                } else if (roleKey.equals("sj_in_pack_quotation") || roleKey.equals("in_pack_quotation")) {
+                }
+                else if (roleKey.equals("sj_in_pack_quotation") || roleKey.equals("in_pack_quotation")) {
                     //内包材审批
                     String targetUrl = String.format(
                             "https://applink.feishu.cn/client/web_url/open?app_id=" + config.getAppId() + "&url=%s",
@@ -287,7 +292,8 @@ public class CostEstimationApprovalMainController extends BaseController {
                             )
                     );
                     response.sendRedirect(targetUrl);
-                } else if (roleKey.equals("cost_out_pack_quotation") || roleKey.equals("sj_cost_out_pack_quotation")) {
+                }
+                else if (roleKey.equals("cost_out_pack_quotation") || roleKey.equals("sj_cost_out_pack_quotation")) {
                     //外包材审批
                     String targetUrl = String.format(
                             "https://applink.feishu.cn/client/web_url/open?app_id=" + config.getAppId() + "&url=%s",
@@ -300,7 +306,8 @@ public class CostEstimationApprovalMainController extends BaseController {
                             )
                     );
                     response.sendRedirect(targetUrl);
-                } else {
+                }
+                else {
                     //其他人员跳转测算基本信息页面
                     String targetUrl = String.format(
                             "https://applink.feishu.cn/client/web_url/open?app_id=" + config.getAppId() + "&url=%s",
