@@ -5,10 +5,13 @@ import com.ruoyi.approval.detail.mapper.CostEstimationApprovalDetailsMapper;
 import com.ruoyi.approval.detail.service.ICostEstimationApprovalDetailsService;
 import com.ruoyi.approval.instances.dto.ApprovalNode;
 import com.ruoyi.approval.instances.mapper.CostEstimationApprovalInstanceDetailMapper;
+import com.ruoyi.approvalprocess.domain.CostEstimationApprovalDetailsProcess;
+import com.ruoyi.approvalprocess.mapper.CostEstimationApprovalDetailsProcessMapper;
 import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.common.utils.SecurityUtils;
 import com.ruoyi.common.utils.SnowflakeIdGenerator;
 import com.ruoyi.common.utils.StringUtils;
+import com.ruoyi.flowable.utils.TaskUtils;
 import com.ruoyi.product.domain.CostEstimationProduct;
 import com.ruoyi.product.mapper.CostEstimationProductMapper;
 import org.slf4j.Logger;
@@ -20,6 +23,7 @@ import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import java.util.stream.Collectors;
 
 /**
  * 成本测算审批明细Service业务层处理
@@ -54,6 +58,8 @@ public class CostEstimationApprovalDetailsServiceImpl implements ICostEstimation
     @Autowired
     private CostEstimationProductMapper costEstimationProductMapper;
 
+    @Autowired
+    private CostEstimationApprovalDetailsProcessMapper costEstimationApprovalDetailsProcessMapper;
     /**
      * 查询成本测算审批明细
      *
@@ -144,9 +150,22 @@ public class CostEstimationApprovalDetailsServiceImpl implements ICostEstimation
             Date nowDate = DateUtils.getNowDate();
             costEstimationApprovalDetails.setUpdateTime(nowDate);
             costEstimationApprovalDetails.setUpdateBy(username);
-
             // 1. 更新成本测算审批明细表
             int result = costEstimationApprovalDetailsMapper.updateCostEstimationApprovalDetails(costEstimationApprovalDetails);
+            /**
+             * 记录流程状态信息
+             * 包括配方确认和工时上报两种类型
+             */
+            recordProcessStatus(
+                costEstimationApprovalDetails,
+                SecurityUtils.getUsername(),
+                nowDate
+            );
+
+
+
+
+
 
             // 2. 同步更新产品表对应字段（如果产品ID存在且字段有值）
             if (result > 0 && costEstimationApprovalDetails.getProductId() != null) {
@@ -230,28 +249,26 @@ public class CostEstimationApprovalDetailsServiceImpl implements ICostEstimation
     /**
      * 批量修改成本测算审批明细
      *
-     * 在批量更新过程中，所有更新操作将作为一个原子事务执行，保证数据一致性。
+     * 【核心功能】
+     * 1. 批量更新审批明细表
+     * 2. 记录配方确认/工时上报流程状态
+     * 3. 同步更新产品表字段
      *
-     * 业务逻辑流程：
-     * 1. 参数校验：检查输入列表是否为空或为null
-     * 2. 统一时间设置：为所有记录设置相同更新时间，确保时间一致性
-     * 3. 批量更新：调用Mapper层进行高效的批量SQL操作
-     * 4. 结果记录：记录操作结果用于监控和调试
+     * 【执行流程】
+     * 参数校验 → 准备基础数据 → 更新审批明细 → 记录流程状态 → 同步产品表 → 返回结果
      *
-     * 性能优化说明：
-     * - 采用批量更新代替循环单条更新，显著减少数据库连接开销
-     * - 使用数据库层面的CASE WHEN语句实现高效批量更新
-     * - 避免N+1查询问题，提升大数据量场景下的性能
-     * - 统一时间设置减少系统调用次数
+     * 【性能优化】
+     * - 批量SQL操作减少数据库交互次数
+     * - 统一时间戳减少系统调用
+     * - 条件更新避免无效操作
      *
-     * 事务管理：
-     * - @Transactional(rollbackFor = Exception.class)确保任何异常都会导致事务回滚
-     * - 适用于Doris数据库的事务特性，保障数据一致性
+     * 【事务控制】
+     * - 异常时自动回滚（由调用方控制）
+     * - 建议在调用处添加@Transactional注解
      *
-     * @param costEstimationApprovalDetails 成本测算审批明细列表，不能为null或空
-     * @return 成功更新的记录数，0表示没有更新或参数为空
-     * @throws IllegalArgumentException 当参数校验失败时抛出
-     * @throws RuntimeException 当数据库操作失败时抛出，并触发事务回滚
+     * @param details 成本测算审批明细列表
+     * @return 成功更新的记录数，0表示参数为空
+     * @throws RuntimeException 数据库操作失败时抛出
      */
     @Override
     //@Transactional(rollbackFor = Exception.class)
@@ -274,8 +291,19 @@ public class CostEstimationApprovalDetailsServiceImpl implements ICostEstimation
                 item.setUpdateBy(username);
             });
 
-            // 1. 执行批量更新操作，更新审批明细表
+            /**
+             * 1. 批量更新审批明细表
+             * 更新所有传入的审批明细记录
+             */
             int result = costEstimationApprovalDetailsMapper.updateCostEstimationApprovalDetailsBatch(costEstimationApprovalDetails);
+
+            /**
+             * 2. 批量记录流程状态
+             * 包括配方确认和工时上报两种类型
+             */
+            recordBatchProcessStatus(costEstimationApprovalDetails, username, nowDate);
+
+
 
             // 2. 同步更新产品表对应字段（批量方式）
             List<CostEstimationProduct> productsToUpdate = new ArrayList<>();
@@ -410,8 +438,6 @@ public class CostEstimationApprovalDetailsServiceImpl implements ICostEstimation
      * - @Transactional(rollbackFor = Exception.class)确保任何异常都会导致事务回滚
      * - 适用于Doris数据库的事务特性，保障数据一致性
      *
-     * TODO改进点：
-     * - 从SecurityContext获取当前用户信息，替换硬编码的"admin"
      *
      * @param costEstimationApprovalDetailsList 成本测算审批明细列表，不能为null或空
      * @return 成功插入的记录数，0表示没有插入或参数为空
@@ -446,9 +472,8 @@ public class CostEstimationApprovalDetailsServiceImpl implements ICostEstimation
                 costEstimationApprovalDetails.setCreateTime(nowDate);
                 costEstimationApprovalDetails.setUpdateTime(nowDate);
 
-                // TODO: 建议从SecurityContext获取当前用户，替换硬编码值
-                costEstimationApprovalDetails.setCreateBy("admin");
-                costEstimationApprovalDetails.setUpdateBy("admin");
+                costEstimationApprovalDetails.setCreateBy(SecurityUtils.getUsername());
+                costEstimationApprovalDetails.setUpdateBy(SecurityUtils.getUsername());
             }
 
             // 执行批量插入操作
@@ -486,6 +511,130 @@ public class CostEstimationApprovalDetailsServiceImpl implements ICostEstimation
             throw new IllegalArgumentException("主表ID不能为空");
         }
         return costEstimationApprovalDetailsMapper.selectByMainId(id);
+    }
+
+    /**
+     * 记录流程状态信息
+     * 处理配方确认和工时上报两种流程状态
+     *
+     * @param details 审批明细对象
+     * @param username 当前操作用户名
+     * @param nowDate 当前时间
+     */
+    private void recordProcessStatus(CostEstimationApprovalDetails details,
+                                   String username, Date nowDate) {
+        // 配方确认流程
+        if (details.getRecipeStatus() != null) {
+            CostEstimationApprovalDetailsProcess process = new CostEstimationApprovalDetailsProcess();
+            // 业务字段
+            process.setApprovalDetailsId(details.getId());
+            process.setType("1"); // 类型:1-配方确认
+            process.setStatus(details.getRecipeStatus().toString());
+            process.setRemark(details.getRecipeReason());
+
+            // 用户信息
+            process.setUserId(SecurityUtils.getUserId());
+            process.setUserName(username);
+            process.setNickName(TaskUtils.getNickName());
+
+            // 系统字段
+            process.setCreateBy(username);
+            process.setUpdateBy(username);
+            process.setCreateTime(nowDate);
+            process.setUpdateTime(nowDate);
+            process.setDelFlag(0L);
+
+            costEstimationApprovalDetailsProcessMapper.insertCostEstimationApprovalDetailsProcess(process);
+            logger.info("配方确认流程记录成功[ID:{}]", details.getId());
+        }
+
+        // 工时上报流程
+        if (details.getProductionHoursStatus() != null) {
+            CostEstimationApprovalDetailsProcess process = new CostEstimationApprovalDetailsProcess();
+            // 业务字段
+            process.setApprovalDetailsId(details.getId());
+            process.setType("0"); // 类型:0-工时上报
+            process.setStatus(details.getProductionHoursStatus().toString());
+            process.setRemark(details.getProductionHoursReason());
+
+            // 用户信息
+            process.setUserId(SecurityUtils.getUserId());
+            process.setUserName(username);
+            process.setNickName(TaskUtils.getNickName());
+
+            // 系统字段
+            process.setCreateBy(username);
+            process.setUpdateBy(username);
+            process.setCreateTime(nowDate);
+            process.setUpdateTime(nowDate);
+            process.setDelFlag(0L);
+
+            costEstimationApprovalDetailsProcessMapper.insertCostEstimationApprovalDetailsProcess(process);
+            logger.info("工时上报流程记录成功[ID:{}]", details.getId());
+        }
+    }
+
+    /**
+     * 批量记录流程状态
+     * 处理配方确认和工时上报两种状态类型
+     *
+     * @param details 审批明细列表
+     * @param username 当前操作用户名
+     * @param nowDate 当前时间
+     */
+    private void recordBatchProcessStatus(List<CostEstimationApprovalDetails> details,
+                                        String username, Date nowDate) {
+        // 配方确认记录
+        List<CostEstimationApprovalDetailsProcess> recipes = details.stream()
+            .filter(d -> d.getRecipeStatus() != null)
+            .map(detail -> {
+                CostEstimationApprovalDetailsProcess item = new CostEstimationApprovalDetailsProcess();
+                item.setApprovalDetailsId(detail.getId());
+                item.setType("1"); // 配方确认
+                item.setStatus(detail.getRecipeStatus().toString());
+                item.setRemark(detail.getRecipeReason());
+                item.setUserId(SecurityUtils.getUserId());
+                item.setUserName(username);
+                item.setNickName(TaskUtils.getNickName());
+                item.setCreateBy(username);
+                item.setUpdateBy(username);
+                item.setCreateTime(nowDate);
+                item.setUpdateTime(nowDate);
+                item.setDelFlag(0L);
+                return item;
+            })
+            .collect(Collectors.toList());
+
+        if (!recipes.isEmpty()) {
+            costEstimationApprovalDetailsProcessMapper.insertCostEstimationApprovalDetailsProcessBatch(recipes);
+            logger.info("配方确认批量插入成功，数量：{}", recipes.size());
+        }
+
+        // 工时上报记录
+        List<CostEstimationApprovalDetailsProcess> hours = details.stream()
+            .filter(d -> d.getProductionHoursStatus() != null)
+            .map(detail -> {
+                CostEstimationApprovalDetailsProcess item = new CostEstimationApprovalDetailsProcess();
+                item.setApprovalDetailsId(detail.getId());
+                item.setType("0"); // 工时上报
+                item.setStatus(detail.getProductionHoursStatus().toString());
+                item.setRemark(detail.getProductionHoursReason());
+                item.setUserId(SecurityUtils.getUserId());
+                item.setUserName(username);
+                item.setNickName(TaskUtils.getNickName());
+                item.setCreateBy(username);
+                item.setUpdateBy(username);
+                item.setCreateTime(nowDate);
+                item.setUpdateTime(nowDate);
+                item.setDelFlag(0L);
+                return item;
+            })
+            .collect(Collectors.toList());
+
+        if (!hours.isEmpty()) {
+            costEstimationApprovalDetailsProcessMapper.insertCostEstimationApprovalDetailsProcessBatch(hours);
+            logger.info("工时上报批量插入成功，数量：{}", hours.size());
+        }
     }
 
     /**
