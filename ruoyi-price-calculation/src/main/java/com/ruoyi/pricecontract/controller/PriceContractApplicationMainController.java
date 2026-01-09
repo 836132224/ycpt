@@ -1909,19 +1909,7 @@ public class PriceContractApplicationMainController extends BaseController {
                 priceAEvaluation = appliedPromoRetailPrice.compareTo(totalPriceANum) >= 0 ? "1" : "2";
                 son.setPriceAEvaluation(priceAEvaluation);
 
-                // 二手价评估结果
-                switch (mainChannel) {
-                    case "1":
-                    case "2":
-                        //secondHandPriceEvaluation = minPriceForGmgTemp.compareTo(secondHandPriceSum) >= 0 ? "1" : "2";
-                        //break;
-                    case "3":
-                        secondHandPriceEvaluation = minPriceForGmgTemp.compareTo(totalSecondHandPriceNum) >= 0 ? "1" : "2";
-                        break;
-                    default:
-                        throw new RuntimeException("当前渠道：" + mainChannel + "未维护二手价评估计算公式,请联系财务信息部李旗!");
-                }
-                son.setSecondHandPriceEvaluation(secondHandPriceEvaluation);
+
 
                 // 原供货折扣
                 //son.setOriginalSupplyDiscount(originalSupplyPrice.divide(retailPriceSum, 4, RoundingMode.HALF_UP));
@@ -2045,6 +2033,20 @@ public class PriceContractApplicationMainController extends BaseController {
                 //最低价与二手价差额
                 BigDecimal difference = minPriceForGmg.subtract(sonSecondHandPriceSum).setScale(2, RoundingMode.HALF_UP);
                 son.setDef2(String.valueOf(difference));
+
+                // 二手价评估结果
+                switch (mainChannel) {
+                    case "1":
+                    case "2":
+                        //secondHandPriceEvaluation = minPriceForGmgTemp.compareTo(secondHandPriceSum) >= 0 ? "1" : "2";
+                        //break;
+                    case "3":
+                        secondHandPriceEvaluation = minPriceForGmgTemp.compareTo(sonSecondHandPriceSum) >= 0 ? "1" : "2";
+                        break;
+                    default:
+                        throw new RuntimeException("当前渠道：" + mainChannel + "未维护二手价评估计算公式,请联系财务信息部李旗!");
+                }
+                son.setSecondHandPriceEvaluation(secondHandPriceEvaluation);
             }
         }
 
