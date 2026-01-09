@@ -298,39 +298,56 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <trim prefix="SET" suffixOverrides=",">
                 <trim prefix="approval_details_id = CASE" suffix="END">
                     <foreach collection="list" item="item">
-                        <if test="item.approvalDetailsId != null">
-                            WHEN id = #{item.id} THEN #{item.approvalDetailsId}
-                        </if>
+                        <choose>
+                            <when test="item.approvalDetailsId != null">
+                                WHEN id = #{item.id} THEN #{item.approvalDetailsId}
+                            </when>
+                            <otherwise>
+                                WHEN id = #{item.id} THEN approval_details_id
+                            </otherwise>
+                        </choose>
                     </foreach>
                     ELSE approval_details_id
                 </trim>,
-
             <!-- 零售价 -->
             <trim prefix="msrp = CASE" suffix="END">
                 <foreach collection="list" item="item">
-                    <if test="item.msrp != null">
-                        WHEN id = #{item.id} THEN #{item.msrp}
-                    </if>
+                    <choose>
+                        <when test="item.msrp != null">
+                            WHEN id = #{item.id} THEN #{item.msrp}
+                        </when>
+                        <otherwise>
+                            WHEN id = #{item.id} THEN msrp
+                        </otherwise>
+                    </choose>
                 </foreach>
                 ELSE msrp
             </trim>,
-
             <!-- 原料成本 -->
             <trim prefix="raw_material_cost = CASE" suffix="END">
                 <foreach collection="list" item="item">
-                    <if test="item.rawMaterialCost != null">
-                        WHEN id = #{item.id} THEN #{item.rawMaterialCost}
-                    </if>
+                    <choose>
+                        <when test="item.rawMaterialCost != null">
+                            WHEN id = #{item.id} THEN #{item.rawMaterialCost}
+                        </when>
+                        <otherwise>
+                            WHEN id = #{item.id} THEN raw_material_cost
+                        </otherwise>
+                    </choose>
                 </foreach>
                 ELSE raw_material_cost
             </trim>,
-
             <!-- 包材成本 -->
             <trim prefix="pack_material_cost = CASE" suffix="END">
                 <foreach collection="list" item="item">
-                    <if test="item.packMaterialCost != null">
-                        WHEN id = #{item.id} THEN #{item.packMaterialCost}
-                    </if>
+                    <choose>
+                        <when test="item.packMaterialCost != null">
+                            WHEN id = #{item.id} THEN #{item.packMaterialCost}
+                        </when>
+                        <otherwise>
+                            WHEN id = #{item.id} THEN pack_material_cost
+                        </otherwise>
+                    </choose>
                 </foreach>
                 ELSE pack_material_cost
             </trim>,
@@ -338,9 +355,14 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <!-- 内包材成本 -->
             <trim prefix="in_pack_material_cost = CASE" suffix="END">
                 <foreach collection="list" item="item">
-                    <if test="item.inPackMaterialCost != null">
-                        WHEN id = #{item.id} THEN #{item.inPackMaterialCost}
-                    </if>
+                    <choose>
+                        <when test="item.inPackMaterialCost != null">
+                            WHEN id = #{item.id} THEN #{item.inPackMaterialCost}
+                        </when>
+                        <otherwise>
+                            WHEN id = #{item.id} THEN in_pack_material_cost
+                        </otherwise>
+                    </choose>
                 </foreach>
                 ELSE in_pack_material_cost
             </trim>,
@@ -348,9 +370,14 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <!-- 外包材成本 -->
             <trim prefix="out_pack_material_cost = CASE" suffix="END">
                 <foreach collection="list" item="item">
-                    <if test="item.outPackMaterialCost != null">
-                        WHEN id = #{item.id} THEN #{item.outPackMaterialCost}
-                    </if>
+                    <choose>
+                        <when test="item.outPackMaterialCost != null">
+                            WHEN id = #{item.id} THEN #{item.outPackMaterialCost}
+                        </when>
+                        <otherwise>
+                            WHEN id = #{item.id} THEN out_pack_material_cost
+                        </otherwise>
+                    </choose>
                 </foreach>
                 ELSE out_pack_material_cost
             </trim>,
@@ -358,9 +385,14 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <!-- 直接人工 -->
             <trim prefix="direct_labor = CASE" suffix="END">
                 <foreach collection="list" item="item">
-                    <if test="item.directLabor != null">
-                        WHEN id = #{item.id} THEN #{item.directLabor}
-                    </if>
+                    <choose>
+                        <when test="item.directLabor != null">
+                            WHEN id = #{item.id} THEN #{item.directLabor}
+                        </when>
+                        <otherwise>
+                            WHEN id = #{item.id} THEN direct_labor
+                        </otherwise>
+                    </choose>
                 </foreach>
                 ELSE direct_labor
             </trim>,
@@ -368,9 +400,14 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <!-- 制造费用 -->
             <trim prefix="manufacturing_cost = CASE" suffix="END">
                 <foreach collection="list" item="item">
-                    <if test="item.manufacturingCost != null">
-                        WHEN id = #{item.id} THEN #{item.manufacturingCost}
-                    </if>
+                    <choose>
+                        <when test="item.manufacturingCost != null">
+                            WHEN id = #{item.id} THEN #{item.manufacturingCost}
+                        </when>
+                        <otherwise>
+                            WHEN id = #{item.id} THEN manufacturing_cost
+                        </otherwise>
+                    </choose>
                 </foreach>
                 ELSE manufacturing_cost
             </trim>,
@@ -378,9 +415,14 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <!-- 成本合计 -->
             <trim prefix="total_cost = CASE" suffix="END">
                 <foreach collection="list" item="item">
-                    <if test="item.totalCost != null">
-                        WHEN id = #{item.id} THEN #{item.totalCost}
-                    </if>
+                    <choose>
+                        <when test="item.totalCost != null">
+                            WHEN id = #{item.id} THEN #{item.totalCost}
+                        </when>
+                        <otherwise>
+                            WHEN id = #{item.id} THEN total_cost
+                        </otherwise>
+                    </choose>
                 </foreach>
                 ELSE total_cost
             </trim>,
@@ -388,28 +430,42 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <!-- 原料占比 -->
             <trim prefix="raw_material_per = CASE" suffix="END">
                 <foreach collection="list" item="item">
-                    <if test="item.rawMaterialPer != null">
-                        WHEN id = #{item.id} THEN #{item.rawMaterialPer}
-                    </if>
+                    <choose>
+                        <when test="item.rawMaterialPer != null">
+                            WHEN id = #{item.id} THEN #{item.rawMaterialPer}
+                        </when>
+                        <otherwise>
+                            WHEN id = #{item.id} THEN NULL
+                        </otherwise>
+                    </choose>
                 </foreach>
                 ELSE raw_material_per
             </trim>,
             <!-- 包材成本占比 -->
             <trim prefix="pack_material_per = CASE" suffix="END">
                 <foreach collection="list" item="item">
-                    <if test="item.packMaterialPer != null">
-                        WHEN id = #{item.id} THEN #{item.packMaterialPer}
-                    </if>
+                    <choose>
+                        <when test="item.packMaterialPer != null">
+                            WHEN id = #{item.id} THEN #{item.packMaterialPer}
+                        </when>
+                        <otherwise>
+                            WHEN id = #{item.id} THEN pack_material_per
+                        </otherwise>
+                    </choose>
                 </foreach>
-                ELSE pack_material_per
             </trim>,
 
             <!-- 直接人工占比 -->
             <trim prefix="direct_labor_per = CASE" suffix="END">
                 <foreach collection="list" item="item">
-                    <if test="item.directLaborPer != null">
-                        WHEN id = #{item.id} THEN #{item.directLaborPer}
-                    </if>
+                    <choose>
+                        <when test="item.directLaborPer != null">
+                            WHEN id = #{item.id} THEN #{item.directLaborPer}
+                        </when>
+                        <otherwise>
+                            WHEN id = #{item.id} THEN direct_labor_per
+                        </otherwise>
+                    </choose>
                 </foreach>
                 ELSE direct_labor_per
             </trim>,
@@ -417,9 +473,14 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <!-- 制造费用占比 -->
             <trim prefix="manufacturing_per = CASE" suffix="END">
                 <foreach collection="list" item="item">
-                    <if test="item.manufacturingPer != null">
-                        WHEN id = #{item.id} THEN #{item.manufacturingPer}
-                    </if>
+                    <choose>
+                        <when test="item.manufacturingPer != null">
+                            WHEN id = #{item.id} THEN #{item.manufacturingPer}
+                        </when>
+                        <otherwise>
+                            WHEN id = #{item.id} THEN manufacturing_per
+                        </otherwise>
+                    </choose>
                 </foreach>
                 ELSE manufacturing_per
             </trim>,
@@ -427,9 +488,14 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <!-- 原料占零售价比例 -->
             <trim prefix="raw_material_price_per = CASE" suffix="END">
                 <foreach collection="list" item="item">
-                    <if test="item.rawMaterialPricePer != null">
-                        WHEN id = #{item.id} THEN #{item.rawMaterialPricePer}
-                    </if>
+                    <choose>
+                        <when test="item.rawMaterialPricePer != null">
+                            WHEN id = #{item.id} THEN #{item.rawMaterialPricePer}
+                        </when>
+                        <otherwise>
+                            WHEN id = #{item.id} THEN raw_material_price_per
+                        </otherwise>
+                    </choose>
                 </foreach>
                 ELSE raw_material_price_per
             </trim>,
@@ -437,9 +503,14 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <!-- 包材占零售价比例 -->
             <trim prefix="pack_material_price_per = CASE" suffix="END">
                 <foreach collection="list" item="item">
-                    <if test="item.packMaterialPricePer != null">
-                        WHEN id = #{item.id} THEN #{item.packMaterialPricePer}
-                    </if>
+                    <choose>
+                        <when test="item.packMaterialPricePer != null">
+                            WHEN id = #{item.id} THEN #{item.packMaterialPricePer}
+                        </when>
+                        <otherwise>
+                            WHEN id = #{item.id} THEN pack_material_price_per
+                        </otherwise>
+                    </choose>
                 </foreach>
                 ELSE pack_material_price_per
             </trim>,
@@ -447,9 +518,14 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <!-- 直接人工占零售价比例 -->
             <trim prefix="direct_labor_price_per = CASE" suffix="END">
                 <foreach collection="list" item="item">
-                    <if test="item.directLaborPricePer != null">
-                        WHEN id = #{item.id} THEN #{item.directLaborPricePer}
-                    </if>
+                    <choose>
+                        <when test="item.directLaborPricePer != null">
+                            WHEN id = #{item.id} THEN #{item.directLaborPricePer}
+                        </when>
+                        <otherwise>
+                            WHEN id = #{item.id} THEN direct_labor_price_per
+                        </otherwise>
+                    </choose>
                 </foreach>
                 ELSE direct_labor_price_per
             </trim>,
@@ -466,14 +542,20 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
                         </otherwise>
                     </choose>
                 </foreach>
+                ELSE remark
             </trim>,
 
             <!-- 删除标识 -->
             <trim prefix="del_flag = CASE" suffix="END">
                 <foreach collection="list" item="item">
-                    <if test="item.delFlag != null">
-                        WHEN id = #{item.id} THEN #{item.delFlag}
-                    </if>
+                    <choose>
+                        <when test="item.delFlag != null">
+                            WHEN id = #{item.id} THEN #{item.delFlag}
+                        </when>
+                        <otherwise>
+                            WHEN id = #{item.id} THEN del_flag
+                        </otherwise>
+                    </choose>
                 </foreach>
                 ELSE del_flag
             </trim>,
@@ -490,6 +572,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
                         </otherwise>
                     </choose>
                 </foreach>
+                ELSE def1
             </trim>,
 
             <trim prefix="def2 = CASE" suffix="END">
@@ -503,6 +586,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
                         </otherwise>
                     </choose>
                 </foreach>
+                ELSE def2
             </trim>,
 
             <trim prefix="def3 = CASE" suffix="END">
@@ -516,6 +600,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
                         </otherwise>
                     </choose>
                 </foreach>
+                ELSE def3
             </trim>,
 
             <trim prefix="def4 = CASE" suffix="END">
@@ -529,6 +614,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
                         </otherwise>
                     </choose>
                 </foreach>
+                ELSE def4
             </trim>,
 
             <trim prefix="def5 = CASE" suffix="END">
@@ -542,23 +628,34 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
                         </otherwise>
                     </choose>
                 </foreach>
+                ELSE def5
             </trim>,
 
             <!-- 更新人和更新时间 -->
             <trim prefix="update_by = CASE" suffix="END">
                 <foreach collection="list" item="item">
-                    <if test="item.updateBy != null">
-                        WHEN id = #{item.id} THEN #{item.updateBy}
-                    </if>
+                    <choose>
+                        <when test="item.updateBy != null">
+                            WHEN id = #{item.id} THEN #{item.updateBy}
+                        </when>
+                        <otherwise>
+                            WHEN id = #{item.id} THEN update_by
+                        </otherwise>
+                    </choose>
                 </foreach>
                 ELSE update_by
             </trim>,
 
             <trim prefix="update_time = CASE" suffix="END">
                 <foreach collection="list" item="item">
-                    <if test="item.updateTime != null">
-                        WHEN id = #{item.id} THEN #{item.updateTime}
-                    </if>
+                    <choose>
+                        <when test="item.updateTime != null">
+                            WHEN id = #{item.id} THEN #{item.updateTime}
+                        </when>
+                        <otherwise>
+                            WHEN id = #{item.id} THEN update_time
+                        </otherwise>
+                    </choose>
                 </foreach>
                 ELSE update_time
             </trim>
