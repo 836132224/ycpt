@@ -1,5 +1,6 @@
 package com.ruoyi.flowable.controller;
 
+import com.ruoyi.common.annotation.Anonymous;
 import com.ruoyi.common.core.controller.BaseController;
 import com.ruoyi.common.core.domain.AjaxResult;
 import com.ruoyi.common.core.page.TableDataInfo;
@@ -15,15 +16,20 @@ import com.ruoyi.flowable.utils.TaskUtils;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
+import org.flowable.bpmn.converter.BpmnXMLConverter;
+import org.flowable.bpmn.model.BpmnModel;
 import org.flowable.bpmn.model.FlowElement;
+import org.flowable.bpmn.model.Process;
+import org.flowable.bpmn.model.UserTask;
+import org.flowable.common.engine.api.io.InputStreamProvider;
+import org.flowable.engine.RepositoryService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.util.CollectionUtils;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.Collections;
-import java.util.List;
-import java.util.Map;
+import java.io.ByteArrayInputStream;
+import java.util.*;
 
 /**
  * 流程表单过滤控制器
@@ -43,6 +49,9 @@ public class WfProcessFormController extends BaseController {
     private IWfProcessService wfProcessService;
     @Autowired
     private IWfTaskService flowTaskService;
+
+    @Autowired
+    protected RepositoryService repositoryService;
 
 
     /**
@@ -65,7 +74,51 @@ public class WfProcessFormController extends BaseController {
             log.error("查询流程定义列表失败", e);
             throw new ServiceException("查询流程定义列表失败: " + e.getMessage());
         }
+
     }
+
+
+    @RequestMapping("/testxml/{modelId}")
+    @Anonymous
+    public AjaxResult getStartProcessList(@PathVariable String modelId) {
+        try {
+            // 获取流程定义的XML文件
+            byte[] modelEditorSource = repositoryService.getModelEditorSource(modelId);
+            if (modelEditorSource == null) {
+                return AjaxResult.error("流程模型不存在");
+            }
+
+            // 使用BpmnXMLConverter解析XML
+            BpmnModel bpmnModel = new BpmnXMLConverter().convertToBpmnModel(
+                (InputStreamProvider) () -> new ByteArrayInputStream(modelEditorSource),
+                false,
+                false);
+
+            // 收集所有用户任务节点及其审批人
+            List<Map<String, String>> taskNodes = new ArrayList<>();
+            for (Process process : bpmnModel.getProcesses()) {
+                for (FlowElement element : process.getFlowElements()) {
+                    if (element instanceof UserTask) {
+                        UserTask userTask = (UserTask) element;
+                        Map<String, String> taskInfo = new HashMap<>();
+                        taskInfo.put("taskId", userTask.getId());
+                        taskInfo.put("taskName", userTask.getName());
+                        taskInfo.put("assignee", userTask.getAssignee());
+                        taskInfo.put("candidateUsers", String.join(",", userTask.getCandidateUsers()));
+                        taskInfo.put("candidateGroups", String.join(",", userTask.getCandidateGroups()));
+                        taskNodes.add(taskInfo);
+                    }
+                }
+            }
+
+            return AjaxResult.success(taskNodes);
+        } catch (Exception e) {
+            log.error("获取流程节点信息失败", e);
+            return AjaxResult.error("获取流程节点信息失败: " + e.getMessage());
+        }
+    }
+
+
 
 
 
