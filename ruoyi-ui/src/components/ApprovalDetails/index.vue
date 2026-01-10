@@ -374,7 +374,7 @@ function handleRejectBtn () {
   }
   rejectForm(queryParams).then(async res => {
     if (res.code === 200) {
-      await updateStatus({ approvalId: approvalForm.value.procInsId, approvalStatus: 0 })
+      await updateStatus({ approvalId: approvalForm.value.procInsId, approvalStatus: 3 })
       setTimeout(() => {
         proxy.$message({
           message: '拒绝成功',

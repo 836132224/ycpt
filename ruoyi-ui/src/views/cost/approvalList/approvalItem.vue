@@ -117,8 +117,8 @@
                   </el-col>
                 </el-row>
                 <!-- && mainItemInfo.array && mainItemInfo.array.length > 0 -->
-                <el-table :data="tableData" style="width: 100%;margin-top: 10px;"
-                  v-if="mainItem.scene != 2 && mainItemInfo.flag == 0">
+                <el-table :data="mainItemInfo.approvalArray" style="width: 100%;margin-top: 10px;"
+                  v-if="mainItem.scene != 2 && mainItemInfo.flag == 0 && mainItemInfo.approvalArray && mainItemInfo.approvalArray.length > 0">
                   <el-table-column prop="name" label="节点名称" />
                   <el-table-column prop="userName" label="审批人姓名" />
                   <el-table-column label="操作">
@@ -395,6 +395,7 @@ import ApprovalDetails from "@/components/ApprovalDetails/index.vue";
 import packPriceListVue from "../componts/packPriceList.vue";
 import { checkRole } from "@/utils/permission.js";
 import { getApprovalDetail, getHistoricalCostNoPage, yumiApproval, zyxApproval, putApprovalDetails, getFlowableDetail, addBatchResultPrice, editBatchResultPrice } from "@/api/cost/historical.js";
+import { resetPackDef2 } from "@/api/cost/index.js";
 import { getMaxdef1, POSTBatchInpackprice, listNoPageInpackprice } from "@/api/cost/inpackprice";
 import { getOutMaxdef1, POSTBatchOutpackprice, listNoPageOutpackprice } from "@/api/cost/outpackprice";
 import imgLists from "../componts/imgLists.vue";
@@ -889,6 +890,17 @@ async function handleTransmit (type) {
         proxy.$modal.msgError(`请检查【${productNames}】内包材报价是否提交`);
         return;
       }
+      const emptyPackDef2 = await Promise.all(
+        mainItemInfo.value.costEstimationApprovalDetailsList.map(async item => {
+          const response = await resetPackDef2({ id: item.id })
+          return { ...item, code: response.code }
+        })
+      )
+      const allEmpty = emptyPackDef2.every(item => item.code == 200);
+      if (!allEmpty) {
+        const productNames = emptyPackDef2.filter((item) => !item.isEmpty).map((item) => item.productName).join("、");
+        proxy.$modal.msgError(`请检查【${productNames}】内包材报价是否提交`);
+      }
       approvalDetailsRef.value?.handleSubmit(type)
       setTimeout(() => {
         getInfo();
@@ -914,7 +926,17 @@ async function handleTransmit (type) {
         proxy.$modal.msgError(`请检查【${productNames}】外包材报价是否提交`);
         return;
       }
-
+      const emptyPackDef2 = await Promise.all(
+        mainItemInfo.value.costEstimationApprovalDetailsList.map(async item => {
+          const response = await resetPackDef2({ id: item.id })
+          return { ...item, code: response.code }
+        })
+      )
+      const allEmpty = emptyPackDef2.every(item => item.code == 200);
+      if (!allEmpty) {
+        const productNames = emptyPackDef2.filter((item) => !item.isEmpty).map((item) => item.productName).join("、");
+        proxy.$modal.msgError(`请检查【${productNames}】外包材报价是否提交`);
+      }
       approvalDetailsRef.value?.handleSubmit(type)
       setTimeout(() => {
         getInfo();
@@ -999,12 +1021,14 @@ function submitForm (formval) {
       proxy.$modal.msgSuccess("操作成功");
       console.log(mainItemInfo.value);
       resultpriceInfo.value.open = false;
+      getInfo()
     })
   } else {
     addBatchResultPrice(queryParams).then(res => {
       proxy.$modal.msgSuccess("操作成功");
       console.log(mainItemInfo.value);
       resultpriceInfo.value.open = false;
+      getInfo()
     })
   }
 }

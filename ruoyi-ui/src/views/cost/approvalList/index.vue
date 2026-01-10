@@ -43,7 +43,7 @@
 
 <script setup name="CostApprovalList">
 import { listMain, mainnewList } from "@/api/cost/calculation/main.js";
-import { revokeProcess } from "@/api/workflow.js";
+import { revokeProcess, updateStatus } from "@/api/workflow.js";
 import calculationTable from "../componts/calculationTable.vue";
 
 const { proxy } = getCurrentInstance();
@@ -122,8 +122,9 @@ function handleRevoke (row) {
     revokeProcess({
       procInsId: row.approvalId,
       taskId: row.taskId,
-    }).then(res => {
+    }).then(async res => {
       proxy.$modal.msgSuccess("操作成功");
+      await updateStatus({ approvalId: row.approvalId, approvalStatus: 4 })
       tableRef.value?.getList();
     })
   })

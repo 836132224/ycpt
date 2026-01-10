@@ -55,7 +55,7 @@
             <el-form-item label="建议零售价" prop="msrp">
               <el-tooltip class="box-item" effect="customized" content="如有确定的官方零售价，请填写该价格；如无，则填写最接近的预估零售价。"
                 placement="top">
-                <el-input v-model.trim="form.msrp" placeholder="请输入建议零售价" clearable />
+                <el-input v-model.trim="form.msrp" type="number" placeholder="请输入建议零售价" clearable />
               </el-tooltip>
             </el-form-item>
           </el-col>
