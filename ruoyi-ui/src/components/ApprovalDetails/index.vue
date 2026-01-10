@@ -66,35 +66,32 @@
                         {{ activity.activityType == 'endEvent' ? '结束' : activity.activityName }}
                       </div>
                       <el-card style="margin-top: 10px;">
-                        <el-form>
-                          <el-form-item :label="activity.activityType == 'startEvent' ? '发起人' : '实际办理'"
-                            v-if="!(activity.activityType == 'endEvent')">
-                            {{ activity.assigneeName }}
-                          </el-form-item>
-                          <el-form-item label="接收时间" v-if="!(activity.activityType == 'endEvent')">
-                            {{ activity.createTime }}
-                          </el-form-item>
-                          <el-form-item label="办结时间" v-if="!(activity.activityType == 'startEvent')">
-                            {{ activity.endTime }}
-                          </el-form-item>
-                          <el-form-item label="耗时"
-                            v-if="!(activity.activityType == 'endEvent' || activity.activityType == 'startEvent')">
-                            {{ activity.duration }}
-                          </el-form-item>
+                        <div v-if="!(activity.activityType == 'endEvent')"
+                          style="margin-bottom: 10px;font-size: 14px;font-weight: bold;">
+                          {{ activity.assigneeName }}
+                        </div>
+                        <div v-if="activity.activityType != 'startEvent' && activity.activityType != 'endEvent'">
                           <div v-if="activity.commentList && activity.commentList.length > 0">
                             <div v-for="(comment, index) in activity.commentList" :key="index">
                               <div style="margin-bottom: 10px;">
                                 <el-tag :type="approveTypeTag(comment.type)">
                                   {{ commentType(comment.type) }}
                                 </el-tag>
-                                <el-tag type="info" effect="plain" style="margin-left: 10px;">
+                                <span style="margin-left: 10px;">
                                   {{ parseTime(comment.time, '{y}-{m}-{d} {h}:{i}:{s}') }}
-                                </el-tag>
+                                </span>
                               </div>
-                              <div style="margin-bottom: 10px;"> 审批意见：{{ comment.fullMessage }}</div>
+                              <div> {{ comment.fullMessage }} </div>
                             </div>
                           </div>
-                        </el-form>
+                          <div v-else>{{ activity.endTime }}</div>
+                        </div>
+                        <div v-if="activity.activityType == 'startEvent'">
+                          {{ activity.createTime }}
+                        </div>
+                        <div v-if="activity.activityType == 'endEvent'">
+                          {{ activity.endTime }}
+                        </div>
                       </el-card>
                     </el-timeline-item>
                   </el-timeline>
@@ -145,6 +142,7 @@ import { Splitpanes, Pane } from "splitpanes"
 import "splitpanes/dist/splitpanes.css"
 import chooseUser from "./chooseUser.vue"
 import { completeForm, rejectForm, revokeProcess, delegateForm, transferForm, returnForm, returnList, getdetail, updateStatus } from '@/api/workflow'
+import { listUser } from "@/api/system/user";
 import useAppStore from '@/store/modules/app'
 import { watch } from "vue"
 const { proxy } = getCurrentInstance()
