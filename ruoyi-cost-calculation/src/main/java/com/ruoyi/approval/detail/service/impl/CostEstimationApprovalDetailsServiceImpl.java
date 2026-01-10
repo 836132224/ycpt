@@ -530,7 +530,7 @@ public class CostEstimationApprovalDetailsServiceImpl implements ICostEstimation
             process.setApprovalDetailsId(details.getId());
             process.setType("1"); // 类型:1-配方确认
             process.setStatus(details.getRecipeStatus().toString());
-            process.setRemark(details.getRecipeReason());
+            process.setRemark(details.getRecipeReason() == null ? "" : details.getRecipeReason());
 
             // 用户信息
             process.setUserId(SecurityUtils.getUserId());
@@ -555,7 +555,7 @@ public class CostEstimationApprovalDetailsServiceImpl implements ICostEstimation
             process.setApprovalDetailsId(details.getId());
             process.setType("0"); // 类型:0-工时上报
             process.setStatus(details.getProductionHoursStatus().toString());
-            process.setRemark(details.getProductionHoursReason());
+            process.setRemark(details.getProductionHoursReason() == null ?"" : details.getProductionHoursReason());
 
             // 用户信息
             process.setUserId(SecurityUtils.getUserId());
@@ -592,7 +592,7 @@ public class CostEstimationApprovalDetailsServiceImpl implements ICostEstimation
                 item.setApprovalDetailsId(detail.getId());
                 item.setType("1"); // 配方确认
                 item.setStatus(detail.getRecipeStatus().toString());
-                item.setRemark(detail.getRecipeReason());
+                item.setRemark(detail.getRecipeReason() == null ? "" : detail.getRecipeReason());
                 item.setUserId(SecurityUtils.getUserId());
                 item.setUserName(username);
                 item.setNickName(TaskUtils.getNickName());
@@ -618,7 +618,7 @@ public class CostEstimationApprovalDetailsServiceImpl implements ICostEstimation
                 item.setApprovalDetailsId(detail.getId());
                 item.setType("0"); // 工时上报
                 item.setStatus(detail.getProductionHoursStatus().toString());
-                item.setRemark(detail.getProductionHoursReason());
+                item.setRemark(detail.getProductionHoursReason() == null ? "" : detail.getProductionHoursReason());
                 item.setUserId(SecurityUtils.getUserId());
                 item.setUserName(username);
                 item.setNickName(TaskUtils.getNickName());
