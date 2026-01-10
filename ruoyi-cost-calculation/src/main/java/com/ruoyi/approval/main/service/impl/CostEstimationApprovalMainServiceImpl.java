@@ -65,6 +65,12 @@ import com.ruoyi.system.mapper.SysUserRoleMapper;
 import com.ruoyi.utils.ApiWorkdayCalculator;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
+import org.flowable.bpmn.converter.BpmnXMLConverter;
+import org.flowable.bpmn.model.BpmnModel;
+import org.flowable.bpmn.model.FlowElement;
+import org.flowable.bpmn.model.Process;
+import org.flowable.bpmn.model.UserTask;
+import org.flowable.common.engine.api.io.InputStreamProvider;
 import org.flowable.task.api.Task;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.*;
@@ -74,11 +80,14 @@ import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestTemplate;
 
 import javax.annotation.Resource;
+import java.io.ByteArrayInputStream;
 import java.math.BigDecimal;
 import java.net.URLEncoder;
 import java.text.SimpleDateFormat;
 import java.time.LocalDateTime;
 import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 import static com.ruoyi.common.utils.PageUtils.startPage;
@@ -171,6 +180,9 @@ public class CostEstimationApprovalMainServiceImpl extends FlowServiceFactory im
 
     @Resource
     private FeishulApprovalUtil feishulApprovalUtil;
+
+    // 缓存流程节点信息，避免重复解析BPMN
+    private final Map<String, List<Map<String, String>>> processNodeCache = new ConcurrentHashMap<>();
 
     /**
      * 查询成本测算审批主
@@ -521,8 +533,8 @@ public class CostEstimationApprovalMainServiceImpl extends FlowServiceFactory im
         return value != null ? value : defaultValue;
     }
 
-    @Override
-    public List<Map<String, Object>> selectCostEstimationApprovallistOfProduct(Map<String, Object> map) {
+
+    public List<Map<String, Object>> selectCostEstimationApprovallistOfProductOld(Map<String, Object> map) {
         BaseEntity baseEntity = new BaseEntity();
         List<SysRole> sysRoleList = SecurityUtils.getLoginUser().getUser().getRoles();
 
@@ -568,8 +580,8 @@ public class CostEstimationApprovalMainServiceImpl extends FlowServiceFactory im
         return list;
     }
 
-
-    public List<Map<String, Object>> selectCostEstimationApprovallistOfProductNew(Map<String, Object> map) {
+    @Override
+    public List<Map<String, Object>> selectCostEstimationApprovallistOfProduct(Map<String, Object> map) {
         BaseEntity baseEntity = new BaseEntity();
         List<SysRole> sysRoleList = SecurityUtils.getLoginUser().getUser().getRoles();
         List<String> roleKeyList = sysRoleList.stream()
@@ -594,12 +606,14 @@ public class CostEstimationApprovalMainServiceImpl extends FlowServiceFactory im
                 map1.put("msrpRange", null);
             }
 
-            Long productId = Long.parseLong(map1.get("productId").toString());
-            List<Map<String, Object>> costEstimationProduct = costEstimationProductMapper.selectCostEstimationProductFileById(productId);
-            if (costEstimationProduct != null) {
-                map1.put("fileList", costEstimationProduct);
-            } else {
-                map1.put("fileList", new ApprovalProcessVo());
+            if (map1.get("productId")!=null){
+                Long productId = Long.parseLong(map1.get("productId").toString());
+                List<Map<String, Object>> costEstimationProduct = costEstimationProductMapper.selectCostEstimationProductFileById(productId);
+                if (costEstimationProduct != null) {
+                    map1.put("fileList", costEstimationProduct);
+                } else {
+                    map1.put("fileList", new ApprovalProcessVo());
+                }
             }
         }
         return list;
@@ -632,7 +646,7 @@ public class CostEstimationApprovalMainServiceImpl extends FlowServiceFactory im
         if (!Boolean.TRUE.equals(map.get("noPage"))) {
             startPage();
         }
-        List<Map<String, Object>> list = costEstimationApprovalMainMapper.selectCostEstimationApprovalcbReport(baseEntity);
+        List<Map<String, Object>> list = costEstimationApprovalMainMapper.selectCostEstimationApprovalcbReportNew(baseEntity);
 
         //循环查询出产品对应的附件图片
         for (Map<String, Object> map1 : list) {
@@ -4378,7 +4392,7 @@ public class CostEstimationApprovalMainServiceImpl extends FlowServiceFactory im
      * @apiNote 该方法主要用于支撑前端审批页面的数据展示，通过流程引擎获取当前任务状态
      *          并动态判断用户的审批权限，确保数据安全性和业务逻辑正确性。
      */
-    @Override
+    /*@Override
     public CostEstimationApprovalMain getApprovalFlowDetail(String approvalNo) {
         log.info("开始查询审批详情，审批编号: {}", approvalNo);
         // 步骤1：参数有效性验证
@@ -4436,68 +4450,130 @@ public class CostEstimationApprovalMainServiceImpl extends FlowServiceFactory im
             // 步骤6：查询审批明细数据
             Long mainId = costEstimationApprovalMain.getId();
             List<CostEstimationApprovalDetails> costEstimationApprovalDetailsList =
-                costEstimationApprovalDetailsMapper.selectByMainId(mainId);
+                    costEstimationApprovalDetailsMapper.selectByMainId(mainId);
             log.debug("查询到 {} 条审批明细数据，主表ID: {}",
-                costEstimationApprovalDetailsList.size(), mainId);
+                    costEstimationApprovalDetailsList.size(), mainId);
+            // 收集所有明细ID,用于查询测算结果
+            List<Long> approvalDetailsIds = new ArrayList<>();
+            Set<String> permissions = SecurityUtils.getLoginUser().getPermissions();
+            List<SysRole> sysRoleList = SecurityUtils.getLoginUser().getUser().getRoles();
+            List<String> roleKeyList = sysRoleList.stream()
+                    .flatMap(s -> Arrays.stream(s.getRoleKey().split(","))).collect(Collectors.toList());
 
-            // 步骤7：处理产品信息关联
-            List<CostEstimationProduct> costEstimationProductList = new ArrayList<>();
-
-            if (!costEstimationApprovalDetailsList.isEmpty()) {
-                // 步骤7.1：收集所有产品ID
-                List<Long> productIds = costEstimationApprovalDetailsList.stream()
-                    .map(CostEstimationApprovalDetails::getProductId)
-                    .distinct()
-                    .collect(Collectors.toList());
-
-                log.debug("需要查询的产品ID列表: {}", productIds);
-
-                // 步骤7.2：批量查询产品信息
-                Long[] idsArray = productIds.toArray(new Long[0]);
-                List<CostEstimationProduct> allProducts = costEstimationProductMapper.selectCostEstimationProductByIds(idsArray);
-                log.debug("批量查询到 {} 条产品信息", allProducts.size());
-
-                // 步骤7.3：将产品信息转换为Map便于快速查找
-                Map<Long, CostEstimationProduct> productMap = allProducts.stream()
-                    .collect(Collectors.toMap(CostEstimationProduct::getId, p -> p));
-
-                // 步骤7.4：关联产品信息到审批明细
-                for (CostEstimationApprovalDetails costEstimationApprovalDetails : costEstimationApprovalDetailsList) {
-                    Long productId = costEstimationApprovalDetails.getProductId();
-
-                    // 设置产品ID字符串形式，便于前端处理
-                    costEstimationApprovalDetails.setProductIds(String.valueOf(productId));
-
-                    // 从内存Map中获取产品信息（避免数据库查询）
-                    CostEstimationProduct costEstimationProduct = productMap.get(productId);
-                    if (costEstimationProduct != null) {
-                        costEstimationProductList.add(costEstimationProduct);
-                        log.debug("内存映射产品信息，产品编号: {}, 产品名称: {}",
-                            productId, costEstimationProduct.getProductName());
-                    } else {
-                        log.warn("未找到对应的产品信息，产品编号: {}", productId);
-                    }
-                }
+            boolean isAdmin = false;
+            if (roleKeyList.contains("admin") || roleKeyList.contains("systemManager")||permissions.contains("cost:resultprice:list")) {
+                isAdmin = true;
             }
 
-            // 收集所有明细ID,用于查询测算结果
-            List<Long> approvalDetailsIds = costEstimationApprovalDetailsList.stream()
-                    .map(CostEstimationApprovalDetails::getId)
-                    .distinct()
-                    .collect(Collectors.toList());
+            for (CostEstimationApprovalDetails detail : costEstimationApprovalDetailsList) {
+                JSONArray array = new JSONArray();
+                approvalDetailsIds.add(detail.getId());
+                List<CostEstimationApprovalDetailsProcess> detailsProcesses = detail.getCostEstimationApprovalDetailsProcessList();
+
+                List<Map<String, String>> processList = getStartProcessList("c3aef203-edd3-11f0-bf8f-a0ad9f22720b");
+                for (Map<String, String> map : processList) {
+                    JSONObject jsonObj = new JSONObject();
+
+                    String name;
+                    String status = "1";
+                    String gsStatus = "";
+                    String pfStatus = "";
+                    if (CollectionUtil.isNotEmpty(detailsProcesses)) {
+                        for (CostEstimationApprovalDetailsProcess process : detailsProcesses) {
+                            if ("0".equals(process.getType())) {
+                                gsStatus = process.getStatus();
+                            } else {
+                                pfStatus = process.getStatus();
+                            }
+                        }
+                    }
+                    String assignee = map.get("assignee");
+                    if ("${assignee}".equals(assignee)) {
+                        assignee = map.get("candidateUsers");
+                    }
+                    if (StringUtils.isBlank(assignee)) {
+                        continue;
+                    }
+                    if ("0".equals(detail.getSubject())) {
+                        switch (map.get("taskId")) {
+                            //西巨配方确认
+                            case "Activity_1xeomna":
+                            case "Activity_09lc9n2":
+                                name = "确认配方";
+                                status = pfStatus;
+                                break;
+                            //西巨工时
+                            case "Activity_1eov58k":
+                                name = "工时上报";
+                                status = gsStatus;
+                                break;
+                            //西巨内包材
+                            case "Activity_03a4vx3":
+                                name = "内包材报价";
+                                break;
+                            //西巨外包材
+                            case "Activity_1v6pl30":
+                                name = "外包材报价";
+                                break;
+                            //结果测算
+                            case "Activity_0c99a2z":
+                                name = "结果测算";
+                                break;
+                            default:
+                                continue;
+                        }
+                    } else {
+                        switch (map.get("taskId")) {
+                            //陕巨配方确认
+                            case "Activity_1dnke0v":
+                                name = "确认配方";
+                                status = pfStatus;
+                                break;
+                            //陕巨工时
+                            case "Activity_06xb23o":
+                                name = "工时上报";
+                                status = gsStatus;
+                                break;
+                            //陕巨内包材
+                            case "Activity_1kjogab":
+                                name = "内包材报价";
+                                break;
+                            //陕巨外包材
+                            case "Activity_11l1oaw":
+                                name = "外包材报价";
+                                break;
+                            //结果测算
+                            case "Activity_0c99a2z":
+                                name = "结果测算";
+                                break;
+                            default:
+                                continue;
+                        }
+                    }
+                    jsonObj.put("name", name);
+                    jsonObj.put("status", status);
+                    jsonObj.put("userId", assignee);
+                    jsonObj.put("userName", "");
+                    //当前审批人为工时节点才做展示
+                    if (assignee.contains(currentUserId) || isAdmin) {
+                        array.add(jsonObj);
+                    }
+                }
+                detail.setArray(array);
+            }
 
             // 查询测算结果（一个审批明细对应一个测算结果）
             if (!approvalDetailsIds.isEmpty()) {
                 List<CostEstimationCalculationResult> calculationResults =
-                    costEstimationCalculationResultMapper.selectByApprovalDetailsIds(approvalDetailsIds);
+                        costEstimationCalculationResultMapper.selectByApprovalDetailsIds(approvalDetailsIds);
 
                 // 将测算结果按审批明细ID映射（一对一关系）
                 Map<Long, CostEstimationCalculationResult> resultMap = calculationResults.stream()
-                    .collect(Collectors.toMap(
-                        CostEstimationCalculationResult::getApprovalDetailsId,
-                        result -> result,
-                        (existing, replacement) -> existing // 如果重复，保留第一个
-                    ));
+                        .collect(Collectors.toMap(
+                                CostEstimationCalculationResult::getApprovalDetailsId,
+                                result -> result,
+                                (existing, replacement) -> existing // 如果重复，保留第一个
+                        ));
 
                 // 将测算结果设置到对应的审批明细中
                 for (CostEstimationApprovalDetails details : costEstimationApprovalDetailsList) {
@@ -4508,13 +4584,8 @@ public class CostEstimationApprovalMainServiceImpl extends FlowServiceFactory im
                 }
 
             }
-
             // 步骤8：组装返回数据
-            costEstimationApprovalMain.setCostEstimationProductList(costEstimationProductList);
             costEstimationApprovalMain.setCostEstimationApprovalDetailsList(costEstimationApprovalDetailsList);
-
-            log.info("审批详情查询完成，审批编号: {}, 产品数量: {}",
-                    approvalNo, costEstimationProductList.size());
             return costEstimationApprovalMain;
 
         } catch (IllegalArgumentException e) {
@@ -4526,11 +4597,332 @@ public class CostEstimationApprovalMainServiceImpl extends FlowServiceFactory im
             log.error("查询审批详情失败，审批编号: {}", approvalNo, e);
             throw new RuntimeException("查询审批详情失败: " + e.getMessage(), e);
         }
+    }*/
+    @Override
+    public CostEstimationApprovalMain getApprovalFlowDetail(String approvalNo) {
+        log.info("开始查询审批详情，审批编号: {}", approvalNo);
+
+        // 参数验证
+        if (StringUtils.isEmpty(approvalNo)) {
+            log.error("查询审批详情失败：审批编号参数为空");
+            throw new IllegalArgumentException("审批ID不能为空");
+        }
+
+        try {
+            String currentUserId = SecurityUtils.getUserId().toString();
+            log.debug("当前操作用户ID: {}", currentUserId);
+
+            // 查询审批主数据
+            CostEstimationApprovalMain main = costEstimationApprovalMainMapper.selectByApprovalNo(approvalNo);
+            if (main == null) {
+                log.error("未找到对应的审批数据，审批编号: {}", approvalNo);
+                throw new RuntimeException("未找到对应的审批数据，审批编号: " + approvalNo);
+            }
+
+            // 设置审批权限
+            setApprovalPermission(main, currentUserId);
+
+            // 处理审批明细
+            processApprovalDetails(main, currentUserId);
+
+            return main;
+
+        } catch (IllegalArgumentException e) {
+            log.error("审批详情查询参数错误，审批编号: {}", approvalNo, e);
+            throw e;
+        } catch (Exception e) {
+            log.error("查询审批详情失败，审批编号: {}", approvalNo, e);
+            throw new RuntimeException("查询审批详情失败: " + e.getMessage(), e);
+        }
+    }
+
+    /**
+     * 设置审批权限标志
+     */
+    private void setApprovalPermission(CostEstimationApprovalMain main, String currentUserId) {
+        List<WfCurrentTaskInfo> tasks = wfTaskService.getCurrentTasksByProcessInstanceId(main.getApprovalId());
+
+        if (CollectionUtil.isNotEmpty(tasks)) {
+            main.setTaskId(tasks.get(0).getTaskId());
+
+            boolean hasPermission = tasks.stream()
+                    .map(WfCurrentTaskInfo::getUnifiedCandidateUserIds)
+                    .filter(Objects::nonNull)
+                    .flatMap(List::stream)
+                    .anyMatch(currentUserId::equals);
+
+            main.setFlag(hasPermission ? "0" : "1");
+            log.debug("用户审批权限: {}, 审批ID: {}", hasPermission, main.getApprovalNo());
+        } else {
+            main.setTaskId(null);
+            main.setFlag("1");
+            log.debug("流程已结束或无活跃任务，审批ID: {}", main.getApprovalNo());
+        }
+    }
+
+    /**
+     * 处理审批明细数据
+     */
+    private void processApprovalDetails(CostEstimationApprovalMain main, String currentUserId) {
+        List<CostEstimationApprovalDetails> detailsList =
+                costEstimationApprovalDetailsMapper.selectByMainId(main.getId());
+
+        log.debug("查询到 {} 条审批明细数据，主表ID: {}", detailsList.size(), main.getId());
+
+        // 判断是否管理员
+        boolean isAdmin = isCurrentUserAdmin();
+        Map<String, String> userMap = getSysUserInfo();
+        // 处理每个明细
+        detailsList.forEach(detail -> {
+            // 设置流程节点信息
+            setProcessNodeInfo(detail, currentUserId, isAdmin, userMap);
+        });
+
+        // 查询并设置测算结果
+        setCalculationResults(detailsList);
+
+        main.setCostEstimationApprovalDetailsList(detailsList);
+    }
+
+    /**
+     * 判断当前用户是否为管理员
+     */
+    private boolean isCurrentUserAdmin() {
+        Set<String> permissions = SecurityUtils.getLoginUser().getPermissions();
+        List<String> roleKeys = SecurityUtils.getLoginUser().getUser().getRoles().stream()
+                .map(SysRole::getRoleKey)
+                .flatMap(key -> Arrays.stream(key.split(",")))
+                .collect(Collectors.toList());
+
+        return roleKeys.contains("admin") ||
+                roleKeys.contains("systemManager") ||
+                permissions.contains("cost:resultprice:list");
+    }
+
+    /**
+     * 设置流程节点信息
+     */
+    private void setProcessNodeInfo(CostEstimationApprovalDetails detail, String currentUserId, boolean isAdmin, Map<String, String> userMap) {
+        List<Map<String, String>> processList = getProcessNodeList();
+        JSONArray array = new JSONArray();
+
+        // 获取当前明细的工时和配方状态
+        Map<String, String> statusMap = getProcessStatus(detail);
+
+        processList.stream()
+                .filter(map -> StringUtils.isNotBlank(getAssignee(map)))
+                .forEach(map -> {
+                    String nodeName = getNodeName(detail.getSubject(), map.get("taskId"));
+                    if (StringUtils.isEmpty(nodeName)) return;
+
+                    JSONObject jsonObj = new JSONObject();
+                    jsonObj.put("name", nodeName);
+                    jsonObj.put("status", getNodeStatus(map.get("taskId"), detail.getSubject(), statusMap));
+                    String assignee = getAssignee(map);
+                    jsonObj.put("userId", assignee);
+                    StringJoiner joiner = new StringJoiner(",");
+                    for (String userId : assignee.split(",")) {
+                        joiner.add(userMap.get(userId));
+                    }
+                    jsonObj.put("userName", joiner.toString());
+                    // 只添加当前用户相关的节点或管理员可见的节点
+                    if (getAssignee(map).contains(currentUserId) || isAdmin) {
+                        array.add(jsonObj);
+                    }
+                });
+
+        detail.setApprovalArray(array);
+    }
+
+    /**
+     * 获取处理人信息
+     */
+    private String getAssignee(Map<String, String> map) {
+        String assignee = map.get("assignee");
+        return "${assignee}".equals(assignee) ? map.get("candidateUsers") : assignee;
+    }
+
+    /**
+     * 获取用户信息
+     */
+    private Map<String, String> getSysUserInfo() {
+        List<SysUser> sysUsers = sysUserMapper.selectUserList(new SysUser());
+        return sysUsers.stream()
+                .collect(Collectors.toMap(
+                        SysUser::getUserId,
+                        SysUser::getNickName,
+                        (oldValue, newValue) -> oldValue));
+    }
+
+    /**
+     * 获取节点名称
+     */
+    private String getNodeName(String subject, String taskId) {
+        String name;
+        if ("0".equals(subject)) {
+            switch (taskId) {
+                case "Activity_1xeomna":
+                case "Activity_09lc9n2":
+                    name = "确认配方";
+                    break;
+                case "Activity_1eov58k":
+                    name = "工时上报";
+                    break;
+                case "Activity_03a4vx3":
+                    name = "内包材报价";
+                    break;
+                case "Activity_1v6pl30":
+                    name = "外包材报价";
+                    break;
+                default:
+                    name = null;
+            }
+        } else {
+            switch (taskId) {
+                case "Activity_1dnke0v":
+                    name = "确认配方";
+                    break;
+                case "Activity_06xb23o":
+                    name = "工时上报";
+                    break;
+                case "Activity_1kjogab":
+                    name = "内包材报价";
+                    break;
+                case "Activity_11l1oaw":
+                    name = "外包材报价";
+                default:
+                    name = null;
+            }
+            ;
+        }
+        return name;
+    }
+
+    /**
+     * 获取节点状态
+     */
+    private String getNodeStatus(String taskId, String subject, Map<String, String> statusMap) {
+        if (isFormulaTask(taskId, subject)) {
+            return statusMap.get("pfStatus");
+        } else if (isWorkHourTask(taskId, subject)) {
+            return statusMap.get("gsStatus");
+        }
+        return "1";
+    }
+
+    /**
+     * 判断是否为配方任务
+     */
+    private boolean isFormulaTask(String taskId, String subject) {
+        if ("0".equals(subject)) {
+            return "Activity_1xeomna".equals(taskId) || "Activity_09lc9n2".equals(taskId);
+        }
+        return "Activity_1dnke0v".equals(taskId);
+    }
+
+    /**
+     * 判断是否为工时任务
+     */
+    private boolean isWorkHourTask(String taskId, String subject) {
+        return "0".equals(subject) ? "Activity_1eov58k".equals(taskId) : "Activity_06xb23o".equals(taskId);
+    }
+
+    /**
+     * 获取工时和配方状态
+     */
+    private Map<String, String> getProcessStatus(CostEstimationApprovalDetails detail) {
+        Map<String, String> statusMap = new HashMap<>();
+        statusMap.put("gsStatus", "");
+        statusMap.put("pfStatus", "");
+
+        if (CollectionUtil.isNotEmpty(detail.getCostEstimationApprovalDetailsProcessList())) {
+            detail.getCostEstimationApprovalDetailsProcessList().forEach(process -> {
+                if ("0".equals(process.getType())) {
+                    statusMap.put("gsStatus", process.getStatus());
+                } else {
+                    statusMap.put("pfStatus", process.getStatus());
+                }
+            });
+        }
+        return statusMap;
+    }
+
+    /**
+     * 设置测算结果
+     */
+    private void setCalculationResults(List<CostEstimationApprovalDetails> detailsList) {
+        List<Long> detailIds = detailsList.stream()
+                .map(CostEstimationApprovalDetails::getId)
+                .collect(Collectors.toList());
+
+        if (CollectionUtil.isEmpty(detailIds)) return;
+
+        List<CostEstimationCalculationResult> results =
+                costEstimationCalculationResultMapper.selectByApprovalDetailsIds(detailIds);
+
+        Map<Long, CostEstimationCalculationResult> resultMap = results.stream()
+                .collect(Collectors.toMap(
+                        CostEstimationCalculationResult::getApprovalDetailsId,
+                        Function.identity(),
+                        (existing, replacement) -> existing
+                ));
+
+        detailsList.forEach(detail ->
+                detail.setCalculationResult(resultMap.get(detail.getId()))
+        );
+    }
+
+    private List<Map<String, String>> getProcessNodeList() {
+        return processNodeCache.computeIfAbsent(
+                "c3aef203-edd3-11f0-bf8f-a0ad9f22720b",
+                this::getStartProcessList
+        );
     }
 
 
+    /**
+     * 获取成本测算审批流全部节点信息
+     *
+     * @return
+     */
+    public List<Map<String, String>> getStartProcessList(String modelId) {
+        try {
+            // 获取流程定义的XML文件
+            byte[] modelEditorSource = repositoryService.getModelEditorSource(modelId);
+            if (modelEditorSource == null) {
+                log.error("流程模型不存在");
+                throw new IllegalArgumentException("流程模型不存在");
+            }
 
+            // 使用BpmnXMLConverter解析XML
+            BpmnModel bpmnModel = new BpmnXMLConverter().convertToBpmnModel(
+                    (InputStreamProvider) () -> new ByteArrayInputStream(modelEditorSource),
+                    false,
+                    false);
 
+            // 收集所有用户任务节点及其审批人
+            List<Map<String, String>> taskNodes = new ArrayList<>();
+            for (Process process : bpmnModel.getProcesses()) {
+                for (FlowElement element : process.getFlowElements()) {
+                    if (element instanceof UserTask) {
+                        UserTask userTask = (UserTask) element;
+                        Map<String, String> taskInfo = new HashMap<>();
+                        taskInfo.put("taskId", userTask.getId());
+                        taskInfo.put("taskName", userTask.getName());
+                        taskInfo.put("assignee", userTask.getAssignee());
+                        taskInfo.put("candidateUsers", String.join(",", userTask.getCandidateUsers()));
+                        taskInfo.put("candidateGroups", String.join(",", userTask.getCandidateGroups()));
+                        taskNodes.add(taskInfo);
+                    }
+                }
+            }
+
+            return taskNodes;
+        } catch (Exception e) {
+            log.error("获取流程节点信息失败", e);
+            throw new RuntimeException("获取流程节点信息失败: " + e.getMessage(), e);
+        }
+    }
 
     @Override
     public CostEstimationApprovalMain getApprovalDetail(String approvalId) {

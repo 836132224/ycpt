@@ -40,13 +40,45 @@
         <result property="scene"    column="scene"    />
     </resultMap>
 
+    <resultMap id="CostEstimationApprovallDetailsProcessResult"
+               type="CostEstimationApprovalDetails" extends="CostEstimationApprovalDetailsResult">
+        <collection property="costEstimationApprovalDetailsProcessList" ofType="CostEstimationApprovalDetailsProcess"
+                    column="{detailId=id}" select="selectCostEstimationApprovalDetailsProcessList"/>
+    </resultMap>
+
     <sql id="selectCostEstimationApprovalDetailsVo">
-        select id, create_time, approval_id, product_id, product_code, create_by, update_by, update_time, del_flag,
+        select distinct id, create_time, approval_id, product_id, product_code, create_by, update_by, update_time, del_flag,
         def1, def2, def3, def4, def5, estimated_cost_dev, estimated_cost_dev_remark, recipe_status, recipe_reason,
         production_hours_status, production_hours_reason, product_shot_name, product_name, specs, base_unit, msrp,
         msrp_range, product_grade, main_control_channel, expected_time, estimated_cost, subject, scene
         from cost_estimation_approval_details
     </sql>
+
+    <resultMap type="CostEstimationApprovalDetailsProcess" id="CostEstimationApprovalDetailsProcessResult">
+        <result property="approvalDetailsId" column="approval_details_id"/>
+        <result property="userId" column="user_id"/>
+        <result property="type" column="type"/>
+        <result property="STATUS" column="STATUS"/>
+        <result property="remark" column="remark"/>
+        <result property="userName" column="user_name"/>
+        <result property="nickName" column="nick_name"/>
+        <result property="createBy" column="create_by"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="delFlag" column="del_flag"/>
+        <result property="def1" column="def1"/>
+        <result property="def2" column="def2"/>
+        <result property="def3" column="def3"/>
+        <result property="def4" column="def4"/>
+        <result property="def5" column="def5"/>
+    </resultMap>
+
+    <select id="selectCostEstimationApprovalDetailsProcessList" resultMap="CostEstimationApprovalDetailsProcessResult">
+        select approval_details_id, user_id, type, STATUS, remark, user_name, nick_name, create_by, update_by,
+        update_time, del_flag, def1, def2, def3, def4, def5
+        from cost_estimation_approval_details_process
+        where approval_details_id = #{detailId}
+    </select>
 
     <select id="selectCostEstimationApprovalDetailsList" parameterType="CostEstimationApprovalDetails" resultMap="CostEstimationApprovalDetailsResult">
         <include refid="selectCostEstimationApprovalDetailsVo"/>
@@ -119,7 +151,7 @@
         where sys_role.role_key IN ('sj_cost_result', 'sj_cost_production_hours', 'sj_cost_out_pack_quotation', 'sj_in_pack_quotation', 'sj_cost_formula',
         'yumi,product_leader') OR FIND_IN_SET('yumi,product_leader', sys_role.role_key) > 0;
     </select>
-    <select id="selectByMainId" resultMap="CostEstimationApprovalDetailsResult">
+    <select id="selectByMainId" resultMap="CostEstimationApprovallDetailsProcessResult">
         <include refid="selectCostEstimationApprovalDetailsVo"/>
         where 1 = 1 and del_flag = 0 and approval_id = #{approvalId}
         order by create_time desc

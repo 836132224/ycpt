@@ -53,6 +53,7 @@ public interface CostEstimationApprovalMainMapper
     public List<Map<String,Object>> selectCostEstimationApprovalcbReport(BaseEntity baseEntity);
 
 
+    public List<Map<String,Object>> selectCostEstimationApprovalcbReportNew(BaseEntity baseEntity);
 
     /**
      * 新增成本测算审批主
@@ -136,6 +137,4 @@ public interface CostEstimationApprovalMainMapper
     List<CostEstimationApprovalMain> selectAllData(String approvalCode);
 
     List<CostEstimationApprovalMain> selectTodoList(CostEstimationApprovalMain costEstimationApprovalMain);
-
-    List<Map<String, Object>> selectCostEstimationApprovalcbReportNew(BaseEntity baseEntity);
 }

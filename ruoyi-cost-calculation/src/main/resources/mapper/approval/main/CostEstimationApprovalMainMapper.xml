@@ -956,9 +956,23 @@
         d.estimated_cost AS 'def13',
         '包装结构图' AS 'def14',
         d.scene AS 'def15',
-        main.create_by AS 'def16Name',
+        ifnull(main.create_by,'') AS 'def16Name',
         c.nick_name AS 'def16',
+        e.has_approval AS 'def17',
+        e.nick_name AS 'def18',
+        ifnull(e.login_name,'') AS 'def18LoginName',
+        concat(f.id, '') AS 'def19_id',
+        f.has_approval AS 'def19',
+        f.nick_name AS 'def20',
+        ifnull(f.login_name,'') AS 'def20LoginName',
         ifnull(main.approval_id, '') AS 'approvalId',
+        concat(g.id, '') AS 'def21_id',
+        g.has_approval AS 'def21',
+        g.nick_name AS 'def22',
+        ifnull(g.login_name,'') AS 'def22LoginName',
+        h.has_approval AS 'def23',
+        h.nick_name AS 'def24',
+        ifnull(h.login_name,'') AS 'def24LoginName',
         main.has_second,
         main.approval_status,
         r.raw_material_cost AS 'def25',
@@ -993,6 +1007,78 @@
             and c.del_flag = '0'
         </if>
         left join cost_estimation_calculation_result r ON d.id = r.approval_details_id
+        LEFT JOIN (
+        SELECT DISTINCT
+        ceipc.id id,
+        ceipc.approval_details_id,
+        ceipc.create_by AS 'login_name',
+        b.nick_name AS 'nick_name',
+        CASE
+        WHEN ceipc.def2 = '1' THEN
+        '否'
+        ELSE
+        '是'
+        END AS 'has_approval'
+        FROM
+        cost_estimation_in_pack_price ceipc
+        LEFT JOIN mysql_38.price_calculation_test.sys_user b ON ceipc.create_by = b.user_name
+        WHERE
+        ceipc.del_flag = '0'
+        ) f ON f.approval_details_id = d.id
+        LEFT JOIN (
+        SELECT DISTINCT
+        ceopc.id id,
+        ceopc.approval_details_id,
+        ceopc.create_by AS 'login_name',
+        b.nick_name AS 'nick_name',
+        CASE
+        WHEN ceopc.def2 = '1' THEN
+        '否'
+        ELSE
+        '是'
+        END AS 'has_approval'
+        FROM
+        cost_estimation_out_pack_price ceopc
+        LEFT JOIN mysql_38.price_calculation_test.sys_user b ON ceopc.create_by = b.user_name
+        WHERE
+        ceopc.del_flag = '0'
+        ) g ON g.approval_details_id = d.id
+        LEFT JOIN (
+        SELECT DISTINCT
+        ceadp.approval_details_id,
+        ceadp.create_by AS 'login_name',
+        b.nick_name AS 'nick_name',
+        CASE
+        WHEN ceadp.STATUS = '0' THEN
+        '是'
+        ELSE
+        '否'
+        END AS 'has_approval'
+        FROM
+        cost_estimation_approval_details_process ceadp
+        LEFT JOIN mysql_38.price_calculation_test.sys_user b ON ceadp.create_by = b.user_name
+        WHERE
+        ceadp.del_flag = '0'
+        AND ceadp.type = '1'
+        ) e ON e.approval_details_id = d.id
+        LEFT JOIN (
+        SELECT DISTINCT
+        ceadp.approval_details_id,
+        ceadp.create_by AS 'login_name',
+        b.nick_name AS 'nick_name',
+        CASE
+        WHEN ceadp.STATUS = '0' THEN
+        '是'
+        ELSE
+        '否'
+        END AS 'has_approval'
+        FROM
+        cost_estimation_approval_details_process ceadp
+        LEFT JOIN mysql_38.price_calculation_test.sys_user b ON ceadp.create_by = b.user_name
+        WHERE
+        ceadp.del_flag = '0'
+        AND ceadp.type = '0'
+        ) h ON h.approval_details_id = d.id
         ) b1
         <where>
             b1.productId is not null

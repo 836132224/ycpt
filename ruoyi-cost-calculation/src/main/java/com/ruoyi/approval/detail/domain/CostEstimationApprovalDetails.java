@@ -1,6 +1,8 @@
 package com.ruoyi.approval.detail.domain;
 
+import com.alibaba.fastjson2.JSONArray;
 import com.fasterxml.jackson.annotation.JsonFormat;
+import com.ruoyi.approvalprocess.domain.CostEstimationApprovalDetailsProcess;
 import com.ruoyi.common.annotation.Excel;
 import com.ruoyi.common.core.domain.BaseEntity;
 import com.ruoyi.resultprice.domain.CostEstimationCalculationResult;
@@ -8,7 +10,9 @@ import lombok.Data;
 import org.apache.commons.lang3.builder.ToStringBuilder;
 import org.apache.commons.lang3.builder.ToStringStyle;
 
+import java.util.ArrayList;
 import java.util.Date;
+import java.util.List;
 
 /**
  * 成本测算审批明细对象 cost_estimation_approval_details
@@ -146,8 +150,14 @@ public class CostEstimationApprovalDetails extends BaseEntity {
     @Excel(name = "测算场景", readConverterExp = "老=品升级、新品开发")
     private String scene;
 
+    /** 流程确认信息 */
+    private List<CostEstimationApprovalDetailsProcess> costEstimationApprovalDetailsProcessList = new ArrayList<>();
+
     /** 测算结果列表 */
     private CostEstimationCalculationResult calculationResult;
+
+    /** 审批类型列表 */
+    private JSONArray approvalArray;
 
     @Override
     public String toString() {
