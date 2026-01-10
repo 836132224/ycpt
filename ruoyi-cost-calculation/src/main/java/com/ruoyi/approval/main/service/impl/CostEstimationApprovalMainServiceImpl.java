@@ -4392,212 +4392,6 @@ public class CostEstimationApprovalMainServiceImpl extends FlowServiceFactory im
      * @apiNote 该方法主要用于支撑前端审批页面的数据展示，通过流程引擎获取当前任务状态
      *          并动态判断用户的审批权限，确保数据安全性和业务逻辑正确性。
      */
-    /*@Override
-    public CostEstimationApprovalMain getApprovalFlowDetail(String approvalNo) {
-        log.info("开始查询审批详情，审批编号: {}", approvalNo);
-        // 步骤1：参数有效性验证
-        if (StringUtils.isEmpty(approvalNo)) {
-            log.error("查询审批详情失败：审批编号参数为空");
-            throw new IllegalArgumentException("审批ID不能为空");
-        }
-        try {
-            // 步骤2：获取当前登录用户信息
-            String currentUserId = SecurityUtils.getUserId().toString();
-            log.debug("当前操作用户ID: {}", currentUserId);
-
-            // 步骤3：查询审批主数据
-            CostEstimationApprovalMain costEstimationApprovalMain = costEstimationApprovalMainMapper.selectByApprovalNo(approvalNo);
-            if (costEstimationApprovalMain == null) {
-                log.error("未找到对应的审批数据，审批编号: {}", approvalNo);
-                throw new RuntimeException("未找到对应的审批数据，审批编号: " + approvalNo);
-            }
-            log.debug("审批主数据查询成功，审批编号: {}", costEstimationApprovalMain.getApprovalNo());
-
-            // 步骤4：获取当前流程所有活动任务信息
-            List<WfCurrentTaskInfo> wfCurrentTaskInfos = wfTaskService.getCurrentTasksByProcessInstanceId(costEstimationApprovalMain.getApprovalId());
-
-            // 步骤5：设置任务ID和审批权限标识
-            if (CollectionUtil.isNotEmpty(wfCurrentTaskInfos)) {
-                // 流程处于活跃状态，设置当前任务ID（取第一个任务的ID）
-                costEstimationApprovalMain.setTaskId(wfCurrentTaskInfos.get(0).getTaskId());
-                // 判断当前用户是否具有审批权限
-                boolean hasApprovalPermission = false;
-
-                // 合并所有任务的候选用户ID到一个新的集合
-                Set<String> allAssigneeIds = new HashSet<>();
-                for (WfCurrentTaskInfo taskInfo : wfCurrentTaskInfos) {
-                    List<String> assigneeIds = taskInfo.getUnifiedCandidateUserIds();
-                    log.debug("流程任务ID: {} 的处理人ID列表: {}", taskInfo.getTaskId(), assigneeIds);
-
-                    if (assigneeIds != null && !assigneeIds.isEmpty()) {
-                        allAssigneeIds.addAll(assigneeIds);
-                    }
-                }
-                log.debug("合并后的所有处理人ID列表: {}, 当前用户ID: {}", allAssigneeIds, currentUserId);
-
-                if (allAssigneeIds.contains(currentUserId)) {
-                    hasApprovalPermission = true;
-                    log.debug("用户在审批流程中具有审批权限，审批ID: {}", approvalNo);
-                }
-                costEstimationApprovalMain.setFlag(hasApprovalPermission ? "0" : "1");
-            } else {
-                // 流程已结束或不存在活跃任务
-                costEstimationApprovalMain.setTaskId(null);
-                costEstimationApprovalMain.setFlag("1");  // 流程结束，无审批权限
-                log.debug("流程已结束或无活跃任务，用户不具备审批权限，审批ID: {}", approvalNo);
-            }
-
-            // 步骤6：查询审批明细数据
-            Long mainId = costEstimationApprovalMain.getId();
-            List<CostEstimationApprovalDetails> costEstimationApprovalDetailsList =
-                    costEstimationApprovalDetailsMapper.selectByMainId(mainId);
-            log.debug("查询到 {} 条审批明细数据，主表ID: {}",
-                    costEstimationApprovalDetailsList.size(), mainId);
-            // 收集所有明细ID,用于查询测算结果
-            List<Long> approvalDetailsIds = new ArrayList<>();
-            Set<String> permissions = SecurityUtils.getLoginUser().getPermissions();
-            List<SysRole> sysRoleList = SecurityUtils.getLoginUser().getUser().getRoles();
-            List<String> roleKeyList = sysRoleList.stream()
-                    .flatMap(s -> Arrays.stream(s.getRoleKey().split(","))).collect(Collectors.toList());
-
-            boolean isAdmin = false;
-            if (roleKeyList.contains("admin") || roleKeyList.contains("systemManager")||permissions.contains("cost:resultprice:list")) {
-                isAdmin = true;
-            }
-
-            for (CostEstimationApprovalDetails detail : costEstimationApprovalDetailsList) {
-                JSONArray array = new JSONArray();
-                approvalDetailsIds.add(detail.getId());
-                List<CostEstimationApprovalDetailsProcess> detailsProcesses = detail.getCostEstimationApprovalDetailsProcessList();
-
-                List<Map<String, String>> processList = getStartProcessList("c3aef203-edd3-11f0-bf8f-a0ad9f22720b");
-                for (Map<String, String> map : processList) {
-                    JSONObject jsonObj = new JSONObject();
-
-                    String name;
-                    String status = "1";
-                    String gsStatus = "";
-                    String pfStatus = "";
-                    if (CollectionUtil.isNotEmpty(detailsProcesses)) {
-                        for (CostEstimationApprovalDetailsProcess process : detailsProcesses) {
-                            if ("0".equals(process.getType())) {
-                                gsStatus = process.getStatus();
-                            } else {
-                                pfStatus = process.getStatus();
-                            }
-                        }
-                    }
-                    String assignee = map.get("assignee");
-                    if ("${assignee}".equals(assignee)) {
-                        assignee = map.get("candidateUsers");
-                    }
-                    if (StringUtils.isBlank(assignee)) {
-                        continue;
-                    }
-                    if ("0".equals(detail.getSubject())) {
-                        switch (map.get("taskId")) {
-                            //西巨配方确认
-                            case "Activity_1xeomna":
-                            case "Activity_09lc9n2":
-                                name = "确认配方";
-                                status = pfStatus;
-                                break;
-                            //西巨工时
-                            case "Activity_1eov58k":
-                                name = "工时上报";
-                                status = gsStatus;
-                                break;
-                            //西巨内包材
-                            case "Activity_03a4vx3":
-                                name = "内包材报价";
-                                break;
-                            //西巨外包材
-                            case "Activity_1v6pl30":
-                                name = "外包材报价";
-                                break;
-                            //结果测算
-                            case "Activity_0c99a2z":
-                                name = "结果测算";
-                                break;
-                            default:
-                                continue;
-                        }
-                    } else {
-                        switch (map.get("taskId")) {
-                            //陕巨配方确认
-                            case "Activity_1dnke0v":
-                                name = "确认配方";
-                                status = pfStatus;
-                                break;
-                            //陕巨工时
-                            case "Activity_06xb23o":
-                                name = "工时上报";
-                                status = gsStatus;
-                                break;
-                            //陕巨内包材
-                            case "Activity_1kjogab":
-                                name = "内包材报价";
-                                break;
-                            //陕巨外包材
-                            case "Activity_11l1oaw":
-                                name = "外包材报价";
-                                break;
-                            //结果测算
-                            case "Activity_0c99a2z":
-                                name = "结果测算";
-                                break;
-                            default:
-                                continue;
-                        }
-                    }
-                    jsonObj.put("name", name);
-                    jsonObj.put("status", status);
-                    jsonObj.put("userId", assignee);
-                    jsonObj.put("userName", "");
-                    //当前审批人为工时节点才做展示
-                    if (assignee.contains(currentUserId) || isAdmin) {
-                        array.add(jsonObj);
-                    }
-                }
-                detail.setArray(array);
-            }
-
-            // 查询测算结果（一个审批明细对应一个测算结果）
-            if (!approvalDetailsIds.isEmpty()) {
-                List<CostEstimationCalculationResult> calculationResults =
-                        costEstimationCalculationResultMapper.selectByApprovalDetailsIds(approvalDetailsIds);
-
-                // 将测算结果按审批明细ID映射（一对一关系）
-                Map<Long, CostEstimationCalculationResult> resultMap = calculationResults.stream()
-                        .collect(Collectors.toMap(
-                                CostEstimationCalculationResult::getApprovalDetailsId,
-                                result -> result,
-                                (existing, replacement) -> existing // 如果重复，保留第一个
-                        ));
-
-                // 将测算结果设置到对应的审批明细中
-                for (CostEstimationApprovalDetails details : costEstimationApprovalDetailsList) {
-                    CostEstimationCalculationResult result = resultMap.get(details.getId());
-                    if (result != null) {
-                        details.setCalculationResult(result);
-                    }
-                }
-
-            }
-            // 步骤8：组装返回数据
-            costEstimationApprovalMain.setCostEstimationApprovalDetailsList(costEstimationApprovalDetailsList);
-            return costEstimationApprovalMain;
-
-        } catch (IllegalArgumentException e) {
-            // 参数错误，直接抛出
-            log.error("审批详情查询参数错误，审批编号: {}", approvalNo, e);
-            throw e;
-        } catch (Exception e) {
-            // 业务异常，封装后抛出
-            log.error("查询审批详情失败，审批编号: {}", approvalNo, e);
-            throw new RuntimeException("查询审批详情失败: " + e.getMessage(), e);
-        }
-    }*/
     @Override
     public CostEstimationApprovalMain getApprovalFlowDetail(String approvalNo) {
         log.info("开始查询审批详情，审批编号: {}", approvalNo);
@@ -4774,6 +4568,9 @@ public class CostEstimationApprovalMainServiceImpl extends FlowServiceFactory im
                 case "Activity_1v6pl30":
                     name = "外包材报价";
                     break;
+                case "Activity_0c99a2z":
+                    name = "结果测算";
+                    break;
                 default:
                     name = null;
             }
@@ -4790,10 +4587,13 @@ public class CostEstimationApprovalMainServiceImpl extends FlowServiceFactory im
                     break;
                 case "Activity_11l1oaw":
                     name = "外包材报价";
+                    break;
+                case "Activity_0c99a2z":
+                    name = "结果测算";
+                    break;
                 default:
                     name = null;
             }
-            ;
         }
         return name;
     }
