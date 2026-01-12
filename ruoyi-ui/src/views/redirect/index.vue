@@ -54,9 +54,13 @@ const iframeSrc = computed(() => {
   if (route.query.url) {
     return route.query.url
   }
-
+  let baseUrl = ''
   // 否则使用本地代理方式
-  const baseUrl = 'http://localhost:81'
+  if (import.meta.env.VITE_APP_ENV === 'development') {
+    baseUrl = 'http://localhost:81'
+  } else if (import.meta.env.VITE_APP_ENV === 'production') {
+    baseUrl = 'https://pricetest.xajuzi.com/flowabletest'
+  }
   let fullPath = actualPath.value
 
   // 移除重复的baseUrl
