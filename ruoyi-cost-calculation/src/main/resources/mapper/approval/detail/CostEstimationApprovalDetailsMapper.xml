@@ -58,7 +58,7 @@
         <result property="approvalDetailsId" column="approval_details_id"/>
         <result property="userId" column="user_id"/>
         <result property="type" column="type"/>
-        <result property="STATUS" column="STATUS"/>
+        <result property="status" column="status"/>
         <result property="remark" column="remark"/>
         <result property="userName" column="user_name"/>
         <result property="nickName" column="nick_name"/>
@@ -74,7 +74,7 @@
     </resultMap>
 
     <select id="selectCostEstimationApprovalDetailsProcessList" resultMap="CostEstimationApprovalDetailsProcessResult">
-        select approval_details_id, user_id, type, STATUS, remark, user_name, nick_name, create_by, update_by,
+        select approval_details_id, user_id, type, status, remark, user_name, nick_name, create_by, update_by,
         update_time, del_flag, def1, def2, def3, def4, def5
         from cost_estimation_approval_details_process
         where approval_details_id = #{detailId}

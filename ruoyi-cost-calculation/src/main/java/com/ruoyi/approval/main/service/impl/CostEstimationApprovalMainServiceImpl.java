@@ -4690,14 +4690,11 @@ public class CostEstimationApprovalMainServiceImpl extends FlowServiceFactory im
 
     private List<Map<String, String>> getProcessNodeList() {
         String modelId = costEstimationCalculationResultMapper.selectModelIdByModelKey("Process_1765782026676");
-        if (StringUtils.isBlank(modelId)){
+        if (StringUtils.isBlank(modelId)) {
             log.error("流程模型不存在");
             throw new IllegalArgumentException("流程模型不存在");
         }
-        return processNodeCache.computeIfAbsent(
-                "ff8df52a-ef54-11f0-ad0d-a0ad9f22720b",
-                this::getStartProcessList
-        );
+        return processNodeCache.computeIfAbsent(modelId, this::getStartProcessList);
     }
 
 

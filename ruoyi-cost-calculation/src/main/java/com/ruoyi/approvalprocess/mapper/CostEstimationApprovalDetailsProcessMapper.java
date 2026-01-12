@@ -1,6 +1,8 @@
 package com.ruoyi.approvalprocess.mapper;
 
 import com.ruoyi.approvalprocess.domain.CostEstimationApprovalDetailsProcess;
+import com.ruoyi.common.annotation.DataSource;
+import com.ruoyi.common.enums.DataSourceType;
 
 import java.util.List;
 
@@ -10,6 +12,7 @@ import java.util.List;
  * @author 殷瑜泰
  *
  */
+@DataSource(DataSourceType.SLAVE)
 public interface CostEstimationApprovalDetailsProcessMapper 
 {
     /**
