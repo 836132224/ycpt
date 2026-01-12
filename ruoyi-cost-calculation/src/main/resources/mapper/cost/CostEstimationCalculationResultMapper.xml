@@ -933,4 +933,12 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             #{approvalDetailsId}
         </foreach>
     </select>
+
+    <select id="selectModelIdByModelKey" resultType="java.lang.String">
+        SELECT ID_
+        FROM act_re_model
+        WHERE
+        KEY_ = #{modelKey}
+        ORDER BY VERSION_ DESC LIMIT 1
+    </select>
 </mapper>

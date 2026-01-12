@@ -138,7 +138,7 @@ public class WfTaskServiceImpl extends FlowServiceFactory implements IWfTaskServ
         updateFeishuInstance(task, taskBo);
 
         // 发送任务的通知
-        //sendTaskNotifications(task.getProcessInstanceId());
+        sendTaskNotifications(task.getProcessInstanceId());
         // 处理抄送用户
         if (!this.makeCopy(taskBo)) {
             throw new RuntimeException("抄送任务失败");
@@ -196,6 +196,9 @@ public class WfTaskServiceImpl extends FlowServiceFactory implements IWfTaskServ
                     taskNode.setStartTime(activeTask.getCreateTime().getTime());
                     taskNodes.add(taskNode);
                 }
+            } else {
+                //流程结束抄送发起人
+                ccUsers.add(taskBo.getVariables().get("stratUserId").toString());
             }
         }
         // 构建实例DTO
@@ -338,6 +341,9 @@ public class WfTaskServiceImpl extends FlowServiceFactory implements IWfTaskServ
             // 更新飞书三方审批实例
             taskBo.setStatus(FlowableStatus.REJECTED);
             updateFeishuInstance(task, taskBo);
+
+            // 发送任务的通知
+            sendTaskNotifications(task.getProcessInstanceId());
             // 处理抄送用户
             if (!this.makeCopy(taskBo)) {
                 log.warn("抄送任务处理失败，但流程终止操作已完成");
@@ -382,6 +388,9 @@ public class WfTaskServiceImpl extends FlowServiceFactory implements IWfTaskServ
             // 更新飞书三方审批实例
             bo.setStatus(FlowableStatus.PENDING);
             updateFeishuInstance(task, bo);
+
+            // 发送任务的通知
+            sendTaskNotifications(task.getProcessInstanceId());
 
             log.info("任务退回成功，任务ID: {}, 目标节点: {}", bo.getTaskId(), bo.getTargetKey());
 
@@ -667,6 +676,9 @@ public class WfTaskServiceImpl extends FlowServiceFactory implements IWfTaskServ
             bo.setStatus(FlowableStatus.PENDING);
             updateFeishuInstance(task, bo);
 
+            // 发送任务的通知
+            sendTaskNotifications(task.getProcessInstanceId());
+
             log.info("任务加签成功，任务ID: {}, 原处理人: {}, 新处理人: {}",
                     bo.getTaskId(), TaskUtils.getUserId(), bo.getUsersId());
 
@@ -835,6 +847,9 @@ public class WfTaskServiceImpl extends FlowServiceFactory implements IWfTaskServ
             // 更新飞书三方审批实例
             bo.setStatus(FlowableStatus.PENDING);
             updateFeishuInstance(task, bo);
+
+            // 发送任务的通知
+            sendTaskNotifications(task.getProcessInstanceId());
             log.info("任务转办成功，任务ID: {}, 原处理人: {}, 新处理人: {}",
                     bo.getTaskId(), TaskUtils.getUserId(), bo.getUserId());
 
