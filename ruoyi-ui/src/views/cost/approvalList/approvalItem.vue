@@ -4,7 +4,7 @@
     <ApprovalDetails v-model:approvalInfo="mainItemInfo" v-model:pageType="route.query.pageType"
       ref="approvalDetailsRef" @transmit="handleTransmit">
       <template #approvalDetails>
-        <div style="max-height: 80vh;overflow-y: auto;overflow-x: hidden;" v-if="!loading">
+        <div style="max-height: 80vh;overflow-y: auto;overflow-x: hidden;" v-loading="loading">
           <el-row :gutter="20">
             <template v-for="(col, index) in formColumns" :key="index">
               <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6">
@@ -116,37 +116,39 @@
                     </el-form-item>
                   </el-col>
                 </el-row>
-                <!-- && mainItemInfo.array && mainItemInfo.array.length > 0 -->
-                <el-table :data="mainItemInfo.approvalArray" style="width: 100%;margin-top: 10px;"
-                  v-if="mainItem.scene != 2 && mainItemInfo.flag == 0 && mainItemInfo.approvalArray && mainItemInfo.approvalArray.length > 0">
+
+                <el-table :data="mainItem.approvalArray" style="width: 100%;margin-top: 10px;"
+                  v-if="mainItem.scene != 2 && mainItemInfo.flag == 0 && mainItem.approvalArray && mainItem.approvalArray.length > 0">
                   <el-table-column prop="name" label="节点名称" />
                   <el-table-column prop="userName" label="审批人姓名" />
                   <el-table-column label="操作">
                     <template #default="scope">
-                      <div v-if="scope.row.date == '确认配方'">
+                      <div v-if="scope.row.name == '确认配方'">
                         是否确认：
                         <el-button type="primary" link @click="handleConfirmFormula(mainItem, index)"
-                          v-if="mainItemInfo.flag == 0" v-hasPermi="['cost:formula:mainItemInfo']">未确认</el-button>
+                          v-if="mainItemInfo.flag == 0 && scope.row.userId.includes(userStore.id)"
+                          v-hasPermi="['cost:formula:mainItemInfo']">未确认</el-button>
                         <span v-else>
-                          {{ scope.row.recipeStatus == 0 ? '是' : scope.row.recipeStatus == 1 ? '否' :
+                          {{ mainItem.recipeStatus == 0 ? '是' : mainItem.recipeStatus == 1 ? '否' :
                             '未确认' }}
                         </span>
                       </div>
-                      <div type="primary" link v-if="scope.row.date == '工时上报'">
+                      <div type="primary" link v-if="scope.row.name == '工时上报'">
                         是否上报：
                         <el-button type="primary" link @click="handleProductionHours(mainItem, index)"
-                          v-if="mainItemInfo.flag == 0" v-hasPermi="['cost:productionhours:mainItemInfo']">
-                          {{ scope.row.productionHoursStatus == 0 ? '是' : scope.row.productionHoursStatus == 1 ? '否' :
+                          v-if="mainItemInfo.flag == 0 && scope.row.userId.includes(userStore.id)"
+                          v-hasPermi="['cost:productionhours:mainItemInfo']">
+                          {{ mainItem.productionHoursStatus == 0 ? '是' : mainItem.productionHoursStatus == 1 ? '否' :
                             '未上报' }}
                         </el-button>
                         <span v-else>
                           <span>
-                            {{ scope.row.productionHoursStatus == 0 ? '是' : scope.row.productionHoursStatus == 1 ? '否' :
+                            {{ mainItem.productionHoursStatus == 0 ? '是' : mainItem.productionHoursStatus == 1 ? '否' :
                               '未上报' }}
                           </span>
                         </span>
                       </div>
-                      <div type="primary" link v-if="scope.row.date == '内包材报价' && mainItemInfo.flag == 0">
+                      <div type="primary" link v-if="scope.row.name == '内包材报价' && mainItemInfo.flag == 0">
                         <el-button type="primary" link @click="handleAddInPackageQuote(mainItem)"
                           style="margin-top: 10px;"
                           v-hasPermi="['cost:inpackquotation:mainItemInfo']">新增内包材报价</el-button>
@@ -154,7 +156,7 @@
                           style="margin-top: 10px;"
                           v-hasPermi="['cost:inpackquotation:mainItemInfo']">查看内包材报价</el-button>
                       </div>
-                      <div type="primary" link v-if="scope.row.date == '外包材报价' && mainItemInfo.flag == 0">
+                      <div type="primary" link v-if="scope.row.name == '外包材报价' && mainItemInfo.flag == 0">
                         <el-button type="primary" link @click="handleAddOutPackageQuote(mainItem, index)"
                           style="margin-top: 10px;"
                           v-hasPermi="['cost:outpackquotation:mainItemInfo']">新增外包材报价</el-button>
@@ -162,7 +164,8 @@
                           style="margin-top: 10px;"
                           v-hasPermi="['cost:outpackquotation:mainItemInfo']">查看外包材报价</el-button>
                       </div>
-                      <div type="primary" link v-if="scope.row.date == '结果测算' && mainItemInfo.flag == 0">
+                      <div type="primary" link
+                        v-if="scope.row.name == '结果测算' && mainItemInfo.flag == 0 && scope.row.userId.includes(userStore.id)">
                         <el-button type="primary" link @click="handleEditResultPrice(mainItem, index)"
                           v-if="mainItem.calculationResult && mainItem.calculationResult.id"
                           v-hasPermi="['cost:costresult:mainItemInfo']">
@@ -176,155 +179,6 @@
                     </template>
                   </el-table-column>
                 </el-table>
-                <!-- <el-row v-hasPermi="['cost:formula:mainItemInfo']" v-if="mainItem.scene != 2">
-                  <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin: 10px 0;">
-                    <el-form-item label="配方是否确认" prop="recipeStatus" label-width="135px">
-                      <el-radio-group v-model="mainItem.recipeStatus" class="ml-4" :disabled="mainItemInfo.flag != 0">
-                        <el-radio value="0" size="large">是</el-radio>
-                        <el-radio value="1" size="large">否</el-radio>
-                      </el-radio-group>
-                    </el-form-item>
-                  </el-col>
-                  <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin: 10px 0;">
-                    <el-form-item label="配方未确认原因" v-if="mainItem.recipeStatus == 1" prop="recipeResion"
-                      label-width="135px">
-                      <el-input v-model="mainItem.recipeResion" :rows="2" type="textarea" placeholder="请输入原因"
-                        :disabled="mainItemInfo.flag != 0" />
-                    </el-form-item>
-                  </el-col>
-                </el-row>
-                <el-row v-hasPermi="['cost:productionhours:mainItemInfo']" v-if="mainItem.scene != 2">
-                  <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin: 10px 0;">
-                    <el-form-item label="生产工时是否上报" prop="productionHoursStatus" label-width="135px">
-                      <el-radio-group v-model="mainItem.productionHoursStatus" class="ml-4"
-                        :disabled="mainItemInfo.flag != 0">
-                        <el-radio value="0" size="large">是</el-radio>
-                        <el-radio value="1" size="large">否</el-radio>
-                      </el-radio-group>
-                    </el-form-item>
-                  </el-col>
-                </el-row>
-                <el-row v-hasPermi="['cost:inpackquotation:mainItemInfo']" v-if="mainItem.scene != 2">
-                  <el-button type="primary" @click="handleAddInPackageQuote(mainItem)"
-                    style="margin-top: 10px;">新增内包材报价</el-button>
-                  <el-button type="primary" @click="handleViewInPackageQuote(mainItem)"
-                    style="margin-top: 10px;">查看内包材报价</el-button>
-                </el-row>
-                <el-row v-hasPermi="['cost:outpackquotation:mainItemInfo']" v-if="mainItem.scene != 2">
-                  <el-button type="primary" @click="handleAddOutPackageQuote(mainItem)"
-                    style="margin-top: 10px;">新增外包材报价</el-button>
-                  <el-button type="primary" @click="handleViewOutPackageQuote(mainItem)"
-                    style="margin-top: 10px;">查看外包材报价</el-button>
-                </el-row>
-                <el-row :gutter="10" v-hasPermi="['cost:costresult:mainItemInfo']" v-if="mainItem.scene != 2">
-                  <el-col :span="12" style="margin-top: 10px;">
-                    <el-form-item label="零售价" prop="msrp" label-width="155px">
-                      <el-input v-model="mainItem.msrp" placeholder="请输入零售价" :disabled="mainItemInfo.flag != 0" />
-                    </el-form-item>
-                  </el-col>
-                  <el-col :span="12" style="margin-top: 10px;">
-                    <el-form-item label="建议零售价区间" prop="msrpRange" label-width="155px">
-                      <el-input v-model="mainItem.msrpRange" placeholder="请输入零售价区间" disabled />
-                    </el-form-item>
-                  </el-col>
-                  <el-col :span="12" style="margin-top: 10px;">
-                    <el-form-item label="原料成本" prop="rawMaterialCost" label-width="155px">
-                      <el-input v-model="mainItem.calculationResult.rawMaterialCost" placeholder="请输入原料成本"
-                        :disabled="mainItemInfo.flag != 0" />
-                    </el-form-item>
-                  </el-col>
-                  <el-col :span="12" style="margin-top: 10px;">
-                    <el-form-item label="内包材成本" prop="inPackMaterialCost" label-width="155px">
-                      <el-input v-model="mainItem.calculationResult.inPackMaterialCost" placeholder="请输入内包材成本"
-                        :disabled="mainItemInfo.flag != 0" />
-                    </el-form-item>
-                  </el-col>
-                  <el-col :span="12" style="margin-top: 10px;">
-                    <el-form-item label="外包材成本" prop="outPackMaterialCost" label-width="155px">
-                      <el-input v-model="mainItem.calculationResult.outPackMaterialCost" placeholder="请输入外包材成本"
-                        :disabled="mainItemInfo.flag != 0" />
-                    </el-form-item>
-                  </el-col>
-                  <el-col :span="12" style="margin-top: 10px;">
-                    <el-form-item label="包材成本" prop="packMaterialCost" label-width="155px">
-                      <el-input v-model="mainItem.calculationResult.packMaterialCost" placeholder="请输入包材成本" disabled />
-                    </el-form-item>
-                  </el-col>
-                  <el-col :span="12" style="margin-top: 10px;">
-                    <el-form-item label="直接人工" prop="directLabor" label-width="155px">
-                      <el-input v-model="mainItem.calculationResult.directLabor" placeholder="请输入直接人工"
-                        :disabled="mainItemInfo.flag != 0" />
-                    </el-form-item>
-                  </el-col>
-                  <el-col :span="12" style="margin-top: 10px;">
-                    <el-form-item label="制造费用" prop="manufacturingCost" label-width="155px">
-                      <el-input v-model="mainItem.calculationResult.manufacturingCost" placeholder="请输入制造费用"
-                        :disabled="mainItemInfo.flag != 0" />
-                    </el-form-item>
-                  </el-col>
-                  <el-col :span="12" style="margin-top: 10px;">
-                    <el-form-item label="成本合计" prop="totalCost" label-width="155px">
-                      <el-input v-model="mainItem.calculationResult.totalCost" placeholder="请输入成本合计" disabled />
-                    </el-form-item>
-                  </el-col>
-                  <el-col :span="12" style="margin-top: 10px;">
-                    <el-form-item label="原料占比" prop="rawMaterialPer" label-width="155px">
-                      <el-input v-model="mainItem.calculationResult.rawMaterialPer" placeholder="请输入原料占比" disabled>
-                        <template #append>%</template>
-                      </el-input>
-                    </el-form-item>
-                  </el-col>
-                  <el-col :span="12" style="margin-top: 10px;">
-                    <el-form-item label="包材成本占比" prop="packMaterialPer" label-width="155px">
-                      <el-input v-model="mainItem.calculationResult.packMaterialPer" placeholder="请输入包材成本占比" disabled>
-                        <template #append>%</template>
-                      </el-input>
-                    </el-form-item>
-                  </el-col>
-                  <el-col :span="12" style="margin-top: 10px;">
-                    <el-form-item label="直接人工占比" prop="directLaborPer" label-width="155px">
-                      <el-input v-model="mainItem.calculationResult.directLaborPer" placeholder="请输入直接人工占比" disabled>
-                        <template #append>%</template>
-                      </el-input>
-                    </el-form-item>
-                  </el-col>
-                  <el-col :span="12" style="margin-top: 10px;">
-                    <el-form-item label="制造费用占比" prop="manufacturingPer" label-width="155px">
-                      <el-input v-model="mainItem.calculationResult.manufacturingPer" placeholder="请输入制造费用占比" disabled>
-                        <template #append>%</template>
-                      </el-input>
-                    </el-form-item>
-                  </el-col>
-                  <el-col :span="12" style="margin-top: 10px;">
-                    <el-form-item label="原料占零售价比例" prop="rawMaterialPricePer" label-width="155px">
-                      <el-input v-model="mainItem.calculationResult.rawMaterialPricePer" placeholder="请输入原料占零售价比例"
-                        disabled>
-                        <template #append>%</template>
-                      </el-input>
-                    </el-form-item>
-                  </el-col>
-                  <el-col :span="12" style="margin-top: 10px;">
-                    <el-form-item label="包材占零售价比例" prop="packMaterialPricePer" label-width="155px">
-                      <el-input v-model="mainItem.calculationResult.packMaterialPricePer" placeholder="请输入包材占零售价比例"
-                        disabled>
-                        <template #append>%</template>
-                      </el-input>
-                    </el-form-item>
-                  </el-col>
-                  <el-col :span="12" style="margin-top: 10px;">
-                    <el-form-item label="直接材料占零售价比例" prop="directLaborPricePer" label-width="155px">
-                      <el-input v-model="mainItem.calculationResult.directLaborPricePer" placeholder="请输入直接材料占零售价比例"
-                        disabled>
-                        <template #append>%</template>
-                      </el-input>
-                    </el-form-item>
-                  </el-col>
-                  <el-col :span="12" style="margin-top: 10px;">
-                    <el-form-item label="备注" prop="remark" label-width="155px">
-                      <el-input v-model="mainItem.calculationResult.remark" type="textarea" placeholder="请输入内容" />
-                    </el-form-item>
-                  </el-col>
-                </el-row> -->
               </el-form>
             </div>
           </div>

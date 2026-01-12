@@ -31,11 +31,12 @@
     <calculationTable v-model:queryParams="queryParams" v-model:apiName="apiNameTable" ref="tableRef" @copy="handleCopy"
       @revoke="handleRevoke" :isApproval="true">
       <template #tableColumn="{ outerRow }">
-        <el-button link type="primary" @click="handleToPage(outerRow, 'approval')">审批详情</el-button>
+        <el-button link type="primary" @click="handleToPage(outerRow, 'approval')"
+          v-if="outerRow.approvalStatus != '4'">审批详情</el-button>
         <el-button link type="primary" @click="handleRevoke(outerRow)" v-hasPermi="['approval:main:edit']"
-          v-if="outerRow.approvalStatus == '0'">撤销</el-button>
-        <el-button link type="primary" @click="handleCopy(outerRow)" v-hasPermi="['approval:main:edit']"
-          v-if="outerRow.approvalStatus == '4'">复用</el-button>
+          v-if="outerRow.approvalStatus == '0' && outerRow.createBy == userStore.id">撤销</el-button>
+        <!-- <el-button link type="primary" @click="handleCopy(outerRow)" v-hasPermi="['approval:main:edit']"
+          v-if="outerRow.approvalStatus == '4'">复用</el-button> -->
       </template>
     </calculationTable>
   </div>
@@ -45,8 +46,9 @@
 import { listMain, mainnewList } from "@/api/cost/calculation/main.js";
 import { revokeProcess, updateStatus } from "@/api/workflow.js";
 import calculationTable from "../componts/calculationTable.vue";
-
+import useUserStore from '@/store/modules/user'
 const { proxy } = getCurrentInstance();
+const userStore = useUserStore();
 const router = useRouter()
 const apiNameTable = ref(mainnewList)
 const showSearch = ref(true);
@@ -82,9 +84,6 @@ function resetQuery () {
 function handleToPage (row, type) {
   proxy.$router.push({
     path: '/cost/approval-item/approval/' + row.approvalNo,
-    query: {
-      pageType: type
-    }
   })
 }
 function handleAdd () {
