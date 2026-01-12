@@ -383,7 +383,7 @@ const allColumns = [
     formatter: (v) => offline_result.value.find(item => item.value == v)?.label, fixed: 'right'
   },
   {
-    label: '机制审批状态', width: '100px', prop: 'mechainsmStatus', visible: { 2: true, 3: true, 1: true },
+    label: '机制审批结果', width: '100px', prop: 'mechainsmStatus', visible: { 2: true, 3: true, 1: true },
     formatter: (v) => mechainsmStatus.find(item => item.value == v)?.label
   },
 ];
