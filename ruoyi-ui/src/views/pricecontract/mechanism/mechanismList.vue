@@ -86,7 +86,11 @@
               @click="openProgressDialog(scope.row)" style="cursor: pointer;">
               {{finalJudgmentResult.find(item => item.value == scope.row.finalJudgmentResult).label}}</el-tag>
           </span>
-
+          <span v-else-if="item.prop == 'mechainsmStatus'">
+            <el-tag :type="mechainsmStatus.find(item => item.value == scope.row.mechainsmStatus)?.color"
+              v-if="mechainsmStatus.find(item => item.value == scope.row.mechainsmStatus)?.label.length > 0">
+              {{mechainsmStatus.find(item => item.value == scope.row.mechainsmStatus).label}}</el-tag>
+          </span>
           <dict-tag :options="offline_result" :value="scope.row[item.prop]"
             v-else-if="item.prop == 'priceAEvaluation' || item.prop == 'secondHandPriceEvaluation' || item.prop == 'grossMarginEvaluation'" />
           <span v-else-if="item.prop == 'distributorGrossMarginGuarantee'">
@@ -204,6 +208,11 @@ const finalJudgmentResult = [
   { value: '4', label: '已删除', color: 'danger' },
   { value: '6', label: '已撤回', color: 'danger' },
   { value: '-1', label: '待提交', color: 'primary' },
+]
+const mechainsmStatus = [
+  { value: '0', label: '进行中', color: 'primary' },
+  { value: '1', label: '已通过', color: 'success' },
+  { value: '2', label: '已拒绝', color: 'danger' },
 ]
 const data = reactive({
   queryParams: {
@@ -372,6 +381,10 @@ const allColumns = [
   {
     label: '毛利率评估结果', width: '100px', prop: 'grossMarginEvaluation', visible: { 2: true, 3: true, 1: true },
     formatter: (v) => offline_result.value.find(item => item.value == v)?.label, fixed: 'right'
+  },
+  {
+    label: '机制审批状态', width: '100px', prop: 'mechainsmStatus', visible: { 2: true, 3: true, 1: true },
+    formatter: (v) => mechainsmStatus.find(item => item.value == v)?.label
   },
 ];
 // 根据当前渠道筛选可见列
