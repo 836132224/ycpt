@@ -1658,16 +1658,19 @@ public class PriceContractApplicationMainController extends BaseController {
                             )
                             .findFirst();
                     if (sameMainProduct.isPresent()) {
-                        // 如果与主品相同，则数量 = 申请供货价除以对应主品的申请单位供货价
+                        // 如果与主品相同，则数量 = 【主品1的申请单位供货价*数量+主品2的申请单位供货价*数量】 * 返货比例 / 对应主品的申请单位供货价
                         PriceContractApplicationGrandson mainProduct = sameMainProduct.get();
                         BigDecimal mainProductAppliedUnitPrice = mainProduct.getAppliedSupplyPrice() == null ? BigDecimal.ONE : mainProduct.getAppliedSupplyPrice();
                         // 防止除零异常
                         if (mainProductAppliedUnitPrice.compareTo(BigDecimal.ZERO) == 0) {
                             mainProductAppliedUnitPrice = BigDecimal.ONE;
                         }
-                        BigDecimal returnOfgoodsNum = appliedSupplyPrice.divide(mainProductAppliedUnitPrice, 2, RoundingMode.HALF_UP);
+                        // 计算逻辑：(申请供货价 * 返货比例) / 对应主品的申请单位供货价
+                        BigDecimal returnOfgoodsNum = appliedSupplyPrice.multiply(son.getRebateGoodsRatio())
+                                .divide(mainProductAppliedUnitPrice, 2, RoundingMode.HALF_UP);
                         returnOfgoodsMaterial.setQuantity(returnOfgoodsNum);
                     } else {
+                        //A.货返品"产品编码"不同于本机制主品对应编码时=[(主品1的申请单位供货价*数量+主品2的申请单位供货价*数量)*返货比例)]/货返品价值
                         PriceContractFreeGift priceContractFreeGift = new PriceContractFreeGift();
                         priceContractFreeGift.setProductBarcode(productCode);
                         priceContractFreeGift.setCustomerCode(son.getCustomerCode());
