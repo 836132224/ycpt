@@ -331,9 +331,8 @@ public class PriceContractApplicationGrandson extends BaseEntity
 //    @Excel(name = "原供货折扣率")
     private BigDecimal sonOriginalSupplyDiscount;
 
-
-
-
+    /** 机制状态 （0-进行中，1-已通过，2-已拒绝） */
+    private String mechainsmStatus;
 
 
     /** 备注 */
@@ -349,11 +348,6 @@ public class PriceContractApplicationGrandson extends BaseEntity
     /** 申请部门ID */
 //    @Excel(name = "申请部门ID" )
     private String approveDeptId;
-
-
-
-
-
 
 
     /** 业务背景 */
@@ -373,6 +367,14 @@ public class PriceContractApplicationGrandson extends BaseEntity
     private String mainDef4;
 
     private String mainDef5;
+
+    public String getMechainsmStatus() {
+        return mechainsmStatus;
+    }
+
+    public void setMechainsmStatus(String mechainsmStatus) {
+        this.mechainsmStatus = mechainsmStatus;
+    }
 
     public BigDecimal getDistributorGrossMarginGuaranteeOriginal() {
         return distributorGrossMarginGuaranteeOriginal;

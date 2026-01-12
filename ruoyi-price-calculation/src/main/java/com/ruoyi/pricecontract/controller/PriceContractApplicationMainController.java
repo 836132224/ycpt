@@ -3,6 +3,7 @@ package com.ruoyi.pricecontract.controller;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.IdUtil;
 import com.alibaba.fastjson2.JSONObject;
+import com.ruoyi.approvallog.domain.PriceApprovalLog;
 import com.ruoyi.approvallog.service.IPriceApprovalLogService;
 import com.ruoyi.common.annotation.Anonymous;
 import com.ruoyi.common.annotation.Log;
@@ -773,7 +774,41 @@ public class PriceContractApplicationMainController extends BaseController {
         for (PriceContractApplicationGrandson grandson : grandsonList) {
             Long currentSonId = grandson.getSonId();
             String currentInstanceCode = grandson.getMainDef1(); // 假设存储的是 instanceCode
+            //获取明细id
+            Long detailId = grandson.getSonId();
+            String finalJudgmentResult = grandson.getFinalJudgmentResult();
+            if (finalJudgmentResult != null && "0".equals(finalJudgmentResult)){
+                grandson.setMechainsmStatus("0");
+            }else {
+                //根据机制id查询审批日志表，如果机制的审批结果全部为已通过，则为通过，如果机制的审批结果包含已拒绝，则为拒绝。
+                PriceApprovalLog priceApprovalLog = new PriceApprovalLog();
+                priceApprovalLog.setDetailId(detailId);
+                List<PriceApprovalLog> approvalLogList = priceApprovalLogService.selectPriceApprovalLogList(priceApprovalLog);
+                // 这是机制的审批日志集合
+                boolean hasRejected = false;
+                boolean hasApproved = false;
 
+                for (PriceApprovalLog approvalLog : approvalLogList) {
+                    //机制审批结果
+                    String judgmentResult = approvalLog.getJudgmentResult();
+                    if ("2".equals(judgmentResult)) { // 假设"2"代表已拒绝
+                        hasRejected = true;
+                        break; // 发现拒绝结果，直接跳出循环
+                    } else if ("1".equals(judgmentResult)) { // 假设"1"代表已通过
+                        hasApproved = true;
+                    }
+                }
+
+                // 设置机制状态：如果存在拒绝则为拒绝状态，否则为通过状态
+                if (hasRejected) {
+                    grandson.setMechainsmStatus("2"); // 拒绝状态
+                } else if (hasApproved) {
+                    grandson.setMechainsmStatus("1"); // 通过状态
+                } else {
+                    grandson.setMechainsmStatus("0"); // 无审批记录或待审批状态
+                }
+
+            }
             // a. 处理审批任务逻辑 (非管理员)
             // 注意：这里的逻辑依赖于 grandson.getMainDef1() 是否正确地存储了审批实例码。
             // 如果不是，需要通过 grandson.getMainId() 查询主表获取 def1(instanceCode)。
@@ -1678,14 +1713,12 @@ public class PriceContractApplicationMainController extends BaseController {
                         if (freeGift == null || returnOfgoodsMaterials.isEmpty() || freeGift.getPrice() == null || freeGift.getPrice().compareTo(BigDecimal.ZERO) == 0) {
                             throw new RuntimeException("货品编码为：" + productCode + "的货品未检索到赠品价值,请联系赵永霞维护!");
                         }
-
                         BigDecimal returnOfgoodsPrice = freeGift.getPrice();
                         BigDecimal returnOfgoodsNum = appliedSupplyPrice.multiply(rebateGoodsRatio)
                                 .divide(returnOfgoodsPrice, 2, RoundingMode.HALF_UP);
                         returnOfgoodsMaterial.setQuantity(returnOfgoodsNum);
                     }
                 }
-
                 // 主品中零售价最高的物料
                 PriceContractApplicationGrandson maxPriceMaterial = mainMaterials.stream()
                         .filter(Objects::nonNull)
