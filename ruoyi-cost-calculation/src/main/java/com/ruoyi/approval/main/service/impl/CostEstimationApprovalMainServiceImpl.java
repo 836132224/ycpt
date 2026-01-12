@@ -4436,22 +4436,38 @@ public class CostEstimationApprovalMainServiceImpl extends FlowServiceFactory im
     private void setApprovalPermission(CostEstimationApprovalMain main, String currentUserId) {
         List<WfCurrentTaskInfo> tasks = wfTaskService.getCurrentTasksByProcessInstanceId(main.getApprovalId());
 
-        if (CollectionUtil.isNotEmpty(tasks)) {
-            main.setTaskId(tasks.get(0).getTaskId());
-
-            boolean hasPermission = tasks.stream()
-                    .map(WfCurrentTaskInfo::getUnifiedCandidateUserIds)
-                    .filter(Objects::nonNull)
-                    .flatMap(List::stream)
-                    .anyMatch(currentUserId::equals);
-
-            main.setFlag(hasPermission ? "0" : "1");
-            log.debug("用户审批权限: {}, 审批ID: {}", hasPermission, main.getApprovalNo());
-        } else {
+        // 如果没有活跃任务，直接设置无权限状态
+        if (CollectionUtil.isEmpty(tasks)) {
             main.setTaskId(null);
             main.setFlag("1");
             log.debug("流程已结束或无活跃任务，审批ID: {}", main.getApprovalNo());
+            return;
         }
+
+        // 查找用户有权限的任务
+        Optional<WfCurrentTaskInfo> userTask = tasks.stream()
+                .filter(task -> hasUserPermission(task, currentUserId))
+                .findFirst();
+        if (userTask.isPresent()) {
+            WfCurrentTaskInfo task = userTask.get();
+            main.setTaskId(task.getTaskId());
+            main.setFlag("0");
+            log.debug("用户在审批流程中具有审批权限，审批ID: {}, 任务ID: {}",
+                    main.getApprovalNo(), task.getTaskId());
+        } else {
+            main.setTaskId(null);
+            main.setFlag("1");
+            log.debug("用户在当前流程任务中无审批权限，审批ID: {}", main.getApprovalNo());
+        }
+    }
+
+    /**
+     * 判断用户是否有任务处理权限
+     */
+    private boolean hasUserPermission(WfCurrentTaskInfo task, String currentUserId) {
+        List<String> userIds = task.getUnifiedCandidateUserIds();
+        log.debug("流程任务ID: {} 的处理人ID列表: {}", task.getTaskId(), userIds);
+        return userIds.contains(currentUserId);
     }
 
     /**
