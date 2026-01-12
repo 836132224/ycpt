@@ -366,7 +366,7 @@
             <trim prefix="product_id = case" suffix="end,">
                 <foreach collection="list" item="item">
                     <choose>
-                        <when test="item.productId != null  and item.productId != '' ">
+                        <when test="item.productId != null">
                             when id = #{item.id} then #{item.productId}
                         </when>
                         <otherwise>
@@ -448,7 +448,7 @@
             <trim prefix="production_hours_status = case" suffix="end,">
                 <foreach collection="list" item="item">
                     <choose>
-                        <when test="item.productionHoursStatus != null and item.productionHoursStatus != ''">
+                        <when test="item.productionHoursStatus != null">
                             when id = #{item.id} then #{item.productionHoursStatus}
                         </when>
                         <otherwise>
