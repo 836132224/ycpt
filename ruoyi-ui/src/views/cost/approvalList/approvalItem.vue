@@ -212,8 +212,8 @@
             <el-radio value="1" size="large">否</el-radio>
           </el-radio-group>
         </el-form-item>
-        <el-form-item label="配方未确认原因" v-if="formItem.recipeStatus == 1" prop="recipeResion">
-          <el-input v-model="formItem.recipeResion" :rows="2" type="textarea" placeholder="请输入原因" />
+        <el-form-item label="配方未确认原因" v-if="formItem.recipeStatus == 1" prop="recipeReason">
+          <el-input v-model="formItem.recipeReason" :rows="2" type="textarea" placeholder="请输入原因" />
         </el-form-item>
       </el-form>
       <div style="text-align: right">
@@ -345,7 +345,7 @@ const tableProps = ref([
 ]);
 const rules = reactive({
   recipeStatus: [{ required: true, message: '请选择是否确认配方', trigger: ['change'] }],
-  recipeResion: [{ required: true, message: '请输入配方未确认原因', trigger: ['blur'] }],
+  recipeReason: [{ required: true, message: '请输入配方未确认原因', trigger: ['blur'] }],
   productionHoursStatus: [{ required: true, message: '请选择是否上报工时', trigger: ['change'] }],
 })
 // 监听列表变化，初始化计算字段
@@ -455,7 +455,7 @@ function handleConfirmFormula (row, item, index) {
   openFormula.value = true
   formItem.value = row
   formItem.value.recipeStatus = item.status
-  formItem.value.recipeResion = item.remark
+  formItem.value.recipeReason = item.remark
 }
 function submitFormula () {
   proxy.$refs['formItemRef'].validate((valid) => {
@@ -465,7 +465,7 @@ function submitFormula () {
         id: formItem.value.id,
         productId: formItem.value.productId,
         recipeStatus: formItem.value.recipeStatus,
-        recipeResion: formItem.value.recipeResion,
+        recipeReason: formItem.value.recipeReason,
       }
       putApprovalDetails(queryParams).then(res => {
         proxy.$modal.msgSuccess("操作成功");
