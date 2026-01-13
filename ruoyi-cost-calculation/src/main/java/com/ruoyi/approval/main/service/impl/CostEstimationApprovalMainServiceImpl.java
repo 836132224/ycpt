@@ -1270,8 +1270,9 @@ public class CostEstimationApprovalMainServiceImpl extends FlowServiceFactory im
         dto.setUserName(TaskUtils.getNickName());
         dto.setStatus(FlowableStatus.PENDING);
         dto.setStartTime(System.currentTimeMillis());
-        //TODO 跳转地址内容根据用户角色展示
-        dto.setPcUrl("https://applink.feishu.cn/client/mini_program/open?mode=appCenter&appId=cli_9c90fc38e07a9101&path=pc/pages/detail?id=1234");
+        String url= generateFeishuOAuthUrl2(main.getApprovalNo());
+        dto.setPcUrl(url);
+
         //审批实例结束时间。未结束的审批为0
         dto.setEndTime(0L);
         // 表单数据
@@ -1310,6 +1311,7 @@ public class CostEstimationApprovalMainServiceImpl extends FlowServiceFactory im
         //sendTaskNotifications(instanceId);
         //流程变量
         runtimeService.setVariable(main.getApprovalId(), "stratUserId", dto.getUserId());
+        runtimeService.setVariable(main.getApprovalId(), "pcUrl", dto.getPcUrl());
         runtimeService.setVariable(main.getApprovalId(), "approvalNo", main.getApprovalNo());
         runtimeService.setVariable(main.getApprovalId(), "productName", main.getProductName());
         runtimeService.setVariable(main.getApprovalId(), "submitTime", submitTime);
@@ -1977,6 +1979,44 @@ public class CostEstimationApprovalMainServiceImpl extends FlowServiceFactory im
                     appId,
                     URLEncoder.encode(
                             String.format("https://yc.xajuzi.com/prod-api/approval/main/watchView?approvalNo=%s",
+                                    approvalNo),
+                            "UTF-8"
+                    )
+            );
+
+            // 2. 使用applink包装OAuth URL
+            String appLinkUrl = String.format(
+                    "https://applink.feishu.cn/client/web_url/open?app_id=%s&url=%s",
+                    appId,
+                    URLEncoder.encode(baseOAuthUrl, "UTF-8")
+            );
+
+            return appLinkUrl;
+        } catch (Exception e) {
+            log.error("生成飞书授权链接失败", e);
+            return null;
+        }
+    }
+
+    public String generateFeishuOAuthUrl2(String approvalNo) {
+        try {
+            String userId = SecurityUtils.getUserId();
+            SysUser user = sysUserMapper.selectUserById(userId);
+            LoginUser loginUser = new LoginUser();
+            loginUser.setUser(user);
+            loginUser.setDeptId(user.getDeptId());
+            loginUser.setUserId(user.getUserId());
+            loginUser.setPermissions(permissionService.getMenuPermission(user));
+            String token = tokenService.createToken(loginUser);
+
+            String appId = feishuConfig.getAppId();
+
+            // 1. 首先构建基础的OAuth URL
+            String baseOAuthUrl = String.format(
+                    "https://open.feishu.cn/open-apis/authen/v1/authorize?app_id=%s&redirect_uri=%s",
+                    appId,
+                    URLEncoder.encode(
+                            String.format("https://pricetest.xajuzi.com/prod-api/approval/main/openPc?approvalNo=%s",
                                     approvalNo),
                             "UTF-8"
                     )

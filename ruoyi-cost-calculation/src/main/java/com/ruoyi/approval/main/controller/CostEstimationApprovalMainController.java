@@ -365,6 +365,60 @@ public class CostEstimationApprovalMainController extends BaseController {
     }
 
 
+    @GetMapping("/openPc")
+    @Anonymous
+    public String openPc(@RequestParam("code") String code,
+                         @RequestParam("approvalNo") String approvalNo,
+                         HttpServletResponse response) throws IOException {
+
+        // 禁用浏览器缓存
+        response.setHeader("Cache-Control", "no-store");
+        response.setHeader("Pragma", "no-cache");
+        response.setDateHeader("Expires", 0);
+
+        // 1. 使用 code 获取 access_token
+        String tenantAccessToken = feishuAuthService.getAccessToken(code);
+        log.info("tenantAccessToken: {}", tenantAccessToken);
+        // 2. 使用 access_token 获取当前用户 openId
+        UserBasicInfo userInfo = feishuAuthService.getUserBasicInfo(tenantAccessToken);
+        String openId = userInfo.getOpen_id();
+        log.info("用户openId: {}", openId);
+
+        // 3. 查询用户信息
+        SysUser user = sysUserService.selectUserByFeishuUserId(openId);
+        LoginUser loginUser = new LoginUser();
+        if (Objects.nonNull(user)) {
+            // 4. 将token返回给前端
+            loginUser.setUser(user);
+            loginUser.setDeptId(user.getDeptId());
+            loginUser.setUserId(user.getUserId());
+            loginUser.setPermissions(permissionService.getMenuPermission(user));
+        }
+        log.info("登录用户信息：{}", user);
+        String token = tokenService.createToken(loginUser);
+        try {
+            // 构建重定向URL（双层编码确保飞书URL安全）
+            String targetUrl = String.format(
+                    "https://applink.feishu.cn/client/mini_program/open?mode=appCenter&appId=" + config.getAppId() + "&url=%s",
+                    URLEncoder.encode(
+                            String.format(
+                                    "https://pricetest.xajuzi.com/cost/approval-item/cost/approval-item/approval/%s",
+                                    approvalNo
+                            ),
+                            StandardCharsets.UTF_8.toString()
+                    )
+            );
+            // 5. 执行重定向
+            log.debug("准备重定向到: {}", targetUrl);
+            response.sendRedirect(targetUrl);
+            return "success";
+        } catch (Exception e) {
+            log.error("处理飞书回调失败", e);
+            response.sendRedirect("/error");
+        }
+        return "fail";
+    }
+
     /**
      * 审批通过接口
      *
