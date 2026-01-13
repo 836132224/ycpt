@@ -159,18 +159,49 @@
           </div>
           <!-- 经销商毛保比例 -->
           <div v-else-if="value.prop == 'parent_distributorGrossMarginGuarantee'">
-            <span :style="{ color: getGrossMarginColor(scope.row.parent_distributorGrossMarginGuarantee) }">
-              {{ value.formatter(scope.row[value.prop]) }}
-            </span>
+            <div v-if="mainForm.channel == '3'">
+              <span
+                v-if="scope.row.parent_distributorGrossMarginGuarantee != scope.row.parent_distributorGrossMarginGuaranteeOriginal">
+                <span style="  color: #999;text-decoration: line-through;">
+                  {{ (scope.row.parent_distributorGrossMarginGuaranteeOriginal * 100 || 0).toFixed(1) }}%
+                </span>
+                /
+                <span style="color: #409eff;"> {{ value.formatter(scope.row[value.prop]) }}</span>
+              </span>
+              <span :style="{ color: getGrossMarginColor(scope.row.parent_distributorGrossMarginGuarantee) }" v-else>
+                {{ value.formatter(scope.row[value.prop]) }}
+              </span>
+            </div>
+            <div v-if="mainForm.channel != '3'">
+              <span :style="{ color: getGrossMarginColor(scope.row.parent_distributorGrossMarginGuarantee) }">
+                {{ value.formatter(scope.row[value.prop]) }}
+              </span>
+            </div>
           </div>
           <!-- 渠道商毛保比例 -->
           <div v-else-if="value.prop == 'parent_channelPartnerGrossMarginGuarantee'">
-            <span :style="{ color: getGrossMarginColor(scope.row.parent_channelPartnerGrossMarginGuarantee) }">
-              {{ value.formatter(scope.row[value.prop]) }}
-            </span>
+            <div v-if="mainForm.channel == '3'">
+              <span
+                v-if="scope.row.parent_channelPartnerGrossMarginGuarantee != scope.row.parent_channelPartnerGrossMarginGuaranteeOriginal">
+                <span style="  color: #999;text-decoration: line-through;">
+                  {{ (scope.row.parent_channelPartnerGrossMarginGuaranteeOriginal * 100 || 0).toFixed(1) }}%
+                </span>
+                /
+                <span style="color: #409eff;"> {{ value.formatter(scope.row[value.prop]) }}</span>
+              </span>
+              <span :style="{ color: getGrossMarginColor(scope.row.parent_channelPartnerGrossMarginGuarantee) }" v-else>
+                {{ value.formatter(scope.row[value.prop]) }}
+              </span>
+            </div>
+            <div v-if="mainForm.channel != '3'">
+              <span :style="{ color: getGrossMarginColor(scope.row.parent_channelPartnerGrossMarginGuarantee) }">
+                {{ value.formatter(scope.row[value.prop]) }}
+              </span>
+            </div>
           </div>
-
-          <div v-else>{{ value.formatter(scope.row[value.prop]) }}</div>
+          <div v-else>
+            {{ value.formatter(scope.row[value.prop]) }}
+          </div>
         </template>
       </el-table-column>
       <el-table-column label="是否同意" align="center" width="100" :fixed="windowWidth > 767 ? 'right' : false"
@@ -258,7 +289,6 @@ import vueOffice from "../../cost/componts/vueOffice.vue";
 import useUserStore from '@/store/modules/user'
 import { onMounted, ref, watch, onUnmounted } from "vue";
 import { useRouter, useRoute } from 'vue-router';
-import { fa } from "element-plus/es/locales.mjs";
 const route = useRoute();
 const windowWidth = ref(null)
 
@@ -371,11 +401,11 @@ const allColumns = [
     formatter: (v) => Number(v * 100)?.toFixed(1) + '%'
   },
   {
-    label: '经销商毛保比例', width: '80px', info: 'distributorGrossMarginGuarantee', prop: 'parent_distributorGrossMarginGuarantee', visible: { 2: true, 3: true, 1: true },
+    label: '经销商毛保比例', width: '110px', info: 'distributorGrossMarginGuarantee', prop: 'parent_distributorGrossMarginGuarantee', visible: { 2: true, 3: true, 1: true },
     formatter: (v) => Number(v * 100)?.toFixed(1) + '%'
   },
   {
-    label: '渠道商毛保比例', width: '80px', info: 'channelPartnerGrossMarginGuarantee', prop: 'parent_channelPartnerGrossMarginGuarantee', visible: { 2: false, 3: true, 1: true },
+    label: '渠道商毛保比例', width: '110px', info: 'channelPartnerGrossMarginGuarantee', prop: 'parent_channelPartnerGrossMarginGuarantee', visible: { 2: false, 3: true, 1: true },
     formatter: (v) => Number(v * 100)?.toFixed(1) + '%'
   },
   {
@@ -421,7 +451,7 @@ const allColumns = [
   },
   {
     label: '最低价与二手价差额', width: '100px', info: 'def2', prop: 'parent_def2', visible: { 2: true, 3: true, 1: true },
-    formatter: (v) => Number(v)?.toFixed(2)
+    formatter: (v) => Number(v || 0)?.toFixed(2)
   },
   {
     label: '二手价评估结果', width: '100px', info: 'secondHandPriceEvaluation', prop: 'parent_secondHandPriceEvaluation', visible: { 2: true, 3: true, 1: true },
@@ -458,15 +488,10 @@ const getGrossMarginColor = (value) => {
 }
 
 
-watch(() => route.params.mechanismId, value => {
-  console.log(value, 'wwwwww');
-  if (value) {
-    queryParams.value.id = value
-    getDetailInfo()
-  }
-}, { deep: true, immediate: true })
+getDetailInfo()
 function getDetailInfo () {
   pageLoading.value = true
+  queryParams.value.id = route.params.mechanismId
   listMain(queryParams.value).then(res => {
     console.log(res.rows[0]);
     mainForm.value = res.rows[0];
@@ -636,11 +661,10 @@ function handleSubmitForm (type) {
 const isShowSubmitButton = computed(() => {
   return mainForm.value ? (mainForm.value.def2 == 1) : false
 })
-
-onMounted(() => {
-  const handleResize = () => {
-    windowWidth.value = window.innerWidth
-  };
+const handleResize = () => {
+  windowWidth.value = window.innerWidth
+};
+onMounted(async () => {
   window.addEventListener('resize', handleResize);
   handleResize();
 });

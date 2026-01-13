@@ -4,6 +4,7 @@ import com.ruoyi.approval.detail.domain.CostEstimationApprovalDetails;
 import com.ruoyi.approval.detail.vo.SysUserDetails;
 import com.ruoyi.common.annotation.DataSource;
 import com.ruoyi.common.enums.DataSourceType;
+import org.apache.ibatis.annotations.Param;
 
 import java.util.List;
 
@@ -145,6 +146,7 @@ public interface CostEstimationApprovalDetailsMapper
      */
     int updateDevAndRemark(CostEstimationApprovalDetails details);
 
+    List<CostEstimationApprovalDetails> selectByMainIds(@Param("mainIds") List<Long> mainIds);
     /**
      * 批量插入审批明细数据
      *

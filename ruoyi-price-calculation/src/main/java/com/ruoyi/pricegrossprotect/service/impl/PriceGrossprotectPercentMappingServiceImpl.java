@@ -1,5 +1,6 @@
 package com.ruoyi.pricegrossprotect.service.impl;
 
+import java.util.Collections;
 import java.util.List;
 import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.pricegrossprotect.domain.PriceGrossprotectPercentMapping;
@@ -30,6 +31,17 @@ public class PriceGrossprotectPercentMappingServiceImpl implements IPriceGrosspr
     public PriceGrossprotectPercentMapping selectPriceGrossprotectPercentMappingByCustomerCode(String customerCode)
     {
         return priceGrossprotectPercentMappingMapper.selectPriceGrossprotectPercentMappingByCustomerCode(customerCode);
+    }
+
+    /**
+     * 根据客户名称查询毛保比例映射
+     *
+     * @param customerName 客户名称
+     * @return 映射列表
+     */
+    @Override
+    public PriceGrossprotectPercentMapping selectPriceGrossprotectPercentMappingByCustomerName(String customerName) {
+        return priceGrossprotectPercentMappingMapper.selectPriceGrossprotectPercentMappingByCustomerName(customerName);
     }
 
     /**
@@ -151,5 +163,17 @@ public class PriceGrossprotectPercentMappingServiceImpl implements IPriceGrosspr
             successMsg.insert(0, "恭喜您，数据已全部导入成功！共 " + successNum + " 条");
             return successMsg.toString();
         }
+    }
+
+    @Override
+    public List<PriceGrossprotectPercentMapping> selectBatchByCustomerCodes(List<String> customerCodes) {
+        List<PriceGrossprotectPercentMapping> mappings = priceGrossprotectPercentMappingMapper.selectBatchByCustomerCodes(customerCodes);
+        return mappings;
+    }
+
+    @Override
+    public List<PriceGrossprotectPercentMapping> selectBatchByCustomerNames(List<String> customerNames) {
+        List<PriceGrossprotectPercentMapping> mappings = priceGrossprotectPercentMappingMapper.selectBatchByCustomerNames(customerNames);
+        return mappings;
     }
 }

@@ -47,6 +47,11 @@ public class PriceContractApplicationSonImport extends BaseEntity
     @Excel(name = "返货比例(%)")
     private BigDecimal rebateGoodsRatio;
 
+    /** 年框货返比例 */
+    @Excel(name = "年框货返比例(%)")
+    private BigDecimal annualRebateRate;
+
+
     /** 返现金额 */
     @Excel(name = "返现金额")
     private BigDecimal rebateCashAmount;
@@ -187,6 +192,9 @@ public class PriceContractApplicationSonImport extends BaseEntity
     @Excel(name = "毛利率评估结果")
     private String grossMarginEvaluation;
 
+    /** 最低价与二手价差额 */
+    @Excel(name = "最低价与二手价差额",defaultValue = "0")
+    private String def2;
 
     private PriceApprovalLog priceApprovalLog;
 
@@ -194,6 +202,21 @@ public class PriceContractApplicationSonImport extends BaseEntity
 
     private  List<PriceApprovalLog> priceApprovalLogs;
 
+    public String getDef2() {
+        return def2;
+    }
+
+    public void setDef2(String def2) {
+        this.def2 = def2;
+    }
+
+    public BigDecimal getAnnualRebateRate() {
+        return annualRebateRate;
+    }
+
+    public void setAnnualRebateRate(BigDecimal annualRebateRate) {
+        this.annualRebateRate = annualRebateRate;
+    }
 
     public String getMechanismMark() {
         return mechanismMark;

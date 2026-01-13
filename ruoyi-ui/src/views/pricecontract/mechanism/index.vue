@@ -384,7 +384,7 @@ const allColumns = [
   },
   {
     label: '最低价与二手价差额', width: '100px', prop: 'def2', visible: { 2: true, 3: true, 1: true },
-    formatter: (v) => Number(v)?.toFixed(2)
+    formatter: (v) => Number(v || 0)?.toFixed(2)
   },
 
   {
@@ -600,7 +600,6 @@ function handleSubmitForm (type) {
           return;
         }
       }
-      submitLoading.value = true
       if (type == 'calculate') {
         const restSecondHandPrice = mechanismList.value.every(item => item.priceContractApplicationGrandsons.filter(child => child.secondHandPrice == 0).length > 0)
         if (restSecondHandPrice) {
@@ -613,15 +612,17 @@ function handleSubmitForm (type) {
             ...item
           }))
         }
-        const res = await calculate(obj).finally(() => {
+        submitLoading.value = true
+        await calculate(obj).then(res => {
+          mainForm.value = res;
+          mechanismList.value = res.priceContractApplicationSons.map(item => ({
+            ...item
+          }))
+          saveIsplain.value = false
+          proxy.$modal.msgSuccess('测算成功');
+        }).finally(() => {
           submitLoading.value = false
         })
-        mainForm.value = res;
-        mechanismList.value = res.priceContractApplicationSons.map(item => ({
-          ...item
-        }))
-        saveIsplain.value = false
-        proxy.$modal.msgSuccess('测算成功');
       } else {
         console.log(type, 'submittype');
         await submitSuccess(type)
@@ -706,6 +707,7 @@ function submitSuccess (type) {
       ...item
     }))
   }
+  submitLoading.value = true
   if (mainForm.value.id) {
     updateDetail(obj).then(async (res) => {
       console.log(res);
@@ -839,6 +841,20 @@ function handleSuccess (response, file, fileList) {
       }
       mechanismList.value.push(newItem);
     })
+    mechanismList.value.forEach(async child => {
+      if (mainForm.value.channel == '1') {
+        child.channelPartnerGrossMarginGuarantee = 0
+      } else if (mainForm.value.channel == '3') {
+        const channelPartner = await listMapping({ pageNum: 1, pageSize: 10, customerName: child.customerName })
+        if (channelPartner.rows.length > 0) {
+          child.distributorGrossMarginGuarantee = channelPartner.rows[0].dealerGrossPercent
+          child.channelPartnerGrossMarginGuarantee = channelPartner.rows[0].channelGrossPercent
+        } else {
+          child.channelPartnerGrossMarginGuarantee = 0
+          child.distributorGrossMarginGuarantee = 0
+        }
+      }
+    })
     console.log(mechanismList.value, 'importTemp');
   } else {
     proxy.$modal.msgError(response.msg);
@@ -858,14 +874,11 @@ function handleCloseT () {
 }
 async function importTemp () {
   if (mainForm.value.channel == '1') {
-    // 分销
-    await downloadTemp('线上分销导入模版.xlsx', 'https://yc.xajuzi.com/prod-api/profile/upload/2025/11/14/线上分销导入模版_20251114113036A002.xlsx')
+    await downloadTemp('线上分销导入模版.xlsx', `/importFile/FENXIAO.xlsx`)
   } else if (mainForm.value.channel == '2') {
-    // jd
-    await downloadTemp('京东导入模版.xlsx', 'https://yc.xajuzi.com/prod-api/profile/upload/2025/11/05/京东导入模版_20251103_20251105171039A001.xlsx')
+    await downloadTemp('京东导入模版.xlsx', `/importFile/JINGDONG.xlsx`)
   } else if (mainForm.value.channel == '3') {
-    // cska
-    await downloadTemp('CSKA导入模版.xlsx', 'https://yc.xajuzi.com/prod-api/profile/upload/2025/11/05/CSKA导入模版_20251105172134A003.xlsx')
+    await downloadTemp('CSKA导入模版.xlsx', `/importFile/CSKA.xlsx`)
   }
 }
 async function downloadTemp (fileName, filePath) {

@@ -86,20 +86,59 @@
               @click="openProgressDialog(scope.row)" style="cursor: pointer;">
               {{finalJudgmentResult.find(item => item.value == scope.row.finalJudgmentResult).label}}</el-tag>
           </span>
-
+          <span v-else-if="item.prop == 'mechainsmStatus'">
+            <el-tag :type="mechainsmStatus.find(item => item.value == scope.row.mechainsmStatus)?.color"
+              v-if="mechainsmStatus.find(item => item.value == scope.row.mechainsmStatus)?.label.length > 0">
+              {{mechainsmStatus.find(item => item.value == scope.row.mechainsmStatus).label}}</el-tag>
+          </span>
           <dict-tag :options="offline_result" :value="scope.row[item.prop]"
             v-else-if="item.prop == 'priceAEvaluation' || item.prop == 'secondHandPriceEvaluation' || item.prop == 'grossMarginEvaluation'" />
           <span v-else-if="item.prop == 'distributorGrossMarginGuarantee'">
-            <span
-              :style="{ color: isHighMarginGuarantee(scope.row.distributorGrossMarginGuarantee) ? '#f56c6c' : 'inherit' }">
-              {{ item.formatter(scope.row[item.prop]) }}
-            </span>
+            <div v-if="scope.row.channel == '3'">
+              <span
+                v-if="scope.row.distributorGrossMarginGuarantee != scope.row.distributorGrossMarginGuaranteeOriginal">
+                <span style="  color: #999;text-decoration: line-through;">
+                  {{ (scope.row.distributorGrossMarginGuaranteeOriginal * 100 || 0).toFixed(1) }}%
+                </span>
+                /
+                <span style="color: #409eff;">{{ item.formatter(scope.row[item.prop]) }}</span>
+              </span>
+              <span
+                :style="{ color: isHighMarginGuarantee(scope.row.distributorGrossMarginGuarantee) ? '#f56c6c' : 'inherit' }"
+                v-else>
+                {{ item.formatter(scope.row[item.prop]) }}
+              </span>
+
+            </div>
+            <div v-if="scope.row.channel != '3'">
+              <span
+                :style="{ color: isHighMarginGuarantee(scope.row.distributorGrossMarginGuarantee) ? '#f56c6c' : 'inherit' }">
+                {{ item.formatter(scope.row[item.prop]) }}
+              </span>
+            </div>
           </span>
           <span v-else-if="item.prop == 'channelPartnerGrossMarginGuarantee'">
-            <span
-              :style="{ color: isHighMarginGuarantee(scope.row.channelPartnerGrossMarginGuarantee) ? '#f56c6c' : 'inherit' }">
-              {{ item.formatter(scope.row[item.prop]) }}
-            </span>
+            <div v-if="scope.row.channel == '3'">
+              <span
+                v-if="scope.row.channelPartnerGrossMarginGuarantee != scope.row.channelPartnerGrossMarginGuaranteeOriginal">
+                <span style="color: #999;text-decoration: line-through;">
+                  {{ (scope.row.channelPartnerGrossMarginGuaranteeOriginal * 100 || 0).toFixed(1) }}%
+                </span>
+                /
+                <span style="color: #409eff;"> {{ item.formatter(scope.row[item.prop]) }}</span>
+              </span>
+              <span
+                :style="{ color: isHighMarginGuarantee(scope.row.channelPartnerGrossMarginGuarantee) ? '#f56c6c' : 'inherit' }"
+                v-else>
+                {{ item.formatter(scope.row[item.prop]) }}
+              </span>
+            </div>
+            <div v-if="scope.row.channel != '3'">
+              <span
+                :style="{ color: isHighMarginGuarantee(scope.row.channelPartnerGrossMarginGuarantee) ? '#f56c6c' : 'inherit' }">
+                {{ item.formatter(scope.row[item.prop]) }}
+              </span>
+            </div>
           </span>
           <span v-else> {{ item.formatter(scope.row[item.prop]) }}</span>
 
@@ -169,6 +208,11 @@ const finalJudgmentResult = [
   { value: '4', label: '已删除', color: 'danger' },
   { value: '6', label: '已撤回', color: 'danger' },
   { value: '-1', label: '待提交', color: 'primary' },
+]
+const mechainsmStatus = [
+  { value: '0', label: '进行中', color: 'primary' },
+  { value: '1', label: '已通过', color: 'success' },
+  { value: '2', label: '已拒绝', color: 'danger' },
 ]
 const data = reactive({
   queryParams: {
@@ -324,7 +368,7 @@ const allColumns = [
   },
   {
     label: '最低价与二手价差额', width: '100px', prop: 'def2', visible: { 2: true, 3: true, 1: true },
-    formatter: (v) => Number(v)?.toFixed(2)
+    formatter: (v) => Number(v || 0)?.toFixed(2)
   },
   {
     label: '二手价评估结果', width: '100px', prop: 'secondHandPriceEvaluation', visible: { 2: true, 3: true, 1: true },
@@ -337,6 +381,10 @@ const allColumns = [
   {
     label: '毛利率评估结果', width: '100px', prop: 'grossMarginEvaluation', visible: { 2: true, 3: true, 1: true },
     formatter: (v) => offline_result.value.find(item => item.value == v)?.label, fixed: 'right'
+  },
+  {
+    label: '机制审批结果', width: '100px', prop: 'mechainsmStatus', visible: { 2: true, 3: true, 1: true },
+    formatter: (v) => mechainsmStatus.find(item => item.value == v)?.label
   },
 ];
 // 根据当前渠道筛选可见列
@@ -449,55 +497,48 @@ function handleCancelApproval () {
 // 计算行合并的方法
 function computeSpanMethod () {
   const spanArrTemp = []
-  const approveNoGroups = {}
-  const sonIdGroups = {}
-
   // 初始化结果数组
   mainList.value.forEach(() => {
     spanArrTemp.push({ approveNoSpan: 0, sonIdSpan: 0 })
   })
-
-  // 按 approveNo 分组
-  mainList.value.forEach((item, index) => {
-    const approveNo = item.approveNo
-    if (!approveNoGroups[approveNo]) {
-      approveNoGroups[approveNo] = []
+  // 计算 approveNo 的连续合并
+  let approveNoIndex = 0
+  while (approveNoIndex < mainList.value.length) {
+    const currentApproveNo = mainList.value[approveNoIndex].approveNo
+    let count = 1
+    // 向后查找连续相同的 approveNo
+    while (
+      approveNoIndex + count < mainList.value.length &&
+      mainList.value[approveNoIndex + count].approveNo === currentApproveNo
+    ) {
+      count++
     }
-    approveNoGroups[approveNo].push(index)
-  })
-
-  // 按 sonId 分组
-  mainList.value.forEach((item, index) => {
-    const sonId = item.sonId
-    if (!sonIdGroups[sonId]) {
-      sonIdGroups[sonId] = []
+    // 设置合并信息
+    spanArrTemp[approveNoIndex].approveNoSpan = count
+    for (let i = 1; i < count; i++) {
+      spanArrTemp[approveNoIndex + i].approveNoSpan = 0
     }
-    sonIdGroups[sonId].push(index)
-  })
-
-  // 处理 approveNo 合并
-  Object.values(approveNoGroups).forEach(group => {
-    if (group.length > 1) {
-      spanArrTemp[group[0]].approveNoSpan = group.length
-      for (let i = 1; i < group.length; i++) {
-        spanArrTemp[group[i]].approveNoSpan = 0
-      }
-    } else {
-      spanArrTemp[group[0]].approveNoSpan = 1
+    approveNoIndex += count
+  }
+  // 计算 sonId 的连续合并
+  let sonIdIndex = 0
+  while (sonIdIndex < mainList.value.length) {
+    const currentSonId = mainList.value[sonIdIndex].sonId
+    let count = 1
+    // 向后查找连续相同的 sonId
+    while (
+      sonIdIndex + count < mainList.value.length &&
+      mainList.value[sonIdIndex + count].sonId === currentSonId
+    ) {
+      count++
     }
-  })
-
-  // 处理 sonId 合并
-  Object.values(sonIdGroups).forEach(group => {
-    if (group.length > 1) {
-      spanArrTemp[group[0]].sonIdSpan = group.length
-      for (let i = 1; i < group.length; i++) {
-        spanArrTemp[group[i]].sonIdSpan = 0
-      }
-    } else {
-      spanArrTemp[group[0]].sonIdSpan = 1
+    // 设置合并信息
+    spanArrTemp[sonIdIndex].sonIdSpan = count
+    for (let i = 1; i < count; i++) {
+      spanArrTemp[sonIdIndex + i].sonIdSpan = 0
     }
-  })
+    sonIdIndex += count
+  }
   spanArr.value = spanArrTemp
 }
 async function openProgressDialog (row) {

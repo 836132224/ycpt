@@ -173,9 +173,17 @@ public class PriceContractApplicationGrandson extends BaseEntity
     @Excel(name = "经销商毛保比例")
     private BigDecimal distributorGrossMarginGuarantee;
 
+    /** 经销商毛保比例（原始值） */
+    @Excel(name = "经销商毛保比例（原始值）")
+    private BigDecimal distributorGrossMarginGuaranteeOriginal;
+
     /** 渠道商毛保比例 */
     @Excel(name = "渠道商毛保比例")
     private BigDecimal channelPartnerGrossMarginGuarantee;
+
+    /** 渠道商毛保比例（原始值） */
+    @Excel(name = "渠道商毛保比例（原始值）")
+    private BigDecimal channelPartnerGrossMarginGuaranteeOriginal;
 
     /** 满足毛保要求的最低价格 */
     @Excel(name = "满足毛保要求的最低价格")
@@ -323,9 +331,8 @@ public class PriceContractApplicationGrandson extends BaseEntity
 //    @Excel(name = "原供货折扣率")
     private BigDecimal sonOriginalSupplyDiscount;
 
-
-
-
+    /** 机制状态 （0-进行中，1-已通过，2-已拒绝） */
+    private String mechainsmStatus;
 
 
     /** 备注 */
@@ -341,11 +348,6 @@ public class PriceContractApplicationGrandson extends BaseEntity
     /** 申请部门ID */
 //    @Excel(name = "申请部门ID" )
     private String approveDeptId;
-
-
-
-
-
 
 
     /** 业务背景 */
@@ -365,6 +367,30 @@ public class PriceContractApplicationGrandson extends BaseEntity
     private String mainDef4;
 
     private String mainDef5;
+
+    public String getMechainsmStatus() {
+        return mechainsmStatus;
+    }
+
+    public void setMechainsmStatus(String mechainsmStatus) {
+        this.mechainsmStatus = mechainsmStatus;
+    }
+
+    public BigDecimal getDistributorGrossMarginGuaranteeOriginal() {
+        return distributorGrossMarginGuaranteeOriginal;
+    }
+
+    public void setDistributorGrossMarginGuaranteeOriginal(BigDecimal distributorGrossMarginGuaranteeOriginal) {
+        this.distributorGrossMarginGuaranteeOriginal = distributorGrossMarginGuaranteeOriginal;
+    }
+
+    public BigDecimal getChannelPartnerGrossMarginGuaranteeOriginal() {
+        return channelPartnerGrossMarginGuaranteeOriginal;
+    }
+
+    public void setChannelPartnerGrossMarginGuaranteeOriginal(BigDecimal channelPartnerGrossMarginGuaranteeOriginal) {
+        this.channelPartnerGrossMarginGuaranteeOriginal = channelPartnerGrossMarginGuaranteeOriginal;
+    }
 
     public BigDecimal getAnnualRebateRate() {
         return annualRebateRate;

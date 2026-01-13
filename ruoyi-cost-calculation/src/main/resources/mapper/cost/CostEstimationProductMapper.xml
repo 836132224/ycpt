@@ -264,6 +264,13 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         where 1=1
         and del_flag = '0' and def4 is not null and def4 != ''
     </select>
+    <select id="selectCostEstimationProductsByIds" resultType="com.ruoyi.product.domain.CostEstimationProduct">
+        <include refid="selectCostEstimationProductVo"/>
+        WHERE id IN
+        <foreach collection="productIds" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </select>
 
 
     <insert id="insertCostEstimationProduct" parameterType="CostEstimationProduct">

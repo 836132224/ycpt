@@ -55,6 +55,7 @@ import com.ruoyi.packprice.mapper.CostEstimationInPackPriceMapper;
 import com.ruoyi.packprice.mapper.CostEstimationOutPackPriceMapper;
 import com.ruoyi.pricecontract.domain.PriceContractApplicationMain;
 import com.ruoyi.pricecontract.mapper.PriceContractApplicationMainMapper;
+import com.ruoyi.pricemechanismfillingmain.domain.PriceMechanismFillingMain;
 import com.ruoyi.pricemechanismfillingmain.mapper.PriceMechanismActivityMapper;
 import com.ruoyi.pricemechanismfillingmain.mapper.PriceMechanismFillingMainMapper;
 import com.ruoyi.product.domain.CostEstimationProduct;
@@ -90,6 +91,7 @@ import java.time.LocalDateTime;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Function;
+import java.util.concurrent.CompletableFuture;
 import java.util.stream.Collectors;
 
 import static com.ruoyi.common.utils.PageUtils.startPage;
@@ -458,8 +460,7 @@ public class CostEstimationApprovalMainServiceImpl extends FlowServiceFactory im
                             productCopy.setLaborRatio(null);
                             productCopy.setPackagingRatio(null);
                             productCopy.setPackagingValue(String.valueOf(packagingValue));
-                        }
-                        else {
+                        } else {
                             BigDecimal estimatedCost = productCopy.getEstimatedCost();
                             if (estimatedCost == null) {
                                 estimatedCost = BigDecimal.valueOf(0);
@@ -1625,7 +1626,6 @@ public class CostEstimationApprovalMainServiceImpl extends FlowServiceFactory im
     }
 
 
-
     @Override
     public void sendMsgByTime() {
 
@@ -1668,31 +1668,31 @@ public class CostEstimationApprovalMainServiceImpl extends FlowServiceFactory im
                     Long approvalNode = flow.getApprovalNode();
                     //根据明细id查询外包材和内包材
                     int inPackCount = costEstimationInPackPriceMapper.selectCostEstimationInPackPriceByDetailId(approvalDetail);
-                    if (inPackCount <= 0 && approvalNode == 2){
-                        String msg =  "曹林超小伙伴,您有新的成本测算内包材报价待填写,审批编号为:" + approvalNo +"。请于"
+                    if (inPackCount <= 0 && approvalNode == 2) {
+                        String msg = "曹林超小伙伴,您有新的成本测算内包材报价待填写,审批编号为:" + approvalNo + "。请于"
                                 + submitTime + "前通过业财平台提交。点击链接：" + generateMsgUrlByTime(userId) +
                                 "进入系统操作。注意：请勿在飞书审批中直接提交，否则结果无效。";
 //                        materialArchiveService.sendMessage(new TextMessage("37gadf6e", msg));
                         materialArchiveService.sendMessage(new TextMessage("5da572c3", msg));
                     }
                     int outPackCount = costEstimationOutPackPriceMapper.selectCostEstimationInPackPriceByDetailId(approvalDetail);
-                    if (outPackCount <= 0 && approvalNode == 3){
-                        String msg =  "惠广义小伙伴,您有新的成本测算外包材报价待填写,审批编号为:" + approvalNo +"。请于"
+                    if (outPackCount <= 0 && approvalNode == 3) {
+                        String msg = "惠广义小伙伴,您有新的成本测算外包材报价待填写,审批编号为:" + approvalNo + "。请于"
                                 + submitTime + "前通过业财平台提交。点击链接：" + generateMsgUrlByTime(userId) +
                                 "进入系统操作。注意：请勿在飞书审批中直接提交，否则结果无效。";
 //                        materialArchiveService.sendMessage(new TextMessage("37gadf6e", msg));
                         materialArchiveService.sendMessage(new TextMessage("774g35cb", msg));
                     }
-                    if (approvalNode == 1){
-                        String msg = nickName + "小伙伴,您有新的成本测算配方确认待提交,审批编号为:" + approvalNo +"。请于"
+                    if (approvalNode == 1) {
+                        String msg = nickName + "小伙伴,您有新的成本测算配方确认待提交,审批编号为:" + approvalNo + "。请于"
                                 + submitTime + "前通过业财平台提交。点击链接：" + generateMsgUrlByTime(userId) +
                                 "进入系统操作。注意：请勿在飞书审批中直接提交，否则结果无效。";
 //                        materialArchiveService.sendMessage(new TextMessage("37gadf6e", msg));
                         materialArchiveService.sendMessage(new TextMessage(userId, msg));
 
                     }
-                    if (approvalNode == 4){
-                        String msg = nickName + "小伙伴,您有新的成本测算生产工时上报待提交,审批编号为:" + approvalNo +"。请于"
+                    if (approvalNode == 4) {
+                        String msg = nickName + "小伙伴,您有新的成本测算生产工时上报待提交,审批编号为:" + approvalNo + "。请于"
                                 + submitTime + "前通过业财平台提交。点击链接：" + generateMsgUrlByTime(userId) +
                                 "进入系统操作。注意：请勿在飞书审批中直接提交，否则结果无效。";
 //                        materialArchiveService.sendMessage(new TextMessage("37gadf6e", msg));
@@ -1703,8 +1703,6 @@ public class CostEstimationApprovalMainServiceImpl extends FlowServiceFactory im
             }
         }
     }
-
-
 
 
     /**
@@ -4786,6 +4784,7 @@ public class CostEstimationApprovalMainServiceImpl extends FlowServiceFactory im
 
     @Override
     public CostEstimationApprovalMain getApprovalDetail(String approvalId) {
+
         //当前登录人的飞书用户ID
         String feishuUserId = SecurityUtils.getLoginUser().getUser().getFeishuUserId() == null ? "" : SecurityUtils.getLoginUser().getUser().getFeishuUserId();
         CostEstimationApprovalMain costEstimationApprovalMain = costEstimationApprovalMainMapper.selectByApprovalNo(approvalId);
@@ -4925,6 +4924,64 @@ public class CostEstimationApprovalMainServiceImpl extends FlowServiceFactory im
     }
 
     //获取首页数据
+//    @Override
+//    public Map<String, Object> getIndexDetail() {
+//        Map<String, Object> result = new HashMap<>();
+//        String userId = SecurityUtils.getUserId();
+//        String username = SecurityUtils.getUsername();
+//
+//        // 1. 获取用户信息
+//        String openId = getOpenId(userId);
+//
+//        // 2. 获取各系统数据，确保数字格式正确
+//        // 电商价格管理系统
+//        Integer dsCount = priceMechanismFillingMainMapper.submitCount(username);
+//        result.put("电商价格管理系统已提交机制数", dsCount != null ? dsCount : 0);
+//        //查询当前用户的待审批事项
+////            if(StringUtils.isNotBlank(openId)){
+////                List<PriceMechanismFillingMain> dsWaitingList = priceMechanismFillingMainMapper.selectWaitingApproval(openId);
+////               result.put("电商价格待审批数据", dsWaitingList);
+////            }else {
+////                result.put("电商价格待审批数据", new JSONArray());
+////            }
+//
+//
+//        // 成本测算系统
+//        Integer cbCount = costEstimationApprovalMainMapper.submitCount(username);
+//        List<CostEstimationApprovalMain> cbWaitingList = costEstimationApprovalMainMapper.selectWaitingApproval(openId);
+//        for (int i = 0; i < cbWaitingList.size(); i++) {
+//            Long id = cbWaitingList.get(i).getId();
+//            // 根据主id查询产品明细信息
+//            List<CostEstimationApprovalDetails> costEstimationApprovalDetailsList = costEstimationApprovalDetailsMapper.selectByMainId(id);
+//
+//            // 将产品名称用逗号拼接成一个字符串
+//            String productNames = costEstimationApprovalDetailsList.stream()
+//                    .map(detail -> {
+//                        CostEstimationProduct product = costEstimationProductMapper.selectCostEstimationProductById(detail.getProductId());
+//                        return product != null ? product.getProductName() : "";
+//                    })
+//                    .filter(StringUtils::isNotBlank)
+//                    .collect(Collectors.joining(","));
+//            cbWaitingList.get(i).setProductName(productNames);
+//        }
+//        result.put("成本测算系统已提交审批数", cbCount != null ? cbCount : 0);
+//        result.put("成本测算待审批数据", cbWaitingList != null ? cbWaitingList : Collections.emptyList());
+//
+//        // TOB销售价格管理系统
+//        Integer tobCount = priceContractApplicationMainMapper.submitCount(username);
+//        List<PriceContractApplicationMain> tobWaitingList = priceContractApplicationMainMapper.selectWaitingApproval(openId);
+//        result.put("TOB销售价格管理系统已提交审批数", tobCount != null ? tobCount : 0);
+//        result.put("TOB线下销售价格待审批数据", tobWaitingList != null ? tobWaitingList : Collections.emptyList());
+//
+//        // 3. 统一日志记录
+//        log.info("用户{}首页数据: 电商价格机制数={}, 成本测算审批数={}, TOB审批数={}",
+//                username,
+//                result.get("电商价格管理系统已提交机制数"),
+//                result.get("成本测算系统已提交审批数"),
+//                result.get("TOB销售价格管理系统已提交审批数"));
+//
+//        return result;
+//    }
     @Override
     public Map<String, Object> getIndexDetail() {
         Map<String, Object> result = new HashMap<>();
@@ -4934,55 +4991,92 @@ public class CostEstimationApprovalMainServiceImpl extends FlowServiceFactory im
         // 1. 获取用户信息
         String openId = getOpenId(userId);
 
-        // 2. 获取各系统数据，确保数字格式正确
-        // 电商价格管理系统
-        Integer dsCount = priceMechanismFillingMainMapper.submitCount(username);
-        result.put("电商价格管理系统已提交机制数", dsCount != null ? dsCount : 0);
-        //查询当前用户的待审批事项
-//        if(StringUtils.isNotBlank(openId)){
-//            List<PriceMechanismFillingMain> dsWaitingList = priceMechanismFillingMainMapper.selectWaitingApproval(openId);
-//            result.put("电商价格待审批数据", dsWaitingList);
-//        }else {
-//            result.put("电商价格待审批数据", new JSONArray());
-//        }
+        // 2. 并行查询各系统数据
+        CompletableFuture<Integer> dsCountFuture = CompletableFuture.supplyAsync(() ->
+                priceMechanismFillingMainMapper.submitCount(username));
 
+        CompletableFuture<Integer> cbCountFuture = CompletableFuture.supplyAsync(() ->
+                costEstimationApprovalMainMapper.submitCount(username));
 
-        // 成本测算系统
-        Integer cbCount = costEstimationApprovalMainMapper.submitCount(username);
-        List<CostEstimationApprovalMain> cbWaitingList = costEstimationApprovalMainMapper.selectWaitingApproval(openId);
-        for (int i = 0; i < cbWaitingList.size(); i++) {
-            Long id = cbWaitingList.get(i).getId();
-            // 根据主id查询产品明细信息
-            List<CostEstimationApprovalDetails> costEstimationApprovalDetailsList = costEstimationApprovalDetailsMapper.selectByMainId(id);
+        CompletableFuture<List<CostEstimationApprovalMain>> cbWaitingListFuture =
+                CompletableFuture.supplyAsync(() ->
+                        costEstimationApprovalMainMapper.selectWaitingApproval(openId));
 
-            // 将产品名称用逗号拼接成一个字符串
-            String productNames = costEstimationApprovalDetailsList.stream()
-                    .map(detail -> {
-                        CostEstimationProduct product = costEstimationProductMapper.selectCostEstimationProductById(detail.getProductId());
-                        return product != null ? product.getProductName() : "";
-                    })
-                    .filter(StringUtils::isNotBlank)
-                    .collect(Collectors.joining(","));
-            cbWaitingList.get(i).setProductName(productNames);
+        CompletableFuture<Integer> tobCountFuture = CompletableFuture.supplyAsync(() ->
+                priceContractApplicationMainMapper.submitCount(username));
+
+        CompletableFuture<List<PriceContractApplicationMain>> tobWaitingListFuture =
+                CompletableFuture.supplyAsync(() ->
+                        priceContractApplicationMainMapper.selectWaitingApproval(openId));
+
+        try {
+            // 获取电商价格管理系统数据
+            result.put("电商价格管理系统已提交机制数", dsCountFuture.get());
+
+            // 获取成本测算系统数据
+            Integer cbCount = cbCountFuture.get();
+            List<CostEstimationApprovalMain> cbWaitingList = cbWaitingListFuture.get();
+
+            // 批量获取产品信息 - 优化关键点
+            if (cbWaitingList != null && !cbWaitingList.isEmpty()) {
+                // 获取所有主表ID
+                List<Long> mainIds = cbWaitingList.stream()
+                        .map(CostEstimationApprovalMain::getId)
+                        .collect(Collectors.toList());
+
+                // 批量查询所有相关的审批明细
+                List<CostEstimationApprovalDetails> allDetails =
+                        costEstimationApprovalDetailsMapper.selectByMainIds(mainIds);
+
+                // 批量查询所有相关的产品信息
+                List<Long> productIds = allDetails.stream()
+                        .map(CostEstimationApprovalDetails::getProductId)
+                        .distinct()
+                        .collect(Collectors.toList());
+
+                List<CostEstimationProduct> products =
+                        costEstimationProductMapper.selectCostEstimationProductsByIds(productIds);
+
+                // 创建产品ID到产品名称的映射
+                Map<Long, String> productMap = products.stream()
+                        .filter(product -> product.getId() != null && product.getProductName() != null) // 过滤空值
+                        .collect(Collectors.toMap(
+                                CostEstimationProduct::getId,
+                                CostEstimationProduct::getProductName,
+                                (existing, replacement) -> existing
+                        ));
+                // 为每个审批主表设置产品名称
+                for (CostEstimationApprovalMain main : cbWaitingList) {
+                    List<CostEstimationApprovalDetails> details = allDetails.stream()
+                            .filter(detail -> detail.getApprovalId().equals(main.getId()))
+                            .collect(Collectors.toList());
+
+                    String productNames = details.stream()
+                            .map(detail -> productMap.get(detail.getProductId()))
+                            .filter(Objects::nonNull)
+                            .filter(StringUtils::isNotBlank)
+                            .collect(Collectors.joining(","));
+
+                    main.setProductName(productNames);
+                }
+            }
+
+            result.put("成本测算系统已提交审批数", cbCount != null ? cbCount : 0);
+            result.put("成本测算待审批数据", cbWaitingList != null ? cbWaitingList : Collections.emptyList());
+
+            // 获取TOB销售价格管理系统数据
+            result.put("TOB销售价格管理系统已提交审批数", tobCountFuture.get());
+            result.put("TOB线下销售价格待审批数据", tobWaitingListFuture.get());
+
+        } catch (Exception e) {
+            log.error("获取首页数据失败", e);
+            throw new RuntimeException("获取首页数据失败", e);
         }
-        result.put("成本测算系统已提交审批数", cbCount != null ? cbCount : 0);
-        result.put("成本测算待审批数据", cbWaitingList != null ? cbWaitingList : Collections.emptyList());
 
-        // TOB销售价格管理系统
-        Integer tobCount = priceContractApplicationMainMapper.submitCount(username);
-        List<PriceContractApplicationMain> tobWaitingList = priceContractApplicationMainMapper.selectWaitingApproval(openId);
-        result.put("TOB销售价格管理系统已提交审批数", tobCount != null ? tobCount : 0);
-        result.put("TOB线下销售价格待审批数据", tobWaitingList != null ? tobWaitingList : Collections.emptyList());
-
-        // 3. 统一日志记录
-        log.info("用户{}首页数据: 电商价格机制数={}, 成本测算审批数={}, TOB审批数={}",
-                username,
-                result.get("电商价格管理系统已提交机制数"),
-                result.get("成本测算系统已提交审批数"),
-                result.get("TOB销售价格管理系统已提交审批数"));
-
+        log.info("用户{}首页数据获取完成", username);
         return result;
     }
+
 
     @Override
     public List<ApprovalProcessVo> getNewProgress(String instanceCode) {
