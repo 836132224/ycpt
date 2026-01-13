@@ -150,6 +150,7 @@ public class WfTaskServiceImpl extends FlowServiceFactory implements IWfTaskServ
         taskBo.getVariables().put("approvalNo", runtimeService.getVariable(taskBo.getProcInsId(), "approvalNo"));
         taskBo.getVariables().put("productName", runtimeService.getVariable(taskBo.getProcInsId(), "productName"));
         taskBo.getVariables().put("submitTime", runtimeService.getVariable(taskBo.getProcInsId(), "submitTime"));
+        taskBo.getVariables().put("pcUrl", runtimeService.getVariable(taskBo.getProcInsId(), "pcUrl"));
     }
 
     /**
@@ -208,8 +209,7 @@ public class WfTaskServiceImpl extends FlowServiceFactory implements IWfTaskServ
         instanceDTO.setStatus(status);
         instanceDTO.setInstanceId(task.getProcessInstanceId());
         instanceDTO.setStartTime(System.currentTimeMillis());
-        //TODO 跳转地址内容根据用户角色展示
-        instanceDTO.setPcUrl("https://applink.feishu.cn/client/mini_program/open?mode=appCenter&appId=cli_9c90fc38e07a9101&path=pc/pages/detail?id=1234");
+        instanceDTO.setPcUrl(taskBo.getVariables().get("pcUrl").toString());
         instanceDTO.setEndTime(System.currentTimeMillis());
         instanceDTO.setTaskNodes(taskNodes);
         instanceDTO.setCcUsers(ccUsers);
