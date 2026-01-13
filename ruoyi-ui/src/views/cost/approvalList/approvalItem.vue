@@ -2,7 +2,7 @@
 
   <div style="padding-bottom: 20px">
     <ApprovalDetails v-model:approvalInfo="mainItemInfo" v-model:pageType="route.query.pageType"
-      ref="approvalDetailsRef" @transmit="handleTransmit">
+      ref="approvalDetailsRef" @transmit="handleTransmit" @reLoad="getInfo">
       <template #approvalDetails>
         <div style="max-height: 80vh;overflow-y: auto;overflow-x: hidden;" v-loading="loading">
           <el-row :gutter="20">
@@ -125,26 +125,25 @@
                     <template #default="scope">
                       <div v-if="scope.row.name == '确认配方'">
                         是否确认：
-                        <el-button type="primary" link @click="handleConfirmFormula(mainItem, index)"
-                          v-if="mainItemInfo.flag == 0 && scope.row.userId.includes(userStore.id)"
-                          v-hasPermi="['cost:formula:mainItemInfo']">未确认</el-button>
+                        <el-button type="primary" link @click="handleConfirmFormula(mainItem, scope.row, index)"
+                          v-if="mainItemInfo.flag == '0' && scope.row.userId.includes(userStore.id)"
+                          v-hasPermi="['cost:formula:mainItemInfo']">
+                          {{ scope.row.status == '0' ? '是' : scope.row.status == 1 ? '否' : '未确认' }}
+                        </el-button>
                         <span v-else>
-                          {{ mainItem.recipeStatus == 0 ? '是' : mainItem.recipeStatus == 1 ? '否' :
-                            '未确认' }}
+                          {{ scope.row.status == '0' ? '是' : scope.row.status == 1 ? '否' : '未确认' }}
                         </span>
                       </div>
                       <div type="primary" link v-if="scope.row.name == '工时上报'">
                         是否上报：
-                        <el-button type="primary" link @click="handleProductionHours(mainItem, index)"
+                        <el-button type="primary" link @click="handleProductionHours(mainItem, scope.row, index)"
                           v-if="mainItemInfo.flag == 0 && scope.row.userId.includes(userStore.id)"
                           v-hasPermi="['cost:productionhours:mainItemInfo']">
-                          {{ mainItem.productionHoursStatus == 0 ? '是' : mainItem.productionHoursStatus == 1 ? '否' :
-                            '未上报' }}
+                          {{ scope.row.status == '0' ? '是' : scope.row.status == 1 ? '否' : '未上报' }}
                         </el-button>
                         <span v-else>
                           <span>
-                            {{ mainItem.productionHoursStatus == 0 ? '是' : mainItem.productionHoursStatus == 1 ? '否' :
-                              '未上报' }}
+                            {{ scope.row.status == '0' ? '是' : scope.row.status == 1 ? '否' : '未上报' }}
                           </span>
                         </span>
                       </div>
@@ -205,7 +204,7 @@
       </div>
     </el-dialog>
     <el-dialog v-model="openFormula" title="确认配方" :before-close="handleCloseT" append-to-body draggable destroy-on-close
-      width="80%">
+      width="50%">
       <el-form :model="formItem" ref="formItemRef" :rules="rules">
         <el-form-item label="是否确认" prop="recipeStatus">
           <el-radio-group v-model="formItem.recipeStatus" class="ml-4">
@@ -222,7 +221,7 @@
       </div>
     </el-dialog>
     <el-dialog v-model="openProductionHours" title="工时上报" :before-close="handleCloseT" append-to-body draggable
-      destroy-on-close width="80%">
+      destroy-on-close width="50%">
       <el-form :model="formItem" ref="formItemRef" :rules="rules">
         <el-form-item label="是否上报" prop="productionHoursStatus">
           <el-radio-group v-model="formItem.productionHoursStatus">
@@ -312,14 +311,6 @@ const formColumns = ref([
 const selection = ref(null);
 const currentIndex = ref(null);
 const currentInfoIndex = ref(null);
-const tableData = [
-  { date: '确认配方', name: '李伟萌', recipeStatus: null, recipeResion: null, },
-  { date: '确认配方', name: '张静', recipeStatus: null, recipeResion: null, },
-  { date: '工时上报', name: '何薇', productionHoursStatus: null, },
-  { date: '内包材报价', name: '惠广义', },
-  { date: '外包材报价', name: '曹林超', },
-  { date: '结果测算', name: '刘欢', },
-]
 const resultpriceInfo = ref({
   open: false,
   id: null,
@@ -460,10 +451,11 @@ function handleConfirm () {
   mainItemInfo.value.costEstimationApprovalDetailsList[currentIndex.value].def2 = Number((selection.value.packagingCostRatio * 100).toFixed(2));
   tableVisible.value = false;
 }
-function handleConfirmFormula (row, index) {
+function handleConfirmFormula (row, item, index) {
   openFormula.value = true
   formItem.value = row
-
+  formItem.value.recipeStatus = item.status
+  formItem.value.recipeResion = item.remark
 }
 function submitFormula () {
   proxy.$refs['formItemRef'].validate((valid) => {
@@ -486,9 +478,10 @@ function submitFormula () {
     }
   })
 }
-function handleProductionHours (row, index) {
+function handleProductionHours (row, item, index) {
   openProductionHours.value = true
   formItem.value = row
+  formItem.value.productionHoursStatus = item.status
 }
 function submitProductionHours () {
   proxy.$refs['formItemRef'].validate((valid) => {
@@ -687,16 +680,20 @@ async function handleTransmit (type) {
           console.log(mainItemInfo.value);
           approvalDetailsRef.value?.handleSubmit(type)
           setTimeout(() => {
-            getInfo();
+            if (type == 'pass') {
+              getInfo();
+            }
           }, 500);
         })
       }
     }
     // 配方确认
     if (userStore.permissions.includes('cost:formula:mainItemInfo')) {
-      const allProductChecked = mainItemInfo.value.costEstimationApprovalDetailsList.filter(item =>
-        item.recipeStatus != 0 && (item.recipeStatus == null || item.recipeStatus === '' || (item.recipeStatus == 1 && (!item.recipeResion || item.recipeResion.trim() === '')))
-      );
+      const allProductChecked = mainItemInfo.value.costEstimationApprovalDetailsList.filter(item => {
+        return item.approvalArray.some(approval => {
+          return approval.name === '配方确认' && approval.status != 0 && (approval.status == null || approval.status == '' || (approval.status == 1 && (!approval.remark || approval.remark.trim() === '')));
+        });
+      });
       if (allProductChecked && allProductChecked.length > 0) {
         const productNames = allProductChecked.map((item) => item.productName).join("、");
         proxy.$message.error(`请检查 【${productNames}】 配方是否确认`);
@@ -704,7 +701,9 @@ async function handleTransmit (type) {
       }
       approvalDetailsRef.value?.handleSubmit(type)
       setTimeout(() => {
-        getInfo();
+        if (type == 'pass') {
+          getInfo();
+        }
       }, 500);
     }
     // 生产工时是否上报
@@ -719,7 +718,9 @@ async function handleTransmit (type) {
       }
       approvalDetailsRef.value?.handleSubmit(type)
       setTimeout(() => {
-        getInfo();
+        if (type == 'pass') {
+          getInfo();
+        }
       }, 500);
     }
     // 内包材
@@ -757,7 +758,9 @@ async function handleTransmit (type) {
       }
       approvalDetailsRef.value?.handleSubmit(type)
       setTimeout(() => {
-        getInfo();
+        if (type == 'pass') {
+          getInfo();
+        }
       }, 500);
     }
     // 外包材
@@ -793,7 +796,9 @@ async function handleTransmit (type) {
       }
       approvalDetailsRef.value?.handleSubmit(type)
       setTimeout(() => {
-        getInfo();
+        if (type == 'pass') {
+          getInfo();
+        }
       }, 500);
 
     }
@@ -811,7 +816,9 @@ async function handleTransmit (type) {
 
       approvalDetailsRef.value?.handleSubmit(type)
       setTimeout(() => {
-        getInfo();
+        if (type == 'pass') {
+          getInfo();
+        }
       }, 500);
     }
   }
@@ -839,7 +846,9 @@ async function handleTransmit (type) {
           console.log(mainItemInfo.value);
           approvalDetailsRef.value?.handleSubmit(type)
           setTimeout(() => {
-            getInfo();
+            if (type == 'pass') {
+              getInfo();
+            }
           }, 500);
         })
       }

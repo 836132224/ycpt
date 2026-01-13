@@ -11,12 +11,12 @@
           <el-col>
             <el-tabs v-model="activeName" type="card" class="demo-tabs">
               <el-tab-pane label="操作" name="first" v-if="approvalInfo.flag == 0">
-                <el-form :model="approvalForm" label-width="auto">
+                <el-form :model="approvalForm" label-width="auto" ref="approvalFormRef">
                   <el-form-item label="审批意见">
                     <el-input v-model="approvalForm.comment" type="textarea" :autosize="{ minRows: 5, maxRows: 5 }" />
                   </el-form-item>
                   <el-form-item label="抄送人" style="min-height: 5vh;max-height: 10vh; margin: 10px 0;overflow-y: auto;">
-                    <el-button type="primary" icon="Plus" circle @click="handleTransmit('copy')"
+                    <el-button type="primary" icon="Plus" circle @click="handleOpenUser('copy')"
                       style="margin: 10px;" />
                     <el-tag :key="index" v-for="(item, index) in approvalForm.copyUser" closable
                       @close="handleClose('copy', item)" style="margin-right: 10px;margin-bottom: 10px;">
@@ -24,7 +24,7 @@
                     </el-tag>
                   </el-form-item>
                   <el-form-item label="指定审批人" style="min-height: 5vh;max-height: 10vh; overflow-y: auto;">
-                    <el-button type="primary" icon="Plus" circle @click="handleTransmit('next')"
+                    <el-button type="primary" icon="Plus" circle @click="handleOpenUser('next')"
                       style="margin: 10px;" />
                     <el-tag :key="index" v-for="(item, index) in approvalForm.nextUser" closable
                       @close="handleClose('next', item)" style="margin-right: 10px;margin-bottom: 10px;">
@@ -129,8 +129,7 @@
       <template #footer>
         <div class="dialog-footer">
           <el-button @click="rejectVisible = false">取消</el-button>
-          <el-button type="primary" @click="handleRejectBtn" :loading="loadingSubmit"
-            v-hasPermi="['cost:managerment:mainItemInfo']">确认</el-button>
+          <el-button type="primary" @click="handleRejectBtn" :loading="loadingSubmit">确认</el-button>
         </div>
       </template>
     </el-dialog>
@@ -145,11 +144,12 @@ import { completeForm, rejectForm, revokeProcess, delegateForm, transferForm, re
 import { listUser } from "@/api/system/user";
 import useAppStore from '@/store/modules/app'
 import { watch } from "vue"
+import { fa } from "element-plus/es/locales.mjs";
 const { proxy } = getCurrentInstance()
 const appStore = useAppStore()
 // const pageType = defineModel('pageType', { type: String, default: () => ('approval') });
 // const approvalInfo = defineModel('approvalInfo', { type: Object, default: () => ({}) });
-const emit = defineEmits(['transmit'])
+const emit = defineEmits(['transmit', 'reLoad'])
 const openDialog = ref(false)
 const currentList = ref([])
 // const activeName = ref('first')
@@ -226,6 +226,18 @@ function getApprovalList (formVal) {
     }
   })
 }
+function reset () {
+  approvalForm.value = {
+    nextUser: [],
+    copyUser: [],
+    plusUser: [],
+    transferUser: [],
+    comment: '',
+    targetKey: "",
+    vars: "",
+  };
+  proxy.resetForm("approvalFormRef");
+}
 function selectionChange (data) {
   if (dateType.value === "copy") {
     currentList.value = data
@@ -235,27 +247,17 @@ function selectionChange (data) {
   }
 }
 function confirmBtn () {
+  // const existingIds = new Set(approvalForm.value.nextUser.map(user => user.userId));
+  // const uniqueUsers = currentList.value.filter(user => !existingIds.has(user.userId));
+  // approvalForm.value.nextUser = approvalForm.value.nextUser.concat(uniqueUsers);
   if (dateType.value === "next") {
-    // const existingIds = new Set(approvalForm.value.nextUser.map(user => user.userId));
-    // const uniqueUsers = currentList.value.filter(user => !existingIds.has(user.userId));
-    // approvalForm.value.nextUser = approvalForm.value.nextUser.concat(uniqueUsers);
     approvalForm.value.nextUser = currentList.value
   } else if (dateType.value === "copy") {
     const existingIds = new Set(approvalForm.value.copyUser.map(user => user.userId));
     const uniqueUsers = currentList.value.filter(user => !existingIds.has(user.userId));
     approvalForm.value.copyUser = approvalForm.value.copyUser.concat(uniqueUsers);
   } else if (dateType.value === "plus") {
-    // const existingIds = new Set(approvalForm.value.plusUser.map(user => user.userId));
-    // const uniqueUsers = currentList.value.filter(user => !existingIds.has(user.userId));
-    // approvalForm.value.plusUser = approvalForm.value.plusUser.concat(uniqueUsers);
     approvalForm.value.plusUser = currentList.value
-  } else if (dateType.value === "transfer") {
-    // const existingIds = new Set(approvalForm.value.transferUser.map(user => user.userId));
-    // const uniqueUsers = currentList.value.filter(user => !existingIds.has(user.userId));
-    // approvalForm.value.transferUser = approvalForm.value.transferUser.concat(uniqueUsers);
-    approvalForm.value.transferUser = currentList.value
-  }
-  if (dateType.value === "plus") {
     const queryParams = {
       comment: approvalForm.value.comment,
       copyUserIds: approvalForm.value.copyUser.length ? approvalForm.value.copyUser.map(user => user.userId).join(',') : '',
@@ -269,8 +271,11 @@ function confirmBtn () {
     delegateForm(queryParams).then(res => {
       proxy.$message.success(res.msg);
       openDialog.value = false;
+      reset()
+      emit('reLoad')
     })
   } else if (dateType.value === "transfer") {
+    approvalForm.value.transferUser = currentList.value
     const queryParams = {
       comment: approvalForm.value.comment,
       copyUserIds: approvalForm.value.copyUser.length ? approvalForm.value.copyUser.map(user => user.userId).join(',') : '',
@@ -284,9 +289,10 @@ function confirmBtn () {
     transferForm(queryParams).then(res => {
       proxy.$message.success(res.msg);
       openDialog.value = false;
+      reset()
+      emit('reLoad')
     })
   }
-  openDialog.value = false
 }
 function handleClose (type, item) {
   if (type === 'next') {
@@ -313,6 +319,8 @@ function confirmReturnBtn () {
   }
   returnForm(queryParams).then(res => {
     proxy.$message.success(res.msg);
+    reset()
+    emit('reLoad')
   }).finally(() => {
     openReturnDialog.value = false;
   })
@@ -336,6 +344,7 @@ function handleComplete () {
           message: '通过成功',
           type: 'success'
         })
+        reset()
       }, 500)
     }
   })
@@ -353,7 +362,7 @@ function handleReturn () {
   console.log(queryParams);
   returnList(queryParams).then(res => {
     returnTaskList.value = res.data;
-    taskForm.values = null;
+    // taskForm.values = null;
     openReturnDialog.value = true;
   })
 }
@@ -380,6 +389,9 @@ function handleRejectBtn () {
           message: '拒绝成功',
           type: 'success'
         })
+        reset()
+        rejectVisible.value = false
+        emit('reLoad')
       }, 500)
     }
   }).finally(() => {
@@ -408,12 +420,6 @@ function handleSubmit (type) {
     case 'plus':
       handleOpenUser(type)
       break;
-    case 'copy':
-      handleOpenUser(type)
-      break;
-    case 'next':
-      handleOpenUser(type)
-      break;
     default:
       break;
   }
@@ -421,7 +427,6 @@ function handleSubmit (type) {
 
 
 defineExpose({
-  handleComplete,
   handleSubmit,
   getApprovalList
 })
