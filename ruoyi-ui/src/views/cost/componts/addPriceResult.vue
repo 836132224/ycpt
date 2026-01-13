@@ -7,7 +7,7 @@
         <el-row :gutter="10">
           <el-col :span="12">
             <el-form-item label="零售价" prop="msrp">
-              <el-input v-model="formModel.msrp" placeholder="请输入零售价" />
+              <el-input v-model="formModel.msrp" placeholder="请输入零售价" :disabled="resultpriceInfo.disabled" />
             </el-form-item>
           </el-col>
           <el-col :span="12">
@@ -17,17 +17,20 @@
           </el-col>
           <el-col :span="12">
             <el-form-item label="原料成本" prop="rawMaterialCost">
-              <el-input v-model="formModel.rawMaterialCost" placeholder="请输入原料成本" />
+              <el-input v-model="formModel.rawMaterialCost" placeholder="请输入原料成本"
+                :disabled="resultpriceInfo.disabled" />
             </el-form-item>
           </el-col>
           <el-col :span="12">
             <el-form-item label="内包材成本" prop="inPackMaterialCost">
-              <el-input v-model="formModel.inPackMaterialCost" placeholder="请输入内包材成本" />
+              <el-input v-model="formModel.inPackMaterialCost" placeholder="请输入内包材成本"
+                :disabled="resultpriceInfo.disabled" />
             </el-form-item>
           </el-col>
           <el-col :span="12">
             <el-form-item label="外包材成本" prop="outPackMaterialCost">
-              <el-input v-model="formModel.outPackMaterialCost" placeholder="请输入外包材成本" />
+              <el-input v-model="formModel.outPackMaterialCost" placeholder="请输入外包材成本"
+                :disabled="resultpriceInfo.disabled" />
             </el-form-item>
           </el-col>
           <el-col :span="12">
@@ -37,12 +40,13 @@
           </el-col>
           <el-col :span="12">
             <el-form-item label="直接人工" prop="directLabor">
-              <el-input v-model="formModel.directLabor" placeholder="请输入直接人工" />
+              <el-input v-model="formModel.directLabor" placeholder="请输入直接人工" :disabled="resultpriceInfo.disabled" />
             </el-form-item>
           </el-col>
           <el-col :span="12">
             <el-form-item label="制造费用" prop="manufacturingCost">
-              <el-input v-model="formModel.manufacturingCost" placeholder="请输入制造费用" />
+              <el-input v-model="formModel.manufacturingCost" placeholder="请输入制造费用"
+                :disabled="resultpriceInfo.disabled" />
             </el-form-item>
           </el-col>
           <el-col :span="12">
@@ -108,8 +112,8 @@
       </el-form>
       <template #footer>
         <div class="dialog-footer">
-          <el-button type="primary" @click="submitForm">确 定</el-button>
-          <el-button @click="cancel">取 消</el-button>
+          <el-button type="primary" @click="submitForm" :disabled="resultpriceInfo.disabled">确 定</el-button>
+          <el-button @click="cancel" :disabled="resultpriceInfo.disabled">取 消</el-button>
         </div>
       </template>
     </el-dialog>

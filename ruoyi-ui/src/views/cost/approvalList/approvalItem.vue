@@ -118,7 +118,7 @@
                 </el-row>
 
                 <el-table :data="mainItem.approvalArray" style="width: 100%;margin-top: 10px;"
-                  v-if="mainItem.scene != 2 && mainItemInfo.flag == 0 && mainItem.approvalArray && mainItem.approvalArray.length > 0">
+                  v-if="mainItem.scene != 2 && mainItem.approvalArray && mainItem.approvalArray.length > 0">
                   <el-table-column prop="name" label="节点名称" />
                   <el-table-column prop="userName" label="审批人姓名" />
                   <el-table-column label="操作">
@@ -147,7 +147,7 @@
                           </span>
                         </span>
                       </div>
-                      <div type="primary" link v-if="scope.row.name == '内包材报价' && mainItemInfo.flag == 0">
+                      <div type="primary" link v-if="scope.row.name == '内包材报价'">
                         <el-button type="primary" link @click="handleAddInPackageQuote(mainItem)"
                           style="margin-top: 10px;"
                           v-hasPermi="['cost:inpackquotation:mainItemInfo']">新增内包材报价</el-button>
@@ -155,7 +155,7 @@
                           style="margin-top: 10px;"
                           v-hasPermi="['cost:inpackquotation:mainItemInfo']">查看内包材报价</el-button>
                       </div>
-                      <div type="primary" link v-if="scope.row.name == '外包材报价' && mainItemInfo.flag == 0">
+                      <div type="primary" link v-if="scope.row.name == '外包材报价'">
                         <el-button type="primary" link @click="handleAddOutPackageQuote(mainItem, index)"
                           style="margin-top: 10px;"
                           v-hasPermi="['cost:outpackquotation:mainItemInfo']">新增外包材报价</el-button>
@@ -164,7 +164,7 @@
                           v-hasPermi="['cost:outpackquotation:mainItemInfo']">查看外包材报价</el-button>
                       </div>
                       <div type="primary" link
-                        v-if="scope.row.name == '结果测算' && mainItemInfo.flag == 0 && scope.row.userId.includes(userStore.id)">
+                        v-if="scope.row.name == '结果测算' && scope.row.userId.includes(userStore.id)">
                         <el-button type="primary" link @click="handleEditResultPrice(mainItem, index)"
                           v-if="mainItem.calculationResult && mainItem.calculationResult.id"
                           v-hasPermi="['cost:costresult:mainItemInfo']">
@@ -628,6 +628,7 @@ function handleAddResultPrice (item, index) {
     title: '新增测算结果',
     msrp: item.msrp,
     msrpRange: item.msrpRange,
+    disabled: mainItemInfo.value.flag != '0'
   }
 }
 function handleEditResultPrice (item, index) {
@@ -638,6 +639,7 @@ function handleEditResultPrice (item, index) {
     title: '编辑测算结果',
     msrp: item.msrp,
     msrpRange: item.msrpRange,
+    disabled: mainItemInfo.value.flag != '0'
   }
 }
 async function handleTransmit (type) {
