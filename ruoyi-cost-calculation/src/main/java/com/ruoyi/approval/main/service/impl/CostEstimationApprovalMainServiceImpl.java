@@ -30,6 +30,7 @@ import com.ruoyi.common.core.domain.BaseEntity;
 import com.ruoyi.common.core.domain.entity.SysRole;
 import com.ruoyi.common.core.domain.entity.SysUser;
 import com.ruoyi.common.core.domain.model.LoginUser;
+import com.ruoyi.common.core.redis.RedisCache;
 import com.ruoyi.common.exception.FeishuApiException;
 import com.ruoyi.common.flowable.dto.BotMessageDTO;
 import com.ruoyi.common.flowable.dto.InstanceDTO;
@@ -83,6 +84,7 @@ import javax.annotation.Resource;
 import java.io.ByteArrayInputStream;
 import java.math.BigDecimal;
 import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.text.SimpleDateFormat;
 import java.time.LocalDateTime;
 import java.util.*;
@@ -180,6 +182,9 @@ public class CostEstimationApprovalMainServiceImpl extends FlowServiceFactory im
 
     @Resource
     private FeishulApprovalUtil feishulApprovalUtil;
+
+    @Autowired
+    private RedisCache redisCache;
 
     // 缓存流程节点信息，避免重复解析BPMN
     private final Map<String, List<Map<String, String>>> processNodeCache = new ConcurrentHashMap<>();
@@ -1308,20 +1313,21 @@ public class CostEstimationApprovalMainServiceImpl extends FlowServiceFactory im
         dto.setTaskNodes(taskNodes);
         feishulApprovalUtil.syncInstance(dto);
         //9、发送消息给第一个审批人
-        //sendTaskNotifications(instanceId);
+        sendTaskNotifications(main.getApprovalId(),url);
         //流程变量
         runtimeService.setVariable(main.getApprovalId(), "stratUserId", dto.getUserId());
         runtimeService.setVariable(main.getApprovalId(), "pcUrl", dto.getPcUrl());
         runtimeService.setVariable(main.getApprovalId(), "approvalNo", main.getApprovalNo());
         runtimeService.setVariable(main.getApprovalId(), "productName", main.getProductName());
         runtimeService.setVariable(main.getApprovalId(), "submitTime", submitTime);
+        runtimeService.setVariable(main.getApprovalId(), "uuid", IdUtil.fastSimpleUUID());
     }
 
 
     /**
      * 发送任务通知
      */
-    private void sendTaskNotifications(String processInstanceId) {
+    private void sendTaskNotifications(String processInstanceId,String pcUrl) {
         List<Task> tasks = taskService.createTaskQuery()
                 .processInstanceId(processInstanceId)
                 .active()
@@ -1335,7 +1341,7 @@ public class CostEstimationApprovalMainServiceImpl extends FlowServiceFactory im
                 messageDTO.setTitle(task.getName());
                 messageDTO.setContent("您有一个新的审批任务需要处理");
                 messageDTO.setStatus("待审批");
-                messageDTO.setTaskUrl("https://applink.feishu.cn/client/mini_program/open?mode=appCenter&appId=cli_9c90fc38e07a9101&path=pc/pages/detail?id=1234");
+                messageDTO.setTaskUrl(pcUrl);
 
                 feishulApprovalUtil.sendBotMessage(messageDTO);
             }
@@ -2000,36 +2006,19 @@ public class CostEstimationApprovalMainServiceImpl extends FlowServiceFactory im
 
     public String generateFeishuOAuthUrl2(String approvalNo) {
         try {
-            String userId = SecurityUtils.getUserId();
-            SysUser user = sysUserMapper.selectUserById(userId);
-            LoginUser loginUser = new LoginUser();
-            loginUser.setUser(user);
-            loginUser.setDeptId(user.getDeptId());
-            loginUser.setUserId(user.getUserId());
-            loginUser.setPermissions(permissionService.getMenuPermission(user));
-            String token = tokenService.createToken(loginUser);
-
             String appId = feishuConfig.getAppId();
-
-            // 1. 首先构建基础的OAuth URL
-            String baseOAuthUrl = String.format(
-                    "https://open.feishu.cn/open-apis/authen/v1/authorize?app_id=%s&redirect_uri=%s",
-                    appId,
+            // 构建重定向URL（双层编码确保飞书URL安全）
+            String targetUrl = String.format(
+                    "https://applink.feishu.cn/client/web_url/open?app_id=" + appId + "&url=%s",
                     URLEncoder.encode(
-                            String.format("https://pricetest.xajuzi.com/prod-api/approval/main/openPc?approvalNo=%s",
-                                    approvalNo),
-                            "UTF-8"
+                            String.format(
+                                    "https://pricetest.xajuzi.com/cost/approval-item/approval/%s",
+                                    approvalNo
+                            ),
+                            StandardCharsets.UTF_8.toString()
                     )
             );
-
-            // 2. 使用applink包装OAuth URL
-            String appLinkUrl = String.format(
-                    "https://applink.feishu.cn/client/web_url/open?app_id=%s&url=%s",
-                    appId,
-                    URLEncoder.encode(baseOAuthUrl, "UTF-8")
-            );
-
-            return appLinkUrl;
+            return targetUrl;
         } catch (Exception e) {
             log.error("生成飞书授权链接失败", e);
             return null;
@@ -4556,9 +4545,6 @@ public class CostEstimationApprovalMainServiceImpl extends FlowServiceFactory im
         List<Map<String, String>> processList = getProcessNodeList();
         JSONArray array = new JSONArray();
 
-        // 获取当前明细的工时和配方状态
-        Map<String, String> statusMap = getProcessStatus(detail);
-
         processList.stream()
                 .filter(map -> StringUtils.isNotBlank(getAssignee(map)))
                 .forEach(map -> {
@@ -4567,9 +4553,11 @@ public class CostEstimationApprovalMainServiceImpl extends FlowServiceFactory im
 
                     JSONObject jsonObj = new JSONObject();
                     jsonObj.put("name", nodeName);
-                    jsonObj.put("status", getNodeStatus(map.get("taskId"), detail.getSubject(), statusMap));
                     String assignee = getAssignee(map);
                     jsonObj.put("userId", assignee);
+                    Map<String, String> statusMap = getProcessStatus(detail, map.get("taskId"), assignee);
+                    jsonObj.put("status", statusMap.get("status"));
+                    jsonObj.put("remark", statusMap.get("remark"));
                     StringJoiner joiner = new StringJoiner(",");
                     for (String userId : assignee.split(",")) {
                         joiner.add(userMap.get(userId));
@@ -4686,21 +4674,35 @@ public class CostEstimationApprovalMainServiceImpl extends FlowServiceFactory im
     /**
      * 获取工时和配方状态
      */
-    private Map<String, String> getProcessStatus(CostEstimationApprovalDetails detail) {
+    private Map<String, String> getProcessStatus(CostEstimationApprovalDetails detail,String taskId,String assignee) {
         Map<String, String> statusMap = new HashMap<>();
-        statusMap.put("gsStatus", "");
-        statusMap.put("pfStatus", "");
-
-        if (CollectionUtil.isNotEmpty(detail.getCostEstimationApprovalDetailsProcessList())) {
-            detail.getCostEstimationApprovalDetailsProcessList().forEach(process -> {
-                if ("0".equals(process.getType())) {
-                    statusMap.put("gsStatus", process.getStatus());
-                } else {
-                    statusMap.put("pfStatus", process.getStatus());
-                }
-            });
+        statusMap.put("status", "");
+        statusMap.put("remark", "");
+        if (CollectionUtil.isEmpty(detail.getCostEstimationApprovalDetailsProcessList())) {
+            return statusMap;
+        }
+        if (isFormulaTask(taskId, detail.getSubject())) {
+            findAndSetProcessStatus(detail, "1", assignee, statusMap);
+        } else if (isWorkHourTask(taskId, detail.getSubject())) {
+            findAndSetProcessStatus(detail, "0", assignee, statusMap);
         }
         return statusMap;
+    }
+
+    /**
+     * 查找并设置流程状态
+     */
+    private void findAndSetProcessStatus(CostEstimationApprovalDetails detail,
+                                         String processType, String assignee,
+                                         Map<String, String> statusMap) {
+        detail.getCostEstimationApprovalDetailsProcessList().stream()
+                .filter(process -> processType.equals(process.getType()))
+                .filter(process -> assignee.contains(process.getUserId()))
+                .findFirst()
+                .ifPresent(process -> {
+                    statusMap.put("status", process.getStatus());
+                    statusMap.put("remark", process.getRemark());
+                });
     }
 
     /**

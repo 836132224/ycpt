@@ -23,6 +23,7 @@ import com.ruoyi.common.core.domain.entity.SysRole;
 import com.ruoyi.common.core.domain.entity.SysUser;
 import com.ruoyi.common.core.domain.model.LoginUser;
 import com.ruoyi.common.core.page.TableDataInfo;
+import com.ruoyi.common.core.redis.RedisCache;
 import com.ruoyi.common.enums.BusinessType;
 import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.common.utils.poi.ExcelUtil;
@@ -90,6 +91,8 @@ public class CostEstimationApprovalMainController extends BaseController {
     @Autowired
     private ICostEstimationApprovalInstanceDetailsService detailsService;
 
+    @Autowired
+    private RedisCache redisCache;
     /**
      * 获取首页数据详情
      */
@@ -367,8 +370,7 @@ public class CostEstimationApprovalMainController extends BaseController {
 
     @GetMapping("/openPc")
     @Anonymous
-    public String openPc(@RequestParam("code") String code,
-                         @RequestParam("approvalNo") String approvalNo,
+    public String openPc(@RequestParam("approvalNo") String approvalNo,
                          HttpServletResponse response) throws IOException {
 
         // 禁用浏览器缓存
@@ -377,7 +379,7 @@ public class CostEstimationApprovalMainController extends BaseController {
         response.setDateHeader("Expires", 0);
 
         // 1. 使用 code 获取 access_token
-        String tenantAccessToken = feishuAuthService.getAccessToken(code);
+        /*String tenantAccessToken = feishuAuthService.getAccessToken(code);
         log.info("tenantAccessToken: {}", tenantAccessToken);
         // 2. 使用 access_token 获取当前用户 openId
         UserBasicInfo userInfo = feishuAuthService.getUserBasicInfo(tenantAccessToken);
@@ -388,21 +390,23 @@ public class CostEstimationApprovalMainController extends BaseController {
         SysUser user = sysUserService.selectUserByFeishuUserId(openId);
         LoginUser loginUser = new LoginUser();
         if (Objects.nonNull(user)) {
-            // 4. 将token返回给前端
             loginUser.setUser(user);
             loginUser.setDeptId(user.getDeptId());
             loginUser.setUserId(user.getUserId());
             loginUser.setPermissions(permissionService.getMenuPermission(user));
         }
+
         log.info("登录用户信息：{}", user);
+        // 4. 将token返回给前端
         String token = tokenService.createToken(loginUser);
+        redisCache.setCacheObject("feishu_auth",token);*/
         try {
             // 构建重定向URL（双层编码确保飞书URL安全）
             String targetUrl = String.format(
                     "https://applink.feishu.cn/client/web_url/open?app_id=" + config.getAppId() + "&url=%s",
                     URLEncoder.encode(
                             String.format(
-                                    "https://pricetest.xajuzi.com/cost/approval-item/cost/approval-item/approval/%s",
+                                    "https://pricetest.xajuzi.com/cost/approval-item/approval/%s",
                                     approvalNo
                             ),
                             StandardCharsets.UTF_8.toString()

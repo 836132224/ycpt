@@ -131,7 +131,7 @@ public class FeishulApprovalUtil {
             request.put("end_time", instanceDTO.getEndTime());
             request.put("update_time", System.currentTimeMillis());
             request.put("display_method", "BROWSER");
-            request.put("update_mode", "UPDATE");
+            request.put("update_mode", "REPLACE");
 
             // 审批实例链接信息
             JSONObject jsonObject = new JSONObject();
@@ -259,6 +259,7 @@ public class FeishulApprovalUtil {
             Map<String, Object> request = new HashMap<>();
             request.put("template_id", "1021");
             request.put("user_id", messageDTO.getUserId());
+            request.put("uuid", messageDTO.getUuid());
             request.put("custom_title", "@i18n@1");
             request.put("custom_content", "@i18n@2");
 

@@ -74,10 +74,10 @@
     </resultMap>
 
     <select id="selectCostEstimationApprovalDetailsProcessList" resultMap="CostEstimationApprovalDetailsProcessResult">
-        select approval_details_id, user_id, type, status, remark, user_name, nick_name, create_by, update_by,
+        select approval_details_id, user_id, type, status, remark, user_name, nick_name, create_by, create_time,update_by,
         update_time, del_flag, def1, def2, def3, def4, def5
         from cost_estimation_approval_details_process
-        where approval_details_id = #{detailId}
+        where approval_details_id = #{detailId} order by update_time desc
     </select>
 
     <select id="selectCostEstimationApprovalDetailsList" parameterType="CostEstimationApprovalDetails" resultMap="CostEstimationApprovalDetailsResult">
