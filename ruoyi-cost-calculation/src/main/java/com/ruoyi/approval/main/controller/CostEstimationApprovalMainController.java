@@ -399,7 +399,7 @@ public class CostEstimationApprovalMainController extends BaseController {
         try {
             // 构建重定向URL（双层编码确保飞书URL安全）
             String targetUrl = String.format(
-                    "https://applink.feishu.cn/client/mini_program/open?mode=appCenter&appId=" + config.getAppId() + "&url=%s",
+                    "https://applink.feishu.cn/client/web_url/open?app_id=" + config.getAppId() + "&url=%s",
                     URLEncoder.encode(
                             String.format(
                                     "https://pricetest.xajuzi.com/cost/approval-item/cost/approval-item/approval/%s",
