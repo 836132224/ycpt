@@ -35,8 +35,8 @@
           v-if="outerRow.approvalStatus != '4'">审批详情</el-button>
         <el-button link type="primary" @click="handleRevoke(outerRow)" v-hasPermi="['approval:main:edit']"
           v-if="outerRow.approvalStatus == '0' && outerRow.createBy == userStore.id">撤销</el-button>
-        <!-- <el-button link type="primary" @click="handleCopy(outerRow)" v-hasPermi="['approval:main:edit']"
-          v-if="outerRow.approvalStatus == '4'">复用</el-button> -->
+        <el-button link type="primary" @click="handleCopy(outerRow)" v-hasPermi="['approval:main:edit']"
+          v-if="outerRow.approvalStatus == '4'">复用</el-button>
       </template>
     </calculationTable>
   </div>

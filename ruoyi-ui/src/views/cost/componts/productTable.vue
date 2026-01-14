@@ -51,6 +51,7 @@ const { scene, subject } = proxy.useDict('scene', 'subject');
 const isDelete = defineModel('isDelete', { type: Boolean, default: true });
 const apiName = defineModel('apiName', { type: Function, default: () => { } });
 const height = defineModel('height', { type: String, default: '50vh' });
+const queryParamsInfo = defineModel('queryParamsInfo', { type: Object, default: () => { } });
 const loading = ref(true)
 const productList = ref([])
 const prevListVisible = ref(false)
@@ -101,6 +102,7 @@ const filteredColumns = computed(() => {
 watch(() => apiName.value, (newApi, oldVal) => {
   if (newApi) {
     console.log(newApi, 'sss');
+    queryParams.value = queryParamsInfo.value
     getProductList()
   }
 }, { deep: true, immediate: true })

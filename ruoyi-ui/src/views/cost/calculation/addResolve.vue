@@ -139,7 +139,7 @@
       <el-divider content-position="center">产品列表</el-divider>
       <div>
         <productTable @selection-change="handleSelectionProd" ref="productTableRef"
-          v-model:queryParams="productInfo.queryParams" :isDelete="false" v-model:apiName="apiName"
+          v-model:queryParamsInfo="productInfo.queryParams" :isDelete="false" v-model:apiName="apiName"
           @handleUpdate="handleUpdateProduct" @handleCopy="handleCopyProduct" v-model:height="height">
         </productTable>
         <div style="margin-top: 1vh;float: right;">
