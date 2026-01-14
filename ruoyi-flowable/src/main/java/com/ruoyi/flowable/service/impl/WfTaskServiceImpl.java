@@ -17,6 +17,7 @@ import com.ruoyi.flowable.common.constant.ProcessConstants;
 import com.ruoyi.flowable.common.constant.TaskConstants;
 import com.ruoyi.flowable.common.enums.FlowComment;
 import com.ruoyi.flowable.common.enums.ProcessStatus;
+import com.ruoyi.flowable.config.SaveExecutionCmd;
 import com.ruoyi.flowable.domain.WfCopy;
 import com.ruoyi.flowable.domain.WfCurrentTaskInfo;
 import com.ruoyi.flowable.domain.WfTaskBo;
@@ -32,14 +33,16 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.flowable.bpmn.constants.BpmnXMLConstants;
-import org.flowable.bpmn.model.BpmnModel;
-import org.flowable.bpmn.model.EndEvent;
-import org.flowable.bpmn.model.FlowElement;
-import org.flowable.bpmn.model.UserTask;
+import org.flowable.bpmn.model.*;
 import org.flowable.common.engine.api.FlowableException;
 import org.flowable.common.engine.api.FlowableObjectNotFoundException;
+import org.flowable.common.engine.impl.cfg.IdGenerator;
 import org.flowable.engine.history.HistoricActivityInstance;
 import org.flowable.engine.history.HistoricProcessInstance;
+import org.flowable.engine.impl.cfg.ProcessEngineConfigurationImpl;
+import org.flowable.engine.impl.persistence.entity.ExecutionEntity;
+import org.flowable.engine.impl.persistence.entity.ExecutionEntityImpl;
+import org.flowable.engine.impl.persistence.entity.ExecutionEntityManager;
 import org.flowable.engine.repository.ProcessDefinition;
 import org.flowable.engine.runtime.Execution;
 import org.flowable.engine.runtime.ProcessInstance;
@@ -80,6 +83,10 @@ public class WfTaskServiceImpl extends FlowServiceFactory implements IWfTaskServ
 
     @Value("${app.approvalCode}")
     private String approvalCode;
+
+    @Autowired
+    private ProcessEngineConfigurationImpl engineConfig;
+
 
     @Override
     @Transactional
@@ -461,12 +468,12 @@ public class WfTaskServiceImpl extends FlowServiceFactory implements IWfTaskServ
             throw new ServiceException("目标节点不存在，节点Key: " + bo.getTargetKey());
         }
 
-        // 验证节点可达性：从当前节点向前扫描，判断当前节点与目标节点是否属于串行关系
+       /* // 验证节点可达性：从当前节点向前扫描，判断当前节点与目标节点是否属于串行关系
         boolean isSequential = ModelUtils.isSequentialReachable(source, target, new HashSet<>());
         if (!isSequential) {
             throw new ServiceException("当前节点相对于目标节点，不属于串行关系，无法回退，当前节点: " +
                     task.getTaskDefinitionKey() + ", 目标节点: " + bo.getTargetKey());
-        }
+        }*/
 
         log.debug("流程结构验证通过，节点可达性验证通过");
     }
@@ -483,10 +490,32 @@ public class WfTaskServiceImpl extends FlowServiceFactory implements IWfTaskServ
                 .processDefinitionId(task.getProcessDefinitionId())
                 .singleResult();
         BpmnModel bpmnModel = repositoryService.getBpmnModel(processDefinition.getId());
+        // 检查目标节点的出节点是否为并行网关
+        FlowNode targetNode = (FlowNode) bpmnModel.getFlowElement(bo.getTargetKey());
+        boolean hasParallelGateway = checkHasParallelGateway(targetNode);
 
+        // 如果是并行网关，先补全执行记录
+        if (hasParallelGateway) {
+            handleParallelGatewayRollback(task, bo.getTargetKey(), bpmnModel);
+        }
+        //执行标准退回操作
+        moveTaskToTargetNode(bo, bpmnModel);
+
+        // 设置任务节点名称
+        bo.setTaskName(task.getName());
+        log.debug("已设置任务节点名称: {}", task.getName());
+
+        // 处理抄送用户
+        if (!this.makeCopy(bo)) {
+            log.warn("抄送任务处理失败，但退回操作已完成");
+        }
+    }
+
+
+    private void moveTaskToTargetNode(WfTaskBo bo, BpmnModel bpmnModel) {
         // 获取所有正常进行的任务
         List<Task> runTaskList = taskService.createTaskQuery()
-                .processInstanceId(task.getProcessInstanceId())
+                .processInstanceId(bo.getProcInsId())
                 .list();
         List<String> runTaskKeyList = runTaskList.stream()
                 .map(Task::getTaskDefinitionKey)
@@ -516,7 +545,7 @@ public class WfTaskServiceImpl extends FlowServiceFactory implements IWfTaskServ
         // 设置退回意见
         String comment = StringUtils.isNotBlank(bo.getComment()) ? bo.getComment() : "任务退回操作";
         for (String currentTaskId : currentTaskIds) {
-            taskService.addComment(currentTaskId, task.getProcessInstanceId(),
+            taskService.addComment(currentTaskId, bo.getProcInsId(),
                     FlowComment.REBACK.getType(), comment);
         }
         log.debug("已添加退回评论，评论内容: {}", comment);
@@ -525,7 +554,7 @@ public class WfTaskServiceImpl extends FlowServiceFactory implements IWfTaskServ
             // 执行退回操作：将当前任务回退到目标节点
             log.debug("执行退回操作，目标节点: {}, 需要退回的任务数量: {}", bo.getTargetKey(), currentIds.size());
             runtimeService.createChangeActivityStateBuilder()
-                    .processInstanceId(task.getProcessInstanceId())
+                    .processInstanceId(bo.getProcInsId())
                     .moveActivityIdsToSingleActivityId(currentIds, bo.getTargetKey())
                     .changeState();
             log.debug("退回操作执行成功");
@@ -535,15 +564,99 @@ public class WfTaskServiceImpl extends FlowServiceFactory implements IWfTaskServ
         } catch (FlowableException e) {
             throw new ServiceException("无法执行退回操作: " + e.getMessage());
         }
+    }
 
-        // 设置任务节点名称
-        bo.setTaskName(task.getName());
-        log.debug("已设置任务节点名称: {}", task.getName());
+    /**
+     * 检查是否连接并行网关
+     */
+    private boolean checkHasParallelGateway(FlowNode node) {
+        return node.getOutgoingFlows().stream()
+                .map(SequenceFlow::getTargetFlowElement)
+                .anyMatch(element -> element instanceof ParallelGateway);
+    }
 
-        // 处理抄送用户
-        if (!this.makeCopy(bo)) {
-            log.warn("抄送任务处理失败，但退回操作已完成");
+    /**
+     * 处理并行节点退回时的执行记录补全
+     */
+    public void handleParallelGatewayRollback(Task currentTask, String targetActivityId, BpmnModel bpmnModel) {
+        //  获取目标节点和出节点
+        FlowNode targetNode = (FlowNode) bpmnModel.getFlowElement(targetActivityId);
+        List<SequenceFlow> outgoingFlows = targetNode.getOutgoingFlows();
+
+        for (SequenceFlow flow : outgoingFlows) {
+            FlowElement targetElement = flow.getTargetFlowElement();
+            // 判断是否为并行网关
+            if (targetElement instanceof ParallelGateway) {
+                ParallelGateway parallelGateway = (ParallelGateway) targetElement;
+                handleParallelGatewayExecution(currentTask, parallelGateway, targetActivityId);
+                break;
+            }
         }
+    }
+
+    /**
+     * 处理并行网关执行记录
+     */
+    private void handleParallelGatewayExecution(Task currentTask,
+                                                ParallelGateway parallelGateway,
+                                                String rollbackNodeId) {
+        // 1. 获取并行网关的所有入节点
+        List<SequenceFlow> incomingFlows = parallelGateway.getIncomingFlows();
+        List<FlowNode> incomingNodes = new ArrayList<>();
+
+        for (SequenceFlow flow : incomingFlows) {
+            FlowElement sourceElement = flow.getSourceFlowElement();
+            if (sourceElement instanceof FlowNode) {
+                incomingNodes.add((FlowNode) sourceElement);
+            }
+        }
+
+        // 2. 查询当前已有的执行记录
+        List<Execution> existingExecutions = runtimeService.createExecutionQuery()
+                .processInstanceId(currentTask.getProcessInstanceId())
+                .activityId(parallelGateway.getId())
+                .list();
+
+        Set<String> existingActivityIds = existingExecutions.stream()
+                .map(Execution::getActivityId)
+                .collect(Collectors.toSet());
+
+        // 3. 为每个并行分支创建执行记录（除了回退的节点）
+        for (FlowNode incomingNode : incomingNodes) {
+            // 排除回退的节点本身
+            if (!incomingNode.getId().equals(rollbackNodeId)) {
+                // 检查是否已存在执行记录
+                boolean exists = existingActivityIds.contains(incomingNode.getId());
+
+                if (!exists) {
+                    // 创建新的执行记录
+                    saveExecution(currentTask,parallelGateway.getId());
+                }
+            }
+        }
+    }
+
+    /**
+     * 补act_ru_execution表数
+     */
+    void saveExecution(Task task,String id){
+        ExecutionEntityManager executionEntityManager=engineConfig.getExecutionEntityManager();
+        IdGenerator idGenerator = engineConfig.getIdGenerator();
+        ExecutionEntity execution = executionEntityManager.create();
+        execution.setId(idGenerator.getNextId());
+        execution.setProcessDefinitionId(task.getProcessDefinitionId());
+        execution.setParentId(task.getProcessInstanceId());
+        execution.setProcessInstanceId(task.getProcessInstanceId());
+        execution.setRootProcessInstanceId(task.getProcessInstanceId());
+        execution.setActive(false);
+        ((ExecutionEntityImpl) execution).setActivityId(id);
+        execution.setSuspensionState(1);
+        execution.setRevision(0);
+        execution.setStartTime(new Date());
+        execution.setTenantId(null);
+        ((ExecutionEntityImpl) execution).setIsScope(false);
+        ((ExecutionEntityImpl) execution).setCountEnabled(true);
+        managementService.executeCommand(new SaveExecutionCmd(execution,idGenerator));
     }
 
     /**

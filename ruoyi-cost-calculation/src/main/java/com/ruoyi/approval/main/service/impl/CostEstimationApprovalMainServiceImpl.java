@@ -55,7 +55,6 @@ import com.ruoyi.packprice.mapper.CostEstimationInPackPriceMapper;
 import com.ruoyi.packprice.mapper.CostEstimationOutPackPriceMapper;
 import com.ruoyi.pricecontract.domain.PriceContractApplicationMain;
 import com.ruoyi.pricecontract.mapper.PriceContractApplicationMainMapper;
-import com.ruoyi.pricemechanismfillingmain.domain.PriceMechanismFillingMain;
 import com.ruoyi.pricemechanismfillingmain.mapper.PriceMechanismActivityMapper;
 import com.ruoyi.pricemechanismfillingmain.mapper.PriceMechanismFillingMainMapper;
 import com.ruoyi.product.domain.CostEstimationProduct;
@@ -89,9 +88,9 @@ import java.nio.charset.StandardCharsets;
 import java.text.SimpleDateFormat;
 import java.time.LocalDateTime;
 import java.util.*;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Function;
-import java.util.concurrent.CompletableFuture;
 import java.util.stream.Collectors;
 
 import static com.ruoyi.common.utils.PageUtils.startPage;
@@ -1340,8 +1339,7 @@ public class CostEstimationApprovalMainServiceImpl extends FlowServiceFactory im
                 BotMessageDTO messageDTO = new BotMessageDTO();
                 messageDTO.setUserId(assignee);
                 messageDTO.setTitle(task.getName());
-                messageDTO.setContent("您有一个新的审批任务需要处理");
-                messageDTO.setStatus("待审批");
+                messageDTO.setContent("您有新的成本测算需求待处理，请点击审批按钮或至代办中心点击卡片跳转后台系统进行处理！");
                 messageDTO.setTaskUrl(pcUrl);
 
                 feishulApprovalUtil.sendBotMessage(messageDTO);
