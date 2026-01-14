@@ -39,21 +39,20 @@
                   <el-col :span="1.5" style="margin-bottom: 10px;">
                     <el-tooltip class="box-item" effect="customized" content="加签人审批完需要再次审批" placement="top">
                       <el-button type="primary" style="margin-left: 10px;"
-                        @click="handleTransmit('plus')">加签</el-button>
+                        @click="handleOpenUser('plus')">加签</el-button>
                     </el-tooltip>
                   </el-col>
                   <el-col :span="1.5" style="margin-bottom: 10px;">
                     <el-tooltip class="box-item" effect="customized" content="转办人审批完流转到下一个审批节点" placement="top">
                       <el-button type="success" style="margin-left: 10px;"
-                        @click="handleTransmit('transfer')">转办</el-button>
+                        @click="handleOpenUser('transfer')">转办</el-button>
                     </el-tooltip>
                   </el-col>
                   <el-col :span="1.5" style="margin-bottom: 10px;">
-                    <el-button type="warning" style="margin-left: 10px;"
-                      @click="handleTransmit('return')">退回</el-button>
+                    <el-button type="warning" style="margin-left: 10px;" @click="handleReturn('return')">退回</el-button>
                   </el-col>
                   <el-col :span="1.5" style="margin-bottom: 10px;">
-                    <el-button type="danger" style="margin-left: 10px;" @click="handleTransmit('reject')">拒绝</el-button>
+                    <el-button type="danger" style="margin-left: 10px;" @click="handleReject('reject')">拒绝</el-button>
                   </el-col>
                 </el-row>
               </el-tab-pane>
