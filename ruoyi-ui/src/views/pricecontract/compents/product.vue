@@ -158,7 +158,7 @@ const data = reactive({
         if (value > 0) {
           callback()
         } else {
-          if (form.value.productNature == 1) callback(new Error('请输入申请单位供货价'))
+          if (form.value.productNature == 1 && mainform.value.channel != '2') callback(new Error('请输入申请单位供货价'))
           else callback()
         }
       }, trigger: 'blur'
@@ -221,7 +221,7 @@ function reset () {
     originalSupplyPrice: null, // 原供货价
     originalSupplyDiscount: null, // 原供货折扣
     appliedSupplyPrice: 0, // 申请单位供货价
-    appliedSupplyDiscount: null, // 申请供货折扣
+    appliedSupplyDiscount: 0, // 申请供货折扣
   }
   proxy.resetForm("productRef");
   editForm.value.productNature = '1';
@@ -320,7 +320,7 @@ function handlePriceBlur () {
       console.log('计算出的折扣率:', form.value.appliedSupplyDiscount);
       return;
     }
-    form.value.appliedSupplyDiscount = null;
+    form.value.appliedSupplyDiscount = 0;
     return;
   }
   form.value.appliedSupplyDiscount = 0;
@@ -332,7 +332,7 @@ function handleDiscountBlur () {
     console.log('计算出的供货价:', form.value.appliedSupplyPrice);
     return;
   }
-  form.value.appliedSupplyPrice = null;
+  form.value.appliedSupplyPrice = 0;
   return;
 }
 defineExpose({
