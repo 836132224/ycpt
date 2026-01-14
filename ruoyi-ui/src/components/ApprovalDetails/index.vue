@@ -263,7 +263,7 @@ function confirmBtn () {
       nextUserIds: approvalForm.value.nextUser.length ? approvalForm.value.nextUser.map(user => user.userId).join(',') : '',
       procInsId: approvalForm.value.procInsId,
       targetKey: "",
-      usersId: approvalForm.value.plusUser.length ? approvalForm.value.plusUser.map(user => user.userId).join(',') : '',
+      userId: approvalForm.value.plusUser.length ? approvalForm.value.plusUser.map(user => user.userId).join(',') : '',
       taskId: approvalForm.value.taskId,
       vars: approvalForm.value.vars
     }
@@ -281,7 +281,7 @@ function confirmBtn () {
       nextUserIds: approvalForm.value.nextUser.length ? approvalForm.value.nextUser.map(user => user.userId).join(',') : '',
       procInsId: approvalForm.value.procInsId,
       targetKey: "",
-      usersId: approvalForm.value.transferUser.length ? approvalForm.value.transferUser.map(user => user.userId).join(',') : '',
+      userId: approvalForm.value.transferUser.length ? approvalForm.value.transferUser.map(user => user.userId).join(',') : '',
       taskId: approvalForm.value.taskId,
       vars: approvalForm.value.vars
     }
