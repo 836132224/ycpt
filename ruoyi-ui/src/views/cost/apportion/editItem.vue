@@ -11,10 +11,9 @@
         </el-col>
       </template>
     </el-row>
-       <!-- v-if="mainItemInfo?.costEstimationProductList?.[0].scene != 2" -->
+    <!-- v-if="mainItemInfo?.costEstimationProductList?.[0].scene != 2" -->
     <div style="text-align: right; padding-right: 30px" v-if="mainItemInfo.flag == '0' && isClick">
-      <el-button type="primary" @click="handleOpenSubmitDialog" v-hasPermi="['cost:yumi:mainItemInfo']"
-     >提交</el-button>
+      <el-button type="primary" @click="handleOpenSubmitDialog" v-hasPermi="['cost:yumi:mainItemInfo']">提交</el-button>
       <el-button type="primary" @click="handleOpenDialogResolve" v-hasPermi="['cost:managerment:mainItemInfo']"
         v-if="mainItemInfo?.costEstimationProductList?.[0].scene == 2">提交</el-button>
       <el-button type="danger" @click="handleOpenDialogReject" v-hasPermi="['cost:managerment:mainItemInfo']"
@@ -115,7 +114,8 @@
             </el-form-item>
           </el-col>
         </el-row>
-        <div style="text-align: right" v-hasPermi="['cost:yumi:mainItemInfo']" v-if="mainItemInfo?.costEstimationProductList?.[0].scene != 2">
+        <div style="text-align: right" v-hasPermi="['cost:yumi:mainItemInfo']"
+          v-if="mainItemInfo?.costEstimationProductList?.[0].scene != 2">
           <el-button type="primary" @click="handleTable(item, index)">历史成本参考</el-button>
         </div>
       </div>
@@ -220,6 +220,7 @@ const listColumns = ref([
   { label: "预计上市时间", prop: "expectedTime", formatter: (v) => parseTime(v, "{y}-{m}-{d}"), },
   { label: "包装结构图", prop: "costEstimationProductFileList", width: 100, formatter: (v) => (v.length > 0 ? "查看" : "-"), },
   { label: "测算场景", prop: "scene", formatter: (v) => scene.value.find((item) => item.value == v)?.label, },
+  { label: "产品备注", prop: "remark", formatter: (v) => v || "-", },
 ]);
 const tableProps = ref([
   { props: "productCategory", label: "产品品类", formatter: (v) => v },
@@ -278,7 +279,7 @@ function handleOpenSubmitDialog () {
   const arrestimatedCost = mainItemInfo.value.costEstimationProductList.filter((item) => (item.estimatedCost * 1) == 0);
   console.log(mainItemInfo.value?.costEstimationProductList?.[0].scene);
 
-  if(mainItemInfo.value?.costEstimationProductList?.[0].scene != 2){
+  if (mainItemInfo.value?.costEstimationProductList?.[0].scene != 2) {
     if (arrestimatedCost.length > 0) {
       const productNames = arrestimatedCost.map((item) => item.productName).join("、");
       proxy.$message.error(`请检查 【${productNames}】 预估成本,预估成本不为0`);

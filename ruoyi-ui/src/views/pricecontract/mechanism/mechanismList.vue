@@ -46,10 +46,17 @@
             </el-select>
           </el-form-item>
         </el-col>
-        <el-form-item>
+        <!-- <el-col :xs="24" :sm="12" :md="12" :lg="6" :xl="6">
+          <el-form-item label="机制审批结果" prop="mechainsmStatus" style="width: 100%;">
+            <el-select v-model="queryParams.mechainsmStatus" placeholder="请选择审批状态" clearable>
+              <el-option v-for="dict in mechainsmStatus" :key="dict.value" :label="dict.label" :value="dict.value" />
+            </el-select>
+          </el-form-item>
+        </el-col> -->
+        <div style="margin-left: auto;">
           <el-button type="primary" icon="Search" @click="handleQuery">搜索</el-button>
           <el-button icon="Refresh" @click="resetQuery">重置</el-button>
-        </el-form-item>
+        </div>
       </el-row>
     </el-form>
 
@@ -556,7 +563,7 @@ function objectSpanMethod ({ row, column, rowIndex, columnIndex }) {
       rowspan: spanArr.value[rowIndex].approveNoSpan,
       colspan: spanArr.value[rowIndex].approveNoSpan > 0 ? 1 : 0
     }
-  } else if (column.property === 'sonId') {
+  } else if (column.property === 'sonId' || column.property === 'mechainsmStatus') {
     return {
       rowspan: spanArr.value[rowIndex].sonIdSpan,
       colspan: spanArr.value[rowIndex].sonIdSpan > 0 ? 1 : 0

@@ -332,6 +332,7 @@ public class PriceContractApplicationGrandson extends BaseEntity
     private BigDecimal sonOriginalSupplyDiscount;
 
     /** 机制状态 （0-进行中，1-已通过，2-已拒绝） */
+    @Excel(name = "机制审批状态",readConverterExp = "0=进行中,1=已通过,2=已拒绝")
     private String mechainsmStatus;
 
 
