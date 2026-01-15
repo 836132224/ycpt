@@ -694,7 +694,6 @@ public class PriceContractApplicationMainController extends BaseController {
         String openId = sysUser.getFeishuUserId();
         boolean isAdmin = SecurityUtils.isAdmin(userId);
 
-
         //根据筛选条件查询其sonId
         List<Long> queryResult = priceContractApplicationGrandsonService.selectSonIdList(queryParam);
 
