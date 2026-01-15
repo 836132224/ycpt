@@ -53,10 +53,10 @@
             </el-select>
           </el-form-item>
         </el-col>
-        <el-form-item>
+        <div style="margin-left: auto;">
           <el-button type="primary" icon="Search" @click="handleQuery">搜索</el-button>
           <el-button icon="Refresh" @click="resetQuery">重置</el-button>
-        </el-form-item>
+        </div>
       </el-row>
     </el-form>
 
