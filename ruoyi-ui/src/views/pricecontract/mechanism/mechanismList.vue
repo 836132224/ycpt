@@ -46,13 +46,13 @@
             </el-select>
           </el-form-item>
         </el-col>
-        <el-col :xs="24" :sm="12" :md="12" :lg="6" :xl="6">
+        <!-- <el-col :xs="24" :sm="12" :md="12" :lg="6" :xl="6">
           <el-form-item label="机制审批结果" prop="mechainsmStatus" style="width: 100%;">
             <el-select v-model="queryParams.mechainsmStatus" placeholder="请选择审批状态" clearable>
               <el-option v-for="dict in mechainsmStatus" :key="dict.value" :label="dict.label" :value="dict.value" />
             </el-select>
           </el-form-item>
-        </el-col>
+        </el-col> -->
         <div style="margin-left: auto;">
           <el-button type="primary" icon="Search" @click="handleQuery">搜索</el-button>
           <el-button icon="Refresh" @click="resetQuery">重置</el-button>
