@@ -596,7 +596,16 @@ function handleSubmitForm (type) {
         const isTrue = rebateMethod.every(item => item.priceContractApplicationGrandsons.filter(child => child.productNature == '3').length > 0)
         console.log(isTrue);
         if (!isTrue) {
-          proxy.$modal.msgError('当返利方式选了“返货/返货返现”，产品详情表必须添加产品性质为“货返品”的产品！');
+          proxy.$modal.msgError('当返利方式选了“返货/返货返现”，必须添加产品性质为“货返品”的产品！');
+          return;
+        }
+      }
+      if (mainForm.value.channel == '1' || mainForm.value.channel == '3') {
+        const rebateMethod = mechanismList.value.filter(item => item.incentiveType == '2')
+        const isTrue = rebateMethod.every(item => item.priceContractApplicationGrandsons.filter(child => child.productNature == '2').length == 0)
+        console.log(isTrue);
+        if (isTrue) {
+          proxy.$modal.msgError('当配赠类型选了“指定品配赠”，必须添加产品性质为“赠品”的产品！');
           return;
         }
       }
