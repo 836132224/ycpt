@@ -344,6 +344,7 @@ function handleComplete () {
           type: 'success'
         })
         reset()
+        emit('reLoad')
       }, 500)
     }
   })

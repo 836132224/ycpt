@@ -39,7 +39,7 @@
                 <div v-if="mainItem.scene != 2" v-hasPermi="['cost:yumi:mainItemInfo']">
                   <el-row :gutter="20">
                     <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin-bottom: 10px;">
-                      <el-form-item label="预估成本" prop="def5">
+                      <el-form-item :label="mainItem.scene != 2 ? '预估成本' : '预估成本(开发阶段)'" prop="def5">
                         <div class="form-content">
                           <el-input type="number" v-model.trim="mainItem.def5" :min="1" style="width: 60%;"
                             :disabled="mainItemInfo.flag != 0">
@@ -681,11 +681,11 @@ async function handleTransmit (type) {
           proxy.$modal.msgSuccess("操作成功");
           console.log(mainItemInfo.value);
           approvalDetailsRef.value?.handleSubmit(type)
-          setTimeout(() => {
-            if (type == 'pass') {
-              getInfo();
-            }
-          }, 500);
+          // setTimeout(() => {
+          //   if (type == 'pass') {
+          //     getInfo();
+          //   }
+          // }, 500);
         })
       }
     }
@@ -693,7 +693,7 @@ async function handleTransmit (type) {
     if (userStore.permissions.includes('cost:formula:mainItemInfo')) {
       const allProductChecked = mainItemInfo.value.costEstimationApprovalDetailsList.filter(item => {
         return item.approvalArray.some(approval => {
-          return approval.name === '配方确认' && approval.status != 0 && (approval.status == null || approval.status == '' || (approval.status == 1 && (!approval.remark || approval.remark.trim() === '')));
+          return approval.name === '配方确认' && approval.status != 0 && (approval.status == null || approval.status == '' || (approval.status == 1 && (!approval.remark || approval.remark.trim() == '')));
         });
       });
       if (allProductChecked && allProductChecked.length > 0) {
@@ -702,11 +702,11 @@ async function handleTransmit (type) {
         return;
       }
       approvalDetailsRef.value?.handleSubmit(type)
-      setTimeout(() => {
-        if (type == 'pass') {
-          getInfo();
-        }
-      }, 500);
+      // setTimeout(() => {
+      //   if (type == 'pass') {
+      //     getInfo();
+      //   }
+      // }, 500);
     }
     // 生产工时是否上报
     if (userStore.permissions.includes('cost:productionhours:mainItemInfo')) {
@@ -719,11 +719,11 @@ async function handleTransmit (type) {
         return;
       }
       approvalDetailsRef.value?.handleSubmit(type)
-      setTimeout(() => {
-        if (type == 'pass') {
-          getInfo();
-        }
-      }, 500);
+      // setTimeout(() => {
+      //   if (type == 'pass') {
+      //     getInfo();
+      //   }
+      // }, 500);
     }
     // 内包材
     if (userStore.permissions.includes('cost:inpackquotation:mainItemInfo')) {
@@ -759,11 +759,11 @@ async function handleTransmit (type) {
         proxy.$modal.msgError(`请检查【${productNames}】内包材报价是否提交`);
       }
       approvalDetailsRef.value?.handleSubmit(type)
-      setTimeout(() => {
-        if (type == 'pass') {
-          getInfo();
-        }
-      }, 500);
+      // setTimeout(() => {
+      //   if (type == 'pass') {
+      //     getInfo();
+      //   }
+      // }, 500);
     }
     // 外包材
     if (userStore.permissions.includes('cost:outpackquotation:mainItemInfo')) {
@@ -797,11 +797,11 @@ async function handleTransmit (type) {
         proxy.$modal.msgError(`请检查【${productNames}】外包材报价是否提交`);
       }
       approvalDetailsRef.value?.handleSubmit(type)
-      setTimeout(() => {
-        if (type == 'pass') {
-          getInfo();
-        }
-      }, 500);
+      // setTimeout(() => {
+      //   if (type == 'pass') {
+      //     getInfo();
+      //   }
+      // }, 500);
 
     }
     // 测算结果
@@ -817,11 +817,11 @@ async function handleTransmit (type) {
       }
 
       approvalDetailsRef.value?.handleSubmit(type)
-      setTimeout(() => {
-        if (type == 'pass') {
-          getInfo();
-        }
-      }, 500);
+      // setTimeout(() => {
+      //   if (type == 'pass') {
+      //     getInfo();
+      //   }
+      // }, 500);
     }
   }
   // 赵永霞
@@ -847,11 +847,11 @@ async function handleTransmit (type) {
           proxy.$modal.msgSuccess("操作成功");
           console.log(mainItemInfo.value);
           approvalDetailsRef.value?.handleSubmit(type)
-          setTimeout(() => {
-            if (type == 'pass') {
-              getInfo();
-            }
-          }, 500);
+          // setTimeout(() => {
+          //   if (type == 'pass') {
+          //     getInfo();
+          //   }
+          // }, 500);
         })
       }
     }
