@@ -327,6 +327,11 @@ const finalJudgmentResult = [
   { value: '3', label: '已取消', color: 'warning' },
   { value: '4', label: '已删除', color: 'danger' },
 ]
+const mechainsmStatus = [
+  { value: '0', label: '进行中', color: 'primary' },
+  { value: '1', label: '已通过', color: 'success' },
+  { value: '2', label: '已拒绝', color: 'danger' },
+]
 const allColumns = [
   {
     label: '业务场景', width: '170px', info: 'businessScenario', prop: 'parent_businessScenario', visible: { 2: true, 3: false, 1: false },
@@ -456,6 +461,10 @@ const allColumns = [
   {
     label: '二手价评估结果', width: '100px', info: 'secondHandPriceEvaluation', prop: 'parent_secondHandPriceEvaluation', visible: { 2: true, 3: true, 1: true },
     formatter: (v) => offline_result.value.find(item => item.value == v)?.label
+  },
+  {
+    label: '机制审批结果', width: '100px', info: 'mechainsmStatus', prop: 'parent_mechainsmStatus', visible: { 2: true, 3: true, 1: true },
+    formatter: (v) => mechainsmStatus.find(item => item.value == v)?.label
   },
   {
     label: '毛利率', width: '90px', info: 'grossMargin', prop: 'parent_grossMargin', visible: { 2: true, 3: true, 1: true },
