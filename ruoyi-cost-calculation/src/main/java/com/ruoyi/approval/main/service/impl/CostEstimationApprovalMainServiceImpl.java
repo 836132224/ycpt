@@ -1241,23 +1241,27 @@ public class CostEstimationApprovalMainServiceImpl extends FlowServiceFactory im
         try {
             //1、参数校验
             checkParamIsNullOrEmpty(costEstimationApprovalMain);
-            //2、保存审批主数据
-            insertMainData(costEstimationApprovalMain);
-            //3、保存审批明细数据
-            insertDetailData(costEstimationApprovalMain);
-            //4、更新产品状态
-            updateProductStatus(costEstimationApprovalMain);
-            //5、封装审批数据
+            String approvalNo = redisSequenceGenerator.generateId();
+            costEstimationApprovalMain.setApprovalNo(approvalNo);
+            //2、封装审批数据
             Map<String, Object> variables = approvalData(costEstimationApprovalMain);
-            //6、提交审批,获取审批实例id
+            //3、提交审批,获取审批实例id，审批流无异常再保存数据
             // todo Process_1765766998216 动态化
             String instanceId = wfProcessService.validateAndStartProcess("Process_1765766998216", variables);
-            //7、更新审批主表的实例id
+            if (StringUtils.isEmpty(instanceId)) {
+                log.error("工作流异常：{}", costEstimationApprovalMain.getApprovalNo());
+                throw new RuntimeException("提交审批失败，请联系管理员！");
+            }
             costEstimationApprovalMain.setApprovalId(instanceId);
-            //8、创建飞书三方审批实例
+            //4、保存审批主数据
+            int i = insertMainData(costEstimationApprovalMain);
+            //5、保存审批明细数据
+            insertDetailData(costEstimationApprovalMain);
+            //6、更新产品状态
+            updateProductStatus(costEstimationApprovalMain);
+            //7、创建飞书三方审批实例
             createFeishuInstance(costEstimationApprovalMain);
-            int result = costEstimationApprovalMainMapper.updateCostEstimationApprovalMain(costEstimationApprovalMain);
-            return result;
+            return i;
         } catch (Exception e) {
             log.error("提交审批失败，审批编号：{}", costEstimationApprovalMain.getApprovalNo(), e);
             throw new RuntimeException("提交审批失败: " + e.getMessage(), e);
@@ -1428,15 +1432,13 @@ public class CostEstimationApprovalMainServiceImpl extends FlowServiceFactory im
      * 插入审批主数据
      * @param costEstimationApprovalMain
      */
-    private void insertMainData(CostEstimationApprovalMain costEstimationApprovalMain) {
+    private int insertMainData(CostEstimationApprovalMain costEstimationApprovalMain) {
         long id = IdUtil.getSnowflakeNextId();
         costEstimationApprovalMain.setId(id);
-        String approvalNo = redisSequenceGenerator.generateId();
-        costEstimationApprovalMain.setApprovalNo(approvalNo);
         costEstimationApprovalMain.setApprovalStatus("0");
         costEstimationApprovalMain.setVersion("1");
         costEstimationApprovalMain.setCreateBy(SecurityUtils.getUsername());
-        costEstimationApprovalMainMapper.insertCostEstimationApprovalMain(costEstimationApprovalMain);
+        return costEstimationApprovalMainMapper.insertCostEstimationApprovalMain(costEstimationApprovalMain);
     }
 
     /**

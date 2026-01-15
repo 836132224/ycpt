@@ -467,14 +467,6 @@ public class WfTaskServiceImpl extends FlowServiceFactory implements IWfTaskServ
         if (target == null) {
             throw new ServiceException("目标节点不存在，节点Key: " + bo.getTargetKey());
         }
-
-       /* // 验证节点可达性：从当前节点向前扫描，判断当前节点与目标节点是否属于串行关系
-        boolean isSequential = ModelUtils.isSequentialReachable(source, target, new HashSet<>());
-        if (!isSequential) {
-            throw new ServiceException("当前节点相对于目标节点，不属于串行关系，无法回退，当前节点: " +
-                    task.getTaskDefinitionKey() + ", 目标节点: " + bo.getTargetKey());
-        }*/
-
         log.debug("流程结构验证通过，节点可达性验证通过");
     }
 
@@ -490,14 +482,20 @@ public class WfTaskServiceImpl extends FlowServiceFactory implements IWfTaskServ
                 .processDefinitionId(task.getProcessDefinitionId())
                 .singleResult();
         BpmnModel bpmnModel = repositoryService.getBpmnModel(processDefinition.getId());
+
+        // 检查当前节点的出节点是否为并行网关
+        FlowNode sourceNode = (FlowNode) bpmnModel.getFlowElement(task.getTaskDefinitionKey());
+        if (checkHasParallelGateway(sourceNode)) {
+            throw new RuntimeException("当前节点为并行节点，无法回退");
+        }
+
         // 检查目标节点的出节点是否为并行网关
         FlowNode targetNode = (FlowNode) bpmnModel.getFlowElement(bo.getTargetKey());
-        boolean hasParallelGateway = checkHasParallelGateway(targetNode);
-
         // 如果是并行网关，先补全执行记录
-        if (hasParallelGateway) {
+        if (checkHasParallelGateway(targetNode)) {
             handleParallelGatewayRollback(task, bo.getTargetKey(), bpmnModel);
         }
+
         //执行标准退回操作
         moveTaskToTargetNode(bo, bpmnModel);
 
