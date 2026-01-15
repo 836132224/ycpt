@@ -593,7 +593,43 @@ public class PriceContractApplicationMainController extends BaseController {
         List<PriceContractApplicationGrandson> filteredGrandsons = allGrandsons.stream()
                 .filter(g -> g.getSonId() != null && sonIds.contains(g.getSonId()))
                 .collect(Collectors.toList());
+        for (int i = 0; i < filteredGrandsons.size(); i++) {
+            PriceContractApplicationGrandson grandson = filteredGrandsons.get(i);
+            Long detailId = grandson.getSonId();
+            String finalJudgmentResult = grandson.getFinalJudgmentResult();
+            if (finalJudgmentResult != null && "0".equals(finalJudgmentResult)){
+                grandson.setMechainsmStatus("0");
+            }else {
+                //根据机制id查询审批日志表，如果机制的审批结果全部为已通过，则为通过，如果机制的审批结果包含已拒绝，则为拒绝。
+                PriceApprovalLog priceApprovalLog = new PriceApprovalLog();
+                priceApprovalLog.setDetailId(detailId);
+                List<PriceApprovalLog> approvalLogList = priceApprovalLogService.selectPriceApprovalLogList(priceApprovalLog);
+                // 这是机制的审批日志集合
+                boolean hasRejected = false;
+                boolean hasApproved = false;
 
+                for (PriceApprovalLog approvalLog : approvalLogList) {
+                    //机制审批结果
+                    String judgmentResult = approvalLog.getJudgmentResult();
+                    if ("2".equals(judgmentResult)) { // 假设"2"代表已拒绝
+                        hasRejected = true;
+                        break; // 发现拒绝结果，直接跳出循环
+                    } else if ("1".equals(judgmentResult)) { // 假设"1"代表已通过
+                        hasApproved = true;
+                    }
+                }
+
+                // 设置机制状态：如果存在拒绝则为拒绝状态，否则为通过状态
+                if (hasRejected) {
+                    grandson.setMechainsmStatus("2"); // 拒绝状态
+                } else if (hasApproved) {
+                    grandson.setMechainsmStatus("1"); // 通过状态
+                } else {
+                    grandson.setMechainsmStatus("0"); // 无审批记录或待审批状态
+                }
+
+            }
+        }
         // 分组：主商品和赠品
         Map<Long, List<PriceContractApplicationGrandson>> mainMap = new HashMap<>();
         Map<Long, List<PriceContractApplicationGrandson>> giftMap = new HashMap<>();
@@ -691,6 +727,7 @@ public class PriceContractApplicationMainController extends BaseController {
 
 
     @GetMapping("/sonList")
+    @Anonymous
     public TableDataInfo list(PriceContractApplicationGrandson queryParam) {
         String userId = SecurityUtils.getUserId();
         SysUser sysUser = sysUserService.selectUserById(userId);
@@ -873,6 +910,13 @@ public class PriceContractApplicationMainController extends BaseController {
                 grandson.setDistributorGrossMarginGuaranteeOriginal(BigDecimal.ZERO);
             }
         }
+        String mechainsmStatus = queryParam.getMechainsmStatus();
+        // 最后根据机制审批结果进行筛选
+        if (mechainsmStatus != null && !mechainsmStatus.trim().isEmpty()) {
+            grandsonList = grandsonList.stream()
+                    .filter(grandson -> mechainsmStatus.equals(grandson.getMechainsmStatus()))
+                    .collect(Collectors.toList());
+        }
         return getDataTable(grandsonList);
     }
 
@@ -897,6 +941,41 @@ public class PriceContractApplicationMainController extends BaseController {
             if (grandList != null && !grandList.isEmpty()) {
                 for (int j = 0; j < grandList.size(); j++) {
                     PriceContractApplicationGrandson grandsons = grandList.get(j);
+//                    //获取明细id
+//                    Long detailId = grandson.getSonId();
+//                    String finalJudgmentResult = grandson.getFinalJudgmentResult();
+//                    if (finalJudgmentResult != null && "0".equals(finalJudgmentResult)){
+//                        grandson.setMechainsmStatus("0");
+//                    }else {
+//                        //根据机制id查询审批日志表，如果机制的审批结果全部为已通过，则为通过，如果机制的审批结果包含已拒绝，则为拒绝。
+//                        PriceApprovalLog priceApprovalLog = new PriceApprovalLog();
+//                        priceApprovalLog.setDetailId(detailId);
+//                        List<PriceApprovalLog> approvalLogList = priceApprovalLogService.selectPriceApprovalLogList(priceApprovalLog);
+//                        // 这是机制的审批日志集合
+//                        boolean hasRejected = false;
+//                        boolean hasApproved = false;
+//
+//                        for (PriceApprovalLog approvalLog : approvalLogList) {
+//                            //机制审批结果
+//                            String judgmentResult = approvalLog.getJudgmentResult();
+//                            if ("2".equals(judgmentResult)) { // 假设"2"代表已拒绝
+//                                hasRejected = true;
+//                                break; // 发现拒绝结果，直接跳出循环
+//                            } else if ("1".equals(judgmentResult)) { // 假设"1"代表已通过
+//                                hasApproved = true;
+//                            }
+//                        }
+//
+//                        // 设置机制状态：如果存在拒绝则为拒绝状态，否则为通过状态
+//                        if (hasRejected) {
+//                            grandson.setMechainsmStatus("2"); // 拒绝状态
+//                        } else if (hasApproved) {
+//                            grandson.setMechainsmStatus("1"); // 通过状态
+//                        } else {
+//                            grandson.setMechainsmStatus("0"); // 无审批记录或待审批状态
+//                        }
+//
+//                    }
                     // 只处理主品（productNature为"1"表示主品）
                     if ("1".equals(grandsons.getProductNature())) {
                         if (productNames.length() > 0) {
