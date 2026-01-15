@@ -16,16 +16,16 @@
                     <el-input v-model="approvalForm.comment" type="textarea" :autosize="{ minRows: 5, maxRows: 5 }" />
                   </el-form-item>
                   <el-form-item label="抄送人" style="min-height: 5vh;max-height: 10vh; margin: 10px 0;overflow-y: auto;">
-                    <el-button type="primary" icon="Plus" circle @click="handleOpenUser('copy')"
-                      style="margin: 10px;" />
+                    <el-button type="primary" icon="Plus" circle @click="handleOpenUser('copy')" style="margin: 10px;"
+                      :loading="submitloading" />
                     <el-tag :key="index" v-for="(item, index) in approvalForm.copyUser" closable
                       @close="handleClose('copy', item)" style="margin-right: 10px;margin-bottom: 10px;">
                       {{ item.nickName }}
                     </el-tag>
                   </el-form-item>
                   <el-form-item label="指定审批人" style="min-height: 5vh;max-height: 10vh; overflow-y: auto;">
-                    <el-button type="primary" icon="Plus" circle @click="handleOpenUser('next')"
-                      style="margin: 10px;" />
+                    <el-button type="primary" icon="Plus" circle @click="handleOpenUser('next')" style="margin: 10px;"
+                      :loading="submitloading" />
                     <el-tag :key="index" v-for="(item, index) in approvalForm.nextUser" closable
                       @close="handleClose('next', item)" style="margin-right: 10px;margin-bottom: 10px;">
                       {{ item.nickName }}
@@ -34,25 +34,28 @@
                 </el-form>
                 <el-row :gutter="20" style="width: 100%;margin-top: 20px;">
                   <el-col :span="1.5" style="margin-bottom: 10px;">
-                    <el-button type="success" style="margin-left: 10px;" @click="handleTransmit('pass')">通过</el-button>
+                    <el-button type="success" style="margin-left: 10px;" @click="handleTransmit('pass')"
+                      :loading="submitloading">通过</el-button>
                   </el-col>
                   <el-col :span="1.5" style="margin-bottom: 10px;">
                     <el-tooltip class="box-item" effect="customized" content="加签人审批完需要再次审批" placement="top">
-                      <el-button type="primary" style="margin-left: 10px;"
-                        @click="handleOpenUser('plus')">加签</el-button>
+                      <el-button type="primary" style="margin-left: 10px;" @click="handleOpenUser('plus')"
+                        :loading="submitloading">加签</el-button>
                     </el-tooltip>
                   </el-col>
                   <el-col :span="1.5" style="margin-bottom: 10px;">
                     <el-tooltip class="box-item" effect="customized" content="转办人审批完流转到下一个审批节点" placement="top">
-                      <el-button type="success" style="margin-left: 10px;"
-                        @click="handleOpenUser('transfer')">转办</el-button>
+                      <el-button type="success" style="margin-left: 10px;" @click="handleOpenUser('transfer')"
+                        :loading="submitloading">转办</el-button>
                     </el-tooltip>
                   </el-col>
                   <el-col :span="1.5" style="margin-bottom: 10px;">
-                    <el-button type="warning" style="margin-left: 10px;" @click="handleReturn('return')">退回</el-button>
+                    <el-button type="warning" style="margin-left: 10px;" @click="handleReturn('return')"
+                      :loading="submitloading">退回</el-button>
                   </el-col>
                   <el-col :span="1.5" style="margin-bottom: 10px;">
-                    <el-button type="danger" style="margin-left: 10px;" @click="handleReject('reject')">拒绝</el-button>
+                    <el-button type="danger" style="margin-left: 10px;" @click="handleReject('reject')"
+                      :loading="submitloading">拒绝</el-button>
                   </el-col>
                 </el-row>
               </el-tab-pane>
@@ -143,7 +146,6 @@ import { completeForm, rejectForm, revokeProcess, delegateForm, transferForm, re
 import { listUser } from "@/api/system/user";
 import useAppStore from '@/store/modules/app'
 import { watch } from "vue"
-import { fa } from "element-plus/es/locales.mjs";
 const { proxy } = getCurrentInstance()
 const appStore = useAppStore()
 // const pageType = defineModel('pageType', { type: String, default: () => ('approval') });
@@ -159,6 +161,7 @@ const rejectVisible = ref(false)
 const loadingSubmit = ref(false)
 const dateType = ref("single")
 const approvalInfo = ref({})
+const submitloading = ref(false)
 const approvalForm = ref({
   nextUser: [],
   copyUser: [],
@@ -325,6 +328,7 @@ function confirmReturnBtn () {
   })
 }
 function handleComplete () {
+  submitloading.value = true
   const queryParams = {
     comment: approvalForm.value.comment,
     copyUserIds: approvalForm.value.copyUser.length ? approvalForm.value.copyUser.map(user => user.userId).join(',') : '',
@@ -347,6 +351,8 @@ function handleComplete () {
         emit('reLoad')
       }, 500)
     }
+  }).finally(() => {
+    submitloading.value = false
   })
 }
 function handleReturn () {

@@ -693,7 +693,9 @@ async function handleTransmit (type) {
     if (userStore.permissions.includes('cost:formula:mainItemInfo')) {
       const allProductChecked = mainItemInfo.value.costEstimationApprovalDetailsList.filter(item => {
         return item.approvalArray.some(approval => {
-          return approval.name === '确认配方' && approval.status != 0 && approval.status != 1 && (approval.status == null || approval.status == '' || (!approval.remark || approval.remark.trim() === ''));
+          if (approval.name !== '确认配方') return false;
+          const { status, remark } = approval;
+          return status == null || status === '' || (status != 0 && status != 1) || (status == 1 && (!remark || remark.trim() === ''));
         });
       });
       console.log(allProductChecked, '确认配方');
@@ -712,9 +714,11 @@ async function handleTransmit (type) {
     }
     // 生产工时是否上报
     if (userStore.permissions.includes('cost:productionhours:mainItemInfo')) {
-      const allProductChecked = mainItemInfo.value.costEstimationApprovalDetailsList.filter(item => {
+      const allManhourChecked = mainItemInfo.value.costEstimationApprovalDetailsList.filter(item => {
         return item.approvalArray.some(approval => {
-          return approval.name === '工时上报' && approval.status != 0 && approval.status != 1;
+          if (approval.name !== '工时上报') return false;
+          const status = approval.status;
+          return status != '0' && status != '1';
         });
       });
       console.log(allManhourChecked);
