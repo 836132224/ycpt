@@ -693,9 +693,11 @@ async function handleTransmit (type) {
     if (userStore.permissions.includes('cost:formula:mainItemInfo')) {
       const allProductChecked = mainItemInfo.value.costEstimationApprovalDetailsList.filter(item => {
         return item.approvalArray.some(approval => {
-          return approval.name === '配方确认' && approval.status != 0 && (approval.status == null || approval.status == '' || (approval.status == 1 && (!approval.remark || approval.remark.trim() == '')));
+          return approval.name === '确认配方' && approval.status != 0 && approval.status != 1 && (approval.status == null || approval.status == '' || (!approval.remark || approval.remark.trim() === ''));
         });
       });
+      console.log(allProductChecked, '确认配方');
+
       if (allProductChecked && allProductChecked.length > 0) {
         const productNames = allProductChecked.map((item) => item.productName).join("、");
         proxy.$message.error(`请检查 【${productNames}】 配方是否确认`);
@@ -710,7 +712,11 @@ async function handleTransmit (type) {
     }
     // 生产工时是否上报
     if (userStore.permissions.includes('cost:productionhours:mainItemInfo')) {
-      const allManhourChecked = mainItemInfo.value.costEstimationApprovalDetailsList.filter(item => item.productionHoursStatus != 0 && item.productionHoursStatus != 1);
+      const allProductChecked = mainItemInfo.value.costEstimationApprovalDetailsList.filter(item => {
+        return item.approvalArray.some(approval => {
+          return approval.name === '工时上报' && approval.status != 0 && approval.status != 1;
+        });
+      });
       console.log(allManhourChecked);
 
       if (allManhourChecked && allManhourChecked.length > 0) {
@@ -807,10 +813,10 @@ async function handleTransmit (type) {
     // 测算结果
     if (userStore.permissions.includes('cost:costresult:mainItemInfo')) {
       const incompleteCostData = mainItemInfo.value.costEstimationApprovalDetailsList.filter(item =>
-        item.calculationResult && item.calculationResult.id
+        item.calculationResult == null
       );
       console.log(incompleteCostData, '测算结果');
-      if (incompleteCostData.length == 0) {
+      if (incompleteCostData.length > 0) {
         const productNames = incompleteCostData.map((item) => item.productName).join("、");
         proxy.$message.error(`请检查 【${productNames}】 测算结果,请填写完整`);
         return;
