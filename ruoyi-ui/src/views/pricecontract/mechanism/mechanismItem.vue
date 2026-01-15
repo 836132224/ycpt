@@ -462,10 +462,10 @@ const allColumns = [
     label: '二手价评估结果', width: '100px', info: 'secondHandPriceEvaluation', prop: 'parent_secondHandPriceEvaluation', visible: { 2: true, 3: true, 1: true },
     formatter: (v) => offline_result.value.find(item => item.value == v)?.label
   },
-  {
-    label: '机制审批结果', width: '100px', info: 'mechainsmStatus', prop: 'parent_mechainsmStatus', visible: { 2: true, 3: true, 1: true },
-    formatter: (v) => mechainsmStatus.find(item => item.value == v)?.label
-  },
+  // {
+  //   label: '机制审批结果', width: '100px', info: 'mechainsmStatus', prop: 'parent_mechainsmStatus', visible: { 2: true, 3: true, 1: true },
+  //   formatter: (v) => mechainsmStatus.find(item => item.value == v)?.label
+  // },
   {
     label: '毛利率', width: '90px', info: 'grossMargin', prop: 'parent_grossMargin', visible: { 2: true, 3: true, 1: true },
     formatter: (v) => Number(v)?.toFixed(2) + '%', fixed: 'right'
