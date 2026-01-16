@@ -37,9 +37,9 @@
                   </el-col>
                 </el-row>
                 <!-- <div v-if="mainItem.scene != 2" v-hasPermi="['cost:yumi:mainItemInfo']"> -->
-                <el-row :gutter="20" v-hasPermi="['cost:managerment:mainItemInfo', 'cost:yumi:mainItemInfo']">
+                <el-row :gutter="20" v-hasPermi="['cost:yumi:mainItemInfo']" v-if="mainItem.scene != 2">
                   <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin-bottom: 10px;">
-                    <el-form-item :label="mainItem.scene != 2 ? '预估成本' : '预估成本(开发阶段)'" prop="def5">
+                    <el-form-item label="预估成本" prop="def5">
                       <div class="form-content">
                         <el-input type="number" v-model.trim="mainItem.def5" :min="1" style="width: 60%;"
                           :disabled="mainItemInfo.flag != 0">
@@ -51,8 +51,8 @@
                   <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin-bottom: 10px;">
                     <el-form-item label="原材料成本占比" prop="def4">
                       <div class="form-content">
-                        <el-input v-model.trim="mainItem.def4" style="width: 60%;"
-                          :disabled="mainItemInfo.flag != 0 || mainItem.scene != 2" @input="handleInput(index, 'def4')">
+                        <el-input v-model.trim="mainItem.def4" style="width: 60%;" :disabled="mainItemInfo.flag != 0"
+                          @input="handleInput(index, 'def4')">
                           <template #append>%</template>
                         </el-input>
                       </div>
@@ -61,20 +61,80 @@
                   <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin-bottom: 10px;">
                     <el-form-item label="原材料成本上限">
                       <div class="form-content">
-                        <el-input v-model.trim="mainItem.materialCostUp" style="width: 60%;"
-                          :disabled="mainItemInfo.flag != 0 || mainItem.scene == 2"
-                          @input="handleInput(index, 'materialCostUp')">
+                        <el-input v-model.trim="mainItem.materialCostUp" style="width: 60%;" disabled>
                           <template #append>元</template>
                         </el-input>
-                        <!-- {{ (mainItem.def5 * mainItem.def4 / 100).toFixed(2) }} 元 -->
                       </div>
                     </el-form-item>
                   </el-col>
                   <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin-bottom: 10px;">
                     <el-form-item label="包材成本占比" prop="def2">
                       <div class="form-content">
-                        <el-input v-model.trim="mainItem.def2" style="width: 60%;"
-                          :disabled="mainItemInfo.flag != 0 || mainItem.scene != 2" @input="handleInput(index, 'def2')">
+                        <el-input v-model.trim="mainItem.def2" style="width: 60%;" :disabled="mainItemInfo.flag != 0"
+                          @input="handleInput(index, 'def2')">
+                          <template #append>%</template>
+                        </el-input>
+                      </div>
+                    </el-form-item>
+                  </el-col>
+                  <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin-bottom: 10px;">
+                    <el-form-item label="包材成本上限">
+                      <div class="form-content">
+                        <el-input v-model.trim="mainItem.packagingCostUp" style="width: 60%;" disabled>
+                          <template #append>元</template>
+                        </el-input>
+                      </div>
+                    </el-form-item>
+                  </el-col>
+                  <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin-bottom: 10px;">
+                    <el-form-item label="工费成本占比" prop="def3">
+                      <div class="form-content">
+                        <el-input v-model.trim="mainItem.def3" style="width: 60%;" :disabled="mainItemInfo.flag != 0"
+                          @input="handleInput(index, 'def3')">
+                          <template #append>%</template>
+                        </el-input>
+                      </div>
+                    </el-form-item>
+                  </el-col>
+                  <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin-bottom: 10px;">
+                    <el-form-item label="工费成本上限">
+                      <el-input v-model.trim="mainItem.laborCostUp" style="width: 60%;" disabled>
+                        <template #append>元</template>
+                      </el-input>
+                    </el-form-item>
+                  </el-col>
+                  <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin-bottom: 10px;">
+                    <el-form-item label="历史成本参考">
+                      <el-button type="primary" icon="Pointer" @click="handleTable(mainItem, index)"
+                        :disabled="mainItemInfo.flag != 0">点击选择</el-button>
+                    </el-form-item>
+                  </el-col>
+                </el-row>
+                <el-row :gutter="20" v-hasPermi="['cost:managerment:mainItemInfo']" v-if="mainItem.scene == 2">
+                  <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin-bottom: 10px;">
+                    <el-form-item label="预估成本(开发阶段)" prop="def5">
+                      <div class="form-content">
+                        <el-input type="number" v-model.trim="mainItem.def5" :min="1" style="width: 60%;"
+                          :disabled="mainItemInfo.flag != 0">
+                          <template #append>元</template>
+                        </el-input>
+                      </div>
+                    </el-form-item>
+                  </el-col>
+                  <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin-bottom: 10px;">
+                    <el-form-item label="原材料成本上限">
+                      <div class="form-content">
+                        <el-input v-model.trim="mainItem.materialCostUp" style="width: 60%;"
+                          :disabled="mainItemInfo.flag != 0" @input="handleInput(index, 'materialCostUp')">
+                          <template #append>元</template>
+                        </el-input>
+                      </div>
+                    </el-form-item>
+                  </el-col>
+                  <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin-bottom: 10px;">
+                    <el-form-item label="原材料成本占比" prop="def4">
+                      <div class="form-content">
+                        <el-input v-model.trim="mainItem.def4" style="width: 60%;" disabled>
                           <template #append>%</template>
                         </el-input>
                       </div>
@@ -84,19 +144,16 @@
                     <el-form-item label="包材成本上限">
                       <div class="form-content">
                         <el-input v-model.trim="mainItem.packagingCostUp" style="width: 60%;"
-                          :disabled="mainItemInfo.flag != 0 || mainItem.scene == 2"
-                          @input="handleInput(index, 'packagingCostUp')">
+                          :disabled="mainItemInfo.flag != 0" @input="handleInput(index, 'packagingCostUp')">
                           <template #append>元</template>
                         </el-input>
-                        <!-- {{ (mainItem.def5 * mainItem.def2 / 100).toFixed(2) }} 元 -->
                       </div>
                     </el-form-item>
                   </el-col>
                   <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin-bottom: 10px;">
-                    <el-form-item label="工费成本占比" prop="def3">
+                    <el-form-item label="包材成本占比" prop="def2">
                       <div class="form-content">
-                        <el-input v-model.trim="mainItem.def3" style="width: 60%;"
-                          :disabled="mainItemInfo.flag != 0 || mainItem.scene != 2" @input="handleInput(index, 'def3')">
+                        <el-input v-model.trim="mainItem.def2" style="width: 60%;" disabled>
                           <template #append>%</template>
                         </el-input>
                       </div>
@@ -105,17 +162,18 @@
                   <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin-bottom: 10px;">
                     <el-form-item label="工费成本上限">
                       <el-input v-model.trim="mainItem.laborCostUp" style="width: 60%;"
-                        :disabled="mainItemInfo.flag != 0 || mainItem.scene == 2"
-                        @input="handleInput(index, 'laborCostUp')">
+                        :disabled="mainItemInfo.flag != 0" @input="handleInput(index, 'laborCostUp')">
                         <template #append>元</template>
                       </el-input>
-                      <!-- {{ (mainItem.def5 * mainItem.def3 / 100).toFixed(2) }} 元 -->
                     </el-form-item>
                   </el-col>
                   <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin-bottom: 10px;">
-                    <el-form-item label="历史成本参考">
-                      <el-button type="primary" icon="Pointer" @click="handleTable(mainItem, index)"
-                        :disabled="mainItemInfo.flag != 0">点击选择</el-button>
+                    <el-form-item label="工费成本占比" prop="def3">
+                      <div class="form-content">
+                        <el-input v-model.trim="mainItem.def3" style="width: 60%;" disabled>
+                          <template #append>%</template>
+                        </el-input>
+                      </div>
                     </el-form-item>
                   </el-col>
                   <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin-bottom: 10px;">
@@ -125,18 +183,6 @@
                     </el-form-item>
                   </el-col>
                 </el-row>
-                <!-- </div> -->
-                <!-- <el-row :gutter="20" v-hasPermi="['cost:managerment:mainItemInfo']" v-if="mainItem.scene == 2">
-                  <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin-bottom: 10px;">
-                    <el-form-item label="预估成本(开发阶段)" prop="estimatedCostDev">
-                      <el-input v-model.trim="mainItem.estimatedCostDev" style="width: 60%;"
-                        :disabled="mainItemInfo.flag != 0" />
-                    </el-form-item>
-                  </el-col>
-
-                 
-                </el-row> -->
-
                 <el-table :data="mainItem.approvalArray" style="width: 100%;margin-top: 10px;"
                   v-if="mainItem.scene != 2 && mainItem.approvalArray && mainItem.approvalArray.length > 0">
                   <el-table-column prop="name" label="节点名称" />
@@ -409,6 +455,7 @@ async function getInfo () {
         item.def3 = Number((item.def3 * 100 || 0).toFixed(2));
         item.def4 = Number((item.def4 * 100 || 0).toFixed(2));
       });
+      console.log(mainItemInfo.value.costEstimationApprovalDetailsList, 'llllllllllllllllllllllllll');
       isTrue.value = mainItemInfo.value.costEstimationApprovalDetailsList.every((item) => item.expenseRatio + item.packagingRatio + item.laborRatio == 100);
       approvalDetailsRef.value?.getApprovalList(mainItemInfo.value)
       loading.value = false;
@@ -572,6 +619,21 @@ function handleViewOutPackageQuote (row) {
   packPriceList.value.info = row
   packPriceList.value.title = '查看外包材报价'
 }
+function handleInput (index, prop) {
+  console.log('inoputssssssssssssss');
+
+  if (prop == 'laborCostUp' || prop == 'packagingCostUp' || prop == 'materialCostUp') {
+    mainItemInfo.value.costEstimationApprovalDetailsList[index].def5 = Number(mainItemInfo.value.costEstimationApprovalDetailsList[index].laborCostUp || 0) + Number(mainItemInfo.value.costEstimationApprovalDetailsList[index].packagingCostUp || 0) + Number(mainItemInfo.value.costEstimationApprovalDetailsList[index].materialCostUp || 0)
+    mainItemInfo.value.costEstimationApprovalDetailsList[index].def3 = (Number(mainItemInfo.value.costEstimationApprovalDetailsList[index].laborCostUp || 0) / Number(mainItemInfo.value.costEstimationApprovalDetailsList[index].def5 || 0) * 100).toFixed(0)
+    mainItemInfo.value.costEstimationApprovalDetailsList[index].def2 = (Number(mainItemInfo.value.costEstimationApprovalDetailsList[index].packagingCostUp || 0) / Number(mainItemInfo.value.costEstimationApprovalDetailsList[index].def5 || 0) * 100).toFixed(0)
+    mainItemInfo.value.costEstimationApprovalDetailsList[index].def4 = (Number(mainItemInfo.value.costEstimationApprovalDetailsList[index].materialCostUp || 0) / Number(mainItemInfo.value.costEstimationApprovalDetailsList[index].def5 || 0) * 100).toFixed(0)
+  }
+  if (prop == 'def3' || prop == 'def4' || prop == 'def2') {
+    mainItemInfo.value.costEstimationApprovalDetailsList[index].laborCostUp = (Number(mainItemInfo.value.costEstimationApprovalDetailsList[index].def5 || 0) * Number(mainItemInfo.value.costEstimationApprovalDetailsList[index].def3 / 100 || 0)).toFixed(0)
+    mainItemInfo.value.costEstimationApprovalDetailsList[index].packagingCostUp = (Number(mainItemInfo.value.costEstimationApprovalDetailsList[index].def5 || 0) * Number(mainItemInfo.value.costEstimationApprovalDetailsList[index].def2 / 100 || 0)).toFixed(0)
+    mainItemInfo.value.costEstimationApprovalDetailsList[index].materialCostUp = (Number(mainItemInfo.value.costEstimationApprovalDetailsList[index].def5 || 0) * Number(mainItemInfo.value.costEstimationApprovalDetailsList[index].def4 / 100 || 0)).toFixed(0)
+  }
+}
 function handleAddPackPrice (list) {
   console.log(list);
   if (packPriceList.value.title === '新增内包材报价') {
@@ -664,7 +726,11 @@ function handleEditResultPrice (item, index) {
 }
 async function handleTransmit (type) {
   console.log('测试场景：：：', mainItemInfo.value.costEstimationApprovalDetailsList[0].scene);
-  if (!userStore.permissions.includes('cost:costresult:mainItemInfo') && !userStore.permissions.includes('cost:yumi:mainItemInfo') && !userStore.permissions.includes('cost:productionhours:mainItemInfo') && !userStore.permissions.includes('cost:formula:mainItemInfo') && userStore.permissions.includes('cost:inpackquotation:mainItemInfo') && userStore.permissions.includes('cost:outpackquotation:mainItemInfo') && !userStore.permissions.includes('cost:costresult:mainItemInfo') && !userStore.permissions.includes('cost:managerment:mainItemInfo')) {
+  if (mainItemInfo.value.costEstimationApprovalDetailsList[0].scene == 2 && !userStore.permissions.includes('cost:managerment:mainItemInfo')) {
+    proxy.$message.error('您没有权限操作,请联系财务信息部【李旗】开通权限');
+    return
+  }
+  if (!userStore.permissions.includes('cost:costresult:mainItemInfo') && !userStore.permissions.includes('cost:yumi:mainItemInfo') && !userStore.permissions.includes('cost:productionhours:mainItemInfo') && !userStore.permissions.includes('cost:formula:mainItemInfo') && userStore.permissions.includes('cost:inpackquotation:mainItemInfo') && userStore.permissions.includes('cost:outpackquotation:mainItemInfo') && !userStore.permissions.includes('cost:costresult:mainItemInfo')) {
     proxy.$message.error('您没有权限操作,请联系财务信息部【李旗】开通权限');
     return
   }
@@ -693,6 +759,9 @@ async function handleTransmit (type) {
           def2: (mainItem.def2 / 100).toFixed(2),
           def3: (mainItem.def3 / 100).toFixed(2),
           def4: (mainItem.def4 / 100).toFixed(2),
+          laborCostUp: mainItem.laborCostUp,
+          materialCostUp: mainItem.materialCostUp,
+          packagingCostUp: mainItem.packagingCostUp,
         }
       })
       if (queryParams && queryParams.length > 0) {
@@ -857,18 +926,64 @@ async function handleTransmit (type) {
   // 赵永霞
   if (mainItemInfo.value.costEstimationApprovalDetailsList[0].scene == 2) {
     if (userStore.permissions.includes('cost:managerment:mainItemInfo')) {
-      const arrestimatedCost = mainItemInfo.value.costEstimationApprovalDetailsList.filter(item => item.estimatedCostDev == null || item.estimatedCostDev === '');
+      const arrestimatedCost = mainItemInfo.value.costEstimationApprovalDetailsList.filter(item => {
+        const labor = Number(item.laborCostUp);
+        const material = Number(item.materialCostUp);
+        const packaging = Number(item.packagingCostUp);
+        return isNaN(labor) || labor <= 0 || isNaN(material) || material <= 0 || isNaN(packaging) || packaging <= 0;
+      });
       if (arrestimatedCost.length > 0) {
         const productNames = arrestimatedCost.map((item) => item.productName).join("、");
-        proxy.$message.error(`请检查 【${productNames}】 预估成本(开发阶段),预估成本(开发阶段)不为空`);
+        proxy.$message.error(`请检查 【${productNames}】 的成本各项上限值,成本各项上限值不能为空`);
         return;
       }
+      mainItemInfo.value.costEstimationApprovalDetailsList.forEach(item => {
+        item.def5 = ((Number(item.laborCostUp) + Number(item.materialCostUp) + Number(item.packagingCostUp)) * 1)
+        console.log(item.def5, item.def2, item.def3, item.def4);
+        const sum = Number(item.def2) + Number(item.def3) + Number(item.def4);
+        if (sum - 100 != 0) {
+          const def2 = Number(item.def2 || 0);
+          const def3 = Number(item.def3 || 0);
+          const def4 = Number(item.def4 || 0);
+
+          // 找出最大值
+          const max = Math.max(def2, def3, def4);
+
+          // 找出所有等于最大值的字段索引
+          const maxIndices = [];
+          if (def2 === max) maxIndices.push('def2');
+          if (def3 === max) maxIndices.push('def3');
+          if (def4 === max) maxIndices.push('def4');
+
+          // 计算其他两个值的和
+          const otherSum = sum - max;
+
+          // 根据规则进行调整
+          if (maxIndices.length === 1) {
+            // 只有一个最大值
+            const targetField = maxIndices[0];
+            item[targetField] = 100 - otherSum;
+          } else if (maxIndices.length === 2) {
+            // 有两个最大值，取任意一个（这里取第二个）
+            item[maxIndices[1]] = 100 - (sum - max);
+          } else {
+            // 三个值都相等，调整def2
+            item.def2 = 100 - def3 - def4;
+          }
+        }
+      })
+      console.log(mainItemInfo.value.costEstimationApprovalDetailsList);
       let queryParams = mainItemInfo.value.costEstimationApprovalDetailsList.map(mainItem => {
         return {
           id: mainItem.id,
           productId: mainItem.productId,
-          estimatedCostDev: mainItem.estimatedCostDev,
-          estimatedCostDevRemark: mainItem.estimatedCostDevRemark,
+          laborCostUp: mainItem.laborCostUp,
+          materialCostUp: mainItem.materialCostUp,
+          packagingCostUp: mainItem.packagingCostUp,
+          def5: mainItem.def5,
+          def2: (mainItem.def2 / 100).toFixed(2),
+          def3: (mainItem.def3 / 100).toFixed(2),
+          def4: (mainItem.def4 / 100).toFixed(2),
         }
       })
       if (queryParams && queryParams.length > 0) {
@@ -877,11 +992,6 @@ async function handleTransmit (type) {
           proxy.$modal.msgSuccess("操作成功");
           console.log(mainItemInfo.value);
           approvalDetailsRef.value?.handleSubmit(type)
-          // setTimeout(() => {
-          //   if (type == 'pass') {
-          //     getInfo();
-          //   }
-          // }, 500);
         })
       }
     }
