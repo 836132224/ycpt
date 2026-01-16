@@ -4,8 +4,11 @@ import com.lark.oapi.Client;
 import com.lark.oapi.service.im.v1.model.CreateMessageReq;
 import com.lark.oapi.service.im.v1.model.CreateMessageReqBody;
 import com.lark.oapi.service.im.v1.model.CreateMessageResp;
+import com.ruoyi.common.core.domain.entity.SysUser;
 import com.ruoyi.common.utils.ApiWorkdayCalculator;
 import com.ruoyi.common.utils.DateUtils;
+import com.ruoyi.common.utils.SpringUtil;
+import com.ruoyi.system.mapper.SysUserMapper;
 import lombok.extern.slf4j.Slf4j;
 import org.flowable.common.engine.impl.el.FixedValue;
 import org.flowable.engine.delegate.DelegateExecution;
@@ -13,11 +16,16 @@ import org.flowable.engine.delegate.ExecutionListener;
 import org.flowable.engine.impl.el.JuelExpression;
 import org.springframework.stereotype.Component;
 
+import javax.sql.DataSource;
+import java.io.UnsupportedEncodingException;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.Date;
 
 /**
+ *
  * 飞书消息发送执行监听器
  */
 @Slf4j
@@ -25,17 +33,20 @@ import java.util.Date;
 public class FeishuStartMsExecutionListener implements ExecutionListener {
     private String  appId = "cli_a76b450c2fe3100c";
     private String  appSecret =  "OnhtB20SMnTRFkiBjvE35cbo0Ku3behB";
-
-
+    private JuelExpression subUserId;
     private FixedValue content;
     private FixedValue userIds;
 
+
     //审批编号
     private JuelExpression approvalNo;
+    private SysUserMapper sysUserMapper = SpringUtil.getBean(SysUserMapper.class);
+
 
 
     @Override
     public void notify(DelegateExecution execution) {
+
         try {
             String eventName = execution.getEventName();
             if (EVENTNAME_START.equals(eventName)) {
@@ -60,10 +71,25 @@ public class FeishuStartMsExecutionListener implements ExecutionListener {
             return;
         }
         try {
+            // 审批编号
+            String approvalNo1  = approvalNo.getValue(execution).toString();
             // 消息体
             String contentStr = content.getValue(execution).toString();
             // 获取用户ID列表
             String userIdsStr = userIds.getValue(execution).toString();
+            //发起人ID
+            String subUserIds =subUserId!=null? subUserId.getValue(execution).toString():"";
+
+            // 构造消息内容
+            LocalDateTime localDateTime = DateUtils.toLocalDateTime(new Date());
+            LocalDateTime tomorrow = ApiWorkdayCalculator.calculateTPlusOneWorkday(localDateTime);
+            String submitTime = tomorrow.format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
+
+            //根据发起人ID获取用户信息
+            SysUser sysUser = sysUserMapper.selectUserById(subUserIds);
+            String msg1 = buildProcessUrl(contentStr,approvalNo1, submitTime, sysUser);
+
+
             if (userIdsStr == null || userIdsStr.trim().isEmpty()) {
                 log.warn("未配置接收用户ID，跳过消息发送");
                 return;
@@ -75,14 +101,6 @@ public class FeishuStartMsExecutionListener implements ExecutionListener {
                 return;
             }
 
-            // 审批编号
-            String approvalNo1  = approvalNo.getValue(execution).toString();
-
-
-            // 构造消息内容
-            LocalDateTime localDateTime = DateUtils.toLocalDateTime(new Date());
-            LocalDateTime tomorrow = ApiWorkdayCalculator.calculateTPlusOneWorkday(localDateTime);
-            String submitTime = tomorrow.format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
 
             String msg = buildProcessUrl(contentStr,approvalNo1, submitTime);
             // 给每个用户发送消息
@@ -93,7 +111,14 @@ public class FeishuStartMsExecutionListener implements ExecutionListener {
                 String trimmedUserId = userId.trim();
                 if (!trimmedUserId.isEmpty()) {
                     try {
-                        sendFeishuMessage(trimmedUserId, submitTime, msg);
+
+                        if(sysUser != null){
+                            // 发送消息
+                            sendFeishuMessage(trimmedUserId, msg1);
+                        } else {
+                            // 发送消息
+                            sendFeishuMessage(trimmedUserId, msg);
+                        }
                         successCount++;
                     } catch (Exception e) {
                         log.error("发送消息给用户 {} 失败: {}", trimmedUserId, e.getMessage());
@@ -109,14 +134,81 @@ public class FeishuStartMsExecutionListener implements ExecutionListener {
     }
 
     private String buildProcessUrl(String contentStr, String approvalNo1, String submitTime) {
-
-
-
         // 构造流程详情URL
-        String formatUrl = String.format("https://pricetest.xajuzi.com/flowable/task/detail?appNO=%s", approvalNo1);
-        String replaceStr = contentStr.replace("${field102}", approvalNo1).replace("${now()}", submitTime).replace("${url}", formatUrl);
 
-        return replaceStr;
+        try {
+            String formatUrl = String.format(
+                    "https://applink.feishu.cn/client/web_url/open?app_id=cli_a76b450c2fe3100c&url=%s",
+                    URLEncoder.encode(
+                            String.format(
+                                    "https://pricetest.xajuzi.com/cost/approval-item/approval/%s",
+                                    approvalNo1
+                            ),
+                            StandardCharsets.UTF_8.toString()
+                    )
+            );
+            String replaceStr = contentStr.replace("${field102}", approvalNo1).replace("${now()}", submitTime).replace("${url}", formatUrl);
+            return replaceStr;
+        } catch (UnsupportedEncodingException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    private String buildProcessUrl(String contentStr, String approvalNo1,String submitTime, SysUser sysUser) {
+        // 构造流程详情URL
+        try {
+            String formatUrl = String.format(
+                    "https://applink.feishu.cn/client/web_url/open?app_id=cli_a76b450c2fe3100c&url=%s",
+                    URLEncoder.encode(
+                            String.format(
+                                    "https://pricetest.xajuzi.com/cost/approval-item/approval/%s",
+                                    approvalNo1
+                            ),
+                            StandardCharsets.UTF_8.toString()
+                    )
+            );
+
+
+            log.info("准备查询从库获取产品名称，审批单号: {}", approvalNo1);
+
+            // 直接使用从库数据源执行查询
+            javax.sql.DataSource slaveDataSource = (DataSource) SpringUtil.getBean("slaveDataSource");
+            java.sql.Connection conn = null;
+            String productNames = null;
+
+            try {
+                conn = slaveDataSource.getConnection();
+                java.sql.PreparedStatement pstmt = conn.prepareStatement(
+                    "SELECT GROUP_CONCAT(d.product_name) AS productNames " +
+                    "FROM cost_estimation_approval_details d " +
+                    "INNER JOIN cost_estimation_approval_main m ON d.approval_id = m.id " +
+                    "WHERE m.approval_no = ?");
+                pstmt.setString(1, approvalNo1);
+                java.sql.ResultSet rs = pstmt.executeQuery();
+                if (rs.next()) {
+                    productNames = rs.getString("productNames");
+                }
+                rs.close();
+                pstmt.close();
+                log.info("从库查询结果 - 产品名称: {}", productNames);
+            } catch (Exception e) {
+                log.error("从库查询失败: {}", e.getMessage());
+                log.info("使用主库查询结果 - 产品名称: {}", productNames);
+            } finally {
+                if (conn != null) {
+                    try {
+                        conn.close();
+                    } catch (java.sql.SQLException e) {
+                        log.error("关闭数据库连接失败: {}", e.getMessage());
+                    }
+                }
+            }
+            String replaceStr = contentStr.replace("${subUser}", sysUser.getNickName()).replace("${products}", productNames).replace("${now()}", submitTime).replace("${url}", formatUrl);
+
+            return replaceStr;
+        } catch (UnsupportedEncodingException e) {
+            throw new RuntimeException(e);
+        }
     }
 
     /**
@@ -137,9 +229,9 @@ public class FeishuStartMsExecutionListener implements ExecutionListener {
     /**
      * 发送飞书消息的核心方法
      */
-    private void sendFeishuMessage(String userId, String submitTime, String msg) {
+    private void sendFeishuMessage(String userId, String msg) {
         try {
-            sendMessageViaRestApi(userId, submitTime, msg);
+            sendMessageViaRestApi(userId, msg);
             log.info("成功发送飞书消息给用户: {}", userId);
         } catch (Exception e) {
             log.error("发送飞书消息给用户 {} 失败", userId, e);
@@ -149,10 +241,11 @@ public class FeishuStartMsExecutionListener implements ExecutionListener {
     /**
      * 通过REST API发送飞书消息
      */
-    private void sendMessageViaRestApi(String userId, String submitTime, String msg) {
+    private void sendMessageViaRestApi(String userId, String msg) {
         if (userId == null || userId.trim().isEmpty()) {
             throw new IllegalArgumentException("用户ID不能为空");
         }
+
         Client client = Client.newBuilder(appId, appSecret).build();
         // 创建请求对象
         CreateMessageReq req = CreateMessageReq.newBuilder()
@@ -170,6 +263,11 @@ public class FeishuStartMsExecutionListener implements ExecutionListener {
         } catch (Exception e) {
             throw new RuntimeException(e);
         }
+
+
+
+
+
 
         // 处理服务端错误
         if (!resp.success()) {
