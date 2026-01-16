@@ -28,7 +28,7 @@
     <calculationTable v-model:queryParams="queryParams" v-model:apiName="apiNameTable"
       @selection-change="handleSelectionChange" ref="tableRef" @submission="handleReportOpen">
       <template #productColumn="{ innerRow, outerRow }">
-        <div v-if="outerRow.def2 == 1">
+        <div>
           <el-button link type="primary" @click="handleAddQuote(innerRow)"
             v-if="outerRow.approvalStatus != 3 && outerRow.approvalStatus != 2">新增报价</el-button>
           <el-button link type="primary" @click="handleViewQuote(innerRow)"
