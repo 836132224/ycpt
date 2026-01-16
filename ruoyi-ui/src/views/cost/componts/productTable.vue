@@ -83,6 +83,7 @@ const columnList = ref([
   { label: '建议零售价区间', prop: 'msrpRange', width: 120, formatter: (v) => v },
   { label: '产品等级', prop: 'productGrade', formatter: (v) => v },
   { label: '主控渠道', prop: 'mainControlChannel', formatter: (v) => v },
+  { label: '预计C端销售折扣率', prop: 'estimatedCendSalesDiscountRate', width: 180, formatter: (v) => Number(v || 0).toFixed(2) + '%' },
   { label: '预计上市时间', prop: 'expectedTime', width: 180, formatter: (v) => v },
   { label: '预估成本', prop: 'estimatedCost', formatter: (v) => proxy.$formatNumber(v?.toFixed(2)) },
   { label: '包装结构图', prop: 'costEstimationProductFileList', width: 180, formatter: (v) => v?.length > 0 ? '有' : '无' },
