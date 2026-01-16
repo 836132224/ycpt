@@ -401,6 +401,7 @@ const listColumns = ref([
   { label: "预计上市时间", prop: "expectedTime", formatter: (v) => parseTime(v, "{y}-{m}-{d}"), },
   { label: "包装结构图", prop: "costEstimationProductFileList", width: 100, formatter: (v) => (v.length > 0 ? "查看" : "-"), },
   { label: "测算场景", prop: "scene", formatter: (v) => scene.value.find((item) => item.value == v)?.label, },
+  { label: '产品备注', prop: 'remark', formatter: (v) => v, width: 160 },
 ]);
 const tableProps = ref([
   { props: "productCategory", label: "产品品类", formatter: (v) => v },

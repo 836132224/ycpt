@@ -82,9 +82,8 @@
             </el-form-item>
           </el-col>
           <el-col :span="6" v-if="form.scene == '2'">
-            <el-form-item label="预计C端销售折扣率" prop="estimatedCendSalesDiscountRate">
-              <el-input v-model.trim="form.estimatedCendSalesDiscountRate" placeholder="请输入预计C端销售折扣率" clearable
-                type="number" :min="0" />
+            <el-form-item label="预计C端销售折扣率" prop="def2">
+              <el-input v-model.trim="form.def2" placeholder="请输入预计C端销售折扣率" clearable type="number" :min="0" />
             </el-form-item>
           </el-col>
           <el-col :span="6">
@@ -224,6 +223,7 @@ const form = ref({
   approveStatus: null,
   parentId: null,
   remark: null,
+  def2: 0,
   costEstimationProductFileList: []
 })
 const productInfo = ref({
@@ -302,7 +302,7 @@ const rules = ref({
   estimatedCost: [
     { validator: validateRoi, trigger: 'blur' }
   ],
-  estimatedCendSalesDiscountRate: [
+  def2: [
     { required: true, message: "预计C端销售折扣率不能为空", trigger: "blur" }
   ],
   // costEstimationProductFileList: [
@@ -438,6 +438,7 @@ function submitForm () {
   proxy.$refs["productRef"].validate(valid => {
     if (valid) {
       saveLoading.value = true
+      form.value.def2 = Number(form.value.def2 / 100 || 0).toFixed(2)
       if (form.value.id == null) {
         if (title.value == '添加产品信息') form.value.def1 = 0
         else form.value.def1 = productInfo.value.queryParams.approvalId
@@ -560,6 +561,7 @@ function handleInfo (id) {
       form.value.specs = null
       form.value.msrp = null
       form.value.msrpRange = null
+      form.value.def2 = Number(form.value.def2 * 100 || 0).toFixed(0)
       form.value.costEstimationProductFileList = []
     }
   });
@@ -568,6 +570,7 @@ function handleUpdateProduct (row) {
   cancelForm();
   getProduct(row.id).then(response => {
     form.value = response.data;
+    form.value.def2 = Number(form.value.def2 * 100 || 0).toFixed(0)
   });
 }
 function handleCopyProduct (row) {
@@ -582,6 +585,7 @@ function handleCopyProduct (row) {
     form.value.specs = null
     form.value.msrp = null
     form.value.msrpRange = null
+    form.value.def2 = Number(form.value.def2 * 100 || 0).toFixed(0)
     form.value.costEstimationProductFileList = []
   });
 }
