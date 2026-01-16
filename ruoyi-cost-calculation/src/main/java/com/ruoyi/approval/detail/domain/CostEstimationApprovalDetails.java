@@ -150,6 +150,30 @@ public class CostEstimationApprovalDetails extends BaseEntity {
     @Excel(name = "测算场景", readConverterExp = "老=品升级、新品开发")
     private String scene;
 
+    /**
+     * 预估原料成本上限
+     */
+    private String materialCostUp;
+
+    /**
+     * 预估包材成本上限
+     */
+    private String packagingCostUp;
+
+    /**
+     * 预估工费成本上限
+     */
+    private String laborCostUp;
+
+    /** 预估原料成本上限占比*/
+    private String materialCostUpRatio;
+
+    /** 预估包材成本上限占比*/
+    private String packagingCostUpRatio;
+
+    /** 预估工费成本上限占比*/
+    private String laborCostUpRatio;
+
     /** 流程确认信息 */
     private List<CostEstimationApprovalDetailsProcess> costEstimationApprovalDetailsProcessList = new ArrayList<>();
 
@@ -191,7 +215,6 @@ public class CostEstimationApprovalDetails extends BaseEntity {
                 .append("productGrade", getProductGrade())
                 .append("mainControlChannel", getMainControlChannel())
                 .append("expectedTime", getExpectedTime())
-                .append("estimatedCost", getEstimatedCost())
                 .append("subject", getSubject())
                 .append("scene", getScene())
                 .toString();

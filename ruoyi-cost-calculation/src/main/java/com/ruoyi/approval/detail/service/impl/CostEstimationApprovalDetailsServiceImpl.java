@@ -354,6 +354,40 @@ public class CostEstimationApprovalDetailsServiceImpl implements ICostEstimation
                         hasUpdate = true;
                         logger.debug("预估成本(开发阶段)备注：{}", detail.getEstimatedCostDevRemark());
                     }
+                    if (StringUtils.isNotEmpty(detail.getMaterialCostUp())) {
+                        // 预估原料成本上限
+                        product.setMaterialCostUp(detail.getMaterialCostUp());
+                        hasUpdate = true;
+                    }
+                    if (StringUtils.isNotEmpty(detail.getPackagingCostUp())) {
+                        // 预估包材成本上限
+                        product.setPackagingCostUp(detail.getPackagingCostUp());
+                        hasUpdate = true;
+                    }
+
+                    if (StringUtils.isNotEmpty(detail.getLaborCostUp())) {
+                        // 预估工费成本上限
+                        product.setLaborCostUp(detail.getLaborCostUp());
+                        hasUpdate = true;
+                    }
+
+                    if (StringUtils.isNotEmpty(detail.getMaterialCostUpRatio())) {
+                        // 预估原料成本上限占比
+                        product.setDef3(detail.getMaterialCostUpRatio());
+                        hasUpdate = true;
+                    }
+
+                    if (StringUtils.isNotEmpty(detail.getPackagingCostUpRatio())) {
+                        // 预估包材成本上限占比
+                        product.setDef4(detail.getPackagingCostUpRatio());
+                        hasUpdate = true;
+                    }
+
+                    if (StringUtils.isNotEmpty(detail.getLaborCostUpRatio())) {
+                        // 预估工费成本上限占比
+                        product.setDef5(detail.getLaborCostUpRatio());
+                        hasUpdate = true;
+                    }
 
                     if (hasUpdate) {
                         product.setUpdateTime(nowDate);

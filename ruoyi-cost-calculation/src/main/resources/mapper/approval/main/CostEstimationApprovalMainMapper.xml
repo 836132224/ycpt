@@ -492,7 +492,7 @@
         cead.product_grade AS 'productGrade',
         cead.main_control_channel AS 'mainControlChannel',
         cead.expected_time AS 'expectedTime',
-        cead.estimated_cost AS 'estimatedCost',
+        cead.def5 AS 'estimatedCost',
         cead.SUBJECT AS 'SUBJECT',
         cead.scene AS 'scene',
         ceipc.id AS 'id',
@@ -536,7 +536,7 @@
         cead.product_grade AS 'productGrade',
         cead.main_control_channel AS 'mainControlChannel',
         cead.expected_time AS 'expectedTime',
-        cead.estimated_cost AS 'estimatedCost',
+        cead.def5 AS 'estimatedCost',
         cead.SUBJECT AS 'SUBJECT',
         cead.scene AS 'scene',
         ceopc.id AS 'id',
@@ -953,7 +953,7 @@
         d.product_grade AS 'def10',
         d.main_control_channel AS 'def11',
         d.expected_time AS 'def12',
-        d.estimated_cost AS 'def13',
+        d.def5 AS 'def13',
         '包装结构图' AS 'def14',
         d.scene AS 'def15',
         ifnull(main.create_by,'') AS 'def16Name',
@@ -975,6 +975,7 @@
         ifnull(h.login_name,'') AS 'def24LoginName',
         main.has_second,
         main.approval_status,
+        main.version,
         r.raw_material_cost AS 'def25',
         r.pack_material_cost AS 'def26',
         r.in_pack_material_cost AS 'def27',
@@ -1132,6 +1133,9 @@
             </if>
             <if test="params.subject != null and params.subject != ''">
                 and b1.def2 = #{params.subject}
+            </if>
+            <if test="params.scene != null and params.scene != ''">
+                and b1.def15 = #{params.scene}
             </if>
         </where>
         order by b1.def1 desc

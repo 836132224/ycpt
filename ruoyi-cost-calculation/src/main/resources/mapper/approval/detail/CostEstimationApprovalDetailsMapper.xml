@@ -38,6 +38,12 @@
         <result property="estimatedCost"    column="estimated_cost"    />
         <result property="subject"    column="subject"    />
         <result property="scene"    column="scene"    />
+        <result property="materialCostUpRatio"    column="material_cost_up_ratio"    />
+        <result property="packagingCostUpRatio"    column="packaging_cost_up_ratio"    />
+        <result property="laborCostUpRatio"    column="labor_cost_up_ratio"    />
+        <result property="materialCostUp"    column="material_cost_up"    />
+        <result property="packagingCostUp"    column="packaging_cost_up"    />
+        <result property="laborCostUp"    column="labor_cost_up"    />
     </resultMap>
 
     <resultMap id="CostEstimationApprovallDetailsProcessResult"
@@ -50,7 +56,8 @@
         select distinct id, create_time, approval_id, product_id, product_code, create_by, update_by, update_time, del_flag,
         def1, def2, def3, def4, def5, estimated_cost_dev, estimated_cost_dev_remark, recipe_status, recipe_reason,
         production_hours_status, production_hours_reason, product_shot_name, product_name, specs, base_unit, msrp,
-        msrp_range, product_grade, main_control_channel, expected_time, estimated_cost, subject, scene
+        msrp_range, product_grade, main_control_channel, expected_time,estimated_cost, subject, scene,material_cost_up_ratio,
+        packaging_cost_up_ratio,labor_cost_up_ratio,material_cost_up,packaging_cost_up,labor_cost_up
         from cost_estimation_approval_details
     </sql>
 
@@ -199,6 +206,12 @@
             <if test="estimatedCost != null">estimated_cost,</if>
             <if test="subject != null">subject,</if>
             <if test="scene != null">scene,</if>
+            <if test="materialCostUpRatio != null">material_cost_up_ratio,</if>
+            <if test="packagingCostUpRatio != null">packaging_cost_up_ratio,</if>
+            <if test="laborCostUpRatio != null">labor_cost_up_ratio,</if>
+            <if test="materialCostUp != null">material_cost_up,</if>
+            <if test="packagingCostUp != null">packaging_cost_up,</if>
+            <if test="laborCostUp != null">labor_cost_up,</if>
         </trim>
         <trim prefix="values (" suffix=")" suffixOverrides=",">
             <if test="id != null">#{id},</if>
@@ -233,6 +246,12 @@
             <if test="estimatedCost != null">#{estimatedCost},</if>
             <if test="subject != null">#{subject},</if>
             <if test="scene != null">#{scene},</if>
+            <if test="materialCostUpRatio != null">#{materialCostUpRatio},</if>
+            <if test="packagingCostUpRatio != null">#{packagingCostUpRatio},</if>
+            <if test="laborCostUpRatio != null">#{laborCostUpRatio},</if>
+            <if test="materialCostUp != null">#{materialCostUp},</if>
+            <if test="packagingCostUp != null">#{packagingCostUp},</if>
+            <if test="laborCostUp != null">#{laborCostUp},</if>
         </trim>
     </insert>
     <insert id="addBatch">
@@ -257,7 +276,8 @@
             def4, def5, estimated_cost_dev, estimated_cost_dev_remark,
             product_shot_name, product_name, specs, base_unit,
             msrp, msrp_range, product_grade, main_control_channel,
-            expected_time, estimated_cost, subject, scene
+            expected_time, estimated_cost,subject, scene,material_cost_up_ratio,
+            packaging_cost_up_ratio,labor_cost_up_ratio, material_cost_up, packaging_cost_up,labor_cost_up
         ) values
         <foreach collection="list" item="item" separator=",">
             (
@@ -293,7 +313,9 @@
             </choose>,
             #{item.productShotName}, #{item.productName}, #{item.specs},#{item.baseUnit}, #{item.msrp},
             #{item.msrpRange}, #{item.productGrade}, #{item.mainControlChannel}, #{item.expectedTime},
-            #{item.estimatedCost}, #{item.subject}, #{item.scene})
+            #{item.estimatedCost}, #{item.subject}, #{item.scene},
+            #{item.materialCostUpRatio}, #{item.packagingCostUpRatio}, #{item.laborCostUpRatio},
+            #{item.materialCostUp}, #{item.packagingCostUp}, #{item.laborCostUp})
         </foreach>
     </insert>
 
@@ -331,6 +353,12 @@
             <if test="estimatedCost != null">estimated_cost = #{estimatedCost},</if>
             <if test="subject != null">subject = #{subject},</if>
             <if test="scene != null">scene = #{scene},</if>
+            <if test="materialCostUpRatio != null">material_cost_up_ratio = #{materialCostUpRatio},</if>
+            <if test="packagingCostUpRatio != null">packaging_cost_up_ratio = #{packagingCostUpRatio},</if>
+            <if test="laborCostUpRatio != null">labor_cost_up_ratio = #{laborCostUpRatio},</if>
+            <if test="materialCostUp != null">material_cost_up = #{materialCostUp},</if>
+            <if test="packagingCostUp != null">packaging_cost_up = #{packagingCostUp},</if>
+            <if test="laborCostUp != null">labor_cost_up = #{laborCostUp},</if>
         </trim>
         where id = #{id}
     </update>
@@ -622,8 +650,204 @@
                 </foreach>
                 ELSE def5
             </trim>
-        </trim>
 
+            <trim prefix="base_unit = CASE" suffix="END,">
+                <foreach collection="list" item="item">
+                    <choose>
+                        <when test="item.estimatedCostDev != null and item.estimatedCostDev != ''">
+                            WHEN id = #{item.id} THEN #{item.baseUnit}
+                        </when>
+                        <otherwise>
+                            WHEN id = #{item.id} THEN base_unit
+                        </otherwise>
+                    </choose>
+                </foreach>
+                ELSE base_unit
+            </trim>
+
+            <trim prefix="msrp = CASE" suffix="END,">
+                <foreach collection="list" item="item">
+                    <choose>
+                        <when test="item.msrp != null and item.msrp != ''">
+                            WHEN id = #{item.id} THEN #{item.msrp}
+                        </when>
+                        <otherwise>
+                            WHEN id = #{item.id} THEN msrp
+                        </otherwise>
+                    </choose>
+                </foreach>
+                ELSE msrp
+            </trim>
+
+            <trim prefix="msrp_range = CASE" suffix="END,">
+                <foreach collection="list" item="item">
+                    <choose>
+                        <when test="item.msrpRange != null and item.msrpRange != ''">
+                            WHEN id = #{item.id} THEN #{item.msrpRange}
+                        </when>
+                        <otherwise>
+                            WHEN id = #{item.id} THEN msrp_range
+                        </otherwise>
+                    </choose>
+                </foreach>
+                ELSE msrp_range
+            </trim>
+
+            <trim prefix="product_grade = CASE" suffix="END,">
+                <foreach collection="list" item="item">
+                    <choose>
+                        <when test="item.productGrade != null and item.productGrade != ''">
+                            WHEN id = #{item.id} THEN #{item.productGrade}
+                        </when>
+                        <otherwise>
+                            WHEN id = #{item.id} THEN product_grade
+                        </otherwise>
+                    </choose>
+                </foreach>
+                ELSE product_grade
+            </trim>
+
+            <trim prefix="main_control_channel = CASE" suffix="END,">
+                <foreach collection="list" item="item">
+                    <choose>
+                        <when test="item.mainControlChannel != null and item.mainControlChannel != ''">
+                            WHEN id = #{item.id} THEN #{item.mainControlChannel}
+                        </when>
+                        <otherwise>
+                            WHEN id = #{item.id} THEN main_control_channel
+                        </otherwise>
+                    </choose>
+                </foreach>
+                ELSE main_control_channel
+            </trim>
+
+            <trim prefix="expected_time = CASE" suffix="END,">
+                <foreach collection="list" item="item">
+                    <choose>
+                        <when test="item.expectedTime != null and item.expectedTime != ''">
+                            WHEN id = #{item.id} THEN #{item.expectedTime}
+                        </when>
+                        <otherwise>
+                            WHEN id = #{item.id} THEN expected_time
+                        </otherwise>
+                    </choose>
+                </foreach>
+                ELSE expected_time
+            </trim>
+
+            <trim prefix="subject = CASE" suffix="END,">
+                <foreach collection="list" item="item">
+                    <choose>
+                        <when test="item.subject != null and item.subject != ''">
+                            WHEN id = #{item.id} THEN #{item.subject}
+                        </when>
+                        <otherwise>
+                            WHEN id = #{item.id} THEN subject
+                        </otherwise>
+                    </choose>
+                </foreach>
+                ELSE subject
+            </trim>
+
+            <trim prefix="scene = CASE" suffix="END,">
+            <foreach collection="list" item="item">
+                <choose>
+                    <when test="item.scene != null and item.scene != ''">
+                        WHEN id = #{item.id} THEN #{item.scene}
+                    </when>
+                    <otherwise>
+                        WHEN id = #{item.id} THEN scene
+                    </otherwise>
+                </choose>
+            </foreach>
+            ELSE scene
+            </trim>
+
+            <trim prefix="material_cost_up_ratio = CASE" suffix="END,">
+                <foreach collection="list" item="item">
+                    <choose>
+                        <when test="item.materialCostUpRatio != null and item.materialCostUpRatio != ''">
+                            WHEN id = #{item.id} THEN #{item.materialCostUpRatio}
+                        </when>
+                        <otherwise>
+                            WHEN id = #{item.id} THEN material_cost_up_ratio
+                        </otherwise>
+                    </choose>
+                </foreach>
+                ELSE material_cost_up_ratio
+            </trim>
+
+            <trim prefix="packaging_cost_up_ratio = CASE" suffix="END,">
+                <foreach collection="list" item="item">
+                    <choose>
+                        <when test="item.packagingCostUpRatio != null and item.packagingCostUpRatio != ''">
+                            WHEN id = #{item.id} THEN #{item.packagingCostUpRatio}
+                        </when>
+                        <otherwise>
+                            WHEN id = #{item.id} THEN packaging_cost_up_ratio
+                        </otherwise>
+                    </choose>
+                </foreach>
+                ELSE packaging_cost_up_ratio
+            </trim>
+
+            <trim prefix="labor_cost_up_ratio = CASE" suffix="END,">
+                <foreach collection="list" item="item">
+                    <choose>
+                        <when test="item.laborCostUpRatio != null and item.laborCostUpRatio != ''">
+                            WHEN id = #{item.id} THEN #{item.laborCostUpRatio}
+                        </when>
+                        <otherwise>
+                            WHEN id = #{item.id} THEN labor_cost_up_ratio
+                        </otherwise>
+                    </choose>
+                </foreach>
+                ELSE labor_cost_up_ratio
+            </trim>
+
+            <trim prefix="material_cost_up = CASE" suffix="END,">
+                <foreach collection="list" item="item">
+                    <choose>
+                        <when test="item.materialCostUp != null and item.materialCostUp != ''">
+                            WHEN id = #{item.id} THEN #{item.materialCostUp}
+                        </when>
+                        <otherwise>
+                            WHEN id = #{item.id} THEN material_cost_up
+                        </otherwise>
+                    </choose>
+                </foreach>
+                ELSE material_cost_up
+            </trim>
+
+            <trim prefix="packaging_cost_up = CASE" suffix="END,">
+                <foreach collection="list" item="item">
+                    <choose>
+                        <when test="item.packagingCostUp != null and item.packagingCostUp != ''">
+                            WHEN id = #{item.id} THEN #{item.packagingCostUp}
+                        </when>
+                        <otherwise>
+                            WHEN id = #{item.id} THEN packaging_cost_up
+                        </otherwise>
+                    </choose>
+                </foreach>
+                ELSE packaging_cost_up
+            </trim>
+
+            <trim prefix="labor_cost_up = CASE" suffix="END,">
+                <foreach collection="list" item="item">
+                    <choose>
+                        <when test="item.laborCostUp != null and item.laborCostUp != ''">
+                            WHEN id = #{item.id} THEN #{item.laborCostUp}
+                        </when>
+                        <otherwise>
+                            WHEN id = #{item.id} THEN labor_cost_up
+                        </otherwise>
+                    </choose>
+                </foreach>
+                ELSE labor_cost_up
+            </trim>
+
+        </trim>
         <!-- WHERE条件：限定批量更新的记录范围，只操作选中的记录 -->
         WHERE id IN
         <foreach collection="list" item="item" open="(" separator="," close=")">

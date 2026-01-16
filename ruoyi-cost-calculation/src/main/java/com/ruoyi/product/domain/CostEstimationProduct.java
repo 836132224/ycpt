@@ -86,16 +86,16 @@ public class CostEstimationProduct extends BaseEntity
     /** 预留字段1 */
     private String def1;
 
-    /** 预留字段2 */
+    /** 预留字段2 (预计C端销售折扣率)*/
     private String def2;
 
-    /** 预留字段3 */
+    /** 预留字段3 (预估原料成本上限占比)*/
     private String def3;
 
-    /** 预留字段4 */
+    /** 预留字段4 (预估包材成本上限占比)*/
     private String def4;
 
-    /** 预留字段5 */
+    /** 预留字段5 (预估工费成本上限占比)*/
     private String def5;
 
     /**
@@ -136,6 +136,22 @@ public class CostEstimationProduct extends BaseEntity
 
     private String expenseValue;
 
+
+    /**
+     * 预估原料成本上限
+     */
+    private String materialCostUp;
+
+    /**
+     * 预估包材成本上限
+     */
+    private String packagingCostUp;
+
+    /**
+     * 预估工费成本上限
+     */
+    private String laborCostUp;
+
     @Override
     public String getRemark() {
         return remark;
@@ -144,6 +160,30 @@ public class CostEstimationProduct extends BaseEntity
     @Override
     public void setRemark(String remark) {
         this.remark = remark;
+    }
+
+    public String getMaterialCostUp() {
+        return materialCostUp;
+    }
+
+    public void setMaterialCostUp(String materialCostUp) {
+        this.materialCostUp = materialCostUp;
+    }
+
+    public String getPackagingCostUp() {
+        return packagingCostUp;
+    }
+
+    public void setPackagingCostUp(String packagingCostUp) {
+        this.packagingCostUp = packagingCostUp;
+    }
+
+    public String getLaborCostUp() {
+        return laborCostUp;
+    }
+
+    public void setLaborCostUp(String laborCostUp) {
+        this.laborCostUp = laborCostUp;
     }
 
     public String getParentId() {

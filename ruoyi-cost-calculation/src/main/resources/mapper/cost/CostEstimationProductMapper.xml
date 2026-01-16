@@ -39,6 +39,9 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <result property="remark" column="remark"/>
         <result property="parentId" column="parent_id"/>
         <result property="ancestors" column="ancestors"/>
+        <result property="materialCostUp" column="material_cost_up"/>
+        <result property="packagingCostUp" column="packaging_cost_up"/>
+        <result property="laborCostUp" column="labor_cost_up"/>
         <collection property="costEstimationProductFileList"
                     javaType="java.util.List"
                     column="id"
@@ -110,7 +113,10 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         cost_estimation_product.estimated_cost_dev_remark,
         cost_estimation_product.remark,
         cost_estimation_product.parent_id,
-        cost_estimation_product.ancestors
+        cost_estimation_product.ancestors,
+        cost_estimation_product.material_cost_up,
+        cost_estimation_product.packaging_cost_up,
+        cost_estimation_product.labor_cost_up
 
         FROM
         cost_estimation_product
@@ -172,6 +178,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
                     or @org.apache.commons.lang3.StringUtils@containsIgnoreCase(params.dataScopeRoles, 'systemManager')">
             ${params.dataScope}
         </if>
+        order by create_time desc
     </select>
 
 
@@ -180,7 +187,8 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         base_unit, msrp, msrp_range, product_grade, main_control_channel, expected_time,
         estimated_cost, subject, scene, approve_status, create_by, update_by, update_time,
         del_flag, def1, def2, def3, def4, def5, packaging_ratio, labor_ratio, expense_ratio,
-        estimated_cost_dev, estimated_cost_dev_remark, remark, parent_id, ancestors
+        estimated_cost_dev, estimated_cost_dev_remark, remark, parent_id, ancestors,material_cost_up,
+        packaging_cost_up,labor_cost_up
         from cost_estimation_product
         where 1=1
         and del_flag = '0'
@@ -225,7 +233,8 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         product_name, specs, base_unit, msrp, msrp_range, product_grade, main_control_channel,
         expected_time, estimated_cost, subject, scene, approve_status, create_by,
         update_by, update_time, del_flag, def1, def2, def3, def4, def5,
-        estimated_cost_dev, estimated_cost_dev_remark, remark, parent_id, ancestors
+        estimated_cost_dev, estimated_cost_dev_remark, remark, parent_id, ancestors,material_cost_up,
+        packaging_cost_up,labor_cost_up
         from cost_estimation_product
         where 1=1
         and del_flag = '0'
@@ -309,6 +318,9 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="remark != null">remark,</if>
             <if test="parentId != null">parent_id,</if>
             <if test="ancestors != null">ancestors,</if>
+            <if test="materialCostUp != null">material_cost_up,</if>
+            <if test="packagingCostUp != null">packaging_cost_up,</if>
+            <if test="laborCostUp != null">labor_cost_up,</if>
          </trim>
         <trim prefix="values (" suffix=")" suffixOverrides=",">
             <if test="id != null">#{id},</if>
@@ -344,6 +356,9 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="remark != null">#{remark},</if>
             <if test="parentId != null">#{parentId},</if>
             <if test="ancestors != null">#{ancestors},</if>
+            <if test="materialCostUp != null">#{materialCostUp},</if>
+            <if test="packagingCostUp != null">#{packagingCostUp},</if>
+            <if test="laborCostUp != null">#{laborCostUp},</if>
          </trim>
     </insert>
 
@@ -381,6 +396,9 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="remark != null">remark = #{remark},</if>
             <if test="parentId != null">parent_id = #{parentId},</if>
             <if test="ancestors != null">ancestors = #{ancestors},</if>
+            <if test="materialCostUp != null">material_cost_up = #{materialCostUp},</if>
+            <if test="packagingCostUp != null">packaging_cost_up = #{packagingCostUp},</if>
+            <if test="laborCostUp != null">labor_cost_up = #{laborCostUp},</if>
         </trim>
         where id = #{id}
     </update>
@@ -652,6 +670,49 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
                 </foreach>
                 else update_time
             </trim>
+
+            <trim prefix="material_cost_up = case" suffix="end,">
+                <foreach collection="list" item="item">
+                    <choose>
+                        <when test="item.materialCostUp != null">
+                            when id = #{item.id} then #{item.materialCostUp}
+                        </when>
+                        <otherwise>
+                            when id = #{item.id} then material_cost_up
+                        </otherwise>
+                    </choose>
+                </foreach>
+                else material_cost_up
+            </trim>
+
+            <trim prefix="packaging_cost_up = case" suffix="end,">
+                <foreach collection="list" item="item">
+                    <choose>
+                        <when test="item.packagingCostUp != null">
+                            when id = #{item.id} then #{item.packagingCostUp}
+                        </when>
+                        <otherwise>
+                            when id = #{item.id} then packaging_cost_up
+                        </otherwise>
+                    </choose>
+                </foreach>
+                else packaging_cost_up
+            </trim>
+
+            <trim prefix="labor_cost_up = case" suffix="end,">
+                <foreach collection="list" item="item">
+                    <choose>
+                        <when test="item.laborCostUp != null">
+                            when id = #{item.id} then #{item.laborCostUp}
+                        </when>
+                        <otherwise>
+                            when id = #{item.id} then labor_cost_up
+                        </otherwise>
+                    </choose>
+                </foreach>
+                else labor_cost_up
+            </trim>
+
         </trim>
         WHERE id IN
         <foreach collection="list" item="item" open="(" separator="," close=")">

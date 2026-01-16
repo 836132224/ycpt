@@ -1343,7 +1343,7 @@ public class CostEstimationApprovalMainServiceImpl extends FlowServiceFactory im
                 BotMessageDTO messageDTO = new BotMessageDTO();
                 messageDTO.setUserId(assignee);
                 messageDTO.setTitle(task.getName());
-                messageDTO.setContent("您有新的成本测算需求待处理，请点击审批按钮或至代办中心点击卡片跳转后台系统进行处理！");
+                messageDTO.setContent("您有新的成本测算审批需求，请及时处理！");
                 messageDTO.setTaskUrl(pcUrl);
 
                 feishulApprovalUtil.sendBotMessage(messageDTO);
