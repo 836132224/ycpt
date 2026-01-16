@@ -46,7 +46,7 @@
             <el-row :gutter="20">
               <el-col :span="packPriceList.title?.includes('新增') ? 24 : 20">
                 <el-table v-loading="loading" :data="quotationValue.value"
-                  @selection-change="rows => handleSelectionChange(rows, key)" row-key="id">
+                  @selection-change="rows => handleSelectionChange(rows, key)" row-key="id" border>
                   <el-table-column type="selection" width="55" v-if="packPriceList.title?.includes('查看')" />
                   <el-table-column :label="item.label" align="center" :prop="item.prop" v-for="item in columnList"
                     :key="item.prop" show-overflow-tooltip>
