@@ -1419,8 +1419,19 @@ public class CostEstimationApprovalMainServiceImpl extends FlowServiceFactory im
             } else if (!commonSubject.equals(subject)) {
                 throw new RuntimeException("审批明细的产品主体不一致，请检查数据");
             }
+            String def1 = detail.getDef1();
+            String def2 = detail.getDef2();
+            String def3 = detail.getDef3();
+            String def4= detail.getDef4();
+            String def5 = detail.getDef5();
             BeanUtils.copyProperties(product, detail);
             detail.setId(IdUtil.getSnowflakeNextId());
+            detail.setEstimatedCendSalesDiscountRate(product.getDef2());
+            detail.setDef1(StringUtils.isNotEmpty(def1) ? def1 : "");
+            detail.setDef2(StringUtils.isNotEmpty(def2) ? def2 : "");
+            detail.setDef3(StringUtils.isNotEmpty(def3) ? def3 : "");
+            detail.setDef4(StringUtils.isNotEmpty(def4) ? def4 : "");
+            detail.setDef5(StringUtils.isNotEmpty(def5) ? def5 : "");
         }
         if (StringUtils.isNotBlank(builder)){
             costEstimationApprovalMain.setProductName(builder.substring(0,builder.length()-1));
@@ -4511,6 +4522,10 @@ public class CostEstimationApprovalMainServiceImpl extends FlowServiceFactory im
         Map<String, String> userMap = getSysUserInfo();
         // 处理每个明细
         detailsList.forEach(detail -> {
+            if (StringUtils.isEmpty(detail.getDef5())){
+                findApprovalDetail(detail.getProductName(), detail.getSpecs())
+                        .ifPresent(approvalDetail -> setCostFields(approvalDetail, detail));
+            }
             // 设置流程节点信息
             setProcessNodeInfo(detail, currentUserId, isAdmin, userMap);
         });
@@ -4521,6 +4536,32 @@ public class CostEstimationApprovalMainServiceImpl extends FlowServiceFactory im
         main.setCostEstimationApprovalDetailsList(detailsList);
     }
 
+    // 封装查询逻辑
+    private Optional<CostEstimationApprovalDetails> findApprovalDetail(
+            String productName, String specs) {
+        CostEstimationApprovalDetails query = new CostEstimationApprovalDetails();
+        query.setProductName(productName);
+        query.setSpecs(specs);
+
+        List<CostEstimationApprovalDetails> result =
+                costEstimationApprovalDetailsMapper.selectCostEstimationApprovalDetailsList(query);
+
+        return CollectionUtil.isNotEmpty(result) ?
+                Optional.of(result.get(1)) : Optional.empty();
+    }
+
+
+    //批量设置成本字段
+    private void setCostFields(CostEstimationApprovalDetails source,
+                               CostEstimationApprovalDetails target) {
+        target.setMaterialCostUp(source.getMaterialCostUp());
+        target.setMaterialCostUpRatio(source.getMaterialCostUpRatio());
+        target.setPackagingCostUp(source.getPackagingCostUp());
+        target.setPackagingCostUpRatio(source.getPackagingCostUpRatio());
+        target.setLaborCostUp(source.getLaborCostUp());
+        target.setLaborCostUpRatio(source.getLaborCostUpRatio());
+        target.setDef5(source.getDef5());
+    }
     /**
      * 判断当前用户是否为管理员
      */

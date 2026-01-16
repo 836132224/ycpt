@@ -66,13 +66,14 @@
         <result property="estimatedCost" column="estimated_cost"/>
         <result property="subject" column="subject"/>
         <result property="scene" column="scene"/>
+        <result property="estimatedCendSalesDiscountRate" column="estimated_cend_Sales_discount_rate"/>
     </resultMap>
 
     <select id="selectCostEstimationApprovalDetailsList" resultMap="CostEstimationApprovalDetailsResult">
         select id, create_time, approval_id, product_id, product_code, create_by, update_by, update_time, del_flag,
         def1, def2, def3, def4, def5, estimated_cost_dev, estimated_cost_dev_remark, recipe_status, recipe_reason,
         production_hours_status, production_hours_reason, product_shot_name, product_name, specs, base_unit, msrp,
-        msrp_range, product_grade, main_control_channel, expected_time, estimated_cost, subject, scene
+        msrp_range, product_grade, main_control_channel, expected_time, estimated_cost, subject, scene,estimated_cend_Sales_discount_rate
         from cost_estimation_approval_details
         where approval_id = #{mainId} order by create_time desc
     </select>

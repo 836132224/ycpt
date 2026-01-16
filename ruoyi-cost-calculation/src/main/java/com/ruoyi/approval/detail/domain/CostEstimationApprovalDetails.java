@@ -150,6 +150,9 @@ public class CostEstimationApprovalDetails extends BaseEntity {
     @Excel(name = "测算场景", readConverterExp = "老=品升级、新品开发")
     private String scene;
 
+    /** 预计C端销售折扣率*/
+    private String estimatedCendSalesDiscountRate;
+
     /**
      * 预估原料成本上限
      */

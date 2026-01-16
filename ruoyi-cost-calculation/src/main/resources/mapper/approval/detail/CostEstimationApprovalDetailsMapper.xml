@@ -44,6 +44,7 @@
         <result property="materialCostUp"    column="material_cost_up"    />
         <result property="packagingCostUp"    column="packaging_cost_up"    />
         <result property="laborCostUp"    column="labor_cost_up"    />
+        <result property="estimatedCendSalesDiscountRate"    column="estimated_cend_Sales_discount_rate"    />
     </resultMap>
 
     <resultMap id="CostEstimationApprovallDetailsProcessResult"
@@ -57,7 +58,7 @@
         def1, def2, def3, def4, def5, estimated_cost_dev, estimated_cost_dev_remark, recipe_status, recipe_reason,
         production_hours_status, production_hours_reason, product_shot_name, product_name, specs, base_unit, msrp,
         msrp_range, product_grade, main_control_channel, expected_time,estimated_cost, subject, scene,material_cost_up_ratio,
-        packaging_cost_up_ratio,labor_cost_up_ratio,material_cost_up,packaging_cost_up,labor_cost_up
+        packaging_cost_up_ratio,labor_cost_up_ratio,material_cost_up,packaging_cost_up,labor_cost_up,estimated_cend_Sales_discount_rate
         from cost_estimation_approval_details
     </sql>
 
@@ -93,6 +94,8 @@
             1 = 1 and del_flag = 0
             <if test="approvalId != null "> and approval_id = #{approvalId}</if>
             <if test="productId != null "> and product_id = #{productId}</if>
+            <if test="productName != null "> and product_name = #{productName}</if>
+            <if test="specs != null "> and specs = #{specs}</if>
             <if test="productCode != null  and productCode != ''"> and product_code = #{productCode}</if>
             <if test="def1 != null  and def1 != ''"> and def1 = #{def1}</if>
             <if test="def2 != null  and def2 != ''"> and def2 = #{def2}</if>
@@ -100,6 +103,7 @@
             <if test="def4 != null  and def4 != ''"> and def4 = #{def4}</if>
             <if test="def5 != null  and def5 != ''"> and def5 = #{def5}</if>
         </where>
+        order by create_time desc
     </select>
 
     <select id="selectCostEstimationApprovalDetailsById" parameterType="Long" resultMap="CostEstimationApprovalDetailsResult">
@@ -206,6 +210,7 @@
             <if test="estimatedCost != null">estimated_cost,</if>
             <if test="subject != null">subject,</if>
             <if test="scene != null">scene,</if>
+            <if test="estimatedCendSalesDiscountRate != null">estimated_cend_Sales_discount_rate,</if>
             <if test="materialCostUpRatio != null">material_cost_up_ratio,</if>
             <if test="packagingCostUpRatio != null">packaging_cost_up_ratio,</if>
             <if test="laborCostUpRatio != null">labor_cost_up_ratio,</if>
@@ -246,6 +251,7 @@
             <if test="estimatedCost != null">#{estimatedCost},</if>
             <if test="subject != null">#{subject},</if>
             <if test="scene != null">#{scene},</if>
+            <if test="estimatedCendSalesDiscountRate != null">#{estimatedCendSalesDiscountRate},</if>
             <if test="materialCostUpRatio != null">#{materialCostUpRatio},</if>
             <if test="packagingCostUpRatio != null">#{packagingCostUpRatio},</if>
             <if test="laborCostUpRatio != null">#{laborCostUpRatio},</if>
@@ -276,7 +282,7 @@
             def4, def5, estimated_cost_dev, estimated_cost_dev_remark,
             product_shot_name, product_name, specs, base_unit,
             msrp, msrp_range, product_grade, main_control_channel,
-            expected_time, estimated_cost,subject, scene,material_cost_up_ratio,
+            expected_time, estimated_cost,subject, scene,estimated_cend_Sales_discount_rate,material_cost_up_ratio,
             packaging_cost_up_ratio,labor_cost_up_ratio, material_cost_up, packaging_cost_up,labor_cost_up
         ) values
         <foreach collection="list" item="item" separator=",">
@@ -313,7 +319,7 @@
             </choose>,
             #{item.productShotName}, #{item.productName}, #{item.specs},#{item.baseUnit}, #{item.msrp},
             #{item.msrpRange}, #{item.productGrade}, #{item.mainControlChannel}, #{item.expectedTime},
-            #{item.estimatedCost}, #{item.subject}, #{item.scene},
+            #{item.estimatedCost}, #{item.subject}, #{item.scene},#{item.estimatedCendSalesDiscountRate},
             #{item.materialCostUpRatio}, #{item.packagingCostUpRatio}, #{item.laborCostUpRatio},
             #{item.materialCostUp}, #{item.packagingCostUp}, #{item.laborCostUp})
         </foreach>
@@ -353,6 +359,7 @@
             <if test="estimatedCost != null">estimated_cost = #{estimatedCost},</if>
             <if test="subject != null">subject = #{subject},</if>
             <if test="scene != null">scene = #{scene},</if>
+            <if test="estimatedCendSalesDiscountRate != null">estimated_cend_Sales_discount_rate = #{estimatedCendSalesDiscountRate},</if>
             <if test="materialCostUpRatio != null">material_cost_up_ratio = #{materialCostUpRatio},</if>
             <if test="packagingCostUpRatio != null">packaging_cost_up_ratio = #{packagingCostUpRatio},</if>
             <if test="laborCostUpRatio != null">labor_cost_up_ratio = #{laborCostUpRatio},</if>
@@ -761,6 +768,20 @@
                 </choose>
             </foreach>
             ELSE scene
+            </trim>
+
+            <trim prefix="estimated_cend_Sales_discount_rate = CASE" suffix="END,">
+                <foreach collection="list" item="item">
+                    <choose>
+                        <when test="item.estimatedCendSalesDiscountRate != null and item.estimatedCendSalesDiscountRate != ''">
+                            WHEN id = #{item.id} THEN #{item.estimatedCendSalesDiscountRate}
+                        </when>
+                        <otherwise>
+                            WHEN id = #{item.id} THEN estimated_cend_Sales_discount_rate
+                        </otherwise>
+                    </choose>
+                </foreach>
+                ELSE estimated_cend_Sales_discount_rate
             </trim>
 
             <trim prefix="material_cost_up_ratio = CASE" suffix="END,">
