@@ -85,6 +85,8 @@
     <viewPackPrice v-model:packPriceList="packPriceList" v-model:apiName="packPriceList.apiName" ref="packPriceListRef">
     </viewPackPrice>
     <stepItem v-model:stepList="stepList" v-model:stepListOpen="stepListOpen"></stepItem>
+    <stepNewItem v-model:procInsId="stepprocInsId" v-model:stepListOpen="stepListOpenNew" v-model:title="stepItemTitle">
+    </stepNewItem>
   </div>
 </template>
 
@@ -92,6 +94,7 @@
 import viewPackPrice from "../componts/viewPackPrice.vue";
 import imgLists from "../componts/imgLists.vue";
 import stepItem from "../componts/stepItem.vue";
+import stepNewItem from "@/components/StepItem/index.vue";
 import { cbReport, getProcess } from "@/api/cost/index.js";
 import { parseTime } from "@/utils/ruoyi.js";
 import { listNoPageInpackprice } from "@/api/cost/inpackprice";
@@ -101,9 +104,12 @@ const userStore = useUserStore()
 const { proxy } = getCurrentInstance();
 const { scene, subject } = proxy.useDict('scene', 'subject');
 const stepListOpen = ref(false)
+const stepListOpenNew = ref(false)
 const stepList = ref([])
 const prevListVisible = ref(false)
 const prevList = ref([])
+const stepprocInsId = ref(null)
+const stepItemTitle = ref('成本测算审批流程')
 const prevType = ref('view')
 const productList = ref([])
 const loading = ref(false)
@@ -301,11 +307,17 @@ function handleExport () {
   }, `成本测算统计报表_${new Date().getTime()}.xlsx`);
 }
 function handleReport (row) {
-  stepListOpen.value = false
-  getProcess({ instanceCode: row.approvalId }).then(res => {
-    stepList.value = res.data
-    stepListOpen.value = true
-  })
+  if (row.version != 1) {
+    stepListOpen.value = false
+    getProcess({ instanceCode: row.approvalId }).then(res => {
+      stepList.value = res.data
+      stepListOpen.value = true
+    })
+  } else {
+    stepprocInsId.value = row.approvalId
+    stepListOpenNew.value = true
+    stepItemTitle.value = '成本测算审批流程'
+  }
 }
 getList()
 </script>

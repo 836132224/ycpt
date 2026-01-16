@@ -19,19 +19,23 @@
           <div>
             <div v-for="(mainItem, index) in mainItemInfo.costEstimationApprovalDetailsList" :key="mainItem.id"
               class="box">
-              <el-form :model="mainItem" ref="mainItemFormRef" label-width="110px">
+              <el-form :model="mainItem" ref="mainItemFormRef" label-width="135px">
                 <el-row :gutter="20">
                   <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" v-for="(col, index) in listColumns" :key="index">
                     <el-form-item :label="col.label" :prop="col.prop">
-                      <div class="form-content" v-if="col.prop != 'costEstimationProductFileList'">
-                        {{ col.formatter(mainItem[col.prop]) }}
-                      </div>
-                      <div class="form-content" v-else>
+                      <div class="form-content" v-if="col.prop == 'costEstimationProductFileList'">
                         <el-button link type="primary" @click="handleClick(mainItem)"
                           v-if="mainItem.costEstimationProductFileList?.length > 0">
                           查看
                         </el-button>
                         <span v-else>-</span>
+                      </div>
+                      <div class="form-content"
+                        v-else-if="col.prop == 'estimatedCendSalesDiscountRate' && mainItem.scene == 2">
+                        {{ col.formatter(mainItem[col.prop]) }}
+                      </div>
+                      <div class="form-content" v-else>
+                        {{ col.formatter(mainItem[col.prop]) }}
                       </div>
                     </el-form-item>
                   </el-col>
@@ -397,6 +401,7 @@ const listColumns = ref([
   { label: "建议零售价区间", prop: "msrpRange", formatter: (v) => v, visible: priceRoles.some(role => userStore.roles.includes(role)) },
   { label: "产品级别", prop: "productGrade", formatter: (v) => v },
   { label: "主控渠道", prop: "mainControlChannel", formatter: (v) => v },
+  { label: "预计C端销售折扣率", prop: "estimatedCendSalesDiscountRate", formatter: (v) => Number(v || 0).toFixed(2) + '%' },
   { label: "预计上市时间", prop: "expectedTime", formatter: (v) => parseTime(v, "{y}-{m}-{d}"), },
   { label: "包装结构图", prop: "costEstimationProductFileList", width: 100, formatter: (v) => (v.length > 0 ? "查看" : "-"), },
   { label: "测算场景", prop: "scene", formatter: (v) => scene.value.find((item) => item.value == v)?.label, },
