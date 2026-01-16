@@ -82,8 +82,9 @@
             </el-form-item>
           </el-col>
           <el-col :span="6" v-if="form.scene == '2'">
-            <el-form-item label="预计C端销售折扣率" prop="def2">
-              <el-input v-model.trim="form.def2" placeholder="请输入预计C端销售折扣率" clearable type="number" :min="0" />
+            <el-form-item label="预计C端销售折扣率" prop="estimatedCendSalesDiscountRate">
+              <el-input v-model.trim="form.estimatedCendSalesDiscountRate" placeholder="请输入预计C端销售折扣率" clearable
+                type="number" :min="0" />
             </el-form-item>
           </el-col>
           <el-col :span="6">
@@ -223,7 +224,7 @@ const form = ref({
   approveStatus: null,
   parentId: null,
   remark: null,
-  def2: 0,
+  estimatedCendSalesDiscountRate: 0,
   costEstimationProductFileList: []
 })
 const productInfo = ref({
@@ -247,6 +248,14 @@ const validateRoi = (rule, value, callback) => {
     }
   } else {
     callback()
+  }
+}
+const validateSalesRate = (rule, value, callback) => {
+  const regex = /^[0-9]+(?:\.[0-9]{1,2})?$/; // 正则表达式，匹配整数或两位小数
+  if (value > 0) {
+    callback()
+  } else {
+    callback(new Error('预计C端销售折扣率必须大于0'));
   }
 }
 const validateMsrpVal = (rule, value, callback) => {
@@ -302,8 +311,9 @@ const rules = ref({
   estimatedCost: [
     { validator: validateRoi, trigger: 'blur' }
   ],
-  def2: [
-    { required: true, message: "预计C端销售折扣率不能为空", trigger: "blur" }
+  estimatedCendSalesDiscountRate: [
+    { required: true, message: "预计C端销售折扣率不能为空", trigger: "blur" },
+    { validator: validateSalesRate, trigger: 'blur' }
   ],
   // costEstimationProductFileList: [
   //   { required: true, message: "包装结构图不能为空", trigger: "change" }
@@ -438,7 +448,7 @@ function submitForm () {
   proxy.$refs["productRef"].validate(valid => {
     if (valid) {
       saveLoading.value = true
-      form.value.def2 = Number(form.value.def2 / 100 || 0).toFixed(2)
+      form.value.estimatedCendSalesDiscountRate = Number(form.value.estimatedCendSalesDiscountRate / 100 || 0).toFixed(2)
       if (form.value.id == null) {
         if (title.value == '添加产品信息') form.value.def1 = 0
         else form.value.def1 = productInfo.value.queryParams.approvalId
@@ -561,7 +571,7 @@ function handleInfo (id) {
       form.value.specs = null
       form.value.msrp = null
       form.value.msrpRange = null
-      form.value.def2 = Number(form.value.def2 * 100 || 0).toFixed(0)
+      form.value.estimatedCendSalesDiscountRate = Number(form.value.estimatedCendSalesDiscountRate * 100 || 0).toFixed(0)
       form.value.costEstimationProductFileList = []
     }
   });
@@ -570,7 +580,7 @@ function handleUpdateProduct (row) {
   cancelForm();
   getProduct(row.id).then(response => {
     form.value = response.data;
-    form.value.def2 = Number(form.value.def2 * 100 || 0).toFixed(0)
+    form.value.estimatedCendSalesDiscountRate = Number(form.value.estimatedCendSalesDiscountRate * 100 || 0).toFixed(0)
   });
 }
 function handleCopyProduct (row) {
@@ -585,7 +595,7 @@ function handleCopyProduct (row) {
     form.value.specs = null
     form.value.msrp = null
     form.value.msrpRange = null
-    form.value.def2 = Number(form.value.def2 * 100 || 0).toFixed(0)
+    form.value.estimatedCendSalesDiscountRate = Number(form.value.estimatedCendSalesDiscountRate * 100 || 0).toFixed(0)
     form.value.costEstimationProductFileList = []
   });
 }

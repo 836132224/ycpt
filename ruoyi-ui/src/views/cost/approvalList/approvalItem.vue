@@ -229,8 +229,7 @@
                           style="margin-top: 10px;"
                           v-hasPermi="['cost:outpackquotation:mainItemInfo']">查看外包材报价</el-button>
                       </div>
-                      <div type="primary" link
-                        v-if="scope.row.name == '结果测算' && scope.row.userId.includes(userStore.id)">
+                      <div type="primary" link v-if="scope.row.name == '结果测算'">
                         <el-button type="primary" link @click="handleEditResultPrice(mainItem, index)"
                           v-if="mainItem.calculationResult && mainItem.calculationResult.id"
                           v-hasPermi="['cost:costresult:mainItemInfo']">
