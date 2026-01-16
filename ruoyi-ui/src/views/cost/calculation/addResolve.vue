@@ -82,8 +82,9 @@
             </el-form-item>
           </el-col>
           <el-col :span="6" v-if="form.scene == '2'">
-            <el-form-item label="预计C端销售折扣率" prop="def2">
-              <el-input v-model.trim="form.def2" placeholder="请输入预计C端销售折扣率" clearable type="number" :min="0" />
+            <el-form-item label="预计C端销售折扣率" prop="estimatedCendSalesDiscountRate">
+              <el-input v-model.trim="form.estimatedCendSalesDiscountRate" placeholder="请输入预计C端销售折扣率" clearable
+                type="number" :min="0" />
             </el-form-item>
           </el-col>
           <el-col :span="6">
@@ -301,7 +302,7 @@ const rules = ref({
   estimatedCost: [
     { validator: validateRoi, trigger: 'blur' }
   ],
-  def2: [
+  estimatedCendSalesDiscountRate: [
     { required: true, message: "预计C端销售折扣率不能为空", trigger: "blur" }
   ],
   // costEstimationProductFileList: [

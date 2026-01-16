@@ -49,10 +49,10 @@
                     </el-form-item>
                   </el-col>
                   <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin-bottom: 10px;">
-                    <el-form-item label="原材料成本占比" prop="def4">
+                    <el-form-item label="原材料成本占比" prop="materialCostUpRatio">
                       <div class="form-content">
-                        <el-input v-model.trim="mainItem.def4" style="width: 60%;" :disabled="mainItemInfo.flag != 0"
-                          @input="handleInput(index, 'def4')">
+                        <el-input v-model.trim="mainItem.materialCostUpRatio" style="width: 60%;"
+                          :disabled="mainItemInfo.flag != 0" @input="handleInput(index, 'materialCostUpRatio')">
                           <template #append>%</template>
                         </el-input>
                       </div>
@@ -68,10 +68,10 @@
                     </el-form-item>
                   </el-col>
                   <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin-bottom: 10px;">
-                    <el-form-item label="包材成本占比" prop="def2">
+                    <el-form-item label="包材成本占比" prop="packagingCostUpRatio">
                       <div class="form-content">
-                        <el-input v-model.trim="mainItem.def2" style="width: 60%;" :disabled="mainItemInfo.flag != 0"
-                          @input="handleInput(index, 'def2')">
+                        <el-input v-model.trim="mainItem.packagingCostUpRatio" style="width: 60%;"
+                          :disabled="mainItemInfo.flag != 0" @input="handleInput(index, 'packagingCostUpRatio')">
                           <template #append>%</template>
                         </el-input>
                       </div>
@@ -87,10 +87,10 @@
                     </el-form-item>
                   </el-col>
                   <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin-bottom: 10px;">
-                    <el-form-item label="工费成本占比" prop="def3">
+                    <el-form-item label="工费成本占比" prop="laborCostUpRatio">
                       <div class="form-content">
-                        <el-input v-model.trim="mainItem.def3" style="width: 60%;" :disabled="mainItemInfo.flag != 0"
-                          @input="handleInput(index, 'def3')">
+                        <el-input v-model.trim="mainItem.laborCostUpRatio" style="width: 60%;"
+                          :disabled="mainItemInfo.flag != 0" @input="handleInput(index, 'laborCostUpRatio')">
                           <template #append>%</template>
                         </el-input>
                       </div>
@@ -132,9 +132,9 @@
                     </el-form-item>
                   </el-col>
                   <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin-bottom: 10px;">
-                    <el-form-item label="原材料成本占比" prop="def4">
+                    <el-form-item label="原材料成本占比" prop="materialCostUpRatio">
                       <div class="form-content">
-                        <el-input v-model.trim="mainItem.def4" style="width: 60%;" disabled>
+                        <el-input v-model.trim="mainItem.materialCostUpRatio" style="width: 60%;" disabled>
                           <template #append>%</template>
                         </el-input>
                       </div>
@@ -151,9 +151,9 @@
                     </el-form-item>
                   </el-col>
                   <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin-bottom: 10px;">
-                    <el-form-item label="包材成本占比" prop="def2">
+                    <el-form-item label="包材成本占比" prop="packagingCostUpRatio">
                       <div class="form-content">
-                        <el-input v-model.trim="mainItem.def2" style="width: 60%;" disabled>
+                        <el-input v-model.trim="mainItem.packagingCostUpRatio" style="width: 60%;" disabled>
                           <template #append>%</template>
                         </el-input>
                       </div>
@@ -168,9 +168,9 @@
                     </el-form-item>
                   </el-col>
                   <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin-bottom: 10px;">
-                    <el-form-item label="工费成本占比" prop="def3">
+                    <el-form-item label="工费成本占比" prop="laborCostUpRatio">
                       <div class="form-content">
-                        <el-input v-model.trim="mainItem.def3" style="width: 60%;" disabled>
+                        <el-input v-model.trim="mainItem.laborCostUpRatio" style="width: 60%;" disabled>
                           <template #append>%</template>
                         </el-input>
                       </div>
@@ -451,9 +451,9 @@ async function getInfo () {
       mainItemInfo.value = response.data;
       mainItemInfo.value.costEstimationApprovalDetailsList.forEach((item) => {
         item.def5 = Number(item.def5 || 0);
-        item.def2 = Number((item.def2 * 100 || 0).toFixed(2));
-        item.def3 = Number((item.def3 * 100 || 0).toFixed(2));
-        item.def4 = Number((item.def4 * 100 || 0).toFixed(2));
+        item.packagingCostUpRatio = Number((item.packagingCostUpRatio * 100 || 0).toFixed(2));
+        item.laborCostUpRatio = Number((item.laborCostUpRatio * 100 || 0).toFixed(2));
+        item.materialCostUpRatio = Number((item.materialCostUpRatio * 100 || 0).toFixed(2));
       });
       console.log(mainItemInfo.value.costEstimationApprovalDetailsList, 'llllllllllllllllllllllllll');
       isTrue.value = mainItemInfo.value.costEstimationApprovalDetailsList.every((item) => item.expenseRatio + item.packagingRatio + item.laborRatio == 100);
@@ -511,11 +511,11 @@ function handleConfirm () {
     return;
   }
   // 工费
-  mainItemInfo.value.costEstimationApprovalDetailsList[currentIndex.value].def3 = Number((selection.value.laborCostRatio * 100).toFixed(2));
+  mainItemInfo.value.costEstimationApprovalDetailsList[currentIndex.value].laborCostUpRatio = Number((selection.value.laborCostRatio * 100).toFixed(2));
   // 原材料
-  mainItemInfo.value.costEstimationApprovalDetailsList[currentIndex.value].def4 = Number((selection.value.materialCostRatio * 100).toFixed(2));
+  mainItemInfo.value.costEstimationApprovalDetailsList[currentIndex.value].materialCostUpRatio = Number((selection.value.materialCostRatio * 100).toFixed(2));
   // 包材
-  mainItemInfo.value.costEstimationApprovalDetailsList[currentIndex.value].def2 = Number((selection.value.packagingCostRatio * 100).toFixed(2));
+  mainItemInfo.value.costEstimationApprovalDetailsList[currentIndex.value].packagingCostUpRatio = Number((selection.value.packagingCostRatio * 100).toFixed(2));
   tableVisible.value = false;
 }
 function handleConfirmFormula (row, item, index) {
@@ -624,14 +624,14 @@ function handleInput (index, prop) {
 
   if (prop == 'laborCostUp' || prop == 'packagingCostUp' || prop == 'materialCostUp') {
     mainItemInfo.value.costEstimationApprovalDetailsList[index].def5 = Number(mainItemInfo.value.costEstimationApprovalDetailsList[index].laborCostUp || 0) + Number(mainItemInfo.value.costEstimationApprovalDetailsList[index].packagingCostUp || 0) + Number(mainItemInfo.value.costEstimationApprovalDetailsList[index].materialCostUp || 0)
-    mainItemInfo.value.costEstimationApprovalDetailsList[index].def3 = (Number(mainItemInfo.value.costEstimationApprovalDetailsList[index].laborCostUp || 0) / Number(mainItemInfo.value.costEstimationApprovalDetailsList[index].def5 || 0) * 100).toFixed(0)
-    mainItemInfo.value.costEstimationApprovalDetailsList[index].def2 = (Number(mainItemInfo.value.costEstimationApprovalDetailsList[index].packagingCostUp || 0) / Number(mainItemInfo.value.costEstimationApprovalDetailsList[index].def5 || 0) * 100).toFixed(0)
-    mainItemInfo.value.costEstimationApprovalDetailsList[index].def4 = (Number(mainItemInfo.value.costEstimationApprovalDetailsList[index].materialCostUp || 0) / Number(mainItemInfo.value.costEstimationApprovalDetailsList[index].def5 || 0) * 100).toFixed(0)
+    mainItemInfo.value.costEstimationApprovalDetailsList[index].laborCostUpRatio = (Number(mainItemInfo.value.costEstimationApprovalDetailsList[index].laborCostUp || 0) / Number(mainItemInfo.value.costEstimationApprovalDetailsList[index].def5 || 0) * 100).toFixed(0)
+    mainItemInfo.value.costEstimationApprovalDetailsList[index].packagingCostUpRatio = (Number(mainItemInfo.value.costEstimationApprovalDetailsList[index].packagingCostUp || 0) / Number(mainItemInfo.value.costEstimationApprovalDetailsList[index].def5 || 0) * 100).toFixed(0)
+    mainItemInfo.value.costEstimationApprovalDetailsList[index].materialCostUpRatio = (Number(mainItemInfo.value.costEstimationApprovalDetailsList[index].materialCostUp || 0) / Number(mainItemInfo.value.costEstimationApprovalDetailsList[index].def5 || 0) * 100).toFixed(0)
   }
-  if (prop == 'def3' || prop == 'def4' || prop == 'def2') {
-    mainItemInfo.value.costEstimationApprovalDetailsList[index].laborCostUp = (Number(mainItemInfo.value.costEstimationApprovalDetailsList[index].def5 || 0) * Number(mainItemInfo.value.costEstimationApprovalDetailsList[index].def3 / 100 || 0)).toFixed(0)
-    mainItemInfo.value.costEstimationApprovalDetailsList[index].packagingCostUp = (Number(mainItemInfo.value.costEstimationApprovalDetailsList[index].def5 || 0) * Number(mainItemInfo.value.costEstimationApprovalDetailsList[index].def2 / 100 || 0)).toFixed(0)
-    mainItemInfo.value.costEstimationApprovalDetailsList[index].materialCostUp = (Number(mainItemInfo.value.costEstimationApprovalDetailsList[index].def5 || 0) * Number(mainItemInfo.value.costEstimationApprovalDetailsList[index].def4 / 100 || 0)).toFixed(0)
+  if (prop == 'materialCostUpRatio' || prop == 'materialCostUpRatio' || prop == 'packagingCostUpRatio') {
+    mainItemInfo.value.costEstimationApprovalDetailsList[index].laborCostUp = (Number(mainItemInfo.value.costEstimationApprovalDetailsList[index].def5 || 0) * Number(mainItemInfo.value.costEstimationApprovalDetailsList[index].laborCostUpRatio / 100 || 0)).toFixed(0)
+    mainItemInfo.value.costEstimationApprovalDetailsList[index].packagingCostUp = (Number(mainItemInfo.value.costEstimationApprovalDetailsList[index].def5 || 0) * Number(mainItemInfo.value.costEstimationApprovalDetailsList[index].packagingCostUpRatio / 100 || 0)).toFixed(0)
+    mainItemInfo.value.costEstimationApprovalDetailsList[index].materialCostUp = (Number(mainItemInfo.value.costEstimationApprovalDetailsList[index].def5 || 0) * Number(mainItemInfo.value.costEstimationApprovalDetailsList[index].materialCostUpRatio / 100 || 0)).toFixed(0)
   }
 }
 function handleAddPackPrice (list) {
@@ -744,7 +744,7 @@ async function handleTransmit (type) {
         proxy.$message.error(`请检查 【${productNames}】 预估成本,预估成本不为0`);
         return;
       }
-      const arrexpenseRatio = mainItemInfo.value.costEstimationApprovalDetailsList.filter((item) => item.def2 + item.def3 + item.def4 != 100);
+      const arrexpenseRatio = mainItemInfo.value.costEstimationApprovalDetailsList.filter((item) => item.packagingCostUpRatio + item.laborCostUpRatio + item.materialCostUpRatio != 100);
       if (arrexpenseRatio.length > 0) {
         console.log(arrexpenseRatio);
         const productNames = arrexpenseRatio.map((item) => item.productName).join("、");
@@ -756,9 +756,9 @@ async function handleTransmit (type) {
           id: mainItem.id,
           productId: mainItem.productId,
           def5: mainItem.def5,
-          def2: (mainItem.def2 / 100).toFixed(2),
-          def3: (mainItem.def3 / 100).toFixed(2),
-          def4: (mainItem.def4 / 100).toFixed(2),
+          packagingCostUpRatio: (mainItem.packagingCostUpRatio / 100).toFixed(2),
+          laborCostUpRatio: (mainItem.laborCostUpRatio / 100).toFixed(2),
+          materialCostUpRatio: (mainItem.materialCostUpRatio / 100).toFixed(2),
           laborCostUp: mainItem.laborCostUp,
           materialCostUp: mainItem.materialCostUp,
           packagingCostUp: mainItem.packagingCostUp,
@@ -939,21 +939,21 @@ async function handleTransmit (type) {
       }
       mainItemInfo.value.costEstimationApprovalDetailsList.forEach(item => {
         item.def5 = ((Number(item.laborCostUp) + Number(item.materialCostUp) + Number(item.packagingCostUp)) * 1)
-        console.log(item.def5, item.def2, item.def3, item.def4);
-        const sum = Number(item.def2) + Number(item.def3) + Number(item.def4);
+        console.log(item.def5, item.packagingCostUpRatio, item.laborCostUpRatio, item.materialCostUpRatio);
+        const sum = Number(item.packagingCostUpRatio) + Number(item.laborCostUpRatio) + Number(item.materialCostUpRatio);
         if (sum - 100 != 0) {
-          const def2 = Number(item.def2 || 0);
-          const def3 = Number(item.def3 || 0);
-          const def4 = Number(item.def4 || 0);
+          const packagingCostUpRatio = Number(item.packagingCostUpRatio || 0);
+          const laborCostUpRatio = Number(item.laborCostUpRatio || 0);
+          const materialCostUpRatio = Number(item.materialCostUpRatio || 0);
 
           // 找出最大值
-          const max = Math.max(def2, def3, def4);
+          const max = Math.max(packagingCostUpRatio, laborCostUpRatio, materialCostUpRatio);
 
           // 找出所有等于最大值的字段索引
           const maxIndices = [];
-          if (def2 === max) maxIndices.push('def2');
-          if (def3 === max) maxIndices.push('def3');
-          if (def4 === max) maxIndices.push('def4');
+          if (packagingCostUpRatio === max) maxIndices.push('packagingCostUpRatio');
+          if (laborCostUpRatio === max) maxIndices.push('laborCostUpRatio');
+          if (materialCostUpRatio === max) maxIndices.push('materialCostUpRatio');
 
           // 计算其他两个值的和
           const otherSum = sum - max;
@@ -967,8 +967,8 @@ async function handleTransmit (type) {
             // 有两个最大值，取任意一个（这里取第二个）
             item[maxIndices[1]] = 100 - (sum - max);
           } else {
-            // 三个值都相等，调整def2
-            item.def2 = 100 - def3 - def4;
+            // 三个值都相等，调整packagingCostUpRatio
+            item.packagingCostUpRatio = 100 - laborCostUpRatio - materialCostUpRatio;
           }
         }
       })
@@ -981,9 +981,9 @@ async function handleTransmit (type) {
           materialCostUp: mainItem.materialCostUp,
           packagingCostUp: mainItem.packagingCostUp,
           def5: mainItem.def5,
-          def2: (mainItem.def2 / 100).toFixed(2),
-          def3: (mainItem.def3 / 100).toFixed(2),
-          def4: (mainItem.def4 / 100).toFixed(2),
+          packagingCostUpRatio: (mainItem.packagingCostUpRatio / 100).toFixed(2),
+          laborCostUpRatio: (mainItem.laborCostUpRatio / 100).toFixed(2),
+          materialCostUpRatio: (mainItem.materialCostUpRatio / 100).toFixed(2),
         }
       })
       if (queryParams && queryParams.length > 0) {
