@@ -2,7 +2,7 @@
   <div class="app-container">
     <div
       :style="{ display: 'flex', flexDirection: 'column', maxHeight: (route.query.type != 'addproduct' && route.query.type != 'editproduct' && route.query.type != 'copyproduct') ? '30vh' : '70vh' }">
-      <el-form ref="productRef" :model="form" :rules="rules" label-width="100px"
+      <el-form ref="productRef" :model="form" :rules="rules" label-width="140px"
         style="flex: 1;overflow-y: auto;overflow-x: hidden;">
         <el-row :gutter="20">
           <el-col :span="6">
@@ -81,6 +81,11 @@
               </el-tooltip>
             </el-form-item>
           </el-col>
+          <el-col :span="6" v-if="form.scene == '2'">
+            <el-form-item label="预计C端销售折扣率" prop="def2">
+              <el-input v-model.trim="form.def2" placeholder="请输入预计C端销售折扣率" clearable type="number" :min="0" />
+            </el-form-item>
+          </el-col>
           <el-col :span="6">
             <el-form-item label="预计上市时间" prop="expectedTime">
               <el-date-picker clearable v-model="form.expectedTime" type="date" value-format="YYYY-MM-DD"
@@ -105,8 +110,10 @@
           <el-col :span="6">
             <el-form-item label="历史测算链接" prop="parentId">
               <div style="display: flex;align-items: center;">
-                <el-input v-model.trim="form.parentId" clearable style="width: 240px;margin-right: 20px;"
-                  disabled /><el-button type="primary" @click="openLink">历史测算链接</el-button>
+                <el-input v-model.trim="form.parentId" clearable style="width: 240px;margin-right: 20px;" disabled />
+                <el-tooltip class="box-item" effect="customized" content="如果所选链接非同款产品，则流程将被退回" placement="top">
+                  <el-button type="primary" @click="openLink">历史测算链接</el-button>
+                </el-tooltip>
               </div>
             </el-form-item>
           </el-col>
@@ -293,6 +300,9 @@ const rules = ref({
   ],
   estimatedCost: [
     { validator: validateRoi, trigger: 'blur' }
+  ],
+  def2: [
+    { required: true, message: "预计C端销售折扣率不能为空", trigger: "blur" }
   ],
   // costEstimationProductFileList: [
   //   { required: true, message: "包装结构图不能为空", trigger: "change" }

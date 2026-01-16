@@ -36,77 +36,86 @@
                     </el-form-item>
                   </el-col>
                 </el-row>
-                <div v-if="mainItem.scene != 2" v-hasPermi="['cost:yumi:mainItemInfo']">
-                  <el-row :gutter="20">
-                    <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin-bottom: 10px;">
-                      <el-form-item :label="mainItem.scene != 2 ? '预估成本' : '预估成本(开发阶段)'" prop="def5">
-                        <div class="form-content">
-                          <el-input type="number" v-model.trim="mainItem.def5" :min="1" style="width: 60%;"
-                            :disabled="mainItemInfo.flag != 0">
-                            <template #append>元</template>
-                          </el-input>
-                        </div>
-                      </el-form-item>
-                    </el-col>
-                    <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin-bottom: 10px;">
-                      <el-form-item label="原材料成本占比" prop="def4">
-                        <div class="form-content">
-                          <el-input v-model.trim="mainItem.def4" style="width: 60%;" :disabled="mainItemInfo.flag != 0">
-                            <template #append>%</template>
-                          </el-input>
-                        </div>
-                      </el-form-item>
-                    </el-col>
-                    <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin-bottom: 10px;">
-                      <el-form-item label="原材料成本上限">
-                        <div class="form-content">
-                          {{ (mainItem.def5 * mainItem.def4 / 100).toFixed(2) }} 元
-                        </div>
-                      </el-form-item>
-                    </el-col>
-                    <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin-bottom: 10px;">
-                      <el-form-item label="包材成本占比" prop="def2">
-                        <div class="form-content">
-                          <el-input v-model.trim="mainItem.def2" style="width: 60%;" :disabled="mainItemInfo.flag != 0">
-                            <template #append>%</template>
-                          </el-input>
-                        </div>
-                      </el-form-item>
-                    </el-col>
-                    <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin-bottom: 10px;">
-                      <el-form-item label="包材成本上限">
-                        <div class="form-content">
-                          {{ (mainItem.def5 * mainItem.def2 / 100).toFixed(2) }} 元
-                        </div>
-                      </el-form-item>
-                    </el-col>
-                    <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin-bottom: 10px;">
-                      <el-form-item label="工费成本占比" prop="def3">
-                        <div class="form-content">
-                          <el-input v-model.trim="mainItem.def3" style="width: 60%;" :disabled="mainItemInfo.flag != 0">
-                            <template #append>%</template>
-                          </el-input>
-                        </div>
-                      </el-form-item>
-                    </el-col>
-                    <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin-bottom: 10px;">
-                      <el-form-item label="工费成本上限">
-                        {{ (mainItem.def5 * mainItem.def3 / 100).toFixed(2) }} 元
-                      </el-form-item>
-                    </el-col>
-                    <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin-bottom: 10px;">
-                      <el-form-item label="历史成本参考">
-                        <el-button type="primary" icon="Pointer" @click="handleTable(mainItem, index)"
-                          :disabled="mainItemInfo.flag != 0">点击选择</el-button>
-                      </el-form-item>
-                    </el-col>
-                  </el-row>
-                </div>
-                <el-row :gutter="20" v-hasPermi="['cost:managerment:mainItemInfo']" v-if="mainItem.scene == 2">
+                <!-- <div v-if="mainItem.scene != 2" v-hasPermi="['cost:yumi:mainItemInfo']"> -->
+                <el-row :gutter="20" v-hasPermi="['cost:managerment:mainItemInfo', 'cost:yumi:mainItemInfo']">
                   <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin-bottom: 10px;">
-                    <el-form-item label="预估成本(开发阶段)" prop="estimatedCostDev">
-                      <el-input v-model.trim="mainItem.estimatedCostDev" style="width: 60%;"
-                        :disabled="mainItemInfo.flag != 0" />
+                    <el-form-item :label="mainItem.scene != 2 ? '预估成本' : '预估成本(开发阶段)'" prop="def5">
+                      <div class="form-content">
+                        <el-input type="number" v-model.trim="mainItem.def5" :min="1" style="width: 60%;"
+                          :disabled="mainItemInfo.flag != 0">
+                          <template #append>元</template>
+                        </el-input>
+                      </div>
+                    </el-form-item>
+                  </el-col>
+                  <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin-bottom: 10px;">
+                    <el-form-item label="原材料成本占比" prop="def4">
+                      <div class="form-content">
+                        <el-input v-model.trim="mainItem.def4" style="width: 60%;"
+                          :disabled="mainItemInfo.flag != 0 || mainItem.scene != 2" @input="handleInput(index, 'def4')">
+                          <template #append>%</template>
+                        </el-input>
+                      </div>
+                    </el-form-item>
+                  </el-col>
+                  <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin-bottom: 10px;">
+                    <el-form-item label="原材料成本上限">
+                      <div class="form-content">
+                        <el-input v-model.trim="mainItem.materialCostUp" style="width: 60%;"
+                          :disabled="mainItemInfo.flag != 0 || mainItem.scene == 2"
+                          @input="handleInput(index, 'materialCostUp')">
+                          <template #append>元</template>
+                        </el-input>
+                        <!-- {{ (mainItem.def5 * mainItem.def4 / 100).toFixed(2) }} 元 -->
+                      </div>
+                    </el-form-item>
+                  </el-col>
+                  <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin-bottom: 10px;">
+                    <el-form-item label="包材成本占比" prop="def2">
+                      <div class="form-content">
+                        <el-input v-model.trim="mainItem.def2" style="width: 60%;"
+                          :disabled="mainItemInfo.flag != 0 || mainItem.scene != 2" @input="handleInput(index, 'def2')">
+                          <template #append>%</template>
+                        </el-input>
+                      </div>
+                    </el-form-item>
+                  </el-col>
+                  <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin-bottom: 10px;">
+                    <el-form-item label="包材成本上限">
+                      <div class="form-content">
+                        <el-input v-model.trim="mainItem.packagingCostUp" style="width: 60%;"
+                          :disabled="mainItemInfo.flag != 0 || mainItem.scene == 2"
+                          @input="handleInput(index, 'packagingCostUp')">
+                          <template #append>元</template>
+                        </el-input>
+                        <!-- {{ (mainItem.def5 * mainItem.def2 / 100).toFixed(2) }} 元 -->
+                      </div>
+                    </el-form-item>
+                  </el-col>
+                  <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin-bottom: 10px;">
+                    <el-form-item label="工费成本占比" prop="def3">
+                      <div class="form-content">
+                        <el-input v-model.trim="mainItem.def3" style="width: 60%;"
+                          :disabled="mainItemInfo.flag != 0 || mainItem.scene != 2" @input="handleInput(index, 'def3')">
+                          <template #append>%</template>
+                        </el-input>
+                      </div>
+                    </el-form-item>
+                  </el-col>
+                  <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin-bottom: 10px;">
+                    <el-form-item label="工费成本上限">
+                      <el-input v-model.trim="mainItem.laborCostUp" style="width: 60%;"
+                        :disabled="mainItemInfo.flag != 0 || mainItem.scene == 2"
+                        @input="handleInput(index, 'laborCostUp')">
+                        <template #append>元</template>
+                      </el-input>
+                      <!-- {{ (mainItem.def5 * mainItem.def3 / 100).toFixed(2) }} 元 -->
+                    </el-form-item>
+                  </el-col>
+                  <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin-bottom: 10px;">
+                    <el-form-item label="历史成本参考">
+                      <el-button type="primary" icon="Pointer" @click="handleTable(mainItem, index)"
+                        :disabled="mainItemInfo.flag != 0">点击选择</el-button>
                     </el-form-item>
                   </el-col>
                   <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin-bottom: 10px;">
@@ -116,6 +125,17 @@
                     </el-form-item>
                   </el-col>
                 </el-row>
+                <!-- </div> -->
+                <!-- <el-row :gutter="20" v-hasPermi="['cost:managerment:mainItemInfo']" v-if="mainItem.scene == 2">
+                  <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin-bottom: 10px;">
+                    <el-form-item label="预估成本(开发阶段)" prop="estimatedCostDev">
+                      <el-input v-model.trim="mainItem.estimatedCostDev" style="width: 60%;"
+                        :disabled="mainItemInfo.flag != 0" />
+                    </el-form-item>
+                  </el-col>
+
+                 
+                </el-row> -->
 
                 <el-table :data="mainItem.approvalArray" style="width: 100%;margin-top: 10px;"
                   v-if="mainItem.scene != 2 && mainItem.approvalArray && mainItem.approvalArray.length > 0">

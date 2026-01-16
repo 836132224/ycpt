@@ -101,8 +101,10 @@ const filteredColumns = computed(() => {
 });
 watch(() => apiName.value, (newApi, oldVal) => {
   if (newApi) {
-    console.log(newApi, 'sss');
-    queryParams.value = queryParamsInfo.value
+    console.log(newApi, queryParamsInfo.value, 'sss');
+    if (queryParamsInfo.value) {
+      queryParams.value = queryParamsInfo.value
+    }
     getProductList()
   }
 }, { deep: true, immediate: true })
