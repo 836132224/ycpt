@@ -239,7 +239,7 @@
                           v-hasPermi="['cost:outpackquotation:mainItemInfo']">查看外包材报价</el-button>
                       </div>
                       <div type="primary" link v-if="scope.row.name == '结果测算'">
-                        <el-button type="primary" link @click="handleEditResultPrice(mainItem, index)"
+                        <el-button type="primary" link @click="handleEditResultPrice(mainItem, index, scope.row)"
                           v-if="mainItem.calculationResult && mainItem.calculationResult.id"
                           v-hasPermi="['cost:costresult:mainItemInfo']">
                           修改测算
@@ -759,7 +759,7 @@ function handleAddResultPrice (item, index) {
     disabled: mainItemInfo.value.flag != '0'
   }
 }
-function handleEditResultPrice (item, index) {
+function handleEditResultPrice (item, index, row) {
   currentInfoIndex.value = index
   resultpriceInfo.value = {
     open: true,
@@ -767,7 +767,7 @@ function handleEditResultPrice (item, index) {
     title: '编辑测算结果',
     msrp: item.msrp,
     msrpRange: item.msrpRange,
-    disabled: mainItemInfo.value.flag != '0'
+    disabled: row.userId != userStore.userInfo.userId
   }
 }
 async function handleTransmit (type) {
