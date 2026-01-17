@@ -17,84 +17,89 @@
           </el-col>
           <el-col :span="12">
             <el-form-item label="原料成本" prop="rawMaterialCost">
-              <el-input v-model="formModel.rawMaterialCost" placeholder="请输入原料成本" />
+              <el-input v-model="formModel.rawMaterialCost" placeholder="请输入原料成本" type="number"
+                @input="handleInput('rawMaterialCost')" />
             </el-form-item>
           </el-col>
           <el-col :span="12">
             <el-form-item label="内包材成本" prop="inPackMaterialCost">
-              <el-input v-model="formModel.inPackMaterialCost" placeholder="请输入内包材成本" />
+              <el-input v-model="formModel.inPackMaterialCost" placeholder="请输入内包材成本" type="number"
+                @input="handleInput('inPackMaterialCost')" />
             </el-form-item>
           </el-col>
           <el-col :span="12">
             <el-form-item label="外包材成本" prop="outPackMaterialCost">
-              <el-input v-model="formModel.outPackMaterialCost" placeholder="请输入外包材成本" />
+              <el-input v-model="formModel.outPackMaterialCost" placeholder="请输入外包材成本" type="number"
+                @input="handleInput('outPackMaterialCost')" />
             </el-form-item>
           </el-col>
           <el-col :span="12">
             <el-form-item label="包材成本" prop="packMaterialCost">
-              <el-input v-model="packMaterialCost" placeholder="请输入包材成本" disabled />
+              <el-input v-model="formModel.packMaterialCost" placeholder="请输入包材成本" disabled />
             </el-form-item>
           </el-col>
           <el-col :span="12">
             <el-form-item label="直接人工" prop="directLabor">
-              <el-input v-model="formModel.directLabor" placeholder="请输入直接人工" />
+              <el-input v-model="formModel.directLabor" placeholder="请输入直接人工" type="number"
+                @input="handleInput('directLabor')" />
             </el-form-item>
           </el-col>
           <el-col :span="12">
             <el-form-item label="制造费用" prop="manufacturingCost">
-              <el-input v-model="formModel.manufacturingCost" placeholder="请输入制造费用" />
+              <el-input v-model="formModel.manufacturingCost" placeholder="请输入制造费用" type="number"
+                @input="handleInput('manufacturingCost')" />
             </el-form-item>
           </el-col>
           <el-col :span="12">
             <el-form-item label="成本合计" prop="totalCost">
-              <el-input v-model="totalCost" placeholder="请输入成本合计" disabled />
+              <el-input v-model="formModel.totalCost" placeholder="请输入成本合计" disabled />
             </el-form-item>
           </el-col>
           <el-col :span="12">
             <el-form-item label="原料占比" prop="rawMaterialPer">
-              <el-input v-model="rawMaterialPer" placeholder="请输入原料占比" disabled>
+              <el-input v-model="formModel.rawMaterialPer" placeholder="请输入原料占比" disabled>
                 <template #append>%</template>
               </el-input>
             </el-form-item>
           </el-col>
           <el-col :span="12">
             <el-form-item label="包材成本占比" prop="packMaterialPer">
-              <el-input v-model="packMaterialPer" placeholder="请输入包材成本占比" disabled>
+              <el-input v-model="formModel.packMaterialPer" placeholder="请输入包材成本占比" disabled>
                 <template #append>%</template>
               </el-input>
             </el-form-item>
           </el-col>
           <el-col :span="12">
             <el-form-item label="直接人工占比" prop="directLaborPer">
-              <el-input v-model="directLaborPer" placeholder="请输入直接人工占比" disabled>
+              <el-input v-model="formModel.directLaborPer" placeholder="请输入直接人工占比" disabled>
                 <template #append>%</template>
               </el-input>
             </el-form-item>
           </el-col>
           <el-col :span="12">
             <el-form-item label="制造费用占比" prop="manufacturingPer">
-              <el-input v-model="manufacturingPer" placeholder="请输入制造费用占比" disabled>
+              <el-input v-model="formModel.manufacturingPer" placeholder="请输入制造费用占比" disabled>
                 <template #append>%</template>
               </el-input>
             </el-form-item>
           </el-col>
           <el-col :span="12">
             <el-form-item label="原料占零售价比例" prop="rawMaterialPricePer">
-              <el-input v-model="rawMaterialPricePer" placeholder="请输入原料占零售价比例" disabled>
+              <el-input v-model="formModel.rawMaterialPricePer" placeholder="请输入原料占零售价比例" disabled>
                 <template #append>%</template>
               </el-input>
             </el-form-item>
           </el-col>
           <el-col :span="12">
             <el-form-item label="包材占零售价比例" prop="packMaterialPricePer">
-              <el-input v-model="packMaterialPricePer" placeholder="请输入包材占零售价比例" disabled>
+              <el-input v-model="formModel.packMaterialPricePer" placeholder="请输入包材占零售价比例" disabled>
                 <template #append>%</template>
               </el-input>
             </el-form-item>
           </el-col>
           <el-col :span="12">
             <el-form-item label="直接材料占零售价比例" prop="directLaborPricePer">
-              <el-input v-model="directLaborPricePer" placeholder="请输入直接材料占零售价比例" disabled>
+              <el-input v-model="formModel.directLaborPricePer" placeholder="请输入直接材料占零售价比例" disabled>
                 <template #append>%</template>
               </el-input>
             </el-form-item>
@@ -160,8 +165,12 @@ const data = reactive({
 });
 const { formModel, rules } = toRefs(data);
 watch(() => resultpriceInfo.value, (newVal, oldVal) => {
+  console.log(newVal);
+
   if (newVal.title === '新增测算结果') {
-    formModel.value.msrp = newVal.msrp
+    console.log(newVal.msrp, '新增测算结果');
+
+    formModel.value.msrp = newVal.msrp || 0
     formModel.value.msrpRange = newVal.msrpRange
   }
   if (newVal.title === '编辑测算结果' && newVal.open) {
@@ -180,7 +189,7 @@ function reset () {
     id: null,
     createTime: null,
     approvalDetailsId: null,
-    msrp: null,
+    msrp: 0,
     rawMaterialCost: null,
     packMaterialCost: null,
     inPackMaterialCost: null,
@@ -199,34 +208,23 @@ function reset () {
   };
   proxy.resetForm("resultpriceRef");
 }
-const packMaterialCost = computed(() => {
-  return (Number(formModel.value.inPackMaterialCost) + Number(formModel.value.outPackMaterialCost)).toFixed(2)
-})
-const totalCost = computed(() => {
-  return (Number(formModel.value.rawMaterialCost) + Number(formModel.value.manufacturingCost) + Number(formModel.value.directLabor) + Number(packMaterialCost.value)).toFixed(2)
-})
-const rawMaterialPer = computed(() => {
-  return ((formModel.value.rawMaterialCost / totalCost.value) * 100).toFixed(1)
-})
-const packMaterialPer = computed(() => {
-  return ((packMaterialCost.value / totalCost.value) * 100).toFixed(1)
-})
-const directLaborPer = computed(() => {
-  return ((formModel.value.directLabor / totalCost.value) * 100).toFixed(1)
-})
-const manufacturingPer = computed(() => {
-  return ((formModel.value.manufacturingCost / totalCost.value) * 100).toFixed(1)
-})
-const rawMaterialPricePer = computed(() => {
-  return ((formModel.value.rawMaterialCost / formModel.value.msrp) * 100).toFixed(1)
-})
-const packMaterialPricePer = computed(() => {
-  return ((packMaterialCost.value / formModel.value.msrp) * 100).toFixed(1)
-})
-const directLaborPricePer = computed(() => {
-  return (((Number(packMaterialCost.value) + Number(formModel.value.rawMaterialCost)) / Number(formModel.value.msrp)) * 100).toFixed(1)
-})
-
+function handleInput (field) {
+  if (formModel.value.msrp * 1 <= 0) {
+    proxy.$modal.msgError("请先输入零售价");
+    formModel.value[field] = null
+    return
+  }
+  formModel.value.packMaterialCost = (Number(formModel.value.inPackMaterialCost || 0) + Number(formModel.value.outPackMaterialCost || 0)).toFixed(2)
+  formModel.value.totalCost = (Number(formModel.value.rawMaterialCost || 0) + Number(formModel.value.manufacturingCost || 0) + Number(formModel.value.directLabor || 0) + Number(formModel.value.packMaterialCost || 0)).toFixed(2)
+  formModel.value.rawMaterialPer = (Number((formModel.value.rawMaterialCost / formModel.value.totalCost) || 0) * 100).toFixed(1)
+  formModel.value.packMaterialPer = (Number((formModel.value.packMaterialCost / formModel.value.totalCost) || 0) * 100).toFixed(1)
+  formModel.value.directLaborPer = (Number((formModel.value.directLabor / formModel.value.totalCost) || 0) * 100).toFixed(1)
+  formModel.value.manufacturingPer = (Number((formModel.value.manufacturingCost / formModel.value.totalCost) || 0) * 100).toFixed(1)
+  formModel.value.rawMaterialPricePer = (Number((formModel.value.rawMaterialCost / formModel.value.msrp) || 0) * 100).toFixed(1)
+  formModel.value.packMaterialPricePer = (Number((formModel.value.packMaterialCost / formModel.value.msrp) || 0) * 100).toFixed(1)
+  formModel.value.manufacturingPricePer = (Number((formModel.value.manufacturingCost / formModel.value.msrp) || 0) * 100).toFixed(1)
+  formModel.value.directLaborPricePer = (Number((formModel.value.directLabor / formModel.value.msrp) || 0) * 100).toFixed(1)
+}
 
 /** 修改按钮操作 */
 function handleUpdate (_id) {
