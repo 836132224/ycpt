@@ -5,6 +5,7 @@ import com.fasterxml.jackson.annotation.JsonFormat;
 import com.ruoyi.approvalprocess.domain.CostEstimationApprovalDetailsProcess;
 import com.ruoyi.common.annotation.Excel;
 import com.ruoyi.common.core.domain.BaseEntity;
+import com.ruoyi.product.domain.CostEstimationProductFile;
 import com.ruoyi.resultprice.domain.CostEstimationCalculationResult;
 import lombok.Data;
 import org.apache.commons.lang3.builder.ToStringBuilder;
@@ -153,6 +154,11 @@ public class CostEstimationApprovalDetails extends BaseEntity {
 
     /** 预计C端销售折扣率*/
     private String estimatedCendSalesDiscountRate;
+
+    /**
+     * 产品附件列表
+     */
+    private List<CostEstimationProductFile> costEstimationProductFileList;
 
     /**
      * 预估原料成本上限

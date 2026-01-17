@@ -229,6 +229,51 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     </select>
 
 
+    <select id="selectCostEstimationProductFilesById" parameterType="Long" resultType="com.ruoyi.product.domain.CostEstimationProductFile">
+        SELECT
+        id,
+        create_time AS 'createTime',
+        product_id AS 'productId',
+        file_suffix AS 'fileSuffix',
+        file_type AS 'fileType',
+        file_path AS 'filePath',
+        create_by AS 'createBy',
+        update_by AS 'updateBy',
+        update_time AS 'updateTime',
+        del_flag AS 'delFlag'
+        from
+        cost_estimation_product_file
+        where 1=1
+        and del_flag = '0'
+        and product_id = #{id}
+    </select>
+
+    <select id="selectCostEstimationProductFilesByIds" resultType="com.ruoyi.product.domain.CostEstimationProductFile">
+        SELECT
+        id,
+        create_time AS 'createTime',
+        product_id AS 'productId',
+        file_suffix AS 'fileSuffix',
+        file_type AS 'fileType',
+        file_path AS 'filePath',
+        create_by AS 'createBy',
+        update_by AS 'updateBy',
+        update_time AS 'updateTime',
+        del_flag AS 'delFlag'
+        from
+        cost_estimation_product_file
+        where 1=1
+        and del_flag = '0'
+        and product_id in
+        <foreach collection="productIds" item="productId" open="(" separator="," close=")">
+            #{productId}
+        </foreach>
+    </select>
+
+
+
+
+
     <select id="selectCostEstimationProductByIds" parameterType="String" resultMap="CostEstimationProductCostEstimationProductFileResult">
         select id, create_time, product_code, product_shot_name,
         product_name, specs, base_unit, msrp, msrp_range, product_grade, main_control_channel,
