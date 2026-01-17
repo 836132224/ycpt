@@ -210,7 +210,7 @@ public class CostEstimationApprovalMainServiceImpl extends FlowServiceFactory im
             Long productId = costEstimationApprovalDetails.getProductId();
             CostEstimationProduct costEstimationProduct = costEstimationProductMapper.selectCostEstimationProductById(productId);
             if (Objects.nonNull(String.valueOf(costEstimationApprovalDetails.getId()))) {
-                costEstimationProduct.setDef2(String.valueOf(costEstimationApprovalDetails.getId()));
+                //costEstimationProduct.setDef2(String.valueOf(costEstimationApprovalDetails.getId()));
                 costEstimationProductList.add(costEstimationProduct);
             }
         }
