@@ -576,6 +576,7 @@ function handleInfo (id) {
       form.value.specs = null
       form.value.msrp = null
       form.value.msrpRange = null
+      form.value.parentId = null
       form.value.def2 = Number(form.value.def2 * 100 || 0).toFixed(0)
       form.value.costEstimationProductFileList = []
     }
@@ -600,6 +601,7 @@ function handleCopyProduct (row) {
     form.value.specs = null
     form.value.msrp = null
     form.value.msrpRange = null
+    form.value.parentId = null
     form.value.def2 = Number(form.value.def2 * 100 || 0).toFixed(0)
     form.value.costEstimationProductFileList = []
   });
