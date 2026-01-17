@@ -21,7 +21,7 @@
               class="box">
               <el-form :model="mainItem" ref="mainItemFormRef" label-width="135px">
                 <el-row :gutter="20">
-                  <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" v-for="(col, index) in listColumns" :key="index">
+                  <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" v-for="(col, index) in fileColumns" :key="index">
                     <el-form-item :label="col.label" :prop="col.prop">
                       <div class="form-content" v-if="col.prop == 'costEstimationProductFileList'">
                         <el-button link type="primary" @click="handleClick(mainItem)"
@@ -29,10 +29,6 @@
                           查看
                         </el-button>
                         <span v-else>-</span>
-                      </div>
-                      <div class="form-content"
-                        v-else-if="col.prop == 'estimatedCendSalesDiscountRate' && mainItem.scene == 2">
-                        {{ col.formatter(mainItem[col.prop]) }}
                       </div>
                       <div v-else-if="col.prop == 'parentId'">
                         <el-button link type="primary" @click="handleClickparentId(mainItem)" v-if="mainItem.parentId">
@@ -337,6 +333,7 @@ import { getOutMaxdef1, POSTBatchOutpackprice, listNoPageOutpackprice } from "@/
 import imgLists from "../componts/imgLists.vue";
 import addPrice from "../componts/addPriceResult.vue";
 import { parseTime } from "@/utils/ruoyi.js";
+import { computed } from 'vue';
 const { proxy } = getCurrentInstance();
 const { scene, subject } = proxy.useDict("scene", "subject");
 
@@ -425,6 +422,13 @@ const listColumns = ref([
   { label: '历史测算链接', prop: 'parentId', formatter: (v) => (v ? "查看" : "-"), width: 160 },
   { label: '产品备注', prop: 'remark', formatter: (v) => v, width: 160 },
 ]);
+const fileColumns = computed(() => {
+  if (mainItemInfo.value.costEstimationApprovalDetailsList[0].scene != 2) {
+    return listColumns.value.filter(item => item.prop != 'estimatedCendSalesDiscountRate')
+  } else {
+    return listColumns.value
+  }
+})
 const tableProps = ref([
   { props: "productCategory", label: "产品品类", formatter: (v) => v },
   { props: "materialCostRatio", label: "原料成本占比(%)", formatter: (v) => (v * 100).toFixed(2) || 0, },
