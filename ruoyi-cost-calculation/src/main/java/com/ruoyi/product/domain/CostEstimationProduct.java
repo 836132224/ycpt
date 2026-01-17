@@ -24,6 +24,14 @@ public class CostEstimationProduct extends BaseEntity
     @JsonFormat(shape = JsonFormat.Shape.STRING)
     private Long id;
 
+    /** 产品名称 */
+    @Excel(name = "产品名称")
+    private String productName;
+
+    /** 主体（陕巨,西巨） */
+    @Excel(name = "生产企业", readConverterExp = "0=西巨,1=陕巨")
+    private String subject;
+
     /** 产品编码 */
     @Excel(name = "产品编码")
     private String productCode;
@@ -31,10 +39,6 @@ public class CostEstimationProduct extends BaseEntity
     /** 产品简称 */
     @Excel(name = "产品简称")
     private String productShotName;
-
-    /** 产品名称 */
-    @Excel(name = "产品名称")
-    private String productName;
 
     /** 规格 */
     @Excel(name = "规格")
@@ -60,22 +64,25 @@ public class CostEstimationProduct extends BaseEntity
     @Excel(name = "主控渠道")
     private String mainControlChannel;
 
+    /** 预留字段2 (预计C端销售折扣率)*/
+    @Excel(name = "预计C端销售折扣率")
+    private String def2;
+
     /** 预计上市时间 */
     @JsonFormat(pattern = "yyyy-MM-dd")
     @Excel(name = "预计上市时间", width = 30, dateFormat = "yyyy-MM-dd")
     private Date expectedTime;
 
-    /** 预估成本 */
-    @Excel(name = "预估成本")
-    private BigDecimal estimatedCost;
-
-    /** 主体（陕巨,西巨） */
-    @Excel(name = "主体", readConverterExp = "0=西巨,1=陕巨")
-    private String subject;
-
     /** 测算场景（老品升级、新品开发） */
-    @Excel(name = "测算场景", readConverterExp = "0=老品升级,1=新品开发")
+    @Excel(name = "测算场景", readConverterExp = "2=新品开品阶段-成本范围预估,3=新品中试阶段-完整成本测算,4=老品迭代升级-完整成本测算")
     private String scene;
+
+    /** 创建时间 */
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    @Excel(name = "创建时间", width = 30, dateFormat = "yyyy-MM-dd HH:mm:ss")
+    private Date createTime;
+    /** 预估成本 */
+    private BigDecimal estimatedCost;
 
     /** 产品审批状态(0:审批结束或未发起，1:审批中) */
     private Long approveStatus;
@@ -85,9 +92,6 @@ public class CostEstimationProduct extends BaseEntity
 
     /** 预留字段1 */
     private String def1;
-
-    /** 预留字段2 (预计C端销售折扣率)*/
-    private String def2;
 
     /** 预留字段3 (预估原料成本上限占比)*/
     private String def3;
@@ -483,6 +487,16 @@ public class CostEstimationProduct extends BaseEntity
     public void setCostEstimationProductFileList(List<CostEstimationProductFile> costEstimationProductFileList)
     {
         this.costEstimationProductFileList = costEstimationProductFileList;
+    }
+
+    @Override
+    public Date getCreateTime() {
+        return createTime;
+    }
+
+    @Override
+    public void setCreateTime(Date createTime) {
+        this.createTime = createTime;
     }
 
     @Override

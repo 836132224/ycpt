@@ -116,7 +116,8 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         cost_estimation_product.ancestors,
         cost_estimation_product.material_cost_up,
         cost_estimation_product.packaging_cost_up,
-        cost_estimation_product.labor_cost_up
+        cost_estimation_product.labor_cost_up,
+        cost_estimation_product.create_time
 
         FROM
         cost_estimation_product
@@ -137,7 +138,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <where>
             and cost_estimation_product.del_flag = '0'
             <if test="id != null  and id != ''"> and id = #{id}</if>
-            <if test="productCode != null  and productCode != ''"> and cost_estimation_product.product_code = #{productCode}</if>
+            <if test="productCode != null  and productCode != ''"> and cost_estimation_product.product_code like concat('%', #{productCode}, '%')</if>
             <if test="productShotName != null  and productShotName != ''"> and cost_estimation_product.product_shot_name like concat('%', #{productShotName}, '%')</if>
             <if test="productName != null  and productName != ''"> and cost_estimation_product.product_name like concat('%', #{productName}, '%')</if>
             <if test="specs != null  and specs != ''"> and cost_estimation_product.specs = #{specs}</if>
