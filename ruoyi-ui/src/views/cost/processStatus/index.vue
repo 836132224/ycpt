@@ -124,6 +124,7 @@ const columnList = ref([
 const queryParams = ref({
   pageNum: 1,
   pageSize: 10,
+  version: '0',
   expectedTime: []
 })
 const visibleTableProps = computed(() => {
