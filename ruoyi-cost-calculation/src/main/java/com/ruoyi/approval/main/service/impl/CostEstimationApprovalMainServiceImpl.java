@@ -603,6 +603,9 @@ public class CostEstimationApprovalMainServiceImpl extends FlowServiceFactory im
         baseEntity.getParams().putAll(map);
         List<Map<String, Object>> list = costEstimationApprovalMainMapper.selectCostEstimationApprovallistOfProductNew(baseEntity);
 
+        if ("0".equals(map.get("version").toString())){
+            list = costEstimationApprovalMainMapper.selectCostEstimationApprovallistOfProduct(baseEntity);
+        }
         //循环查询出产品对应的附件图片
         for (Map<String, Object> map1 : list) {
 
@@ -640,6 +643,7 @@ public class CostEstimationApprovalMainServiceImpl extends FlowServiceFactory im
         }
         List<SysUser> sysUsers = sysUserMapper.selectSelfSonListByUserId(SecurityUtils.getUserId());
 
+
         //拼接权限SQL
         for (SysUser sysUser : sysUsers) {
             sqlStr.append(" OR FIND_IN_SET('" + sysUser.getUserName() + "', concat(b1.def16Name,',',b1.def18LoginName,',',b1.def20LoginName,',',b1.def22LoginName,',',b1.def24LoginName)) ");
@@ -653,6 +657,9 @@ public class CostEstimationApprovalMainServiceImpl extends FlowServiceFactory im
         }
         List<Map<String, Object>> list = costEstimationApprovalMainMapper.selectCostEstimationApprovalcbReportNew(baseEntity);
 
+        if ("0".equals(map.get("version").toString())){
+            list = costEstimationApprovalMainMapper.selectCostEstimationApprovalcbReport(baseEntity);
+        }
         //循环查询出产品对应的附件图片
         for (Map<String, Object> map1 : list) {
             if (map1.get("productId") == null || "".equals(map1.get("productId").toString())) {

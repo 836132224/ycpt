@@ -10,6 +10,7 @@ import lombok.Data;
 import org.apache.commons.lang3.builder.ToStringBuilder;
 import org.apache.commons.lang3.builder.ToStringStyle;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
@@ -119,7 +120,7 @@ public class CostEstimationApprovalDetails extends BaseEntity {
 
     /** 建议零售价 */
     @Excel(name = "建议零售价")
-    private Long msrp;
+    private BigDecimal msrp;
 
     /** 零售价区间 */
     @Excel(name = "零售价区间")
@@ -140,7 +141,7 @@ public class CostEstimationApprovalDetails extends BaseEntity {
 
     /** 预估成本 */
     @Excel(name = "预估成本")
-    private Long estimatedCost;
+    private BigDecimal estimatedCost;
 
     /** 主体（陕巨,西巨） */
     @Excel(name = "主体", readConverterExp = "陕=巨,西巨")
