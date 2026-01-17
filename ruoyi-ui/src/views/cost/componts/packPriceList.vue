@@ -18,7 +18,7 @@
             <el-button @click="handleExportQuote" type="primary" icon="Plus"
               v-hasPermi="['cost:packprice:submit']">导入报价</el-button>
           </el-col>
-          <el-col :span="1.5" v-if="packPriceList.title?.includes('新增')">
+          <el-col :span="1.5" v-if="packPriceList.title?.includes('新增') && keyList.length > 0">
             <el-button @click="handleCopyQuote" type="primary" icon="Plus"
               v-hasPermi="['cost:packprice:submit']">复用上次报价</el-button>
           </el-col>
