@@ -18,7 +18,7 @@
             <el-button @click="handleExportQuote" type="primary" icon="Plus"
               v-hasPermi="['cost:packprice:submit']">导入报价</el-button>
           </el-col>
-          <el-col :span="1.5" v-if="packPriceList.title?.includes('新增') && keyList.length > 0">
+          <el-col :span="1.5" v-if="packPriceList.title?.includes('新增')">
             <el-button @click="handleCopyQuote" type="primary" icon="Plus"
               v-hasPermi="['cost:packprice:submit']">复用上次报价</el-button>
           </el-col>
@@ -402,6 +402,11 @@ function changeCode (val, index) {
 }
 async function handleCopyQuote () {
   const { data } = await apiName.value({ approvalDetailsId: queryParams.value.approvalDetailsId, def1: currKey.value })
+  console.log(data[currKey.value]);
+  if (!data[currKey.value]) {
+    proxy.$message.error('请先新增报价')
+    return
+  }
   const combinedArray = quotationList.value[queryKey.value].value.concat(data[currKey.value]);
   const seen = new Map();
   const result = [];
