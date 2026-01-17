@@ -34,6 +34,12 @@
                         v-else-if="col.prop == 'estimatedCendSalesDiscountRate' && mainItem.scene == 2">
                         {{ col.formatter(mainItem[col.prop]) }}
                       </div>
+                      <div v-else-if="col.prop == 'parentId'">
+                        <el-button link type="primary" @click="handleClickparentId(mainItem)" v-if="mainItem.parentId">
+                          查看
+                        </el-button>
+                        <span v-else>-</span>
+                      </div>
                       <div class="form-content" v-else>
                         {{ col.formatter(mainItem[col.prop]) }}
                       </div>
@@ -303,6 +309,10 @@
         <el-button type="primary" @click="submitProductionHours">确认</el-button>
       </div>
     </el-dialog>
+    <el-dialog title="历史测算链接" v-model="parentIdopen" width="90%" append-to-body draggable destroy-on-close
+      @close="parentIdopen = false">
+      <viewProduct ref="reportFormsRef" v-model:parentId="parentId" />
+    </el-dialog>
     <packPriceListVue v-model:packPriceList="packPriceList" v-model:apiName="apiName" v-model:queryMaxApi="maxdef1"
       @addQuote="handleAddPackPrice" ref="packPriceListRef">
     </packPriceListVue>
@@ -314,6 +324,7 @@ import { onUnmounted } from 'vue';
 import useAppStore from '@/store/modules/app'
 import useUserStore from '@/store/modules/user'
 import ApprovalDetails from "@/components/ApprovalDetails/index.vue";
+import viewProduct from "../componts/viewProduct.vue";
 import packPriceListVue from "../componts/packPriceList.vue";
 import { checkRole } from "@/utils/permission.js";
 import { getApprovalDetail, getHistoricalCostNoPage, yumiApproval, zyxApproval, putApprovalDetails, getFlowableDetail, addBatchResultPrice, editBatchResultPrice } from "@/api/cost/historical.js";
@@ -342,6 +353,8 @@ const prevType = ref("view");
 const tableVisible = ref(false);
 const messageVisible = ref(false);
 const rejectVisible = ref(false);
+const parentId = ref(null);
+const parentIdopen = ref(false);
 const isClick = ref(true);
 const grossmarginruleList = ref([]);
 const isTrue = ref(true);
@@ -405,6 +418,7 @@ const listColumns = ref([
   { label: "预计上市时间", prop: "expectedTime", formatter: (v) => parseTime(v, "{y}-{m}-{d}"), },
   { label: "包装结构图", prop: "costEstimationProductFileList", width: 100, formatter: (v) => (v.length > 0 ? "查看" : "-"), },
   { label: "测算场景", prop: "scene", formatter: (v) => scene.value.find((item) => item.value == v)?.label, },
+  { label: '历史测算链接', prop: 'parentId', formatter: (v) => (v ? "查看" : "-"), width: 160 },
   { label: '产品备注', prop: 'remark', formatter: (v) => v, width: 160 },
 ]);
 const tableProps = ref([
@@ -481,6 +495,10 @@ function getList () {
 function handleClick (row) {
   prevListVisible.value = true;
   prevList.value = row.costEstimationProductFileList;
+}
+function handleClickparentId (row) {
+  parentIdopen.value = true
+  parentId.value = row.parentId
 }
 function handleCloseT () {
   tableVisible.value = false;

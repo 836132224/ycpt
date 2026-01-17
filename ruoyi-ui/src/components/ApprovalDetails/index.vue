@@ -254,10 +254,12 @@ function confirmBtn () {
   // approvalForm.value.nextUser = approvalForm.value.nextUser.concat(uniqueUsers);
   if (dateType.value === "next") {
     approvalForm.value.nextUser = currentList.value
+    openDialog.value = false
   } else if (dateType.value === "copy") {
     const existingIds = new Set(approvalForm.value.copyUser.map(user => user.userId));
     const uniqueUsers = currentList.value.filter(user => !existingIds.has(user.userId));
     approvalForm.value.copyUser = approvalForm.value.copyUser.concat(uniqueUsers);
+    openDialog.value = false
   } else if (dateType.value === "plus") {
     approvalForm.value.plusUser = currentList.value
     const queryParams = {
