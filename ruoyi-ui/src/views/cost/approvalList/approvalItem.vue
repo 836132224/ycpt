@@ -767,7 +767,7 @@ function handleEditResultPrice (item, index, row) {
     title: '编辑测算结果',
     msrp: item.msrp,
     msrpRange: item.msrpRange,
-    disabled: row.userId != userStore.userInfo.userId
+    disabled: (row.userId != userStore.userInfo.userId) || (mainItemInfo.value.flag != '0')
   }
 }
 async function handleTransmit (type) {
