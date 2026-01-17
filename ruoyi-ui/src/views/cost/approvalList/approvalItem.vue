@@ -415,7 +415,7 @@ const listColumns = ref([
   { label: "建议零售价区间", prop: "msrpRange", formatter: (v) => v, visible: priceRoles.some(role => userStore.roles.includes(role)) },
   { label: "产品级别", prop: "productGrade", formatter: (v) => v },
   { label: "主控渠道", prop: "mainControlChannel", formatter: (v) => v },
-  { label: "预计C端销售折扣率", prop: "estimatedCendSalesDiscountRate", formatter: (v) => Number(v || 0).toFixed(2) + '%' },
+  { label: "预计C端销售折扣率", prop: "estimatedCendSalesDiscountRate", formatter: (v) => Number(v * 100 || 0).toFixed(2) + '%' },
   { label: "预计上市时间", prop: "expectedTime", formatter: (v) => parseTime(v, "{y}-{m}-{d}"), },
   { label: "包装结构图", prop: "costEstimationProductFileList", width: 100, formatter: (v) => (v.length > 0 ? "查看" : "-"), },
   { label: "测算场景", prop: "scene", formatter: (v) => scene.value.find((item) => item.value == v)?.label, },
