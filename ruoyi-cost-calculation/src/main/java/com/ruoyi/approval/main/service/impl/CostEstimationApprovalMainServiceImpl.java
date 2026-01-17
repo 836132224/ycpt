@@ -58,6 +58,7 @@ import com.ruoyi.pricecontract.mapper.PriceContractApplicationMainMapper;
 import com.ruoyi.pricemechanismfillingmain.mapper.PriceMechanismActivityMapper;
 import com.ruoyi.pricemechanismfillingmain.mapper.PriceMechanismFillingMainMapper;
 import com.ruoyi.product.domain.CostEstimationProduct;
+import com.ruoyi.product.domain.CostEstimationProductFile;
 import com.ruoyi.product.mapper.CostEstimationProductMapper;
 import com.ruoyi.resultprice.domain.CostEstimationCalculationResult;
 import com.ruoyi.resultprice.mapper.CostEstimationCalculationResultMapper;
@@ -90,6 +91,9 @@ import java.time.LocalDateTime;
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -4537,8 +4541,30 @@ public class CostEstimationApprovalMainServiceImpl extends FlowServiceFactory im
             setProcessNodeInfo(detail, currentUserId, isAdmin, userMap);
         });
 
+
+        // 填充文件附件 - 批量查询优化
+        List<Long> productIds = detailsList.stream()
+                .map(CostEstimationApprovalDetails::getProductId)
+                .distinct()
+                .collect(Collectors.toList());
+
+        if (!productIds.isEmpty()) {
+            List<CostEstimationProductFile> allFiles = costEstimationProductMapper.selectCostEstimationProductFilesByIds(productIds);
+            Map<Long, List<CostEstimationProductFile>> filesByProductId = allFiles.stream()
+                    .collect(Collectors.groupingBy(CostEstimationProductFile::getProductId));
+
+            detailsList.forEach(detail -> {
+                List<CostEstimationProductFile> files = filesByProductId.getOrDefault(detail.getProductId(), new ArrayList<>());
+                detail.setCostEstimationProductFileList(files);
+            });
+        }
+
+
         // 查询并设置测算结果
         setCalculationResults(detailsList);
+
+
+
 
         main.setCostEstimationApprovalDetailsList(detailsList);
     }

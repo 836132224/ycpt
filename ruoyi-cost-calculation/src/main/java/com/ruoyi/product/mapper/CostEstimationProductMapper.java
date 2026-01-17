@@ -40,6 +40,16 @@ public interface CostEstimationProductMapper
     public List<Map<String,Object>> selectCostEstimationProductFileById(Long id);
 
 
+    public List<CostEstimationProductFile> selectCostEstimationProductFilesById(Long id);
+
+    /**
+     * 批量查询产品文件信息
+     * @param productIds 产品ID列表
+     * @return 产品文件列表
+     */
+    List<CostEstimationProductFile> selectCostEstimationProductFilesByIds(@Param("productIds") List<Long> productIds);
+
+
 
 
 
