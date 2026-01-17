@@ -177,12 +177,9 @@ function toPage (row) {
   })
 }
 function toCostPage (item) {
-  // router.push({
-  //   path: '/cost/calculation',
-  //   query: {
-  //     approvalNo: item.approvalNo
-  //   }
-  // })
+  router.push({
+    path: '/cost/approval-item/approval/' + item.approvalNo,
+  })
 }
 </script>
 

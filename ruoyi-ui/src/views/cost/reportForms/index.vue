@@ -100,6 +100,7 @@ import { parseTime } from "@/utils/ruoyi.js";
 import { listNoPageInpackprice } from "@/api/cost/inpackprice";
 import { listNoPageOutpackprice } from "@/api/cost/outpackprice";
 import useUserStore from '@/store/modules/user'
+import { version } from "nprogress";
 const userStore = useUserStore()
 const { proxy } = getCurrentInstance();
 const { scene, subject } = proxy.useDict('scene', 'subject');
@@ -248,6 +249,7 @@ const visibleTableProps = computed(() => {
 const queryParams = ref({
   pageNum: 1,
   pageSize: 10,
+  version: '0',
   expectedTime: []
 })
 
