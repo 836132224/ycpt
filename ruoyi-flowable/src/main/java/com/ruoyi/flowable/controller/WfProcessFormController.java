@@ -336,21 +336,21 @@ public class WfProcessFormController extends BaseController {
      */
     @PostMapping(value = "/delegate")
     public AjaxResult delegate(@RequestBody @Validated WfTaskBo bo) {
-        log.info("开始处理任务加签请求，任务ID: {}, 加签给用户ID: {}", bo.getTaskId(), bo.getUsersId());
+        log.info("开始处理任务加签请求，任务ID: {}, 加签给用户ID: {}", bo.getTaskId(), bo.getUserId());
 
         if (bo.getTaskId() == null || bo.getTaskId().trim().isEmpty()) {
             log.warn("任务加签失败：任务ID不能为空");
             return AjaxResult.error("任务ID不能为空");
         }
 
-        if (bo.getUsersId() == null || bo.getUsersId().trim().isEmpty()) {
+        if (bo.getUserId() == null || bo.getUserId().trim().isEmpty()) {
             log.warn("任务加签失败：被加签用户ID不能为空");
             return AjaxResult.error("被加签用户ID不能为空");
         }
 
         // 检查是否将任务加签给自己
         String currentUserId = TaskUtils.getUserId();
-        if (StringUtils.equals(bo.getUsersId(), currentUserId)) {
+        if (StringUtils.equals(bo.getUserId(), currentUserId)) {
             log.warn("任务加签失败：不能将任务加签给自己");
             return AjaxResult.error("不能将任务加签给自己");
         }
