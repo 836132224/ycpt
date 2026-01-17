@@ -2,7 +2,7 @@
   <div class="app-container">
     <div
       :style="{ display: 'flex', flexDirection: 'column', maxHeight: (route.query.type != 'addproduct' && route.query.type != 'editproduct' && route.query.type != 'copyproduct') ? '30vh' : '70vh' }">
-      <el-form ref="productRef" :model="form" :rules="rules" label-width="140px"
+      <el-form ref="productRef" :model="form" :rules="rules" label-width="145px"
         style="flex: 1;overflow-y: auto;overflow-x: hidden;">
         <el-row :gutter="20">
           <el-col :span="6">
@@ -83,7 +83,11 @@
           </el-col>
           <el-col :span="6" v-if="form.scene == '2'">
             <el-form-item label="预计C端销售折扣率" prop="def2">
-              <el-input v-model.trim="form.def2" placeholder="请输入预计C端销售折扣率" clearable type="number" :min="0" />
+              <el-input v-model.trim="form.def2" placeholder="请输入预计C端销售折扣率" clearable type="number" :min="0">
+                <template #append>
+                  <span>%</span>
+                </template>
+              </el-input>
             </el-form-item>
           </el-col>
           <el-col :span="6">
