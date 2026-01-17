@@ -165,7 +165,7 @@ const columnList = ref([
     visible: costRoles.some(role => userStore.roles.includes(role))
   },
   {
-    id: 43, label: '原材料成本占比', props: 'expensenRatio', formatter: (v) => Number(v * 100)?.toFixed(2) + '%',
+    id: 43, label: '原料成本占比', props: 'expensenRatio', formatter: (v) => Number(v * 100)?.toFixed(2) + '%',
     visible: resultRoles.some(role => userStore.roles.includes(role))
   },
   {
@@ -177,7 +177,7 @@ const columnList = ref([
     visible: resultRoles.some(role => userStore.roles.includes(role))
   },
   {
-    id: 40, label: '原材料成本上限', props: 'expensenValue', formatter: (v) => proxy.$formatNumber(Number(v)?.toFixed(2)),
+    id: 40, label: '原料成本上限', props: 'expensenValue', formatter: (v) => proxy.$formatNumber(Number(v)?.toFixed(2)),
     visible: resultRoles.some(role => userStore.roles.includes(role))
   },
   {

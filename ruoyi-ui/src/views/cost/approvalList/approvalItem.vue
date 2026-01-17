@@ -59,7 +59,7 @@
                     </el-form-item>
                   </el-col>
                   <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin-bottom: 10px;">
-                    <el-form-item label="原材料成本占比" prop="materialCostUpRatio">
+                    <el-form-item label="原料成本占比" prop="materialCostUpRatio">
                       <div class="form-content">
                         <el-input v-model.trim="mainItem.materialCostUpRatio" style="width: 60%;"
                           :disabled="mainItemInfo.flag != 0" @input="handleInput(index, 'materialCostUpRatio')">
@@ -69,7 +69,7 @@
                     </el-form-item>
                   </el-col>
                   <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin-bottom: 10px;">
-                    <el-form-item label="原材料成本上限">
+                    <el-form-item label="原料成本上限">
                       <div class="form-content">
                         <el-input v-model.trim="mainItem.materialCostUp" style="width: 60%;" disabled>
                           <template #append>元</template>
@@ -132,7 +132,7 @@
                     </el-form-item>
                   </el-col>
                   <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin-bottom: 10px;">
-                    <el-form-item label="原材料成本上限">
+                    <el-form-item label="原料成本上限">
                       <div class="form-content">
                         <el-input v-model.trim="mainItem.materialCostUp" style="width: 60%;"
                           :disabled="mainItemInfo.flag != 0" @input="handleInput(index, 'materialCostUp')">
@@ -142,7 +142,7 @@
                     </el-form-item>
                   </el-col>
                   <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin-bottom: 10px;">
-                    <el-form-item label="原材料成本占比" prop="materialCostUpRatio">
+                    <el-form-item label="原料成本占比" prop="materialCostUpRatio">
                       <div class="form-content">
                         <el-input v-model.trim="mainItem.materialCostUpRatio" style="width: 60%;" disabled>
                           <template #append>%</template>
@@ -424,7 +424,7 @@ const listColumns = ref([
 ]);
 const tableProps = ref([
   { props: "productCategory", label: "产品品类", formatter: (v) => v },
-  { props: "materialCostRatio", label: "原材料成本占比(%)", formatter: (v) => (v * 100).toFixed(2) || 0, },
+  { props: "materialCostRatio", label: "原料成本占比(%)", formatter: (v) => (v * 100).toFixed(2) || 0, },
   { props: "packagingCostRatio", label: "包材成本占比(%)", formatter: (v) => (v * 100).toFixed(2) || 0, },
   { props: "laborCostRatio", label: "工费成本占比(%)", formatter: (v) => (v * 100).toFixed(2) || 0, },
   { props: "totalRatio", label: "合计(%)", formatter: (v) => v * 100 || 0 },
@@ -541,7 +541,7 @@ function handleConfirm () {
   tableVisible.value = false;
   // 工费
   mainItemInfo.value.costEstimationApprovalDetailsList[currentIndex.value].laborCostUpRatio = Number((selection.value.laborCostRatio * 100).toFixed(2));
-  // 原材料
+  // 原料
   mainItemInfo.value.costEstimationApprovalDetailsList[currentIndex.value].materialCostUpRatio = Number((selection.value.materialCostRatio * 100).toFixed(2));
   // 包材
   mainItemInfo.value.costEstimationApprovalDetailsList[currentIndex.value].packagingCostUpRatio = Number((selection.value.packagingCostRatio * 100).toFixed(2));

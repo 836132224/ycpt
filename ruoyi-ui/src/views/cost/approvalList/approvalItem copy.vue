@@ -49,7 +49,7 @@
                       </el-form-item>
                     </el-col>
                     <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin-bottom: 10px;">
-                      <el-form-item label="原材料成本占比" prop="def4">
+                      <el-form-item label="原料成本占比" prop="def4">
                         <div class="form-content">
                           <el-input v-model.trim="mainItem.def4" style="width: 60%;" :disabled="mainItemInfo.flag != 0">
                             <template #append>%</template>
@@ -58,7 +58,7 @@
                       </el-form-item>
                     </el-col>
                     <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin-bottom: 10px;">
-                      <el-form-item label="原材料成本上限">
+                      <el-form-item label="原料成本上限">
                         <div class="form-content">
                           {{ (mainItem.def5 * mainItem.def4 / 100).toFixed(2) }} 元
                         </div>
@@ -444,7 +444,7 @@ const listColumns = ref([
 ]);
 const tableProps = ref([
   { props: "productCategory", label: "产品品类", formatter: (v) => v },
-  { props: "materialCostRatio", label: "原材料成本占比(%)", formatter: (v) => (v * 100).toFixed(2) || 0, },
+  { props: "materialCostRatio", label: "原料成本占比(%)", formatter: (v) => (v * 100).toFixed(2) || 0, },
   { props: "packagingCostRatio", label: "包材成本占比(%)", formatter: (v) => (v * 100).toFixed(2) || 0, },
   { props: "laborCostRatio", label: "工费成本占比(%)", formatter: (v) => (v * 100).toFixed(2) || 0, },
   { props: "totalRatio", label: "合计(%)", formatter: (v) => v * 100 || 0 },
@@ -558,7 +558,7 @@ function handleSubmit () {
       id: mainItemInfo.value.costEstimationApprovalDetailsList[index].id,
       productId: item.id,
       def5: item.estimatedCost,  // 预估成本
-      def4: item.expenseRatio, // 原材料
+      def4: item.expenseRatio, // 原料
       def3: item.laborRatio, // 工费
       def2: item.packagingRatio, // 包材
     }))
@@ -607,7 +607,7 @@ function handleConfirm () {
   }
   // 工费
   mainItemInfo.value.costEstimationApprovalDetailsList[currentIndex.value].def3 = Number((selection.value.laborCostRatio * 100).toFixed(2));
-  // 原材料
+  // 原料
   mainItemInfo.value.costEstimationApprovalDetailsList[currentIndex.value].def4 = Number((selection.value.materialCostRatio * 100).toFixed(2));
   // 包材
   mainItemInfo.value.costEstimationApprovalDetailsList[currentIndex.value].def2 = Number((selection.value.packagingCostRatio * 100).toFixed(2));

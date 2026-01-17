@@ -53,7 +53,7 @@
         </div>
       </template>
       <template #productItem>
-        <el-table-column label="原材料成本占比" align="center" width="120">
+        <el-table-column label="原料成本占比" align="center" width="120">
           <template #default="innerScope">
             {{ (Number(innerScope.row.expenseRatio * 100)?.toFixed(2)) }}%
           </template>
@@ -69,7 +69,7 @@
           </template>
         </el-table-column>
 
-        <el-table-column label="原材料成本上限" align="center" width="120">
+        <el-table-column label="原料成本上限" align="center" width="120">
           <template #default="innerScope">
             {{ (Number(innerScope.row.expenseValue)?.toFixed(2)) || '0.00' }}
           </template>
