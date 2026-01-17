@@ -7,14 +7,14 @@
             <el-input v-model="queryParams.approvalNo" placeholder="请输入审批编号" clearable @keyup.enter="handleQuery" />
           </el-form-item>
         </el-col>
-        <el-col :xs="24" :sm="24" :md="12" :lg="8" :xl="6">
+        <!-- <el-col :xs="24" :sm="24" :md="12" :lg="8" :xl="6">
           <el-form-item label="是否待办" prop="flag" style="width: 100%;">
             <el-select v-model="queryParams.flag" placeholder="请选择是否待办">
               <el-option label="待办" value="0" />
               <el-option label="已办" value="1" />
             </el-select>
           </el-form-item>
-        </el-col>
+        </el-col> -->
         <el-col :xs="24" :sm="24" :md="12" :lg="8" :xl="6">
           <el-form-item>
             <el-button type="primary" icon="Search" @click="handleQuery">搜索</el-button>
