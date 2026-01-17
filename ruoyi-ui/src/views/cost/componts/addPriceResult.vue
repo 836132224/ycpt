@@ -166,6 +166,7 @@ const data = reactive({
 const { formModel, rules } = toRefs(data);
 watch(() => resultpriceInfo.value, async (newVal, oldVal) => {
   if (newVal.title === '新增测算结果') {
+    reset();
     formModel.value.msrp = newVal.msrp
     formModel.value.msrpRange = newVal.msrpRange
   }

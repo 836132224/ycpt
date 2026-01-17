@@ -752,7 +752,7 @@ function handleAddResultPrice (item, index) {
   currentInfoIndex.value = index
   resultpriceInfo.value = {
     open: true,
-    approvalDetailsId: item.id,
+    approvalDetailsId: item.calculationResult?.id || null,
     title: '新增测算结果',
     msrp: item.msrp,
     msrpRange: item.msrpRange,
