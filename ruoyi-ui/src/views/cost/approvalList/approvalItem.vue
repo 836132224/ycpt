@@ -242,7 +242,7 @@
                         <el-button type="primary" link @click="handleEditResultPrice(mainItem, index, scope.row)"
                           v-if="mainItem.calculationResult && mainItem.calculationResult.id"
                           v-hasPermi="['cost:costresult:mainItemInfo']">
-                          修改测算
+                          测算结果
                         </el-button>
                         <el-button type="primary" link @click="handleAddResultPrice(mainItem, index)" v-else
                           v-hasPermi="['cost:costresult:mainItemInfo']">
