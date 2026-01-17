@@ -4547,7 +4547,7 @@ public class CostEstimationApprovalMainServiceImpl extends FlowServiceFactory im
                 costEstimationApprovalDetailsMapper.selectCostEstimationApprovalDetailsList(query);
 
         return CollectionUtil.isNotEmpty(result) ?
-                Optional.of(result.get(1)) : Optional.empty();
+                Optional.of(result.get(0)) : Optional.empty();
     }
 
 
