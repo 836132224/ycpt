@@ -613,7 +613,7 @@
         </where>
     </select>
 
-    <select id="selectByApprovalId" resultMap="CostEstimationApprovalMainResult">
+    <select id="selectByApprovalId" resultMap="CostEstimationApprovalMainDetailsResult">
         <include refid="selectCostEstimationApprovalMainVo"/>
         <where>
             cost_estimation_approval_main.del_flag = 0

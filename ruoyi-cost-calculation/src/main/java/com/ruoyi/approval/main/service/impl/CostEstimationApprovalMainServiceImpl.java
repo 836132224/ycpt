@@ -5609,6 +5609,21 @@ public class CostEstimationApprovalMainServiceImpl extends FlowServiceFactory im
         if ("1".equals(status) && CollectionUtil.isEmpty(activeTasks)) {
             status = "2";
         }
+        //产品状态初始化
+        if ("2".equals(status) || "3".equals(status) || "4".equals(status)) {
+            CostEstimationApprovalMain approvalMain = costEstimationApprovalMainMapper.selectByApprovalId(main.getApprovalId());
+            List<CostEstimationApprovalDetails> details = approvalMain.getCostEstimationApprovalDetailsList();
+            if (CollectionUtil.isNotEmpty(details)) {
+                List<CostEstimationProduct> list = new ArrayList<>();
+                details.forEach(d -> {
+                    CostEstimationProduct product = new CostEstimationProduct();
+                    product.setId(d.getProductId());
+                    product.setApproveStatus(0L);
+                    list.add(product);
+                });
+                costEstimationProductMapper.updateBatch(list);
+            }
+        }
         main.setApprovalStatus(status);
         return costEstimationApprovalMainMapper.updateStatusByInstanceCode(main);
     }
