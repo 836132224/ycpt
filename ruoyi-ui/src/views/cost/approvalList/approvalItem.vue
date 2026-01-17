@@ -615,6 +615,7 @@ function handleAddOutPackageQuote (row) {
   packPriceList.value.open = true;
   packPriceList.value.id = row?.id
   packPriceList.value.title = '新增外包材报价'
+  console.log(row, 'lll');
   packPriceList.value.info = row
 }
 function handleViewOutPackageQuote (row) {
