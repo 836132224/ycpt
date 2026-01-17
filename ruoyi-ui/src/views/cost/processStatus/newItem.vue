@@ -34,40 +34,42 @@
       </el-row>
     </el-form>
     <el-button type="warning" plain icon="Download" @click="handleExport">导出</el-button>
-    <div style="padding-bottom:50px;" v-if="!loading">
-      <el-table v-loading="loading" :data="productList" row-key="id" ref="tableRef" max-height="65vh">
-        <el-table-column :label="item.label" align="center" :prop="item.prop" :fixed="item.fixed"
-          v-for="item in visibleTableProps" :key="item.prop" :width="item.width" :show-overflow-tooltip="true">
-          <template #default="scope">
-            <span v-if="item.prop !== 'fileList'">{{ item.formatter(scope.row[item.prop]) }}</span>
-            <span v-else>
-              <el-button link type="primary" @click="handleClick(scope.row)" v-if="scope.row.fileList?.length > 0"> 查看
-              </el-button>
-              <span v-else>-</span>
-            </span>
-          </template>
-        </el-table-column>
-        <el-table-column label="操作" align="center" fixed="right">
-          <template #default="scope">
-            <el-button link type="primary" @click="handleStep(scope.row)">查看流程</el-button>
-          </template>
-        </el-table-column>
-      </el-table>
-    </div>
+    <el-table v-loading="loading" :data="productList" row-key="id" ref="tableRef" max-height="65vh"
+      style="margin-top: 10px;">
+      <el-table-column :label="item.label" align="center" :prop="item.prop" :fixed="item.fixed"
+        v-for="item in visibleTableProps" :key="item.prop" :width="item.width" :show-overflow-tooltip="true">
+        <template #default="scope">
+          <span v-if="item.prop !== 'fileList'">{{ item.formatter(scope.row[item.prop]) }}</span>
+          <span v-else>
+            <el-button link type="primary" @click="handleClick(scope.row)" v-if="scope.row.fileList?.length > 0"> 查看
+            </el-button>
+            <span v-else>-</span>
+          </span>
+        </template>
+      </el-table-column>
+      <el-table-column label="操作" align="center" fixed="right">
+        <template #default="scope">
+          <el-button link type="primary" @click="handleStep(scope.row)">查看流程</el-button>
+        </template>
+      </el-table-column>
+    </el-table>
     <pagination v-show="total > 0" :total="total" v-model:page="queryParams.pageNum"
       v-model:limit="queryParams.pageSize" @pagination="getList" style="float: right;" />
 
-    <stepItem v-model:stepList="stepList" v-model:stepListOpen="stepListOpen"></stepItem>
+    <!-- <stepItem v-model:stepList="stepList" v-model:stepListOpen="stepListOpen"></stepItem> -->
     <el-dialog v-model="prevListVisible" title="包装结构图缩略图" :before-close="handleClose" append-to-body draggable
       destroy-on-close>
       <imgLists v-model:fileList="prevList" v-model:prevType="prevType"></imgLists>
     </el-dialog>
+    <stepNewItem v-model:procInsId="stepprocInsId" v-model:stepListOpen="stepListOpen" v-model:title="stepItemTitle">
+    </stepNewItem>
   </div>
 </template>
 
 <script setup name="ProcessStatus">
 import stepItem from "../componts/stepItem.vue";
 import imgLists from "../componts/imgLists.vue";
+import stepNewItem from "@/components/StepItem/index.vue";
 import { getProcess, listOfProduct } from "@/api/cost/index.js";
 import { parseTime } from "@/utils/ruoyi.js";
 import useUserStore from '@/store/modules/user'
@@ -82,6 +84,8 @@ const prevList = ref([])
 const prevType = ref('view')
 const productList = ref([])
 const stepListOpen = ref(false)
+const stepprocInsId = ref('')
+const stepItemTitle = ref('')
 const loading = ref(false)
 const total = ref(0)
 const tableRef = ref(null)
@@ -131,11 +135,9 @@ const visibleTableProps = computed(() => {
   return columnList.value.filter(prop => prop.visible);
 });
 function handleStep (row) {
-  stepListOpen.value = false
-  getProcess({ instanceCode: row.approvalId }).then(res => {
-    stepList.value = res.data
-    stepListOpen.value = true
-  })
+  stepprocInsId.value = row.approvalId
+  stepListOpen.value = true
+  stepItemTitle.value = '成本测算审批流程'
 }
 
 function getList () {

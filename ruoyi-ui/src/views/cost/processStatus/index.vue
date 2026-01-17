@@ -34,26 +34,27 @@
       </el-row>
     </el-form>
     <el-button type="warning" plain icon="Download" @click="handleExport">导出</el-button>
-    <div style="padding-bottom:50px;" v-if="!loading">
-      <el-table v-loading="loading" :data="productList" row-key="id" ref="tableRef" max-height="65vh">
-        <el-table-column :label="item.label" align="center" :prop="item.prop" :fixed="item.fixed"
-          v-for="item in visibleTableProps" :key="item.prop" :width="item.width" :show-overflow-tooltip="true">
-          <template #default="scope">
-            <span v-if="item.prop !== 'fileList'">{{ item.formatter(scope.row[item.prop]) }}</span>
-            <span v-else>
-              <el-button link type="primary" @click="handleClick(scope.row)" v-if="scope.row.fileList?.length > 0"> 查看
-              </el-button>
-              <span v-else>-</span>
-            </span>
-          </template>
-        </el-table-column>
-        <el-table-column label="操作" align="center" fixed="right">
-          <template #default="scope">
-            <el-button link type="primary" @click="handleStep(scope.row)">查看流程</el-button>
-          </template>
-        </el-table-column>
-      </el-table>
-    </div>
+
+    <el-table v-loading="loading" :data="productList" row-key="id" ref="tableRef" max-height="65vh"
+      style="margin-top: 10px;">
+      <el-table-column :label="item.label" align="center" :prop="item.prop" :fixed="item.fixed"
+        v-for="item in visibleTableProps" :key="item.prop" :width="item.width" :show-overflow-tooltip="true">
+        <template #default="scope">
+          <span v-if="item.prop !== 'fileList'">{{ item.formatter(scope.row[item.prop]) }}</span>
+          <span v-else>
+            <el-button link type="primary" @click="handleClick(scope.row)" v-if="scope.row.fileList?.length > 0"> 查看
+            </el-button>
+            <span v-else>-</span>
+          </span>
+        </template>
+      </el-table-column>
+      <el-table-column label="操作" align="center" fixed="right">
+        <template #default="scope">
+          <el-button link type="primary" @click="handleStep(scope.row)">查看流程</el-button>
+        </template>
+      </el-table-column>
+    </el-table>
+
     <pagination v-show="total > 0" :total="total" v-model:page="queryParams.pageNum"
       v-model:limit="queryParams.pageSize" @pagination="getList" style="float: right;" />
 

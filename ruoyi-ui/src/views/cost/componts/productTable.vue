@@ -90,7 +90,7 @@ const columnList = ref([
   { label: '需求场景', prop: 'scene', formatter: (v) => scene.value.find(item => item.value == v)?.label, width: 160 },
   { label: '历史测算链接', prop: 'parentId', formatter: (v) => v || '', width: 160 },
   // { label: '预估成本(开发阶段)', prop: 'estimatedCostDev', formatter: (v) => v || '-', width: 160 },
-  { label: '备注', prop: 'remark', formatter: (v) => v || '-', width: 160 },
+  { label: '产品备注', prop: 'remark', formatter: (v) => v || '-', width: 160 },
   { label: '创建时间', prop: 'createTime', width: 150, formatter: (v) => v },
 ])
 

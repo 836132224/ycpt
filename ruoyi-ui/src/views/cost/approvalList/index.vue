@@ -47,7 +47,7 @@ import { listMain, mainnewList } from "@/api/cost/calculation/main.js";
 import { revokeProcess, updateStatus } from "@/api/workflow.js";
 import calculationTable from "../componts/calculationTable.vue";
 import useUserStore from '@/store/modules/user'
-import { watchEffect } from "vue";
+import { onActivated, watchEffect } from "vue";
 const { proxy } = getCurrentInstance();
 const userStore = useUserStore();
 const router = useRouter()
@@ -68,7 +68,9 @@ const data = reactive({
 });
 
 const { queryParams } = toRefs(data);
-
+onActivated(() => {
+  handleQuery()
+})
 /** 搜索按钮操作 */
 function handleQuery () {
   queryParams.value.pageNum = 1;
