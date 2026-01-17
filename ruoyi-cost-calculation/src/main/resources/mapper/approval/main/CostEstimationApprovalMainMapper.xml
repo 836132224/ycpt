@@ -517,8 +517,11 @@
         AND ceam.del_flag = '0'
         WHERE
         ceipc.del_flag = '0'
-        AND ceipc.def2 != '1' UNION ALL
-        SELECT DISTINCT
+        AND ceipc.def2 != '1'
+        AND ceam.version = '1'
+        AND ceam.id is not null
+        UNION ALL
+        SELECT
         '外包材' AS 'type',
         ceam.id AS 'mainId',
         ceam.approval_id AS 'approvalId',
@@ -561,7 +564,10 @@
         AND ceam.del_flag = '0' and ceam.version = '1'
         WHERE
         ceopc.del_flag = '0'
-        AND ceopc.def2 != '1') a1
+        AND ceopc.def2 != '1'
+        AND ceam.version = '1'
+        AND ceam.id is not null
+        ) a1
         left join
         <if test="params.dataSourceAlias != null and params.dataSourceAlias != ''">
             ${params.dataSourceAlias}
@@ -1023,7 +1029,11 @@
         END AS 'has_approval'
         FROM
         cost_estimation_in_pack_price ceipc
-        LEFT JOIN mysql_38.price_calculation_test.sys_user b ON ceipc.create_by = b.user_name
+        LEFT JOIN
+        <if test="params.dataSourceAlias != null and params.dataSourceAlias != ''">
+            ${params.dataSourceAlias}
+        </if>
+        sys_user b ON ceipc.create_by = b.user_name
         WHERE
         ceipc.del_flag = '0'
         ) f ON f.approval_details_id = d.id
@@ -1041,7 +1051,11 @@
         END AS 'has_approval'
         FROM
         cost_estimation_out_pack_price ceopc
-        LEFT JOIN mysql_38.price_calculation_test.sys_user b ON ceopc.create_by = b.user_name
+        LEFT JOIN
+        <if test="params.dataSourceAlias != null and params.dataSourceAlias != ''">
+            ${params.dataSourceAlias}
+        </if>
+        sys_user b ON ceopc.create_by = b.user_name
         WHERE
         ceopc.del_flag = '0'
         ) g ON g.approval_details_id = d.id
@@ -1058,7 +1072,11 @@
         END AS 'has_approval'
         FROM
         cost_estimation_approval_details_process ceadp
-        LEFT JOIN mysql_38.price_calculation_test.sys_user b ON ceadp.create_by = b.user_name
+        LEFT JOIN
+        <if test="params.dataSourceAlias != null and params.dataSourceAlias != ''">
+            ${params.dataSourceAlias}
+        </if>
+        sys_user b ON ceadp.create_by = b.user_name
         WHERE
         ceadp.del_flag = '0'
         AND ceadp.type = '1'
@@ -1076,7 +1094,11 @@
         END AS 'has_approval'
         FROM
         cost_estimation_approval_details_process ceadp
-        LEFT JOIN mysql_38.price_calculation_test.sys_user b ON ceadp.create_by = b.user_name
+        LEFT JOIN
+        <if test="params.dataSourceAlias != null and params.dataSourceAlias != ''">
+            ${params.dataSourceAlias}
+        </if>
+        sys_user b ON ceadp.create_by = b.user_name
         WHERE
         ceadp.del_flag = '0'
         AND ceadp.type = '0'
@@ -1084,6 +1106,7 @@
         ) b1
         <where>
             b1.productId is not null
+            and b1.version = '1'
             <if test="params.username != null and params.username != ''">
                 and
                 (

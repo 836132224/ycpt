@@ -1102,6 +1102,8 @@ public class WfProcessServiceImpl extends FlowServiceFactory implements IWfProce
                 .list();
 
         List<Comment> commentList = taskService.getProcessInstanceComments(procInsId);
+        // 全局评论去重 - 根据评论内容和任务ID进行去重
+        commentList = deduplicateCommentsGlobally(commentList);
 
         List<WfProcNodeVo> elementVoList = new ArrayList<>();
         for (HistoricActivityInstance activityInstance : historicActivityInstanceList) {
@@ -1166,10 +1168,14 @@ public class WfProcessServiceImpl extends FlowServiceFactory implements IWfProce
                 // 获取意见评论内容
                 if (CollUtil.isNotEmpty(commentList)) {
                     List<Comment> comments = new ArrayList<>();
+                    Set<String> processedCommentIds = new HashSet<>(); // 用于跟踪已处理的评论ID
                     for (Comment comment : commentList) {
-
                         if (comment.getTaskId().equals(activityInstance.getTaskId())) {
-                            comments.add(comment);
+                            // 根据评论ID进行去重
+                            if (!processedCommentIds.contains(comment.getId())) {
+                                comments.add(comment);
+                                processedCommentIds.add(comment.getId());
+                            }
                         }
                     }
                     elementVo.setCommentList(comments);
@@ -1181,4 +1187,61 @@ public class WfProcessServiceImpl extends FlowServiceFactory implements IWfProce
     }
 
 
+
+    /**
+     * 全局评论去重 - 根据评论内容和任务ID进行去重
+     * 解决相同内容评论重复创建的问题
+     */
+    private List<Comment> deduplicateCommentsGlobally(List<Comment> commentList) {
+        if (CollUtil.isEmpty(commentList)) {
+            return commentList;
+        }
+
+        List<Comment> deduplicatedComments = new ArrayList<>();
+        Set<String> processedCommentKeys = new HashSet<>(); // 用于跟踪已处理的评论Key
+
+        for (Comment comment : commentList) {
+            // 创建评论的唯一标识：任务ID + 评论内容 + 用户ID + 时间戳
+            String commentKey = buildCommentKey(comment);
+
+            if (!processedCommentKeys.contains(commentKey)) {
+                deduplicatedComments.add(comment);
+                processedCommentKeys.add(commentKey);
+            } else {
+                log.debug("检测到重复评论，已过滤: 任务ID={}",
+                         comment.getTaskId());
+            }
+        }
+
+        log.info("评论去重完成: 原始数量={}, 去重后数量={}", commentList.size(), deduplicatedComments.size());
+        return deduplicatedComments;
+    }
+
+    /**
+     * 构建评论的唯一标识Key
+     */
+    private String buildCommentKey(Comment comment) {
+        // 使用任务ID、评论内容、用户ID和时间戳（精确到秒）构建唯一Key
+        String timeKey = comment.getTime() != null
+            ? DateUtil.format(comment.getTime(), "yyyy-MM-dd HH:mm:ss")
+            : "";
+
+        // 安全获取评论内容，避免空指针异常
+        String messageContent = "";
+        try {
+            // 根据JSON数据结构
+            if (comment.getFullMessage()!= null) {
+                messageContent = comment.getFullMessage();
+            }
+        } catch (Exception e) {
+            log.warn("获取评论内容失败，使用空字符串代替", e);
+            messageContent = "";
+        }
+
+        return String.format("%s|%s|%s|%s",
+            comment.getTaskId() != null ? comment.getTaskId() : "",
+            messageContent,
+            comment.getUserId() != null ? comment.getUserId() : "",
+            timeKey);
+    }
 }
