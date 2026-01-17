@@ -3,6 +3,7 @@ package com.ruoyi.flowable.service.impl;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.core.convert.Convert;
+import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import com.ruoyi.common.constant.FlowableStatus;
@@ -164,6 +165,11 @@ public class WfTaskServiceImpl extends FlowServiceFactory implements IWfTaskServ
         taskBo.getVariables().put("submitTime", runtimeService.getVariable(taskBo.getProcInsId(), "submitTime"));
         taskBo.getVariables().put("pcUrl", runtimeService.getVariable(taskBo.getProcInsId(), "pcUrl"));
         taskBo.getVariables().put("uuid", runtimeService.getVariable(taskBo.getProcInsId(), "uuid"));
+        Object variable = runtimeService.getVariable(taskBo.getProcInsId(), "taskId");
+        if (Objects.nonNull(variable)) {
+            taskBo.getVariables().put("taskId", variable.toString());
+        }
+
     }
 
     /**
@@ -179,6 +185,10 @@ public class WfTaskServiceImpl extends FlowServiceFactory implements IWfTaskServ
         // 当前审批节点
         InstanceDTO.TaskNode comNode = new InstanceDTO.TaskNode();
         comNode.setId(task.getId());
+        Object taskId = taskBo.getVariables().get("taskId");
+        if (Objects.nonNull(taskId)) {
+            comNode.setId(taskId.toString());
+        }
         comNode.setName(task.getName());
         comNode.setCustomNodeId(task.getTaskDefinitionKey());
         comNode.setUserId(task.getAssignee());
@@ -188,33 +198,40 @@ public class WfTaskServiceImpl extends FlowServiceFactory implements IWfTaskServ
         if (FlowableStatus.CANCELED.equals(status)) {
             comNode.setStatus(FlowableStatus.DONE);
         }
+        if (FlowableStatus.TRANSFERRED.equals(status)) {
+            comNode.setStatus(FlowableStatus.TRANSFERRED);
+        }
         taskNodes.add(comNode);
         if (StringUtils.isNotBlank(taskBo.getCopyUserIds())) {
             String copyUserIds = taskBo.getCopyUserIds();
             ccUsers.addAll(Arrays.asList(copyUserIds.split(",")));
         }
         //通过操作赋值状态
-        if (FlowableStatus.APPROVED.equals(taskBo.getStatus()) || FlowableStatus.PENDING.equals(taskBo.getStatus())) {
-            // 下一审批节点
-            List<Task> activeTasks = taskService.createTaskQuery().processInstanceId(task.getProcessInstanceId()).
-                    active().list();
-            if (CollectionUtil.isNotEmpty(activeTasks)) {
-                status = FlowableStatus.PENDING;
-                for (Task activeTask : activeTasks) {
-                    InstanceDTO.TaskNode taskNode = new InstanceDTO.TaskNode();
-                    taskNode.setId(activeTask.getId());
-                    taskNode.setName(activeTask.getName());
-                    taskNode.setCustomNodeId(activeTask.getTaskDefinitionKey());
-                    taskNode.setUserId(activeTask.getAssignee());
-                    taskNode.setStatus(status);
-                    taskNode.setStartTime(activeTask.getCreateTime().getTime());
-                    taskNodes.add(taskNode);
+        // 下一审批节点
+        List<Task> activeTasks = taskService.createTaskQuery().processInstanceId(task.getProcessInstanceId()).
+                active().list();
+        if (CollectionUtil.isNotEmpty(activeTasks)) {
+            for (Task activeTask : activeTasks) {
+                InstanceDTO.TaskNode taskNode = new InstanceDTO.TaskNode();
+                taskNode.setId(activeTask.getId());
+                if (FlowableStatus.TRANSFERRED.equals(status)) {
+                    String uuid = IdUtil.randomUUID();
+                    taskNode.setId(uuid);
+                    runtimeService.setVariable(task.getProcessInstanceId(), "taskId", uuid);
                 }
-            } else {
-                //流程结束抄送发起人
-                ccUsers.add(taskBo.getVariables().get("stratUserId").toString());
+                status = FlowableStatus.PENDING;
+                taskNode.setName(activeTask.getName());
+                taskNode.setCustomNodeId(activeTask.getTaskDefinitionKey());
+                taskNode.setUserId(activeTask.getAssignee());
+                taskNode.setStatus(status);
+                taskNode.setStartTime(activeTask.getCreateTime().getTime());
+                taskNodes.add(taskNode);
             }
+        } else {
+            //流程结束抄送发起人
+            ccUsers.add(taskBo.getVariables().get("stratUserId").toString());
         }
+
         // 构建实例DTO
         InstanceDTO instanceDTO = new InstanceDTO();
         instanceDTO.setTitle("成本测算审批");
@@ -789,7 +806,7 @@ public class WfTaskServiceImpl extends FlowServiceFactory implements IWfTaskServ
             performDelegateOperation(bo, task, targetUser);
 
             // 更新飞书三方审批实例
-            bo.setStatus(FlowableStatus.PENDING);
+            bo.setStatus(FlowableStatus.TRANSFERRED);
             updateFeishuInstance(task, bo);
 
             // 发送任务的通知
@@ -961,7 +978,7 @@ public class WfTaskServiceImpl extends FlowServiceFactory implements IWfTaskServ
             performTransferOperation(bo, task, targetUser);
 
             // 更新飞书三方审批实例
-            bo.setStatus(FlowableStatus.PENDING);
+            bo.setStatus(FlowableStatus.TRANSFERRED);
             updateFeishuInstance(task, bo);
 
             // 发送任务的通知
