@@ -605,10 +605,13 @@ public class CostEstimationApprovalMainServiceImpl extends FlowServiceFactory im
                 || sysRoleList.contains("pm_leader") || sysRoleList.contains("product_leader") || sysRoleList.contains("yumi") | sysRoleList.contains("sj_cost_result") || sysRoleList.contains("cost_result");
 
         baseEntity.getParams().putAll(map);
-        List<Map<String, Object>> list = costEstimationApprovalMainMapper.selectCostEstimationApprovallistOfProductNew(baseEntity);
+        List<Map<String, Object>> list;
 
-        if ("0".equals(map.get("version").toString())){
+        Object version = map.get("version");
+        if (Objects.nonNull(version) && "0".equals(version.toString())) {
             list = costEstimationApprovalMainMapper.selectCostEstimationApprovallistOfProduct(baseEntity);
+        } else {
+            list = costEstimationApprovalMainMapper.selectCostEstimationApprovallistOfProductNew(baseEntity);
         }
         //循环查询出产品对应的附件图片
         for (Map<String, Object> map1 : list) {
@@ -659,10 +662,13 @@ public class CostEstimationApprovalMainServiceImpl extends FlowServiceFactory im
         if (!Boolean.TRUE.equals(map.get("noPage"))) {
             startPage();
         }
-        List<Map<String, Object>> list = costEstimationApprovalMainMapper.selectCostEstimationApprovalcbReportNew(baseEntity);
+        List<Map<String, Object>> list;
 
-        if ("0".equals(map.get("version").toString())){
+        Object version = map.get("version");
+        if (Objects.nonNull(version) && "0".equals(version.toString())) {
             list = costEstimationApprovalMainMapper.selectCostEstimationApprovalcbReport(baseEntity);
+        } else {
+            list = costEstimationApprovalMainMapper.selectCostEstimationApprovalcbReportNew(baseEntity);
         }
         //循环查询出产品对应的附件图片
         for (Map<String, Object> map1 : list) {
