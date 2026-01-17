@@ -1106,7 +1106,9 @@
         ) b1
         <where>
             b1.productId is not null
+            <if test="params.productIdLink == null or params.productIdLink == ''">
             and b1.version = '1'
+            </if>
             <if test="params.username != null and params.username != ''">
                 and
                 (
