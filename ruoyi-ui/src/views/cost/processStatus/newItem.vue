@@ -66,7 +66,7 @@
   </div>
 </template>
 
-<script setup name="ProcessStatus">
+<script setup name="MaterialReport">
 import stepItem from "../componts/stepItem.vue";
 import imgLists from "../componts/imgLists.vue";
 import stepNewItem from "@/components/StepItem/index.vue";

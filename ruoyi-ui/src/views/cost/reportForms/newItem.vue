@@ -90,7 +90,7 @@
   </div>
 </template>
 
-<script setup name="ReportForms">
+<script setup name="EstimationReport">
 import viewPackPrice from "../componts/viewPackPrice.vue";
 import imgLists from "../componts/imgLists.vue";
 import stepItem from "../componts/stepItem.vue";
