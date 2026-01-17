@@ -119,6 +119,7 @@ public class CostEstimationProductServiceImpl implements ICostEstimationProductS
             costEstimationProduct.setUpdateBy(loginUserName);
             //设置更新时间
             costEstimationProduct.setUpdateTime(nowDate);
+            costEstimationProduct.setApproveStatus(0L);
             //根据产品名称加产品规格带出该品的预估阶段的测算链接
             if (StringUtils.isEmpty(costEstimationProduct.getParentId()) && !"2".equals(costEstimationProduct.getScene())) {
                 CostEstimationProduct product = new CostEstimationProduct();
