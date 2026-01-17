@@ -369,9 +369,10 @@ function handleReturn () {
   }
   console.log(queryParams);
   returnList(queryParams).then(res => {
-    returnTaskList.value = res.data;
+    returnTaskList.value = res.data.filter(item => item.name != '表单提交');
     // taskForm.values = null;
-    openReturnDialog.value = true;
+    if (returnTaskList.value.length > 0) openReturnDialog.value = true;
+    else proxy.$message.warning('当前节点无退回节点')
   })
 }
 function handleReject () {
