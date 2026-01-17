@@ -87,7 +87,7 @@ public class FeishuStartMsExecutionListener implements ExecutionListener {
 
             //根据发起人ID获取用户信息
             SysUser sysUser = sysUserMapper.selectUserById(subUserIds);
-            String msg1 = buildProcessUrl(contentStr,approvalNo1, submitTime, sysUser);
+
 
 
             if (userIdsStr == null || userIdsStr.trim().isEmpty()) {
@@ -113,6 +113,7 @@ public class FeishuStartMsExecutionListener implements ExecutionListener {
                     try {
 
                         if(sysUser != null){
+                            String msg1 = buildProcessUrl(contentStr,approvalNo1, submitTime, sysUser);
                             // 发送消息
                             sendFeishuMessage(trimmedUserId, msg1);
                         } else {
