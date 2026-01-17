@@ -14,8 +14,10 @@ import org.flowable.common.engine.impl.el.FixedValue;
 import org.flowable.engine.delegate.DelegateExecution;
 import org.flowable.engine.delegate.ExecutionListener;
 import org.flowable.engine.impl.el.JuelExpression;
+import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Component;
 
+import javax.annotation.PostConstruct;
 import javax.sql.DataSource;
 import java.io.UnsupportedEncodingException;
 import java.net.URLEncoder;
@@ -23,6 +25,8 @@ import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.Date;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.Executor;
 
 /**
  *
@@ -37,28 +41,63 @@ public class FeishuStartMsExecutionListener implements ExecutionListener {
     private FixedValue content;
     private FixedValue userIds;
 
-
     //审批编号
     private JuelExpression approvalNo;
     private SysUserMapper sysUserMapper = SpringUtil.getBean(SysUserMapper.class);
+    private static Client feishuClient; // 单例Client
+    private static Executor feishuMsgExecutor; // 静态线程池
+
+    /**
+     * 无参构造函数 - Flowable反射实例化需要
+     */
+    public FeishuStartMsExecutionListener() {
+        // Spring会在构造函数后调用@PostConstruct方法进行初始化
+    }
+
+    /**
+     * 初始化单例Client和线程池 - Spring注入后执行
+     */
+    @PostConstruct
+    public void init() {
+        if (feishuClient == null) {
+            feishuClient = Client.newBuilder(appId, appSecret).build();
+        }
+        if (feishuMsgExecutor == null) {
+            feishuMsgExecutor = (Executor) SpringUtil.getBean("feishuMsgExecutor");
+        }
+    }
 
 
 
     @Override
+    @Async("feishuMsgExecutor")
     public void notify(DelegateExecution execution) {
-
         try {
             String eventName = execution.getEventName();
             if (EVENTNAME_START.equals(eventName)) {
-                // 流程启动时处理逻辑
-                handleProcessStart(execution);
+                // 流程启动时异步处理逻辑
+                handleProcessStartAsync(execution);
             } else if (EVENTNAME_END.equals(eventName)) {
                 // 流程结束时处理逻辑
-
+                // 可以在这里添加其他异步处理
             }
         } catch (Exception e) {
-            log.error("执行监听器处理失败", e);
+            log.error("执行监听器异步处理失败", e);
         }
+    }
+
+    /**
+     * 异步处理流程启动事件
+     */
+    private void handleProcessStartAsync(DelegateExecution execution) {
+        // 完全异步，不等待结果
+        CompletableFuture.runAsync(() -> {
+            try {
+                handleProcessStart(execution);
+            } catch (Exception e) {
+                log.error("异步处理流程启动事件失败", e);
+            }
+        }, feishuMsgExecutor);
     }
 
     private void handleProcessStart(DelegateExecution execution) {
@@ -101,33 +140,27 @@ public class FeishuStartMsExecutionListener implements ExecutionListener {
                 return;
             }
 
+            // 预构建消息内容
+            String msg = sysUser != null ?
+                buildProcessUrl(contentStr, approvalNo1, submitTime, sysUser) :
+                buildProcessUrl(contentStr, approvalNo1, submitTime);
 
-            String msg = buildProcessUrl(contentStr,approvalNo1, submitTime);
-            // 给每个用户发送消息
-            int successCount = 0;
+            // 异步发送所有消息（完全不等待结果，最快返回）
             int totalCount = userIdArray.length;
-
             for (String userId : userIdArray) {
                 String trimmedUserId = userId.trim();
                 if (!trimmedUserId.isEmpty()) {
-                    try {
-
-                        if(sysUser != null){
-                            String msg1 = buildProcessUrl(contentStr,approvalNo1, submitTime, sysUser);
-                            // 发送消息
-                            sendFeishuMessage(trimmedUserId, msg1);
-                        } else {
-                            // 发送消息
+                    CompletableFuture.runAsync(() -> {
+                        try {
                             sendFeishuMessage(trimmedUserId, msg);
+                        } catch (Exception e) {
+                            log.error("发送消息给用户 {} 失败: {}", trimmedUserId, e.getMessage());
                         }
-                        successCount++;
-                    } catch (Exception e) {
-                        log.error("发送消息给用户 {} 失败: {}", trimmedUserId, e.getMessage());
-                    }
+                    }, feishuMsgExecutor);
                 }
             }
 
-            log.info("消息发送完成: 成功 {}/{}", successCount, totalCount);
+            log.info("异步消息发送任务已提交，总用户数: {}", totalCount);
 
         } catch (Exception e) {
             log.error("处理流程启动事件失败", e);
@@ -236,9 +269,10 @@ public class FeishuStartMsExecutionListener implements ExecutionListener {
             log.info("成功发送飞书消息给用户: {}", userId);
         } catch (Exception e) {
             log.error("发送飞书消息给用户 {} 失败", userId, e);
-            throw e; // 重新抛出异常以便上层处理
+            // 异步处理中不抛出异常，只记录日志
         }
     }
+
     /**
      * 通过REST API发送飞书消息
      */
@@ -246,8 +280,6 @@ public class FeishuStartMsExecutionListener implements ExecutionListener {
         if (userId == null || userId.trim().isEmpty()) {
             throw new IllegalArgumentException("用户ID不能为空");
         }
-
-        Client client = Client.newBuilder(appId, appSecret).build();
         // 创建请求对象
         CreateMessageReq req = CreateMessageReq.newBuilder()
                 .receiveIdType("user_id")
@@ -260,7 +292,7 @@ public class FeishuStartMsExecutionListener implements ExecutionListener {
         // 发起请求
         CreateMessageResp resp = null;
         try {
-            resp = client.im().v1().message().create(req);
+            resp = feishuClient.im().v1().message().create(req);
         } catch (Exception e) {
             throw new RuntimeException(e);
         }
