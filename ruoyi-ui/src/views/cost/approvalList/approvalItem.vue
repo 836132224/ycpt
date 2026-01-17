@@ -790,7 +790,7 @@ async function handleTransmit (type) {
         proxy.$message.error(`请检查 【${productNames}】 预估成本,预估成本不为0`);
         return;
       }
-      const arrexpenseRatio = mainItemInfo.value.costEstimationApprovalDetailsList.filter((item) => item.packagingCostUpRatio + item.laborCostUpRatio + item.materialCostUpRatio != 100);
+      const arrexpenseRatio = mainItemInfo.value.costEstimationApprovalDetailsList.filter((item) => Number(item.packagingCostUpRatio) + Number(item.laborCostUpRatio) + Number(item.materialCostUpRatio) != 100);
       if (arrexpenseRatio.length > 0) {
         console.log(arrexpenseRatio);
         const productNames = arrexpenseRatio.map((item) => item.productName).join("、");
