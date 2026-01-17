@@ -7,7 +7,10 @@
             <div class="step-icon"></div>
             <div class="step-content">
               <div class="step-title">{{ step.activityName }}</div>
-              <div class="step-description">{{ commentType(step.status) }}</div>
+              <div class="step-description" v-if="step.activityType != 'startEvent' || step.activityType == 'endEvent'">
+                {{ step.assigneeName }}
+              </div>
+              <div class="step-description"> {{ commentType(step.status) }}</div>
               <div class="step-description">{{ step.endTime ? step.endTime : step.status }}</div>
             </div>
           </div>
