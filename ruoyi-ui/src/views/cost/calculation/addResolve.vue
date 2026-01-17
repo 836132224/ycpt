@@ -108,14 +108,16 @@
 
           <el-col :span="6">
             <el-form-item label="产品备注" prop="remark">
-              <el-input v-model.trim="form.remark" type="textarea" placeholder="请输入产品备注" clearable />
+              <el-input v-model.trim="form.remark" type="textarea" placeholder="请输入产品备注" clearable maxlength="280"
+                show-word-limit :autosize="{ minRows: 3 }" />
             </el-form-item>
           </el-col>
           <el-col :span="6">
             <el-form-item label="历史测算链接" prop="parentId">
               <div style="display: flex;align-items: center;">
                 <el-input v-model.trim="form.parentId" clearable style="width: 240px;margin-right: 20px;" disabled />
-                <el-tooltip class="box-item" effect="customized" content="如果所选链接非同款产品，则流程将被退回" placement="top">
+                <el-tooltip class="box-item" effect="customized" content="请仔细选择同SKU测算链接，若选错，影响后续成本测算，存在测算流程被退回风险，须谨慎选择！"
+                  placement="top">
                   <el-button type="primary" @click="openLink">历史测算链接</el-button>
                 </el-tooltip>
               </div>

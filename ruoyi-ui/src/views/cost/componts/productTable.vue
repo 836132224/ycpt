@@ -20,9 +20,9 @@
       </el-table-column>
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width" width="110" fixed="right">
         <template #default="scope">
-          <div v-if="scope.row.approveStatus == 0">
+          <div>
             <el-button link type="primary" icon="Edit" @click="handleUpdate(scope.row)"
-              v-hasPermi="['cost:product:edit']">修改</el-button>
+              v-hasPermi="['cost:product:edit']" v-if="scope.row.approveStatus == 0">修改</el-button>
             <el-button link type="primary" icon="Plus" @click="handleCopy(scope.row)"
               v-hasPermi="['cost:product:edit']">复用</el-button>
           </div>

@@ -47,6 +47,7 @@ import { listMain, mainnewList } from "@/api/cost/calculation/main.js";
 import { revokeProcess, updateStatus } from "@/api/workflow.js";
 import calculationTable from "../componts/calculationTable.vue";
 import useUserStore from '@/store/modules/user'
+import { watchEffect } from "vue";
 const { proxy } = getCurrentInstance();
 const userStore = useUserStore();
 const router = useRouter()

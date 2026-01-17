@@ -493,6 +493,10 @@ function handleClose () {
   prevListVisible.value = false;
 }
 function handleTable (item, index) {
+  if (mainItemInfo.value.costEstimationApprovalDetailsList[index].def5 * 1 <= 0) {
+    proxy.$message.error("请输入预计成本");
+    return;
+  }
   tableVisible.value = true;
   currentIndex.value = index;
   getList();
@@ -515,13 +519,14 @@ function handleConfirm () {
     proxy.$message.error("请选择历史成本参考");
     return;
   }
+  tableVisible.value = false;
   // 工费
   mainItemInfo.value.costEstimationApprovalDetailsList[currentIndex.value].laborCostUpRatio = Number((selection.value.laborCostRatio * 100).toFixed(2));
   // 原材料
   mainItemInfo.value.costEstimationApprovalDetailsList[currentIndex.value].materialCostUpRatio = Number((selection.value.materialCostRatio * 100).toFixed(2));
   // 包材
   mainItemInfo.value.costEstimationApprovalDetailsList[currentIndex.value].packagingCostUpRatio = Number((selection.value.packagingCostRatio * 100).toFixed(2));
-  tableVisible.value = false;
+  changeUpRatio(currentIndex.value)
 }
 function handleConfirmFormula (row, item, index) {
   openFormula.value = true
@@ -634,10 +639,15 @@ function handleInput (index, prop) {
     mainItemInfo.value.costEstimationApprovalDetailsList[index].materialCostUpRatio = (Number(mainItemInfo.value.costEstimationApprovalDetailsList[index].materialCostUp || 0) / Number(mainItemInfo.value.costEstimationApprovalDetailsList[index].def5 || 0) * 100).toFixed(0)
   }
   if (prop == 'materialCostUpRatio' || prop == 'materialCostUpRatio' || prop == 'packagingCostUpRatio') {
-    mainItemInfo.value.costEstimationApprovalDetailsList[index].laborCostUp = (Number(mainItemInfo.value.costEstimationApprovalDetailsList[index].def5 || 0) * Number(mainItemInfo.value.costEstimationApprovalDetailsList[index].laborCostUpRatio / 100 || 0)).toFixed(0)
-    mainItemInfo.value.costEstimationApprovalDetailsList[index].packagingCostUp = (Number(mainItemInfo.value.costEstimationApprovalDetailsList[index].def5 || 0) * Number(mainItemInfo.value.costEstimationApprovalDetailsList[index].packagingCostUpRatio / 100 || 0)).toFixed(0)
-    mainItemInfo.value.costEstimationApprovalDetailsList[index].materialCostUp = (Number(mainItemInfo.value.costEstimationApprovalDetailsList[index].def5 || 0) * Number(mainItemInfo.value.costEstimationApprovalDetailsList[index].materialCostUpRatio / 100 || 0)).toFixed(0)
+    console.log(mainItemInfo.value.costEstimationApprovalDetailsList[index].def5, 'def5');
+    changeUpRatio(index)
   }
+}
+function changeUpRatio (index) {
+  console.log(mainItemInfo.value.costEstimationApprovalDetailsList[index].def5, 'def5');
+  mainItemInfo.value.costEstimationApprovalDetailsList[index].laborCostUp = (Number(mainItemInfo.value.costEstimationApprovalDetailsList[index].def5 || 0) * Number(mainItemInfo.value.costEstimationApprovalDetailsList[index].laborCostUpRatio / 100 || 0)).toFixed(0)
+  mainItemInfo.value.costEstimationApprovalDetailsList[index].packagingCostUp = (Number(mainItemInfo.value.costEstimationApprovalDetailsList[index].def5 || 0) * Number(mainItemInfo.value.costEstimationApprovalDetailsList[index].packagingCostUpRatio / 100 || 0)).toFixed(0)
+  mainItemInfo.value.costEstimationApprovalDetailsList[index].materialCostUp = (Number(mainItemInfo.value.costEstimationApprovalDetailsList[index].def5 || 0) * Number(mainItemInfo.value.costEstimationApprovalDetailsList[index].materialCostUpRatio / 100 || 0)).toFixed(0)
 }
 function handleAddPackPrice (list) {
   console.log(list);
