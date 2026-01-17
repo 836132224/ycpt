@@ -161,6 +161,11 @@ public class CostEstimationApprovalDetails extends BaseEntity {
     private List<CostEstimationProductFile> costEstimationProductFileList;
 
     /**
+     *  产品父级ID
+     */
+    private String parentId;
+
+    /**
      * 预估原料成本上限
      */
     private String materialCostUp;

@@ -4531,9 +4531,7 @@ public class CostEstimationApprovalMainServiceImpl extends FlowServiceFactory im
     private void processApprovalDetails(CostEstimationApprovalMain main, String currentUserId) {
         List<CostEstimationApprovalDetails> detailsList =
                 costEstimationApprovalDetailsMapper.selectByMainId(main.getId());
-
         log.debug("查询到 {} 条审批明细数据，主表ID: {}", detailsList.size(), main.getId());
-
         // 判断是否管理员
         boolean isAdmin = isCurrentUserAdmin();
         Map<String, String> userMap = getSysUserInfo();
@@ -4547,31 +4545,40 @@ public class CostEstimationApprovalMainServiceImpl extends FlowServiceFactory im
             setProcessNodeInfo(detail, currentUserId, isAdmin, userMap);
         });
 
-
-        // 填充文件附件 - 批量查询优化
+        // 填充文件附件
         List<Long> productIds = detailsList.stream()
                 .map(CostEstimationApprovalDetails::getProductId)
                 .distinct()
                 .collect(Collectors.toList());
 
         if (!productIds.isEmpty()) {
+
+            // 附件填充
             List<CostEstimationProductFile> allFiles = costEstimationProductMapper.selectCostEstimationProductFilesByIds(productIds);
+
             Map<Long, List<CostEstimationProductFile>> filesByProductId = allFiles.stream()
                     .collect(Collectors.groupingBy(CostEstimationProductFile::getProductId));
+
+            // 获取产品信息
+            List<CostEstimationProduct> costEstimationProducts = costEstimationProductMapper.selectCostEstimationProductsByIds(productIds);
+
+            // 创建产品ID到产品对象的映射
+            Map<Long, CostEstimationProduct> productMap = costEstimationProducts.stream()
+                    .collect(Collectors.toMap(CostEstimationProduct::getId, Function.identity()));
 
             detailsList.forEach(detail -> {
                 List<CostEstimationProductFile> files = filesByProductId.getOrDefault(detail.getProductId(), new ArrayList<>());
                 detail.setCostEstimationProductFileList(files);
+
+                // 填充产品的父级id
+                CostEstimationProduct product = productMap.get(detail.getProductId());
+                if (product != null && product.getParentId() != null) {
+                    detail.setParentId(product.getParentId());
+                }
             });
         }
-
-
         // 查询并设置测算结果
         setCalculationResults(detailsList);
-
-
-
-
         main.setCostEstimationApprovalDetailsList(detailsList);
     }
 
