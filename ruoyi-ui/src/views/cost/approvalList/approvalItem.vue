@@ -379,11 +379,12 @@ const packPriceList = ref({
   info: {},
 })
 const approvalStatusList = ref([
-  { label: "审批中", value: "0", color: "#409EFF" },
-  { label: "已通过", value: "1", color: "#67c23a" },
-  { label: "已驳回", value: "2", color: "#f56c6c" },
-  { label: "已撤销", value: "3", color: "#909399" },
-]);
+  { label: '审批中', value: '0', color: '#409EFF' },
+  { label: '审批中', value: '1', color: '#409EFF' },
+  { label: '已通过', value: '2', color: '#67c23a' },
+  { label: '已驳回', value: '3', color: '#f56c6c' },
+  { label: '已撤销', value: '4', color: '#909399' },
+])
 const formColumns = ref([
   { label: "测算提交时间", prop: "createTime", formatter: (v) => parseTime(v, "{y}-{m}-{d}"), },
   { label: "审批编号", prop: "approvalNo", formatter: (v) => v },
