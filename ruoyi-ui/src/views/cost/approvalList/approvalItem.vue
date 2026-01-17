@@ -62,7 +62,8 @@
                     <el-form-item label="原料成本占比" prop="materialCostUpRatio">
                       <div class="form-content">
                         <el-input v-model.trim="mainItem.materialCostUpRatio" style="width: 60%;"
-                          :disabled="mainItemInfo.flag != 0" @input="handleInput(index, 'materialCostUpRatio')">
+                          :disabled="mainItemInfo.flag != 0" @input="handleInput(index, 'materialCostUpRatio')" :min="0"
+                          :max="100">
                           <template #append>%</template>
                         </el-input>
                       </div>
@@ -81,7 +82,8 @@
                     <el-form-item label="包材成本占比" prop="packagingCostUpRatio">
                       <div class="form-content">
                         <el-input v-model.trim="mainItem.packagingCostUpRatio" style="width: 60%;"
-                          :disabled="mainItemInfo.flag != 0" @input="handleInput(index, 'packagingCostUpRatio')">
+                          :disabled="mainItemInfo.flag != 0" @input="handleInput(index, 'packagingCostUpRatio')"
+                          :min="0" :max="100">
                           <template #append>%</template>
                         </el-input>
                       </div>
@@ -100,7 +102,8 @@
                     <el-form-item label="工费成本占比" prop="laborCostUpRatio">
                       <div class="form-content">
                         <el-input v-model.trim="mainItem.laborCostUpRatio" style="width: 60%;"
-                          :disabled="mainItemInfo.flag != 0" @input="handleInput(index, 'laborCostUpRatio')">
+                          :disabled="mainItemInfo.flag != 0" @input="handleInput(index, 'laborCostUpRatio')" :min="0"
+                          :max="100">
                           <template #append>%</template>
                         </el-input>
                       </div>
@@ -650,7 +653,7 @@ function handleViewOutPackageQuote (row) {
   packPriceList.value.title = '查看外包材报价'
 }
 function handleInput (index, prop) {
-  console.log('inoputssssssssssssss');
+  console.log('inoputssssssssssssss', prop);
 
   if (prop == 'laborCostUp' || prop == 'packagingCostUp' || prop == 'materialCostUp') {
     mainItemInfo.value.costEstimationApprovalDetailsList[index].def5 = Number(mainItemInfo.value.costEstimationApprovalDetailsList[index].laborCostUp || 0) + Number(mainItemInfo.value.costEstimationApprovalDetailsList[index].packagingCostUp || 0) + Number(mainItemInfo.value.costEstimationApprovalDetailsList[index].materialCostUp || 0)
@@ -658,16 +661,20 @@ function handleInput (index, prop) {
     mainItemInfo.value.costEstimationApprovalDetailsList[index].packagingCostUpRatio = (Number(mainItemInfo.value.costEstimationApprovalDetailsList[index].packagingCostUp || 0) / Number(mainItemInfo.value.costEstimationApprovalDetailsList[index].def5 || 0) * 100).toFixed(0)
     mainItemInfo.value.costEstimationApprovalDetailsList[index].materialCostUpRatio = (Number(mainItemInfo.value.costEstimationApprovalDetailsList[index].materialCostUp || 0) / Number(mainItemInfo.value.costEstimationApprovalDetailsList[index].def5 || 0) * 100).toFixed(0)
   }
-  if (prop == 'materialCostUpRatio' || prop == 'materialCostUpRatio' || prop == 'packagingCostUpRatio') {
-    console.log(mainItemInfo.value.costEstimationApprovalDetailsList[index].def5, 'def5');
+  if (prop == 'materialCostUpRatio' || prop == 'laborCostUpRatio' || prop == 'packagingCostUpRatio') {
+    console.log(mainItemInfo.value.costEstimationApprovalDetailsList[index].def5, 'def5', prop);
+    if (Number(mainItemInfo.value.costEstimationApprovalDetailsList[index].def5 * 1) <= 0) {
+      proxy.$message.warning("请先输入成本上限");
+      return;
+    }
     changeUpRatio(index)
   }
 }
 function changeUpRatio (index) {
   console.log(mainItemInfo.value.costEstimationApprovalDetailsList[index].def5, 'def5');
-  mainItemInfo.value.costEstimationApprovalDetailsList[index].laborCostUp = (Number(mainItemInfo.value.costEstimationApprovalDetailsList[index].def5 || 0) * Number(mainItemInfo.value.costEstimationApprovalDetailsList[index].laborCostUpRatio / 100 || 0)).toFixed(0)
-  mainItemInfo.value.costEstimationApprovalDetailsList[index].packagingCostUp = (Number(mainItemInfo.value.costEstimationApprovalDetailsList[index].def5 || 0) * Number(mainItemInfo.value.costEstimationApprovalDetailsList[index].packagingCostUpRatio / 100 || 0)).toFixed(0)
-  mainItemInfo.value.costEstimationApprovalDetailsList[index].materialCostUp = (Number(mainItemInfo.value.costEstimationApprovalDetailsList[index].def5 || 0) * Number(mainItemInfo.value.costEstimationApprovalDetailsList[index].materialCostUpRatio / 100 || 0)).toFixed(0)
+  mainItemInfo.value.costEstimationApprovalDetailsList[index].laborCostUp = (Number(mainItemInfo.value.costEstimationApprovalDetailsList[index].def5) * Number(mainItemInfo.value.costEstimationApprovalDetailsList[index].laborCostUpRatio / 100 || 0)).toFixed(0)
+  mainItemInfo.value.costEstimationApprovalDetailsList[index].packagingCostUp = (Number(mainItemInfo.value.costEstimationApprovalDetailsList[index].def5) * Number(mainItemInfo.value.costEstimationApprovalDetailsList[index].packagingCostUpRatio / 100 || 0)).toFixed(0)
+  mainItemInfo.value.costEstimationApprovalDetailsList[index].materialCostUp = (Number(mainItemInfo.value.costEstimationApprovalDetailsList[index].def5) * Number(mainItemInfo.value.costEstimationApprovalDetailsList[index].materialCostUpRatio / 100 || 0)).toFixed(0)
 }
 function handleAddPackPrice (list) {
   console.log(list);
@@ -794,9 +801,9 @@ async function handleTransmit (type) {
           packagingCostUpRatio: (mainItem.packagingCostUpRatio / 100).toFixed(2),
           laborCostUpRatio: (mainItem.laborCostUpRatio / 100).toFixed(2),
           materialCostUpRatio: (mainItem.materialCostUpRatio / 100).toFixed(2),
-          laborCostUp: mainItem.laborCostUp,
-          materialCostUp: mainItem.materialCostUp,
-          packagingCostUp: mainItem.packagingCostUp,
+          laborCostUp: Number(mainItem.def5 * mainItem.laborCostUpRatio / 100).toFixed(2),
+          materialCostUp: Number(mainItem.def5 * mainItem.materialCostUpRatio / 100).toFixed(2),
+          packagingCostUp: Number(mainItem.def5 * mainItem.packagingCostUpRatio / 100).toFixed(2),
         }
       })
       if (queryParams && queryParams.length > 0) {
