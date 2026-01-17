@@ -83,7 +83,8 @@
           </el-col>
           <el-col :span="6" v-if="form.scene == '2'">
             <el-form-item label="预计C端销售折扣率" prop="def2">
-              <el-input v-model.trim="form.def2" placeholder="请输入预计C端销售折扣率" clearable type="number" :min="0">
+              <el-input v-model.trim="form.def2" placeholder="请输入预计C端销售折扣率" clearable type="number" :min="0" :max="100"
+                @input="form.def2 = form.def2 > 100 ? 100 : form.def2 < 0 ? 0 : form.def2">
                 <template #append>
                   <span>%</span>
                 </template>
