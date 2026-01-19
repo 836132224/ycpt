@@ -228,6 +228,16 @@ const officePreview = ref({
   imageOpen: false,
   currprevImg: []
 })
+const product_category = ref([
+  {
+    label: '礼盒',
+    value: '1'
+  },
+  {
+    label: '单品',
+    value: '2'
+  }
+])
 // 导入相关变量
 const uploadFileRef = ref(null);
 const uploadRef = ref(null);
@@ -285,6 +295,10 @@ const allColumns = [
   {
     label: '客户名称', width: '170px', prop: 'customerName', visible: { 2: true, 3: true, 1: true },
     formatter: (v) => v
+  },
+  {
+    label: '货品类别', width: '100px', prop: 'def3', visible: { 2: true, 3: false, 1: false },
+    formatter: (v) => product_category.value.find(item => item.value == v)?.label
   },
   {
     label: '终端销售渠道', width: '100px', prop: 'terminalSalesChannel', visible: { 2: true, 3: true, 1: true },

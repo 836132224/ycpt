@@ -332,6 +332,10 @@ const mechainsmStatus = [
   { value: '1', label: '已通过', color: 'success' },
   { value: '2', label: '已拒绝', color: 'danger' },
 ]
+const product_category = ref([
+  { label: '礼盒', value: '1' },
+  { label: '单品', value: '2' }
+])
 const allColumns = [
   {
     label: '业务场景', width: '170px', info: 'businessScenario', prop: 'parent_businessScenario', visible: { 2: true, 3: false, 1: false },
@@ -340,6 +344,10 @@ const allColumns = [
   {
     label: '客户名称', width: '150px', info: 'customerName', isShow: true, fixed: 'left', prop: 'parent_customerName', visible: { 2: true, 3: true, 1: true },
     formatter: (v) => v
+  },
+  {
+    label: '货品类别', width: '100px', info: 'def3', prop: 'parent_def3', visible: { 2: true, 3: false, 1: false },
+    formatter: (v) => product_category.value.find(item => item.value == v)?.label
   },
   {
     label: '终端销售渠道', width: '100px', info: 'terminalSalesChannel', prop: 'parent_terminalSalesChannel', visible: { 2: true, 3: true, 1: true },
