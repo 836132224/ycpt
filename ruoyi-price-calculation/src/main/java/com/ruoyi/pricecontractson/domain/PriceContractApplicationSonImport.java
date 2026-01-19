@@ -196,11 +196,23 @@ public class PriceContractApplicationSonImport extends BaseEntity
     @Excel(name = "最低价与二手价差额",defaultValue = "0")
     private String def2;
 
+
+
+    @Excel(name = "货品类别", readConverterExp = "1=礼盒,2=单品" )
+    private String def3;
+
+
     private PriceApprovalLog priceApprovalLog;
-
     private  List<String> commentList;
-
     private  List<PriceApprovalLog> priceApprovalLogs;
+
+
+    public String getDef3() {
+        return def3;
+    }
+    public void setDef3(String def3) {
+        this.def3 = def3;
+    }
 
     public String getDef2() {
         return def2;

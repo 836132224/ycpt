@@ -209,16 +209,23 @@ async function handleReportOpen (row, outerRow) {
 }
 async function handleReport (row, outerRow) {
   submitBtnLoad.value = true
-  await approvePass(info.value).finally(() => {
-    submitBtnLoad.value = false
-  })
-  const idList = outerRow.costEstimationProductList.map(res => JSON.parse(res.def3).id)
-  idList.forEach(async id => {
-    await resetPackDef2({ id })
-  })
-  proxy.$modal.msgSuccess("操作成功");
-  dialogVisible.value = false
-  await tableRef.value.getList();
+  await approvePass(info.value)
+    .then(async () => {
+      const idList = outerRow.costEstimationProductList.map(res => JSON.parse(res.def3).id)
+      idList.forEach(async id => {
+        await resetPackDef2({ id })
+      })
+      proxy.$modal.msgSuccess("操作成功");
+      dialogVisible.value = false
+      await tableRef.value.getList();
+    })
+    .catch((err) => {
+      console.log(err);
+    })
+    .finally(() => {
+      submitBtnLoad.value = false
+    })
+
 }
 function handleAddQuote (row) {
   packPriceList.value.open = true;

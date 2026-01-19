@@ -1827,6 +1827,7 @@ public class PriceContractApplicationMainController extends BaseController {
                         returnOfgoodsMaterial.setQuantity(returnOfgoodsNum);
                     }
                 }
+
                 // 主品中零售价最高的物料
                 PriceContractApplicationGrandson maxPriceMaterial = mainMaterials.stream()
                         .filter(Objects::nonNull)
@@ -2188,6 +2189,53 @@ public class PriceContractApplicationMainController extends BaseController {
                         throw new RuntimeException("当前渠道：" + mainChannel + "未维护二手价评估计算公式,请联系财务信息部李旗!");
                 }
                 son.setSecondHandPriceEvaluation(secondHandPriceEvaluation);
+
+                if (totalRetailPriceNum.compareTo(BigDecimal.ZERO) != 0) {
+                    son.setAppliedSupplyDiscount(appliedSupplyPrice.divide(totalRetailPriceNum, 4, RoundingMode.HALF_UP));
+                } else {
+                    son.setAppliedSupplyDiscount(BigDecimal.ZERO); // 当零售价总和为0时，设置折扣为0
+                }
+
+
+
+                // 京东新增货品类别场景
+                String def3 = son.getDef3();
+                // 礼盒
+                if(StringUtils.isNotEmpty(def3) && "1".equals(def3)) {
+                    // 申请供货价
+                    Object appliedSupplyPrice1 = son.getParams().get("appliedSupplyPrice");
+
+                    if(appliedSupplyPrice1 == null){
+                      throw new RuntimeException("货品类型为礼盒的机制申请供货价不能为空");
+                    }
+
+                    BigDecimal appliedSupplyPrice2  =  BigDecimal.valueOf(Double.parseDouble(appliedSupplyPrice1.toString()));
+                    // appliedSupplyPrice 格式转换为 BigDecimal
+
+                    // 申请供货价
+                    son.setAppliedSupplyPrice(appliedSupplyPrice2);
+                    // 供货底价
+                    son.setSupplyFloorPrice(appliedSupplyPrice2);
+                    if (totalRetailPriceNum.compareTo(BigDecimal.ZERO) != 0) {
+                        // 申请单位供货折扣率
+                        son.setAppliedSupplyDiscount(appliedSupplyPrice2.divide(totalRetailPriceNum, 4, RoundingMode.HALF_UP));
+                        // 供货底价折扣率
+                        son.setSupplyFloorDiscountRate(appliedSupplyPrice2.divide(totalRetailPriceNum, 4, RoundingMode.HALF_UP));
+                    } else {
+                        son.setAppliedSupplyDiscount(BigDecimal.ZERO);
+                        son.setSupplyFloorDiscountRate(BigDecimal.ZERO);
+                    }
+                    //满足毛保要求的最低价格
+                    son.setMinPriceForGmg(appliedSupplyPrice2.divide(BigDecimal.ONE.subtract(distributorGrossMarginGuarantee), 2, RoundingMode.HALF_UP));
+
+                    //最低价与二手价差额
+                    BigDecimal difference1 =  son.getMinPriceForGmg().subtract(sonSecondHandPriceSum).setScale(2, RoundingMode.HALF_UP);
+                    son.setDef2(String.valueOf(difference1));
+                    // 二手价评估结果
+                    secondHandPriceEvaluation = son.getMinPriceForGmg().compareTo(sonSecondHandPriceSum) >= 0 ? "1" : "2";
+                    son.setSecondHandPriceEvaluation(secondHandPriceEvaluation);
+
+                }
             }
         }
 

@@ -78,9 +78,10 @@ public class PriceContractApplicationGrandsonImport extends BaseEntity
     private BigDecimal appliedSupplyDiscount;
 
 
+
+
     /** 子表-合同价格申请商品明细集合 */
     private List<PriceContractApplicationGrandsonImport> priceContractApplicationGrandsons;
-
 
     /** 产品统一标准名称 */
     private String materialNameTy;
@@ -90,6 +91,8 @@ public class PriceContractApplicationGrandsonImport extends BaseEntity
 
     /** 库存成本 */
     private BigDecimal inventoryCost;
+
+
 
 
     public String getMechanismMark() {

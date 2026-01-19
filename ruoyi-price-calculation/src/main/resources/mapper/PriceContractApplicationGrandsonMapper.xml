@@ -138,6 +138,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         pcas.second_hand_price_evaluation as secondHandPriceEvaluation, -- 二手价评估结果
         pcas.gross_margin as grossMargin, -- 毛利率
         pcas.gross_margin_evaluation as grossMarginEvaluation, -- 毛利率评估结果
+        pcas.def3 as sonDef3, -- 货品类型
         pcam.create_by as createBy  -- 创建人
         FROM `price_contract_application_grandson` pcag
         LEFT JOIN price_contract_application_son pcas

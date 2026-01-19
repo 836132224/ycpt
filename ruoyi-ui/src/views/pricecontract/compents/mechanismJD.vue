@@ -25,6 +25,15 @@
             </el-form-item>
           </el-col>
           <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="12">
+            <el-form-item label="货品类别" prop="def3">
+              <el-select v-model.trim="form.def3" placeholder="请按实际情况选择" style="width: 100%" clearable
+                @change="handleChangeDef">
+                <el-option label="礼盒" value="1" />
+                <el-option label="单品" value="2" />
+              </el-select>
+            </el-form-item>
+          </el-col>
+          <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="12">
             <el-form-item label="终端销售渠道" prop="terminalSalesChannel">
               <el-tooltip class="box-item" effect="customized" content="京东自营店铺挂链销售/京东大药房" placement="top">
                 <el-input v-model.trim="form.terminalSalesChannel" placeholder="请输入终端销售渠道" />
@@ -38,6 +47,15 @@
                 :min="0" :max="100">
                 <template #suffix>
                   %
+                </template>
+              </el-input>
+            </el-form-item>
+          </el-col>
+          <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="12" v-if="form.def3 == '1'">
+            <el-form-item label="申请供货价" prop="params">
+              <el-input v-model.trim="form.params.appliedSupplyPrice" placeholder="请输入申请供货价" type="number" :min="0">
+                <template #suffix>
+                  元
                 </template>
               </el-input>
             </el-form-item>
@@ -121,6 +139,18 @@ const validateRoi = (rule, value, callback) => {
     callback()
   }
 }
+const validateRoiSupplyPrice = (rule, value, callback) => {
+  const regex = /^(?:\d+(?:\.\d{1,2})?)?$/; // 正则表达式，匹配整数或两位小数
+  if (value.appliedSupplyPrice > 0) {
+    if (!regex.test(value.appliedSupplyPrice)) {
+      callback(new Error('只能输入数字格式，小数保留2位'));
+    } else {
+      callback()
+    }
+  } else {
+    callback(new Error('申请供货价必须大于0'))
+  }
+}
 const validateRoiPrice = (rule, value, callback) => {
   const regex = /^(?:\d+(?:\.\d{1,2})?)?$/; // 正则表达式，匹配整数或两位小数
   if (value <= 0) {
@@ -140,7 +170,8 @@ const data = reactive({
     originalSupplyPrice: [{ required: true, message: '请输入原供货价', trigger: 'blur' }, { validator: validateRoi, message: '只能输入数字格式，小数保留2位', trigger: 'blur' }],
     originalSupplyDiscount: [{ required: true, message: '请输入原始供货折扣', trigger: 'blur' }],
     terminalSalesChannel: [{ required: true, message: '请输入终端销售渠道', trigger: 'blur' }],
-    appliedSupplyPrice: [{ required: true, message: '请输入申请单位供货价', trigger: 'blur' }, { validator: validateRoi, message: '只能输入数字格式，小数保留2位', trigger: 'blur' }],
+    params: [{ required: true, message: '请输入申请供货价', trigger: 'blur' }, { validator: validateRoiSupplyPrice, message: '只能输入数字格式，小数保留2位', trigger: 'blur' }],
+    def3: [{ required: true, message: '请选择货品类别', trigger: 'change' },],
     appliedSupplyDiscount: [{ required: true, message: '请输入申请供货折扣', trigger: 'blur' }],
     incentiveType: [{ required: true, message: '请输入配赠类型', trigger: 'change' }],
     incentiveRatio: [{ required: true, message: '请输入配赠比例', trigger: 'blur' }],
@@ -168,7 +199,9 @@ const data = reactive({
     terminalSalesChannel: null,
     originalSupplyPrice: null,
     originalSupplyDiscount: null,
-    appliedSupplyPrice: null,
+    params: {
+      appliedSupplyPrice: null,
+    },
     appliedSupplyDiscount: null,
     incentiveType: null,
     incentiveRatio: null,
@@ -224,6 +257,9 @@ function resetForm () {
     appliedSupplyDiscount: null,
     incentiveType: null,
     incentiveRatio: null,
+    params: {
+      appliedSupplyPrice: null,
+    },
     rebateMethod: null,
     rebateGoodsRatio: null,
     secondHandPriceSum: null,
@@ -275,6 +311,17 @@ function handleChange () {
 function handleChangeScenario () {
   if (form.value.businessScenario == '1' || form.value.businessScenario == '2' || form.value.businessScenario == '3' || form.value.businessScenario == '4') {
     form.value.distributorGrossMarginGuarantee = null
+  }
+}
+function handleChangeDef () {
+  try {
+    if (form.value.def3 == '2') {
+      console.log(form.value);
+
+      form.value.params.appliedSupplyPrice = null
+    }
+  } catch (err) {
+    console.log(err)
   }
 }
 function emiteditDate (val) {
