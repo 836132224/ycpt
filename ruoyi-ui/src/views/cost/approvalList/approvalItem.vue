@@ -402,6 +402,8 @@ const resultpriceInfo = ref({
   msrp: null,
   msrpRange: null,
   approvalNo: null,
+  specs: null,
+  productName: null,
 });
 const priceRoles = ['pm', 'pm_leader', 'product_leader', 'yumi', 'sj_cost_result', 'cost_result', 'admin', 'systemManager'] // 零售价
 const listColumns = ref([
@@ -757,6 +759,8 @@ function handleAddResultPrice (item, index) {
     title: '新增测算结果',
     msrp: item.msrp,
     msrpRange: item.msrpRange,
+    specs: item.specs,
+    productName: item.productName,
     disabled: mainItemInfo.value.flag != '0'
   }
 }
@@ -768,6 +772,8 @@ function handleEditResultPrice (item, index, row) {
     title: '编辑测算结果',
     msrp: item.msrp,
     msrpRange: item.msrpRange,
+    specs: item.specs,
+    productName: item.productName,
     disabled: (row.userId != userStore.userInfo.userId) || (mainItemInfo.value.flag != '0')
   }
 }
@@ -872,8 +878,8 @@ async function handleTransmit (type) {
       // }, 500);
     }
     // 内包材
-    if (userStore.permissions.includes('cost:inpackquotation:mainItemInfo') && userStore.roles.includes('in_pack_quotation')) {
-      console.log(userStore.roles.includes('in_pack_quotation'), '内包材角色的校验');
+    if (userStore.permissions.includes('cost:inpackquotation:mainItemInfo') && userStore.roles.some(item => item.includes('in_pack_quotation'))) {
+      console.log(userStore.roles.some(item => item.includes('in_pack_quotation')), '内包材角色的校验');
       console.log("内包材：", userStore.permissions.includes('cost:inpackquotation:mainItemInfo'));
       // 获取所有项目的内包材数据
       const itemChecks = await Promise.all(
@@ -913,7 +919,9 @@ async function handleTransmit (type) {
       // }, 500);
     }
     // 外包材
-    if (userStore.permissions.includes('cost:outpackquotation:mainItemInfo') && userStore.roles.includes('out_pack_quotation')) {
+    if (userStore.permissions.includes('cost:outpackquotation:mainItemInfo') && userStore.roles.some(item => item.includes('out_pack_quotation'))) {
+      console.log(userStore.permissions.includes('cost:outpackquotation:mainItemInfo') && userStore.roles.some(item => item.includes('out_pack_quotation')), '外包材角色确认');
+
       console.log("外包材：" + userStore.permissions.includes('cost:outpackquotation:mainItemInfo'));
       const itemChecks = await Promise.all(
         mainItemInfo.value.costEstimationApprovalDetailsList.map(async (item) => {

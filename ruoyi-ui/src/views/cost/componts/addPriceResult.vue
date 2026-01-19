@@ -6,6 +6,16 @@
       <el-form ref="resultpriceRef" :model="formModel" :rules="rules" label-width="156px">
         <el-row :gutter="10">
           <el-col :span="12">
+            <el-form-item label="产品名称">
+              {{ resultpriceInfo.productName }}
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="产品规格">
+              {{ resultpriceInfo.specs }}
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
             <el-form-item label="零售价" prop="msrp">
               <el-input v-model="formModel.msrp" placeholder="请输入零售价" :disabled="resultpriceInfo.disabled" />
             </el-form-item>
