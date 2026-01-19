@@ -91,7 +91,6 @@ import { approvePass, resetPackDef2 } from "@/api/cost/index.js";
 import calculationTable from "../componts/calculationTable.vue";
 import packPriceListVue from "../componts/packPriceList.vue";
 import { getToken } from "@/utils/auth";
-import { pa } from "element-plus/es/locales.mjs";
 const { proxy } = getCurrentInstance();
 
 const showSearch = ref(true);
@@ -152,10 +151,21 @@ const data = reactive({
 
 const { queryParams } = toRefs(data);
 
+const route = useRoute();
+watch(() => route.query.approvalNo, (newVal, oldVal) => {
+  console.log(route, route.query.approvalNo, 'watch');
+  if (newVal) {
+    queryParams.value.pageNum = 1;
+    queryParams.value.approvalNo = newVal;
+    queryParams.value.params.approvalNode = '2'
+    tableRef.value?.getList();
+  }
+  handleQuery()
+}, { deep: true, immediate: true })
 /** 搜索按钮操作 */
 function handleQuery () {
   queryParams.value.pageNum = 1;
-  tableRef.value.getList();
+  tableRef.value?.getList();
 }
 
 /** 重置按钮操作 */

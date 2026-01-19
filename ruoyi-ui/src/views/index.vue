@@ -171,12 +171,28 @@ function toPage (row) {
   })
 }
 function toCostPage (item) {
-  // router.push({
-  //   path: '/cost/calculation',
-  //   query: {
-  //     approvalNo: item.approvalNo
-  //   }
-  // })
+  const roles = userStore.roles[0]
+  console.log(roles);
+  let router_path = '/cost/calculation'
+  if (roles.includes('formula')) {
+    router_path = '/cost/formula'
+  } else if (roles.includes('production_hours')) {
+    router_path = '/cost/productionHours'
+  } else if (roles.includes('out_pack_quotation')) {
+    router_path = '/cost/outpackprice'
+  } else if (roles.includes('cost_result')) {
+    router_path = '/cost/resultprice'
+  } else if (roles.includes('in_pack_quotation')) {
+    router_path = '/cost/inpackprice'
+  } else {
+    router_path = '/cost/calculation'
+  }
+  router.push({
+    path: router_path,
+    query: {
+      approvalNo: item.approvalNo
+    }
+  })
 }
 </script>
 
