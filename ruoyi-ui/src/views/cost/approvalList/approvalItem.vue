@@ -871,7 +871,8 @@ async function handleTransmit (type) {
       // }, 500);
     }
     // 内包材
-    if (userStore.permissions.includes('cost:inpackquotation:mainItemInfo')) {
+    if (userStore.permissions.includes('cost:inpackquotation:mainItemInfo') && userStore.roles.includes('in_pack_quotation')) {
+      console.log(userStore.roles.includes('in_pack_quotation'), '内包材角色的校验');
       console.log("内包材：", userStore.permissions.includes('cost:inpackquotation:mainItemInfo'));
       // 获取所有项目的内包材数据
       const itemChecks = await Promise.all(
@@ -911,7 +912,7 @@ async function handleTransmit (type) {
       // }, 500);
     }
     // 外包材
-    if (userStore.permissions.includes('cost:outpackquotation:mainItemInfo')) {
+    if (userStore.permissions.includes('cost:outpackquotation:mainItemInfo') && userStore.roles.includes('out_pack_quotation')) {
       console.log("外包材：" + userStore.permissions.includes('cost:outpackquotation:mainItemInfo'));
       const itemChecks = await Promise.all(
         mainItemInfo.value.costEstimationApprovalDetailsList.map(async (item) => {

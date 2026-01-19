@@ -116,7 +116,7 @@
         <el-form-item label="退回节点" prop="targetKey">
           <el-radio-group v-model="approvalForm.targetKey">
             <el-radio v-for="item in returnTaskList" :key="item.id" :value="item.id">
-              {{ item.name }}
+              {{ item.name }}-{{ item.attributes.text[0].value }}
             </el-radio>
           </el-radio-group>
         </el-form-item>
@@ -370,6 +370,8 @@ function handleReturn () {
   console.log(queryParams);
   returnList(queryParams).then(res => {
     returnTaskList.value = res.data.filter(item => item.name != '表单提交');
+    console.log(returnTaskList.value);
+
     // taskForm.values = null;
     if (returnTaskList.value.length > 0) openReturnDialog.value = true;
     else proxy.$message.warning('当前节点无退回节点')
