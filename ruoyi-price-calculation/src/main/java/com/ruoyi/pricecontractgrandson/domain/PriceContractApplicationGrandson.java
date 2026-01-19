@@ -355,7 +355,7 @@ public class PriceContractApplicationGrandson extends BaseEntity
 //    @Excel(name = "业务背景")
     private String businessBackground;
 
-
+    private String sonDef3;
 
     private String sonDef1;
 
@@ -368,6 +368,14 @@ public class PriceContractApplicationGrandson extends BaseEntity
     private String mainDef4;
 
     private String mainDef5;
+
+    public String getSonDef3() {
+        return sonDef3;
+    }
+
+    public void setSonDef3(String sonDef3) {
+        this.sonDef3 = sonDef3;
+    }
 
     public String getMechainsmStatus() {
         return mechainsmStatus;
