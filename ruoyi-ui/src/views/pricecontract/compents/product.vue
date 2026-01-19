@@ -47,12 +47,14 @@
               <el-input v-model.trim="form.quantity" placeholder="请输入数量" type="number" :min="0" />
             </el-form-item>
           </el-col>
-          <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="12" v-if="mainform.channel == '2'">
+          <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="12"
+            v-if="mainform.channel == '2' && mainProform.def3 == '2'">
             <el-form-item label="原供货价" prop="originalSupplyPrice">
               <el-input v-model.trim="form.originalSupplyPrice" placeholder="仅申请调价时填写此项" type="number" :min="0" />
             </el-form-item>
           </el-col>
-          <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="12" v-if="mainform.channel == '2'">
+          <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="12"
+            v-if="mainform.channel == '2' && mainProform.def3 == '2'">
             <el-form-item label="原供货折扣率" prop="originalSupplyDiscount">
               <el-input v-model.trim="originalSupplyDiscount" disabled>
                 <template #suffix>
@@ -61,23 +63,27 @@
               </el-input>
             </el-form-item>
           </el-col>
+          <div v-if="form.productNature == 1">
+            <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="12"
+              v-if="!(mainform.channel == '2' && mainProform.def3 == '1')">
+              <el-form-item label="申请单位供货价" prop="appliedSupplyPrice">
+                <el-input v-model.trim="form.appliedSupplyPrice" placeholder="请输入申请单位供货价" type="number" :min="0"
+                  @input="handlePriceBlur" />
+              </el-form-item>
+            </el-col>
+            <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="12"
+              v-if="!(mainform.channel == '2' && mainProform.def3 == '1')">
+              <el-form-item label="申请单位供货折扣率" prop="appliedSupplyDiscount">
+                <el-input v-model.trim="form.appliedSupplyDiscount" placeholder="请输入申请单位供货折扣率" type="number" :min="0"
+                  @input="handleDiscountBlur">
+                  <template #suffix>
+                    %
+                  </template>
+                </el-input>
+              </el-form-item>
+            </el-col>
+          </div>
 
-          <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="12" v-if="form.productNature == 1">
-            <el-form-item label="申请单位供货价" prop="appliedSupplyPrice">
-              <el-input v-model.trim="form.appliedSupplyPrice" placeholder="请输入申请单位供货价" type="number" :min="0"
-                @input="handlePriceBlur" />
-            </el-form-item>
-          </el-col>
-          <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="12" v-if="form.productNature == 1">
-            <el-form-item label="申请单位供货折扣率" prop="appliedSupplyDiscount">
-              <el-input v-model.trim="form.appliedSupplyDiscount" placeholder="请输入申请单位供货折扣率" type="number" :min="0"
-                @input="handleDiscountBlur">
-                <template #suffix>
-                  %
-                </template>
-              </el-input>
-            </el-form-item>
-          </el-col>
 
           <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="12"
             v-if="mainform.channel == '2' && (mainProform.businessScenario == '1' || mainProform.businessScenario == '2' || mainProform.businessScenario == '5' || mainProform.businessScenario == '6')">
