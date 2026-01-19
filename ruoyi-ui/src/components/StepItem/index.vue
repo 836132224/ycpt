@@ -3,16 +3,20 @@
     <el-dialog :title="title" v-model="stepListOpen" width="80%" append-to-body draggable destroy-on-close>
       <div class="steps-demo">
         <div class="steps-container">
-          <div v-for="(step, index) in stepList" :key="index" class="step" :class="getStatus(step.status)">
-            <div class="step-icon"></div>
-            <div class="step-content">
-              <div class="step-title">{{ step.activityName }}</div>
-              <div class="step-description" v-if="step.activityType != 'startEvent' || step.activityType == 'endEvent'">
-                {{ step.assigneeName }}
+          <div style="display: flex;width: 100%;overflow-x: auto;">
+            <div v-for="(step, index) in stepList" :key="index" class="step" :class="getStatus(step.status)">
+              <div class="step-icon"></div>
+              <div class="step-content">
+                <div class="step-title">{{ step.activityName }}</div>
+                <div class="step-description"
+                  v-if="step.activityType != 'startEvent' || step.activityType == 'endEvent'">
+                  {{ step.assigneeName }}
+                </div>
+                <div class="step-description"> {{ commentType(step.status) }}</div>
+                <div class="step-description">{{ step.endTime ? step.endTime : step.status }}</div>
               </div>
-              <div class="step-description"> {{ commentType(step.status) }}</div>
-              <div class="step-description">{{ step.endTime ? step.endTime : step.status }}</div>
             </div>
+
           </div>
         </div>
       </div>
@@ -82,6 +86,7 @@ function commentType (val) {
   justify-content: space-between;
   position: relative;
   margin-bottom: 40px;
+  overflow: hidden;
 }
 
 .steps-container::before {

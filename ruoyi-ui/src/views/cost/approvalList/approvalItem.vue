@@ -221,6 +221,7 @@
                             {{ scope.row.status == '0' ? '是' : scope.row.status == 1 ? '否' : '未上报' }}
                           </span>
                         </span>
+                        <span style="margin-left: 10px;" v-if="scope.row.status == 1">原因：{{ scope.row.remark }}</span>
                       </div>
                       <div type="primary" link v-if="scope.row.name == '内包材报价'">
                         <el-button type="primary" link @click="handleAddInPackageQuote(mainItem)"
