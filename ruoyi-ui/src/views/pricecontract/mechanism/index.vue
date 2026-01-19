@@ -357,7 +357,7 @@ const allColumns = [
     formatter: (v) => Number(v * 100)?.toFixed(1) + '%'
   },
   {
-    label: '满足毛保要求的最低价格', width: '80px', prop: 'minPriceForGmg', visible: { 2: false, 3: true, 1: true },
+    label: '满足毛保要求的最低价格', width: '80px', prop: 'minPriceForGmg', visible: { 2: true, 3: true, 1: true },
     formatter: (v) => Number(v)?.toFixed(2)
   },
   {
@@ -680,6 +680,9 @@ function getInfo (id, handleType) {
           id: null,
           contractApplicationMainId: null,
           createTime: null,
+          params: {
+            appliedSupplyPrice: item.appliedSupplyPrice
+          },
           // 清空毛利率评估结果字段
           grossMarginEvaluation: null,
           priceContractApplicationGrandsons: item.priceContractApplicationGrandsons.map(child => ({
