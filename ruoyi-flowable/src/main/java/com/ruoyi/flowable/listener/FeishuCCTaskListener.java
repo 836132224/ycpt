@@ -1,5 +1,7 @@
 package com.ruoyi.flowable.listener;
 
+import com.ruoyi.common.core.redis.RedisCache;
+import com.ruoyi.common.utils.SpringUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.flowable.common.engine.impl.el.FixedValue;
 import org.flowable.engine.delegate.TaskListener;
@@ -12,6 +14,7 @@ public class FeishuCCTaskListener implements TaskListener {
     //抄送人员
     private FixedValue ccUsers;
 
+    private RedisCache redisCache = SpringUtil.getBean(RedisCache.class);
     //预留
     //private FixedValue brach1;
     //private FixedValue brach2;
@@ -22,9 +25,9 @@ public class FeishuCCTaskListener implements TaskListener {
         try {
             String eventName = delegateTask.getEventName();
             if (EVENTNAME_COMPLETE.equals(eventName)) {
-                delegateTask.setVariable("ccData", ccUsers.getValue(delegateTask));
                 //delegateTask.setVariable("brach1", brach1.getValue(delegateTask));
                 //delegateTask.setVariable("brach2", brach2.getValue(delegateTask));
+                redisCache.setCacheObject(delegateTask.getProcessInstanceId() + delegateTask.getName() + "ccUsers", ccUsers.getValue(delegateTask));
             }
         } catch (Exception e) {
             log.error("监听器处理失败", e);

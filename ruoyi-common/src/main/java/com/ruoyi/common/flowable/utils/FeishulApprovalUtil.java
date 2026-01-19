@@ -131,7 +131,7 @@ public class FeishulApprovalUtil {
             request.put("end_time", instanceDTO.getEndTime());
             request.put("update_time", System.currentTimeMillis());
             request.put("display_method", "BROWSER");
-            request.put("update_mode", "REPLACE");
+            request.put("update_mode", "UPDATE");
 
             // 审批实例链接信息
             JSONObject jsonObject = new JSONObject();
