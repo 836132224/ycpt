@@ -600,13 +600,18 @@ function handleSubmitForm (type) {
           return;
         }
       }
+      console.log(mainForm.value.channel == '1' || mainForm.value.channel == '3', 'sssssssssssssssssss');
+
       if (mainForm.value.channel == '1' || mainForm.value.channel == '3') {
         const rebateMethod = mechanismList.value.filter(item => item.incentiveType == '2')
-        const isTrue = rebateMethod.every(item => item.priceContractApplicationGrandsons.filter(child => child.productNature == '2').length == 0)
-        console.log(isTrue);
-        if (isTrue) {
-          proxy.$modal.msgError('当配赠类型选了“指定品配赠”，必须添加产品性质为“赠品”的产品！');
-          return;
+        console.log(rebateMethod, '配赠类型');
+        if (rebateMethod.length > 0) {
+          const isTrue = rebateMethod.every(item => item.priceContractApplicationGrandsons.filter(child => child.productNature == '2').length == 0)
+          console.log(isTrue, 'sssssssssssssssssss');
+          if (isTrue) {
+            proxy.$modal.msgError('当配赠类型选了“指定品配赠”，必须添加产品性质为“赠品”的产品！');
+            return;
+          }
         }
       }
       if (type == 'calculate') {
