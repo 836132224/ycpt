@@ -4,6 +4,7 @@ import com.ruoyi.common.annotation.DataScope;
 import com.ruoyi.common.annotation.DataSource;
 import com.ruoyi.common.enums.DataSourceType;
 import com.ruoyi.packprice.domain.CostEstimationInPackPrice;
+import com.ruoyi.packprice.vo.PriceMessageVo;
 
 import java.util.List;
 import java.util.Map;
@@ -83,4 +84,5 @@ public interface CostEstimationInPackPriceMapper
      */
     int selectCostEstimationInPackPriceByDetailId(String approvalDetailId);
 
+    List<PriceMessageVo> selectByDetailsId(Long approvalDetailsId);
 }

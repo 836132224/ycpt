@@ -8,6 +8,8 @@ import org.flowable.engine.delegate.TaskListener;
 import org.flowable.task.service.delegate.DelegateTask;
 import org.springframework.stereotype.Component;
 
+import java.util.Objects;
+
 @Component
 @Slf4j
 public class FeishuCCTaskListener implements TaskListener {
@@ -16,8 +18,8 @@ public class FeishuCCTaskListener implements TaskListener {
 
     private RedisCache redisCache = SpringUtil.getBean(RedisCache.class);
     //预留
-    //private FixedValue brach1;
-    //private FixedValue brach2;
+    private FixedValue brach1;
+    private FixedValue brach2;
 
 
     @Override
@@ -25,9 +27,19 @@ public class FeishuCCTaskListener implements TaskListener {
         try {
             String eventName = delegateTask.getEventName();
             if (EVENTNAME_COMPLETE.equals(eventName)) {
-                //delegateTask.setVariable("brach1", brach1.getValue(delegateTask));
-                //delegateTask.setVariable("brach2", brach2.getValue(delegateTask));
-                redisCache.setCacheObject(delegateTask.getProcessInstanceId() + delegateTask.getName() + "ccUsers", ccUsers.getValue(delegateTask));
+                Object brach1Value = brach1.getValue(delegateTask);
+                if (Objects.nonNull(brach1Value)) {
+                    redisCache.setCacheObject(delegateTask.getProcessInstanceId() + delegateTask.getName() + "brach1", ccUsers.getValue(delegateTask));
+                }
+                Object brach2Value = brach2.getValue(delegateTask);
+                if (Objects.nonNull(brach2Value)) {
+                    redisCache.setCacheObject(delegateTask.getProcessInstanceId() + delegateTask.getName() + "brach2", ccUsers.getValue(delegateTask));
+                }
+
+                Object ccUsersValue = ccUsers.getValue(delegateTask);
+                if (Objects.nonNull(ccUsersValue)) {
+                    redisCache.setCacheObject(delegateTask.getProcessInstanceId() + delegateTask.getName() + "ccUsers", ccUsers.getValue(delegateTask));
+                }
             }
         } catch (Exception e) {
             log.error("监听器处理失败", e);

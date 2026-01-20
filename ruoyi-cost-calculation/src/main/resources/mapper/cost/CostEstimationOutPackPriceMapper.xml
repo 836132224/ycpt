@@ -251,4 +251,17 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         and approval_details_id = #{approvalDetailsId}
     </select>
 
+    <select id="selectByDetailsId" resultType="com.ruoyi.packprice.vo.PriceMessageVo">
+        SELECT
+        main.approval_no as approvalNo,d.product_name as productName
+        FROM
+        cost_estimation_approval_main main
+        LEFT JOIN cost_estimation_approval_details d ON main.id = d.approval_id
+        LEFT JOIN cost_estimation_out_pack_price p ON p.approval_details_id = d.id
+        WHERE
+        main.del_flag = '0'
+        AND d.id = #{approvalDetailsId}
+        AND p.def2 != '1'
+    </select>
+
 </mapper>

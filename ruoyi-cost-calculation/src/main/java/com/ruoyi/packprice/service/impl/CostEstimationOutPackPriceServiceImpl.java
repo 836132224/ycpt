@@ -1,5 +1,6 @@
 package com.ruoyi.packprice.service.impl;
 
+import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.core.util.IdUtil;
 import com.ruoyi.common.core.domain.entity.SysUser;
 import com.ruoyi.common.exception.ServiceException;
@@ -7,15 +8,21 @@ import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.common.utils.SecurityUtils;
 import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.common.utils.spring.SpringUtils;
+import com.ruoyi.feishu.domain.messageEntity.TextMessage;
+import com.ruoyi.materialarchive.service.IMaterialArchiveService;
 import com.ruoyi.packprice.domain.CostEstimationOutPackPrice;
 import com.ruoyi.packprice.mapper.CostEstimationOutPackPriceMapper;
 import com.ruoyi.packprice.service.ICostEstimationOutPackPriceService;
+import com.ruoyi.packprice.vo.PriceMessageVo;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.io.UnsupportedEncodingException;
 import java.math.BigDecimal;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
@@ -34,6 +41,8 @@ public class CostEstimationOutPackPriceServiceImpl implements ICostEstimationOut
     @Autowired
     private CostEstimationOutPackPriceMapper costEstimationOutPackPriceMapper;
 
+    @Autowired
+    private IMaterialArchiveService materialArchiveService;
     /**
      * 查询外包材报价
      * 
@@ -343,6 +352,8 @@ public class CostEstimationOutPackPriceServiceImpl implements ICostEstimationOut
             if (result > 0) {
                 logger.info("批量插入外包材报价成功，插入记录数：{}，执行人：{}",
                            result, loginUserName);
+                //发送报价知会消息
+                sendMessage(costEstimationOutPackPriceList);
             } else {
                 logger.warn("批量插入外包材报价操作完成，但未插入任何记录，列表大小：{}",
                            costEstimationOutPackPriceList.size());
@@ -367,6 +378,33 @@ public class CostEstimationOutPackPriceServiceImpl implements ICostEstimationOut
             } else {
                 throw new RuntimeException("批量插入外包材报价失败：" + e.getMessage(), e);
             }
+        }
+    }
+
+    private void sendMessage(List<CostEstimationOutPackPrice> costEstimationOutPackPriceList){
+        try {
+            CostEstimationOutPackPrice outPackPrice = costEstimationOutPackPriceList.get(0);
+            List<PriceMessageVo> approvalInfos = costEstimationOutPackPriceMapper.selectByDetailsId(outPackPrice.getApprovalDetailsId());
+            if (CollectionUtil.isNotEmpty(approvalInfos)) {
+                PriceMessageVo messageVo = approvalInfos.get(0);
+                String formatUrl = String.format(
+                        "https://applink.feishu.cn/client/web_url/open?app_id=cli_a76b450c2fe3100c&url=%s",
+                        URLEncoder.encode(
+                                String.format(
+                                        "https://pricetest.xajuzi.com/cost/approval-item/approval/%s",
+                                        messageVo.getApprovalNo()
+                                ),
+                                StandardCharsets.UTF_8.toString()
+                        )
+                );
+
+                String msg = "刘欢小伙伴,审批编号为:[" + messageVo.getApprovalNo() + "]的产品[" + messageVo.getProductName() +
+                        "]提交了新的外包材报价，请点击链接：" + formatUrl + "进入系统查看。";
+                materialArchiveService.sendMessage(new TextMessage("639043061", msg));
+            }
+        } catch (UnsupportedEncodingException e) {
+            logger.error("飞书发送消息失败", e);
+            throw new RuntimeException(e);
         }
     }
 

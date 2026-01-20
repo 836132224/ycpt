@@ -3,6 +3,7 @@ package com.ruoyi.packprice.mapper;
 import com.ruoyi.common.annotation.DataSource;
 import com.ruoyi.common.enums.DataSourceType;
 import com.ruoyi.packprice.domain.CostEstimationOutPackPrice;
+import com.ruoyi.packprice.vo.PriceMessageVo;
 
 import java.util.List;
 import java.util.Map;
@@ -84,4 +85,6 @@ public interface CostEstimationOutPackPriceMapper
      * @return
      */
     int selectCostEstimationInPackPriceByDetailId(String approvalDetailId);
+
+    List<PriceMessageVo> selectByDetailsId(Long approvalDetailsId);
 }

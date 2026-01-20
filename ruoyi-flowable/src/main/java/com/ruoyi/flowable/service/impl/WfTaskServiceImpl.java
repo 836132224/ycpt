@@ -11,7 +11,6 @@ import com.ruoyi.common.core.domain.entity.SysRole;
 import com.ruoyi.common.core.domain.entity.SysUser;
 import com.ruoyi.common.core.redis.RedisCache;
 import com.ruoyi.common.exception.ServiceException;
-import com.ruoyi.common.flowable.dto.BotMessageDTO;
 import com.ruoyi.common.flowable.dto.InstanceDTO;
 import com.ruoyi.common.flowable.utils.FeishulApprovalUtil;
 import com.ruoyi.common.utils.DateUtils;
@@ -139,7 +138,7 @@ public class WfTaskServiceImpl extends FlowServiceFactory implements IWfTaskServ
         if (StringUtils.isNotBlank(copyUserIds) && !"null".equals(copyUserIds)) {
             joinUser.add(taskBo.getCopyUserIds());
         }
-        String ccUser = handleCcDataByTask(task);
+        String ccUser = handleCcDataByTask(task,taskBo);
         if (StringUtils.isNotBlank(ccUser)) {
             joinUser.add(ccUser);
         }
@@ -153,8 +152,6 @@ public class WfTaskServiceImpl extends FlowServiceFactory implements IWfTaskServ
         // 更新飞书三方审批实例
         updateFeishuInstance(task, taskBo);
 
-        // 发送任务的通知
-        sendTaskNotifications(task.getProcessInstanceId(), taskBo.getVariables());
         // 处理抄送用户
         if (!this.makeCopy(taskBo)) {
             throw new RuntimeException("抄送任务失败");
@@ -170,6 +167,7 @@ public class WfTaskServiceImpl extends FlowServiceFactory implements IWfTaskServ
         taskBo.getVariables().put("submitTime", runtimeService.getVariable(taskBo.getProcInsId(), "submitTime"));
         taskBo.getVariables().put("pcUrl", runtimeService.getVariable(taskBo.getProcInsId(), "pcUrl"));
         taskBo.getVariables().put("uuid", runtimeService.getVariable(taskBo.getProcInsId(), "uuid"));
+        taskBo.getVariables().put("field101", runtimeService.getVariable(taskBo.getProcInsId(), "field101"));
         if (FlowableStatus.TRANSFERRED.equals(taskBo.getStatus())) {
             Object variable = runtimeService.getVariable(taskBo.getProcInsId(), "taskId");
             if (Objects.nonNull(variable)) {
@@ -260,45 +258,22 @@ public class WfTaskServiceImpl extends FlowServiceFactory implements IWfTaskServ
     }
 
 
-
-    /**
-     * 发送任务通知
-     */
-    private void sendTaskNotifications(String processInstanceId,Map<String, Object> variables) {
-        List<Task> tasks = taskService.createTaskQuery()
-                .processInstanceId(processInstanceId)
-                .active()
-                .list();
-        if (CollectionUtil.isNotEmpty(tasks)) {
-            for (Task task : tasks) {
-                String assignee = task.getAssignee();
-                if (StringUtils.isNotBlank(assignee)) {
-                    BotMessageDTO messageDTO = new BotMessageDTO();
-                    messageDTO.setUserId(assignee);
-                    messageDTO.setUuid(variables.get("uuid").toString());
-                    messageDTO.setTitle(task.getName());
-                    messageDTO.setContent("您有一个新的审批任务需要处理!");
-                    messageDTO.setStatus("待审批");
-                    messageDTO.setTaskUrl(variables.get("pcUrl").toString());
-
-                    feishulApprovalUtil.sendBotMessage(messageDTO);
-                }
-            }
-        }
-    }
-
     /**
      * 获取监听器数据
      */
-    public String handleCcDataByTask( Task task ) {
+    public String handleCcDataByTask(Task task, WfTaskBo taskBo) {
         String ccUser;
         try {
-            ccUser = redisCache.getCacheObject(task.getProcessInstanceId() + task.getName() + "ccUsers");
+            if ("3".equals(taskBo.getVariables().get("field101"))) {
+                ccUser = redisCache.getCacheObject(task.getProcessInstanceId() + task.getName() + "brach1");
+            } else {
+                ccUser = redisCache.getCacheObject(task.getProcessInstanceId() + task.getName() + "ccUsers");
+            }
         } catch (Exception e) {
             log.error("监听器数据获取失败: {}", e);
             throw new RuntimeException(e);
         }
-        return StringUtils.isBlank(ccUser)? "" : ccUser;
+        return StringUtils.isBlank(ccUser) ? "" : ccUser;
     }
 
 
@@ -420,9 +395,6 @@ public class WfTaskServiceImpl extends FlowServiceFactory implements IWfTaskServ
 
             // 更新飞书三方审批实例
             updateFeishuInstance(task, bo);
-
-            // 发送任务的通知
-            sendTaskNotifications(task.getProcessInstanceId(), bo.getVariables());
 
             log.info("任务退回成功，任务ID: {}, 目标节点: {}", bo.getTaskId(), bo.getTargetKey());
 
@@ -812,9 +784,6 @@ public class WfTaskServiceImpl extends FlowServiceFactory implements IWfTaskServ
             // 更新飞书三方审批实例
             updateFeishuInstance(task, bo);
 
-            // 发送任务的通知
-            sendTaskNotifications(task.getProcessInstanceId(), bo.getVariables());
-
             log.info("任务加签成功，任务ID: {}, 原处理人: {}, 新处理人: {}",
                     bo.getTaskId(), TaskUtils.getUserId(), bo.getUserId());
 
@@ -984,8 +953,6 @@ public class WfTaskServiceImpl extends FlowServiceFactory implements IWfTaskServ
             // 更新飞书三方审批实例
             updateFeishuInstance(task, bo);
 
-            // 发送任务的通知
-            sendTaskNotifications(task.getProcessInstanceId(), bo.getVariables());
             log.info("任务转办成功，任务ID: {}, 原处理人: {}, 新处理人: {}",
                     bo.getTaskId(), TaskUtils.getUserId(), bo.getUserId());
 
@@ -1046,8 +1013,8 @@ public class WfTaskServiceImpl extends FlowServiceFactory implements IWfTaskServ
         log.debug("已添加转办评论");
 
         // 设置任务所有者（原处理人保持对任务的所有权，便于追溯）
-        taskService.setOwner(bo.getTaskId(), currentUserId);
-        log.debug("已设置任务所有者: {}", currentUserId);
+        //taskService.setOwner(bo.getTaskId(), currentUserId);
+        //log.debug("已设置任务所有者: {}", currentUserId);
 
         // 执行转办操作，任务完全转移给新处理人
         taskService.setAssignee(bo.getTaskId(), bo.getUserId());

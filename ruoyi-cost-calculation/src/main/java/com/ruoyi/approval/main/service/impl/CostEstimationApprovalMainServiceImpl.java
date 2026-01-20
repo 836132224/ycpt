@@ -32,7 +32,6 @@ import com.ruoyi.common.core.domain.entity.SysUser;
 import com.ruoyi.common.core.domain.model.LoginUser;
 import com.ruoyi.common.core.redis.RedisCache;
 import com.ruoyi.common.exception.FeishuApiException;
-import com.ruoyi.common.flowable.dto.BotMessageDTO;
 import com.ruoyi.common.flowable.dto.InstanceDTO;
 import com.ruoyi.common.flowable.utils.FeishulApprovalUtil;
 import com.ruoyi.common.utils.DateUtils;
@@ -91,9 +90,6 @@ import java.time.LocalDateTime;
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -1333,8 +1329,6 @@ public class CostEstimationApprovalMainServiceImpl extends FlowServiceFactory im
         }
         dto.setTaskNodes(taskNodes);
         feishulApprovalUtil.syncInstance(dto);
-        //9、发送消息给第一个审批人
-        sendTaskNotifications(main.getApprovalId(),url);
         //流程变量
         runtimeService.setVariable(main.getApprovalId(), "stratUserId", dto.getUserId());
         runtimeService.setVariable(main.getApprovalId(), "pcUrl", dto.getPcUrl());
@@ -1342,30 +1336,6 @@ public class CostEstimationApprovalMainServiceImpl extends FlowServiceFactory im
         runtimeService.setVariable(main.getApprovalId(), "productName", main.getProductName());
         runtimeService.setVariable(main.getApprovalId(), "submitTime", submitTime);
         runtimeService.setVariable(main.getApprovalId(), "uuid", IdUtil.fastSimpleUUID());
-    }
-
-
-    /**
-     * 发送任务通知
-     */
-    private void sendTaskNotifications(String processInstanceId,String pcUrl) {
-        List<Task> tasks = taskService.createTaskQuery()
-                .processInstanceId(processInstanceId)
-                .active()
-                .list();
-
-        for (Task task : tasks) {
-            String assignee = task.getAssignee();
-            if (StringUtils.isNotBlank(assignee)) {
-                BotMessageDTO messageDTO = new BotMessageDTO();
-                messageDTO.setUserId(assignee);
-                messageDTO.setTitle(task.getName());
-                messageDTO.setContent("您有新的成本测算审批需求，请及时处理！");
-                messageDTO.setTaskUrl(pcUrl);
-
-                feishulApprovalUtil.sendBotMessage(messageDTO);
-            }
-        }
     }
 
 
@@ -4467,7 +4437,6 @@ public class CostEstimationApprovalMainServiceImpl extends FlowServiceFactory im
                 log.error("未找到对应的审批数据，审批编号: {}", approvalNo);
                 throw new RuntimeException("未找到对应的审批数据，审批编号: " + approvalNo);
             }
-
             // 设置审批权限
             setApprovalPermission(main, currentUserId);
 
@@ -4635,26 +4604,75 @@ public class CostEstimationApprovalMainServiceImpl extends FlowServiceFactory im
                 .forEach(map -> {
                     String nodeName = getNodeName(detail.getSubject(), map.get("taskId"));
                     if (StringUtils.isEmpty(nodeName)) return;
-
-                    JSONObject jsonObj = new JSONObject();
-                    jsonObj.put("name", nodeName);
                     String assignee = getAssignee(map);
-                    jsonObj.put("userId", assignee);
-                    Map<String, String> statusMap = getProcessStatus(detail, map.get("taskId"), assignee);
-                    jsonObj.put("status", statusMap.get("status"));
-                    jsonObj.put("remark", statusMap.get("remark"));
-                    StringJoiner joiner = new StringJoiner(",");
-                    for (String userId : assignee.split(",")) {
-                        joiner.add(userMap.get(userId));
-                    }
-                    jsonObj.put("userName", joiner.toString());
-                    // 只添加当前用户相关的节点或管理员可见的节点
-                    if (getAssignee(map).contains(currentUserId) || isAdmin) {
-                        array.add(jsonObj);
+                    if ("委外".equals(nodeName)) {
+                        setWwArray(detail, assignee, array, userMap, isAdmin);
+                    } else {
+                        JSONObject jsonObj = new JSONObject();
+                        jsonObj.put("name", nodeName);
+                        jsonObj.put("userId", assignee);
+                        Map<String, String> statusMap = getProcessStatus(detail, map.get("taskId"), assignee);
+                        jsonObj.put("status", statusMap.get("status"));
+                        jsonObj.put("remark", statusMap.get("remark"));
+                        StringJoiner joiner = new StringJoiner(",");
+                        for (String userId : assignee.split(",")) {
+                            joiner.add(userMap.get(userId));
+                        }
+                        jsonObj.put("userName", joiner.toString());
+                        // 只添加当前用户相关的节点或管理员可见的节点
+                        if (getAssignee(map).contains(currentUserId) || isAdmin) {
+                            array.add(jsonObj);
+                        }
                     }
                 });
 
         detail.setApprovalArray(array);
+    }
+
+
+    /**
+     * 构建委外返回审批信息
+     */
+    private void setWwArray(CostEstimationApprovalDetails detail, String assignee, JSONArray array, Map<String, String> userMap, boolean isAdmin) {
+        Map<String, String> statusMap = getWwProcessStatus(detail);
+        String userId = statusMap.get("userId");
+        String nickName = userMap.get(assignee);
+        if (StringUtils.isNotEmpty(userId) && !assignee.equals(userId)) {
+            assignee = assignee + "," + userId;
+            nickName = nickName + "," + statusMap.get("nickName");
+        }
+        JSONObject jsonObjYcl = new JSONObject();
+        jsonObjYcl.put("name", "原材料报价");
+        jsonObjYcl.put("userId", assignee);
+        jsonObjYcl.put("userName", nickName);
+        jsonObjYcl.put("status1", statusMap.get("2"));
+        jsonObjYcl.put("status2", statusMap.get("3"));
+        // 只添加当前用户相关的节点或管理员可见的节点
+        if (assignee.contains(TaskUtils.getUserId()) || isAdmin) {
+            array.add(jsonObjYcl);
+        }
+        JSONObject jsonObjNb = new JSONObject();
+        jsonObjNb.put("name", "外包材报价");
+        jsonObjNb.put("userId", assignee);
+        jsonObjNb.put("userName", nickName);
+        if (assignee.contains(TaskUtils.getUserId()) || isAdmin) {
+            array.add(jsonObjNb);
+        }
+        JSONObject jsonObjWb = new JSONObject();
+        jsonObjWb.put("name", "内包材报价");
+        jsonObjWb.put("userId", assignee);
+        jsonObjWb.put("userName", nickName);
+        if (assignee.contains(TaskUtils.getUserId()) || isAdmin) {
+            array.add(jsonObjWb);
+        }
+        JSONObject jsonObjJgf = new JSONObject();
+        jsonObjJgf.put("name", "加工费（含运费）报价");
+        jsonObjJgf.put("userId", assignee);
+        jsonObjJgf.put("userName", userMap.get(assignee));
+        jsonObjJgf.put("status", statusMap.get("4"));
+        if (assignee.contains(TaskUtils.getUserId()) || isAdmin) {
+            array.add(jsonObjJgf);
+        }
     }
 
     /**
@@ -4662,7 +4680,7 @@ public class CostEstimationApprovalMainServiceImpl extends FlowServiceFactory im
      */
     private String getAssignee(Map<String, String> map) {
         String assignee = map.get("assignee");
-        return "${assignee}".equals(assignee) ? map.get("candidateUsers") : assignee;
+        return "${assignee}".equals(assignee) || StringUtils.isEmpty(assignee) ? map.get("candidateUsers") : assignee;
     }
 
     /**
@@ -4703,7 +4721,7 @@ public class CostEstimationApprovalMainServiceImpl extends FlowServiceFactory im
                 default:
                     name = null;
             }
-        } else {
+        } else if ("1".equals(subject)) {
             switch (taskId) {
                 case "Activity_1dnke0v":
                     name = "确认配方";
@@ -4723,20 +4741,19 @@ public class CostEstimationApprovalMainServiceImpl extends FlowServiceFactory im
                 default:
                     name = null;
             }
+        } else {
+            switch (taskId) {
+                case "Activity_0gwnmcp":
+                    name = "委外";
+                    break;
+                case "Activity_0c99a2z":
+                    name = "结果测算";
+                    break;
+                default:
+                    name = null;
+            }
         }
         return name;
-    }
-
-    /**
-     * 获取节点状态
-     */
-    private String getNodeStatus(String taskId, String subject, Map<String, String> statusMap) {
-        if (isFormulaTask(taskId, subject)) {
-            return statusMap.get("pfStatus");
-        } else if (isWorkHourTask(taskId, subject)) {
-            return statusMap.get("gsStatus");
-        }
-        return "1";
     }
 
     /**
@@ -4771,6 +4788,28 @@ public class CostEstimationApprovalMainServiceImpl extends FlowServiceFactory im
         } else if (isWorkHourTask(taskId, detail.getSubject())) {
             findAndSetProcessStatus(detail, "0", assignee, statusMap);
         }
+        return statusMap;
+    }
+
+    /**
+     * 获取委外状态
+     */
+    private Map<String, String> getWwProcessStatus(CostEstimationApprovalDetails detail) {
+        Map<String, String> statusMap = new HashMap<>();
+        statusMap.put("2", "");
+        statusMap.put("3", "");
+        statusMap.put("4", "");
+        statusMap.put("userId", "");
+        statusMap.put("creatBy", "");
+        if (CollectionUtil.isEmpty(detail.getCostEstimationApprovalDetailsProcessList())) {
+            return statusMap;
+        }
+        detail.getCostEstimationApprovalDetailsProcessList().forEach(
+                p -> {
+                    statusMap.put(p.getType(), p.getStatus());
+                    statusMap.put("userId", p.getUserId());
+                    statusMap.put("nickName", p.getNickName());
+                });
         return statusMap;
     }
 
