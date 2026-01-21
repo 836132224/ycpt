@@ -155,6 +155,17 @@ public class CostEstimationApprovalDetails extends BaseEntity {
     /** 预计C端销售折扣率*/
     private String estimatedCendSalesDiscountRate;
 
+
+    //用于接收前端传参
+    /** 是否自供原料（0：是 1:否） */
+    private Long ylStatus;
+    /**生产用量是否同步成本会计*/
+    private Long scStatus;
+    /**加工费（含运费）报价*/
+    private String processingFee;
+    /**明细是否已下发成本会计*/
+    private Long mxStatus;
+
     /**
      * 产品附件列表
      */

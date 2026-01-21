@@ -42,8 +42,8 @@ public class CostEstimationApprovalDetailsProcess extends BaseEntity
     /** 删除标识（0:正常 1：删除） */
     private Long delFlag;
 
-    /** 预留字段1 */
-    @Excel(name = "预留字段1")
+    /** 预留字段1(加工费（含运费）报价：总金额（元）[保留两位小数]) */
+    @Excel(name = "加工费（含运费）报价")
     private String def1;
 
     /** 预留字段2 */

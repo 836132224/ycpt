@@ -168,6 +168,7 @@ public class WfTaskServiceImpl extends FlowServiceFactory implements IWfTaskServ
         taskBo.getVariables().put("pcUrl", runtimeService.getVariable(taskBo.getProcInsId(), "pcUrl"));
         taskBo.getVariables().put("uuid", runtimeService.getVariable(taskBo.getProcInsId(), "uuid"));
         taskBo.getVariables().put("field101", runtimeService.getVariable(taskBo.getProcInsId(), "field101"));
+        taskBo.getVariables().put("subject", runtimeService.getVariable(taskBo.getProcInsId(), "field105"));
         if (FlowableStatus.TRANSFERRED.equals(taskBo.getStatus())) {
             Object variable = runtimeService.getVariable(taskBo.getProcInsId(), "taskId");
             if (Objects.nonNull(variable)) {
@@ -262,18 +263,26 @@ public class WfTaskServiceImpl extends FlowServiceFactory implements IWfTaskServ
      * 获取监听器数据
      */
     public String handleCcDataByTask(Task task, WfTaskBo taskBo) {
-        String ccUser;
+        StringJoiner joiner = new StringJoiner(",");
         try {
-            if ("3".equals(taskBo.getVariables().get("field101"))) {
-                ccUser = redisCache.getCacheObject(task.getProcessInstanceId() + task.getName() + "brach1");
-            } else {
-                ccUser = redisCache.getCacheObject(task.getProcessInstanceId() + task.getName() + "ccUsers");
+            Object user = redisCache.getCacheObject(task.getProcessInstanceId() + "-ccUsers");
+            if (Objects.nonNull(user)) {
+                joiner.add(user.toString());
+                redisCache.deleteObject(task.getProcessInstanceId() + "ccUsers");
+            }
+            //委外新品抄送对应人
+            if ("2".equals(taskBo.getVariables().get("field101")) && "2".equals(taskBo.getVariables().get("subject"))) {
+                Object wwUser = redisCache.getCacheObject(task.getProcessInstanceId() + "-brach1");
+                if (Objects.nonNull(wwUser)) {
+                    joiner.add(wwUser.toString());
+                    redisCache.deleteObject(task.getProcessInstanceId() + "brach1");
+                }
             }
         } catch (Exception e) {
             log.error("监听器数据获取失败: {}", e);
             throw new RuntimeException(e);
         }
-        return StringUtils.isBlank(ccUser) ? "" : ccUser;
+        return StringUtils.isBlank(joiner.toString()) ? "" : joiner.toString();
     }
 
 

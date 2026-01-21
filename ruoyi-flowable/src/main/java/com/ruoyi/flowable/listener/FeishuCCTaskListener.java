@@ -27,18 +27,17 @@ public class FeishuCCTaskListener implements TaskListener {
         try {
             String eventName = delegateTask.getEventName();
             if (EVENTNAME_COMPLETE.equals(eventName)) {
+                Object ccUsersValue = ccUsers.getValue(delegateTask);
+                if (Objects.nonNull(ccUsersValue)) {
+                    redisCache.setCacheObject(delegateTask.getProcessInstanceId() + "-ccUsers", ccUsers.getValue(delegateTask));
+                }
                 Object brach1Value = brach1.getValue(delegateTask);
                 if (Objects.nonNull(brach1Value)) {
-                    redisCache.setCacheObject(delegateTask.getProcessInstanceId() + delegateTask.getName() + "brach1", ccUsers.getValue(delegateTask));
+                    redisCache.setCacheObject(delegateTask.getProcessInstanceId() + "-brach1", brach1.getValue(delegateTask));
                 }
                 Object brach2Value = brach2.getValue(delegateTask);
                 if (Objects.nonNull(brach2Value)) {
-                    redisCache.setCacheObject(delegateTask.getProcessInstanceId() + delegateTask.getName() + "brach2", ccUsers.getValue(delegateTask));
-                }
-
-                Object ccUsersValue = ccUsers.getValue(delegateTask);
-                if (Objects.nonNull(ccUsersValue)) {
-                    redisCache.setCacheObject(delegateTask.getProcessInstanceId() + delegateTask.getName() + "ccUsers", ccUsers.getValue(delegateTask));
+                    redisCache.setCacheObject(delegateTask.getProcessInstanceId() + "-brach2", brach2.getValue(delegateTask));
                 }
             }
         } catch (Exception e) {
