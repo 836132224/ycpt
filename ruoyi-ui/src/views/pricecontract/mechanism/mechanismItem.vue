@@ -124,6 +124,17 @@
             </div>
             <div v-else> {{ value.formatter(scope.row[value.prop]) }} </div>
           </div>
+          <div v-else-if="value.prop == 'parent_commentList'">
+            <el-tag v-if="mainForm.finalJudgmentResult == '0'">进行中</el-tag>
+            <el-tag
+              v-else-if="mainForm.finalJudgmentResult != '0' && scope.row.parent_commentList && scope.row.parent_commentList.length > 0 && scope.row.parent_commentList[scope.row.parent_commentList.length - 1].includes('通过')"
+              type="success">
+              {{ value.formatter(scope.row[value.prop]) }}</el-tag>
+            <el-tag
+              v-else-if="mainForm.finalJudgmentResult != '0' && scope.row.parent_commentList && scope.row.parent_commentList.length > 0 && scope.row.parent_commentList[scope.row.parent_commentList.length - 1].includes('拒绝')"
+              type="danger">
+              {{ value.formatter(scope.row[value.prop]) }}</el-tag>
+          </div>
           <div v-else-if="value.prop == 'parent_customerName'"
             :class="{ 'text-red': !(scope.row.parent_customerCode != '' && scope.row.parent_customerCode != null && scope.row.parent_customerCode != undefined) }">
             {{ value.formatter(scope.row[value.prop]) }}
@@ -352,6 +363,10 @@ const allColumns = [
   {
     label: '终端销售渠道', width: '100px', info: 'terminalSalesChannel', prop: 'parent_terminalSalesChannel', visible: { 2: true, 3: true, 1: true },
     formatter: (v) => v
+  },
+  {
+    label: '机制审批结果', width: '170px', info: 'commentList', prop: 'parent_commentList', visible: { 2: true, 3: true, 1: true },
+    formatter: (v) => v?.length > 0 ? v[v.length - 1]?.split('】')[0].split('【')[1] : ''
   },
   { label: '产品编码', width: '130px', info: 'productCode', prop: 'productCode', visible: { 2: true, 3: true, 1: true }, formatter: (v) => v },
   { label: '产品名称', width: '150px', info: 'productName', isShow: true, fixed: 'left', prop: 'productName', visible: { 2: true, 3: true, 1: true }, formatter: (v) => v },

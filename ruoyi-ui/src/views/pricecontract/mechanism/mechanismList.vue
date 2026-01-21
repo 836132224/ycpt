@@ -218,8 +218,8 @@ const finalJudgmentResult = [
 ]
 const mechainsmStatus = [
   { value: '0', label: '进行中', color: 'primary' },
-  { value: '1', label: '已通过', color: 'success' },
-  { value: '2', label: '已拒绝', color: 'danger' },
+  { value: '1', label: '通过', color: 'success' },
+  { value: '2', label: '拒绝', color: 'danger' },
 ]
 const data = reactive({
   queryParams: {
