@@ -801,7 +801,7 @@ public class PriceContractApplicationMainController extends BaseController {
                 } else if (hasApproved) {
                     grandson.setMechainsmStatus("1"); // 通过状态
                 } else {
-                    grandson.setMechainsmStatus("0"); // 无审批记录或待审批状态
+                    grandson.setMechainsmStatus(""); // 无审批记录时显示为空值
                 }
 
             }
