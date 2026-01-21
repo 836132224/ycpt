@@ -191,7 +191,6 @@ public class WfTaskServiceImpl extends FlowServiceFactory implements IWfTaskServ
         Object taskId = taskBo.getVariables().get("taskId");
         if (Objects.nonNull(taskId)) {
             comNode.setId(taskId.toString());
-            runtimeService.setVariable(task.getProcessInstanceId(), "taskId", null);
         }
         comNode.setName(task.getName());
         comNode.setCustomNodeId(task.getTaskDefinitionKey());
@@ -202,15 +201,12 @@ public class WfTaskServiceImpl extends FlowServiceFactory implements IWfTaskServ
         if (FlowableStatus.CANCELED.equals(status)) {
             comNode.setStatus(FlowableStatus.DONE);
         }
-        if (FlowableStatus.TRANSFERRED.equals(status)) {
-            comNode.setStatus(FlowableStatus.TRANSFERRED);
-        }
         taskNodes.add(comNode);
+
         if (StringUtils.isNotBlank(taskBo.getCopyUserIds())) {
             String copyUserIds = taskBo.getCopyUserIds();
             ccUsers.addAll(Arrays.asList(copyUserIds.split(",")));
         }
-        //通过操作赋值状态
         // 下一审批节点
         List<Task> activeTasks = taskService.createTaskQuery().processInstanceId(task.getProcessInstanceId()).
                 active().list();
@@ -222,6 +218,8 @@ public class WfTaskServiceImpl extends FlowServiceFactory implements IWfTaskServ
                     String uuid = IdUtil.randomUUID();
                     taskNode.setId(uuid);
                     runtimeService.setVariable(task.getProcessInstanceId(), "taskId", uuid);
+                } else {
+                    runtimeService.setVariable(task.getProcessInstanceId(), "taskId", null);
                 }
                 status = FlowableStatus.PENDING;
                 taskNode.setName(activeTask.getName());
