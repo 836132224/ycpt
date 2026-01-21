@@ -804,6 +804,11 @@ function submitQuotation () {
         openQuotation.value = false
         getInfo()
       })
+    } else {
+      if (formItem.value.detailedList == '' || formItem.value.detailedList == null || formItem.value.detailedList == undefined) {
+        proxy.$message.error("请先确认明细是否已下发成本会计");
+        return;
+      }
     }
   })
 }
@@ -1007,15 +1012,17 @@ async function handleTransmit (type) {
     proxy.$message.error('您没有权限操作,请联系财务信息部【李旗】开通权限');
     return
   }
-  if (mainItemInfo.value.costEstimationApprovalDetailsList[0].subject == 2 && mainItemInfo.value.costEstimationApprovalDetailsList[0].scene != 2 && !userStore.permissions.includes('cost:outsourcing:mainItemInfo')) {
-    console.log(mainItemInfo.value.costEstimationApprovalDetailsList[0].subject == 2 && mainItemInfo.value.costEstimationApprovalDetailsList[0].scene == 2 && !userStore.permissions.includes('cost:outsourcing:mainItemInfo'), '委外权限');
+
+  if (!userStore.permissions.includes('cost:costresult:mainItemInfo') && !userStore.permissions.includes('cost:newyumi:mainItemInfo') && !userStore.permissions.includes('cost:productionhours:mainItemInfo') && !userStore.permissions.includes('cost:formula:mainItemInfo') && userStore.permissions.includes('cost:inpackquotation:mainItemInfo') && userStore.permissions.includes('cost:outpackquotation:mainItemInfo') && !userStore.permissions.includes('cost:outsourcing:mainItemInfo')) {
+    console.log('其他权限：', userStore.permissions.includes('cost:costresult:mainItemInfo'), userStore.permissions.includes('cost:newyumi:mainItemInfo'), userStore.permissions.includes('cost:productionhours:mainItemInfo'), userStore.permissions.includes('cost:formula:mainItemInfo'));
     proxy.$message.error('您没有权限操作,请联系财务信息部【李旗】开通权限');
     return
   }
-  if (!userStore.permissions.includes('cost:costresult:mainItemInfo') && !userStore.permissions.includes('cost:newyumi:mainItemInfo') && !userStore.permissions.includes('cost:productionhours:mainItemInfo') && !userStore.permissions.includes('cost:formula:mainItemInfo') && userStore.permissions.includes('cost:inpackquotation:mainItemInfo') && userStore.permissions.includes('cost:outpackquotation:mainItemInfo') && !userStore.permissions.includes('cost:costresult:mainItemInfo')) {
-    proxy.$message.error('您没有权限操作,请联系财务信息部【李旗】开通权限');
-    return
-  }
+  // if (mainItemInfo.value.costEstimationApprovalDetailsList[0].subject == 2 && mainItemInfo.value.costEstimationApprovalDetailsList[0].scene != 2 && !userStore.permissions.includes('cost:outsourcing:mainItemInfo')) {
+  //   console.log(mainItemInfo.value.costEstimationApprovalDetailsList[0].subject == 2 && mainItemInfo.value.costEstimationApprovalDetailsList[0].scene == 2 && !userStore.permissions.includes('cost:outsourcing:mainItemInfo'), '委外权限');
+  //   proxy.$message.error('您没有权限操作,请联系财务信息部【李旗】开通权限');
+  //   return
+  // }
   if (mainItemInfo.value.costEstimationApprovalDetailsList[0].scene != 2) {
     // yumi 
     if (userStore.permissions.includes('cost:newyumi:mainItemInfo')) {
