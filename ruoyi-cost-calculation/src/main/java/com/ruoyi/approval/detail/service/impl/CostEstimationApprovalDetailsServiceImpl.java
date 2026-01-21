@@ -422,9 +422,6 @@ public class CostEstimationApprovalDetailsServiceImpl implements ICostEstimation
         }
     }
 
-
-
-
     /**
      * 批量删除成本测算审批明细
      *
@@ -623,130 +620,102 @@ public class CostEstimationApprovalDetailsServiceImpl implements ICostEstimation
         List<CostEstimationApprovalDetailsProcess> recipes = details.stream()
                 .filter(d -> d.getRecipeStatus() != null)
                 .map(detail -> {
-                    CostEstimationApprovalDetailsProcess item = new CostEstimationApprovalDetailsProcess();
+                    CostEstimationApprovalDetailsProcess item = createBaseProcessItem(username, nowDate);
                     item.setApprovalDetailsId(detail.getId());
                     item.setType("1"); // 配方确认
                     item.setStatus(detail.getRecipeStatus().toString());
                     item.setRemark(detail.getRecipeReason() == null ? "" : detail.getRecipeReason());
-                    item.setUserId(SecurityUtils.getUserId());
-                    item.setUserName(username);
-                    item.setNickName(TaskUtils.getNickName());
-                    item.setCreateBy(username);
-                    item.setUpdateBy(username);
-                    item.setCreateTime(nowDate);
-                    item.setUpdateTime(nowDate);
-                    item.setDelFlag(0L);
                     return item;
                 })
                 .collect(Collectors.toList());
 
-        if (!recipes.isEmpty()) {
-            costEstimationApprovalDetailsProcessMapper.insertCostEstimationApprovalDetailsProcessBatch(recipes);
-            logger.info("配方确认批量插入成功，数量：{}", recipes.size());
-        }
+        insertAndLog(recipes, "配方确认");
 
         // 工时上报记录
         List<CostEstimationApprovalDetailsProcess> hours = details.stream()
                 .filter(d -> d.getProductionHoursStatus() != null)
                 .map(detail -> {
-                    CostEstimationApprovalDetailsProcess item = new CostEstimationApprovalDetailsProcess();
+                    CostEstimationApprovalDetailsProcess item = createBaseProcessItem(username, nowDate);
                     item.setApprovalDetailsId(detail.getId());
                     item.setType("0"); // 工时上报
                     item.setStatus(detail.getProductionHoursStatus().toString());
                     item.setRemark(detail.getProductionHoursReason() == null ? "" : detail.getProductionHoursReason());
-                    item.setUserId(SecurityUtils.getUserId());
-                    item.setUserName(username);
-                    item.setNickName(TaskUtils.getNickName());
-                    item.setCreateBy(username);
-                    item.setUpdateBy(username);
-                    item.setCreateTime(nowDate);
-                    item.setUpdateTime(nowDate);
-                    item.setDelFlag(0L);
                     return item;
                 })
                 .collect(Collectors.toList());
 
-        if (!hours.isEmpty()) {
-            costEstimationApprovalDetailsProcessMapper.insertCostEstimationApprovalDetailsProcessBatch(hours);
-            logger.info("工时上报批量插入成功，数量：{}", hours.size());
-        }
+        insertAndLog(hours, "工时上报");
 
         // 原材料报价-自供原料
         List<CostEstimationApprovalDetailsProcess> yls = details.stream()
                 .filter(d -> d.getYlStatus() != null)
                 .map(detail -> {
-                    CostEstimationApprovalDetailsProcess item = new CostEstimationApprovalDetailsProcess();
+                    CostEstimationApprovalDetailsProcess item = createBaseProcessItem(username, nowDate);
                     item.setApprovalDetailsId(detail.getId());
                     item.setType("2");
-                    item.setStatus(detail.getYlStatus().toString());
-                    item.setUserId(SecurityUtils.getUserId());
-                    item.setUserName(username);
-                    item.setNickName(TaskUtils.getNickName());
-                    item.setCreateBy(username);
-                    item.setUpdateBy(username);
-                    item.setCreateTime(nowDate);
-                    item.setUpdateTime(nowDate);
-                    item.setDelFlag(0L);
+                    String status = detail.getYlStatus().toString();
+                    item.setStatus("2".equals(status) ? null : status);
                     return item;
                 })
                 .collect(Collectors.toList());
 
-        if (!yls.isEmpty()) {
-            costEstimationApprovalDetailsProcessMapper.insertCostEstimationApprovalDetailsProcessBatch(yls);
-            logger.info("原材料报价-自供原料批量插入成功，数量：{}", yls.size());
-        }
+        insertAndLog(yls, "原材料报价-自供原料");
 
         // 原材料报价-生产用量是否同步成本会计
         List<CostEstimationApprovalDetailsProcess> scs = details.stream()
                 .filter(d -> d.getScStatus() != null)
                 .map(detail -> {
-                    CostEstimationApprovalDetailsProcess item = new CostEstimationApprovalDetailsProcess();
+                    CostEstimationApprovalDetailsProcess item = createBaseProcessItem(username, nowDate);
                     item.setApprovalDetailsId(detail.getId());
                     item.setType("3");
                     item.setStatus(detail.getScStatus().toString());
-                    item.setUserId(SecurityUtils.getUserId());
-                    item.setUserName(username);
-                    item.setNickName(TaskUtils.getNickName());
-                    item.setCreateBy(username);
-                    item.setUpdateBy(username);
-                    item.setCreateTime(nowDate);
-                    item.setUpdateTime(nowDate);
-                    item.setDelFlag(0L);
                     return item;
                 })
                 .collect(Collectors.toList());
 
-        if (!scs.isEmpty()) {
-            costEstimationApprovalDetailsProcessMapper.insertCostEstimationApprovalDetailsProcessBatch(scs);
-            logger.info("原材料报价-生产用量是否同步成本会计批量插入成功，数量：{}", scs.size());
-        }
+        insertAndLog(scs, "原材料报价-生产用量是否同步成本会计");
 
         // 明细是否已下发成本会计
         List<CostEstimationApprovalDetailsProcess> mxs = details.stream()
                 .filter(d -> d.getMxStatus() != null)
                 .map(detail -> {
-                    CostEstimationApprovalDetailsProcess item = new CostEstimationApprovalDetailsProcess();
+                    CostEstimationApprovalDetailsProcess item = createBaseProcessItem(username, nowDate);
                     item.setApprovalDetailsId(detail.getId());
                     item.setType("4");
                     item.setStatus(detail.getMxStatus().toString());
                     item.setDef1(detail.getProcessingFee());
-                    item.setUserId(SecurityUtils.getUserId());
-                    item.setUserName(username);
-                    item.setNickName(TaskUtils.getNickName());
-                    item.setCreateBy(username);
-                    item.setUpdateBy(username);
-                    item.setCreateTime(nowDate);
-                    item.setUpdateTime(nowDate);
-                    item.setDelFlag(0L);
                     return item;
                 })
                 .collect(Collectors.toList());
 
-        if (!mxs.isEmpty()) {
-            costEstimationApprovalDetailsProcessMapper.insertCostEstimationApprovalDetailsProcessBatch(mxs);
-            logger.info("明细是否已下发成本会计批量插入成功，数量：{}", mxs.size());
-        }
+        insertAndLog(mxs, "明细是否已下发成本会计");
 
+    }
+
+    /**
+     * 创建基础ProcessItem对象（包含公共字段）
+     */
+    private CostEstimationApprovalDetailsProcess createBaseProcessItem(String username, Date nowDate) {
+        CostEstimationApprovalDetailsProcess item = new CostEstimationApprovalDetailsProcess();
+        item.setUserId(SecurityUtils.getUserId());
+        item.setUserName(username);
+        item.setNickName(TaskUtils.getNickName());
+        item.setCreateBy(username);
+        item.setUpdateBy(username);
+        item.setCreateTime(nowDate);
+        item.setUpdateTime(nowDate);
+        item.setDelFlag(0L);
+        return item;
+    }
+
+    /**
+     * 批量插入并记录日志
+     */
+    private void insertAndLog(List<CostEstimationApprovalDetailsProcess> list, String processName) {
+        if (!list.isEmpty()) {
+            costEstimationApprovalDetailsProcessMapper.insertCostEstimationApprovalDetailsProcessBatch(list);
+            logger.info("{}批量插入成功，数量：{}", processName, list.size());
+        }
     }
 
     /**

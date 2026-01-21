@@ -4670,6 +4670,7 @@ public class CostEstimationApprovalMainServiceImpl extends FlowServiceFactory im
         jsonObjJgf.put("userId", assignee);
         jsonObjJgf.put("userName", userMap.get(assignee));
         jsonObjJgf.put("status", statusMap.get("4"));
+        jsonObjJgf.put("price", statusMap.get("price"));
         if (assignee.contains(TaskUtils.getUserId()) || isAdmin) {
             array.add(jsonObjJgf);
         }
@@ -4800,7 +4801,8 @@ public class CostEstimationApprovalMainServiceImpl extends FlowServiceFactory im
         statusMap.put("3", "");
         statusMap.put("4", "");
         statusMap.put("userId", "");
-        statusMap.put("creatBy", "");
+        statusMap.put("nickName", "");
+        statusMap.put("price", "");
         if (CollectionUtil.isEmpty(detail.getCostEstimationApprovalDetailsProcessList())) {
             return statusMap;
         }
@@ -4809,6 +4811,9 @@ public class CostEstimationApprovalMainServiceImpl extends FlowServiceFactory im
                     statusMap.put(p.getType(), p.getStatus());
                     statusMap.put("userId", p.getUserId());
                     statusMap.put("nickName", p.getNickName());
+                    if ("4".equals(p.getType())){
+                        statusMap.put("price", p.getDef1());
+                    }
                 });
         return statusMap;
     }
