@@ -16,6 +16,12 @@
               </el-col>
             </template>
           </el-row>
+          <el-card
+            v-if="mainItemInfo.approvalStatus == 2 && mainItemInfo.costEstimationApprovalDetailsList.length > 0 && mainItemInfo.costEstimationApprovalDetailsList[0].scene == 2 && mainItemInfo.costEstimationApprovalDetailsList[0].subject == 2">
+            <p>1. 成本测算依据：以上基于产品部提供的零售价、参考售价及公司对该产品的目标毛利率综合测算得出，主要作为开发阶段的成本参考。</p>
+            <p>2. 成本调整机制：如果在开发过程中，因产品包装设计等实际需求，预计成本可能超出指引范围，请及时与我或对应PM沟通，我们将协同评估调整。</p>
+            <p>3. 成本优化原则：在确保包装视觉等满足产品定位的前提下，我们建议尽量优化成本，寻求最佳性价比方案。</p>
+          </el-card>
           <div>
             <div v-for="(mainItem, index) in mainItemInfo.costEstimationApprovalDetailsList" :key="mainItem.id"
               class="box">
@@ -42,8 +48,8 @@
                     </el-form-item>
                   </el-col>
                 </el-row>
-                <!-- <div v-if="mainItem.scene != 2" v-hasPermi="['cost:yumi:mainItemInfo']"> -->
-                <el-row :gutter="20" v-hasPermi="['cost:yumi:mainItemInfo']" v-if="mainItem.scene != 2">
+                <!-- <div v-if="mainItem.scene != 2" v-hasPermi="['cost:newyumi:mainItemInfo']"> -->
+                <el-row :gutter="20" v-hasPermi="['cost:newyumi:mainItemInfo']" v-if="mainItem.scene != 2">
                   <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin-bottom: 10px;">
                     <el-form-item label="预估成本" prop="def5">
                       <div class="form-content">
@@ -119,7 +125,7 @@
                     </el-form-item>
                   </el-col>
                 </el-row>
-                <el-row :gutter="20" v-hasPermi="['cost:managerment:mainItemInfo']" v-if="mainItem.scene == 2">
+                <el-row :gutter="20" v-hasPermi="['cost:newmanagerment:mainItemInfo']" v-if="mainItem.scene == 2">
                   <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin-bottom: 10px;">
                     <el-form-item label="预估成本(开发阶段)" prop="def5">
                       <div class="form-content">
@@ -189,6 +195,60 @@
                     <el-form-item label="备注" prop="estimatedCostDevRemark">
                       <el-input v-model.trim="mainItem.estimatedCostDevRemark" style="width: 60%" type="textarea"
                         :disabled="mainItemInfo.flag != 0" />
+                    </el-form-item>
+                  </el-col>
+                </el-row>
+                <el-row :gutter="20" v-hasPermi="['cost:viewCalcDate:mainItemInfo']">
+                  <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin-bottom: 10px;">
+                    <el-form-item label="预估成本(开发阶段)" prop="def5">
+                      <div class="form-content">
+                        {{ mainItem.def5 }}
+                      </div>
+                    </el-form-item>
+                  </el-col>
+                  <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin-bottom: 10px;">
+                    <el-form-item label="原料成本上限">
+                      <div class="form-content">
+                        {{ mainItem.materialCostUp }}
+                      </div>
+                    </el-form-item>
+                  </el-col>
+                  <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin-bottom: 10px;">
+                    <el-form-item label="原料成本占比" prop="materialCostUpRatio">
+                      <div class="form-content">
+                        {{ mainItem.materialCostUpRatio }} %
+                      </div>
+                    </el-form-item>
+                  </el-col>
+                  <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin-bottom: 10px;">
+                    <el-form-item label="包材成本上限">
+                      <div class="form-content">
+                        {{ mainItem.packagingCostUp }}
+                      </div>
+                    </el-form-item>
+                  </el-col>
+                  <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin-bottom: 10px;">
+                    <el-form-item label="包材成本占比" prop="packagingCostUpRatio">
+                      <div class="form-content">
+                        {{ mainItem.packagingCostUpRatio }} %
+                      </div>
+                    </el-form-item>
+                  </el-col>
+                  <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin-bottom: 10px;">
+                    <el-form-item label="工费成本上限">
+                      {{ mainItem.laborCostUp }}
+                    </el-form-item>
+                  </el-col>
+                  <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin-bottom: 10px;">
+                    <el-form-item label="工费成本占比" prop="laborCostUpRatio">
+                      <div class="form-content">
+                        {{ mainItem.laborCostUpRatio }} %
+                      </div>
+                    </el-form-item>
+                  </el-col>
+                  <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin-bottom: 10px;">
+                    <el-form-item label="备注" prop="estimatedCostDevRemark">
+                      {{ mainItem.estimatedCostDevRemark }}
                     </el-form-item>
                   </el-col>
                 </el-row>
@@ -358,8 +418,8 @@
         </el-form-item>
         <el-form-item label="生产用量是否同步成本会计" prop="productionQuantity" v-if="formItem.autoMaterialStatus == '0'">
           <el-radio-group v-model="formItem.productionQuantity">
-            <el-radio value="0" size="large">是</el-radio>
-            <el-radio value="1" size="large">否</el-radio>
+            <el-radio value="0">是</el-radio>
+            <el-radio value="1">否</el-radio>
           </el-radio-group>
         </el-form-item>
       </el-form>
@@ -372,8 +432,8 @@
       <el-form :model="formItem" ref="formItemRef" :rules="rules">
         <el-form-item label="明细是否已下发成本会计" prop="detailedList">
           <el-radio-group v-model="formItem.detailedList">
-            <el-radio value="0" size="large">是</el-radio>
-            <el-radio value="1" size="large">否</el-radio>
+            <el-radio value="0">是</el-radio>
+            <el-radio value="1">否</el-radio>
           </el-radio-group>
         </el-form-item>
         <el-form-item label="加工费(含运费)总报价" prop="totalQuotation">
@@ -530,7 +590,7 @@ const rules = reactive({
   productionHoursStatus: [{ required: true, message: '请选择是否上报工时', trigger: ['change'] }],
   autoMaterialStatus: [{ required: true, message: '请选择是否自供原料', trigger: ['change'] }],
   productionQuantity: [{ required: true, message: '请确认生产用量是否同步成本会计', trigger: ['blur'] }],
-  detailedList: [{ required: true, message: '请确认明细是否已下发成本会计', trigger: ['change'] }],
+  detailedList: [{ required: true, message: '请确认明细是否已下发成本会计', trigger: ['change', 'blur'] }],
   totalQuotation: [{ required: true, message: '请输入总报价', trigger: ['blur'] }, { validator: validateRoi, trigger: ['blur'] }],
 })
 // 监听列表变化，初始化计算字段
@@ -725,6 +785,7 @@ function submitAutoMaterial () {
 }
 function submitQuotation () {
   proxy.$refs['formItemRef'].validate((valid) => {
+    console.log(valid)
     if (valid) {
       if (formItem.value.detailedList == '1') {
         proxy.$message.error("请先确认明细是否已下发成本会计");
@@ -936,21 +997,28 @@ function handleEditResultPrice (item, index, row) {
 }
 async function handleTransmit (type) {
   console.log('测试场景：：：', mainItemInfo.value.costEstimationApprovalDetailsList[0].scene);
-  if (mainItemInfo.value.costEstimationApprovalDetailsList[0].scene == 2 && !userStore.permissions.includes('cost:managerment:mainItemInfo')) {
+  if (userStore.permissions.includes('cost:viewCalcDate:mainItemInfo')) {
+    approvalDetailsRef.value?.handleSubmit(type)
+    return
+  }
+  if (mainItemInfo.value.costEstimationApprovalDetailsList[0].scene == 2 && !userStore.permissions.includes('cost:newmanagerment:mainItemInfo')) {
+    console.log(mainItemInfo.value.costEstimationApprovalDetailsList[0].scene == 2 && !userStore.permissions.includes('cost:newmanagerment:mainItemInfo'), '赵永霞权限');
+
     proxy.$message.error('您没有权限操作,请联系财务信息部【李旗】开通权限');
     return
   }
-  if (mainItemInfo.value.costEstimationApprovalDetailsList[0].subject == 2 && !userStore.permissions.includes('cost:outsourcing:mainItemInfo')) {
+  if (mainItemInfo.value.costEstimationApprovalDetailsList[0].subject == 2 && mainItemInfo.value.costEstimationApprovalDetailsList[0].scene != 2 && !userStore.permissions.includes('cost:outsourcing:mainItemInfo')) {
+    console.log(mainItemInfo.value.costEstimationApprovalDetailsList[0].subject == 2 && mainItemInfo.value.costEstimationApprovalDetailsList[0].scene == 2 && !userStore.permissions.includes('cost:outsourcing:mainItemInfo'), '委外权限');
     proxy.$message.error('您没有权限操作,请联系财务信息部【李旗】开通权限');
     return
   }
-  if (!userStore.permissions.includes('cost:costresult:mainItemInfo') && !userStore.permissions.includes('cost:yumi:mainItemInfo') && !userStore.permissions.includes('cost:productionhours:mainItemInfo') && !userStore.permissions.includes('cost:formula:mainItemInfo') && userStore.permissions.includes('cost:inpackquotation:mainItemInfo') && userStore.permissions.includes('cost:outpackquotation:mainItemInfo') && !userStore.permissions.includes('cost:costresult:mainItemInfo')) {
+  if (!userStore.permissions.includes('cost:costresult:mainItemInfo') && !userStore.permissions.includes('cost:newyumi:mainItemInfo') && !userStore.permissions.includes('cost:productionhours:mainItemInfo') && !userStore.permissions.includes('cost:formula:mainItemInfo') && userStore.permissions.includes('cost:inpackquotation:mainItemInfo') && userStore.permissions.includes('cost:outpackquotation:mainItemInfo') && !userStore.permissions.includes('cost:costresult:mainItemInfo')) {
     proxy.$message.error('您没有权限操作,请联系财务信息部【李旗】开通权限');
     return
   }
   if (mainItemInfo.value.costEstimationApprovalDetailsList[0].scene != 2) {
     // yumi 
-    if (userStore.permissions.includes('cost:yumi:mainItemInfo')) {
+    if (userStore.permissions.includes('cost:newyumi:mainItemInfo')) {
       const arrestimatedCost = mainItemInfo.value.costEstimationApprovalDetailsList.filter((item) => (item.def5 * 1) == 0);
       console.log(mainItemInfo.value?.costEstimationApprovalDetailsList?.[0].scene);
       if (arrestimatedCost.length > 0) {
@@ -1239,7 +1307,7 @@ async function handleTransmit (type) {
   }
   // 赵永霞
   if (mainItemInfo.value.costEstimationApprovalDetailsList[0].scene == 2) {
-    if (userStore.permissions.includes('cost:managerment:mainItemInfo')) {
+    if (userStore.permissions.includes('cost:newmanagerment:mainItemInfo')) {
       const arrestimatedCost = mainItemInfo.value.costEstimationApprovalDetailsList.filter(item => {
         const labor = Number(item.laborCostUp);
         const material = Number(item.materialCostUp);
