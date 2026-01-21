@@ -224,7 +224,7 @@
                         <span style="margin-left: 10px;" v-if="scope.row.status == 1">原因：{{ scope.row.remark }}</span>
                       </div>
                       <div type="primary" link v-if="scope.row.name == '原材料报价'">
-                        <div v-if="mainItemInfo.flag == 0 && scope.row.userId.includes(userStore.id)">
+                        <div v-if="mainItemInfo.flag == 0">
                           <el-button type="primary" link @click="handleAutoMaterial(mainItem, scope.row, index)"
                             v-hasPermi="['cost:outsourcing:mainItemInfo']">
                             是否自供原料：{{ scope.row.status1 == '0' ? '是' : scope.row.status1 == 1 ? '否' : '未操作' }}
@@ -243,7 +243,7 @@
                         </div>
                       </div>
                       <div v-if="scope.row.name.includes('加工费')">
-                        <div v-if="mainItemInfo.flag == 0 && scope.row.userId.includes(userStore.id)">
+                        <div v-if="mainItemInfo.flag == 0">
                           <el-button type="primary" link @click="handleQuotation(mainItem, scope.row, index)"
                             v-hasPermi="['cost:outsourcing:mainItemInfo']">
                             报价： {{ scope.row.status == '0' ? '是' : scope.row.status == 1 ? '否' : '未报价' }}
@@ -937,6 +937,10 @@ function handleEditResultPrice (item, index, row) {
 async function handleTransmit (type) {
   console.log('测试场景：：：', mainItemInfo.value.costEstimationApprovalDetailsList[0].scene);
   if (mainItemInfo.value.costEstimationApprovalDetailsList[0].scene == 2 && !userStore.permissions.includes('cost:managerment:mainItemInfo')) {
+    proxy.$message.error('您没有权限操作,请联系财务信息部【李旗】开通权限');
+    return
+  }
+  if (mainItemInfo.value.costEstimationApprovalDetailsList[0].subject == 2 && !userStore.permissions.includes('cost:outsourcing:mainItemInfo')) {
     proxy.$message.error('您没有权限操作,请联系财务信息部【李旗】开通权限');
     return
   }
