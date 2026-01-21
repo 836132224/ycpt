@@ -653,8 +653,7 @@ public class CostEstimationApprovalDetailsServiceImpl implements ICostEstimation
                     CostEstimationApprovalDetailsProcess item = createBaseProcessItem(username, nowDate);
                     item.setApprovalDetailsId(detail.getId());
                     item.setType("2");
-                    String status = detail.getYlStatus().toString();
-                    item.setStatus("2".equals(status) ? null : status);
+                    item.setStatus(detail.getYlStatus().toString());
                     return item;
                 })
                 .collect(Collectors.toList());
@@ -668,7 +667,8 @@ public class CostEstimationApprovalDetailsServiceImpl implements ICostEstimation
                     CostEstimationApprovalDetailsProcess item = createBaseProcessItem(username, nowDate);
                     item.setApprovalDetailsId(detail.getId());
                     item.setType("3");
-                    item.setStatus(detail.getScStatus().toString());
+                    String status = detail.getScStatus().toString();
+                    item.setStatus("2".equals(status) ? null : status);
                     return item;
                 })
                 .collect(Collectors.toList());
