@@ -223,21 +223,59 @@
                         </span>
                         <span style="margin-left: 10px;" v-if="scope.row.status == 1">原因：{{ scope.row.remark }}</span>
                       </div>
+                      <div type="primary" link v-if="scope.row.name == '原材料报价'">
+                        <div v-if="mainItemInfo.flag == 0 && scope.row.userId.includes(userStore.id)">
+                          <el-button type="primary" link @click="handleAutoMaterial(mainItem, scope.row, index)"
+                            v-hasPermi="['cost:outsourcing:mainItemInfo']">
+                            是否自供原料：{{ scope.row.status1 == '0' ? '是' : scope.row.status1 == 1 ? '否' : '未操作' }}
+                          </el-button>
+                          <div v-if="scope.row.status1 == '0'" style="margin-left: 10px;">
+                            生产用量是否同步成本会计： {{ scope.row.status2 == '0' ? '是' : scope.row.status2 == 1 ? '否' : '未操作' }}
+                          </div>
+                        </div>
+                        <div v-else>
+                          <div>
+                            是否自供原料： {{ scope.row.status1 == '0' ? '是' : scope.row.status1 == 1 ? '否' : '未操作' }}
+                          </div>
+                          <div v-if="scope.row.status1 == '0'" style="margin-left: 10px;">
+                            生产用量是否同步成本会计： {{ scope.row.status2 == '0' ? '是' : scope.row.status2 == 1 ? '否' : '未操作' }}
+                          </div>
+                        </div>
+                      </div>
+                      <div v-if="scope.row.name.includes('加工费')">
+                        <div v-if="mainItemInfo.flag == 0 && scope.row.userId.includes(userStore.id)">
+                          <el-button type="primary" link @click="handleQuotation(mainItem, scope.row, index)"
+                            v-hasPermi="['cost:outsourcing:mainItemInfo']">
+                            报价： {{ scope.row.status == '0' ? '是' : scope.row.status == 1 ? '否' : '未报价' }}
+                          </el-button>
+                          <div>
+                            报价金额：{{ scope.row.price }}
+                          </div>
+                        </div>
+                        <span v-else>
+                          <div>
+                            报价： {{ scope.row.status == '0' ? '是' : scope.row.status == 1 ? '否' : '未报价' }}
+                          </div>
+                          <div>
+                            报价金额：{{ scope.row.price }}
+                          </div>
+                        </span>
+                      </div>
                       <div type="primary" link v-if="scope.row.name == '内包材报价'">
                         <el-button type="primary" link @click="handleAddInPackageQuote(mainItem)"
                           style="margin-top: 10px;"
-                          v-hasPermi="['cost:inpackquotation:mainItemInfo']">新增内包材报价</el-button>
+                          v-hasPermi="['cost:inpackquotation:mainItemInfo', 'cost:outsourcing:mainItemInfo']">新增内包材报价</el-button>
                         <el-button type="primary" link @click="handleViewInPackageQuote(mainItem)"
                           style="margin-top: 10px;"
-                          v-hasPermi="['cost:inpackquotation:mainItemInfo']">查看内包材报价</el-button>
+                          v-hasPermi="['cost:inpackquotation:mainItemInfo', 'cost:outsourcing:mainItemInfo']">查看内包材报价</el-button>
                       </div>
                       <div type="primary" link v-if="scope.row.name == '外包材报价'">
                         <el-button type="primary" link @click="handleAddOutPackageQuote(mainItem, index)"
                           style="margin-top: 10px;"
-                          v-hasPermi="['cost:outpackquotation:mainItemInfo']">新增外包材报价</el-button>
+                          v-hasPermi="['cost:outpackquotation:mainItemInfo', 'cost:outsourcing:mainItemInfo']">新增外包材报价</el-button>
                         <el-button type="primary" link @click="handleViewOutPackageQuote(mainItem, index)"
                           style="margin-top: 10px;"
-                          v-hasPermi="['cost:outpackquotation:mainItemInfo']">查看外包材报价</el-button>
+                          v-hasPermi="['cost:outpackquotation:mainItemInfo', 'cost:outsourcing:mainItemInfo']">查看外包材报价</el-button>
                       </div>
                       <div type="primary" link v-if="scope.row.name == '结果测算'">
                         <el-button type="primary" link @click="handleEditResultPrice(mainItem, index, scope.row)"
@@ -309,6 +347,43 @@
         <el-button type="primary" @click="submitProductionHours">确认</el-button>
       </div>
     </el-dialog>
+    <el-dialog v-model="openAutoMaterial" title="是否自供原料" :before-close="handleCloseT" append-to-body draggable
+      destroy-on-close width="50%">
+      <el-form :model="formItem" ref="formItemRef" :rules="rules">
+        <el-form-item label="是否自供原料" prop="autoMaterialStatus">
+          <el-radio-group v-model="formItem.autoMaterialStatus">
+            <el-radio value="0" size="large">是</el-radio>
+            <el-radio value="1" size="large">否</el-radio>
+          </el-radio-group>
+        </el-form-item>
+        <el-form-item label="生产用量是否同步成本会计" prop="productionQuantity" v-if="formItem.autoMaterialStatus == '0'">
+          <el-radio-group v-model="formItem.productionQuantity">
+            <el-radio value="0" size="large">是</el-radio>
+            <el-radio value="1" size="large">否</el-radio>
+          </el-radio-group>
+        </el-form-item>
+      </el-form>
+      <div style="text-align: right">
+        <el-button type="primary" @click="submitAutoMaterial">确认</el-button>
+      </div>
+    </el-dialog>
+    <el-dialog v-model="openQuotation" title="加工费报价" :before-close="handleCloseT" append-to-body draggable
+      destroy-on-close width="50%">
+      <el-form :model="formItem" ref="formItemRef" :rules="rules">
+        <el-form-item label="明细是否已下发成本会计" prop="detailedList">
+          <el-radio-group v-model="formItem.detailedList">
+            <el-radio value="0" size="large">是</el-radio>
+            <el-radio value="1" size="large">否</el-radio>
+          </el-radio-group>
+        </el-form-item>
+        <el-form-item label="加工费(含运费)总报价" prop="totalQuotation">
+          <el-input v-model="formItem.totalQuotation" type="number" placeholder="请输入加工费(含运费)总报价" :min="0" />
+        </el-form-item>
+      </el-form>
+      <div style="text-align: right">
+        <el-button type="primary" @click="submitQuotation">确认</el-button>
+      </div>
+    </el-dialog>
     <el-dialog title="历史测算链接" v-model="parentIdopen" width="90%" append-to-body draggable destroy-on-close
       @close="parentIdopen = false">
       <viewProduct ref="reportFormsRef" v-model:parentId="parentId" />
@@ -370,6 +445,8 @@ const mainItemInfo = ref({
 });
 const openFormula = ref(false)
 const openProductionHours = ref(false)
+const openAutoMaterial = ref(false)
+const openQuotation = ref(false)
 const formItem = ref({
 
 })
@@ -439,10 +516,22 @@ const tableProps = ref([
   { props: "laborCostRatio", label: "工费成本占比(%)", formatter: (v) => (v * 100).toFixed(2) || 0, },
   { props: "totalRatio", label: "合计(%)", formatter: (v) => v * 100 || 0 },
 ]);
+const validateRoi = (rule, value, callback) => {
+  const regex = /^\d+(\.\d{1,2})?$/; // 正则表达式，匹配整数或两位小数
+  if (!regex.test(value)) {
+    callback(new Error('只能输入数字格式，小数保留两位'));
+  } else {
+    callback()
+  }
+}
 const rules = reactive({
   recipeStatus: [{ required: true, message: '请选择是否确认配方', trigger: ['change'] }],
   recipeReason: [{ required: true, message: '请输入配方未确认原因', trigger: ['blur'] }],
   productionHoursStatus: [{ required: true, message: '请选择是否上报工时', trigger: ['change'] }],
+  autoMaterialStatus: [{ required: true, message: '请选择是否自供原料', trigger: ['change'] }],
+  productionQuantity: [{ required: true, message: '请确认生产用量是否同步成本会计', trigger: ['blur'] }],
+  detailedList: [{ required: true, message: '请确认明细是否已下发成本会计', trigger: ['change'] }],
+  totalQuotation: [{ required: true, message: '请输入总报价', trigger: ['blur'] }, { validator: validateRoi, trigger: ['blur'] }],
 })
 // 监听列表变化，初始化计算字段
 // watch(() => mainItemInfo.value.costEstimationApprovalDetailsList, (newList) => {
@@ -515,6 +604,11 @@ function handleCloseT () {
   tableVisible.value = false;
   openProductionHours.value = false
   openFormula.value = false
+  openAutoMaterial.value = false
+  openQuotation.value = false
+  resetFormItem()
+}
+function resetFormItem () {
   formItem.value = {}
   proxy.resetForm("formItemRef");
 }
@@ -558,6 +652,7 @@ function handleConfirm () {
   changeUpRatio(currentIndex.value)
 }
 function handleConfirmFormula (row, item, index) {
+  resetFormItem()
   openFormula.value = true
   formItem.value = row
   formItem.value.recipeStatus = item.status
@@ -585,9 +680,71 @@ function submitFormula () {
   })
 }
 function handleProductionHours (row, item, index) {
+  resetFormItem()
   openProductionHours.value = true
   formItem.value = row
   formItem.value.productionHoursStatus = item.status
+}
+function handleAutoMaterial (row, item, index) {
+  resetFormItem()
+  openAutoMaterial.value = true
+  formItem.value = row
+  formItem.value.autoMaterialStatus = item.status1
+  formItem.value.productionQuantity = item.status2
+}
+function handleQuotation (row, item, index) {
+  resetFormItem()
+  openQuotation.value = true
+  formItem.value = row
+  formItem.value.detailedList = item.status
+  formItem.value.totalQuotation = item.price
+}
+function submitAutoMaterial () {
+  proxy.$refs['formItemRef'].validate((valid) => {
+    if (valid) {
+      if (formItem.value.autoMaterialStatus == '0' && formItem.value.productionQuantity == '1') {
+        proxy.$message.error("自供原料必须同步成本会计生产用量");
+        return;
+      }
+      const queryParams = []
+      queryParams[0] = {
+        id: formItem.value.id,
+        productId: formItem.value.productId,
+        ylStatus: formItem.value.autoMaterialStatus,
+        scStatus: formItem.value.autoMaterialStatus == 1 ? 2 : formItem.value.productionQuantity,
+      }
+      putApprovalDetails(queryParams).then(res => {
+        proxy.$modal.msgSuccess("操作成功");
+        console.log(mainItemInfo.value);
+        openAutoMaterial.value = false
+        getInfo()
+      })
+    }
+  })
+
+}
+function submitQuotation () {
+  proxy.$refs['formItemRef'].validate((valid) => {
+    if (valid) {
+      if (formItem.value.detailedList == '1') {
+        proxy.$message.error("请先确认明细是否已下发成本会计");
+        return;
+      }
+      const queryParams = []
+      queryParams[0] = {
+        id: formItem.value.id,
+        productId: formItem.value.productId,
+        mxStatus: formItem.value.detailedList,
+        processingFee: formItem.value.totalQuotation,
+      }
+      putApprovalDetails(queryParams).then(res => {
+        proxy.$modal.msgSuccess("操作成功");
+        console.log(mainItemInfo.value);
+        openQuotation.value = false
+        getInfo()
+      })
+    }
+  })
 }
 function submitProductionHours () {
   proxy.$refs['formItemRef'].validate((valid) => {
@@ -831,6 +988,121 @@ async function handleTransmit (type) {
         })
       }
     }
+
+    // 测算结果
+    if (userStore.permissions.includes('cost:costresult:mainItemInfo')) {
+      const incompleteCostData = mainItemInfo.value.costEstimationApprovalDetailsList.filter(item =>
+        item.calculationResult == null
+      );
+      console.log(incompleteCostData, '测算结果');
+      if (incompleteCostData.length > 0) {
+        const productNames = incompleteCostData.map((item) => item.productName).join("、");
+        proxy.$message.error(`请检查 【${productNames}】 测算结果,请填写完整`);
+        return;
+      }
+
+      approvalDetailsRef.value?.handleSubmit(type)
+      // setTimeout(() => {
+      //   if (type == 'pass') {
+      //     getInfo();
+      //   }
+      // }, 500);
+    }
+  }
+
+  // 委外
+  if (mainItemInfo.value.costEstimationApprovalDetailsList[0].scene != 2 && mainItemInfo.value.costEstimationApprovalDetailsList[0].subject == 2) {
+    // 加工费 && 原材料报价
+    if (userStore.permissions.includes('cost:outsourcing:mainItemInfo')) {
+      // 原材料报价
+      const allProductChecked = mainItemInfo.value.costEstimationApprovalDetailsList.filter(item => {
+        return item.approvalArray.some(approval => {
+          if (approval.name !== '原材料报价') return false;
+          if (!approval.status1 || approval.status1.trim() === '') {
+            return true;
+          }
+          if (approval.status1 == "0") {
+            return !approval.status2 || approval.status2.trim() === "" || approval.status2 == "1";
+          }
+          return false;
+        });
+      });
+      if (allProductChecked && allProductChecked.length > 0) {
+        const productNames = allProductChecked.map((item) => item.productName).join("、");
+        proxy.$message.error(`请检查 【${productNames}】 是否为自供原料，是否同步成本会计生产用量`);
+        return;
+      }
+      // 加工费
+      const allTotalQuotation = mainItemInfo.value.costEstimationApprovalDetailsList.filter(item => {
+        return item.approvalArray.some(approval => {
+          if (approval.name !== '加工费（含运费）报价') return false;
+          if (!approval.status || approval.status.trim() === '') {
+            return true;
+          }
+          if (approval.status == "1") return true;
+          if (Number(approval.price) * 1 == 0) return true;
+          return false;
+        });
+      });
+      if (allTotalQuotation && allTotalQuotation.length > 0) {
+        const productNames = allTotalQuotation.map((item) => item.productName).join("、");
+        proxy.$message.error(`请检查 【${productNames}】 是否提供加工费，是否同步成本会计明细`);
+        return;
+      }
+      // 内包材
+      const itemChecksInpack = await Promise.all(
+        mainItemInfo.value.costEstimationApprovalDetailsList.map(async (item) => {
+          const response = await listNoPageInpackprice({ approvalDetailsId: item.id });
+          console.log(response.data, Object.keys(response.data).length == 0, '内包材');
+          const isEmpty = Object.keys(response.data).length == 0;
+          return { item, isEmpty };
+        })
+      );
+      console.log(itemChecksInpack, '筛选内包材');
+      // 过滤出内包材为空的项
+      const allInpackPriceEmpty = itemChecksInpack.filter(check => check.isEmpty).map(check => check.item);
+      console.log(allInpackPriceEmpty, '内包材为空的项');
+      if (allInpackPriceEmpty && allInpackPriceEmpty.length > 0) {
+        const productNames = allInpackPriceEmpty.filter((item) => !item.isEmpty).map((item) => item.productName).join("、");
+        proxy.$modal.msgError(`请检查【${productNames}】内包材报价是否提交`);
+        return;
+      }
+      // 外包材
+      const itemOutpackChecks = await Promise.all(
+        mainItemInfo.value.costEstimationApprovalDetailsList.map(async (item) => {
+          const response = await listNoPageOutpackprice({ approvalDetailsId: item.id });
+          console.log(response.data, Object.keys(response.data).length == 0, '外包材');
+          const isEmpty = Object.keys(response.data).length == 0;
+          return { item, isEmpty };
+        })
+      );
+      console.log(itemOutpackChecks, '筛选外包材');
+      // 过滤出外包材为空的项
+      const allOutpackPriceEmpty = itemOutpackChecks.filter(check => check.isEmpty).map(check => check.item);
+      console.log(allOutpackPriceEmpty, '外包材为空的项');
+      if (allOutpackPriceEmpty && allOutpackPriceEmpty.length > 0) {
+        const productNames = allOutpackPriceEmpty.filter((item) => !item.isEmpty).map((item) => item.productName).join("、");
+        proxy.$modal.msgError(`请检查【${productNames}】外包材报价是否提交`);
+        return;
+      }
+      const emptyInPackDef2 = await Promise.all(
+        mainItemInfo.value.costEstimationApprovalDetailsList.map(async item => {
+          const response = await resetPackDef2({ id: item.id })
+          return { ...item, code: response.code }
+        })
+      )
+      const allInpackEmpty = emptyInPackDef2.every(item => item.code == 200);
+      if (!allInpackEmpty) {
+        const productNames = emptyInPackDef2.filter((item) => !item.isEmpty).map((item) => item.productName).join("、");
+        proxy.$modal.msgError(`请检查【${productNames}】包材报价是否提交`);
+        return
+      }
+      approvalDetailsRef.value?.handleSubmit(type)
+    }
+  }
+
+
+  if (mainItemInfo.value.costEstimationApprovalDetailsList[0].scene != 2 && mainItemInfo.value.costEstimationApprovalDetailsList[0].subject != 2) {
     // 配方确认
     if (userStore.permissions.includes('cost:formula:mainItemInfo')) {
       const allProductChecked = mainItemInfo.value.costEstimationApprovalDetailsList.filter(item => {
@@ -841,7 +1113,6 @@ async function handleTransmit (type) {
         });
       });
       console.log(allProductChecked, '确认配方');
-
       if (allProductChecked && allProductChecked.length > 0) {
         const productNames = allProductChecked.map((item) => item.productName).join("、");
         proxy.$message.error(`请检查 【${productNames}】 配方是否确认`);
@@ -910,6 +1181,7 @@ async function handleTransmit (type) {
       if (!allEmpty) {
         const productNames = emptyPackDef2.filter((item) => !item.isEmpty).map((item) => item.productName).join("、");
         proxy.$modal.msgError(`请检查【${productNames}】内包材报价是否提交`);
+        return
       }
       approvalDetailsRef.value?.handleSubmit(type)
       // setTimeout(() => {
@@ -950,6 +1222,7 @@ async function handleTransmit (type) {
       if (!allEmpty) {
         const productNames = emptyPackDef2.filter((item) => !item.isEmpty).map((item) => item.productName).join("、");
         proxy.$modal.msgError(`请检查【${productNames}】外包材报价是否提交`);
+        return
       }
       approvalDetailsRef.value?.handleSubmit(type)
       // setTimeout(() => {
@@ -958,25 +1231,6 @@ async function handleTransmit (type) {
       //   }
       // }, 500);
 
-    }
-    // 测算结果
-    if (userStore.permissions.includes('cost:costresult:mainItemInfo')) {
-      const incompleteCostData = mainItemInfo.value.costEstimationApprovalDetailsList.filter(item =>
-        item.calculationResult == null
-      );
-      console.log(incompleteCostData, '测算结果');
-      if (incompleteCostData.length > 0) {
-        const productNames = incompleteCostData.map((item) => item.productName).join("、");
-        proxy.$message.error(`请检查 【${productNames}】 测算结果,请填写完整`);
-        return;
-      }
-
-      approvalDetailsRef.value?.handleSubmit(type)
-      // setTimeout(() => {
-      //   if (type == 'pass') {
-      //     getInfo();
-      //   }
-      // }, 500);
     }
   }
   // 赵永霞
