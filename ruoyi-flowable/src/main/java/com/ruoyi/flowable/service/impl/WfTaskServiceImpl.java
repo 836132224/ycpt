@@ -169,11 +169,9 @@ public class WfTaskServiceImpl extends FlowServiceFactory implements IWfTaskServ
         taskBo.getVariables().put("uuid", runtimeService.getVariable(taskBo.getProcInsId(), "uuid"));
         taskBo.getVariables().put("field101", runtimeService.getVariable(taskBo.getProcInsId(), "field101"));
         taskBo.getVariables().put("subject", runtimeService.getVariable(taskBo.getProcInsId(), "field105"));
-        if (FlowableStatus.TRANSFERRED.equals(taskBo.getStatus())) {
-            Object variable = runtimeService.getVariable(taskBo.getProcInsId(), "taskId");
-            if (Objects.nonNull(variable)) {
-                taskBo.getVariables().put("taskId", variable.toString());
-            }
+        Object variable = runtimeService.getVariable(taskBo.getProcInsId(), "taskId");
+        if (Objects.nonNull(variable)) {
+            taskBo.getVariables().put("taskId", variable.toString());
         }
     }
 
@@ -193,6 +191,7 @@ public class WfTaskServiceImpl extends FlowServiceFactory implements IWfTaskServ
         Object taskId = taskBo.getVariables().get("taskId");
         if (Objects.nonNull(taskId)) {
             comNode.setId(taskId.toString());
+            runtimeService.setVariable(task.getProcessInstanceId(), "taskId", null);
         }
         comNode.setName(task.getName());
         comNode.setCustomNodeId(task.getTaskDefinitionKey());

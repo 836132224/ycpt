@@ -4606,7 +4606,7 @@ public class CostEstimationApprovalMainServiceImpl extends FlowServiceFactory im
                     if (StringUtils.isEmpty(nodeName)) return;
                     String assignee = getAssignee(map);
                     if ("委外".equals(nodeName)) {
-                        setWwArray(detail, assignee, array, userMap, isAdmin);
+                        setWwArray(detail, assignee, array, userMap);
                     } else {
                         JSONObject jsonObj = new JSONObject();
                         jsonObj.put("name", nodeName);
@@ -4633,7 +4633,7 @@ public class CostEstimationApprovalMainServiceImpl extends FlowServiceFactory im
     /**
      * 构建委外返回审批信息
      */
-    private void setWwArray(CostEstimationApprovalDetails detail, String assignee, JSONArray array, Map<String, String> userMap, boolean isAdmin) {
+    private void setWwArray(CostEstimationApprovalDetails detail, String assignee, JSONArray array, Map<String, String> userMap) {
         Map<String, String> statusMap = getWwProcessStatus(detail);
         String userId = statusMap.get("userId");
         String nickName = userMap.get(assignee);
@@ -4647,33 +4647,28 @@ public class CostEstimationApprovalMainServiceImpl extends FlowServiceFactory im
         jsonObjYcl.put("userName", nickName);
         jsonObjYcl.put("status1", statusMap.get("2"));
         jsonObjYcl.put("status2", statusMap.get("3"));
-        // 只添加当前用户相关的节点或管理员可见的节点
-        if (assignee.contains(TaskUtils.getUserId()) || isAdmin) {
-            array.add(jsonObjYcl);
-        }
+        array.add(jsonObjYcl);
+
         JSONObject jsonObjNb = new JSONObject();
         jsonObjNb.put("name", "外包材报价");
         jsonObjNb.put("userId", assignee);
         jsonObjNb.put("userName", nickName);
-        if (assignee.contains(TaskUtils.getUserId()) || isAdmin) {
-            array.add(jsonObjNb);
-        }
+        array.add(jsonObjNb);
+
         JSONObject jsonObjWb = new JSONObject();
         jsonObjWb.put("name", "内包材报价");
         jsonObjWb.put("userId", assignee);
         jsonObjWb.put("userName", nickName);
-        if (assignee.contains(TaskUtils.getUserId()) || isAdmin) {
-            array.add(jsonObjWb);
-        }
+        array.add(jsonObjWb);
+
         JSONObject jsonObjJgf = new JSONObject();
         jsonObjJgf.put("name", "加工费（含运费）报价");
         jsonObjJgf.put("userId", assignee);
         jsonObjJgf.put("userName", userMap.get(assignee));
         jsonObjJgf.put("status", statusMap.get("4"));
         jsonObjJgf.put("price", statusMap.get("price"));
-        if (assignee.contains(TaskUtils.getUserId()) || isAdmin) {
-            array.add(jsonObjJgf);
-        }
+        array.add(jsonObjJgf);
+
     }
 
     /**

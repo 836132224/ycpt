@@ -159,7 +159,7 @@
         </if>
         <where>main.del_flag = 0 and main.version='1' and main.approval_id is not null and main.approval_id != ''
             <if test="approvalId != null  and approvalId != ''">and main.approval_id = #{approvalId}</if>
-            <if test="approvalNo != null  and approvalNo != ''">and main.approval_no = #{approvalNo}</if>
+            <if test="approvalNo != null  and approvalNo != ''">and main.approval_no like CONCAT('%', #{approvalNo},'%') </if>
             <if test="subject != null  and subject != ''">and main.subject = #{subject}</if>
             <if test="scene != null  and scene != ''">and main.scene = #{scene}</if>
             <if test="hasSecond != null  and hasSecond != ''">and main.has_second = #{hasSecond}</if>

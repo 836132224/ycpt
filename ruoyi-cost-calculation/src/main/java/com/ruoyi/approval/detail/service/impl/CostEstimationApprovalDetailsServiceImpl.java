@@ -668,7 +668,7 @@ public class CostEstimationApprovalDetailsServiceImpl implements ICostEstimation
                     item.setApprovalDetailsId(detail.getId());
                     item.setType("3");
                     String status = detail.getScStatus().toString();
-                    item.setStatus("2".equals(status) ? null : status);
+                    item.setStatus("2".equals(status) ? "1" : status);
                     return item;
                 })
                 .collect(Collectors.toList());
