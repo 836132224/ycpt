@@ -57,7 +57,7 @@
         INFORMATION_SCHEMA.TABLES
         WHERE
         TABLE_SCHEMA = 'price_test'
-        AND TABLE_NAME = 'material_archive';
+        AND (TABLE_NAME = 'material_archive' or TABLE_NAME = 'price_contract_application_son') ;
     </select>
     <select id="getDictTypeList" resultType="com.ruoyi.system.domain.vo.TableVo">
         SELECT

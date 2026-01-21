@@ -71,10 +71,7 @@
           <el-input v-model.trim="form.customerName" placeholder="请输入客户名称" />
         </el-form-item>
         <el-form-item label="渠道" prop="channel">
-          <el-select v-model="form.channel" placeholder="请选择渠道" clearable>
-            <el-option v-for="dict in price_contract_channel" :key="dict.value" :label="dict.label"
-              :value="dict.value"></el-option>
-          </el-select>
+          <el-input v-model.trim="form.channel" placeholder="请输入渠道" />
         </el-form-item>
         <el-form-item label="规则" prop="rule">
           <el-input v-model.trim="form.rule" placeholder="请输入规则" />

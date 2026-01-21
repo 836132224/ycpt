@@ -243,7 +243,15 @@ public class SqlCaptureInterceptor implements Interceptor {
 
             switch (replaceOperator) {
                 case "in":
-                    builder.append(replaceOperator).append(" ('").append(fieldValue).append("')");
+                    String[] values = fieldValue.split(",");
+                    builder.append(replaceOperator).append(" (");
+                    for (int i = 0; i < values.length; i++) {
+                        if (i > 0) {
+                            builder.append(",");
+                        }
+                        builder.append("'").append(values[i].trim()).append("'");
+                    }
+                    builder.append(")");
                     break;
                 case "like":
                     builder.append("like '%").append(fieldValue).append("%'");
@@ -270,7 +278,16 @@ public class SqlCaptureInterceptor implements Interceptor {
             builder.append(" ").append(logic).append(" ").append(priceCalculationDataSourceName).append(tableAlias).append(".dict_value ");
             switch (replaceOperator) {
                 case "in":
-                    builder.append(replaceOperator).append("('").append(fieldValue).append("')");
+                    // builder.append(replaceOperator).append("('").append(fieldValue).append("')");
+                    String[] values = fieldValue.split(",");
+                    builder.append(replaceOperator).append(" (");
+                    for (int i = 0; i < values.length; i++) {
+                        if (i > 0) {
+                            builder.append(",");
+                        }
+                        builder.append("'").append(values[i].trim()).append("'");
+                    }
+                    builder.append(")");
                     break;
                 case "like":
                     builder.append("like '%").append(fieldValue).append("%'");
