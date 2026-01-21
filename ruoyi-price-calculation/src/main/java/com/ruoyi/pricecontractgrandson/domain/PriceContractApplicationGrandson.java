@@ -83,6 +83,9 @@ public class PriceContractApplicationGrandson extends BaseEntity
     @Excel(name = "产品性质", dictType = "price_contract_product_nature")
     private String productNature;
 
+    @Excel(name = "货品类别",readConverterExp = "1=礼盒,2=单品")
+    private String sonDef3;
+
     /** 零售价 */
     @Excel(name = "零售价")
     private BigDecimal retailPrice;
@@ -138,9 +141,6 @@ public class PriceContractApplicationGrandson extends BaseEntity
     @JsonFormat(pattern = "yyyy-MM-dd")
     @Excel(name = "执行结束时间", width = 30, dateFormat = "yyyy-MM-dd")
     private Date effectiveEndTime;
-
-
-
 
 
     /** 申请单位供货价 */
@@ -362,8 +362,6 @@ public class PriceContractApplicationGrandson extends BaseEntity
     /** 业务背景 */
 //    @Excel(name = "业务背景")
     private String businessBackground;
-
-    private String sonDef3;
 
     private String sonDef1;
 

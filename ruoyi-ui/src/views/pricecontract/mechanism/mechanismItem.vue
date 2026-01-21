@@ -365,7 +365,7 @@ const allColumns = [
     formatter: (v) => v
   },
   {
-    label: '机制审批状态', width: '170px', info: 'commentList', prop: 'parent_commentList', visible: { 2: true, 3: true, 1: true },
+    label: '机制审批结果', width: '170px', info: 'commentList', prop: 'parent_commentList', visible: { 2: true, 3: true, 1: true },
     formatter: (v) => v?.length > 0 ? v[v.length - 1]?.split('】')[0].split('【')[1] : ''
   },
   { label: '产品编码', width: '130px', info: 'productCode', prop: 'productCode', visible: { 2: true, 3: true, 1: true }, formatter: (v) => v },
