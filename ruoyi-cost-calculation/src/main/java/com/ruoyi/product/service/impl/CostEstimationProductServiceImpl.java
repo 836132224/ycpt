@@ -128,7 +128,7 @@ public class CostEstimationProductServiceImpl implements ICostEstimationProductS
             costEstimationProduct.setDef4(null);
             costEstimationProduct.setDef5(null);
             //根据产品名称加产品规格带出该品的预估阶段的测算链接
-            if (StringUtils.isEmpty(costEstimationProduct.getParentId()) && !"2".equals(costEstimationProduct.getScene())) {
+            if (StringUtils.isEmpty(costEstimationProduct.getParentId())) {
                 CostEstimationProduct product = new CostEstimationProduct();
                 product.setProductName(costEstimationProduct.getProductName());
                 product.setSpecs(costEstimationProduct.getSpecs());
