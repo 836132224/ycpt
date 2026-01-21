@@ -51,12 +51,15 @@
     <viewPackPrice v-model:packPriceList="packPriceList" v-model:apiName="packPriceList.apiName" ref="packPriceListRef">
     </viewPackPrice>
     <stepItem v-model:stepList="stepList" v-model:stepListOpen="stepListOpen"></stepItem>
+    <stepNewItem v-model:procInsId="stepprocInsId" v-model:stepListOpen="stepListOpenNew" v-model:title="stepItemTitle">
+    </stepNewItem>
   </div>
 </template>
 
 <script setup>
 import viewPackPrice from "../componts/viewPackPrice.vue";
 import stepItem from "../componts/stepItem.vue";
+import stepNewItem from "@/components/StepItem/index.vue";
 import imgLists from "../componts/imgLists.vue";
 import { cbReport, getProcess } from "@/api/cost/index.js";
 import { parseTime } from "@/utils/ruoyi.js";
@@ -69,7 +72,11 @@ const { proxy } = getCurrentInstance();
 const { scene, subject } = proxy.useDict('scene', 'subject');
 const emit = defineEmits(['current-change'])
 const parentId = defineModel('parentId', { type: String, default: null });
+const version = defineModel('version', { type: String, default: 1 });
 const prevListVisible = ref(false)
+const stepListOpenNew = ref(false)
+const stepprocInsId = ref(null)
+const stepItemTitle = ref('成本测算审批流程')
 const prevList = ref([])
 const prevType = ref('view')
 const productList = ref([])
@@ -276,10 +283,17 @@ function handleCurrentChange (val) {
 }
 function handleReport (row) {
   stepListOpen.value = false
-  getProcess({ instanceCode: row.approvalId }).then(res => {
-    stepList.value = res.data
-    stepListOpen.value = true
-  })
+  if (row.version != 1) {
+    stepListOpen.value = false
+    getProcess({ instanceCode: row.approvalId }).then(res => {
+      stepList.value = res.data
+      stepListOpen.value = true
+    })
+  } else {
+    stepprocInsId.value = row.approvalId
+    stepListOpenNew.value = true
+    stepItemTitle.value = '成本测算审批流程'
+  }
 }
 getList()
 </script>

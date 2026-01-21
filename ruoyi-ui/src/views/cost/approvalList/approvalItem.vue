@@ -931,7 +931,7 @@ function handleEditResultPrice (item, index, row) {
     msrpRange: item.msrpRange,
     specs: item.specs,
     productName: item.productName,
-    disabled: (row.userId != userStore.userInfo.userId) || (mainItemInfo.value.flag != '0')
+    disabled: (!row.userId.includes(userStore.userInfo.userId)) || (mainItemInfo.value.flag != '0')
   }
 }
 async function handleTransmit (type) {
