@@ -66,7 +66,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         effective_start_time, effective_end_time, remarks, price_a_evaluation, second_hand_price_sum,
         second_hand_price_evaluation, gross_margin, gross_margin_evaluation, create_by, create_time, update_by,
         update_time, del_flag, def1, def2, def3, def4, def5, def6, def7, def8, def9, def10
-        from price_contract_application_son
+        from price_contract_application_son price_contract_application_son
     </sql>
 
     <select id="selectPriceContractApplicationSonList" parameterType="PriceContractApplicationSon" resultMap="PriceContractApplicationSonResult">
@@ -116,6 +116,9 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="def8 != null  and def8 != ''"> and def8 = #{def8}</if>
             <if test="def9 != null  and def9 != ''"> and def9 = #{def9}</if>
             <if test="def10 != null  and def10 != ''"> and def10 = #{def10}</if>
+
+            <!--实体字段数据范围过滤-->
+            ${params.entityDataScope}
         </where>
     </select>
     
