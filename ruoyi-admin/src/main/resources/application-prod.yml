@@ -145,6 +145,8 @@ app:
     test-url: https://pricetest.xajuzi.com/prod-api/cost/details/getInstance
     xxprod-url: https://yc.xajuzi.com/prod-api/cost/details/getInstanceData
     xxtest-url: https://pricetest.xajuzi.com/prod-api/cost/details/getInstanceData
+    #成本测算跳转测试地址前缀
+    prefix-url: https://yc.xajuzi.com/
 # 数据源配置
 datasource:
     aliases:
