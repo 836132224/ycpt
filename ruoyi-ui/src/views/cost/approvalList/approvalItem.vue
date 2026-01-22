@@ -48,6 +48,11 @@
                     </el-form-item>
                   </el-col>
                 </el-row>
+                     
+              <div style="display: flex;justify-content: flex-end;margin:20px 0;" v-hasPermi="['cost:pmeditbtn:mainItemInfo']" v-if="mainItemInfo.flag == 0">
+                  <el-button type="primary" @click="handleClickmainItem(mainItem)" >编辑</el-button>
+              </div>
+      
                 <!-- <div v-if="mainItem.scene != 2" v-hasPermi="['cost:newyumi:mainItemInfo']"> -->
                 <el-row :gutter="20" v-hasPermi="['cost:newyumi:mainItemInfo']" v-if="mainItem.scene != 2">
                   <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin-bottom: 10px;">
@@ -427,6 +432,148 @@
         <el-button type="primary" @click="submitAutoMaterial">确认</el-button>
       </div>
     </el-dialog>
+    <el-dialog v-model="openProductInfo" title="修改产品信息" :before-close="handleCloseT" append-to-body draggable
+      destroy-on-close width="80%">
+      <el-form :model="productItem" ref="productItemRef" :rules="productItemrules" label-width="145px">
+        <el-row :gutter="20">
+          <el-col :span="12">
+            <el-form-item label="测算场景" prop="scene">
+              <el-select v-model.trim="productItem.scene" placeholder="请选择测算场景" clearable disabled>
+                <el-option v-for="dict in scene" :key="dict.value" :label="dict.label" :value="dict.value"></el-option>
+              </el-select>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="产品名称" prop="productName">
+              <el-input v-model.trim="productItem.productName" placeholder="请输入产品名称" clearable disabled />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="产品简称" prop="productShotName">
+              <el-tooltip class="box-item" effect="customized" content="填写内部约定俗成或市场推广使用的产品简称（例如：胶原棒2.0，大水膜）,非必填"
+                placement="top">
+                <el-input v-model.trim="productItem.productShotName" placeholder="请输入产品简称" clearable />
+              </el-tooltip>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="产品编码" prop="productCode">
+              <el-input v-model.trim="productItem.productCode" placeholder="请输入产品的标准69码" clearable />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="规格" prop="specs">
+              <el-input v-model.trim="productItem.specs" placeholder="请输入规格" clearable disabled />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="计量单位" prop="baseUnit">
+              <el-select v-model.trim="productItem.baseUnit" placeholder="请选择计量单位" clearable disabled>
+                <el-option v-for="dict in baseUnitList" :key="dict.value" :label="dict.label"
+                  :value="dict.value"></el-option>
+              </el-select>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="建议零售价" prop="msrp">
+              <el-tooltip class="box-item" effect="customized" content="如有确定的官方零售价，请填写该价格；如无，则填写最接近的预估零售价。"
+                placement="top">
+                <el-input v-model.trim="productItem.msrp" type="number" placeholder="请输入建议零售价" clearable />
+              </el-tooltip>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="零售价区间" prop="msrpRange">
+              <el-tooltip class="box-item" effect="customized" content="仅在无法确定建议零售价时填写。格式范例：650-700元" placement="top">
+                <el-input v-model.trim="productItem.msrpRange" placeholder="请输入建议零售价区间" clearable />
+              </el-tooltip>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="产品等级" prop="productGrade">
+              <el-tooltip class="box-item" effect="customized" content="根据内部评定标准，选择产品等级：S/A/B" placement="top">
+                <el-input v-model.trim="productItem.productGrade" placeholder="请输入产品等级" clearable />
+              </el-tooltip>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="主控渠道" prop="mainControlChannel">
+              <el-tooltip class="box-item" effect="customized"
+                content="填写该产品核心销售的渠道名称（例如：电商/CSKA/OTC/院线/问壹声/新零售/启原/巨悠/境外）" placement="top">
+                <el-input v-model.trim="productItem.mainControlChannel" placeholder="请输入主控渠道" clearable />
+              </el-tooltip>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12" v-if="productItem.scene == '2'">
+            <el-form-item label="预计C端销售折扣率" prop="def2">
+              <el-input v-model.trim="productItem.def2" placeholder="请输入预计C端销售折扣率" clearable type="number" :min="0"
+                :max="100"
+                @input="productItem.def2 = productItem.def2 > 100 ? 100 : productItem.def2 < 0 ? 0 : productItem.def2">
+                <template #append>
+                  <span>%</span>
+                </template>
+              </el-input>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="预计上市时间" prop="expectedTime">
+              <el-date-picker clearable v-model="productItem.expectedTime" type="date" value-format="YYYY-MM-DD"
+                placeholder="请选择最为可行的产品上市销售日期" style="width: 100%">
+              </el-date-picker>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="生产企业" prop="subject">
+              <el-select v-model.trim="productItem.subject" placeholder="请选择生产企业" clearable disabled>
+                <el-option v-for="dict in subject" :key="dict.value" :label="dict.label"
+                  :value="dict.value"></el-option>
+              </el-select>
+            </el-form-item>
+          </el-col>
+
+          <el-col :span="12">
+            <el-form-item label="产品备注" prop="remark">
+              <el-input v-model.trim="productItem.remark" type="textarea" placeholder="请输入产品备注" clearable
+                maxlength="280" show-word-limit :autosize="{ minRows: 3 }" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="历史测算链接" prop="parentId">
+              <div style="display: flex;align-items: center;">
+                <el-input v-model.trim="productItem.parentId" clearable style="margin-right: 10px;" disabled/>
+                <el-tooltip class="box-item" effect="customized" content="请仔细选择同SKU测算链接，若选错，影响后续成本测算，存在测算流程被退回风险，须谨慎选择！"
+                  placement="top">
+                  <el-button type="primary" @click="openLink">历史测算链接</el-button>
+                </el-tooltip>
+              </div>
+            </el-form-item>
+          </el-col>
+        </el-row>
+
+        <el-form-item label="包装结构图" prop="costEstimationProductFileList">
+          <div style="display: flex;flex-direction: column;">
+            <el-upload :action="upload.url" accept=".doc,.docx,.xlsx,.xls,.jpg,.jpeg,.png,.pdf" :auto-upload="true"
+              :on-progress="handleFileUploadProgress" :on-success="handleFileSuccess" ref="uploadRef"
+              :on-error="handleFileError" :headers="upload.headers" :show-file-list="false">
+              <el-button type="primary" :loading="upload.isUploading">请上传产品包装设计图</el-button>
+              <template #tip>
+                <div class="el-upload__tip text-red">
+                  仅支持上传文件后缀为.doc,.docx,.xlsx,.xls,.jpg,.jpeg,.png,.pdf格式文件
+                </div>
+              </template>
+            </el-upload>
+            <div style="max-height: 15vh;overflow-y: scroll;width: 100%;">
+              <imgLists v-model:fileList="productItem.costEstimationProductFileList"
+                v-if="productItem.costEstimationProductFileList.length > 0">
+              </imgLists>
+            </div>
+          </div>
+        </el-form-item>
+      </el-form>
+      <div style="text-align: right">
+        <el-button type="primary" @click="submitProuduct">确认</el-button>
+      </div>
+    </el-dialog>
     <el-dialog v-model="openQuotation" title="加工费报价" :before-close="handleCloseT" append-to-body draggable
       destroy-on-close width="50%">
       <el-form :model="formItem" ref="formItemRef" :rules="rules">
@@ -438,7 +585,7 @@
         </el-form-item>
         <el-form-item label="加工费(含运费)总报价" prop="totalQuotation">
           <el-input v-model="formItem.totalQuotation" type="number" placeholder="请输入加工费(含运费)总报价" :min="0" />
-        </el-form-item>
+        </el-form-item> 
       </el-form>
       <div style="text-align: right">
         <el-button type="primary" @click="submitQuotation">确认</el-button>
@@ -452,6 +599,14 @@
       @addQuote="handleAddPackPrice" ref="packPriceListRef">
     </packPriceListVue>
     <addPrice v-model:resultpriceInfo="resultpriceInfo" @submit="submitForm" ref="addPriceListRef" />
+    <el-dialog title="历史测算链接关联列表" v-model="openLinkdialog" width="90%" append-to-body draggable destroy-on-close>
+      <reportFormsCompents ref="reportFormsRef" @current-change="handleCurrentLinkChange">
+      </reportFormsCompents>
+      <div style="margin-top: 10px;text-align: right;">
+        <el-button type="primary" @click="confirmLinkBtn">确认</el-button>
+        <el-button @click="openLinkdialog = false">取 消</el-button>
+      </div>
+    </el-dialog>
   </div>
 </template>
 <script setup name="ApportionItem">
@@ -461,15 +616,18 @@ import useUserStore from '@/store/modules/user'
 import ApprovalDetails from "@/components/ApprovalDetails/index.vue";
 import viewProduct from "../componts/viewProduct.vue";
 import packPriceListVue from "../componts/packPriceList.vue";
+import reportFormsCompents from "../componts/reportForm.vue";
 import { checkRole } from "@/utils/permission.js";
 import { getApprovalDetail, getHistoricalCostNoPage, yumiApproval, zyxApproval, putApprovalDetails, getFlowableDetail, addBatchResultPrice, editBatchResultPrice } from "@/api/cost/historical.js";
-import { resetPackDef2 } from "@/api/cost/index.js";
+import { resetPackDef2,getBipDW } from "@/api/cost/index.js";
+import {  updateProduct } from "@/api/cost/product";
 import { getMaxdef1, POSTBatchInpackprice, listNoPageInpackprice } from "@/api/cost/inpackprice";
 import { getOutMaxdef1, POSTBatchOutpackprice, listNoPageOutpackprice } from "@/api/cost/outpackprice";
 import imgLists from "../componts/imgLists.vue";
 import addPrice from "../componts/addPriceResult.vue";
 import { parseTime } from "@/utils/ruoyi.js";
 import { computed } from 'vue';
+import { getToken } from "@/utils/auth";
 const { proxy } = getCurrentInstance();
 const { scene, subject } = proxy.useDict("scene", "subject");
 
@@ -478,6 +636,8 @@ const userStore = useUserStore();
 const route = useRoute();
 const approvalDetailsRef = ref(null);
 const mainItemFormRef = ref(null)
+const openProductInfo = ref(false)
+const baseUnitList = ref([])
 const loading = ref(true);
 const loadingTable = ref(true);
 const loadingSubmit = ref(false);
@@ -492,6 +652,7 @@ const rejectVisible = ref(false);
 const parentId = ref(null);
 const parentIdopen = ref(false);
 const isClick = ref(true);
+const saveLoading = ref(false);
 const grossmarginruleList = ref([]);
 const isTrue = ref(true);
 const hasSure = ref(null)
@@ -503,6 +664,9 @@ const mainItemInfo = ref({
   approvalStatus: "",
   costEstimationApprovalDetailsList: [],
 });
+const uploadLoading = ref(false)
+const parentIdLink = ref(null)
+const productItem = ref({})
 const openFormula = ref(false)
 const openProductionHours = ref(false)
 const openAutoMaterial = ref(false)
@@ -529,6 +693,20 @@ const formColumns = ref([
   { label: "是否首次测算", prop: "hasSecond", formatter: (v) => (v == 1 ? "否" : "是"), },
   { label: "审批状态", prop: "approvalStatus", formatter: (v) => approvalStatusList.value.find((item) => item.value == v)?.label, fontCol: (v) => approvalStatusList.value.find((item) => item.value == v)?.color, },
 ]);
+const upload = reactive({
+  // 是否显示弹出层（用户导入）
+  open: false,
+  // 弹出层标题（用户导入）
+  title: "",
+  // 是否禁用上传
+  isUploading: false,
+  // 是否更新已经存在的用户数据
+  updateSupport: 0,
+  // 设置上传的请求头部
+  headers: { Authorization: "Bearer " + getToken() },
+  // 上传的地址
+  url: import.meta.env.VITE_APP_BASE_API + "/common/upload"
+});
 const selection = ref(null);
 const currentIndex = ref(null);
 const currentInfoIndex = ref(null);
@@ -542,6 +720,7 @@ const resultpriceInfo = ref({
   specs: null,
   productName: null,
 });
+const openLinkdialog = ref(false)
 const priceRoles = ['pm', 'pm_leader', 'product_leader', 'yumi', 'sj_cost_result', 'cost_result', 'admin', 'systemManager'] // 零售价
 const listColumns = ref([
   { label: "产品名称", prop: "productName", formatter: (v) => v, },
@@ -584,6 +763,51 @@ const validateRoi = (rule, value, callback) => {
     callback()
   }
 }
+const validateRoiP = (rule, value, callback) => {
+  const regex = /^(?:\d+(?:\.\d{1,2})?)?$/; // 正则表达式，匹配整数或两位小数
+  if (value) {
+    if (!regex.test(value)) {
+      callback(new Error('只能输入数字格式，小数保留2位'));
+    } else {
+      callback()
+    }
+  } else {
+    callback()
+  }
+}
+const validateSalesRate = (rule, value, callback) => {
+  const regex = /^[0-9]+(?:\.[0-9]{1,2})?$/; // 正则表达式，匹配整数或两位小数
+  if (value > 0) {
+    callback()
+  } else {
+    callback(new Error('预计C端销售折扣率必须大于0'));
+  }
+}
+const validateMsrpVal = (rule, value, callback) => {
+  console.log(value, productItem.value.msrpRange);
+  if (!productItem.value.msrpRange && !value) {
+    callback(new Error('建议零售价和零售价区间任填一项'))
+  } else {
+    const regex = /^(?:\d+(?:\.\d{1,2})?)?$/
+    if (!regex.test(value)) {
+      if (productItem.value.msrpRange) {
+        callback()
+      } else {
+        callback(new Error('只能输入数字格式，小数保留2位'));
+      }
+    } else {
+      callback()
+    }
+  }
+}
+const validateVal = (rule, value, callback) => {
+  console.log(value, productItem.value.msrp);
+  if (!productItem.value.msrp && !value) {
+    callback(new Error('建议零售价和零售价区间任填一项'));
+  } else {
+    callback()
+  }
+}
 const rules = reactive({
   recipeStatus: [{ required: true, message: '请选择是否确认配方', trigger: ['change'] }],
   recipeReason: [{ required: true, message: '请输入配方未确认原因', trigger: ['blur'] }],
@@ -592,6 +816,45 @@ const rules = reactive({
   productionQuantity: [{ required: true, message: '请确认生产用量是否同步成本会计', trigger: ['blur'] }],
   detailedList: [{ required: true, message: '请确认明细是否已下发成本会计', trigger: ['change', 'blur'] }],
   totalQuotation: [{ required: true, message: '请输入总报价', trigger: ['blur'] }, { validator: validateRoi, trigger: ['blur'] }],
+})
+const productItemrules = reactive({
+  createTime: [
+    { required: true, message: "创建时间不能为空", trigger: "blur" }
+  ],
+  productName: [
+    { required: true, message: "产品名称不能为空", trigger: "blur" }
+  ],
+  specs: [
+    { required: true, message: "规格不能为空", trigger: "blur" }
+  ],
+  baseUnit: [
+    { required: true, message: "计量单位不能为空", trigger: "blur" }
+  ],
+  mainControlChannel: [
+    { required: true, message: "主控渠道不能为空", trigger: "blur" }
+  ],
+  subject: [
+    { required: true, message: "生产企业不能为空", trigger: "change" }
+  ],
+  msrp: [
+    { validator: validateMsrpVal, trigger: 'blur' }
+  ],
+  msrpRange: [
+    { validator: validateVal, trigger: 'blur' }
+  ],
+  estimatedCost: [
+    { validator: validateRoiP, trigger: 'blur' }
+  ],
+  def2: [
+    { required: true, message: "预计C端销售折扣率不能为空", trigger: "blur" },
+    { validator: validateSalesRate, trigger: 'blur' }
+  ],
+  // costEstimationProductFileList: [
+  //   { required: true, message: "包装结构图不能为空", trigger: "change" }
+  // ],
+  scene: [
+    { required: true, message: "测算场景不能为空", trigger: "change" }
+  ]
 })
 // 监听列表变化，初始化计算字段
 // watch(() => mainItemInfo.value.costEstimationApprovalDetailsList, (newList) => {
@@ -666,6 +929,7 @@ function handleCloseT () {
   openFormula.value = false
   openAutoMaterial.value = false
   openQuotation.value = false
+  openProductInfo.value = false
   resetFormItem()
 }
 function resetFormItem () {
@@ -1426,6 +1690,95 @@ function submitForm (formval) {
     })
   }
 }
+function handleClickmainItem (item) {
+  console.log(item);
+  openProductInfo.value = true
+  productItem.value ={
+        id: item.id,
+    productCode: item.productCode,
+    productShotName: item.productShotName,
+    productName: item.productName,
+    specs: item.specs,
+    msrp: item.msrp,
+    productGrade: item.productGrade,
+    mainControlChannel: item.mainControlChannel,
+    expectedTime: item.expectedTime,
+    estimatedCost: item.estimatedCost,
+    subject: item.subject,
+    scene: item.scene,
+    approveStatus: item.approveStatus,
+    parentId: item.parentId,
+    remark: item.remark,
+    baseUnit: item.baseUnit,
+    costEstimationProductFileList:item.costEstimationProductFileList.map(src=>src)
+  }
+
+
+
+
+
+
+}
+function submitProuduct () {
+        saveLoading.value = true
+  proxy.$refs["productItemRef"].validate(valid => {
+    if (valid) {
+         productItem.value.def2 = Number(productItem.value.def2 / 100 || 0).toFixed(2)
+       updateProduct(productItem.value).then(response => {
+          proxy.$modal.msgSuccess("修改成功");
+      openProductInfo.value = false
+        }).finally(() => {
+          saveLoading.value = false
+        })
+    } else {
+      proxy.$modal.msgError("请填写完整信息");
+    }
+  })
+}
+
+function confirmLinkBtn () {
+  openLinkdialog.value = false
+  productItem.value.parentId = parentIdLink.value
+}
+function handleCurrentLinkChange (val) {
+  parentIdLink.value = val.productId
+}
+const handleFileUploadProgress = (event, file, fileList) => {
+  upload.isUploading = true;
+  uploadLoading.value = true;
+};
+function handleFileError (error, uploadFile, uploadFiles) {
+  proxy.$modal.msgError(error.msg);
+  upload.isUploading = false;
+  uploadLoading.value = false;
+}
+/** 文件上传成功处理 */
+const handleFileSuccess = (response, file, fileList) => {
+  if (response.code == 200) {
+    let obj = {}
+    obj.fileSuffix = response.fileSuffix;
+    obj.fileType = response.fileType;
+    obj.filePath = response.url;
+    productItem.value.costEstimationProductFileList.push(obj);
+    upload.isUploading = false;
+    uploadLoading.value = false;
+  } else {
+    proxy.$modal.msgError('暂不支持此文件格式');
+  }
+};
+function openLink () {
+  openLinkdialog.value = true
+}
+async function getBipDWList () {
+  const res = await getBipDW()
+  baseUnitList.value = res.data.map(res => {
+    return {
+      label: res.name,
+      value: res.name
+    }
+  })
+}
+getBipDWList()
 getInfo();
 </script>
 <style scoped lang="scss">
@@ -1486,5 +1839,9 @@ getInfo();
 
 .red {
   color: #ce1414;
+}
+
+.el-col-12 {
+  margin: 10px 0;
 }
 </style>

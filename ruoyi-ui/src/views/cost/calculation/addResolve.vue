@@ -385,6 +385,11 @@ const handleFileUploadProgress = (event, file, fileList) => {
   upload.isUploading = true;
   uploadLoading.value = true;
 };
+function handleFileError (error, uploadFile, uploadFiles) {
+  proxy.$modal.msgError(error.msg);
+  upload.isUploading = false;
+  uploadLoading.value = false;
+}
 /** 文件上传成功处理 */
 const handleFileSuccess = (response, file, fileList) => {
   if (response.code == 200) {
@@ -430,11 +435,7 @@ function resetQuery () {
   proxy.resetForm("queryRef");
   handleQuery();
 }
-function handleFileError (error, uploadFile, uploadFiles) {
-  proxy.$modal.msgError(error.msg);
-  upload.isUploading = false;
-  uploadLoading.value = false;
-}
+
 async function getBipDWList () {
   const res = await getBipDW()
   baseUnitList.value = res.data.map(res => {

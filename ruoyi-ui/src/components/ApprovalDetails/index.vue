@@ -112,11 +112,21 @@
       </div>
     </el-dialog>
     <el-dialog title="退回节点" v-model="openReturnDialog" width="80%" append-to-body draggable destroy-on-close>
-      <el-form ref="taskFormRef" :model="approvalForm" label-width="80px">
+      <el-form ref="taskFormRef" :model="approvalForm" label-width="155px">
         <el-form-item label="退回节点" prop="targetKey">
           <el-radio-group v-model="approvalForm.targetKey">
             <el-radio v-for="item in returnTaskList" :key="item.id" :value="item.id">
               {{ item.name }}-{{ item.attributes.text[0].value }}
+            </el-radio>
+          </el-radio-group>
+        </el-form-item>
+               <el-form-item label="是否跳过中间审批节点" prop="returnType">
+          <el-radio-group v-model="approvalForm.returnType">
+                <el-radio value="1">
+             是
+            </el-radio>
+            <el-radio value="0">
+             否
             </el-radio>
           </el-radio-group>
         </el-form-item>
@@ -319,8 +329,11 @@ function confirmReturnBtn () {
     procInsId: approvalForm.value.procInsId,
     targetKey: approvalForm.value.targetKey,
     taskId: approvalForm.value.taskId,
-    vars: approvalForm.value.vars
+    vars: approvalForm.value.vars,
+    returnType: approvalForm.value.returnType
   }
+  console.log(queryParams);
+  
   returnForm(queryParams).then(res => {
     proxy.$message.success(res.msg);
     reset()
@@ -369,9 +382,10 @@ function handleReturn () {
   }
   console.log(queryParams);
   returnList(queryParams).then(res => {
-    returnTaskList.value = res.data.filter(item => item.name != '表单提交');
+    // .filter(item => item.name != '表单提交');
+    returnTaskList.value = res.data
     console.log(returnTaskList.value);
-
+    approvalForm.value.returnType = '0'
     // taskForm.values = null;
     if (returnTaskList.value.length > 0) openReturnDialog.value = true;
     else proxy.$message.warning('当前节点无退回节点')
