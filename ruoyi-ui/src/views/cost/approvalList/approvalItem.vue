@@ -198,7 +198,7 @@
                     </el-form-item>
                   </el-col>
                 </el-row>
-                <el-row :gutter="20" v-hasPermi="['cost:viewCalcDate:mainItemInfo']">
+                <el-row :gutter="20" v-hasPermi="['cost:viewCalcDate:mainItemInfo']" v-if="mainItem.scene == 2">
                   <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin-bottom: 10px;">
                     <el-form-item label="预估成本(开发阶段)" prop="def5">
                       <div class="form-content">
