@@ -39,6 +39,7 @@ import com.ruoyi.product.service.ICostEstimationProductService;
 import com.ruoyi.system.service.ISysUserService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
@@ -93,6 +94,9 @@ public class CostEstimationApprovalMainController extends BaseController {
 
     @Autowired
     private RedisCache redisCache;
+
+    @Value("${app.prefix-url}")
+    private String prefixUrl;
     /**
      * 获取首页数据详情
      */
@@ -442,7 +446,7 @@ public class CostEstimationApprovalMainController extends BaseController {
                     "https://applink.feishu.cn/client/web_url/open?app_id=" + config.getAppId() + "&url=%s",
                     URLEncoder.encode(
                             String.format(
-                                    "https://pricetest.xajuzi.com/cost/approval-item/approval/%s",
+                                    prefixUrl + "cost/approval-item/approval/%s",
                                     approvalNo
                             ),
                             StandardCharsets.UTF_8.toString()

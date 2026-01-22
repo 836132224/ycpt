@@ -66,4 +66,9 @@ public class WfTaskBo {
      * // 状态(PENDING/APPROVED/REJECTED/TRANSFERRED)
      */
     private String status;
+
+    /**
+     * 退回类型0默认，1退回节点审批完直接到退回节点
+     */
+    private String returnType;
 }

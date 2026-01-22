@@ -74,6 +74,7 @@ import org.flowable.bpmn.model.UserTask;
 import org.flowable.common.engine.api.io.InputStreamProvider;
 import org.flowable.task.api.Task;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.*;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
@@ -189,6 +190,9 @@ public class CostEstimationApprovalMainServiceImpl extends FlowServiceFactory im
 
     // 缓存流程节点信息，避免重复解析BPMN
     private final Map<String, List<Map<String, String>>> processNodeCache = new ConcurrentHashMap<>();
+
+    @Value("${app.prefix-url}")
+    private String prefixUrl;
 
     /**
      * 查询成本测算审批主
@@ -2008,7 +2012,7 @@ public class CostEstimationApprovalMainServiceImpl extends FlowServiceFactory im
                     "https://applink.feishu.cn/client/web_url/open?app_id=" + appId + "&url=%s",
                     URLEncoder.encode(
                             String.format(
-                                    "https://pricetest.xajuzi.com/cost/approval-item/approval/%s",
+                                    prefixUrl + "cost/approval-item/approval/%s",
                                     approvalNo
                             ),
                             StandardCharsets.UTF_8.toString()
@@ -4637,8 +4641,12 @@ public class CostEstimationApprovalMainServiceImpl extends FlowServiceFactory im
     private void setWwArray(CostEstimationApprovalDetails detail, String assignee, JSONArray array, Map<String, String> userMap) {
         Map<String, String> statusMap = getWwProcessStatus(detail);
         String userId = statusMap.get("userId");
-        String nickName = userMap.get(assignee);
-        if (StringUtils.isNotEmpty(userId) && !assignee.equals(userId)) {
+        StringJoiner joiner = new StringJoiner(",");
+        for (String id : assignee.split(",")) {
+            joiner.add(userMap.get(id));
+        }
+        String nickName = joiner.toString();
+        if (StringUtils.isNotEmpty(userId) && !assignee.contains(userId)) {
             assignee = assignee + "," + userId;
             nickName = nickName + "," + statusMap.get("nickName");
         }
@@ -4665,7 +4673,7 @@ public class CostEstimationApprovalMainServiceImpl extends FlowServiceFactory im
         JSONObject jsonObjJgf = new JSONObject();
         jsonObjJgf.put("name", "加工费（含运费）报价");
         jsonObjJgf.put("userId", assignee);
-        jsonObjJgf.put("userName", userMap.get(assignee));
+        jsonObjJgf.put("userName", nickName);
         jsonObjJgf.put("status", statusMap.get("4"));
         jsonObjJgf.put("price", statusMap.get("price"));
         array.add(jsonObjJgf);

@@ -2,7 +2,6 @@ package com.ruoyi.flowable.service.impl;
 
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.collection.CollectionUtil;
-import cn.hutool.core.convert.Convert;
 import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
@@ -10,6 +9,7 @@ import com.ruoyi.common.constant.FlowableStatus;
 import com.ruoyi.common.core.domain.entity.SysRole;
 import com.ruoyi.common.core.domain.entity.SysUser;
 import com.ruoyi.common.core.redis.RedisCache;
+import com.ruoyi.common.core.text.Convert;
 import com.ruoyi.common.exception.ServiceException;
 import com.ruoyi.common.flowable.dto.InstanceDTO;
 import com.ruoyi.common.flowable.utils.FeishulApprovalUtil;
@@ -119,26 +119,40 @@ public class WfTaskServiceImpl extends FlowServiceFactory implements IWfTaskServ
             taskService.addComment(taskBo.getTaskId(), taskBo.getProcInsId(), FlowComment.NORMAL.getType(), taskBo.getComment());
             // 设置当前用户为任务处理人
             taskService.setAssignee(taskBo.getTaskId(), TaskUtils.getUserId());
-
-            // 检查是否有流程变量需要传递
-            if (ObjectUtil.isNotEmpty(taskBo.getVariables())) {
-                // 获取模型信息，判断是否使用本地作用域
-                String localScopeValue = ModelUtils.getUserTaskAttributeValue(bpmnModel, task.getTaskDefinitionKey(), ProcessConstants.PROCESS_FORM_LOCAL_SCOPE);
-                boolean localScope = Convert.toBool(localScopeValue, false);
-                // 使用流程变量完成任务，根据localScope参数决定变量作用域
-                taskService.complete(taskBo.getTaskId(), taskBo.getVariables(), localScope);
+            Boolean rollbackFlag = (Boolean) runtimeService.getVariable(taskBo.getProcInsId(), "rollbackFlag");
+            if (rollbackFlag != null && rollbackFlag) {
+                String sourceActivityId = (String) runtimeService.getVariable(taskBo.getProcInsId(), "rollbackSourceActivityId");
+                String targetActivityId = (String) runtimeService.getVariable(taskBo.getProcInsId(), "rollbackTargetActivityId");
+                // 跳回源节点
+                runtimeService.createChangeActivityStateBuilder()
+                        .processInstanceId(taskBo.getProcInsId())
+                        .moveActivityIdTo(targetActivityId, sourceActivityId).changeState();
+                // 清除变量
+                runtimeService.removeVariable(taskBo.getProcInsId(), "rollbackFlag");
+                runtimeService.removeVariable(taskBo.getProcInsId(), "rollbackSourceActivityId");
             } else {
-                // 直接完成任务，不传递变量
-                taskService.complete(taskBo.getTaskId());
+                // 检查是否有流程变量需要传递
+                if (ObjectUtil.isNotEmpty(taskBo.getVariables())) {
+                    // 获取模型信息，判断是否使用本地作用域
+                    String localScopeValue = ModelUtils.getUserTaskAttributeValue(bpmnModel, task.getTaskDefinitionKey(), ProcessConstants.PROCESS_FORM_LOCAL_SCOPE);
+                    boolean localScope = Convert.toBool(localScopeValue, false);
+                    // 使用流程变量完成任务，根据localScope参数决定变量作用域
+                    taskService.complete(taskBo.getTaskId(), taskBo.getVariables(), localScope);
+                } else {
+                    // 直接完成任务，不传递变量
+                    taskService.complete(taskBo.getTaskId());
+                }
             }
+
         }
+
         //添加任务监听器配置的抄送人员，可以根据预留字段及不同条件添加抄送人员
         StringJoiner joinUser = new StringJoiner(",");
         String copyUserIds = taskBo.getCopyUserIds();
         if (StringUtils.isNotBlank(copyUserIds) && !"null".equals(copyUserIds)) {
             joinUser.add(taskBo.getCopyUserIds());
         }
-        String ccUser = handleCcDataByTask(task,taskBo);
+        String ccUser = handleCcDataByTask(task, taskBo);
         if (StringUtils.isNotBlank(ccUser)) {
             joinUser.add(ccUser);
         }
@@ -494,6 +508,15 @@ public class WfTaskServiceImpl extends FlowServiceFactory implements IWfTaskServ
             handleParallelGatewayRollback(task, bo.getTargetKey(), bpmnModel);
         }
 
+        if ("1".equals(bo.getReturnType())) {
+            // 记录退回的源节点信息
+            Map<String, Object> variables = new HashMap<>();
+            variables.put("rollbackSourceTaskId", task.getId());
+            variables.put("rollbackSourceActivityId", task.getTaskDefinitionKey());
+            variables.put("rollbackTargetActivityId", bo.getTargetKey());
+            variables.put("rollbackFlag", true);
+            runtimeService.setVariables(task.getProcessInstanceId(), variables);
+        }
         //执行标准退回操作
         moveTaskToTargetNode(bo, bpmnModel);
 
@@ -730,7 +753,7 @@ public class WfTaskServiceImpl extends FlowServiceFactory implements IWfTaskServ
             }
 
             log.info("找到{}个可退回节点", elementList.size());
-            return elementList;
+                return elementList;
 
         } catch (ServiceException e) {
             log.error("查询可退回节点业务异常", e);
