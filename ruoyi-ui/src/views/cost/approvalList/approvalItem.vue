@@ -48,8 +48,7 @@
                     </el-form-item>
                   </el-col>
                 </el-row>
-                     <!-- v-if="mainItemInfo.flag == 0" -->
-              <div style="display: flex;justify-content: flex-end;margin:20px 0;" v-hasPermi="['cost:pmeditbtn:mainItemInfo']" >
+              <div style="display: flex;justify-content: flex-end;margin:20px 0;" v-hasPermi="['cost:pmeditbtn:mainItemInfo']" v-if="mainItemInfo.flag == 0">
                   <el-button type="primary" @click="handleClickmainItem(mainItem)" >编辑</el-button>
               </div>
       
@@ -628,6 +627,7 @@ import addPrice from "../componts/addPriceResult.vue";
 import { parseTime } from "@/utils/ruoyi.js";
 import { computed } from 'vue';
 import { getToken } from "@/utils/auth";
+import { get } from 'vant/lib/utils';
 const { proxy } = getCurrentInstance();
 const { scene, subject } = proxy.useDict("scene", "subject");
 
@@ -1724,12 +1724,14 @@ function submitProuduct () {
   proxy.$refs["productItemRef"].validate(valid => {
     if (valid) {
          productItem.value.def2 = Number(productItem.value.def2 / 100 || 0).toFixed(2)
-       updateProduct(productItem.value).then(response => {
-          proxy.$modal.msgSuccess("修改成功");
-      openProductInfo.value = false
-        }).finally(() => {
-          saveLoading.value = false
-        })
+const queryParams = []
+queryParams[0]=productItem.value
+         putApprovalDetails(queryParams).then(res => {
+        proxy.$modal.msgSuccess("操作成功");
+        console.log(mainItemInfo.value);
+        openProductInfo.value = false
+        getInfo()
+      })
     } else {
       proxy.$modal.msgError("请填写完整信息");
     }
