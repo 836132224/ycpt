@@ -2206,7 +2206,7 @@ public class PriceContractApplicationMainController extends BaseController {
                     Object appliedSupplyPrice1 = son.getParams().get("appliedSupplyPrice");
 
                     if(appliedSupplyPrice1 == null){
-                      throw new RuntimeException("货品类型为礼盒的机制申请供货价不能为空");
+                      throw new RuntimeException("货品类型为礼盒的机制,申请供货价不能为空!");
                     }
 
                     BigDecimal appliedSupplyPrice2  =  BigDecimal.valueOf(Double.parseDouble(appliedSupplyPrice1.toString()));

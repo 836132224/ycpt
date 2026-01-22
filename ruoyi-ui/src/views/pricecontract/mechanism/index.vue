@@ -714,6 +714,9 @@ function getInfo (id, handleType) {
       mechanismList.value = res.rows[0].priceContractApplicationSons.map(item => {
         return {
           ...item,
+          params: {
+            appliedSupplyPrice: item.appliedSupplyPrice,
+          },
           uniqueId: item.id
         }
       })
