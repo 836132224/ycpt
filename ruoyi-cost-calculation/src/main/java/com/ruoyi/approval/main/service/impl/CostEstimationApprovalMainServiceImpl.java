@@ -4511,7 +4511,7 @@ public class CostEstimationApprovalMainServiceImpl extends FlowServiceFactory im
                         .ifPresent(approvalDetail -> setCostFields(approvalDetail, detail));
             }
             // 设置流程节点信息
-            setProcessNodeInfo(detail, currentUserId, isAdmin, userMap);
+            setProcessNodeInfo(main.getApprovalId(),detail, currentUserId, isAdmin, userMap);
         });
 
         // 填充文件附件
@@ -4595,16 +4595,17 @@ public class CostEstimationApprovalMainServiceImpl extends FlowServiceFactory im
     /**
      * 设置流程节点信息
      */
-    private void setProcessNodeInfo(CostEstimationApprovalDetails detail, String currentUserId, boolean isAdmin, Map<String, String> userMap) {
+    private void setProcessNodeInfo(String approvalId,CostEstimationApprovalDetails detail, String currentUserId, boolean isAdmin, Map<String, String> userMap) {
         List<Map<String, String>> processList = getProcessNodeList();
         JSONArray array = new JSONArray();
 
         processList.stream()
-                .filter(map -> StringUtils.isNotBlank(getAssignee(map)))
+                .filter(map -> StringUtils.isNotBlank(getAssignee(map,approvalId)))
                 .forEach(map -> {
                     String nodeName = getNodeName(detail.getSubject(), map.get("taskId"));
                     if (StringUtils.isEmpty(nodeName)) return;
-                    String assignee = getAssignee(map);
+                    String assignee = getAssignee(map,approvalId);
+
                     if ("委外".equals(nodeName)) {
                         setWwArray(detail, assignee, array, userMap);
                     } else {
@@ -4620,7 +4621,7 @@ public class CostEstimationApprovalMainServiceImpl extends FlowServiceFactory im
                         }
                         jsonObj.put("userName", joiner.toString());
                         // 只添加当前用户相关的节点或管理员可见的节点
-                        if (getAssignee(map).contains(currentUserId) || isAdmin) {
+                        if (assignee.contains(currentUserId) || isAdmin) {
                             array.add(jsonObj);
                         }
                     }
@@ -4674,9 +4675,18 @@ public class CostEstimationApprovalMainServiceImpl extends FlowServiceFactory im
     /**
      * 获取处理人信息
      */
-    private String getAssignee(Map<String, String> map) {
+    private String getAssignee(Map<String, String> map,String approvalId) {
+        Set<String> userId = historyService.createHistoricTaskInstanceQuery().processInstanceId(approvalId)
+                .taskDefinitionKey(map.get("taskId")).list().stream()
+                .map(task -> task.getAssignee()).collect(Collectors.toSet());
         String assignee = map.get("assignee");
-        return "${assignee}".equals(assignee) || StringUtils.isEmpty(assignee) ? map.get("candidateUsers") : assignee;
+        String ids = "${assignee}".equals(assignee) || StringUtils.isEmpty(assignee) ? map.get("candidateUsers") : assignee;
+        for (String id : ids.split(",")) {
+            if (!userId.contains(id)){
+                userId.add(id);
+            }
+        }
+        return String.join(",",userId);
     }
 
     /**
