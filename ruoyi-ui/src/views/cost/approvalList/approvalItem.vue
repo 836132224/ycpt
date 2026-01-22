@@ -48,8 +48,8 @@
                     </el-form-item>
                   </el-col>
                 </el-row>
-                     
-              <div style="display: flex;justify-content: flex-end;margin:20px 0;" v-hasPermi="['cost:pmeditbtn:mainItemInfo']" v-if="mainItemInfo.flag == 0">
+                     <!-- v-if="mainItemInfo.flag == 0" -->
+              <div style="display: flex;justify-content: flex-end;margin:20px 0;" v-hasPermi="['cost:pmeditbtn:mainItemInfo']" >
                   <el-button type="primary" @click="handleClickmainItem(mainItem)" >编辑</el-button>
               </div>
       
