@@ -1123,6 +1123,8 @@ public class WfTaskServiceImpl extends FlowServiceFactory implements IWfTaskServ
             if (isNextApproverProcessed(task)) {
                 throw new ServiceException("下一审批人已处理，无法撤回");
             }
+
+            taskService.addComment(task.getId(), task.getProcessInstanceId(), FlowComment.REVOKE.getType(),"流程被发起人撤回");
             //执行撤回，删除任务
             runtimeService.deleteProcessInstance(task.getProcessInstanceId(),"审批撤回");
 
@@ -1138,6 +1140,7 @@ public class WfTaskServiceImpl extends FlowServiceFactory implements IWfTaskServ
             throw new ServiceException("流程撤回失败: " + e.getMessage());
         }
     }
+
 
     /**
      * 检查用户是否为流程发起人

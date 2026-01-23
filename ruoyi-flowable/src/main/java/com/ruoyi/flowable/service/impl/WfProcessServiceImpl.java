@@ -1,6 +1,7 @@
 package com.ruoyi.flowable.service.impl;
 
 import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.core.convert.Convert;
 import cn.hutool.core.date.BetweenFormatter;
 import cn.hutool.core.date.DateUtil;
@@ -1105,6 +1106,7 @@ public class WfProcessServiceImpl extends FlowServiceFactory implements IWfProce
         // 全局评论去重 - 根据评论内容和任务ID进行去重
         commentList = deduplicateCommentsGlobally(commentList);
 
+        List<Comment> result = new ArrayList<>();
         List<WfProcNodeVo> elementVoList = new ArrayList<>();
         for (HistoricActivityInstance activityInstance : historicActivityInstanceList) {
             WfProcNodeVo elementVo = new WfProcNodeVo();
@@ -1170,19 +1172,29 @@ public class WfProcessServiceImpl extends FlowServiceFactory implements IWfProce
                     List<Comment> comments = new ArrayList<>();
                     Set<String> processedCommentIds = new HashSet<>(); // 用于跟踪已处理的评论ID
                     for (Comment comment : commentList) {
+
                         if (comment.getTaskId().equals(activityInstance.getTaskId())) {
                             // 根据评论ID进行去重
                             if (!processedCommentIds.contains(comment.getId())) {
                                 comments.add(comment);
                                 processedCommentIds.add(comment.getId());
+                                if ("3".equals(comment.getType())){
+                                    result.add(comment);
+                                }
                             }
                         }
+
                     }
                     elementVo.setCommentList(comments);
                 }
             }
             elementVoList.add(elementVo);
         }
+        elementVoList.forEach(e->{
+            if ("endEvent".equals(e.getActivityType()) && CollectionUtil.isNotEmpty(result)) {
+                e.setCommentList(result);
+            }
+        });
         return elementVoList;
     }
 

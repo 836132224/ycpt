@@ -204,6 +204,52 @@ public class CostEstimationApprovalDetailsServiceImpl implements ICostEstimation
                     }
                 }
 
+                if (StringUtils.isNotEmpty(costEstimationApprovalDetails.getProductName())) {
+                    // 产品名称
+                    product.setProductName(costEstimationApprovalDetails.getProductName());
+                    hasProductUpdate = true;
+                }
+                if (StringUtils.isNotEmpty(costEstimationApprovalDetails.getProductCode())) {
+                    // 产品code
+                    product.setProductCode(costEstimationApprovalDetails.getProductCode());
+                    hasProductUpdate = true;
+                }
+                if (StringUtils.isNotEmpty(costEstimationApprovalDetails.getProductShotName())) {
+                    // 产品简称
+                    product.setProductShotName(costEstimationApprovalDetails.getProductShotName());
+                    hasProductUpdate = true;
+                }
+
+                if (StringUtils.isNotEmpty(costEstimationApprovalDetails.getSpecs())) {
+                    // 规格
+                    product.setSpecs(costEstimationApprovalDetails.getSpecs());
+                    hasProductUpdate = true;
+                }
+
+                if (costEstimationApprovalDetails.getMsrp()!=null) {
+                    // 建议零售价
+                    product.setMsrp(costEstimationApprovalDetails.getMsrp());
+                    hasProductUpdate = true;
+                }
+
+                if (StringUtils.isNotEmpty(costEstimationApprovalDetails.getProductGrade())) {
+                    // 零售价区间
+                    product.setProductGrade(costEstimationApprovalDetails.getProductGrade());
+                    hasProductUpdate = true;
+                }
+
+                if (StringUtils.isNotEmpty(costEstimationApprovalDetails.getMsrpRange())) {
+                    // 零售价区间
+                    product.setMsrpRange(costEstimationApprovalDetails.getMsrpRange());
+                    hasProductUpdate = true;
+                }
+
+                if (StringUtils.isNotEmpty(costEstimationApprovalDetails.getBaseUnit())) {
+                    // 计量单位
+                    product.setBaseUnit(costEstimationApprovalDetails.getBaseUnit());
+                    hasProductUpdate = true;
+                }
+
                 if (StringUtils.isNotEmpty(costEstimationApprovalDetails.getEstimatedCostDev())) {
                     //预估成本(开发阶段)
                     product.setEstimatedCostDev(costEstimationApprovalDetails.getEstimatedCostDev());
@@ -226,6 +272,45 @@ public class CostEstimationApprovalDetailsServiceImpl implements ICostEstimation
                     logger.debug("产品表同步更新{}，ID：{}",
                                productUpdateResult > 0 ? "成功" : "失败",
                                costEstimationApprovalDetails.getProductId());
+                }
+                if (StringUtils.isNotEmpty(costEstimationApprovalDetails.getMaterialCostUp())) {
+                    // 预估原料成本上限
+                    product.setMaterialCostUp(costEstimationApprovalDetails.getMaterialCostUp());
+                    hasProductUpdate = true;
+                }
+                if (StringUtils.isNotEmpty(costEstimationApprovalDetails.getPackagingCostUp())) {
+                    // 预估包材成本上限
+                    product.setPackagingCostUp(costEstimationApprovalDetails.getPackagingCostUp());
+                    hasProductUpdate = true;
+                }
+
+                if (StringUtils.isNotEmpty(costEstimationApprovalDetails.getLaborCostUp())) {
+                    // 预估工费成本上限
+                    product.setLaborCostUp(costEstimationApprovalDetails.getLaborCostUp());
+                    hasProductUpdate = true;
+                }
+
+                if (StringUtils.isNotEmpty(costEstimationApprovalDetails.getMaterialCostUpRatio())) {
+                    // 预估原料成本上限占比
+                    product.setDef3(costEstimationApprovalDetails.getMaterialCostUpRatio());
+                    hasProductUpdate = true;
+                }
+
+                if (StringUtils.isNotEmpty(costEstimationApprovalDetails.getPackagingCostUpRatio())) {
+                    // 预估包材成本上限占比
+                    product.setDef4(costEstimationApprovalDetails.getPackagingCostUpRatio());
+                    hasProductUpdate = true;
+                }
+
+                if (StringUtils.isNotEmpty(costEstimationApprovalDetails.getLaborCostUpRatio())) {
+                    // 预估工费成本上限占比
+                    product.setDef5(costEstimationApprovalDetails.getLaborCostUpRatio());
+                    hasProductUpdate = true;
+                }
+
+                if (hasProductUpdate) {
+                    product.setUpdateTime(nowDate);
+                    product.setUpdateBy(username);
                 }
             }
 
