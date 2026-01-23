@@ -58,7 +58,7 @@
                     <el-form-item label="预估成本" prop="def5">
                       <div class="form-content">
                         <el-input type="number" v-model.trim="mainItem.def5" :min="1" style="width: 60%;"
-                          :disabled="mainItemInfo.flag != 0">
+                          :disabled="mainItemInfo.flag != 0" @input="handleInput(index, 'def5')">
                           <template #append>元</template>
                         </el-input>
                       </div>
@@ -285,7 +285,7 @@
                             {{ scope.row.status == '0' ? '是' : scope.row.status == 1 ? '否' : '未上报' }}
                           </span>
                         </span>
-                        <span style="margin-left: 10px;" v-if="scope.row.status == 1">原因：{{ scope.row.remark }}</span>
+                        <!-- <span style="margin-left: 10px;" v-if="scope.row.status == 1">原因：{{ scope.row.remark }}</span> -->
                       </div>
                       <div type="primary" link v-if="scope.row.name == '原材料报价'">
                         <div v-if="mainItemInfo.flag == 0">
@@ -941,7 +941,7 @@ function handleClose () {
 }
 function handleTable (item, index) {
   if (mainItemInfo.value.costEstimationApprovalDetailsList[index].def5 * 1 <= 0) {
-    proxy.$message.error("请输入预计成本");
+    proxy.$message.error("请输入预估成本");
     return;
   }
   tableVisible.value = true;
@@ -1155,10 +1155,11 @@ function handleInput (index, prop) {
     mainItemInfo.value.costEstimationApprovalDetailsList[index].packagingCostUpRatio = (Number(mainItemInfo.value.costEstimationApprovalDetailsList[index].packagingCostUp || 0) / Number(mainItemInfo.value.costEstimationApprovalDetailsList[index].def5 || 0) * 100).toFixed(0)
     mainItemInfo.value.costEstimationApprovalDetailsList[index].materialCostUpRatio = (Number(mainItemInfo.value.costEstimationApprovalDetailsList[index].materialCostUp || 0) / Number(mainItemInfo.value.costEstimationApprovalDetailsList[index].def5 || 0) * 100).toFixed(0)
   }
-  if (prop == 'materialCostUpRatio' || prop == 'laborCostUpRatio' || prop == 'packagingCostUpRatio') {
+  if (prop == 'materialCostUpRatio' || prop == 'laborCostUpRatio' || prop == 'packagingCostUpRatio'||prop == 'def5') {
     console.log(mainItemInfo.value.costEstimationApprovalDetailsList[index].def5, 'def5', prop);
     if (Number(mainItemInfo.value.costEstimationApprovalDetailsList[index].def5 * 1) <= 0) {
-      proxy.$message.warning("请先输入成本上限");
+       mainItemInfo.value.costEstimationApprovalDetailsList[index][prop] = 0
+       proxy.$message.warning("请先输入成本上限");
       return;
     }
     changeUpRatio(index)
