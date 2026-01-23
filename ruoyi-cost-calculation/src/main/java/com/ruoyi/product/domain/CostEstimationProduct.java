@@ -53,7 +53,7 @@ public class CostEstimationProduct extends BaseEntity
     private BigDecimal msrp;
 
     /** 零售价区间 */
-    @Excel(name = "零售价区间")
+    @Excel(name = "建议零售价区间")
     private String msrpRange;
 
     /** 产品等级 */

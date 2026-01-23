@@ -157,7 +157,9 @@
             ${params.dataSourceAlias}
             sys_user su on main.create_by = su.user_name
         </if>
-        <where>main.del_flag = 0 and main.version='1' and main.approval_id is not null and main.approval_id != ''
+        <where>
+            main.del_flag = 0 and main.version='1' and main.approval_id is not null and main.approval_id != ''
+            and if(main.create_by=#{userName},main.approval_status!='',main.approval_status!='4')
             <if test="approvalId != null  and approvalId != ''">and main.approval_id = #{approvalId}</if>
             <if test="approvalNo != null  and approvalNo != ''">and main.approval_no like CONCAT('%', #{approvalNo},'%') </if>
             <if test="subject != null  and subject != ''">and main.subject = #{subject}</if>
@@ -1106,6 +1108,7 @@
         ) b1
         <where>
             b1.productId is not null
+            and b1.approval_status='2'
             <if test="params.productIdLink == null or params.productIdLink == ''">
             and b1.version = '1'
             </if>
