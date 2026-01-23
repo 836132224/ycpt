@@ -120,13 +120,6 @@ public class CostEstimationProductServiceImpl implements ICostEstimationProductS
             //设置更新时间
             costEstimationProduct.setUpdateTime(nowDate);
             costEstimationProduct.setApproveStatus(0L);
-            costEstimationProduct.setMaterialCostUp(null);
-            costEstimationProduct.setLaborCostUp(null);
-            costEstimationProduct.setPackagingCostUp(null);
-            costEstimationProduct.setDef2(null);
-            costEstimationProduct.setDef3(null);
-            costEstimationProduct.setDef4(null);
-            costEstimationProduct.setDef5(null);
             //根据产品名称加产品规格带出该品的预估阶段的测算链接
             if (StringUtils.isEmpty(costEstimationProduct.getParentId())) {
                 CostEstimationProduct product = new CostEstimationProduct();
@@ -145,7 +138,13 @@ public class CostEstimationProductServiceImpl implements ICostEstimationProductS
             updateAncestorsForProductAndChildren(costEstimationProduct.getId());
             return rows;
         } else {
-
+            costEstimationProduct.setMaterialCostUp(null);
+            costEstimationProduct.setLaborCostUp(null);
+            costEstimationProduct.setPackagingCostUp(null);
+            costEstimationProduct.setDef2(null);
+            costEstimationProduct.setDef3(null);
+            costEstimationProduct.setDef4(null);
+            costEstimationProduct.setDef5(null);
             String loginUserName = SecurityUtils.getUsername();
             Date nowDate = DateUtils.getNowDate();
 
