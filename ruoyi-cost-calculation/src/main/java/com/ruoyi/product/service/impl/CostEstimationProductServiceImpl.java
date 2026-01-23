@@ -130,7 +130,7 @@ public class CostEstimationProductServiceImpl implements ICostEstimationProductS
                     costEstimationProduct.setParentId(products.get(0).getId().toString());
                 }
             }
-            if ("2".equals(costEstimationProduct.getScene())){
+            if (!"2".equals(costEstimationProduct.getScene())){
                 costEstimationProduct.setDef2(null);
             }
             //主表数据插入
@@ -140,13 +140,7 @@ public class CostEstimationProductServiceImpl implements ICostEstimationProductS
             updateAncestorsForProductAndChildren(costEstimationProduct.getId());
             return rows;
         } else {
-            costEstimationProduct.setMaterialCostUp(null);
-            costEstimationProduct.setLaborCostUp(null);
-            costEstimationProduct.setPackagingCostUp(null);
-            costEstimationProduct.setDef2(null);
-            costEstimationProduct.setDef3(null);
-            costEstimationProduct.setDef4(null);
-            costEstimationProduct.setDef5(null);
+
             String loginUserName = SecurityUtils.getUsername();
             Date nowDate = DateUtils.getNowDate();
 
@@ -160,6 +154,14 @@ public class CostEstimationProductServiceImpl implements ICostEstimationProductS
             costEstimationProduct.setUpdateBy(loginUserName);
             //设置更新时间
             costEstimationProduct.setUpdateTime(nowDate);
+            costEstimationProduct.setApproveStatus(0L);
+            costEstimationProduct.setMaterialCostUp(null);
+            costEstimationProduct.setLaborCostUp(null);
+            costEstimationProduct.setPackagingCostUp(null);
+            costEstimationProduct.setDef2(null);
+            costEstimationProduct.setDef3(null);
+            costEstimationProduct.setDef4(null);
+            costEstimationProduct.setDef5(null);
 
             //主表数据插入
             int rows = costEstimationProductMapper.insertCostEstimationProduct(costEstimationProduct);
@@ -200,6 +202,9 @@ public class CostEstimationProductServiceImpl implements ICostEstimationProductS
         costEstimationProductMapper.deleteCostEstimationProductFileByProductId(costEstimationProduct.getId());
         insertCostEstimationProductFile(costEstimationProduct);
 
+        if (StringUtils.isEmpty(costEstimationProduct.getParentId())){
+            costEstimationProduct.setParentId("0");
+        }
         int i = costEstimationProductMapper.updateCostEstimationProduct(costEstimationProduct);
 
         //异步批量更新ancestors字段
