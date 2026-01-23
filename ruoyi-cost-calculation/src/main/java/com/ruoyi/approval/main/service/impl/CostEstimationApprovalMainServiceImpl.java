@@ -1356,6 +1356,7 @@ public class CostEstimationApprovalMainServiceImpl extends FlowServiceFactory im
         variables.put("field105", subject);
         variables.put("field107", userId);
         variables.put("field108", deptId);
+        variables.put("field113", costEstimationApprovalMain.getHasSecond());
         return variables;
     }
 
