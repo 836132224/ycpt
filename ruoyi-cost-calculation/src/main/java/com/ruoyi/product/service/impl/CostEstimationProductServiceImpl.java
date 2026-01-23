@@ -130,7 +130,9 @@ public class CostEstimationProductServiceImpl implements ICostEstimationProductS
                     costEstimationProduct.setParentId(products.get(0).getId().toString());
                 }
             }
-
+            if ("2".equals(costEstimationProduct.getScene())){
+                costEstimationProduct.setDef2(null);
+            }
             //主表数据插入
             int rows = costEstimationProductMapper.insertCostEstimationProduct(costEstimationProduct);
             insertCostEstimationProductFile(costEstimationProduct);
