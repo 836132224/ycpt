@@ -1159,7 +1159,7 @@ function handleInput (index, prop) {
     console.log(mainItemInfo.value.costEstimationApprovalDetailsList[index].def5, 'def5', prop);
     if (Number(mainItemInfo.value.costEstimationApprovalDetailsList[index].def5 * 1) <= 0) {
        mainItemInfo.value.costEstimationApprovalDetailsList[index][prop] = 0
-       proxy.$message.warning("请先输入成本上限");
+       proxy.$message.warning("请先输入预估成本");
       return;
     }
     changeUpRatio(index)
