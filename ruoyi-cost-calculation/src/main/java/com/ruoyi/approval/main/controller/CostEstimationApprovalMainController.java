@@ -10,6 +10,7 @@ import com.ruoyi.approval.instances.service.ICostEstimationApprovalInstanceDetai
 import com.ruoyi.approval.main.domain.CostEstimationApprovalMain;
 import com.ruoyi.approval.main.dto.ApprovalRequestDto;
 import com.ruoyi.approval.main.dto.ReportCbDto;
+import com.ruoyi.approval.main.dto.ReportCbYgDto;
 import com.ruoyi.approval.main.dto.ReportPackQuoteDto;
 import com.ruoyi.approval.main.service.ICostEstimationApprovalMainService;
 import com.ruoyi.approval.main.vo.ApprovalProcessVo;
@@ -785,12 +786,19 @@ public class CostEstimationApprovalMainController extends BaseController {
         // 2. 使用JSON.toJSONString将目标DTO列表转换为JSON字符串
         String jsonString = JSON.toJSONString(list);
         // 3. 反序列化为目标DTO列表
-        List<ReportCbDto> targetList = JSON.parseObject(jsonString, new TypeReference<List<ReportCbDto>>() {
-        });
-        // 4. 使用ExcelUtil导出数据
-        ExcelUtil<ReportCbDto> util = new ExcelUtil<ReportCbDto>(ReportCbDto.class);
-        util.exportExcel(response, targetList, "下载数据");
-
+        if ("0".equals(map.get("scence"))) {
+            List<ReportCbYgDto> targetList = JSON.parseObject(jsonString, new TypeReference<List<ReportCbYgDto>>() {
+            });
+            //使用ExcelUtil导出数据
+            ExcelUtil<ReportCbYgDto> util = new ExcelUtil<>(ReportCbYgDto.class);
+            util.exportExcel(response, targetList, "下载数据");
+        } else {
+            List<ReportCbDto> targetList = JSON.parseObject(jsonString, new TypeReference<List<ReportCbDto>>() {
+            });
+            //使用ExcelUtil导出数据
+            ExcelUtil<ReportCbDto> util = new ExcelUtil<ReportCbDto>(ReportCbDto.class);
+            util.exportExcel(response, targetList, "下载数据");
+        }
     }
 
 
