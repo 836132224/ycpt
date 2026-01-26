@@ -1502,7 +1502,7 @@ public class CostEstimationApprovalMainServiceImpl extends FlowServiceFactory im
                 commonSubject = subject;
             } else if (!commonSubject.equals(subject)) {
                 throw new RuntimeException("审批产品的生产公司不一致，请检查数据");
-            } else if (!"0".equals(subject) && !"1".equals(subject)) {
+            } else if (!"0".equals(subject) && !"1".equals(subject)&& !"2".equals(subject)) {
                 throw new RuntimeException("审批产品生产公司错误，请检查数据");
             }
             if (!"2".equals(scene) && !"3".equals(scene) && !"4".equals(scene)){
