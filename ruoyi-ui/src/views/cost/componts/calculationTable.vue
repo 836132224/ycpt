@@ -67,7 +67,7 @@
       <el-table-column label="查看流程进度" align="center">
         <template #default="scope">
           <el-button link type="primary" @click="handleReport(scope.row)"
-            v-if="scope.row.hasSecond != 1">查看流程</el-button>
+            v-if="scope.row.hasSecond != 1 && scope.row.approvalStatus != 4">查看流程</el-button>
         </template>
       </el-table-column>
       <el-table-column label="是否待办" align="center">
