@@ -241,6 +241,7 @@ function handleUpdate (_id) {
   getResultprice(_id).then(response => {
     console.log(response.data);
     formModel.value = response.data;
+     formModel.value.def2 = (formModel.value.def2*100).toFixed(2)
   });
 }
 
