@@ -1209,6 +1209,10 @@ async function handleTransmit (type) {
     approvalDetailsRef.value?.handleSubmit(type)
     return
   }
+  if (mainItemInfo.value.costEstimationApprovalDetailsList[0].scene == 2 && userStore.permissions.includes('cost:newyumi:mainItemInfo')) {
+    approvalDetailsRef.value?.handleSubmit(type)
+    return
+  }
   if (mainItemInfo.value.costEstimationApprovalDetailsList[0].scene == 2 && !userStore.permissions.includes('cost:newmanagerment:mainItemInfo')) {
     console.log(mainItemInfo.value.costEstimationApprovalDetailsList[0].scene == 2 && !userStore.permissions.includes('cost:newmanagerment:mainItemInfo'), '赵永霞权限');
 
