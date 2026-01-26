@@ -382,6 +382,7 @@
     </el-dialog>
     <el-dialog v-model="openFormula" title="确认配方" :before-close="handleCloseT" append-to-body draggable destroy-on-close
       width="50%">
+       <div>请确认BIP系统的产品BOM是否可用于成本计算</div>
       <el-form :model="formItem" ref="formItemRef" :rules="rules">
         <el-form-item label="是否确认" prop="recipeStatus">
           <el-radio-group v-model="formItem.recipeStatus" class="ml-4">
