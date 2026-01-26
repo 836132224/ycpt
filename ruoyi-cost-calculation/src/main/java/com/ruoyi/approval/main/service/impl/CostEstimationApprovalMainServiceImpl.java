@@ -235,6 +235,9 @@ public class CostEstimationApprovalMainServiceImpl extends FlowServiceFactory im
         if (roleKeyList.contains("admin") || roleKeyList.contains("systemManager") || roleKeyList.contains("cost_result")) {
             costEstimationApprovalMain.getParams().put("isManager", "1");
         }
+        if (roleKeyList.contains("admin") || roleKeyList.contains("systemManager") ) {
+            costEstimationApprovalMain.getParams().put("isView", "1");
+        }
         costEstimationApprovalMain.setUserName(TaskUtils.getUsername());
         //查看当前用户参与流程
         String currentUserId = TaskUtils.getUserId();

@@ -160,7 +160,6 @@
         </if>
         <where>
             main.del_flag = 0 and main.version='1' and main.approval_id is not null and main.approval_id != ''
-            and if(main.create_by=#{userName},main.approval_status!='',main.approval_status!='4')
             <if test="approvalId != null  and approvalId != ''">and main.approval_id = #{approvalId}</if>
             <if test="approvalNo != null  and approvalNo != ''">and main.approval_no like CONCAT('%', #{approvalNo},'%') </if>
             <if test="subject != null  and subject != ''">and main.subject = #{subject}</if>
@@ -174,6 +173,7 @@
             <if test="flag == 0">and (main.approval_status ='0' or main.approval_status ='1') </if>
             <if test="flag == 1">and (main.approval_status ='2' or main.approval_status ='3'or main.approval_status ='4') </if>
             <if test="params.isManager != 1">and ahi.USER_ID_ = #{userId}</if>
+            <if test="params.isView != 1">and if(main.create_by=#{userName},main.approval_status!='',main.approval_status!='4')</if>
             <if test="copy==1">and wc.user_id = #{userId}</if>
             <if test="productName != null  and productName != ''">and d.product_name like CONCAT('%', #{productName},'%') </if>
             <if test="specs != null  and specs != ''">and d.specs like CONCAT('%', #{specs},'%') </if>
