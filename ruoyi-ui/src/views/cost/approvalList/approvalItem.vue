@@ -859,42 +859,10 @@ const productItemrules = reactive({
     { required: true, message: "预计C端销售折扣率不能为空", trigger: "blur" },
     { validator: validateSalesRate, trigger: 'blur' }
   ],
-  // costEstimationProductFileList: [
-  //   { required: true, message: "包装结构图不能为空", trigger: "change" }
-  // ],
   scene: [
     { required: true, message: "测算场景不能为空", trigger: "change" }
   ]
 })
-// 监听列表变化，初始化计算字段
-// watch(() => mainItemInfo.value.costEstimationApprovalDetailsList, (newList) => {
-//   if (newList && newList.length > 0) {
-//     console.log(newList, 'newList')
-//     try {
-//       newList?.forEach((item, index) => {
-//         const calculatedFields = [
-//           'packMaterialCost',
-//           'totalCost',
-//           'rawMaterialPer',
-//           'packMaterialPer',
-//           'directLaborPer',
-//           'manufacturingPer',
-//           'rawMaterialPricePer',
-//           'packMaterialPricePer',
-//           'directLaborPricePer',
-//         ]
-//         calculatedFields.forEach(field => {
-//           if (!item.calculationResult) {
-//             item.calculationResult = {}
-//           }
-//         })
-//         calculateItemCosts(index)
-//       })
-//     } catch (err) {
-//       console.log(err);
-//     }
-//   }
-// }, { deep: true, immediate: true })
 async function getInfo () {
   if (!route.params.approvalNo) return;
   loading.value = true;
@@ -1209,53 +1177,6 @@ function handleAddPackPrice (list) {
   }
 
 }
-function calculateItemCosts (index) {
-  try {
-    const item = mainItemInfo.value.costEstimationApprovalDetailsList[index]
-    if (!item) return
-    // 确保数值类型
-    const inPack = Number(item.calculationResult?.inPackMaterialCost) || 0
-    const outPack = Number(item.calculationResult?.outPackMaterialCost) || 0
-    const rawMaterial = Number(item.calculationResult?.rawMaterialCost) || 0
-    const directLabor = Number(item.calculationResult?.directLabor) || 0
-    const manufacturing = Number(item.calculationResult?.manufacturingCost) || 0
-    const msrp = Number(item.msrp) || 0
-    console.log(item.calculationResult, 'litem.calculationResult');
-
-    item.calculationResult && (item.calculationResult.packMaterialCost = (inPack + outPack).toFixed(2))
-    console.log(item.calculationResult.packMaterialCost, '包材成本');
-
-    item.calculationResult && (item.calculationResult.totalCost = (rawMaterial + manufacturing + directLabor + Number(item.calculationResult.packMaterialCost)).toFixed(2))
-
-    const totalCostNum = Number(item.calculationResult?.totalCost) || 0
-    const msrpNum = Number(msrp)
-
-    item.calculationResult && (item.calculationResult.rawMaterialPer = totalCostNum > 0 ?
-      ((rawMaterial / totalCostNum) * 100).toFixed(1) : '0.0')
-
-    item.calculationResult && (item.calculationResult.packMaterialPer = totalCostNum > 0 ?
-      ((Number(item.calculationResult.packMaterialCost) / totalCostNum) * 100).toFixed(1) : '0.0')
-
-    item.calculationResult && (item.calculationResult.directLaborPer = totalCostNum > 0 ?
-      ((directLabor / totalCostNum) * 100).toFixed(1) : '0.0')
-
-    item.calculationResult && (item.calculationResult.manufacturingPer = totalCostNum > 0 ?
-      ((manufacturing / totalCostNum) * 100).toFixed(1) : '0.0')
-
-    item.calculationResult.rawMaterialPricePer = msrpNum > 0 ?
-      ((rawMaterial / msrpNum) * 100).toFixed(1) : '0.0'
-
-    item.calculationResult && (item.calculationResult.packMaterialPricePer = msrpNum > 0 ?
-      ((Number(item.calculationResult.packMaterialCost) / msrpNum) * 100).toFixed(1) : '0.0')
-
-    item.calculationResult && (item.calculationResult.directLaborPricePer = msrpNum > 0 ?
-      (((Number(item.calculationResult.packMaterialCost) + rawMaterial) / msrpNum) * 100).toFixed(1) : '0.0')
-  } catch (err) {
-    console.log(err);
-
-  }
-}
-
 function handleAddResultPrice (item, index) {
   currentInfoIndex.value = index
   resultpriceInfo.value = {
