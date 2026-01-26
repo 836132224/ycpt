@@ -152,19 +152,19 @@ const columnList = ref([
   { id: 12, label: '预计上市时间', props: 'def12', width: 120, formatter: (v) => parseTime(v, '{y}-{m}-{d}'), visible: true },
   // 新增字段
   {
-    id: 46, label: '预估成本(开发阶段)', props: 'estimatedCostDev', width: 120, formatter: (v) => v,
+    id: 46, label: '预估成本', props: 'estimatedCostDev', width: 120, formatter: (v) => v,
     visible: costRoles.some(role => userStore.roles.includes(role))
   },
   {
     id: 47, label: '预估成本备注', props: 'estimatedCostDevRemark', width: 120, formatter: (v) => v,
     visible: costRoles.some(role => userStore.roles.includes(role))
   },
-  {
-    id: 13, label: '预估成本', props: 'def13', width: 120, formatter: (v) => proxy.$formatNumber(Number(v)?.toFixed(2)),
-    visible: costRoles.some(role => userStore.roles.includes(role))
-  },
-  {
-    id: 43, label: '原料成本占比', props: 'expensenRatio', formatter: (v) => Number(v * 100)?.toFixed(2) + '%',
+  // {
+  //   id: 13, label: '预估成本', props: 'def13', width: 120, formatter: (v) => proxy.$formatNumber(Number(v)?.toFixed(2)),
+  //   visible: costRoles.some(role => userStore.roles.includes(role))
+  // },
+    {
+    id: 43, label: '原料成本占比', props: 'materialCostUpRatio', formatter: (v) => Number(v * 100)?.toFixed(2) + '%',
     visible: resultRoles.some(role => userStore.roles.includes(role))
   },
   {
@@ -172,19 +172,19 @@ const columnList = ref([
     visible: resultRoles.some(role => userStore.roles.includes(role))
   },
   {
-    id: 45, label: '工费成本占比', props: 'laborRatio', formatter: (v) => Number(v * 100)?.toFixed(2) + '%',
+    id: 45, label: '工费成本占比', props: 'packagingCostUpRatio', formatter: (v) => Number(v * 100)?.toFixed(2) + '%',
     visible: resultRoles.some(role => userStore.roles.includes(role))
   },
   {
-    id: 40, label: '原料成本上限', props: 'expensenValue', formatter: (v) => proxy.$formatNumber(Number(v)?.toFixed(2)),
+    id: 40, label: '原料成本上限', props: 'materialCostUp', formatter: (v) => proxy.$formatNumber(Number(v)?.toFixed(2)),
     visible: resultRoles.some(role => userStore.roles.includes(role))
   },
   {
-    id: 41, label: '包材成本上限', props: 'packagingValue', formatter: (v) => proxy.$formatNumber(Number(v)?.toFixed(2)),
+    id: 41, label: '包材成本上限', props: 'packagingCostUp', formatter: (v) => proxy.$formatNumber(Number(v)?.toFixed(2)),
     visible: resultRoles.some(role => userStore.roles.includes(role))
   },
   {
-    id: 42, label: '工费成本上限', props: 'laborValue', formatter: (v) => proxy.$formatNumber(Number(v)?.toFixed(2)),
+    id: 42, label: '工费成本上限', props: 'laborCostUp', formatter: (v) => proxy.$formatNumber(Number(v)?.toFixed(2)),
     visible: resultRoles.some(role => userStore.roles.includes(role))
   },
   {
@@ -249,6 +249,7 @@ const queryParams = ref({
   pageNum: 1,
   pageSize: 10,
   version: '1',
+  scene: '1',
   expectedTime: []
 })
 
