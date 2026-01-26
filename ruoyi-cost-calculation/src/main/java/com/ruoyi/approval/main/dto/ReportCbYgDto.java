@@ -45,36 +45,34 @@ public class ReportCbYgDto {
     @Excel(name = "预计上市时间")
     private String def12;
 
-    @Excel(name = "预估成本")
+    @Excel(name = "预估成本（开发阶段）")
     private String def13;
 
-    @Excel(name = "原材料成本占比")
-    private String expensenRatio;
-    @Excel(name = "包材成本占比")
-    private String packagingRatio;
-    @Excel(name = "工费成本占比")
-    private String laborRatio;
-    @Excel(name = "原材料成本上限")
-    private String expensenValue;
+    /** 预估成本（开发阶段）备注 */
+    @Excel(name = "预估成本（开发阶段）备注")
+    private String estimatedCostDevRemark;
+
+
+    @Excel(name = "原料成本上限")
+    private String materialCostUp;
+    @Excel(name = "原料成本占比")
+    private String materialCostUpRatio;
+
+
     @Excel(name = "包材成本上限")
-    private String packagingValue;
+    private String packagingCostUp;
+    @Excel(name = "包材成本占比")
+    private String packagingCostUpRatio;
+
     @Excel(name = "工费成本上限")
-    private String laborValue;
+    private String laborCostUp;
+    @Excel(name = "工费成本占比")
+    private String laborCostUpRatio;
 
     @Excel(name = "测算场景" ,dictType = "scene")
     private String def15;
 
     @Excel(name = "产品PM")
     private String def16;
-
-    /** 预估成本（开发阶段） */
-    @Excel(name = "预估成本（开发阶段）")
-    private String estimatedCostDev;
-    /** 预估成本（开发阶段）备注 */
-    @Excel(name = "预估成本（开发阶段）备注")
-    private String estimatedCostDevRemark;
-
-    @Excel(name = "备注")
-    private String def39;
 
 }

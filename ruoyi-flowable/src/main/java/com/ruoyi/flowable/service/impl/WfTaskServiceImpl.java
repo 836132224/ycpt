@@ -11,6 +11,7 @@ import com.ruoyi.common.core.domain.entity.SysUser;
 import com.ruoyi.common.core.redis.RedisCache;
 import com.ruoyi.common.core.text.Convert;
 import com.ruoyi.common.exception.ServiceException;
+import com.ruoyi.common.flowable.dto.BotMessageDTO;
 import com.ruoyi.common.flowable.dto.InstanceDTO;
 import com.ruoyi.common.flowable.utils.FeishulApprovalUtil;
 import com.ruoyi.common.utils.DateUtils;
@@ -166,6 +167,9 @@ public class WfTaskServiceImpl extends FlowServiceFactory implements IWfTaskServ
         // 更新飞书三方审批实例
         updateFeishuInstance(task, taskBo);
 
+        // 发送任务的通知
+        sendTaskNotifications(task.getProcessInstanceId(), taskBo.getVariables());
+
         // 处理抄送用户
         if (!this.makeCopy(taskBo)) {
             throw new RuntimeException("抄送任务失败");
@@ -246,6 +250,10 @@ public class WfTaskServiceImpl extends FlowServiceFactory implements IWfTaskServ
         } else {
             //流程结束抄送发起人
             ccUsers.add(taskBo.getVariables().get("stratUserId").toString());
+            String msg = "审批编号为:[" + taskBo.getVariables().get("approvalNo").toString() + "]的产品[" + taskBo.getVariables().get("productName").toString() +
+                    "]审批完成,请及时查看！";
+            feishulApprovalUtil.sendCcNotification(ccUsers, "成本测算审批", msg,
+                    taskBo.getVariables().get("pcUrl").toString());
         }
 
         // 构建实例DTO
@@ -269,6 +277,31 @@ public class WfTaskServiceImpl extends FlowServiceFactory implements IWfTaskServ
         feishulApprovalUtil.syncInstance(instanceDTO);
     }
 
+    /**
+     * 发送任务通知
+     */
+    private void sendTaskNotifications(String processInstanceId,Map<String, Object> variables) {
+        List<Task> tasks = taskService.createTaskQuery()
+                .processInstanceId(processInstanceId)
+                .active()
+                .list();
+        if (CollectionUtil.isNotEmpty(tasks)) {
+            for (Task task : tasks) {
+                String assignee = task.getAssignee();
+                if (StringUtils.isNotBlank(assignee)) {
+                    BotMessageDTO messageDTO = new BotMessageDTO();
+                    messageDTO.setUserId(assignee);
+                    messageDTO.setUuid(variables.get("uuid").toString());
+                    messageDTO.setTitle("成本测算审批");
+                    messageDTO.setContent("您有一个新的审批任务需要处理!");
+                    messageDTO.setStatus("待审批");
+                    messageDTO.setTaskUrl(variables.get("pcUrl").toString());
+
+                    feishulApprovalUtil.sendBotMessage(messageDTO);
+                }
+            }
+        }
+    }
 
     /**
      * 获取监听器数据
