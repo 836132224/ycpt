@@ -51,7 +51,7 @@
               </el-tooltip>
             </el-form-item>
           </el-col>
-          <el-col :span="6">
+          <el-col :span="6" v-if="form.scene != '2'">
             <el-form-item label="建议零售价" prop="msrp">
               <el-tooltip class="box-item" effect="customized" content="如有确定的官方零售价，请填写该价格；如无，则填写最接近的预估零售价。"
                 placement="top">
@@ -59,7 +59,7 @@
               </el-tooltip>
             </el-form-item>
           </el-col>
-          <el-col :span="6">
+          <el-col :span="6" v-if="form.scene == '2'">
             <el-form-item label="零售价区间" prop="msrpRange">
               <el-tooltip class="box-item" effect="customized" content="仅在无法确定建议零售价时填写。格式范例：650-700元" placement="top">
                 <el-input v-model.trim="form.msrpRange" placeholder="请输入建议零售价区间" clearable />
@@ -309,9 +309,11 @@ const rules = ref({
     { required: true, message: "生产企业不能为空", trigger: "change" }
   ],
   msrp: [
+      { required: true, message: "建议零售价不能为空", trigger: "change" },
     { validator: validateMsrpVal, trigger: 'blur' }
   ],
   msrpRange: [
+      { required: true, message: "建议零售价区间不能为空", trigger: "change" },
     { validator: validateVal, trigger: 'blur' }
   ],
   estimatedCost: [

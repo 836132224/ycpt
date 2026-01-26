@@ -7,6 +7,16 @@
             <el-input v-model="queryParams.approvalNo" placeholder="请输入审批编号" clearable @keyup.enter="handleQuery" />
           </el-form-item>
         </el-col>
+              <el-col :xs="24" :sm="24" :md="12" :lg="8" :xl="6">
+          <el-form-item label="产品名称" prop="productName" style="width: 100%;">
+            <el-input v-model="queryParams.productName" placeholder="请输入产品名称" clearable @keyup.enter="handleQuery" />
+          </el-form-item>
+        </el-col>
+              <el-col :xs="24" :sm="24" :md="12" :lg="8" :xl="6">
+          <el-form-item label="规格" prop="specs" style="width: 100%;">
+            <el-input v-model="queryParams.specs" placeholder="请输入规格" clearable @keyup.enter="handleQuery" />
+          </el-form-item>
+        </el-col>
         <!-- <el-col :xs="24" :sm="24" :md="12" :lg="8" :xl="6">
           <el-form-item label="是否待办" prop="flag" style="width: 100%;">
             <el-select v-model="queryParams.flag" placeholder="请选择是否待办">
