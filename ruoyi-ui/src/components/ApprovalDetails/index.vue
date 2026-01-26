@@ -34,27 +34,27 @@
                 </el-form>
                 <el-row :gutter="20" style="width: 100%;margin-top: 20px;">
                   <el-col :span="1.5" style="margin-bottom: 10px;">
-                    <el-button type="success" style="margin-left: 10px;" @click="handleTransmit('pass')"
+                    <el-button type="success" plain style="margin-left: 10px;" @click="handleTransmit('pass')"
                       :loading="submitloading">通过</el-button>
                   </el-col>
                   <el-col :span="1.5" style="margin-bottom: 10px;">
                     <el-tooltip class="box-item" effect="customized" content="加签人审批完需要再次审批" placement="top">
-                      <el-button type="primary" style="margin-left: 10px;" @click="handleOpenUser('plus')"
+                      <el-button type="primary" plain style="margin-left: 10px;" @click="handleOpenUser('plus')"
                         :loading="submitloading">加签</el-button>
                     </el-tooltip>
                   </el-col>
                   <el-col :span="1.5" style="margin-bottom: 10px;">
                     <el-tooltip class="box-item" effect="customized" content="转办人审批完流转到下一个审批节点" placement="top">
-                      <el-button type="success" style="margin-left: 10px;" @click="handleOpenUser('transfer')"
+                      <el-button type="success" plain style="margin-left: 10px;" @click="handleOpenUser('transfer')"
                         :loading="submitloading">转办</el-button>
                     </el-tooltip>
                   </el-col>
                   <el-col :span="1.5" style="margin-bottom: 10px;">
-                    <el-button type="warning" style="margin-left: 10px;" @click="handleReturn('return')"
+                    <el-button type="warning" plain style="margin-left: 10px;" @click="handleReturn('return')"
                       :loading="submitloading">退回</el-button>
                   </el-col>
                   <el-col :span="1.5" style="margin-bottom: 10px;">
-                    <el-button type="danger" style="margin-left: 10px;" @click="handleReject('reject')"
+                    <el-button type="danger" plain style="margin-left: 10px;" @click="handleReject('reject')"
                       :loading="submitloading">拒绝</el-button>
                   </el-col>
                 </el-row>
@@ -120,13 +120,13 @@
             </el-radio>
           </el-radio-group>
         </el-form-item>
-               <el-form-item label="是否跳过中间审批节点" prop="returnType">
+        <el-form-item label="是否跳过中间审批节点" prop="returnType">
           <el-radio-group v-model="approvalForm.returnType">
-                <el-radio value="1">
-             是
+            <el-radio value="1">
+              是
             </el-radio>
             <el-radio value="0">
-             否
+              否
             </el-radio>
           </el-radio-group>
         </el-form-item>
@@ -229,26 +229,26 @@ function getApprovalList (formVal) {
   approvalForm.value.procInsId = formVal.approvalId
   approvalForm.value.taskId = formVal.taskId || ''
   timelineLoading.value = true
-try{
-    getdetail({ procInsId: approvalForm.value.procInsId }).then(async  res => {
-    if (res.code === 200) {
-   const arr = res.data.map(item => {
-        return {
-          ...item,
-          type: item.endTime ? 'success' : 'primary',
-          icon: item.endTime ? 'Check' : 'MoreFilled'
-        }
-      })
-       await nextTick()
-      detailList.value = arr.reverse()
-      timelineKey.value+= 1
-    }
-  }).finally(() => {
-    timelineLoading.value = false
-  })
-}catch(err){
- console.log(err,'获取审批详情失败');
-}
+  try {
+    getdetail({ procInsId: approvalForm.value.procInsId }).then(async res => {
+      if (res.code === 200) {
+        const arr = res.data.map(item => {
+          return {
+            ...item,
+            type: item.endTime ? 'success' : 'primary',
+            icon: item.endTime ? 'Check' : 'MoreFilled'
+          }
+        })
+        await nextTick()
+        detailList.value = arr.reverse()
+        timelineKey.value += 1
+      }
+    }).finally(() => {
+      timelineLoading.value = false
+    })
+  } catch (err) {
+    console.log(err, '获取审批详情失败');
+  }
 }
 function reset () {
   approvalForm.value = {
@@ -345,7 +345,7 @@ function confirmReturnBtn () {
     returnType: approvalForm.value.returnType
   }
   console.log(queryParams);
-  
+
   returnForm(queryParams).then(res => {
     proxy.$message.success(res.msg);
     reset()

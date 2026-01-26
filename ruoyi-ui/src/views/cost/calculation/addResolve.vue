@@ -107,12 +107,7 @@
             </el-form-item>
           </el-col>
 
-          <el-col :span="6">
-            <el-form-item label="产品备注" prop="remark">
-              <el-input v-model.trim="form.remark" type="textarea" placeholder="请输入产品备注" clearable maxlength="280"
-                show-word-limit :autosize="{ minRows: 3 }" />
-            </el-form-item>
-          </el-col>
+
           <el-col :span="6">
             <el-form-item label="历史测算链接" prop="parentId">
               <div style="display: flex;align-items: center;">
@@ -122,6 +117,12 @@
                   <el-button type="primary" @click="openLink">历史测算链接</el-button>
                 </el-tooltip>
               </div>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="产品备注" prop="remark">
+              <el-input v-model.trim="form.remark" type="textarea" placeholder="请输入产品备注" clearable maxlength="280"
+                show-word-limit :autosize="{ minRows: 3 }" />
             </el-form-item>
           </el-col>
         </el-row>
@@ -309,11 +310,11 @@ const rules = ref({
     { required: true, message: "生产企业不能为空", trigger: "change" }
   ],
   msrp: [
-      { required: true, message: "建议零售价不能为空", trigger: "change" },
+    { required: true, message: "建议零售价不能为空", trigger: "change" },
     { validator: validateMsrpVal, trigger: 'blur' }
   ],
   msrpRange: [
-      { required: true, message: "建议零售价区间不能为空", trigger: "change" },
+    { required: true, message: "建议零售价区间不能为空", trigger: "change" },
     { validator: validateVal, trigger: 'blur' }
   ],
   estimatedCost: [

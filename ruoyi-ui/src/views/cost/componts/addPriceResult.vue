@@ -17,7 +17,7 @@
           </el-col>
           <el-col :span="12">
             <el-form-item label="零售价" prop="msrp">
-              <el-input v-model="formModel.msrp" placeholder="请输入零售价" :disabled="resultpriceInfo.disabled" />
+              <el-input v-model="formModel.msrp" placeholder="请输入零售价" :disabled="resultpriceInfo.disabled" disabled />
             </el-form-item>
           </el-col>
           <el-col :span="12">
@@ -48,13 +48,13 @@
               <el-input v-model="formModel.packMaterialCost" placeholder="请输入包材成本" disabled />
             </el-form-item>
           </el-col>
-          <el-col :span="12">
+          <el-col :span="12" v-if="resultpriceInfo.subject != 2">
             <el-form-item label="直接人工" prop="directLabor">
               <el-input v-model="formModel.directLabor" placeholder="请输入直接人工" :disabled="resultpriceInfo.disabled"
                 type="number" @input="handleInput('directLabor')" />
             </el-form-item>
           </el-col>
-          <el-col :span="12">
+          <el-col :span="12" v-if="resultpriceInfo.subject != 2">
             <el-form-item label="制造费用" prop="manufacturingCost">
               <el-input v-model="formModel.manufacturingCost" placeholder="请输入制造费用" :disabled="resultpriceInfo.disabled"
                 type="number" @input="handleInput('manufacturingCost')" />
@@ -79,14 +79,14 @@
               </el-input>
             </el-form-item>
           </el-col>
-          <el-col :span="12">
+          <el-col :span="12" v-if="resultpriceInfo.subject != 2">
             <el-form-item label="直接人工占比" prop="directLaborPer">
               <el-input v-model="formModel.directLaborPer" placeholder="请输入直接人工占比" disabled>
                 <template #append>%</template>
               </el-input>
             </el-form-item>
           </el-col>
-          <el-col :span="12">
+          <el-col :span="12" v-if="resultpriceInfo.subject != 2">
             <el-form-item label="制造费用占比" prop="manufacturingPer">
               <el-input v-model="formModel.manufacturingPer" placeholder="请输入制造费用占比" disabled>
                 <template #append>%</template>
@@ -241,7 +241,7 @@ function handleUpdate (_id) {
   getResultprice(_id).then(response => {
     console.log(response.data);
     formModel.value = response.data;
-     formModel.value.def2 = (formModel.value.def2*100).toFixed(2)
+    formModel.value.def2 = (formModel.value.def2 * 100).toFixed(2)
   });
 }
 

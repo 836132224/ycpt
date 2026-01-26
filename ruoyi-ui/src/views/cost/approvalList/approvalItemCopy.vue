@@ -885,6 +885,7 @@ function handleAddResultPrice (item, index) {
     title: '新增测算',
     msrp: item.msrp,
     msrpRange: item.msrpRange,
+    subject: item.subject,
   }
 }
 function handleEditResultPrice (item, index) {
@@ -894,6 +895,7 @@ function handleEditResultPrice (item, index) {
     title: '编辑测算',
     msrp: item.msrp,
     msrpRange: item.msrpRange,
+    subject: item.subject,
   }
 }
 // function toadd () { }
@@ -1031,7 +1033,7 @@ async function handleTransmit (type) {
         }
       })
       console.log(checks, allInpackPriceEmpty);
- 
+
       const allInpackPriceEmpty = checks.every(result => result.isEmpty);
       if (!allInpackPriceEmpty) {
         const productNames = checks.filter((item) => !item.isEmpty).map((item) => item.productName).join("、");

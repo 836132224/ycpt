@@ -1187,7 +1187,8 @@ function handleAddResultPrice (item, index) {
     msrpRange: item.msrpRange,
     specs: item.specs,
     productName: item.productName,
-    disabled: mainItemInfo.value.flag != '0'
+    disabled: mainItemInfo.value.flag != '0',
+    subject: item.subject,
   }
 }
 function handleEditResultPrice (item, index, row) {
@@ -1200,7 +1201,8 @@ function handleEditResultPrice (item, index, row) {
     msrpRange: item.msrpRange,
     specs: item.specs,
     productName: item.productName,
-    disabled: (!row.userId.includes(userStore.userInfo.userId)) || (mainItemInfo.value.flag != '0')
+    disabled: (!row.userId.includes(userStore.userInfo.userId)) || (mainItemInfo.value.flag != '0'),
+    subject: item.subject,
   }
 }
 async function handleTransmit (type) {
