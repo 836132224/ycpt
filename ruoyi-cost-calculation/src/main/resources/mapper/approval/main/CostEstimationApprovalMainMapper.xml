@@ -1004,7 +1004,14 @@
         d.def3 AS 'laborRatio',
         d.def4 AS 'expensenRatio',
         d.estimated_cost_dev AS 'estimatedCostDev',
-        d.estimated_cost_dev_remark AS 'estimatedCostDevRemark'
+        d.estimated_cost_dev_remark AS 'estimatedCostDevRemark',
+        d.material_cost_up_ratio AS 'materialCostUpRatio',
+        d.packaging_cost_up_ratio AS 'packagingCostUpRatio',
+        d.labor_cost_up_ratio AS 'laborCostUpRatio',
+        d.material_cost_up AS 'materialCostUp',
+        d.packaging_cost_up AS 'packagingCostUp',
+        d.labor_cost_up AS 'laborCostUp',
+        d.estimated_cend_Sales_discount_rate AS 'estimatedCendSalesDiscountRate'
         from
         cost_estimation_approval_main main
         left join cost_estimation_approval_details d on d.approval_id = main.id
