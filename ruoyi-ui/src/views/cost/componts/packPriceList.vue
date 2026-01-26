@@ -60,7 +60,7 @@
                             :value="dict.materialCode"></el-option>
                         </el-select>
                         <el-input v-model.trim="scope.row[item.prop]" :placeholder="`请输入${item.label}`" clearable
-                          v-if="item.prop !== 'def3' && item.prop !== 'materialCode'" />
+                          v-if="item.prop !== 'def3' && item.prop !== 'materialCode'"    maxlength="300" />
                         <el-select v-model.trim="scope.row[item.prop]" placeholder="请选择计量单位" clearable
                           v-if="item.prop === 'def3'">
                           <el-option v-for="dict in baseUnitList" :key="dict.value" :label="dict.label"

@@ -198,13 +198,13 @@
                   <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin-bottom: 10px;">
                     <el-form-item label="备注" prop="estimatedCostDevRemark">
                       <el-input v-model.trim="mainItem.estimatedCostDevRemark" style="width: 60%" type="textarea"
-                        :disabled="mainItemInfo.flag != 0" />
+                        :disabled="mainItemInfo.flag != 0"  maxlength="1000" show-word-limit :autosize="{ minRows: 3 }"/>
                     </el-form-item>
                   </el-col>
                 </el-row>
                 <el-row :gutter="20" v-hasPermi="['cost:viewCalcDate:mainItemInfo']" v-if="mainItem.scene == 2">
                   <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin-bottom: 10px;">
-                    <el-form-item label="预估成本(开发阶段)" prop="def5">
+                    <el-form-item label="预估成本" prop="def5">
                       <div class="form-content">
                         {{ mainItem.def5 }}
                       </div>
@@ -390,7 +390,7 @@
           </el-radio-group>
         </el-form-item>
         <el-form-item label="配方未确认原因" v-if="formItem.recipeStatus == 1" prop="recipeReason">
-          <el-input v-model="formItem.recipeReason" :rows="2" type="textarea" placeholder="请输入原因" />
+          <el-input v-model="formItem.recipeReason" :rows="2" type="textarea" placeholder="请输入原因"  maxlength="200" show-word-limit :autosize="{ minRows: 3 }"/>
         </el-form-item>
       </el-form>
       <div style="text-align: right">
