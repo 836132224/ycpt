@@ -64,6 +64,31 @@
                       </div>
                     </el-form-item>
                   </el-col>
+                           <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin-bottom: 10px;">
+                    <el-form-item label="原料成本上限">
+                      <div class="form-content">
+                        <el-input v-model.trim="mainItem.materialCostUp" style="width: 60%;" disabled>
+                          <template #append>元</template>
+                        </el-input>
+                      </div>
+                    </el-form-item>
+                  </el-col>
+                          <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin-bottom: 10px;">
+                    <el-form-item label="包材成本上限">
+                      <div class="form-content">
+                        <el-input v-model.trim="mainItem.packagingCostUp" style="width: 60%;" disabled>
+                          <template #append>元</template>
+                        </el-input>
+                      </div>
+                    </el-form-item>
+                  </el-col>
+                                <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin-bottom: 10px;">
+                    <el-form-item label="工费成本上限">
+                      <el-input v-model.trim="mainItem.laborCostUp" style="width: 60%;" disabled>
+                        <template #append>元</template>
+                      </el-input>
+                    </el-form-item>
+                  </el-col>
                   <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin-bottom: 10px;">
                     <el-form-item label="原料成本占比" prop="materialCostUpRatio">
                       <div class="form-content">
@@ -75,15 +100,7 @@
                       </div>
                     </el-form-item>
                   </el-col>
-                  <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin-bottom: 10px;">
-                    <el-form-item label="原料成本上限">
-                      <div class="form-content">
-                        <el-input v-model.trim="mainItem.materialCostUp" style="width: 60%;" disabled>
-                          <template #append>元</template>
-                        </el-input>
-                      </div>
-                    </el-form-item>
-                  </el-col>
+         
                   <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin-bottom: 10px;">
                     <el-form-item label="包材成本占比" prop="packagingCostUpRatio">
                       <div class="form-content">
@@ -95,15 +112,7 @@
                       </div>
                     </el-form-item>
                   </el-col>
-                  <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin-bottom: 10px;">
-                    <el-form-item label="包材成本上限">
-                      <div class="form-content">
-                        <el-input v-model.trim="mainItem.packagingCostUp" style="width: 60%;" disabled>
-                          <template #append>元</template>
-                        </el-input>
-                      </div>
-                    </el-form-item>
-                  </el-col>
+          
                   <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin-bottom: 10px;">
                     <el-form-item label="工费成本占比" prop="laborCostUpRatio">
                       <div class="form-content">
@@ -115,13 +124,7 @@
                       </div>
                     </el-form-item>
                   </el-col>
-                  <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin-bottom: 10px;">
-                    <el-form-item label="工费成本上限">
-                      <el-input v-model.trim="mainItem.laborCostUp" style="width: 60%;" disabled>
-                        <template #append>元</template>
-                      </el-input>
-                    </el-form-item>
-                  </el-col>
+    
                   <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin-bottom: 10px;">
                     <el-form-item label="历史成本参考">
                       <el-button type="primary" icon="Pointer" @click="handleTable(mainItem, index)"
@@ -131,7 +134,7 @@
                 </el-row>
                 <el-row :gutter="20" v-hasPermi="['cost:newmanagerment:mainItemInfo']" v-if="mainItem.scene == 2">
                   <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin-bottom: 10px;">
-                    <el-form-item label="预估成本(开发阶段)" prop="def5">
+                    <el-form-item label="预估成本" prop="def5">
                       <div class="form-content">
                         <el-input type="number" v-model.trim="mainItem.def5" :min="1" style="width: 60%;"
                           :disabled="mainItemInfo.flag != 0">
@@ -150,16 +153,7 @@
                       </div>
                     </el-form-item>
                   </el-col>
-                  <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin-bottom: 10px;">
-                    <el-form-item label="原料成本占比" prop="materialCostUpRatio">
-                      <div class="form-content">
-                        <el-input v-model.trim="mainItem.materialCostUpRatio" style="width: 60%;" disabled>
-                          <template #append>%</template>
-                        </el-input>
-                      </div>
-                    </el-form-item>
-                  </el-col>
-                  <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin-bottom: 10px;">
+                         <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin-bottom: 10px;">
                     <el-form-item label="包材成本上限">
                       <div class="form-content">
                         <el-input v-model.trim="mainItem.packagingCostUp" style="width: 60%;"
@@ -169,6 +163,24 @@
                       </div>
                     </el-form-item>
                   </el-col>
+                              <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin-bottom: 10px;">
+                    <el-form-item label="工费成本上限">
+                      <el-input v-model.trim="mainItem.laborCostUp" style="width: 60%;"
+                        :disabled="mainItemInfo.flag != 0" @input="handleInput(index, 'laborCostUp')">
+                        <template #append>元</template>
+                      </el-input>
+                    </el-form-item>
+                  </el-col>
+                  <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin-bottom: 10px;">
+                    <el-form-item label="原料成本占比" prop="materialCostUpRatio">
+                      <div class="form-content">
+                        <el-input v-model.trim="mainItem.materialCostUpRatio" style="width: 60%;" disabled>
+                          <template #append>%</template>
+                        </el-input>
+                      </div>
+                    </el-form-item>
+                  </el-col>
+           
                   <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin-bottom: 10px;">
                     <el-form-item label="包材成本占比" prop="packagingCostUpRatio">
                       <div class="form-content">
@@ -178,14 +190,7 @@
                       </div>
                     </el-form-item>
                   </el-col>
-                  <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin-bottom: 10px;">
-                    <el-form-item label="工费成本上限">
-                      <el-input v-model.trim="mainItem.laborCostUp" style="width: 60%;"
-                        :disabled="mainItemInfo.flag != 0" @input="handleInput(index, 'laborCostUp')">
-                        <template #append>元</template>
-                      </el-input>
-                    </el-form-item>
-                  </el-col>
+      
                   <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin-bottom: 10px;">
                     <el-form-item label="工费成本占比" prop="laborCostUpRatio">
                       <div class="form-content">
@@ -217,6 +222,18 @@
                       </div>
                     </el-form-item>
                   </el-col>
+                      <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin-bottom: 10px;">
+                    <el-form-item label="包材成本上限">
+                      <div class="form-content">
+                        {{ mainItem.packagingCostUp }}
+                      </div>
+                    </el-form-item>
+                  </el-col>
+                               <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin-bottom: 10px;">
+                    <el-form-item label="工费成本上限">
+                      {{ mainItem.laborCostUp }}
+                    </el-form-item>
+                  </el-col>
                   <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin-bottom: 10px;">
                     <el-form-item label="原料成本占比" prop="materialCostUpRatio">
                       <div class="form-content">
@@ -224,13 +241,7 @@
                       </div>
                     </el-form-item>
                   </el-col>
-                  <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin-bottom: 10px;">
-                    <el-form-item label="包材成本上限">
-                      <div class="form-content">
-                        {{ mainItem.packagingCostUp }}
-                      </div>
-                    </el-form-item>
-                  </el-col>
+              
                   <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin-bottom: 10px;">
                     <el-form-item label="包材成本占比" prop="packagingCostUpRatio">
                       <div class="form-content">
@@ -238,11 +249,7 @@
                       </div>
                     </el-form-item>
                   </el-col>
-                  <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin-bottom: 10px;">
-                    <el-form-item label="工费成本上限">
-                      {{ mainItem.laborCostUp }}
-                    </el-form-item>
-                  </el-col>
+     
                   <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin-bottom: 10px;">
                     <el-form-item label="工费成本占比" prop="laborCostUpRatio">
                       <div class="form-content">
