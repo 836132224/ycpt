@@ -32,6 +32,7 @@ import com.ruoyi.common.core.domain.entity.SysUser;
 import com.ruoyi.common.core.domain.model.LoginUser;
 import com.ruoyi.common.core.redis.RedisCache;
 import com.ruoyi.common.exception.FeishuApiException;
+import com.ruoyi.common.flowable.dto.BotMessageDTO;
 import com.ruoyi.common.flowable.dto.InstanceDTO;
 import com.ruoyi.common.flowable.utils.FeishulApprovalUtil;
 import com.ruoyi.common.utils.DateUtils;
@@ -1334,6 +1335,8 @@ public class CostEstimationApprovalMainServiceImpl extends FlowServiceFactory im
         }
         dto.setTaskNodes(taskNodes);
         feishulApprovalUtil.syncInstance(dto);
+        //9、发送消息给第一个审批人
+        sendTaskNotifications(main.getApprovalId(),url);
         //流程变量
         runtimeService.setVariable(main.getApprovalId(), "stratUserId", dto.getUserId());
         runtimeService.setVariable(main.getApprovalId(), "pcUrl", dto.getPcUrl());
@@ -1343,6 +1346,28 @@ public class CostEstimationApprovalMainServiceImpl extends FlowServiceFactory im
         runtimeService.setVariable(main.getApprovalId(), "uuid", IdUtil.fastSimpleUUID());
     }
 
+    /**
+     * 发送任务通知
+     */
+    private void sendTaskNotifications(String processInstanceId,String pcUrl) {
+        List<Task> tasks = taskService.createTaskQuery()
+                .processInstanceId(processInstanceId)
+                .active()
+                .list();
+
+        for (Task task : tasks) {
+            String assignee = task.getAssignee();
+            if (StringUtils.isNotBlank(assignee)) {
+                BotMessageDTO messageDTO = new BotMessageDTO();
+                messageDTO.setUserId(assignee);
+                messageDTO.setTitle("成本测算审批");
+                messageDTO.setContent("您有新的成本测算审批需求，请及时处理！");
+                messageDTO.setTaskUrl(pcUrl);
+
+                feishulApprovalUtil.sendBotMessage(messageDTO);
+            }
+        }
+    }
 
     private Map<String, Object> approvalData(CostEstimationApprovalMain costEstimationApprovalMain){
         String scene = costEstimationApprovalMain.getScene();

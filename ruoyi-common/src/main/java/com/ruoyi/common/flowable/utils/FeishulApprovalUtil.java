@@ -388,15 +388,15 @@ public class FeishulApprovalUtil {
     /**
      * 发送抄送通知消息
      */
-    public void sendCcNotification(String instanceCode, List<String> ccUserIds,
-                                   String title, String content) {
+    public void sendCcNotification(List<String> ccUserIds,
+                                   String title, String content, String url) {
         for (String userId : ccUserIds) {
             BotMessageDTO messageDTO = new BotMessageDTO();
             messageDTO.setUserId(userId);
             messageDTO.setTitle("抄送通知: " + title);
             messageDTO.setContent(content);
             messageDTO.setStatus("已抄送");
-            messageDTO.setTaskUrl(buildProcessUrl(instanceCode));
+            messageDTO.setTaskUrl(url);
 
             try {
                 sendBotMessage(messageDTO);
