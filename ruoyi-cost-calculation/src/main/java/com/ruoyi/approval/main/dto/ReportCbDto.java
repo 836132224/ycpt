@@ -45,18 +45,21 @@ public class ReportCbDto {
     @Excel(name = "预估成本")
     private String def13;
 
-    @Excel(name = "原材料成本占比")
-    private String expensenRatio;
-    @Excel(name = "包材成本占比")
-    private String packagingRatio;
-    @Excel(name = "工费成本占比")
-    private String laborRatio;
-    @Excel(name = "原材料成本上限")
-    private String expensenValue;
+    @Excel(name = "原料成本上限")
+    private String materialCostUp;
+    @Excel(name = "原料成本占比")
+    private String materialCostUpRatio;
+
+
     @Excel(name = "包材成本上限")
-    private String packagingValue;
+    private String packagingCostUp;
+    @Excel(name = "包材成本占比")
+    private String packagingCostUpRatio;
+
     @Excel(name = "工费成本上限")
-    private String laborValue;
+    private String laborCostUp;
+    @Excel(name = "工费成本占比")
+    private String laborCostUpRatio;
 
 //    @Excel(name = "包装结构图")
 //    private String def14;
@@ -134,12 +137,12 @@ public class ReportCbDto {
     private String def38;
 
 
-    /** 预估成本（开发阶段） */
+   /* *//** 预估成本（开发阶段） *//*
     @Excel(name = "预估成本（开发阶段）")
     private String estimatedCostDev;
-    /** 预估成本（开发阶段）备注 */
+    *//** 预估成本（开发阶段）备注 *//*
     @Excel(name = "预估成本（开发阶段）备注")
-    private String estimatedCostDevRemark;
+    private String estimatedCostDevRemark;*/
 
 
     @Excel(name = "备注")
@@ -157,7 +160,7 @@ public class ReportCbDto {
         this.approvalId = approvalId;
     }
 
-    public String getEstimatedCostDev() {
+/*    public String getEstimatedCostDev() {
         return estimatedCostDev;
     }
 
@@ -171,7 +174,7 @@ public class ReportCbDto {
 
     public void setEstimatedCostDevRemark(String estimatedCostDevRemark) {
         this.estimatedCostDevRemark = estimatedCostDevRemark;
-    }
+    }*/
 
     public String getDef1() {
         return def1;
@@ -485,51 +488,51 @@ public class ReportCbDto {
         this.def39 = def39;
     }
 
-    public String getExpensenRatio() {
-        return expensenRatio;
+    public String getMaterialCostUp() {
+        return materialCostUp;
     }
 
-    public void setExpensenRatio(String expensenRatio) {
-        this.expensenRatio = expensenRatio;
+    public void setMaterialCostUp(String materialCostUp) {
+        this.materialCostUp = materialCostUp;
     }
 
-    public String getPackagingRatio() {
-        return packagingRatio;
+    public String getMaterialCostUpRatio() {
+        return materialCostUpRatio;
     }
 
-    public void setPackagingRatio(String packagingRatio) {
-        this.packagingRatio = packagingRatio;
+    public void setMaterialCostUpRatio(String materialCostUpRatio) {
+        this.materialCostUpRatio = materialCostUpRatio;
     }
 
-    public String getLaborRatio() {
-        return laborRatio;
+    public String getPackagingCostUp() {
+        return packagingCostUp;
     }
 
-    public void setLaborRatio(String laborRatio) {
-        this.laborRatio = laborRatio;
+    public void setPackagingCostUp(String packagingCostUp) {
+        this.packagingCostUp = packagingCostUp;
     }
 
-    public String getExpensenValue() {
-        return expensenValue;
+    public String getPackagingCostUpRatio() {
+        return packagingCostUpRatio;
     }
 
-    public void setExpensenValue(String expensenValue) {
-        this.expensenValue = expensenValue;
+    public void setPackagingCostUpRatio(String packagingCostUpRatio) {
+        this.packagingCostUpRatio = packagingCostUpRatio;
     }
 
-    public String getPackagingValue() {
-        return packagingValue;
+    public String getLaborCostUp() {
+        return laborCostUp;
     }
 
-    public void setPackagingValue(String packagingValue) {
-        this.packagingValue = packagingValue;
+    public void setLaborCostUp(String laborCostUp) {
+        this.laborCostUp = laborCostUp;
     }
 
-    public String getLaborValue() {
-        return laborValue;
+    public String getLaborCostUpRatio() {
+        return laborCostUpRatio;
     }
 
-    public void setLaborValue(String laborValue) {
-        this.laborValue = laborValue;
+    public void setLaborCostUpRatio(String laborCostUpRatio) {
+        this.laborCostUpRatio = laborCostUpRatio;
     }
 }
