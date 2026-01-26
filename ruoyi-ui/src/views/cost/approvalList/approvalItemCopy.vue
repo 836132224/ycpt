@@ -1031,7 +1031,7 @@ async function handleTransmit (type) {
         }
       })
       console.log(checks, allInpackPriceEmpty);
-      return
+ 
       const allInpackPriceEmpty = checks.every(result => result.isEmpty);
       if (!allInpackPriceEmpty) {
         const productNames = checks.filter((item) => !item.isEmpty).map((item) => item.productName).join("、");

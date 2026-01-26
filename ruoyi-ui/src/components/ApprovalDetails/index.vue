@@ -61,8 +61,8 @@
               </el-tab-pane>
               <el-tab-pane label="流程" name="second">
                 <div style="max-height: 70vh;overflow-y: auto;overflow-x: hidden;">
-                  <el-timeline>
-                    <el-timeline-item v-for="(activity, index) in detailList" :key="activity.activityId"
+                  <el-timeline :key="timelineKey">
+                    <el-timeline-item v-for="(activity, index) in detailList" :key="`${activity.activityId}-${index}`"
                       :icon="activity.icon" :type="activity.type">
                       <div style="font-size: 14px;font-weight: bold;">
                         {{ activity.activityType == 'endEvent' ? '结束' : activity.activityName }}
@@ -183,6 +183,8 @@ const approvalForm = ref({
   taskId: "",
   vars: "",
 })
+const timelineKey = ref(1)
+const timelineLoading = ref(false)
 const detailList = ref([])
 const activeName = computed(() => approvalInfo.value.flag == 0 ? 'first' : 'second')
 // watch(() => approvalInfo.value, (newVal) => {
@@ -225,18 +227,28 @@ function getApprovalList (formVal) {
   console.log(formVal, 'approvalInfo.value');
   approvalInfo.value = formVal
   approvalForm.value.procInsId = formVal.approvalId
-  approvalForm.value.taskId = formVal.taskId
-  getdetail({ procInsId: approvalForm.value.procInsId }).then(res => {
+  approvalForm.value.taskId = formVal.taskId || ''
+  timelineLoading.value = true
+try{
+    getdetail({ procInsId: approvalForm.value.procInsId }).then(async  res => {
     if (res.code === 200) {
-      detailList.value = res.data.map(item => {
+   const arr = res.data.map(item => {
         return {
           ...item,
           type: item.endTime ? 'success' : 'primary',
           icon: item.endTime ? 'Check' : 'MoreFilled'
         }
-      }).reverse()
+      })
+       await nextTick()
+      detailList.value = arr.reverse()
+      timelineKey.value+= 1
     }
+  }).finally(() => {
+    timelineLoading.value = false
   })
+}catch(err){
+ console.log(err,'获取审批详情失败');
+}
 }
 function reset () {
   approvalForm.value = {
