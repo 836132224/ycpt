@@ -137,6 +137,7 @@
         su.nick_name as nickName
         from
         cost_estimation_approval_main main
+        left join cost_estimation_approval_details d on main.id=d.approval_id
     </sql>
 
     <select id="selectCostEstimationApprovalMainListNew" parameterType="CostEstimationApprovalMain"
@@ -174,6 +175,8 @@
             <if test="flag == 1">and (main.approval_status ='2' or main.approval_status ='3'or main.approval_status ='4') </if>
             <if test="params.isManager != 1">and ahi.USER_ID_ = #{userId}</if>
             <if test="copy==1">and wc.user_id = #{userId}</if>
+            <if test="productName != null  and productName != ''">and d.product_name like CONCAT('%', #{productName},'%') </if>
+            <if test="specs != null  and specs != ''">and d.specs like CONCAT('%', #{specs},'%') </if>
         </where>
         order by main.create_time desc
     </select>

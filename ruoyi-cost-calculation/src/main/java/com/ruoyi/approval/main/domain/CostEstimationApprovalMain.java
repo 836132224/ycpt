@@ -110,7 +110,11 @@ public class CostEstimationApprovalMain extends BaseEntity {
 
     private String nickName;
 
+    /** 产品名称 */
     private String productName;
+
+    /** 规格 */
+    private String specs;
 
     //审批类型（0-通过，1-拒绝）
     private String type;
@@ -136,7 +140,6 @@ public class CostEstimationApprovalMain extends BaseEntity {
     private List<CostEstimationApprovalDetailsFlow> flowList;
 
     private List<InstanceNode> instanceDetails;
-
 
     @Override
     public String toString() {
