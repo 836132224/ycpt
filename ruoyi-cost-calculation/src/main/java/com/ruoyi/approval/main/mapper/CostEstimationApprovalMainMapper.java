@@ -112,7 +112,7 @@ public interface CostEstimationApprovalMainMapper
      * 查询BIP计量单位
      * @return
      */
-    List<Map<String, Object>> selectBipDW();
+    List<Map<String, Object>> selectBipDW(String name);
 
     CostEstimationApprovalMain selectByInstanceCode(String approvalId);
 

@@ -145,7 +145,7 @@ public interface ICostEstimationApprovalMainService
      * 获取BIP计量单位字段
      * @return
      */
-    List<Map<String, Object>> selectBipDW();
+    List<Map<String, Object>> selectBipDW(String name);
 
     CostEstimationApprovalMain selectByInstanceCode(String instanceCode);
 

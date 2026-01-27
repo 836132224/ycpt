@@ -809,8 +809,8 @@ public class CostEstimationApprovalMainController extends BaseController {
      */
     @GetMapping("/getBipDW")
     @Anonymous
-    public AjaxResult getBipDW() {
-        List<Map<String, Object>> list = costEstimationApprovalMainService.selectBipDW();
+    public AjaxResult getBipDW(String name) {
+        List<Map<String, Object>> list = costEstimationApprovalMainService.selectBipDW(name);
         return AjaxResult.success(list);
     }
 
