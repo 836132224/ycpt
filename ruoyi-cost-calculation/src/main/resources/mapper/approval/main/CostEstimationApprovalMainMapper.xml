@@ -1190,7 +1190,7 @@
     </select>
 
     <select id="selectBipDW" resultType="java.util.Map">
-        select name,ename from oracle_bip_29.YONBIP.bd_measdoc
+        select name,ename from oracle_bip_29.YONBIP.bd_measdoc  where name like concat('%', #{name}, '%')
     </select>
 
     <select id="selectByInstanceCode" resultMap="CostEstimationApprovalMainResult">

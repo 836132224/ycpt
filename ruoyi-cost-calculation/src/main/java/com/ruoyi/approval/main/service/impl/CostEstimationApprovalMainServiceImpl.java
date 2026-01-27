@@ -79,6 +79,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.*;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestTemplate;
 
@@ -4362,8 +4363,8 @@ public class CostEstimationApprovalMainServiceImpl extends FlowServiceFactory im
     }
 
     @Override
-    public List<Map<String, Object>> selectBipDW() {
-        return costEstimationApprovalMainMapper.selectBipDW();
+    public List<Map<String, Object>> selectBipDW(@RequestParam(required = false) String name) {
+        return costEstimationApprovalMainMapper.selectBipDW(name);
     }
 
     @Override
