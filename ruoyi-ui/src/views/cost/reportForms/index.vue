@@ -52,7 +52,7 @@
           <span v-else-if="item.props === 'def19'">
             <div v-if="scope.row.def19 == '是'">
               <el-button link type="primary" @click="handleClick(scope.row, item.props)"
-                v-if="!userStore.permissions.includes('cost:reportForms:packprice')">
+                v-if="userStore.permissions.includes('cost:reportForms:packprice')">
                 是
               </el-button>
               <span v-else>是</span>

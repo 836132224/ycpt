@@ -52,7 +52,7 @@
           <span v-else-if="item.props === 'def19'">
             <div v-if="scope.row.def19 == '是'">
               <el-button link type="primary" @click="handleClick(scope.row, item.props)"
-                v-if="!userStore.permissions.includes('cost:reportForms:packprice')">
+                v-if="userStore.permissions.includes('cost:reportForms:packprice')">
                 是
               </el-button>
               <span v-else>是</span>
@@ -82,8 +82,9 @@
       destroy-on-close>
       <imgLists v-model:fileList="prevList" v-model:prevType="prevType"></imgLists>
     </el-dialog>
-    <viewPackPrice v-model:packPriceList="packPriceList" v-model:apiName="packPriceList.apiName" ref="packPriceListRef">
-    </viewPackPrice>
+    <packPriceListVue v-model:packPriceList="packPriceList" v-model:apiName="packPriceList.apiName"
+      v-model:queryMaxApi="packPriceList.maxdef1" ref="packPriceListRef">
+    </packPriceListVue>
     <stepItem v-model:stepList="stepList" v-model:stepListOpen="stepListOpen"></stepItem>
     <stepNewItem v-model:procInsId="stepprocInsId" v-model:stepListOpen="stepListOpenNew" v-model:title="stepItemTitle">
     </stepNewItem>
@@ -92,13 +93,14 @@
 
 <script setup name="EstimationReport">
 import viewPackPrice from "../componts/viewPackPrice.vue";
+import packPriceListVue from "../componts/packPriceList.vue";
 import imgLists from "../componts/imgLists.vue";
 import stepItem from "../componts/stepItem.vue";
 import stepNewItem from "@/components/StepItem/index.vue";
 import { cbReport, getProcess } from "@/api/cost/index.js";
 import { parseTime } from "@/utils/ruoyi.js";
-import { listNoPageInpackprice } from "@/api/cost/inpackprice";
-import { listNoPageOutpackprice } from "@/api/cost/outpackprice";
+import { getMaxdef1, listNoPageInpackprice } from "@/api/cost/inpackprice";
+import { getOutMaxdef1, listNoPageOutpackprice } from "@/api/cost/outpackprice";
 import useUserStore from '@/store/modules/user'
 const userStore = useUserStore()
 const { proxy } = getCurrentInstance();
@@ -119,7 +121,8 @@ const packPriceList = ref({
   apiName: null,
   open: false,
   id: null,
-  title: null
+  title: null,
+  maxdef1: null,
 })
 const costRoles = ['pm_leader', 'product_leader', 'yumi', 'sj_cost_result', 'cost_result', 'admin', 'systemManager'] // 预估成本
 const priceRoles = ['pm', 'pm_leader', 'product_leader', 'yumi', 'sj_cost_result', 'cost_result', 'admin', 'systemManager'] // 零售价
@@ -163,7 +166,7 @@ const columnList = ref([
   //   id: 13, label: '预估成本', props: 'def13', width: 120, formatter: (v) => proxy.$formatNumber(Number(v)?.toFixed(2)),
   //   visible: costRoles.some(role => userStore.roles.includes(role))
   // },
-    {
+  {
     id: 43, label: '原料成本占比', props: 'materialCostUpRatio', formatter: (v) => Number(v * 100)?.toFixed(2) + '%',
     visible: resultRoles.some(role => userStore.roles.includes(role))
   },
@@ -284,9 +287,11 @@ function handleClick (row, prop) {
     prevList.value = row.def14
   } else {
     packPriceList.value.apiName = prop == 'def19' ? listNoPageInpackprice : listNoPageOutpackprice
-    packPriceList.value.open = true
+    packPriceList.value.maxdef1 = prop == 'def19' ? getMaxdef1 : getOutMaxdef1
+    packPriceList.value.open = true;
     packPriceList.value.id = prop == 'def19' ? row.def19_id : row.def21_id
-    packPriceList.value.title = '查看包材报价'
+    packPriceList.value.title = prop == 'def19' ? '查看内包材报价' : '查看外包材报价'
+    packPriceList.value.info = row
   }
 }
 function handleClose () {
