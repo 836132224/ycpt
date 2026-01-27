@@ -4769,6 +4769,7 @@ public class CostEstimationApprovalMainServiceImpl extends FlowServiceFactory im
         } else if ("1".equals(subject)) {
             switch (taskId) {
                 case "Activity_1dnke0v":
+                case "Activity_0tclukp":
                     name = "确认配方";
                     break;
                 case "Activity_06xb23o":
