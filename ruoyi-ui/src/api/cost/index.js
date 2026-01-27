@@ -48,10 +48,11 @@ export function cbReport(data) {
 }
 
 // /approval/main/getBipDW
-export function getBipDW() {
+export function getBipDW(data) {
   return request({
     url: '/approval/main/getBipDW',
     method: 'get',
+    params: data
   })
 }
 

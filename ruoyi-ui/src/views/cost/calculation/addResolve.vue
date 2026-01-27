@@ -44,10 +44,14 @@
           <el-col :span="6">
             <el-form-item label="计量单位" prop="baseUnit">
               <el-tooltip class="box-item" effect="customized" content="请按产品的最终包装形态选择，如：盒/片/杯/瓶/支/套/桶等" placement="top">
-                <el-select v-model.trim="form.baseUnit" placeholder="请选择计量单位" clearable>
+                <el-select v-model="form.baseUnit" filterable remote allow-create default-first-option
+                  :reserve-keyword="false" placeholder="请选择计量单位" :remote-method="getBipDWList" clearable>
+                  <el-option v-for="item in baseUnitList" :key="item.value" :label="item.label" :value="item.value" />
+                </el-select>
+                <!-- <el-select v-model.trim="form.baseUnit" placeholder="请选择计量单位" clearable>
                   <el-option v-for="dict in baseUnitList" :key="dict.value" :label="dict.label"
                     :value="dict.value"></el-option>
-                </el-select>
+                </el-select> -->
               </el-tooltip>
             </el-form-item>
           </el-col>
@@ -439,14 +443,20 @@ function resetQuery () {
   handleQuery();
 }
 
-async function getBipDWList () {
-  const res = await getBipDW()
-  baseUnitList.value = res.data.map(res => {
-    return {
-      label: res.name,
-      value: res.name
-    }
-  })
+async function getBipDWList (query) {
+  if (query) {
+    getBipDW({ name: query, }).then(result => {
+      console.log(result.data);
+      baseUnitList.value = result.data.map(res => {
+        return {
+          label: res.name,
+          value: res.name
+        }
+      })
+    })
+  } else {
+    baseUnitList.value = []
+  }
 }
 function fixNanhai (val, props) {
   if (props === 'def38') {
