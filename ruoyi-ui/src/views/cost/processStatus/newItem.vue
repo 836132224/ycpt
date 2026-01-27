@@ -13,7 +13,7 @@
           </el-form-item>
         </el-col>
         <el-col :xs="24" :sm="24" :md="12" :lg="8" :xl="6">
-          <el-form-item label="测算提交时间" prop="expectedTime" style="width: 100%;">
+          <el-form-item label="测算日期" prop="expectedTime" style="width: 100%;">
             <el-date-picker v-model="queryParams.expectedTime" type="datetimerange" range-separator="-"
               start-placeholder="开始日期" end-placeholder="结束日期" value-format="YYYY-MM-DD HH:mm:ss" style="width: 100%" />
           </el-form-item>
@@ -92,7 +92,7 @@ const tableRef = ref(null)
 const priceRoles = ['pm', 'pm_leader', 'product_leader', 'yumi', 'sj_cost_result', 'cost_result', 'admin', 'systemManager']
 const columnList = ref([
   { label: '审批编号', prop: 'mainApprovalNo', formatter: (v) => v, width: 120, fixed: 'left', visible: true },
-  { label: '测算提交时间', prop: 'createTimeMain', formatter: (v) => parseTime(v, '{y}-{m}-{d}'), width: 120, visible: true },
+  { label: '测算日期', prop: 'createTimeMain', formatter: (v) => parseTime(v, '{y}-{m}-{d}'), width: 120, visible: true },
   { label: '生产企业', prop: 'SUBJECT', formatter: (v) => subject.value.find(item => item.value == v)?.label, visible: true },
   { label: '产品编码', prop: 'productCode', formatter: (v) => v, width: 180, visible: true },
   { label: '产品名称', prop: 'productName', formatter: (v) => v, width: 180, visible: true },
