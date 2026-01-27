@@ -13,7 +13,7 @@
           </el-form-item>
         </el-col>
         <el-col :xs="24" :sm="24" :md="12" :lg="8" :xl="6">
-          <el-form-item label="测算提交时间" prop="expectedTime" style="width: 100%;">
+          <el-form-item label="测算日期" prop="expectedTime" style="width: 100%;">
             <el-date-picker v-model="queryParams.expectedTime" type="datetimerange" range-separator="-"
               start-placeholder="开始日期" end-placeholder="结束日期" value-format="YYYY-MM-DD HH:mm:ss" style="width: 100%" />
           </el-form-item>
@@ -134,7 +134,7 @@ const outpackUsers = ['pm', 'pm_leader', 'sj_cost_result', 'cost_result', 'cost_
 const hoursUsers = ['pm', 'pm_leader', 'sj_cost_result', 'cost_result', 'sj_cost_production_hours', 'cost_production_hours', 'admin', 'systemManager'] // 工时
 
 const columnList = ref([
-  { id: 1, label: '测算提交时间', props: 'def1', formatter: (v) => parseTime(v, '{y}-{m}-{d}'), width: 120, fixed: 'left', visible: true },
+  { id: 1, label: '测算日期', props: 'def1', formatter: (v) => parseTime(v, '{y}-{m}-{d}'), width: 120, fixed: 'left', visible: true },
   { id: 2, label: '生产企业', props: 'def2', formatter: (v) => subject.value.find(item => item.value == v)?.label, visible: true },
   { id: 3, label: '审批编号', props: 'def3', formatter: (v) => v, width: 120, visible: true },
   { id: 4, label: '产品编码', props: 'def4', formatter: (v) => v, width: 180, visible: true },
@@ -155,7 +155,7 @@ const columnList = ref([
   { id: 12, label: '预计上市时间', props: 'def12', width: 120, formatter: (v) => parseTime(v, '{y}-{m}-{d}'), visible: true },
   // 新增字段
   {
-    id: 46, label: '预估成本', props: 'estimatedCostDev', width: 120, formatter: (v) => v,
+    id: 46, label: '预估成本总额', props: 'estimatedCostDev', width: 120, formatter: (v) => v,
     visible: costRoles.some(role => userStore.roles.includes(role))
   },
   {
@@ -167,27 +167,27 @@ const columnList = ref([
   //   visible: costRoles.some(role => userStore.roles.includes(role))
   // },
   {
-    id: 43, label: '原料成本占比', props: 'materialCostUpRatio', formatter: (v) => Number(v * 100)?.toFixed(2) + '%',
+    id: 43, label: '预估原料成本占比', props: 'materialCostUpRatio', formatter: (v) => Number(v * 100)?.toFixed(2) + '%',
     visible: resultRoles.some(role => userStore.roles.includes(role))
   },
   {
-    id: 44, label: '包材成本占比', props: 'packagingRatio', formatter: (v) => Number(v * 100)?.toFixed(2) + '%',
+    id: 44, label: '预估包材成本占比', props: 'packagingRatio', formatter: (v) => Number(v * 100)?.toFixed(2) + '%',
     visible: resultRoles.some(role => userStore.roles.includes(role))
   },
   {
-    id: 45, label: '工费成本占比', props: 'packagingCostUpRatio', formatter: (v) => Number(v * 100)?.toFixed(2) + '%',
+    id: 45, label: '预估工费成本占比', props: 'packagingCostUpRatio', formatter: (v) => Number(v * 100)?.toFixed(2) + '%',
     visible: resultRoles.some(role => userStore.roles.includes(role))
   },
   {
-    id: 40, label: '原料成本上限', props: 'materialCostUp', formatter: (v) => proxy.$formatNumber(Number(v)?.toFixed(2)),
+    id: 40, label: '预估原料成本上限', props: 'materialCostUp', formatter: (v) => proxy.$formatNumber(Number(v)?.toFixed(2)),
     visible: resultRoles.some(role => userStore.roles.includes(role))
   },
   {
-    id: 41, label: '包材成本上限', props: 'packagingCostUp', formatter: (v) => proxy.$formatNumber(Number(v)?.toFixed(2)),
+    id: 41, label: '预估包材成本上限', props: 'packagingCostUp', formatter: (v) => proxy.$formatNumber(Number(v)?.toFixed(2)),
     visible: resultRoles.some(role => userStore.roles.includes(role))
   },
   {
-    id: 42, label: '工费成本上限', props: 'laborCostUp', formatter: (v) => proxy.$formatNumber(Number(v)?.toFixed(2)),
+    id: 42, label: '预估工费成本上限', props: 'laborCostUp', formatter: (v) => proxy.$formatNumber(Number(v)?.toFixed(2)),
     visible: resultRoles.some(role => userStore.roles.includes(role))
   },
   {
@@ -195,7 +195,7 @@ const columnList = ref([
     visible: !formulaRoles.some(role => userStore.roles.includes(role))
   },
   { id: 15, label: '测算场景', props: 'def15', formatter: (v) => scene.value.find(item => item.value == v)?.label, visible: true },
-  { id: 16, label: '产品PM', props: 'def16', formatter: (v) => v, visible: true },
+  { id: 16, label: '产品经理', props: 'def16', formatter: (v) => v, visible: true },
   {
     id: 17, label: '配方确认结果', props: 'def17', width: 150, formatter: (v) => v,
     visible: formulaUsers.some(role => userStore.roles.includes(role))

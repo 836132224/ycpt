@@ -127,7 +127,7 @@ const hoursUsers = ['pm', 'pm_leader', 'sj_cost_result', 'cost_result', 'sj_cost
 
 const columnList = ref([
   { label: '审批编号', props: 'def3', formatter: (v) => v, width: 120, visible: true },
-  { label: '测算提交时间', props: 'def1', formatter: (v) => parseTime(v, '{y}-{m}-{d}'), width: 120, visible: true },
+  { label: '测算日期', props: 'def1', formatter: (v) => parseTime(v, '{y}-{m}-{d}'), width: 120, visible: true },
   // {  label: '生产企业', props: 'def2', formatter: (v) => subject.value.find(item => item.value == v)?.label, visible: true },
   // { label: '产品编码', props: 'def4', formatter: (v) => v, width: 180, visible: true },
   { label: '产品名称', props: 'def5', formatter: (v) => v, width: 180, visible: true },
@@ -186,7 +186,7 @@ const columnList = ref([
   //   visible: !formulaRoles.some(role => userStore.roles.includes(role))
   // },
   // {  label: '测算场景', props: 'def15', formatter: (v) => scene.value.find(item => item.value == v)?.label, visible: true },
-  // {  label: '产品PM', props: 'def16', formatter: (v) => v, visible: true },
+  // {  label: '产品经理', props: 'def16', formatter: (v) => v, visible: true },
   {
     label: '配方确认结果', props: 'def17', width: 150, formatter: (v) => v,
     visible: formulaUsers.some(role => userStore.roles.includes(role))

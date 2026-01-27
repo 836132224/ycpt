@@ -26,83 +26,83 @@
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item label="原料成本" prop="rawMaterialCost">
-              <el-input v-model="formModel.rawMaterialCost" placeholder="请输入原料成本" :disabled="resultpriceInfo.disabled"
+            <el-form-item label="原料实际成本" prop="rawMaterialCost">
+              <el-input v-model="formModel.rawMaterialCost" placeholder="请输入原料实际成本" :disabled="resultpriceInfo.disabled"
                 type="number" @input="handleInput('rawMaterialCost')" />
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item label="内包材成本" prop="inPackMaterialCost">
-              <el-input v-model="formModel.inPackMaterialCost" placeholder="请输入内包材成本"
+            <el-form-item label="包材实际成本" prop="packMaterialCost">
+              <el-input v-model="formModel.packMaterialCost" placeholder="请输入包材实际成本" disabled />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="内包材实际成本" prop="inPackMaterialCost">
+              <el-input v-model="formModel.inPackMaterialCost" placeholder="请输入内包材实际成本"
                 :disabled="resultpriceInfo.disabled" type="number" @input="handleInput('inPackMaterialCost')" />
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item label="外包材成本" prop="outPackMaterialCost">
-              <el-input v-model="formModel.outPackMaterialCost" placeholder="请输入外包材成本"
+            <el-form-item label="外包材实际成本" prop="outPackMaterialCost">
+              <el-input v-model="formModel.outPackMaterialCost" placeholder="请输入外包材实际成本"
                 :disabled="resultpriceInfo.disabled" type="number" @input="handleInput('outPackMaterialCost')" />
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item label="包材成本" prop="packMaterialCost">
-              <el-input v-model="formModel.packMaterialCost" placeholder="请输入包材成本" disabled />
-            </el-form-item>
-          </el-col>
-          <el-col :span="12" v-if="resultpriceInfo.subject != 2">
-            <el-form-item label="直接人工" prop="directLabor">
-              <el-input v-model="formModel.directLabor" placeholder="请输入直接人工" :disabled="resultpriceInfo.disabled"
+            <el-form-item label="工费实际成本" prop="directLabor">
+              <el-input v-model="formModel.directLabor" placeholder="请输入工费实际成本" :disabled="resultpriceInfo.disabled"
                 type="number" @input="handleInput('directLabor')" />
             </el-form-item>
           </el-col>
-          <el-col :span="12" v-if="resultpriceInfo.subject != 2">
+          <!-- <el-col :span="12" v-if="resultpriceInfo.subject != 2">
             <el-form-item label="制造费用" prop="manufacturingCost">
               <el-input v-model="formModel.manufacturingCost" placeholder="请输入制造费用" :disabled="resultpriceInfo.disabled"
                 type="number" @input="handleInput('manufacturingCost')" />
             </el-form-item>
-          </el-col>
+          </el-col> -->
           <el-col :span="12">
-            <el-form-item label="成本合计" prop="totalCost">
+            <el-form-item label="实际成本合计" prop="totalCost">
               <el-input v-model="formModel.totalCost" placeholder="请输入成本合计" disabled />
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item label="原料占比" prop="rawMaterialPer">
-              <el-input v-model="formModel.rawMaterialPer" placeholder="请输入原料占比" disabled>
+            <el-form-item label="实际原料成本占比" prop="rawMaterialPer">
+              <el-input v-model="formModel.rawMaterialPer" placeholder="请输入实际原料成本占比" disabled>
                 <template #append>%</template>
               </el-input>
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item label="包材成本占比" prop="packMaterialPer">
-              <el-input v-model="formModel.packMaterialPer" placeholder="请输入包材成本占比" disabled>
+            <el-form-item label="实际包材成本占比" prop="packMaterialPer">
+              <el-input v-model="formModel.packMaterialPer" placeholder="请输入实际包材成本占比" disabled>
                 <template #append>%</template>
               </el-input>
             </el-form-item>
           </el-col>
-          <el-col :span="12" v-if="resultpriceInfo.subject != 2">
-            <el-form-item label="直接人工占比" prop="directLaborPer">
-              <el-input v-model="formModel.directLaborPer" placeholder="请输入直接人工占比" disabled>
+          <el-col :span="12">
+            <el-form-item label="实际工费成本占比" prop="directLaborPer">
+              <el-input v-model="formModel.directLaborPer" placeholder="请输入实际工费成本占比" disabled>
                 <template #append>%</template>
               </el-input>
             </el-form-item>
           </el-col>
-          <el-col :span="12" v-if="resultpriceInfo.subject != 2">
+          <!-- <el-col :span="12" v-if="resultpriceInfo.subject != 2">
             <el-form-item label="制造费用占比" prop="manufacturingPer">
               <el-input v-model="formModel.manufacturingPer" placeholder="请输入制造费用占比" disabled>
                 <template #append>%</template>
               </el-input>
             </el-form-item>
-          </el-col>
+          </el-col> -->
           <el-col :span="12">
-            <el-form-item label="原料占零售价比例" prop="rawMaterialPricePer">
-              <el-input v-model="formModel.rawMaterialPricePer" placeholder="请输入原料占零售价比例" disabled>
+            <el-form-item label="原料成本占零售价比例" prop="rawMaterialPricePer">
+              <el-input v-model="formModel.rawMaterialPricePer" placeholder="请输入原料成本占零售价比例" disabled>
                 <template #append>%</template>
               </el-input>
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item label="包材占零售价比例" prop="packMaterialPricePer">
-              <el-input v-model="formModel.packMaterialPricePer" placeholder="请输入包材占零售价比例" disabled>
+            <el-form-item label="包材成本占零售价比例" prop="packMaterialPricePer">
+              <el-input v-model="formModel.packMaterialPricePer" placeholder="请输入包材成本占零售价比例" disabled>
                 <template #append>%</template>
               </el-input>
             </el-form-item>
@@ -152,25 +152,25 @@ const data = reactive({
   formModel: {},
   rules: {
     rawMaterialCost: [
-      { required: true, message: "原料成本不能为空", trigger: "blur" },
+      { required: true, message: "原料实际成本不能为空", trigger: "blur" },
       { validator: validateRoi, trigger: 'blur' }
     ],
     inPackMaterialCost: [
-      { required: true, message: "内包材成本不能为空", trigger: "blur" },
+      { required: true, message: "内包材实际成本不能为空", trigger: "blur" },
       { validator: validateRoi, trigger: 'blur' }
     ],
     outPackMaterialCost: [
-      { required: true, message: "外包材成本不能为空", trigger: "blur" },
+      { required: true, message: "外包材实际成本不能为空", trigger: "blur" },
       { validator: validateRoi, trigger: 'blur' }
     ],
     directLabor: [
-      { required: true, message: "直接人工不能为空", trigger: "blur" },
+      { required: true, message: "工费实际成本不能为空", trigger: "blur" },
       { validator: validateRoi, trigger: 'blur' }
     ],
-    manufacturingCost: [
-      { required: true, message: "制造费用不能为空", trigger: "blur" },
-      { validator: validateRoi, trigger: 'blur' }
-    ],
+    // manufacturingCost: [
+    //   { required: true, message: "制造费用不能为空", trigger: "blur" },
+    //   { validator: validateRoi, trigger: 'blur' }
+    // ],
   }
 });
 const { formModel, rules } = toRefs(data);
@@ -204,12 +204,12 @@ function reset () {
     inPackMaterialCost: null,
     outPackMaterialCost: null,
     directLabor: null,
-    manufacturingCost: null,
+    // manufacturingCost: null,
     totalCost: null,
     rawMaterialPer: null,
     packMaterialPer: null,
     directLaborPer: null,
-    manufacturingPer: null,
+    // manufacturingPer: null,
     rawMaterialPricePer: null,
     packMaterialPricePer: null,
     directLaborPricePer: null,
@@ -224,15 +224,15 @@ function handleInput (field) {
     return
   }
   formModel.value.packMaterialCost = (Number(formModel.value.inPackMaterialCost || 0) + Number(formModel.value.outPackMaterialCost || 0)).toFixed(2)
-  formModel.value.totalCost = (Number(formModel.value.rawMaterialCost || 0) + Number(formModel.value.manufacturingCost || 0) + Number(formModel.value.directLabor || 0) + Number(formModel.value.packMaterialCost || 0)).toFixed(2)
+  formModel.value.totalCost = (Number(formModel.value.rawMaterialCost || 0) + Number(formModel.value.directLabor || 0) + Number(formModel.value.packMaterialCost || 0)).toFixed(2)
   formModel.value.rawMaterialPer = (Number((formModel.value.rawMaterialCost / formModel.value.totalCost) || 0) * 100).toFixed(1)
   formModel.value.packMaterialPer = (Number((formModel.value.packMaterialCost / formModel.value.totalCost) || 0) * 100).toFixed(1)
   formModel.value.directLaborPer = (Number((formModel.value.directLabor / formModel.value.totalCost) || 0) * 100).toFixed(1)
-  formModel.value.manufacturingPer = (Number((formModel.value.manufacturingCost / formModel.value.totalCost) || 0) * 100).toFixed(1)
+  // formModel.value.manufacturingPer = (Number((formModel.value.manufacturingCost / formModel.value.totalCost) || 0) * 100).toFixed(1)
   formModel.value.rawMaterialPricePer = (Number((formModel.value.rawMaterialCost / formModel.value.msrp) || 0) * 100).toFixed(1)
   formModel.value.packMaterialPricePer = (Number((formModel.value.packMaterialCost / formModel.value.msrp) || 0) * 100).toFixed(1)
-  formModel.value.manufacturingPricePer = (Number((formModel.value.manufacturingCost / formModel.value.msrp) || 0) * 100).toFixed(1)
-  formModel.value.directLaborPricePer = (Number((formModel.value.directLabor / formModel.value.msrp) || 0) * 100).toFixed(1)
+  // formModel.value.manufacturingPricePer = (Number((formModel.value.manufacturingCost / formModel.value.msrp) || 0) * 100).toFixed(1)
+  formModel.value.directLaborPricePer = (Number(((Number(formModel.value.rawMaterialCost) + Number(formModel.value.packMaterialCost)) / formModel.value.msrp) || 0) * 100).toFixed(1)
 }
 
 /** 修改按钮操作 */

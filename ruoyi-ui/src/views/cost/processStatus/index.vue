@@ -109,7 +109,7 @@ const columnList = ref([
   { label: '预计上市时间', prop: 'expectedTime', width: 120, formatter: (v) => parseTime(v, '{y}-{m}-{d}'), visible: true },
   { label: '包装结构图', prop: 'fileList', width: 100, formatter: (v) => v.length > 0 ? '查看' : '-', visible: true },
   { label: '测算场景', prop: 'scene', width: 150, formatter: (v) => scene.value.find(item => item.value == v)?.label, visible: true },
-  { label: '产品PM', prop: 'createByMainName', width: 150, formatter: (v) => v, visible: true },
+  { label: '产品经理', prop: 'createByMainName', width: 150, formatter: (v) => v, visible: true },
   { label: '包材分类', prop: 'type', formatter: (v) => v, visible: true },
   { label: '包材编码', prop: 'materialCode', width: 120, formatter: (v) => v, visible: true },
   { label: '包材名称', prop: 'materialName', width: 200, formatter: (v) => v, visible: true },

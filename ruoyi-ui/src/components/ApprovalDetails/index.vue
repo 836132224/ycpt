@@ -397,7 +397,7 @@ function handleReturn () {
     // .filter(item => item.name != '表单提交');
     returnTaskList.value = res.data
     console.log(returnTaskList.value);
-    approvalForm.value.returnType = '0'
+    approvalForm.value.returnType = '1'
     // taskForm.values = null;
     if (returnTaskList.value.length > 0) openReturnDialog.value = true;
     else proxy.$message.warning('当前节点无退回节点')

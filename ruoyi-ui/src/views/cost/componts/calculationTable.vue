@@ -25,7 +25,7 @@
                 </span>
               </template>
             </el-table-column>
-            <el-table-column label="产品PM" align="center" width="120">
+            <el-table-column label="产品经理" align="center" width="120">
               <template #default="scope">
                 {{ props.row?.params?.userName }}
               </template>
@@ -145,7 +145,7 @@ const approvalList = ref([
   { label: '已提交', value: '1' },
 ])
 const columnList = ref([
-  // { label: '测算提交时间', prop: 'createTime', formatter: (v) => parseTime(v, '{y}-{m}-{d}'), width: 120 },
+  // { label: '测算日期', prop: 'createTime', formatter: (v) => parseTime(v, '{y}-{m}-{d}'), width: 120 },
   { label: '生产企业', prop: 'subject', formatter: (v) => subject.value.find(item => item.value == v)?.label },
   { label: '产品编码', prop: 'productCode', formatter: (v) => v, width: 200 },
   { label: '产品名称', prop: 'productName', formatter: (v) => v, width: 200 },
@@ -158,13 +158,13 @@ const columnList = ref([
   { label: '主控渠道', prop: 'mainControlChannel', formatter: (v) => v },
   { label: '预计C端销售折扣率', prop: 'estimatedCendSalesDiscountRate', width: 180, formatter: (v) => Number(v * 100 || 0).toFixed(2) + '%' },
   { label: '预计上市时间', prop: 'expectedTime', width: 120, formatter: (v) => parseTime(v, '{y}-{m}-{d}'), },
-  { label: '预估成本', prop: 'estimatedCost', formatter: (v) => proxy.$formatNumber(v?.toFixed(2)), width: 120 },
+  { label: '预估成本总额', prop: 'estimatedCost', formatter: (v) => proxy.$formatNumber(v?.toFixed(2)), width: 120 },
   { label: '包装结构图', prop: 'costEstimationProductFileList', width: 100, formatter: (v) => v.length > 0 ? '查看' : '-' },
   { label: '需求场景', prop: 'scene', formatter: (v) => scene.value.find(item => item.value == v)?.label, width: 160 },
   { label: '历史测算链接', prop: 'parentId', formatter: (v) => v || '', width: 100 },
 ])
 const tableColumn = ref([
-  { label: '测算提交时间', prop: 'createTime', formatter: (v) => parseTime(v, '{y}-{m}-{d}') },
+  { label: '测算日期', prop: 'createTime', formatter: (v) => parseTime(v, '{y}-{m}-{d}') },
   { label: '审批编号', prop: 'approvalNo', formatter: (v) => v },
   { label: '是否首次测算', prop: 'hasSecond', formatter: (v) => v == 1 ? '否' : '是' },
   {
@@ -187,7 +187,7 @@ watch(() => queryParams.value, (newVal) => {
   if (newVal?.params && newVal?.params?.approvalNode != 5) {
     if (newVal?.params?.approvalNode == 1) {
       columnList.value = [
-        // { label: '测算提交时间', prop: 'createTime', formatter: (v) => parseTime(v, '{y}-{m}-{d}'), width: 120 },
+        // { label: '测算日期', prop: 'createTime', formatter: (v) => parseTime(v, '{y}-{m}-{d}'), width: 120 },
         { label: '生产企业', prop: 'subject', formatter: (v) => subject.value.find(item => item.value == v)?.label },
         { label: '产品编码', prop: 'productCode', formatter: (v) => v, width: 200 },
         { label: '产品名称', prop: 'productName', formatter: (v) => v, width: 200 },
@@ -204,7 +204,7 @@ watch(() => queryParams.value, (newVal) => {
       return
     }
     columnList.value = [
-      // { label: '测算提交时间', prop: 'createTime', formatter: (v) => parseTime(v, '{y}-{m}-{d}'), width: 120 },
+      // { label: '测算日期', prop: 'createTime', formatter: (v) => parseTime(v, '{y}-{m}-{d}'), width: 120 },
       { label: '生产企业', prop: 'subject', formatter: (v) => subject.value.find(item => item.value == v)?.label },
       { label: '产品编码', prop: 'productCode', formatter: (v) => v, width: 200 },
       { label: '产品名称', prop: 'productName', formatter: (v) => v, width: 200 },
@@ -219,7 +219,7 @@ watch(() => queryParams.value, (newVal) => {
       { label: '需求场景', prop: 'scene', formatter: (v) => scene.value.find(item => item.value == v)?.label, width: 160 },
       { label: '历史测算链接', prop: 'parentId', formatter: (v) => v, width: 110 },
       { label: '产品备注', prop: 'remark', formatter: (v) => v, width: 160 },
-      { label: '预估成本(开发阶段)', prop: 'estimatedCostDev', formatter: (v) => v, width: 160 },
+      { label: '预估成本总额', prop: 'estimatedCostDev', formatter: (v) => v, width: 160 },
       { label: '预估成本备注', prop: 'estimatedCostDevRemark', formatter: (v) => v, width: 160 },
     ]
   }
