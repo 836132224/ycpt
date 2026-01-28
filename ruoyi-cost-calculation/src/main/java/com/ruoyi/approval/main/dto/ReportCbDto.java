@@ -42,23 +42,29 @@ public class ReportCbDto {
     @Excel(name = "预计上市时间")
     private String def12;
 
-    @Excel(name = "预估成本")
-    private String def13;
+    @Excel(name = "预估成本总额")
+    private String estimatedCostDev;
 
-    @Excel(name = "原料成本上限")
-    private String materialCostUp;
-    @Excel(name = "原料成本占比")
+    @Excel(name = "预估成本备注")
+    private String estimatedCostDevRemark;
+
+
+    @Excel(name = "预估原料成本占比")
     private String materialCostUpRatio;
 
-
-    @Excel(name = "包材成本上限")
-    private String packagingCostUp;
-    @Excel(name = "包材成本占比")
+    @Excel(name = "预估包材成本占比")
     private String packagingCostUpRatio;
 
-    @Excel(name = "工费成本上限")
+    @Excel(name = "预估工费成本占比")
     private String laborCostUp;
-    @Excel(name = "工费成本占比")
+
+    @Excel(name = "预估原料成本上限")
+    private String materialCostUp;
+
+    @Excel(name = "预估包材成本上限")
+    private String packagingCostUp;
+
+    @Excel(name = "预估工费成本上限")
     private String laborCostUpRatio;
 
 //    @Excel(name = "包装结构图")
@@ -67,7 +73,7 @@ public class ReportCbDto {
     @Excel(name = "测算场景" ,dictType = "scene")
     private String def15;
 
-    @Excel(name = "产品PM")
+    @Excel(name = "产品经理")
     private String def16;
 
     @Excel(name = "配方确认结果")
@@ -160,7 +166,7 @@ public class ReportCbDto {
         this.approvalId = approvalId;
     }
 
-/*    public String getEstimatedCostDev() {
+    public String getEstimatedCostDev() {
         return estimatedCostDev;
     }
 
@@ -174,7 +180,7 @@ public class ReportCbDto {
 
     public void setEstimatedCostDevRemark(String estimatedCostDevRemark) {
         this.estimatedCostDevRemark = estimatedCostDevRemark;
-    }*/
+    }
 
     public String getDef1() {
         return def1;
@@ -278,14 +284,6 @@ public class ReportCbDto {
 
     public void setDef12(String def12) {
         this.def12 = def12;
-    }
-
-    public String getDef13() {
-        return def13;
-    }
-
-    public void setDef13(String def13) {
-        this.def13 = def13;
     }
 
     public String getDef15() {
