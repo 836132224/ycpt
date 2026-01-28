@@ -23,14 +23,14 @@
                       {{ item.nickName }}
                     </el-tag>
                   </el-form-item>
-                  <el-form-item label="指定审批人" style="min-height: 5vh;max-height: 10vh; overflow-y: auto;">
+                  <!-- <el-form-item label="指定审批人" style="min-height: 5vh;max-height: 10vh; overflow-y: auto;">
                     <el-button type="primary" icon="Plus" circle @click="handleOpenUser('next')" style="margin: 10px;"
                       :loading="submitloading" />
                     <el-tag :key="index" v-for="(item, index) in approvalForm.nextUser" closable
                       @close="handleClose('next', item)" style="margin-right: 10px;margin-bottom: 10px;">
                       {{ item.nickName }}
                     </el-tag>
-                  </el-form-item>
+                  </el-form-item> -->
                 </el-form>
                 <el-row :gutter="20" style="width: 100%;margin-top: 20px;">
                   <el-col :span="1.5" style="margin-bottom: 10px;">
