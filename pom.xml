@@ -35,6 +35,8 @@
         <logback.version>1.2.13</logback.version>
         <spring-security.version>5.7.12</spring-security.version>
         <spring-framework.version>5.3.39</spring-framework.version>
+        <flowable.version>6.8.0</flowable.version>
+
     </properties>
 
     <!-- 依赖声明 -->
@@ -66,6 +68,14 @@
                 <version>${spring-boot.version}</version>
                 <type>pom</type>
                 <scope>import</scope>
+            </dependency>
+
+
+
+            <dependency>
+                <groupId>org.flowable</groupId>
+                <artifactId>flowable-spring-boot-starter-process</artifactId>
+                <version>${flowable.version}</version>
             </dependency>
 
             <!-- 覆盖logback的依赖配置-->
@@ -233,6 +243,13 @@
                 <version>${ruoyi.version}</version>
             </dependency>
 
+            <!-- Flowable流程模块 -->
+            <dependency>
+                <groupId>com.ruoyi</groupId>
+                <artifactId>ruoyi-flowable</artifactId>
+                <version>${ruoyi.version}</version>
+            </dependency>
+
         </dependencies>
     </dependencyManagement>
 
@@ -245,6 +262,7 @@
         <module>ruoyi-common</module>
         <module>ruoyi-price-calculation</module>
         <module>ruoyi-cost-calculation</module>
+        <module>ruoyi-flowable</module>
     </modules>
     <packaging>pom</packaging>
 

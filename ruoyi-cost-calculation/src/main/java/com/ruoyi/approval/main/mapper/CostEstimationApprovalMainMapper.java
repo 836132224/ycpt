@@ -39,15 +39,21 @@ public interface CostEstimationApprovalMainMapper
     @DataScope(deptAlias = "d", userAlias = "u",conditions = "or")
     public List<CostEstimationApprovalMain> selectCostEstimationApprovalMainList(CostEstimationApprovalMain costEstimationApprovalMain);
 
+    public List<CostEstimationApprovalMain> selectCostEstimationApprovalMainListNew(CostEstimationApprovalMain costEstimationApprovalMain);
+
 
     @DataScope(deptAlias = "d", userAlias = "u")
     public List<Map<String,Object>> selectCostEstimationApprovallistOfProduct(BaseEntity baseEntity);
+
+    @DataScope(deptAlias = "d", userAlias = "u")
+    public List<Map<String,Object>> selectCostEstimationApprovallistOfProductNew(BaseEntity baseEntity);
 
 
     @DataScope()
     public List<Map<String,Object>> selectCostEstimationApprovalcbReport(BaseEntity baseEntity);
 
 
+    public List<Map<String,Object>> selectCostEstimationApprovalcbReportNew(BaseEntity baseEntity);
 
     /**
      * 新增成本测算审批主
@@ -106,7 +112,7 @@ public interface CostEstimationApprovalMainMapper
      * 查询BIP计量单位
      * @return
      */
-    List<Map<String, Object>> selectBipDW();
+    List<Map<String, Object>> selectBipDW(String name);
 
     CostEstimationApprovalMain selectByInstanceCode(String approvalId);
 
@@ -129,4 +135,6 @@ public interface CostEstimationApprovalMainMapper
     int updateStatusByInstanceCode(CostEstimationApprovalMain costEstimationApprovalMain);
 
     List<CostEstimationApprovalMain> selectAllData(String approvalCode);
+
+    List<CostEstimationApprovalMain> selectTodoList(CostEstimationApprovalMain costEstimationApprovalMain);
 }

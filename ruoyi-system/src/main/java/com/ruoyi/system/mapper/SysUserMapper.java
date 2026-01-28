@@ -147,4 +147,7 @@ public interface SysUserMapper
     SysUser selectUserByFeishuUserId(String openId);
 
     List<SysUser> selectByRoleKey(String roleKey);
+
+
+    List<SysUser> selectUsersByDeptid(String deptId);
 }

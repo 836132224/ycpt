@@ -39,6 +39,9 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <result property="remark" column="remark"/>
         <result property="parentId" column="parent_id"/>
         <result property="ancestors" column="ancestors"/>
+        <result property="materialCostUp" column="material_cost_up"/>
+        <result property="packagingCostUp" column="packaging_cost_up"/>
+        <result property="laborCostUp" column="labor_cost_up"/>
         <collection property="costEstimationProductFileList"
                     javaType="java.util.List"
                     column="id"
@@ -110,7 +113,11 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         cost_estimation_product.estimated_cost_dev_remark,
         cost_estimation_product.remark,
         cost_estimation_product.parent_id,
-        cost_estimation_product.ancestors
+        cost_estimation_product.ancestors,
+        cost_estimation_product.material_cost_up,
+        cost_estimation_product.packaging_cost_up,
+        cost_estimation_product.labor_cost_up,
+        cost_estimation_product.create_time
 
         FROM
         cost_estimation_product
@@ -131,7 +138,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <where>
             and cost_estimation_product.del_flag = '0'
             <if test="id != null  and id != ''"> and id = #{id}</if>
-            <if test="productCode != null  and productCode != ''"> and cost_estimation_product.product_code = #{productCode}</if>
+            <if test="productCode != null  and productCode != ''"> and cost_estimation_product.product_code like concat('%', #{productCode}, '%')</if>
             <if test="productShotName != null  and productShotName != ''"> and cost_estimation_product.product_shot_name like concat('%', #{productShotName}, '%')</if>
             <if test="productName != null  and productName != ''"> and cost_estimation_product.product_name like concat('%', #{productName}, '%')</if>
             <if test="specs != null  and specs != ''"> and cost_estimation_product.specs = #{specs}</if>
@@ -172,15 +179,17 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
                     or @org.apache.commons.lang3.StringUtils@containsIgnoreCase(params.dataScopeRoles, 'systemManager')">
             ${params.dataScope}
         </if>
+        order by create_time desc
     </select>
 
-    
+
     <select id="selectCostEstimationProductById" parameterType="Long" resultMap="CostEstimationProductCostEstimationProductFileResult">
         select id, create_time, product_code, product_shot_name, product_name, specs,
         base_unit, msrp, msrp_range, product_grade, main_control_channel, expected_time,
         estimated_cost, subject, scene, approve_status, create_by, update_by, update_time,
         del_flag, def1, def2, def3, def4, def5, packaging_ratio, labor_ratio, expense_ratio,
-        estimated_cost_dev, estimated_cost_dev_remark, remark, parent_id, ancestors
+        estimated_cost_dev, estimated_cost_dev_remark, remark, parent_id, ancestors,material_cost_up,
+        packaging_cost_up,labor_cost_up
         from cost_estimation_product
         where 1=1
         and del_flag = '0'
@@ -200,7 +209,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         where material_code like concat('%',#{materialCode},'%')
     </select>
 
-    <select id="selectCostEstimationProductFileById" parameterType="Long">
+    <select id="selectCostEstimationProductFileById" parameterType="Long" resultType="java.util.Map">
         SELECT
         id,
         create_time AS 'createTime',
@@ -220,12 +229,58 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     </select>
 
 
+    <select id="selectCostEstimationProductFilesById" parameterType="Long" resultType="com.ruoyi.product.domain.CostEstimationProductFile">
+        SELECT
+        id,
+        create_time AS 'createTime',
+        product_id AS 'productId',
+        file_suffix AS 'fileSuffix',
+        file_type AS 'fileType',
+        file_path AS 'filePath',
+        create_by AS 'createBy',
+        update_by AS 'updateBy',
+        update_time AS 'updateTime',
+        del_flag AS 'delFlag'
+        from
+        cost_estimation_product_file
+        where 1=1
+        and del_flag = '0'
+        and product_id = #{id}
+    </select>
+
+    <select id="selectCostEstimationProductFilesByIds" resultType="com.ruoyi.product.domain.CostEstimationProductFile">
+        SELECT
+        id,
+        create_time AS 'createTime',
+        product_id AS 'productId',
+        file_suffix AS 'fileSuffix',
+        file_type AS 'fileType',
+        file_path AS 'filePath',
+        create_by AS 'createBy',
+        update_by AS 'updateBy',
+        update_time AS 'updateTime',
+        del_flag AS 'delFlag'
+        from
+        cost_estimation_product_file
+        where 1=1
+        and del_flag = '0'
+        and product_id in
+        <foreach collection="productIds" item="productId" open="(" separator="," close=")">
+            #{productId}
+        </foreach>
+    </select>
+
+
+
+
+
     <select id="selectCostEstimationProductByIds" parameterType="String" resultMap="CostEstimationProductCostEstimationProductFileResult">
         select id, create_time, product_code, product_shot_name,
         product_name, specs, base_unit, msrp, msrp_range, product_grade, main_control_channel,
         expected_time, estimated_cost, subject, scene, approve_status, create_by,
         update_by, update_time, del_flag, def1, def2, def3, def4, def5,
-        estimated_cost_dev, estimated_cost_dev_remark, remark, parent_id, ancestors
+        estimated_cost_dev, estimated_cost_dev_remark, remark, parent_id, ancestors,material_cost_up,
+        packaging_cost_up,labor_cost_up
         from cost_estimation_product
         where 1=1
         and del_flag = '0'
@@ -264,7 +319,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         where 1=1
         and del_flag = '0' and def4 is not null and def4 != ''
     </select>
-    <select id="selectCostEstimationProductsByIds" resultType="com.ruoyi.product.domain.CostEstimationProduct">
+    <select id="selectCostEstimationProductsByIds"  resultMap="CostEstimationProductResult" >
         <include refid="selectCostEstimationProductVo"/>
         WHERE id IN
         <foreach collection="productIds" item="id" open="(" separator="," close=")">
@@ -307,8 +362,11 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="estimatedCostDev != null">estimated_cost_dev,</if>
             <if test="estimatedCostDevRemark != null">estimated_cost_dev_remark,</if>
             <if test="remark != null">remark,</if>
-            <if test="parentId != null">parentId,</if>
+            <if test="parentId != null">parent_id,</if>
             <if test="ancestors != null">ancestors,</if>
+            <if test="materialCostUp != null">material_cost_up,</if>
+            <if test="packagingCostUp != null">packaging_cost_up,</if>
+            <if test="laborCostUp != null">labor_cost_up,</if>
          </trim>
         <trim prefix="values (" suffix=")" suffixOverrides=",">
             <if test="id != null">#{id},</if>
@@ -344,6 +402,9 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="remark != null">#{remark},</if>
             <if test="parentId != null">#{parentId},</if>
             <if test="ancestors != null">#{ancestors},</if>
+            <if test="materialCostUp != null">#{materialCostUp},</if>
+            <if test="packagingCostUp != null">#{packagingCostUp},</if>
+            <if test="laborCostUp != null">#{laborCostUp},</if>
          </trim>
     </insert>
 
@@ -381,6 +442,9 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="remark != null">remark = #{remark},</if>
             <if test="parentId != null">parent_id = #{parentId},</if>
             <if test="ancestors != null">ancestors = #{ancestors},</if>
+            <if test="materialCostUp != null">material_cost_up = #{materialCostUp},</if>
+            <if test="packagingCostUp != null">packaging_cost_up = #{packagingCostUp},</if>
+            <if test="laborCostUp != null">labor_cost_up = #{laborCostUp},</if>
         </trim>
         where id = #{id}
     </update>
@@ -399,7 +463,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             #{id}
         </foreach>
     </update>
-    
+
     <update id="deleteCostEstimationProductFileByProductIds" parameterType="String">
         update cost_estimation_product_file
         set del_flag = '1'
@@ -414,6 +478,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         set del_flag = '1'
         where product_id = #{productId}
     </update>
+
     <update id="updateBatch">
         <foreach collection="list" item="item" separator=";">
             UPDATE cost_estimation_product
@@ -424,7 +489,282 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         </foreach>
     </update>
 
+    <!-- 批量更新产品基本信息（通用字段）- 使用CASE WHEN优化性能 -->
+    <update id="batchUpdateProductFields">
+        UPDATE cost_estimation_product
+        <trim prefix="set" suffixOverrides=",">
+            <!-- 产品编码 -->
+            <trim prefix="product_code = case" suffix="end,">
+                <foreach collection="list" item="item">
+                    <choose>
+                        <when test="item.productCode != null and item.productCode != ''">
+                            when id = #{item.id} then #{item.productCode}
+                        </when>
+                        <otherwise>
+                            when id = #{item.id} then product_code
+                        </otherwise>
+                    </choose>
+                </foreach>
+                else product_code
+            </trim>
 
+            <!-- 产品简称 -->
+            <trim prefix="product_shot_name = case" suffix="end,">
+                <foreach collection="list" item="item">
+                    <choose>
+                        <when test="item.productShotName != null and item.productShotName != ''">
+                            when id = #{item.id} then #{item.productShotName}
+                        </when>
+                        <otherwise>
+                            when id = #{item.id} then product_shot_name
+                        </otherwise>
+                    </choose>
+                </foreach>
+                else product_shot_name
+            </trim>
+
+            <!-- 产品名称 -->
+            <trim prefix="product_name = case" suffix="end,">
+                <foreach collection="list" item="item">
+                    <choose>
+                        <when test="item.productName != null and item.productName != ''">
+                            when id = #{item.id} then #{item.productName}
+                        </when>
+                        <otherwise>
+                            when id = #{item.id} then product_name
+                        </otherwise>
+                    </choose>
+                </foreach>
+                else product_name
+            </trim>
+
+            <!-- 预估成本 -->
+            <trim prefix="estimated_cost = case" suffix="end,">
+                <foreach collection="list" item="item">
+                    <choose>
+                        <when test="item.estimatedCost != null">
+                            when id = #{item.id} then #{item.estimatedCost}
+                        </when>
+                        <otherwise>
+                            when id = #{item.id} then estimated_cost
+                        </otherwise>
+                    </choose>
+                </foreach>
+                else estimated_cost
+            </trim>
+
+            <!-- 包材分摊比例 -->
+            <trim prefix="packaging_ratio = case" suffix="end,">
+                <foreach collection="list" item="item">
+                    <choose>
+                        <when test="item.packagingRatio != null and item.packagingRatio != ''">
+                            when id = #{item.id} then #{item.packagingRatio}
+                        </when>
+                        <otherwise>
+                            when id = #{item.id} then packaging_ratio
+                        </otherwise>
+                    </choose>
+                </foreach>
+                else packaging_ratio
+            </trim>
+
+            <!-- 工时分摊比例 -->
+            <trim prefix="labor_ratio = case" suffix="end,">
+                <foreach collection="list" item="item">
+                    <choose>
+                        <when test="item.laborRatio != null and item.laborRatio != ''">
+                            when id = #{item.id} then #{item.laborRatio}
+                        </when>
+                        <otherwise>
+                            when id = #{item.id} then labor_ratio
+                        </otherwise>
+                    </choose>
+                </foreach>
+                else labor_ratio
+            </trim>
+
+            <!-- 费用分摊比例 -->
+            <trim prefix="expense_ratio = case" suffix="end,">
+                <foreach collection="list" item="item">
+                    <choose>
+                        <when test="item.expenseRatio != null and item.expenseRatio != ''">
+                            when id = #{item.id} then #{item.expenseRatio}
+                        </when>
+                        <otherwise>
+                            when id = #{item.id} then expense_ratio
+                        </otherwise>
+                    </choose>
+                </foreach>
+                else expense_ratio
+            </trim>
+
+            <!-- 预估成本（开发阶段） -->
+            <trim prefix="estimated_cost_dev = case" suffix="end,">
+                <foreach collection="list" item="item">
+                    <choose>
+                        <when test="item.estimatedCostDev != null and item.estimatedCostDev != ''">
+                            when id = #{item.id} then #{item.estimatedCostDev}
+                        </when>
+                        <otherwise>
+                            when id = #{item.id} then estimated_cost_dev
+                        </otherwise>
+                    </choose>
+                </foreach>
+                else estimated_cost_dev
+            </trim>
+
+            <!-- 预估成本（开发阶段）_备注 -->
+            <trim prefix="estimated_cost_dev_remark = case" suffix="end,">
+                <foreach collection="list" item="item">
+                    <choose>
+                        <when test="item.estimatedCostDevRemark != null and item.estimatedCostDevRemark != ''">
+                            when id = #{item.id} then #{item.estimatedCostDevRemark}
+                        </when>
+                        <otherwise>
+                            when id = #{item.id} then estimated_cost_dev_remark
+                        </otherwise>
+                    </choose>
+                </foreach>
+                else estimated_cost_dev_remark
+            </trim>
+
+            <!-- 预留字段2 -->
+            <trim prefix="def2 = case" suffix="end,">
+                <foreach collection="list" item="item">
+                    <choose>
+                        <when test="item.def2 != null and item.def2 != ''">
+                            when id = #{item.id} then #{item.def2}
+                        </when>
+                        <otherwise>
+                            when id = #{item.id} then def2
+                        </otherwise>
+                    </choose>
+                </foreach>
+                else def2
+            </trim>
+
+            <!-- 预留字段3 -->
+            <trim prefix="def3 = case" suffix="end,">
+                <foreach collection="list" item="item">
+                    <choose>
+                        <when test="item.def3 != null and item.def3 != ''">
+                            when id = #{item.id} then #{item.def3}
+                        </when>
+                        <otherwise>
+                            when id = #{item.id} then def3
+                        </otherwise>
+                    </choose>
+                </foreach>
+                else def3
+            </trim>
+
+            <!-- 预留字段4 -->
+            <trim prefix="def4 = case" suffix="end,">
+                <foreach collection="list" item="item">
+                    <choose>
+                        <when test="item.def4 != null and item.def4 != ''">
+                            when id = #{item.id} then #{item.def4}
+                        </when>
+                        <otherwise>
+                            when id = #{item.id} then def4
+                        </otherwise>
+                    </choose>
+                </foreach>
+                else def4
+            </trim>
+
+            <!-- 预留字段5 -->
+            <trim prefix="def5 = case" suffix="end,">
+                <foreach collection="list" item="item">
+                    <choose>
+                        <when test="item.def5 != null and item.def5 != ''">
+                            when id = #{item.id} then #{item.def5}
+                        </when>
+                        <otherwise>
+                            when id = #{item.id} then def5
+                        </otherwise>
+                    </choose>
+                </foreach>
+                else def5
+            </trim>
+
+            <!-- 更新人和更新时间 -->
+            <trim prefix="update_by = case" suffix="end,">
+                <foreach collection="list" item="item">
+                    <choose>
+                        <when test="item.updateBy != null and item.updateBy != ''">
+                            when id = #{item.id} then #{item.updateBy}
+                        </when>
+                        <otherwise>
+                            when id = #{item.id} then update_by
+                        </otherwise>
+                    </choose>
+                </foreach>
+                else update_by
+            </trim>
+
+            <trim prefix="update_time = case" suffix="end,">
+                <foreach collection="list" item="item">
+                    <choose>
+                        <when test="item.updateTime != null">
+                            when id = #{item.id} then #{item.updateTime}
+                        </when>
+                        <otherwise>
+                            when id = #{item.id} then update_time
+                        </otherwise>
+                    </choose>
+                </foreach>
+                else update_time
+            </trim>
+
+            <trim prefix="material_cost_up = case" suffix="end,">
+                <foreach collection="list" item="item">
+                    <choose>
+                        <when test="item.materialCostUp != null">
+                            when id = #{item.id} then #{item.materialCostUp}
+                        </when>
+                        <otherwise>
+                            when id = #{item.id} then material_cost_up
+                        </otherwise>
+                    </choose>
+                </foreach>
+                else material_cost_up
+            </trim>
+
+            <trim prefix="packaging_cost_up = case" suffix="end,">
+                <foreach collection="list" item="item">
+                    <choose>
+                        <when test="item.packagingCostUp != null">
+                            when id = #{item.id} then #{item.packagingCostUp}
+                        </when>
+                        <otherwise>
+                            when id = #{item.id} then packaging_cost_up
+                        </otherwise>
+                    </choose>
+                </foreach>
+                else packaging_cost_up
+            </trim>
+
+            <trim prefix="labor_cost_up = case" suffix="end,">
+                <foreach collection="list" item="item">
+                    <choose>
+                        <when test="item.laborCostUp != null">
+                            when id = #{item.id} then #{item.laborCostUp}
+                        </when>
+                        <otherwise>
+                            when id = #{item.id} then labor_cost_up
+                        </otherwise>
+                    </choose>
+                </foreach>
+                else labor_cost_up
+            </trim>
+
+        </trim>
+        WHERE id IN
+        <foreach collection="list" item="item" open="(" separator="," close=")">
+            #{item.id}
+        </foreach>
+    </update>
 
     <insert id="batchCostEstimationProductFile">
         insert into cost_estimation_product_file( id, create_time, product_id, file_suffix, file_type, file_path, create_by, update_by, update_time, del_flag) values

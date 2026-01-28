@@ -56,7 +56,7 @@
         <el-form-item label="产品品类" prop="productCategory">
           <el-input v-model.trim="form.productCategory" placeholder="请输入产品品类" clearable @keyup.enter="handleQuery" />
         </el-form-item>
-        <el-form-item label="原材料成本占比(%)" prop="materialCostRatio">
+        <el-form-item label="原料成本占比(%)" prop="materialCostRatio">
           <el-input-number v-model="form.materialCostRatio" :step="1" :min="0" />
         </el-form-item>
         <el-form-item label="包材成本占比(%)" prop="packagingCostRatio">
@@ -137,7 +137,7 @@ const data = reactive({
       { validator: validateRoi, trigger: 'blur', message: '请输入数字且小数保留两位' }
     ],
     materialCostRatio: [
-      { required: true, message: "原材料成本占比不能为空", trigger: "blur" },
+      { required: true, message: "原料成本占比不能为空", trigger: "blur" },
       { validator: validateRoi, trigger: 'blur', message: '请输入数字且小数保留两位' }
     ],
     totalRatio: [
@@ -150,7 +150,7 @@ const data = reactive({
 const { queryParams, form, rules } = toRefs(data);
 const tableProps = ref([
   { props: 'productCategory', label: '产品品类', formatter: (v) => v },
-  { props: 'materialCostRatio', label: '原材料成本占比(%)', formatter: (v) => (v * 100).toFixed(2) || 0 },
+  { props: 'materialCostRatio', label: '原料成本占比(%)', formatter: (v) => (v * 100).toFixed(2) || 0 },
   { props: 'packagingCostRatio', label: '包材成本占比(%)', formatter: (v) => (v * 100).toFixed(2) || 0 },
   { props: 'laborCostRatio', label: '工费成本占比(%)', formatter: (v) => (v * 100).toFixed(2) || 0 },
   { props: 'totalRatio', label: '合计(%)', formatter: (v) => v * 100 || 0 },

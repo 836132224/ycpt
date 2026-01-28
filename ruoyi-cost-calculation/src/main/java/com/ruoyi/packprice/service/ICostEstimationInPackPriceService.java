@@ -66,6 +66,15 @@ public interface ICostEstimationInPackPriceService
     int selectMaxDef1(String approvalDetailsId);
 
     /**
+     * 导入内包材报价数据
+     * @param inputStream Excel文件输入流
+     * @param approvalDetailsId 审批明细ID
+     * @return 成功导入的记录数
+     * @throws Exception 导入过程中可能抛出的异常
+     */
+    int importCostEstimationData(java.io.InputStream inputStream, String approvalDetailsId) throws Exception;
+
+    /**
      * 删除内包材报价信息
      * 
      * @param id 内包材报价主键

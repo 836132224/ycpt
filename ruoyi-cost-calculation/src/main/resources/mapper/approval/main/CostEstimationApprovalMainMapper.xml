@@ -22,9 +22,61 @@
         <result property="def3"    column="def3"    />
         <result property="def4"    column="def4"    />
         <result property="def5"    column="def5"    />
-        <result property="nickName"    column="nick_name"    />
-        <result property="openIds"    column="openIds"    />
+        <result property="nickName"    column="nickName"    />
+        <result property="version"    column="version"    />
     </resultMap>
+
+    <resultMap id="CostEstimationApprovalMainDetailsResult" type="CostEstimationApprovalMain"
+               extends="CostEstimationApprovalMainResult">
+        <collection property="costEstimationApprovalDetailsList" ofType="CostEstimationApprovalDetails" column="{mainId = id}"
+                    select="selectCostEstimationApprovalDetailsList"/>
+    </resultMap>
+
+    <resultMap type="com.ruoyi.approval.detail.domain.CostEstimationApprovalDetails"
+               id="CostEstimationApprovalDetailsResult">
+        <result property="id" column="id"/>
+        <result property="createTime" column="create_time"/>
+        <result property="approvalId" column="approval_id"/>
+        <result property="productId" column="product_id"/>
+        <result property="productCode" column="product_code"/>
+        <result property="createBy" column="create_by"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="delFlag" column="del_flag"/>
+        <result property="def1" column="def1"/>
+        <result property="def2" column="def2"/>
+        <result property="def3" column="def3"/>
+        <result property="def4" column="def4"/>
+        <result property="def5" column="def5"/>
+        <result property="estimatedCostDev" column="estimated_cost_dev"/>
+        <result property="estimatedCostDevRemark" column="estimated_cost_dev_remark"/>
+        <result property="recipeStatus" column="recipe_status"/>
+        <result property="recipeReason" column="recipe_reason"/>
+        <result property="productionHoursStatus" column="production_hours_status"/>
+        <result property="productionHoursReason" column="production_hours_reason"/>
+        <result property="productShotName" column="product_shot_name"/>
+        <result property="productName" column="product_name"/>
+        <result property="specs" column="specs"/>
+        <result property="baseUnit" column="base_unit"/>
+        <result property="msrp" column="msrp"/>
+        <result property="msrpRange" column="msrp_range"/>
+        <result property="productGrade" column="product_grade"/>
+        <result property="mainControlChannel" column="main_control_channel"/>
+        <result property="expectedTime" column="expected_time"/>
+        <result property="estimatedCost" column="estimated_cost"/>
+        <result property="subject" column="subject"/>
+        <result property="scene" column="scene"/>
+        <result property="estimatedCendSalesDiscountRate" column="estimated_cend_Sales_discount_rate"/>
+    </resultMap>
+
+    <select id="selectCostEstimationApprovalDetailsList" resultMap="CostEstimationApprovalDetailsResult">
+        select id, create_time, approval_id, product_id, product_code, create_by, update_by, update_time, del_flag,
+        def1, def2, def3, def4, def5, estimated_cost_dev, estimated_cost_dev_remark, recipe_status, recipe_reason,
+        production_hours_status, production_hours_reason, product_shot_name, product_name, specs, base_unit, msrp,
+        msrp_range, product_grade, main_control_channel, expected_time, estimated_cost, subject, scene,estimated_cend_Sales_discount_rate
+        from cost_estimation_approval_details
+        where approval_id = #{mainId} order by create_time desc
+    </select>
 
     <sql id="selectCostEstimationApprovalMainVo">
         select cost_estimation_approval_main.id,
@@ -44,23 +96,90 @@
         cost_estimation_approval_main.def3,
         cost_estimation_approval_main.def4,
         cost_estimation_approval_main.def5,
+        cost_estimation_approval_main.version,
         COALESCE(task_summary.approval_openId,'') as openIds
         from
         cost_estimation_approval_main cost_estimation_approval_main
         LEFT JOIN (
-            SELECT
-            instance_code,
-            GROUP_CONCAT(open_id) AS approval_openId
-            FROM
-            cost_estimation_approval_task
-            WHERE
-            `status` = 'PENDING'
-            GROUP BY
-            instance_code
+        SELECT
+        instance_code,
+        GROUP_CONCAT(open_id) AS approval_openId
+        FROM
+        cost_estimation_approval_task
+        WHERE
+        `status` = 'PENDING'
+        GROUP BY
+        instance_code
         ) task_summary
         ON task_summary.instance_code = cost_estimation_approval_main.approval_id
 
     </sql>
+
+    <sql id="selectCostEstimationApprovalMainDetailVo">
+        select DISTINCT main.id,
+        main.create_time,
+        main.approval_id,
+        main.approval_no,
+        main.subject,
+        main.scene,
+        main.has_second,
+        main.approval_status,
+        main.create_by,
+        main.update_by,
+        main.update_time,
+        main.del_flag,
+        main.def1,
+        main.def2,
+        main.def3,
+        main.def4,
+        main.def5,
+        main.version,
+        su.nick_name as nickName
+        from
+        cost_estimation_approval_main main
+        left join cost_estimation_approval_details d on main.id=d.approval_id
+    </sql>
+
+    <select id="selectCostEstimationApprovalMainListNew" parameterType="CostEstimationApprovalMain"
+            resultMap="CostEstimationApprovalMainDetailsResult">
+        <include refid="selectCostEstimationApprovalMainDetailVo"/>
+        <if test="params.dataSourceAlias != null and params.dataSourceAlias != ''and params.isManager != 1">
+            LEFT JOIN
+            ${params.dataSourceAlias}
+            act_hi_identitylink ahi ON main.approval_id=ahi.PROC_INST_ID_
+        </if>
+        <if test="params.dataSourceAlias != null and params.dataSourceAlias != '' and copy==1">
+            LEFT JOIN
+            ${params.dataSourceAlias}
+            wf_copy wc ON main.approval_id=wc.instance_id
+        </if>
+        <if test="params.dataSourceAlias != null and params.dataSourceAlias != ''">
+            left join
+            ${params.dataSourceAlias}
+            sys_user su on main.create_by = su.user_name
+        </if>
+        <where>
+            main.del_flag = 0 and main.version='1' and main.approval_id is not null and main.approval_id != ''
+            <if test="approvalId != null  and approvalId != ''">and main.approval_id = #{approvalId}</if>
+            <if test="approvalNo != null  and approvalNo != ''">and main.approval_no like CONCAT('%', #{approvalNo},'%') </if>
+            <if test="subject != null  and subject != ''">and main.subject = #{subject}</if>
+            <if test="scene != null  and scene != ''">and main.scene = #{scene}</if>
+            <if test="hasSecond != null  and hasSecond != ''">and main.has_second = #{hasSecond}</if>
+            <if test="def1 != null  and def1 != ''">and main.def1 = #{def1}</if>
+            <if test="def2 != null  and def2 != ''">and main.def2 = #{def2}</if>
+            <if test="def3 != null  and def3 != ''">and main.def3 = #{def3}</if>
+            <if test="def4 != null  and def4 != ''">and main.def4 = #{def4}</if>
+            <if test="def5 != null  and def5 != ''">and main.def5 = #{def5}</if>
+            <if test="flag == 0">and (main.approval_status ='0' or main.approval_status ='1') </if>
+            <if test="flag == 1">and (main.approval_status ='2' or main.approval_status ='3'or main.approval_status ='4') </if>
+            <if test="params.isManager != 1">and ahi.USER_ID_ = #{userId}</if>
+            <if test="params.isView != 1">and if(main.create_by=#{userName},main.approval_status!='',main.approval_status!='4')</if>
+            <if test="copy==1">and wc.user_id = #{userId}</if>
+            <if test="productName != null  and productName != ''">and d.product_name like CONCAT('%', #{productName},'%') </if>
+            <if test="specs != null  and specs != ''">and d.specs like CONCAT('%', #{specs},'%') </if>
+        </where>
+        order by main.create_time desc
+    </select>
 
     <select id="selectCostEstimationApprovalMainList" parameterType="CostEstimationApprovalMain" resultMap="CostEstimationApprovalMainResult">
         <include refid="selectCostEstimationApprovalMainVo"/>
@@ -78,6 +197,7 @@
         sys_dept d ON u.dept_id = d.dept_id AND d.del_flag = '0'
         <where>
             1=1
+            and cost_estimation_approval_main.version='0'
             and cost_estimation_approval_main.del_flag = 0
             <!-- 对于approvalStatus=3的数据，只有创建人才能查看
             <if test="approvalStatus == null or approvalStatus == ''">
@@ -353,6 +473,134 @@
         ORDER BY a1.mainApprovalNo desc,a1.productId,a1.approvalNode,a1.materialCode,a1.purchasePrice,a1.stepQuantity
     </select>
 
+    <select id="selectCostEstimationApprovallistOfProductNew" parameterType="com.ruoyi.common.core.domain.BaseEntity" resultType="java.util.Map">
+        SELECT
+        su.nick_name As 'createByMainName',
+        a1.*
+        from
+        (
+        SELECT
+        '内包材' AS 'type',
+        ceam.id AS 'mainId',
+        ceam.approval_id AS 'approvalId',
+        ceam.approval_no AS 'mainApprovalNo',
+        ceam.has_second AS 'hasSecond',
+        ceam.approval_status AS 'mainApprovalStatus',
+        ceam.create_by AS 'createByMain',
+        ceam.create_time AS 'createTimeMain',
+        cead.product_id AS 'productId',
+        cead.product_code AS 'productCode',
+        cead.product_shot_name AS 'productShotName',
+        cead.product_name AS 'productName',
+        cead.specs AS 'specs',
+        cead.msrp AS 'msrp',
+        cead.msrp_range AS 'msrpRange',
+        cead.product_grade AS 'productGrade',
+        cead.main_control_channel AS 'mainControlChannel',
+        cead.expected_time AS 'expectedTime',
+        cead.def5 AS 'estimatedCost',
+        cead.SUBJECT AS 'SUBJECT',
+        cead.scene AS 'scene',
+        ceipc.id AS 'id',
+        ceipc.material_code AS 'materialCode',
+        ceipc.min_mum AS 'minMum',
+        ceipc.specs AS 'materialSpecs',
+        ceipc.material_name AS 'materialName',
+        ceipc.purchase_price AS 'purchasePrice',
+        ceipc.step_quantity AS 'stepQuantity',
+        ceipc.quote_price AS 'quotePrice',
+        ceipc.quote_price_background AS 'quotePriceBackground',
+        ceipc.create_by AS 'flowLogin',
+        ceipc.create_time AS 'flowUpdateTime',
+        ceipc.remark AS 'remarkIn',
+        ceipc.def3 AS 'def3'
+        FROM
+        cost_estimation_in_pack_price ceipc
+        LEFT JOIN cost_estimation_approval_details cead ON ceipc.approval_details_id = cead.id
+        AND cead.del_flag = '0'
+        LEFT JOIN cost_estimation_approval_main ceam ON ceam.id = cead.approval_id
+        AND ceam.del_flag = '0'
+        WHERE
+        ceipc.del_flag = '0'
+        AND ceipc.def2 != '1'
+        AND ceam.version = '1'
+        AND ceam.id is not null
+        UNION ALL
+        SELECT
+        '外包材' AS 'type',
+        ceam.id AS 'mainId',
+        ceam.approval_id AS 'approvalId',
+        ceam.approval_no AS 'mainApprovalNo',
+        ceam.has_second AS 'hasSecond',
+        ceam.approval_status AS 'mainApprovalStatus',
+        ceam.create_by AS 'createByMain',
+        ceam.create_time AS 'createTimeMain',
+        cead.product_id AS 'productId',
+        cead.product_code AS 'productCode',
+        cead.product_shot_name AS 'productShotName',
+        cead.product_name AS 'productName',
+        cead.specs AS 'specs',
+        cead.msrp AS 'msrp',
+        cead.msrp_range AS 'msrpRange',
+        cead.product_grade AS 'productGrade',
+        cead.main_control_channel AS 'mainControlChannel',
+        cead.expected_time AS 'expectedTime',
+        cead.def5 AS 'estimatedCost',
+        cead.SUBJECT AS 'SUBJECT',
+        cead.scene AS 'scene',
+        ceopc.id AS 'id',
+        ceopc.material_code AS 'materialCode',
+        ceopc.min_mum AS 'minMum',
+        ceopc.specs AS 'materialSpecs',
+        ceopc.material_name AS 'materialName',
+        ceopc.purchase_price AS 'purchasePrice',
+        ceopc.step_quantity AS 'stepQuantity',
+        ceopc.quote_price AS 'quotePrice',
+        ceopc.quote_price_background AS 'quotePriceBackground',
+        ceopc.create_by AS 'a1.flowLogin',
+        ceopc.create_time AS 'flowUpdateTime',
+        ceopc.remark AS 'remarkIn',
+        ceopc.def3 AS 'def3'
+        FROM
+        cost_estimation_out_pack_price ceopc
+        LEFT JOIN cost_estimation_approval_details cead ON ceopc.approval_details_id = cead.id
+        AND cead.del_flag = '0'
+        LEFT JOIN cost_estimation_approval_main ceam ON ceam.id = cead.approval_id
+        AND ceam.del_flag = '0' and ceam.version = '1'
+        WHERE
+        ceopc.del_flag = '0'
+        AND ceopc.def2 != '1'
+        AND ceam.version = '1'
+        AND ceam.id is not null
+        ) a1
+        left join
+        <if test="params.dataSourceAlias != null and params.dataSourceAlias != ''">
+            ${params.dataSourceAlias}
+        </if>
+        sys_user  su
+        on a1.createByMain = su.user_name
+        and su.del_flag = '0'
+        where 1=1
+        <if test="params.username != null  and params.username != ''">
+            and a1.flowLogin = #{params.username}
+        </if>
+        <if test="params.productCode != null  and params.productCode != ''">
+            AND a1.productCode LIKE CONCAT('%', #{params.productCode}, '%')
+        </if>
+        <if test="params.subject != null and (params.subject != '' or params.subject == '0')">
+            and a1.subject =  #{params.subject}
+        </if>
+        <if test="params.productName != null  and params.productName != ''">
+            AND a1.productName LIKE CONCAT('%', #{params.productName}, '%')
+        </if>
+        <if test="params.startTime != null  and params.startTime != ''">
+            AND a1.flowUpdateTime >= #{params.startTime}
+        </if>
+        <if test="params.endTime != null  and params.endTime != ''">
+            AND a1.flowUpdateTime &lt;= #{params.endTime}
+        </if>
+        ORDER BY a1.mainApprovalNo desc,a1.productId,a1.materialCode,a1.purchasePrice,a1.stepQuantity
+    </select>
 
     <select id="selectCostEstimationApprovalMainById" parameterType="Long" resultMap="CostEstimationApprovalMainResult">
         <include refid="selectCostEstimationApprovalMainVo"/>
@@ -370,7 +618,7 @@
         </where>
     </select>
 
-    <select id="selectByApprovalId" resultMap="CostEstimationApprovalMainResult">
+    <select id="selectByApprovalId" resultMap="CostEstimationApprovalMainDetailsResult">
         <include refid="selectCostEstimationApprovalMainVo"/>
         <where>
             cost_estimation_approval_main.del_flag = 0
@@ -693,15 +941,260 @@
             <if test="params.subject != null and params.subject != ''">
                 and b1.def2 = #{params.subject}
             </if>
+            <if test="params.scene == 0">
+                and b1.def15 = '2'
+            </if>
+            <if test="params.scene == 1">
+                and b1.def15 != '2'
+            </if>
 
         </where>
         order by b1.def1 desc
     </select>
 
+    <select id="selectCostEstimationApprovalcbReportNew" parameterType="com.ruoyi.common.core.domain.BaseEntity"
+            resultType="java.util.Map">
+        SELECT
+        b1.*
+        from(
+        select
+        main.create_time AS 'def1',
+        main.`subject` AS 'def2',
+        main.approval_no AS 'def3',
+        concat(d.product_id, '') AS 'productId',
+        d.product_code AS 'def4',
+        d.product_name AS 'def5',
+        d.product_shot_name AS 'def6',
+        d.specs AS 'def7',
+        d.base_unit AS 'def8',
+        d.msrp AS 'def9',
+        d.product_grade AS 'def10',
+        d.main_control_channel AS 'def11',
+        d.expected_time AS 'def12',
+        d.def5 AS 'def13',
+        '包装结构图' AS 'def14',
+        d.scene AS 'def15',
+        ifnull(main.create_by,'') AS 'def16Name',
+        c.nick_name AS 'def16',
+        e.has_approval AS 'def17',
+        e.nick_name AS 'def18',
+        ifnull(e.login_name,'') AS 'def18LoginName',
+        concat(f.approval_details_id, '') AS 'def19_id',
+        f.has_approval AS 'def19',
+        f.nick_name AS 'def20',
+        ifnull(f.login_name,'') AS 'def20LoginName',
+        ifnull(main.approval_id, '') AS 'approvalId',
+        concat(g.approval_details_id, '') AS 'def21_id',
+        g.has_approval AS 'def21',
+        g.nick_name AS 'def22',
+        ifnull(g.login_name,'') AS 'def22LoginName',
+        h.has_approval AS 'def23',
+        h.nick_name AS 'def24',
+        ifnull(h.login_name,'') AS 'def24LoginName',
+        main.has_second,
+        main.approval_status,
+        main.version,
+        r.raw_material_cost AS 'def25',
+        r.pack_material_cost AS 'def26',
+        r.in_pack_material_cost AS 'def27',
+        r.out_pack_material_cost AS 'def28',
+        r.direct_labor AS 'def29',
+        r.manufacturing_cost AS 'def30',
+        r.total_cost AS 'def31',
+        r.raw_material_per AS 'def32',
+        r.pack_material_per AS 'def33',
+        r.direct_labor_per AS 'def34',
+        r.raw_material_per AS 'def35',
+        r.raw_material_price_per AS 'def36',
+        r.pack_material_price_per AS 'def37',
+        r.direct_labor_price_per AS 'def38',
+        d.msrp_range AS 'def40',
+        d.def2 AS 'packagingRatio',
+        d.def3 AS 'laborRatio',
+        d.def4 AS 'expensenRatio',
+        d.estimated_cost_dev AS 'estimatedCostDev',
+        d.estimated_cost_dev_remark AS 'estimatedCostDevRemark',
+        d.material_cost_up_ratio AS 'materialCostUpRatio',
+        d.packaging_cost_up_ratio AS 'packagingCostUpRatio',
+        d.labor_cost_up_ratio AS 'laborCostUpRatio',
+        d.material_cost_up AS 'materialCostUp',
+        d.packaging_cost_up AS 'packagingCostUp',
+        d.labor_cost_up AS 'laborCostUp',
+        d.estimated_cend_Sales_discount_rate AS 'estimatedCendSalesDiscountRate'
+        from
+        cost_estimation_approval_main main
+        left join cost_estimation_approval_details d on d.approval_id = main.id
+        and d.del_flag = '0'
+        and main.del_flag = '0'
+        <if test="params.dataSourceAlias != null and params.dataSourceAlias != ''">
+            left join
+            ${params.dataSourceAlias}
+            sys_user c on c.user_name = main.create_by
+            and c.del_flag = '0'
+        </if>
+        left join cost_estimation_calculation_result r ON d.id = r.approval_details_id
+        LEFT JOIN (
+        SELECT DISTINCT
+        ceipc.id id,
+        ceipc.approval_details_id,
+        ceipc.create_by AS 'login_name',
+        b.nick_name AS 'nick_name',
+        CASE
+        WHEN ceipc.def2 = '1' THEN
+        '否'
+        ELSE
+        '是'
+        END AS 'has_approval'
+        FROM
+        cost_estimation_in_pack_price ceipc
+        LEFT JOIN
+        <if test="params.dataSourceAlias != null and params.dataSourceAlias != ''">
+            ${params.dataSourceAlias}
+        </if>
+        sys_user b ON ceipc.create_by = b.user_name
+        WHERE
+        ceipc.del_flag = '0'
+        ) f ON f.approval_details_id = d.id
+        LEFT JOIN (
+        SELECT DISTINCT
+        ceopc.id id,
+        ceopc.approval_details_id,
+        ceopc.create_by AS 'login_name',
+        b.nick_name AS 'nick_name',
+        CASE
+        WHEN ceopc.def2 = '1' THEN
+        '否'
+        ELSE
+        '是'
+        END AS 'has_approval'
+        FROM
+        cost_estimation_out_pack_price ceopc
+        LEFT JOIN
+        <if test="params.dataSourceAlias != null and params.dataSourceAlias != ''">
+            ${params.dataSourceAlias}
+        </if>
+        sys_user b ON ceopc.create_by = b.user_name
+        WHERE
+        ceopc.del_flag = '0'
+        ) g ON g.approval_details_id = d.id
+        LEFT JOIN (
+        SELECT DISTINCT
+        ceadp.approval_details_id,
+        ceadp.create_by AS 'login_name',
+        b.nick_name AS 'nick_name',
+        CASE
+        WHEN ceadp.STATUS = '0' THEN
+        '是'
+        ELSE
+        '否'
+        END AS 'has_approval'
+        FROM
+        cost_estimation_approval_details_process ceadp
+        LEFT JOIN
+        <if test="params.dataSourceAlias != null and params.dataSourceAlias != ''">
+            ${params.dataSourceAlias}
+        </if>
+        sys_user b ON ceadp.create_by = b.user_name
+        WHERE
+        ceadp.del_flag = '0'
+        AND ceadp.type = '1'
+        ) e ON e.approval_details_id = d.id
+        LEFT JOIN (
+        SELECT DISTINCT
+        ceadp.approval_details_id,
+        ceadp.create_by AS 'login_name',
+        b.nick_name AS 'nick_name',
+        CASE
+        WHEN ceadp.STATUS = '0' THEN
+        '是'
+        ELSE
+        '否'
+        END AS 'has_approval'
+        FROM
+        cost_estimation_approval_details_process ceadp
+        LEFT JOIN
+        <if test="params.dataSourceAlias != null and params.dataSourceAlias != ''">
+            ${params.dataSourceAlias}
+        </if>
+        sys_user b ON ceadp.create_by = b.user_name
+        WHERE
+        ceadp.del_flag = '0'
+        AND ceadp.type = '0'
+        ) h ON h.approval_details_id = d.id
+        ) b1
+        <where>
+            b1.productId is not null
+            and b1.approval_status='2'
+            <if test="params.productIdLink == null or params.productIdLink == ''">
+            and b1.version = '1'
+            </if>
+            <if test="params.username != null and params.username != ''">
+                and
+                (
+                FIND_IN_SET(#{params.username},
+                concat(b1.def16Name,',',b1.def18LoginName,',',b1.def20LoginName,',',b1.def22LoginName,',',b1.def24LoginName))
+                <if test="@org.apache.commons.lang3.StringUtils@containsIgnoreCase(params.dataScopeRoles, 'pm')
+                    and !@org.apache.commons.lang3.StringUtils@containsIgnoreCase(params.dataScopeRoles, 'cost_result')
+                    and !@org.apache.commons.lang3.StringUtils@containsIgnoreCase(params.dataScopeRoles, 'product_leader')
+                    and !@org.apache.commons.lang3.StringUtils@containsIgnoreCase(params.dataScopeRoles, 'quotation')
+                    and !@org.apache.commons.lang3.StringUtils@containsIgnoreCase(params.dataScopeRoles, 'admin')
+                    and !@org.apache.commons.lang3.StringUtils@containsIgnoreCase(params.dataScopeRoles, 'systemManager')">
+                    ${params.sqlStr}
+                </if>
+                )
+            </if>
+            <if test="params.productCode != null and params.productCode != ''">
+                and b1.def4 like CONCAT('%', #{params.productCode},'%')
+            </if>
+            <!--产品追溯-->
+            <if test="params.productIdLink != null and params.productIdLink != ''">
+                and find_in_set(b1.productId, (SELECT ancestors from cost_estimation_product
+                where 1=1
+                and FIND_IN_SET(#{params.productIdLink},ancestors)
+                ORDER BY LENGTH(ancestors) desc
+                limit 1))
+            </if>
+            <!--审批编号-->
+            <if test="params.def3 != null and params.def3 != ''">
+                and b1.def3 like CONCAT('%', #{params.def3},'%')
+            </if>
+            <!--产品简称-->
+            <if test="params.def6 != null and params.def6 != ''">
+                and b1.def6 like CONCAT('%', #{params.def6},'%')
+            </if>
 
+            <if test="params.productName != null and params.productName != ''">
+                and b1.def5 like CONCAT('%', #{params.productName},'%')
+            </if>
+
+            <if test="params.startTime != null and params.startTime != ''">
+                and b1.def1 >= #{params.startTime}
+            </if>
+            <if test="params.endTime != null and params.endTime != ''">
+                and b1.def1 &lt;= #{params.endTime}
+            </if>
+            <if test="params.productCode != null and params.productCode != ''">
+                and b1.def4 like CONCAT('%', #{params.productCode},'%')
+            </if>
+            <if test="params.subject != null and params.subject != ''">
+                and b1.def2 = #{params.subject}
+            </if>
+            <if test="params.scene == 0">
+                and b1.def15 = '2'
+            </if>
+            <if test="params.scene == 1">
+                and b1.def15 != '2'
+            </if>
+        </where>
+        order by b1.def1 desc
+    </select>
 
     <select id="selectBipDW" resultType="java.util.Map">
         select name,ename from oracle_bip_29.YONBIP.bd_measdoc
+        where 1=1
+        <if test="name != null and name != ''">
+            and name like concat('%', #{name}, '%')
+        </if>
     </select>
 
     <select id="selectByInstanceCode" resultMap="CostEstimationApprovalMainResult">
@@ -718,6 +1211,7 @@
         select count(1) from cost_estimation_approval_main
         <where>
             cost_estimation_approval_main.del_flag = 0
+            and cost_estimation_approval_main.version = '1'
             <if test="createBy != null and createBy != ''">
                 AND cost_estimation_approval_main.create_by = #{username}
             </if>
@@ -741,6 +1235,7 @@
         ceam.def3,
         ceam.def4,
         ceam.def5,
+        ceam.version,
         b.nick_name
         from
         cost_estimation_approval_main ceam
@@ -766,6 +1261,23 @@
         )
     </select>
 
+    <select id="selectTodoList" parameterType="CostEstimationApprovalMain"
+            resultMap="CostEstimationApprovalMainDetailsResult">
+        <include refid="selectCostEstimationApprovalMainDetailVo"/>
+        <if test="params.dataSourceAlias != null and params.dataSourceAlias != ''">
+            LEFT JOIN
+            ${params.dataSourceAlias}
+            act_ru_task art ON main.approval_id = art.PROC_INST_ID_
+            left join
+            ${params.dataSourceAlias}
+            sys_user su on main.create_by = su.user_name
+        </if>
+        <where>main.del_flag = 0 and main.version='1'
+            <if test="userId != null  and userId != ''">and art.ASSIGNEE_ = #{userId}</if>
+        </where>
+        order by main.create_time desc
+    </select>
+
 
     <insert id="insertCostEstimationApprovalMain" parameterType="CostEstimationApprovalMain">
         insert into cost_estimation_approval_main
@@ -786,6 +1298,7 @@
             <if test="def3 != null and def3 != ''">def3,</if>
             <if test="def4 != null and def4 != ''">def4,</if>
             <if test="def5 != null and def5 != ''">def5,</if>
+            <if test="version != null and version != ''">version,</if>
         </trim>
         <trim prefix="values (" suffix=")" suffixOverrides=",">
             <if test="id != null">#{id},</if>
@@ -804,6 +1317,7 @@
             <if test="def3 != null and def3 != ''">#{def3},</if>
             <if test="def4 != null and def4 != ''">#{def4},</if>
             <if test="def5 != null and def5 != ''">#{def5},</if>
+            <if test="version != null and version != ''">#{version},</if>
         </trim>
     </insert>
 
@@ -825,6 +1339,7 @@
             <if test="def3 != null and def3 != ''">def3 = #{def3},</if>
             <if test="def4 != null and def4 != ''">def4 = #{def4},</if>
             <if test="def5 != null and def5 != ''">def5 = #{def5},</if>
+            <if test="version != null and version != ''">version = #{version},</if>
         </trim>
         where id = #{id}
     </update>

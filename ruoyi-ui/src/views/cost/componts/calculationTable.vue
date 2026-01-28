@@ -6,7 +6,9 @@
       <el-table-column type="selection" width="55" align="center" :reserve-selection="true" />
       <el-table-column type="expand">
         <template #default="props">
-          <el-table :data="props.row.costEstimationProductList" :border="true" :span-method="objectSpanMethod" border>
+          <el-table
+            :data="props.row.costEstimationProductList && props.row.costEstimationProductList?.length > 0 ? props.row.costEstimationProductList : props.row.costEstimationApprovalDetailsList"
+            :border="true" :span-method="objectSpanMethod" border>
             <el-table-column :label="item.label" align="center" :prop="item.prop" :fixed="item.fixed"
               show-overflow-tooltip v-for="item in filteredColumns" :key="item.prop" :width="item.width">
               <template #default="scope">
@@ -23,7 +25,7 @@
                 </span>
               </template>
             </el-table-column>
-            <el-table-column label="产品PM" align="center" width="120">
+            <el-table-column label="产品经理" align="center" width="120">
               <template #default="scope">
                 {{ props.row?.params?.userName }}
               </template>
@@ -46,8 +48,6 @@
                 <div v-else></div>
               </template>
             </el-table-column>
-
-
             <el-table-column v-if="$slots.productColumn" label="操作" align="center" fixed="right" width="120">
               <template #default="innerScope">
                 <slot name="productColumn" :outerRow="props.row" :innerRow="innerScope.row"></slot>
@@ -64,21 +64,21 @@
           </span>
         </template>
       </el-table-column>
-      <el-table-column label="流程状态" align="center" fixed="right">
+      <el-table-column label="查看流程进度" align="center">
         <template #default="scope">
           <el-button link type="primary" @click="handleReport(scope.row)"
-            v-if="scope.row.hasSecond != 1">查看流程</el-button>
+            v-if="scope.row.hasSecond != 1 && scope.row.approvalStatus != 4">查看流程</el-button>
+        </template>
+      </el-table-column>
+      <el-table-column label="是否待办" align="center">
+        <template #default="scope">
+          <el-tag type="warning" v-if="scope.row.flag == 0">待办</el-tag>
+          <!-- <el-tag type="warning" v-if="scope.row.flag == 1">已办</el-tag> -->
         </template>
       </el-table-column>
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width" fixed="right">
         <template #default="scope">
           <div v-if="isEdit">
-            <el-button link type="primary" @click="handleRevoke(scope.row)" v-hasPermi="['approval:main:edit']"
-              v-if="scope.row.approvalStatus == '0' && scope.row.def5 < 1">撤销</el-button>
-            <el-button link type="primary" @click="handleCopy(scope.row)" v-hasPermi="['approval:main:edit']"
-              v-if="scope.row.approvalStatus == '3'">复用</el-button>
-            <!-- <el-button link type="primary" @click="handleDelete(scope.row)" v-hasPermi="['approval:main:remove']"
-              v-if="scope.row.approvalStatus == '3'">删除</el-button> -->
           </div>
           <slot name="tableColumn" :outerRow="scope.row" v-if="$slots.tableColumn"></slot>
         </template>
@@ -91,7 +91,8 @@
       destroy-on-close>
       <imgLists v-model:fileList="prevList" v-model:prevType="prevType"></imgLists>
     </el-dialog>
-    <stepItem v-model:stepList="stepList" v-model:stepListOpen="stepListOpen"></stepItem>
+    <stepItem v-model:procInsId="stepprocInsId" v-model:stepListOpen="stepListOpen" v-model:title="stepItemTitle">
+    </stepItem>
     <el-dialog title="历史测算链接" v-model="open" width="90%" append-to-body draggable destroy-on-close
       @close="open = false">
       <viewProduct ref="reportFormsRef" v-model:parentId="parentId" />
@@ -102,8 +103,8 @@
 import { watch } from "vue";
 import imgLists from "../componts/imgLists.vue";
 import viewProduct from "./viewProduct.vue";
-import stepItem from "../componts/stepItem.vue";
-import { getProcess } from "@/api/cost/index.js";
+// import stepItem from "../componts/stepItem.vue";
+import stepItem from "@/components/StepItem/index.vue";
 import { parseTime } from "@/utils/ruoyi.js";
 import useUserStore from '@/store/modules/user'
 const userStore = useUserStore();
@@ -116,6 +117,7 @@ const emit = defineEmits(['selection-change', 'copy', 'delete', 'revoke', 'submi
 const { proxy } = getCurrentInstance();
 const { scene, subject } = proxy.useDict('scene', 'subject');
 const open = ref(false)
+const stepItemTitle = ref('')
 const parentId = ref('')
 const prevListVisible = ref(false)
 const prevList = ref([])
@@ -129,18 +131,21 @@ const total = ref(0)
 const tableRef = ref(null)
 const stepList = ref([])
 const stepListOpen = ref(false)
+const stepprocInsId = ref('')
+// 0:已提交未审批可以撤回,1:审批中不可撤回,2:已通过3:审批驳回
 const approvalStatusList = ref([
   { label: '审批中', value: '0', color: '#409EFF' },
-  { label: '已通过', value: '1', color: '#67c23a' },
-  { label: '已驳回', value: '2', color: '#f56c6c' },
-  { label: '已撤销', value: '3', color: '#909399' },
+  { label: '审批中', value: '1', color: '#409EFF' },
+  { label: '已通过', value: '2', color: '#67c23a' },
+  { label: '已驳回', value: '3', color: '#f56c6c' },
+  { label: '已撤销', value: '4', color: '#909399' },
 ])
 const approvalList = ref([
   { label: '待提交', value: '0' },
   { label: '已提交', value: '1' },
 ])
 const columnList = ref([
-  // { label: '测算提交时间', prop: 'createTime', formatter: (v) => parseTime(v, '{y}-{m}-{d}'), width: 120 },
+  // { label: '测算日期', prop: 'createTime', formatter: (v) => parseTime(v, '{y}-{m}-{d}'), width: 120 },
   { label: '生产企业', prop: 'subject', formatter: (v) => subject.value.find(item => item.value == v)?.label },
   { label: '产品编码', prop: 'productCode', formatter: (v) => v, width: 200 },
   { label: '产品名称', prop: 'productName', formatter: (v) => v, width: 200 },
@@ -151,14 +156,15 @@ const columnList = ref([
   { label: '建议零售价区间', prop: 'msrpRange', width: 120, formatter: (v) => v },
   { label: '产品级别', prop: 'productGrade', formatter: (v) => v },
   { label: '主控渠道', prop: 'mainControlChannel', formatter: (v) => v },
+  { label: '预计C端销售折扣率', prop: 'estimatedCendSalesDiscountRate', width: 180, formatter: (v) => Number(v * 100 || 0).toFixed(2) + '%' },
   { label: '预计上市时间', prop: 'expectedTime', width: 120, formatter: (v) => parseTime(v, '{y}-{m}-{d}'), },
-  { label: '预估成本', prop: 'estimatedCost', formatter: (v) => proxy.$formatNumber(v?.toFixed(2)), width: 120 },
+  { label: '预估成本总额', prop: 'estimatedCost', formatter: (v) => proxy.$formatNumber(v?.toFixed(2)), width: 120 },
   { label: '包装结构图', prop: 'costEstimationProductFileList', width: 100, formatter: (v) => v.length > 0 ? '查看' : '-' },
   { label: '需求场景', prop: 'scene', formatter: (v) => scene.value.find(item => item.value == v)?.label, width: 160 },
   { label: '历史测算链接', prop: 'parentId', formatter: (v) => v || '', width: 100 },
 ])
 const tableColumn = ref([
-  { label: '测算提交时间', prop: 'createTime', formatter: (v) => parseTime(v, '{y}-{m}-{d}') },
+  { label: '测算日期', prop: 'createTime', formatter: (v) => parseTime(v, '{y}-{m}-{d}') },
   { label: '审批编号', prop: 'approvalNo', formatter: (v) => v },
   { label: '是否首次测算', prop: 'hasSecond', formatter: (v) => v == 1 ? '否' : '是' },
   {
@@ -181,7 +187,7 @@ watch(() => queryParams.value, (newVal) => {
   if (newVal?.params && newVal?.params?.approvalNode != 5) {
     if (newVal?.params?.approvalNode == 1) {
       columnList.value = [
-        // { label: '测算提交时间', prop: 'createTime', formatter: (v) => parseTime(v, '{y}-{m}-{d}'), width: 120 },
+        // { label: '测算日期', prop: 'createTime', formatter: (v) => parseTime(v, '{y}-{m}-{d}'), width: 120 },
         { label: '生产企业', prop: 'subject', formatter: (v) => subject.value.find(item => item.value == v)?.label },
         { label: '产品编码', prop: 'productCode', formatter: (v) => v, width: 200 },
         { label: '产品名称', prop: 'productName', formatter: (v) => v, width: 200 },
@@ -190,6 +196,7 @@ watch(() => queryParams.value, (newVal) => {
         { label: '计量单位', prop: 'baseUnit', formatter: (v) => v },
         { label: '产品级别', prop: 'productGrade', formatter: (v) => v },
         { label: '主控渠道', prop: 'mainControlChannel', formatter: (v) => v },
+        { label: '预计C端销售折扣率', prop: 'estimatedCendSalesDiscountRate', width: 180, formatter: (v) => Number(v * 100 || 0).toFixed(2) + '%' },
         { label: '预计上市时间', prop: 'expectedTime', width: 120, formatter: (v) => parseTime(v, '{y}-{m}-{d}'), },
         { label: '需求场景', prop: 'scene', formatter: (v) => scene.value.find(item => item.value == v)?.label, width: 160 },
         { label: '历史测算链接', prop: 'parentId', formatter: (v) => v || '', width: 100 },
@@ -197,7 +204,7 @@ watch(() => queryParams.value, (newVal) => {
       return
     }
     columnList.value = [
-      // { label: '测算提交时间', prop: 'createTime', formatter: (v) => parseTime(v, '{y}-{m}-{d}'), width: 120 },
+      // { label: '测算日期', prop: 'createTime', formatter: (v) => parseTime(v, '{y}-{m}-{d}'), width: 120 },
       { label: '生产企业', prop: 'subject', formatter: (v) => subject.value.find(item => item.value == v)?.label },
       { label: '产品编码', prop: 'productCode', formatter: (v) => v, width: 200 },
       { label: '产品名称', prop: 'productName', formatter: (v) => v, width: 200 },
@@ -206,12 +213,13 @@ watch(() => queryParams.value, (newVal) => {
       { label: '计量单位', prop: 'baseUnit', formatter: (v) => v },
       { label: '产品级别', prop: 'productGrade', formatter: (v) => v },
       { label: '主控渠道', prop: 'mainControlChannel', formatter: (v) => v },
+      { label: '预计C端销售折扣率', prop: 'estimatedCendSalesDiscountRate', width: 180, formatter: (v) => Number(v * 100 || 0).toFixed(2) + '%' },
       { label: '预计上市时间', prop: 'expectedTime', width: 120, formatter: (v) => parseTime(v, '{y}-{m}-{d}'), },
       { label: '包装结构图', prop: 'costEstimationProductFileList', width: 100, formatter: (v) => v.length > 0 ? '查看' : '-' },
       { label: '需求场景', prop: 'scene', formatter: (v) => scene.value.find(item => item.value == v)?.label, width: 160 },
       { label: '历史测算链接', prop: 'parentId', formatter: (v) => v, width: 110 },
       { label: '产品备注', prop: 'remark', formatter: (v) => v, width: 160 },
-      { label: '预估成本(开发阶段)', prop: 'estimatedCostDev', formatter: (v) => v, width: 160 },
+      { label: '预估成本总额', prop: 'estimatedCostDev', formatter: (v) => v, width: 160 },
       { label: '预估成本备注', prop: 'estimatedCostDevRemark', formatter: (v) => v, width: 160 },
     ]
   }
@@ -264,11 +272,9 @@ function handleClose () {
   prevListVisible.value = false
 }
 function handleReport (row) {
-  stepListOpen.value = false
-  getProcess({ instanceCode: row.approvalId }).then(res => {
-    stepList.value = res.data
-    stepListOpen.value = true
-  })
+  stepprocInsId.value = row.approvalId
+  stepListOpen.value = true
+  stepItemTitle.value = '成本测算审批流程'
 }
 function handleHistory (row) {
   open.value = true

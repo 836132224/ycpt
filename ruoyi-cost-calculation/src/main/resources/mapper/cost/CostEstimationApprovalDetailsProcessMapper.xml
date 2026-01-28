@@ -1,0 +1,176 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.approvalprocess.mapper.CostEstimationApprovalDetailsProcessMapper">
+
+    <resultMap type="CostEstimationApprovalDetailsProcess" id="CostEstimationApprovalDetailsProcessResult">
+        <result property="approvalDetailsId"    column="approval_details_id"    />
+        <result property="userId"    column="user_id"    />
+        <result property="type"    column="type"    />
+        <result property="status"    column="status"    />
+        <result property="remark"    column="remark"    />
+        <result property="userName"    column="user_name"    />
+        <result property="nickName"    column="nick_name"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="delFlag"    column="del_flag"    />
+        <result property="def1"    column="def1"    />
+        <result property="def2"    column="def2"    />
+        <result property="def3"    column="def3"    />
+        <result property="def4"    column="def4"    />
+        <result property="def5"    column="def5"    />
+    </resultMap>
+
+    <sql id="selectCostEstimationApprovalDetailsProcessVo">
+        select approval_details_id, user_id, type, status, remark, user_name, nick_name, create_by,create_time, update_by, update_time, del_flag, def1, def2, def3, def4, def5 from cost_estimation_approval_details_process
+    </sql>
+
+    <select id="selectCostEstimationApprovalDetailsProcessList" parameterType="CostEstimationApprovalDetailsProcess" resultMap="CostEstimationApprovalDetailsProcessResult">
+        <include refid="selectCostEstimationApprovalDetailsProcessVo"/>
+        <where>
+            <if test="approvalDetailsId != null "> and approval_details_id = #{approvalDetailsId}</if>
+            <if test="userId != null  and userId != ''"> and user_id = #{userId}</if>
+            <if test="type != null  and type != ''"> and type = #{type}</if>
+            <if test="status != null  and status != ''"> and status = #{status}</if>
+            <if test="userName != null  and userName != ''"> and user_name like concat('%', #{userName}, '%')</if>
+            <if test="nickName != null  and nickName != ''"> and nick_name like concat('%', #{nickName}, '%')</if>
+            <if test="def1 != null  and def1 != ''"> and def1 = #{def1}</if>
+            <if test="def2 != null  and def2 != ''"> and def2 = #{def2}</if>
+            <if test="def3 != null  and def3 != ''"> and def3 = #{def3}</if>
+            <if test="def4 != null  and def4 != ''"> and def4 = #{def4}</if>
+            <if test="def5 != null  and def5 != ''"> and def5 = #{def5}</if>
+        </where>
+    </select>
+
+    <select id="selectCostEstimationApprovalDetailsProcessByApprovalDetailsId" parameterType="Long" resultMap="CostEstimationApprovalDetailsProcessResult">
+        <include refid="selectCostEstimationApprovalDetailsProcessVo"/>
+        where approval_details_id = #{approvalDetailsId}
+    </select>
+
+    <insert id="insertCostEstimationApprovalDetailsProcess" parameterType="CostEstimationApprovalDetailsProcess">
+        insert into cost_estimation_approval_details_process
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="approvalDetailsId != null">approval_details_id,</if>
+            <if test="userId != null and userId != ''">user_id,</if>
+            <if test="type != null and type != ''">type,</if>
+            <if test="status != null and status != ''">status,</if>
+            <if test="remark != null and remark != ''">remark,</if>
+            <if test="userName != null and userName != ''">user_name,</if>
+            <if test="nickName != null and nickName != ''">nick_name,</if>
+            <if test="createBy != null and createBy != ''">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null and updateBy != ''">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="delFlag != null">del_flag,</if>
+            <if test="def1 != null and def1 != ''">def1,</if>
+            <if test="def2 != null and def2 != ''">def2,</if>
+            <if test="def3 != null and def3 != ''">def3,</if>
+            <if test="def4 != null and def4 != ''">def4,</if>
+            <if test="def5 != null and def5 != ''">def5,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="approvalDetailsId != null">#{approvalDetailsId},</if>
+            <if test="userId != null and userId != ''">#{userId},</if>
+            <if test="type != null and type != ''">#{type},</if>
+            <if test="status != null and status != ''">#{status},</if>
+            <if test="remark != null and remark != ''">#{remark},</if>
+            <if test="userName != null and userName != ''">#{userName},</if>
+            <if test="nickName != null and nickName != ''">#{nickName},</if>
+            <if test="createBy != null and createBy != ''">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null and updateBy != ''">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="delFlag != null">#{delFlag},</if>
+            <if test="def1 != null and def1 != ''">#{def1},</if>
+            <if test="def2 != null and def2 != ''">#{def2},</if>
+            <if test="def3 != null and def3 != ''">#{def3},</if>
+            <if test="def4 != null and def4 != ''">#{def4},</if>
+            <if test="def5 != null and def5 != ''">#{def5},</if>
+         </trim>
+    </insert>
+
+    <insert id="insertCostEstimationApprovalDetailsProcessBatch" parameterType="java.util.List">
+        INSERT INTO cost_estimation_approval_details_process
+        (
+            approval_details_id,
+            user_id,
+            type,
+            status,
+            remark,
+            user_name,
+            nick_name,
+            create_by,
+            create_time,
+            update_by,
+            update_time,
+            del_flag,
+            def1,
+            def2,
+            def3,
+            def4,
+            def5
+        )
+        VALUES
+        <foreach collection="list" item="item" separator=",">
+            (
+                #{item.approvalDetailsId},
+                #{item.userId},
+                #{item.type},
+                #{item.status},
+                ifnull(#{item.remark},''),
+                #{item.userName},
+                #{item.nickName},
+                #{item.createBy},
+                #{item.createTime},
+                #{item.updateBy},
+                #{item.updateTime},
+                #{item.delFlag},
+                ifnull(#{item.def1},''),
+                ifnull(#{item.def2},''),
+                ifnull(#{item.def3},''),
+                ifnull(#{item.def4},''),
+                ifnull(#{item.def5},'')
+            )
+        </foreach>
+    </insert>
+
+
+
+
+    <update id="updateCostEstimationApprovalDetailsProcess" parameterType="CostEstimationApprovalDetailsProcess">
+        update cost_estimation_approval_details_process
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="userId != null and userId != ''">user_id = #{userId},</if>
+            <if test="type != null and type != ''">type = #{type},</if>
+            <if test="status != null and status != ''">status = #{status},</if>
+            <if test="remark != null and remark != ''">remark = #{remark},</if>
+            <if test="userName != null and userName != ''">user_name = #{userName},</if>
+            <if test="nickName != null and nickName != ''">nick_name = #{nickName},</if>
+            <if test="createBy != null and createBy != ''">create_by = #{createBy},</if>
+            <if test="createTime != null and createTime != ''">create_time = #{createTime},</if>
+            <if test="updateBy != null and updateBy != ''">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="delFlag != null">del_flag = #{delFlag},</if>
+            <if test="def1 != null and def1 != ''">def1 = #{def1},</if>
+            <if test="def2 != null and def2 != ''">def2 = #{def2},</if>
+            <if test="def3 != null and def3 != ''">def3 = #{def3},</if>
+            <if test="def4 != null and def4 != ''">def4 = #{def4},</if>
+            <if test="def5 != null and def5 != ''">def5 = #{def5},</if>
+        </trim>
+        where approval_details_id = #{approvalDetailsId}
+    </update>
+
+    <delete id="deleteCostEstimationApprovalDetailsProcessByApprovalDetailsId" parameterType="Long">
+        delete from cost_estimation_approval_details_process where approval_details_id = #{approvalDetailsId}
+    </delete>
+
+    <delete id="deleteCostEstimationApprovalDetailsProcessByApprovalDetailsIds" parameterType="String">
+        delete from cost_estimation_approval_details_process where approval_details_id in 
+        <foreach item="approvalDetailsId" collection="array" open="(" separator="," close=")">
+            #{approvalDetailsId}
+        </foreach>
+    </delete>
+</mapper>

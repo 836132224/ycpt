@@ -105,126 +105,163 @@ public class CostEstimationInPackPriceController extends BaseController
     }
 
     /**
-     * 新增内包材报价
+     * 新增单条内包材报价
+     * <p>
+     * 处理单条内包材报价数据的插入操作，包含完整的权限控制和操作日志记录
+     *
+     * @param costEstimationInPackPrice 内包材报价对象，包含所有必要的报价信息
+     * @return 操作结果，成功返回插入的记录数，失败返回错误信息
      */
     @PreAuthorize("@ss.hasPermi('cost:inpackprice:add')")
     @Log(title = "内包材报价", businessType = BusinessType.INSERT)
     @PostMapping
-    public AjaxResult add(@RequestBody CostEstimationInPackPrice costEstimationInPackPrice)
-    {
+    public AjaxResult add(@RequestBody CostEstimationInPackPrice costEstimationInPackPrice) {
+        // 调用服务层方法执行数据插入，并返回操作结果
         return toAjax(costEstimationInPackPriceService.insertCostEstimationInPackPrice(costEstimationInPackPrice));
     }
 
 
     /**
      * 批量新增内包材报价
+     * <p>
+     * 1. 验证提交数据的合法性（包括非空校验、数值范围校验等）
+     * 2. 删除暂存的旧数据（def2不为null的记录）
+     * 3. 批量插入新的内包材报价数据
+     *
+     * @param costEstimationInPackPriceList 内包材报价数据列表
+     * @return 批量操作结果
      */
     @PreAuthorize("@ss.hasPermi('cost:inpackprice:add')")
     @Log(title = "内包材报价", businessType = BusinessType.INSERT)
     @PostMapping("/batch")
-    public AjaxResult batchAdd(@RequestBody List<CostEstimationInPackPrice> costEstimationInPackPriceList)
-    {
-        //验证提交的数据合法性
-        for (CostEstimationInPackPrice costEstimationInPackPrice : costEstimationInPackPriceList) {
-            //包材编码
-            String materialCode = costEstimationInPackPrice.getMaterialCode();
-            //包材名称
-            String materialName = costEstimationInPackPrice.getMaterialName();
-            //规格
-            String specs = costEstimationInPackPrice.getSpecs();
-            //计量单位
-            String def3 = costEstimationInPackPrice.getDef3();
+    public AjaxResult batchAdd(@RequestBody List<CostEstimationInPackPrice> costEstimationInPackPriceList) {
+        // 1. 前置校验
+        if (costEstimationInPackPriceList == null || costEstimationInPackPriceList.isEmpty()) {
+            return error("批量新增数据不能为空");
+        }
 
-            //起订量
-            BigDecimal minMum = costEstimationInPackPrice.getMinMum();
-            //阶梯量起
-            BigDecimal purchasePrice = costEstimationInPackPrice.getPurchasePrice();
-            //阶梯量止
-            BigDecimal stepQuantity = costEstimationInPackPrice.getStepQuantity();
-            //报价
-            BigDecimal quotePrice = costEstimationInPackPrice.getQuotePrice();
-            //报价背景
-            String quotePriceBackground = costEstimationInPackPrice.getQuotePriceBackground();
-            //备注
-            String remark = costEstimationInPackPrice.getRemark();
-
-            //每个字段增加校验,避免数据错误,如果为空则返回错误信息,数值增加校验必须为数值，且不能过大
-            if (minMum.compareTo(BigDecimal.valueOf(9999999999999999L)) > 0) {
-                return error("起订量不能大于9999999999999999");
-            }
-            if (purchasePrice.compareTo(BigDecimal.valueOf(9999999999999999L)) > 0) {
-                return error("阶梯量起不能大于9999999999999999");
-            }
-            if (stepQuantity.compareTo(BigDecimal.valueOf(9999999999999999L)) > 0) {
-                return error("阶梯量止不能大于9999999999999999");
-            }
-            if (quotePrice.compareTo(BigDecimal.valueOf(9999999999999999L)) > 0) {
-                return error("报价不能大于9999999999999999");
+        // 2. 逐条验证数据合法性
+        for (CostEstimationInPackPrice item : costEstimationInPackPriceList) {
+            // 2.1 验证必填字段是否为空
+            AjaxResult validationResult = validateRequiredFields(item);
+            if (validationResult != null) {
+                return validationResult;
             }
 
-            if (minMum.compareTo(BigDecimal.ZERO) < 0) {
-                return error("起订量必须为正数");
-            }
-            if (purchasePrice.compareTo(BigDecimal.ZERO) < 0) {
-                return error("阶梯量起必须为正数");
-            }
-            if (stepQuantity.compareTo(BigDecimal.ZERO) < 0) {
-                return error("阶梯量止必须为正数");
-            }
-            if (quotePrice.compareTo(BigDecimal.ZERO) < 0) {
-                return error("报价必须为正数");
-            }
-
-//            if (minMum.compareTo(purchasePrice) > 0) {
-//                return error("起订量必须小于阶梯量起");
-//            }
-//            if (purchasePrice.compareTo(stepQuantity) > 0) {
-//                return error("阶梯量起必须小于阶梯量止");
-//            }
-
-            if (StringUtils.isBlank(materialCode)) {
-                return error("包材编码不能为空");
-            }
-            if (StringUtils.isBlank(materialName)) {
-                return error("包材名称不能为空");
-            }
-            if (StringUtils.isBlank(specs)) {
-                return error("规格不能为空");
-            }
-            if (StringUtils.isBlank(def3)) {
-                return error("计量单位不能为空");
-            }
-            if (minMum == null) {
-                return error("起订量不能为空");
-            }
-            if (purchasePrice == null) {
-                return error("阶梯量起不能为空");
-            }
-            if (stepQuantity == null) {
-                return error("阶梯量止不能为空");
-            }
-            if (quotePrice == null) {
-                return error("报价不能为空");
-            }
-            if (StringUtils.isBlank(quotePriceBackground)) {
-                return error("报价背景不能为空");
+            // 2.2 验证数值字段的范围和合法性
+            validationResult = validateNumericFields(item);
+            if (validationResult != null) {
+                return validationResult;
             }
         }
-        Map paramsMap  =  new HashMap<>();
+
+        // 3. 删除暂存的旧数据
+        Map<String, Object> paramsMap = new HashMap<>();
         paramsMap.put("approvalDetailsId", costEstimationInPackPriceList.get(0).getApprovalDetailsId());
         costEstimationInPackPriceService.deleteCostEstimationInPackOfdef2NotNull(paramsMap);
-        return toAjax(costEstimationInPackPriceService.batchInsertCostEstimationInPackPrice(costEstimationInPackPriceList));
+
+        // 4. 批量插入新数据
+        int result = costEstimationInPackPriceService.batchInsertCostEstimationInPackPrice(costEstimationInPackPriceList);
+        return toAjax(result);
+    }
+
+    /**
+     * 验证必填字段是否为空
+     *
+     * @param item 内包材报价对象
+     * @return 验证失败返回错误信息，验证成功返回null
+     */
+    private AjaxResult validateRequiredFields(CostEstimationInPackPrice item) {
+        if (StringUtils.isBlank(item.getMaterialCode())) {
+            return error("包材编码不能为空");
+        }
+        if (StringUtils.isBlank(item.getMaterialName())) {
+            return error("包材名称不能为空");
+        }
+        if (StringUtils.isBlank(item.getSpecs())) {
+            return error("规格不能为空");
+        }
+        if (StringUtils.isBlank(item.getDef3())) {
+            return error("计量单位不能为空");
+        }
+        if (StringUtils.isBlank(item.getQuotePriceBackground())) {
+            return error("报价背景不能为空");
+        }
+        return null;
+    }
+
+    /**
+     * 验证数值字段的范围和合法性
+     *
+     * @param item 内包材报价对象
+     * @return 验证失败返回错误信息，验证成功返回null
+     */
+    private AjaxResult validateNumericFields(CostEstimationInPackPrice item) {
+        // 定义最大数值限制
+        BigDecimal maxValue = BigDecimal.valueOf(9999999999999999L);
+
+        // 验证数值字段不能为null
+        if (item.getMinMum() == null) {
+            return error("起订量不能为空");
+        }
+        if (item.getPurchasePrice() == null) {
+            return error("阶梯量起不能为空");
+        }
+        if (item.getStepQuantity() == null) {
+            return error("阶梯量止不能为空");
+        }
+        if (item.getQuotePrice() == null) {
+            return error("报价不能为空");
+        }
+
+        // 验证数值字段的上限
+        if (item.getMinMum().compareTo(maxValue) > 0) {
+            return error("起订量不能大于9999999999999999");
+        }
+        if (item.getPurchasePrice().compareTo(maxValue) > 0) {
+            return error("阶梯量起不能大于9999999999999999");
+        }
+        if (item.getStepQuantity().compareTo(maxValue) > 0) {
+            return error("阶梯量止不能大于9999999999999999");
+        }
+        if (item.getQuotePrice().compareTo(maxValue) > 0) {
+            return error("报价不能大于9999999999999999");
+        }
+
+        // 验证数值字段必须为正数
+        if (item.getMinMum().compareTo(BigDecimal.ZERO) < 0) {
+            return error("起订量必须为正数");
+        }
+        if (item.getPurchasePrice().compareTo(BigDecimal.ZERO) < 0) {
+            return error("阶梯量起必须为正数");
+        }
+        if (item.getStepQuantity().compareTo(BigDecimal.ZERO) < 0) {
+            return error("阶梯量止必须为正数");
+        }
+        if (item.getQuotePrice().compareTo(BigDecimal.ZERO) < 0) {
+            return error("报价必须为正数");
+        }
+
+        return null;
     }
 
 
     /**
      * 修改内包材报价
+     * <p>
+     * 更新单条内包材报价记录，包含以下功能：
+     * 1. 权限验证（需有编辑权限）
+     * 2. 操作日志记录
+     * 3. 调用服务层执行实际更新操作
+     *
+     * @param costEstimationInPackPrice 内包材报价对象，包含要更新的字段
+     * @return 操作结果，成功返回更新的记录数，失败返回错误信息
      */
     @PreAuthorize("@ss.hasPermi('cost:inpackprice:edit')")
     @Log(title = "内包材报价", businessType = BusinessType.UPDATE)
     @PutMapping
-    public AjaxResult edit(@RequestBody CostEstimationInPackPrice costEstimationInPackPrice)
-    {
+    public AjaxResult edit(@RequestBody CostEstimationInPackPrice costEstimationInPackPrice) {
+        // 调用服务层方法执行数据更新，并返回操作结果
         return toAjax(costEstimationInPackPriceService.updateCostEstimationInPackPrice(costEstimationInPackPrice));
     }
 
@@ -241,26 +278,37 @@ public class CostEstimationInPackPriceController extends BaseController
 
 
 
+    /**
+     * 导入内包材报价数据
+     * <p>
+     * 1. 检查上传文件和审批明细ID是否有效
+     * 2. 获取当前最大批次号并加1作为新批次号
+     * 3. 解析Excel文件数据
+     * 4. 设置每条记录的公共字段
+     * 5. 批量插入数据并返回导入结果
+     *
+     * 注意：在高并发场景下，建议使用数据库序列或分布式锁来保证批次号的唯一性
+     *
+     * @param file 上传的Excel文件，必须包含有效的内包材报价数据
+     * @param approvalDetailsId 关联的审批明细ID，不能为空
+     * @return 导入结果，包含成功导入的记录数
+     * @throws Exception 如果文件为空、审批明细ID为空或Excel解析失败时抛出异常
+     */
     @Log(title = "内包材报价", businessType = BusinessType.IMPORT)
     @PostMapping("/importData")
-    public AjaxResult importData(MultipartFile file, String approvalDetailsId) throws Exception
-    {
-        // 获取最大值
-        int i = costEstimationInPackPriceService.selectMaxDef1(approvalDetailsId);
-        int maxDef1 = i+1;
+    public AjaxResult importData(MultipartFile file, String approvalDetailsId) throws Exception {
+        // 1. 参数校验
+        if (file == null || file.isEmpty()) {
+            throw new IllegalArgumentException("上传文件不能为空");
+        }
+        if (StringUtils.isEmpty(approvalDetailsId)) {
+            throw new IllegalArgumentException("审批明细ID不能为空");
+        }
 
-        ExcelUtil<CostEstimationInPackPrice> util = new ExcelUtil<CostEstimationInPackPrice>(CostEstimationInPackPrice.class);
-        List<CostEstimationInPackPrice> costEstimationInPackPriceList = util.importExcel(file.getInputStream());
-        costEstimationInPackPriceList.forEach(item -> {
-            item.setApprovalDetailsId(Long.valueOf(approvalDetailsId));
-            item.setDef1(String.valueOf(maxDef1));
-            item.setDef2("1"); // 默认设置为0
-        });
-        // 删除所有def2不为"1"的数据
-        //costEstimationInPackPriceService.deleteCostEstimationInPackOfdef2NotNull();
-        costEstimationInPackPriceService.batchInsertCostEstimationInPackPrice(costEstimationInPackPriceList);
+        // 2. 在事务中获取批次号并插入数据，避免并发问题
+        int insertedCount = costEstimationInPackPriceService.importCostEstimationData(file.getInputStream(), approvalDetailsId);
 
-        return success("导入成功");
+        return success(String.format("成功导入%d条数据", insertedCount));
     }
 
     @Log(title = "内包材报价")

@@ -42,7 +42,7 @@ public class FeishuServiceImpl implements FeishuService {
     @Transactional
     public void syncOrganization() {
         // 1. 同步部门信息
-//        syncDepartments();
+        syncDepartments();
 
         // 2. 同步员工信息
         syncEmployees();

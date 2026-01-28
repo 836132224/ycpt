@@ -77,11 +77,14 @@
     <viewPackPrice v-model:packPriceList="packPriceList" v-model:apiName="packPriceList.apiName" ref="packPriceListRef">
     </viewPackPrice>
     <stepItem v-model:stepList="stepList" v-model:stepListOpen="stepListOpen"></stepItem>
+    <stepNewItem v-model:procInsId="stepprocInsId" v-model:stepListOpen="stepListOpenNew" v-model:title="stepItemTitle">
+    </stepNewItem>
   </div>
 </template>
 
 <script setup>
 import viewPackPrice from "../componts/viewPackPrice.vue";
+import stepNewItem from "@/components/StepItem/index.vue";
 import stepItem from "../componts/stepItem.vue";
 import imgLists from "../componts/imgLists.vue";
 import { cbReport, getProcess } from "@/api/cost/index.js";
@@ -103,6 +106,9 @@ const loading = ref(false)
 const total = ref(0)
 const tableRef = ref(null)
 const stepListOpen = ref(false)
+const stepListOpenNew = ref(false)
+const stepprocInsId = ref(null)
+const stepItemTitle = ref('成本测算审批流程')
 const stepList = ref([])
 const packPriceList = ref({
   apiName: null,
@@ -121,7 +127,7 @@ const hoursUsers = ['pm', 'pm_leader', 'sj_cost_result', 'cost_result', 'sj_cost
 
 const columnList = ref([
   { label: '审批编号', props: 'def3', formatter: (v) => v, width: 120, visible: true },
-  { label: '测算提交时间', props: 'def1', formatter: (v) => parseTime(v, '{y}-{m}-{d}'), width: 120, visible: true },
+  { label: '测算日期', props: 'def1', formatter: (v) => parseTime(v, '{y}-{m}-{d}'), width: 120, visible: true },
   // {  label: '生产企业', props: 'def2', formatter: (v) => subject.value.find(item => item.value == v)?.label, visible: true },
   // { label: '产品编码', props: 'def4', formatter: (v) => v, width: 180, visible: true },
   { label: '产品名称', props: 'def5', formatter: (v) => v, width: 180, visible: true },
@@ -152,7 +158,7 @@ const columnList = ref([
     visible: costRoles.some(role => userStore.roles.includes(role))
   },
   {
-    label: '原材料成本占比', props: 'expensenRatio', formatter: (v) => Number(v * 100)?.toFixed(2) + '%',
+    label: '原料成本占比', props: 'expensenRatio', formatter: (v) => Number(v * 100)?.toFixed(2) + '%',
     visible: resultRoles.some(role => userStore.roles.includes(role))
   },
   {
@@ -164,7 +170,7 @@ const columnList = ref([
     visible: resultRoles.some(role => userStore.roles.includes(role))
   },
   {
-    label: '原材料成本上限', props: 'expensenValue', formatter: (v) => proxy.$formatNumber(Number(v)?.toFixed(2)),
+    label: '原料成本上限', props: 'expensenValue', formatter: (v) => proxy.$formatNumber(Number(v)?.toFixed(2)),
     visible: resultRoles.some(role => userStore.roles.includes(role))
   },
   {
@@ -180,7 +186,7 @@ const columnList = ref([
   //   visible: !formulaRoles.some(role => userStore.roles.includes(role))
   // },
   // {  label: '测算场景', props: 'def15', formatter: (v) => scene.value.find(item => item.value == v)?.label, visible: true },
-  // {  label: '产品PM', props: 'def16', formatter: (v) => v, visible: true },
+  // {  label: '产品经理', props: 'def16', formatter: (v) => v, visible: true },
   {
     label: '配方确认结果', props: 'def17', width: 150, formatter: (v) => v,
     visible: formulaUsers.some(role => userStore.roles.includes(role))
@@ -301,11 +307,18 @@ function handleCurrentChange (val) {
   emit('current-change', val)
 }
 function handleReport (row) {
-  stepListOpen.value = false
-  getProcess({ instanceCode: row.approvalId }).then(res => {
-    stepList.value = res.data
-    stepListOpen.value = true
-  })
+  console.log(row);
+  if (row.version != 1) {
+    stepListOpen.value = false
+    getProcess({ instanceCode: row.approvalId }).then(res => {
+      stepList.value = res.data
+      stepListOpen.value = true
+    })
+  } else {
+    stepprocInsId.value = row.approvalId
+    stepListOpenNew.value = true
+    stepItemTitle.value = '成本测算审批流程'
+  }
 }
 getList()
 </script>

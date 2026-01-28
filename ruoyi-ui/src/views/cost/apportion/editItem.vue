@@ -51,7 +51,7 @@
           </el-col>
           <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin-bottom: 10px;"
             v-hasPermi="['cost:yumi:mainItemInfo']" v-if="item.scene != 2">
-            <el-form-item label="原材料成本占比" prop="expenseRatio">
+            <el-form-item label="原料成本占比" prop="expenseRatio">
               <div class="form-content">
                 <el-input v-model.trim="item.expenseRatio" style="width: 60%;">
                   <template #append>%</template>
@@ -61,7 +61,7 @@
           </el-col>
           <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin-bottom: 10px;"
             v-hasPermi="['cost:yumi:mainItemInfo']" v-if="item.scene != 2">
-            <el-form-item label="原材料成本上限">
+            <el-form-item label="原料成本上限">
               <div class="form-content">
                 {{ (item.estimatedCost * item.expenseRatio / 100).toFixed(2) }} 元
               </div>
@@ -200,7 +200,7 @@ const approvalStatusList = ref([
   { label: "已撤销", value: "3", color: "#909399" },
 ]);
 const formColumns = ref([
-  { label: "测算提交时间", prop: "createTime", formatter: (v) => parseTime(v, "{y}-{m}-{d}"), },
+  { label: "测算日期", prop: "createTime", formatter: (v) => parseTime(v, "{y}-{m}-{d}"), },
   { label: "审批编号", prop: "approvalNo", formatter: (v) => v },
   { label: "是否首次测算", prop: "hasSecond", formatter: (v) => (v == 1 ? "否" : "是"), },
   { label: "审批状态", prop: "approvalStatus", formatter: (v) => approvalStatusList.value.find((item) => item.value == v)?.label, fontCol: (v) => approvalStatusList.value.find((item) => item.value == v)?.color, },
@@ -209,7 +209,7 @@ const listColumns = ref([
   { label: "产品名称", prop: "productName", formatter: (v) => v },
   { label: "产品编码", prop: "productCode", formatter: (v) => v },
   { label: "产品简称", prop: "productShotName", formatter: (v) => v },
-  { label: "测算提交时间", prop: "createTime", formatter: (v) => parseTime(v, "{y}-{m}-{d}"), },
+  { label: "测算日期", prop: "createTime", formatter: (v) => parseTime(v, "{y}-{m}-{d}"), },
   { label: "生产企业", prop: "subject", formatter: (v) => subject.value.find((item) => item.value == v)?.label, },
   { label: "规格", prop: "specs", formatter: (v) => v },
   { label: "计量单位", prop: "baseUnit", formatter: (v) => v },
@@ -224,7 +224,7 @@ const listColumns = ref([
 ]);
 const tableProps = ref([
   { props: "productCategory", label: "产品品类", formatter: (v) => v },
-  { props: "materialCostRatio", label: "原材料成本占比(%)", formatter: (v) => (v * 100).toFixed(2) || 0, },
+  { props: "materialCostRatio", label: "原料成本占比(%)", formatter: (v) => (v * 100).toFixed(2) || 0, },
   { props: "packagingCostRatio", label: "包材成本占比(%)", formatter: (v) => (v * 100).toFixed(2) || 0, },
   { props: "laborCostRatio", label: "工费成本占比(%)", formatter: (v) => (v * 100).toFixed(2) || 0, },
   { props: "totalRatio", label: "合计(%)", formatter: (v) => v * 100 || 0 },
@@ -309,7 +309,7 @@ function handleSubmit () {
       id: mainItemInfo.value.costEstimationApprovalDetailsList[index].id,
       productId: item.id,
       def5: item.estimatedCost,  // 预估成本
-      def4: item.expenseRatio, // 原材料
+      def4: item.expenseRatio, // 原料
       def3: item.laborRatio, // 工费
       def2: item.packagingRatio, // 包材
     }))

@@ -69,3 +69,39 @@ export function zyxApproval(data) {
     data: data
   })
 }
+
+//approval/details/editBatch 更新详情
+export function putApprovalDetails(data) {
+  return request({
+    url: '/approval/details/editBatch',
+    method: 'put',
+    data: data
+  })
+}
+
+// /flowable/getApprovalDetail get 查询详情
+export function getFlowableDetail(data) {
+  return request({
+    url: '/approval/main/flowable/getApprovalDetail',
+    method: 'get',
+    params: data
+  })
+}
+
+// /cost/resultprice/addBatch post 新增
+export function addBatchResultPrice(data) {
+  return request({
+    url: '/cost/resultprice/addBatch',
+    method: 'post',
+    data: data
+  })
+}
+
+// /cost/resultprice/editBatch put 更新
+export function editBatchResultPrice(data) {
+  return request({
+    url: '/cost/resultprice/editBatch',
+    method: 'put',
+    data: data
+  })
+}

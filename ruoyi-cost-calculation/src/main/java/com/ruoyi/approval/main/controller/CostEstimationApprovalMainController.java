@@ -10,6 +10,7 @@ import com.ruoyi.approval.instances.service.ICostEstimationApprovalInstanceDetai
 import com.ruoyi.approval.main.domain.CostEstimationApprovalMain;
 import com.ruoyi.approval.main.dto.ApprovalRequestDto;
 import com.ruoyi.approval.main.dto.ReportCbDto;
+import com.ruoyi.approval.main.dto.ReportCbYgDto;
 import com.ruoyi.approval.main.dto.ReportPackQuoteDto;
 import com.ruoyi.approval.main.service.ICostEstimationApprovalMainService;
 import com.ruoyi.approval.main.vo.ApprovalProcessVo;
@@ -23,6 +24,7 @@ import com.ruoyi.common.core.domain.entity.SysRole;
 import com.ruoyi.common.core.domain.entity.SysUser;
 import com.ruoyi.common.core.domain.model.LoginUser;
 import com.ruoyi.common.core.page.TableDataInfo;
+import com.ruoyi.common.core.redis.RedisCache;
 import com.ruoyi.common.enums.BusinessType;
 import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.common.utils.poi.ExcelUtil;
@@ -38,6 +40,7 @@ import com.ruoyi.product.service.ICostEstimationProductService;
 import com.ruoyi.system.service.ISysUserService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
@@ -90,6 +93,11 @@ public class CostEstimationApprovalMainController extends BaseController {
     @Autowired
     private ICostEstimationApprovalInstanceDetailsService detailsService;
 
+    @Autowired
+    private RedisCache redisCache;
+
+    @Value("${app.prefix-url}")
+    private String prefixUrl;
     /**
      * 获取首页数据详情
      */
@@ -401,6 +409,61 @@ public class CostEstimationApprovalMainController extends BaseController {
     }
 
 
+    @GetMapping("/openPc")
+    @Anonymous
+    public String openPc(@RequestParam("approvalNo") String approvalNo,
+                         HttpServletResponse response) throws IOException {
+
+        // 禁用浏览器缓存
+        response.setHeader("Cache-Control", "no-store");
+        response.setHeader("Pragma", "no-cache");
+        response.setDateHeader("Expires", 0);
+
+        // 1. 使用 code 获取 access_token
+        /*String tenantAccessToken = feishuAuthService.getAccessToken(code);
+        log.info("tenantAccessToken: {}", tenantAccessToken);
+        // 2. 使用 access_token 获取当前用户 openId
+        UserBasicInfo userInfo = feishuAuthService.getUserBasicInfo(tenantAccessToken);
+        String openId = userInfo.getOpen_id();
+        log.info("用户openId: {}", openId);
+
+        // 3. 查询用户信息
+        SysUser user = sysUserService.selectUserByFeishuUserId(openId);
+        LoginUser loginUser = new LoginUser();
+        if (Objects.nonNull(user)) {
+            loginUser.setUser(user);
+            loginUser.setDeptId(user.getDeptId());
+            loginUser.setUserId(user.getUserId());
+            loginUser.setPermissions(permissionService.getMenuPermission(user));
+        }
+
+        log.info("登录用户信息：{}", user);
+        // 4. 将token返回给前端
+        String token = tokenService.createToken(loginUser);
+        redisCache.setCacheObject("feishu_auth",token);*/
+        try {
+            // 构建重定向URL（双层编码确保飞书URL安全）
+            String targetUrl = String.format(
+                    "https://applink.feishu.cn/client/web_url/open?app_id=" + config.getAppId() + "&url=%s",
+                    URLEncoder.encode(
+                            String.format(
+                                    prefixUrl + "cost/approval-item/approval/%s",
+                                    approvalNo
+                            ),
+                            StandardCharsets.UTF_8.toString()
+                    )
+            );
+            // 5. 执行重定向
+            log.debug("准备重定向到: {}", targetUrl);
+            response.sendRedirect(targetUrl);
+            return "success";
+        } catch (Exception e) {
+            log.error("处理飞书回调失败", e);
+            response.sendRedirect("/error");
+        }
+        return "fail";
+    }
+
     /**
      * 审批通过接口
      *
@@ -437,6 +500,7 @@ public class CostEstimationApprovalMainController extends BaseController {
             // 2. 更新审批状态 (核心业务逻辑)
             List<CostEstimationApprovalDetailsFlow> costEstimationApprovalDetailsFlows =
                     costEstimationApprovalDetailsFlowService.selectCostEstimationApprovalDetailsFlowListFor1(entity);
+
             log.info("查询到 {} 条审批详情记录需要更新状态", costEstimationApprovalDetailsFlows.size());
             int updatedCount = 0;
             for (CostEstimationApprovalDetailsFlow flow : costEstimationApprovalDetailsFlows) {
@@ -646,6 +710,25 @@ public class CostEstimationApprovalMainController extends BaseController {
         return getDataTable(list);
     }
 
+    /**
+     * 查询成本测算审批主列表新版
+     */
+    @GetMapping("/newList")
+    public TableDataInfo newList(CostEstimationApprovalMain costEstimationApprovalMain) {
+        startPage();
+        List<CostEstimationApprovalMain> list = costEstimationApprovalMainService.selectCostEstimationApprovalMainListNew(costEstimationApprovalMain);
+        return getDataTable(list);
+    }
+
+    /**
+     * 代办列表
+     */
+    @GetMapping("/todoList")
+    public AjaxResult todoList(CostEstimationApprovalMain costEstimationApprovalMain) {
+        return success(costEstimationApprovalMainService.selectTodoList(costEstimationApprovalMain));
+    }
+
+
     @PreAuthorize("@ss.hasPermi('approval:main:listOfProduct')")
     @GetMapping("/listOfProduct")
     public TableDataInfo listOfProduct(@RequestParam Map<String, Object> map) {
@@ -702,12 +785,19 @@ public class CostEstimationApprovalMainController extends BaseController {
         // 2. 使用JSON.toJSONString将目标DTO列表转换为JSON字符串
         String jsonString = JSON.toJSONString(list);
         // 3. 反序列化为目标DTO列表
-        List<ReportCbDto> targetList = JSON.parseObject(jsonString, new TypeReference<List<ReportCbDto>>() {
-        });
-        // 4. 使用ExcelUtil导出数据
-        ExcelUtil<ReportCbDto> util = new ExcelUtil<ReportCbDto>(ReportCbDto.class);
-        util.exportExcel(response, targetList, "下载数据");
-
+        if ("0".equals(map.get("scence"))) {
+            List<ReportCbYgDto> targetList = JSON.parseObject(jsonString, new TypeReference<List<ReportCbYgDto>>() {
+            });
+            //使用ExcelUtil导出数据
+            ExcelUtil<ReportCbYgDto> util = new ExcelUtil<>(ReportCbYgDto.class);
+            util.exportExcel(response, targetList, "下载数据");
+        } else {
+            List<ReportCbDto> targetList = JSON.parseObject(jsonString, new TypeReference<List<ReportCbDto>>() {
+            });
+            //使用ExcelUtil导出数据
+            ExcelUtil<ReportCbDto> util = new ExcelUtil<ReportCbDto>(ReportCbDto.class);
+            util.exportExcel(response, targetList, "下载数据");
+        }
     }
 
 
@@ -718,8 +808,8 @@ public class CostEstimationApprovalMainController extends BaseController {
      */
     @GetMapping("/getBipDW")
     @Anonymous
-    public AjaxResult getBipDW() {
-        List<Map<String, Object>> list = costEstimationApprovalMainService.selectBipDW();
+    public AjaxResult getBipDW(String name) {
+        List<Map<String, Object>> list = costEstimationApprovalMainService.selectBipDW(name);
         return AjaxResult.success(list);
     }
 
@@ -736,11 +826,55 @@ public class CostEstimationApprovalMainController extends BaseController {
         util.exportExcel(response, list, "成本测算审批主数据");
     }
 
+    /**
+     * 获取审批详情信息
+     * <p>根据审批实例ID查询完整的审批详情，包括主数据、流程状态、产品信息以及当前用户的审批权限</p>
+     *
+     * @param approvalNo 审批实例编号（必填）
+     * @return AjaxResult 包含审批详情数据的响应结果
+     *         - 成功：返回包含审批详情数据的成功响应
+     *         - 失败：返回错误信息
+     *
+     * @apiNote 该方法主要用于前端审批页面展示，包含：
+     *          1. 审批主数据信息
+     *          2. 审批流程状态和当前任务信息
+     *          3. 关联的产品信息列表
+     *          4. 当前用户的审批权限标识
+     *
+     * @throws RuntimeException 当审批ID为空或审批数据不存在时抛出异常
+     */
+    @GetMapping(value = "/flowable/getApprovalDetail")
+    public AjaxResult getApprovalFlowableDetail(String approvalNo) {
+        // 参数校验
+        if (StringUtils.isEmpty(approvalNo)) {
+            log.error("获取审批详情失败：审批编号不能为空");
+            return AjaxResult.error("审批编号不能为空");
+        }
+        try {
+            log.info("开始查询审批详情，审批编号: {}", approvalNo);
+            CostEstimationApprovalMain costEstimationApprovalMain = costEstimationApprovalMainService.getApprovalFlowDetail(approvalNo);
+            log.info("查询审批详情成功，审批编号: {}", approvalNo);
+            return AjaxResult.success(costEstimationApprovalMain);
+        } catch (Exception e) {
+            log.error("查询审批详情异常，审批编号: {}", approvalNo, e);
+            return AjaxResult.error("查询审批详情失败: " + e.getMessage());
+        }
+    }
+
+
     @GetMapping(value = "/getApprovalDetail")
     public AjaxResult getApprovalDetail(String approvalId) {
         CostEstimationApprovalMain costEstimationApprovalMain = costEstimationApprovalMainService.getApprovalDetail(approvalId);
         return AjaxResult.success(costEstimationApprovalMain);
+
+
+
     }
+
+
+
+
+
 
     /**
      * 获取成本测算审批主详细信息
@@ -761,7 +895,7 @@ public class CostEstimationApprovalMainController extends BaseController {
     @PostMapping
     @RepeatSubmit(interval = 2000, message = "请求过于频繁,请勿重复提交")
     public AjaxResult add(@RequestBody CostEstimationApprovalMain costEstimationApprovalMain) {
-        return toAjax(costEstimationApprovalMainService.insertCostEstimationApprovalMain(costEstimationApprovalMain));
+        return toAjax(costEstimationApprovalMainService.submitCostEstimationApprovalMain(costEstimationApprovalMain));
     }
 
     /**
@@ -785,6 +919,12 @@ public class CostEstimationApprovalMainController extends BaseController {
         }
     }
 
+    @PutMapping("/updateStatus")
+    @Log(title = "根据流程ID修改流程状态", businessType = BusinessType.UPDATE)
+    public AjaxResult updateStatus(@RequestBody CostEstimationApprovalMain main) {
+        return toAjax(costEstimationApprovalMainService.updateStatus(main));
+    }
+
     @PostMapping("/sendMsg")
     @Anonymous
     public AjaxResult sendMsg() {
@@ -802,5 +942,6 @@ public class CostEstimationApprovalMainController extends BaseController {
     public AjaxResult remove(@PathVariable Long[] ids) {
         return toAjax(costEstimationApprovalMainService.deleteCostEstimationApprovalMainByIds(ids));
     }
+
 
 }

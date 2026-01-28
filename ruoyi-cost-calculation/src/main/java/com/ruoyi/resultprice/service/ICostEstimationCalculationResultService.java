@@ -37,6 +37,13 @@ public interface ICostEstimationCalculationResultService
     public int insertCostEstimationCalculationResult(CostEstimationCalculationResult costEstimationCalculationResult);
 
     /**
+     * 批量新增测算结果
+     * @param costEstimationCalculationResults
+     * @return
+     */
+    public int insertCostEstimationCalculationResultBatch(List<CostEstimationCalculationResult> costEstimationCalculationResults);
+
+    /**
      * 修改测算结果
      * 
      * @param costEstimationCalculationResult 测算结果
@@ -51,6 +58,32 @@ public interface ICostEstimationCalculationResultService
      * @return 结果
      */
     public int deleteCostEstimationCalculationResultByIds(Long[] ids);
+
+    /**
+     * 批量修改测算结果
+     *
+     * @param costEstimationCalculationResults 测算结果列表
+     * @return 结果
+     */
+    public int updateCostEstimationCalculationResultBatch(List<CostEstimationCalculationResult> costEstimationCalculationResults);
+
+    /**
+     * 高效批量更新测算结果
+     * 根据数据量自动选择最优策略
+     *
+     * @param costEstimationCalculationResults 测算结果列表
+     * @return 结果
+     */
+    public int updateCostEstimationCalculationResultBatchOptimized(List<CostEstimationCalculationResult> costEstimationCalculationResults);
+
+    /**
+     * 智能批量更新测算结果
+     * 根据数据量和字段特征自动选择最优更新策略
+     *
+     * @param costEstimationCalculationResults 测算结果列表
+     * @return 结果
+     */
+    public int updateCostEstimationCalculationResultBatchSmart(List<CostEstimationCalculationResult> costEstimationCalculationResults);
 
     /**
      * 删除测算结果信息

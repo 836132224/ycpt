@@ -5,7 +5,7 @@
       <p v-hasPermi="['cost:packprice:submit', 'cost:packprice:sure']">
         <span style="font-weight: 600;color: #ff4b4b;text-align: right; background: #fef3b7;padding:3px 10px;">
           内外包材成本上限
-          {{ (Number(packPriceList.info?.packagingValue || 0).toFixed(2)) }} 元
+          {{ (Number(packPriceList.info?.materialCostUp || 0).toFixed(2)) }} 元
         </span>
       </p>
       <div style="max-height: 60vh;min-height: 20vh; overflow-y: auto;overflow-x: hidden;">
@@ -60,7 +60,7 @@
                             :value="dict.materialCode"></el-option>
                         </el-select>
                         <el-input v-model.trim="scope.row[item.prop]" :placeholder="`请输入${item.label}`" clearable
-                          v-if="item.prop !== 'def3' && item.prop !== 'materialCode'" />
+                          v-if="item.prop !== 'def3' && item.prop !== 'materialCode'"    maxlength="300" />
                         <el-select v-model.trim="scope.row[item.prop]" placeholder="请选择计量单位" clearable
                           v-if="item.prop === 'def3'">
                           <el-option v-for="dict in baseUnitList" :key="dict.value" :label="dict.label"
@@ -97,13 +97,37 @@
         </div>
       </template>
     </el-dialog>
+    <el-dialog :title="upload.title" v-model="upload.open" width="400px" append-to-body draggable destroy-on-close>
+      <el-upload ref="uploadRef" :limit="1" accept=".xlsx, .xls" :headers="upload.headers"
+        :action="upload.url + '?updateSupport=' + upload.updateSupport + '&approvalDetailsId=' + packPriceList.id"
+        :disabled="upload.isUploading" :on-progress="handleFileUploadProgress" :on-success="handleFileSuccess"
+        :auto-upload="false" drag :on-error="handleError">
+        <el-icon class="el-icon--upload"><upload-filled /></el-icon>
+        <div class="el-upload__text">将文件拖到此处，或<em>点击上传</em></div>
+        <template #tip>
+          <div class="el-upload__tip text-center">
+            <span>仅允许导入xls、xlsx格式文件。</span>
 
+            <el-link type="primary" :underline="false" style="font-size: 12px; vertical-align: baseline"
+              @click="importTemplate">下载模板</el-link>
+
+          </div>
+        </template>
+      </el-upload>
+      <template #footer>
+        <div class="dialog-footer">
+          <el-button type="primary" @click="submitFileForm" :loading="uploadLoading">确 定</el-button>
+          <el-button @click="upload.open = false" :loading="uploadLoading">取 消</el-button>
+        </div>
+      </template>
+    </el-dialog>
   </div>
 </template>
 <script setup>
 import { getBipDW, getMaterialList } from '@/api/cost/index'
+import { getToken } from "@/utils/auth";
 const { proxy } = getCurrentInstance();
-const emit = defineEmits(['selection-change', 'update', 'delete', 'addQuote', 'export', 'toadd'])
+const emit = defineEmits(['selection-change', 'update', 'delete', 'addQuote'])
 const packPriceList = defineModel('packPriceList', { type: Object, default: () => ({ title: '', visible: false }) });
 const apiName = defineModel('apiName', { type: Function, default: () => { } });
 const queryMaxApi = defineModel('queryMaxApi', { type: Function, default: () => { } });
@@ -132,7 +156,21 @@ const queryParams = ref({
   quotePriceBackground: null,
   remark: null,
 })
-
+const upload = ref({
+  // 是否显示弹出层（用户导入）
+  open: false,
+  // 弹出层标题（用户导入）
+  title: "",
+  // 是否禁用上传
+  isUploading: false,
+  // 是否更新已经存在的用户数据
+  updateSupport: 0,
+  // 设置上传的请求头部
+  headers: { Authorization: "Bearer " + getToken() },
+  // 上传的地址
+  url: ''
+});
+const uploadLoading = ref(false)
 const columnList = ref([
   { label: '包材编码', prop: 'materialCode', show: true, formatter: (v) => v },
   { label: '包材名称 *', prop: 'materialName', show: true, formatter: (v) => v },
@@ -164,6 +202,11 @@ watch(() => [apiName.value, packPriceList.value, queryMaxApi.value], ([newApi, n
       getQuery(newQuery.id)
     }
     getList()
+    if (newQuery.title.includes('内包材')) {
+      upload.value.url = import.meta.env.VITE_APP_BASE_API + "/cost/inpackprice/importData"
+    } else {
+      upload.value.url = import.meta.env.VITE_APP_BASE_API + "/cost/outpackprice/importData"
+    }
   }
 }, { deep: true, immediate: true })
 function handleClose () {
@@ -317,7 +360,8 @@ defineExpose({
   getList
 })
 function handleExportQuote () {
-  emit('export')
+  upload.value.title = packPriceList.value.title?.includes('内包材') ? "导入内包材报价" : "导入外包材报价";
+  upload.value.open = true;
 }
 
 async function getBipDWList () {
@@ -358,6 +402,11 @@ function changeCode (val, index) {
 }
 async function handleCopyQuote () {
   const { data } = await apiName.value({ approvalDetailsId: queryParams.value.approvalDetailsId, def1: currKey.value })
+  console.log(data[currKey.value]);
+  if (!data[currKey.value]) {
+    proxy.$message.error('请先新增报价')
+    return
+  }
   const combinedArray = quotationList.value[queryKey.value].value.concat(data[currKey.value]);
   const seen = new Map();
   const result = [];
@@ -369,6 +418,37 @@ async function handleCopyQuote () {
     }
   }
   quotationList.value[queryKey.value].value = result
+}
+/** 提交上传文件 */
+function submitFileForm () {
+  proxy.$refs["uploadRef"].submit();
+};
+
+/**文件上传中处理 */
+const handleFileUploadProgress = (event, file, fileList) => {
+  upload.value.isUploading = true;
+  uploadLoading.value = true;
+};
+
+/** 文件上传成功处理 */
+const handleFileSuccess = (response, file, fileList) => {
+  upload.value.open = false;
+  upload.value.isUploading = false;
+  uploadLoading.value = false;
+  proxy.$refs["uploadRef"].handleRemove(file);
+  proxy.$alert("<div style='overflow: auto;overflow-x: hidden;max-height: 70vh;padding: 10px 20px 0;'>" + response.msg + "</div>", "导入结果", { dangerouslyUseHTMLString: true });
+  getList();
+};
+function handleError (error, uploadFile, uploadFiles) {
+  console.log("文件上传失败：", error, uploadFile, uploadFiles);
+  upload.value.isUploading = false;
+  uploadLoading.value = false;
+}
+/** 模版下载 */
+function importTemplate () {
+  proxy.download(packPriceList.value.title?.includes('内包材') ? 'cost/inpackprice/importTemplate' : 'cost/outpackprice/importTemplate', {
+    ...queryParams.value
+  }, `${packPriceList.value.title?.includes('内包材') ? '内包材' : '外包材'}报价信息模版_${new Date().getTime()}.xlsx`)
 }
 getBipDWList()
 </script>

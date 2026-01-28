@@ -20,9 +20,9 @@
       </el-table-column>
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width" width="110" fixed="right">
         <template #default="scope">
-          <div v-if="scope.row.approveStatus == 0">
+          <div>
             <el-button link type="primary" icon="Edit" @click="handleUpdate(scope.row)"
-              v-hasPermi="['cost:product:edit']">修改</el-button>
+              v-hasPermi="['cost:product:edit']" v-if="scope.row.approveStatus == 0">修改</el-button>
             <el-button link type="primary" icon="Plus" @click="handleCopy(scope.row)"
               v-hasPermi="['cost:product:edit']">复用</el-button>
           </div>
@@ -51,6 +51,7 @@ const { scene, subject } = proxy.useDict('scene', 'subject');
 const isDelete = defineModel('isDelete', { type: Boolean, default: true });
 const apiName = defineModel('apiName', { type: Function, default: () => { } });
 const height = defineModel('height', { type: String, default: '50vh' });
+const queryParamsInfo = defineModel('queryParamsInfo', { type: Object, default: () => { } });
 const loading = ref(true)
 const productList = ref([])
 const prevListVisible = ref(false)
@@ -82,13 +83,14 @@ const columnList = ref([
   { label: '建议零售价区间', prop: 'msrpRange', width: 120, formatter: (v) => v },
   { label: '产品等级', prop: 'productGrade', formatter: (v) => v },
   { label: '主控渠道', prop: 'mainControlChannel', formatter: (v) => v },
+  { label: '预计C端销售折扣率', prop: 'def2', width: 180, formatter: (v) => Number(v * 100 || 0).toFixed(2) + '%' },
   { label: '预计上市时间', prop: 'expectedTime', width: 180, formatter: (v) => v },
   { label: '预估成本', prop: 'estimatedCost', formatter: (v) => proxy.$formatNumber(v?.toFixed(2)) },
   { label: '包装结构图', prop: 'costEstimationProductFileList', width: 180, formatter: (v) => v?.length > 0 ? '有' : '无' },
   { label: '需求场景', prop: 'scene', formatter: (v) => scene.value.find(item => item.value == v)?.label, width: 160 },
   { label: '历史测算链接', prop: 'parentId', formatter: (v) => v || '', width: 160 },
   // { label: '预估成本(开发阶段)', prop: 'estimatedCostDev', formatter: (v) => v || '-', width: 160 },
-  { label: '备注', prop: 'remark', formatter: (v) => v || '-', width: 160 },
+  { label: '产品备注', prop: 'remark', formatter: (v) => v || '-', width: 160 },
   { label: '创建时间', prop: 'createTime', width: 150, formatter: (v) => v },
 ])
 
@@ -100,7 +102,10 @@ const filteredColumns = computed(() => {
 });
 watch(() => apiName.value, (newApi, oldVal) => {
   if (newApi) {
-    console.log(newApi, 'sss');
+    console.log(newApi, queryParamsInfo.value, 'sss');
+    if (queryParamsInfo.value) {
+      queryParams.value = queryParamsInfo.value
+    }
     getProductList()
   }
 }, { deep: true, immediate: true })

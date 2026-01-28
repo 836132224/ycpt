@@ -75,6 +75,17 @@ public class CostEstimationCalculationResultController extends BaseController
     }
 
     /**
+     * 批量新增测算结果
+     */
+    @PreAuthorize("@ss.hasPermi('cost:resultprice:add')")
+    @Log(title = "测算结果", businessType = BusinessType.INSERT)
+    @PostMapping("/addBatch")
+    public AjaxResult addBatch(@RequestBody List<CostEstimationCalculationResult> costEstimationCalculationResults)
+    {
+        return toAjax(costEstimationCalculationResultService.insertCostEstimationCalculationResultBatch(costEstimationCalculationResults));
+    }
+
+    /**
      * 修改测算结果
      */
     @PreAuthorize("@ss.hasPermi('cost:resultprice:edit')")
@@ -83,6 +94,41 @@ public class CostEstimationCalculationResultController extends BaseController
     public AjaxResult edit(@RequestBody CostEstimationCalculationResult costEstimationCalculationResult)
     {
         return toAjax(costEstimationCalculationResultService.updateCostEstimationCalculationResult(costEstimationCalculationResult));
+    }
+
+    /**
+     * 批量修改测算结果
+     */
+    @PreAuthorize("@ss.hasPermi('cost:resultprice:edit')")
+    @Log(title = "测算结果", businessType = BusinessType.UPDATE)
+    @PutMapping("/editBatch")
+    public AjaxResult editBatch(@RequestBody List<CostEstimationCalculationResult> costEstimationCalculationResults)
+    {
+        return toAjax(costEstimationCalculationResultService.updateCostEstimationCalculationResultBatch(costEstimationCalculationResults));
+    }
+
+    /**
+     * 高效批量修改测算结果
+     * 根据数据量自动选择最优策略
+     */
+    @PreAuthorize("@ss.hasPermi('cost:resultprice:edit')")
+    @Log(title = "测算结果", businessType = BusinessType.UPDATE)
+    @PutMapping("/editBatchOptimized")
+    public AjaxResult editBatchOptimized(@RequestBody List<CostEstimationCalculationResult> costEstimationCalculationResults)
+    {
+        return toAjax(costEstimationCalculationResultService.updateCostEstimationCalculationResultBatchOptimized(costEstimationCalculationResults));
+    }
+
+    /**
+     * 智能批量修改测算结果
+     * 根据数据量和字段特征自动选择最优更新策略
+     */
+    @PreAuthorize("@ss.hasPermi('cost:resultprice:edit')")
+    @Log(title = "测算结果", businessType = BusinessType.UPDATE)
+    @PutMapping("/editBatchSmart")
+    public AjaxResult editBatchSmart(@RequestBody List<CostEstimationCalculationResult> costEstimationCalculationResults)
+    {
+        return toAjax(costEstimationCalculationResultService.updateCostEstimationCalculationResultBatchSmart(costEstimationCalculationResults));
     }
 
     /**

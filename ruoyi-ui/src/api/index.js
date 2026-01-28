@@ -22,3 +22,11 @@ export function getIndexDetail() {
     method: 'get'
   })
 }
+
+// /approval/main/todoList
+export function getCostTodoList() {
+  return request({
+    url: '/approval/main/todoList',
+    method: 'get'
+  })
+}

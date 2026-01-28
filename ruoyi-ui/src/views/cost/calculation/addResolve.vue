@@ -2,7 +2,7 @@
   <div class="app-container">
     <div
       :style="{ display: 'flex', flexDirection: 'column', maxHeight: (route.query.type != 'addproduct' && route.query.type != 'editproduct' && route.query.type != 'copyproduct') ? '30vh' : '70vh' }">
-      <el-form ref="productRef" :model="form" :rules="rules" label-width="100px"
+      <el-form ref="productRef" :model="form" :rules="rules" label-width="145px"
         style="flex: 1;overflow-y: auto;overflow-x: hidden;">
         <el-row :gutter="20">
           <el-col :span="6">
@@ -44,22 +44,26 @@
           <el-col :span="6">
             <el-form-item label="计量单位" prop="baseUnit">
               <el-tooltip class="box-item" effect="customized" content="请按产品的最终包装形态选择，如：盒/片/杯/瓶/支/套/桶等" placement="top">
-                <el-select v-model.trim="form.baseUnit" placeholder="请选择计量单位" clearable>
+                <el-select v-model="form.baseUnit" filterable remote allow-create default-first-option
+                  :reserve-keyword="false" placeholder="请选择计量单位" :remote-method="getBipDWList" clearable>
+                  <el-option v-for="item in baseUnitList" :key="item.value" :label="item.label" :value="item.value" />
+                </el-select>
+                <!-- <el-select v-model.trim="form.baseUnit" placeholder="请选择计量单位" clearable>
                   <el-option v-for="dict in baseUnitList" :key="dict.value" :label="dict.label"
                     :value="dict.value"></el-option>
-                </el-select>
+                </el-select> -->
               </el-tooltip>
             </el-form-item>
           </el-col>
-          <el-col :span="6">
+          <el-col :span="6" v-if="form.scene != '2'">
             <el-form-item label="建议零售价" prop="msrp">
               <el-tooltip class="box-item" effect="customized" content="如有确定的官方零售价，请填写该价格；如无，则填写最接近的预估零售价。"
                 placement="top">
-                <el-input v-model.trim="form.msrp" placeholder="请输入建议零售价" clearable />
+                <el-input v-model.trim="form.msrp" type="number" placeholder="请输入建议零售价" clearable />
               </el-tooltip>
             </el-form-item>
           </el-col>
-          <el-col :span="6">
+          <el-col :span="6" v-if="form.scene == '2'">
             <el-form-item label="零售价区间" prop="msrpRange">
               <el-tooltip class="box-item" effect="customized" content="仅在无法确定建议零售价时填写。格式范例：650-700元" placement="top">
                 <el-input v-model.trim="form.msrpRange" placeholder="请输入建议零售价区间" clearable />
@@ -81,6 +85,16 @@
               </el-tooltip>
             </el-form-item>
           </el-col>
+          <el-col :span="6" v-if="form.scene == '2'">
+            <el-form-item label="预计C端销售折扣率" prop="def2">
+              <el-input v-model.trim="form.def2" placeholder="请输入预计C端销售折扣率" clearable type="number" :min="0" :max="100"
+                @input="form.def2 = form.def2 > 100 ? 100 : form.def2 < 0 ? 0 : form.def2">
+                <template #append>
+                  <span>%</span>
+                </template>
+              </el-input>
+            </el-form-item>
+          </el-col>
           <el-col :span="6">
             <el-form-item label="预计上市时间" prop="expectedTime">
               <el-date-picker clearable v-model="form.expectedTime" type="date" value-format="YYYY-MM-DD"
@@ -97,17 +111,22 @@
             </el-form-item>
           </el-col>
 
-          <el-col :span="6">
-            <el-form-item label="产品备注" prop="remark">
-              <el-input v-model.trim="form.remark" type="textarea" placeholder="请输入产品备注" clearable />
-            </el-form-item>
-          </el-col>
+
           <el-col :span="6">
             <el-form-item label="历史测算链接" prop="parentId">
               <div style="display: flex;align-items: center;">
-                <el-input v-model.trim="form.parentId" clearable style="width: 240px;margin-right: 20px;"
-                  disabled /><el-button type="primary" @click="openLink">历史测算链接</el-button>
+                <el-input v-model.trim="form.parentId" clearable style="width: 240px;margin-right: 20px;" />
+                <el-tooltip class="box-item" effect="customized" content="请仔细选择同SKU测算链接，若选错，影响后续成本测算，存在测算流程被退回风险，须谨慎选择！"
+                  placement="top">
+                  <el-button type="primary" @click="openLink">历史测算链接</el-button>
+                </el-tooltip>
               </div>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="产品备注" prop="remark">
+              <el-input v-model.trim="form.remark" type="textarea" placeholder="请输入产品备注" clearable maxlength="280"
+                show-word-limit :autosize="{ minRows: 3 }" />
             </el-form-item>
           </el-col>
         </el-row>
@@ -139,7 +158,7 @@
       <el-divider content-position="center">产品列表</el-divider>
       <div>
         <productTable @selection-change="handleSelectionProd" ref="productTableRef"
-          v-model:queryParams="productInfo.queryParams" :isDelete="false" v-model:apiName="apiName"
+          v-model:queryParamsInfo="productInfo.queryParams" :isDelete="false" v-model:apiName="apiName"
           @handleUpdate="handleUpdateProduct" @handleCopy="handleCopyProduct" v-model:height="height">
         </productTable>
         <div style="margin-top: 1vh;float: right;">
@@ -216,6 +235,7 @@ const form = ref({
   approveStatus: null,
   parentId: null,
   remark: null,
+  def2: 0,
   costEstimationProductFileList: []
 })
 const productInfo = ref({
@@ -239,6 +259,14 @@ const validateRoi = (rule, value, callback) => {
     }
   } else {
     callback()
+  }
+}
+const validateSalesRate = (rule, value, callback) => {
+  const regex = /^[0-9]+(?:\.[0-9]{1,2})?$/; // 正则表达式，匹配整数或两位小数
+  if (value > 0) {
+    callback()
+  } else {
+    callback(new Error('预计C端销售折扣率必须大于0'));
   }
 }
 const validateMsrpVal = (rule, value, callback) => {
@@ -286,13 +314,19 @@ const rules = ref({
     { required: true, message: "生产企业不能为空", trigger: "change" }
   ],
   msrp: [
+    { required: true, message: "建议零售价不能为空", trigger: "change" },
     { validator: validateMsrpVal, trigger: 'blur' }
   ],
   msrpRange: [
+    { required: true, message: "建议零售价区间不能为空", trigger: "change" },
     { validator: validateVal, trigger: 'blur' }
   ],
   estimatedCost: [
     { validator: validateRoi, trigger: 'blur' }
+  ],
+  def2: [
+    { required: true, message: "预计C端销售折扣率不能为空", trigger: "blur" },
+    { validator: validateSalesRate, trigger: 'blur' }
   ],
   // costEstimationProductFileList: [
   //   { required: true, message: "包装结构图不能为空", trigger: "change" }
@@ -334,7 +368,7 @@ const upload = reactive({
 const priceRoles = ['pm', 'pm_leader', 'product_leader', 'yumi', 'sj_cost_result', 'cost_result', 'admin', 'systemManager'] // 零售价
 const columnList = ref([
   { id: 3, label: '审批编号', props: 'def3', formatter: (v) => v, width: 120, visible: true },
-  { id: 1, label: '测算提交时间', props: 'def1', formatter: (v) => parseTime(v, '{y}-{m}-{d}'), width: 120, visible: true },
+  { id: 1, label: '测算日期', props: 'def1', formatter: (v) => parseTime(v, '{y}-{m}-{d}'), width: 120, visible: true },
   { id: 5, label: '产品名称', props: 'def5', formatter: (v) => v, width: 180, visible: true },
   { id: 6, label: '产品简称', props: 'def6', formatter: (v) => v, width: 180, visible: true },
   { id: 7, label: '规格', props: 'def7', formatter: (v) => v, visible: true },
@@ -358,6 +392,11 @@ const handleFileUploadProgress = (event, file, fileList) => {
   upload.isUploading = true;
   uploadLoading.value = true;
 };
+function handleFileError (error, uploadFile, uploadFiles) {
+  proxy.$modal.msgError(error.msg);
+  upload.isUploading = false;
+  uploadLoading.value = false;
+}
 /** 文件上传成功处理 */
 const handleFileSuccess = (response, file, fileList) => {
   if (response.code == 200) {
@@ -403,19 +442,21 @@ function resetQuery () {
   proxy.resetForm("queryRef");
   handleQuery();
 }
-function handleFileError (error, uploadFile, uploadFiles) {
-  proxy.$modal.msgError(error.msg);
-  upload.isUploading = false;
-  uploadLoading.value = false;
-}
-async function getBipDWList () {
-  const res = await getBipDW()
-  baseUnitList.value = res.data.map(res => {
-    return {
-      label: res.name,
-      value: res.name
-    }
-  })
+
+async function getBipDWList (query) {
+  if (query) {
+    getBipDW({ name: query, }).then(result => {
+      console.log(result.data);
+      baseUnitList.value = result.data.map(res => {
+        return {
+          label: res.name,
+          value: res.name
+        }
+      })
+    })
+  } else {
+    baseUnitList.value = []
+  }
 }
 function fixNanhai (val, props) {
   if (props === 'def38') {
@@ -427,6 +468,7 @@ function submitForm () {
   proxy.$refs["productRef"].validate(valid => {
     if (valid) {
       saveLoading.value = true
+      form.value.def2 = Number(form.value.def2 / 100 || 0).toFixed(2)
       if (form.value.id == null) {
         if (title.value == '添加产品信息') form.value.def1 = 0
         else form.value.def1 = productInfo.value.queryParams.approvalId
@@ -521,7 +563,8 @@ function cancelBtn () {
   cancelForm()
   prodList.value = []
   productTableRef.value?.cleartable()
-  const obj = { path: "/cost/calculation" };
+  // const obj = { path: "/cost/calculation" };
+  const obj = { path: "/cost/costApprovalList" };
   proxy.$tab.closeOpenPage(obj);
 }
 function handleSelectionProd (selection) {
@@ -548,6 +591,8 @@ function handleInfo (id) {
       form.value.specs = null
       form.value.msrp = null
       form.value.msrpRange = null
+      form.value.parentId = null
+      form.value.def2 = Number(form.value.def2 * 100 || 0).toFixed(0)
       form.value.costEstimationProductFileList = []
     }
   });
@@ -556,6 +601,7 @@ function handleUpdateProduct (row) {
   cancelForm();
   getProduct(row.id).then(response => {
     form.value = response.data;
+    form.value.def2 = Number(form.value.def2 * 100 || 0).toFixed(0)
   });
 }
 function handleCopyProduct (row) {
@@ -570,6 +616,8 @@ function handleCopyProduct (row) {
     form.value.specs = null
     form.value.msrp = null
     form.value.msrpRange = null
+    form.value.parentId = null
+    form.value.def2 = Number(form.value.def2 * 100 || 0).toFixed(0)
     form.value.costEstimationProductFileList = []
   });
 }

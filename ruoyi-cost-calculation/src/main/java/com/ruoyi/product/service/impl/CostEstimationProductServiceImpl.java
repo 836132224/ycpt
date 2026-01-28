@@ -1,5 +1,6 @@
 package com.ruoyi.product.service.impl;
 
+import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.core.util.IdUtil;
 import com.ruoyi.approval.detail.domain.CostEstimationApprovalDetails;
 import com.ruoyi.approval.detail.mapper.CostEstimationApprovalDetailsMapper;
@@ -100,11 +101,10 @@ public class CostEstimationProductServiceImpl implements ICostEstimationProductS
      */
     //@Transactional
     @Override
-    public int insertCostEstimationProduct(CostEstimationProduct costEstimationProduct)
-    {
+    public int insertCostEstimationProduct(CostEstimationProduct costEstimationProduct) {
         if (Objects.isNull(costEstimationProduct.getDef1()) ||
                 "0".equals(costEstimationProduct.getDef1()) ||
-                "".equals(costEstimationProduct.getDef1())){
+                "".equals(costEstimationProduct.getDef1())) {
             //新增产品
             String loginUserName = SecurityUtils.getUsername();
             Date nowDate = DateUtils.getNowDate();
@@ -119,14 +119,27 @@ public class CostEstimationProductServiceImpl implements ICostEstimationProductS
             costEstimationProduct.setUpdateBy(loginUserName);
             //设置更新时间
             costEstimationProduct.setUpdateTime(nowDate);
-
+            costEstimationProduct.setApproveStatus(0L);
+            //根据产品名称加产品规格带出该品的预估阶段的测算链接
+            if (StringUtils.isEmpty(costEstimationProduct.getParentId())) {
+                CostEstimationProduct product = new CostEstimationProduct();
+                product.setProductName(costEstimationProduct.getProductName());
+                product.setSpecs(costEstimationProduct.getSpecs());
+                List<CostEstimationProduct> products = costEstimationProductMapper.selectCostEstimationProductList(product);
+                if (CollectionUtil.isNotEmpty(products)) {
+                    costEstimationProduct.setParentId(products.get(0).getId().toString());
+                }
+            }
+            if (!"2".equals(costEstimationProduct.getScene())){
+                costEstimationProduct.setDef2(null);
+            }
             //主表数据插入
             int rows = costEstimationProductMapper.insertCostEstimationProduct(costEstimationProduct);
             insertCostEstimationProductFile(costEstimationProduct);
             //异步批量更新ancestors字段
             updateAncestorsForProductAndChildren(costEstimationProduct.getId());
             return rows;
-        }else {
+        } else {
 
             String loginUserName = SecurityUtils.getUsername();
             Date nowDate = DateUtils.getNowDate();
@@ -141,6 +154,14 @@ public class CostEstimationProductServiceImpl implements ICostEstimationProductS
             costEstimationProduct.setUpdateBy(loginUserName);
             //设置更新时间
             costEstimationProduct.setUpdateTime(nowDate);
+            costEstimationProduct.setApproveStatus(0L);
+            costEstimationProduct.setMaterialCostUp(null);
+            costEstimationProduct.setLaborCostUp(null);
+            costEstimationProduct.setPackagingCostUp(null);
+            costEstimationProduct.setDef2(null);
+            costEstimationProduct.setDef3(null);
+            costEstimationProduct.setDef4(null);
+            costEstimationProduct.setDef5(null);
 
             //主表数据插入
             int rows = costEstimationProductMapper.insertCostEstimationProduct(costEstimationProduct);
@@ -162,10 +183,6 @@ public class CostEstimationProductServiceImpl implements ICostEstimationProductS
         }
 
 
-
-
-
-
     }
 
     /**
@@ -185,6 +202,9 @@ public class CostEstimationProductServiceImpl implements ICostEstimationProductS
         costEstimationProductMapper.deleteCostEstimationProductFileByProductId(costEstimationProduct.getId());
         insertCostEstimationProductFile(costEstimationProduct);
 
+        if (StringUtils.isEmpty(costEstimationProduct.getParentId())){
+            costEstimationProduct.setParentId("0");
+        }
         int i = costEstimationProductMapper.updateCostEstimationProduct(costEstimationProduct);
 
         //异步批量更新ancestors字段

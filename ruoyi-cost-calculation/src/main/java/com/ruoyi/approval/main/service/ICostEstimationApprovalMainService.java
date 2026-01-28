@@ -38,6 +38,8 @@ public interface ICostEstimationApprovalMainService
      */
     public List<CostEstimationApprovalMain> selectCostEstimationApprovalMainList(CostEstimationApprovalMain costEstimationApprovalMain);
 
+    public List<CostEstimationApprovalMain> selectCostEstimationApprovalMainListNew(CostEstimationApprovalMain costEstimationApprovalMain);
+
 
     List<Map<String,Object>> selectCostEstimationApprovallistOfProduct(Map<String,Object> map);
 
@@ -62,6 +64,13 @@ public interface ICostEstimationApprovalMainService
      * @return 结果
      */
     public int insertCostEstimationApprovalMain(CostEstimationApprovalMain costEstimationApprovalMain);
+
+    /**
+     * 提交成本测算审批
+     * @param costEstimationApprovalMain
+     * @return
+     */
+    public int submitCostEstimationApprovalMain(CostEstimationApprovalMain costEstimationApprovalMain);
 
     /**
      * 异步发送消息
@@ -136,11 +145,13 @@ public interface ICostEstimationApprovalMainService
      * 获取BIP计量单位字段
      * @return
      */
-    List<Map<String, Object>> selectBipDW();
+    List<Map<String, Object>> selectBipDW(String name);
 
     CostEstimationApprovalMain selectByInstanceCode(String instanceCode);
 
     void sendMsgToKj(BaseEntity entity);
+
+    CostEstimationApprovalMain getApprovalFlowDetail(String approvalNo);
 
     CostEstimationApprovalMain getApprovalDetail(String approvalNo);
 
@@ -161,4 +172,9 @@ public interface ICostEstimationApprovalMainService
     List<ApprovalProcessVo> getNewProgress(String instanceCode);
 
     String selectCostEstimationApprovalMainByApprovalNo(String approvalNo);
+
+    int updateStatus(CostEstimationApprovalMain main);
+
+    Map<String, Object> selectTodoList(CostEstimationApprovalMain costEstimationApprovalMain);
+
 }

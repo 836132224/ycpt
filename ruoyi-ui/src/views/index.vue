@@ -60,25 +60,47 @@
               </div>
               <div style="display: flex;flex-direction: column;align-items: center;">
                 <div style="font-size: 14px;color: #6b7280;">已提交</div>
-                <div style="margin-top: 8px;color: #2563eb;">{{ list?.成本测算系统已提交审批数 || 0 }}</div>
+                <div style="margin-top: 8px;color: #2563eb;">{{ costList?.成本测算系统已提交审批数 || 0 }}</div>
               </div>
             </div>
           </template>
-          <div style="margin-bottom: 10px;">待办事项：{{ list?.成本测算待审批数据?.length || 0 }} 条 </div>
-          <div class="card-content">
-            <div v-for="item in list.成本测算待审批数据" :key="item.id" class="card-item" @click="toCostPage(item)">
-              <div style="width: 100%;overflow: hidden;white-space: nowrap;text-overflow: ellipsis;">
-                {{ item.nickName || '' }} {{ item.createTime ? " " + item.createTime : '' }} {{ item.productName ? " "
-                  +
-                  item.productName : '' }}
+          <el-row :gutter="20">
+            <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="12">
+              <div style="margin-bottom: 10px;">待办列表：{{ costList?.成本测算待审批数据?.length || 0 }} 条 </div>
+              <div class="card-content">
+                <div v-for="item in costList?.成本测算待审批数据" :key="item.id" class="card-item" @click="toCostPage(item)">
+                  <div style="width: 100%;overflow: hidden;white-space: nowrap;text-overflow: ellipsis;">
+                    {{ item.nickName || '' }}
+                    {{ item.createTime ? " " + item.createTime : '' }}
+                    {{ item.productName ? " " + item.productName : '' }}
+                  </div>
+                  <div>
+                    <el-icon>
+                      <ArrowRightBold />
+                    </el-icon>
+                  </div>
+                </div>
               </div>
-              <div>
-                <el-icon>
-                  <ArrowRightBold />
-                </el-icon>
+            </el-col>
+            <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="12" v-loading="copyLoading">
+              <div style="margin-bottom: 10px;">抄送列表：{{ constTotal || 0 }} 条 </div>
+              <div class="card-content">
+                <div v-for="item in constCopyList" :key="item.id" class="card-item" @click="toCostPage(item)">
+                  <div style="width: 100%;overflow: hidden;white-space: nowrap;text-overflow: ellipsis;">
+                    {{ item.nickName || '' }}
+                    {{ item.createTime ? " " + item.createTime : '' }}
+                    {{ item.costEstimationApprovalDetailsList[0]?.productName ? " " +
+                      item.costEstimationApprovalDetailsList[0].productName : '' }}
+                  </div>
+                  <div>
+                    <el-icon>
+                      <ArrowRightBold />
+                    </el-icon>
+                  </div>
+                </div>
               </div>
-            </div>
-          </div>
+            </el-col>
+          </el-row>
 
         </el-card>
       </el-col>
@@ -124,7 +146,8 @@
 
 <script setup>
 import { ref, computed } from 'vue';
-import { getIndexDetail, getUserDetail } from "@/api/index.js";
+import { getIndexDetail, getUserDetail, getCostTodoList } from "@/api/index.js";
+import { listMain, mainnewList } from "@/api/cost/calculation/main.js";
 import useUserStore from '@/store/modules/user'
 import usePermissionStore from '@/store/modules/permission'
 const { proxy } = getCurrentInstance();
@@ -141,10 +164,19 @@ const isTOB = routeMap.value.some(item => ["/priceOffline"].includes(item))
 console.log(isPrice, isCost, isTOB);
 const typeValueMap = ref({})
 const list = ref({})
+const costList = ref([])
+const constTotal = ref(0)
+const constCopyList = ref([])
+const copyLoading = ref(false)
 function getList () {
   loading.value = true;
   getIndexDetail().then(res => {
     list.value = res.data
+  }).finally(() => {
+    loading.value = false;
+  })
+  getCostTodoList().then(res => {
+    costList.value = res.data
   }).finally(() => {
     loading.value = false;
   })
@@ -165,33 +197,24 @@ function getDate () {
 }
 getDate()
 getList()
+getmainnewList()
 function toPage (row) {
   router.push({
     path: '/pricecontract/mechanism-item/mechanism/' + row.id,
   })
 }
 function toCostPage (item) {
-  const roles = userStore.roles[0]
-  console.log(roles);
-  let router_path = '/cost/calculation'
-  if (roles.includes('formula')) {
-    router_path = '/cost/formula'
-  } else if (roles.includes('production_hours')) {
-    router_path = '/cost/productionHours'
-  } else if (roles.includes('out_pack_quotation')) {
-    router_path = '/cost/outpackprice'
-  } else if (roles.includes('cost_result')) {
-    router_path = '/cost/resultprice'
-  } else if (roles.includes('in_pack_quotation')) {
-    router_path = '/cost/inpackprice'
-  } else {
-    router_path = '/cost/calculation'
-  }
   router.push({
-    path: router_path,
-    query: {
-      approvalNo: item.approvalNo
-    }
+    path: '/cost/approval-item/approval/' + item.approvalNo,
+  })
+}
+function getmainnewList () {
+  copyLoading.value = true
+  mainnewList({ pageNum: 1, pageSize: 50, copy: 1 }).then(res => {
+    constCopyList.value = res.rows
+    constTotal.value = res.total || 0
+  }).finally(() => {
+    copyLoading.value = false;
   })
 }
 </script>

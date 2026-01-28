@@ -217,6 +217,8 @@ function handleAddQuote () {
   });
 }
 async function getQuery (approvalDetailsId) {
+  console.log(approvalDetailsId, 'approvalDetailsId');
+
   const response = await queryMaxApi.value({ approvalDetailsId, })
   currKey.value = response.data
 }
