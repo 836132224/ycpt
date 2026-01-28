@@ -8,6 +8,7 @@ import com.ruoyi.common.core.domain.entity.SysUser;
 import com.ruoyi.common.utils.ApiWorkdayCalculator;
 import com.ruoyi.common.utils.DateUtils;
 import com.ruoyi.common.utils.SpringUtil;
+import com.ruoyi.flowable.config.AppConfig;
 import com.ruoyi.system.mapper.SysUserMapper;
 import lombok.extern.slf4j.Slf4j;
 import org.flowable.common.engine.impl.el.FixedValue;
@@ -43,6 +44,9 @@ public class FeishuStartMsExecutionListener implements ExecutionListener {
 
     //审批编号
     private JuelExpression approvalNo;
+
+
+    private AppConfig appConfig = SpringUtil.getBean(AppConfig.class);
     private SysUserMapper sysUserMapper = SpringUtil.getBean(SysUserMapper.class);
     private static Client feishuClient; // 单例Client
     private static Executor feishuMsgExecutor; // 静态线程池
@@ -175,7 +179,7 @@ public class FeishuStartMsExecutionListener implements ExecutionListener {
                     "https://applink.feishu.cn/client/web_url/open?app_id=cli_a76b450c2fe3100c&url=%s",
                     URLEncoder.encode(
                             String.format(
-                                    "https://pricetest.xajuzi.com/cost/approval-item/approval/%s",
+                                    appConfig.getPrefixUrl()+"cost/approval-item/approval/%s",
                                     approvalNo1
                             ),
                             StandardCharsets.UTF_8.toString()
@@ -195,7 +199,7 @@ public class FeishuStartMsExecutionListener implements ExecutionListener {
                     "https://applink.feishu.cn/client/web_url/open?app_id=cli_a76b450c2fe3100c&url=%s",
                     URLEncoder.encode(
                             String.format(
-                                    "https://pricetest.xajuzi.com/cost/approval-item/approval/%s",
+                                    appConfig.getPrefixUrl()+"/cost/approval-item/approval/%s",
                                     approvalNo1
                             ),
                             StandardCharsets.UTF_8.toString()

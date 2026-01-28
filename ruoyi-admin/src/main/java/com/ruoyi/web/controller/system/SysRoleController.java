@@ -88,14 +88,15 @@ public class SysRoleController extends BaseController
     @PostMapping
     public AjaxResult add(@Validated @RequestBody SysRole role)
     {
-        if (!roleService.checkRoleNameUnique(role))
-        {
-            return error("新增角色'" + role.getRoleName() + "'失败，角色名称已存在");
-        }
-        else if (!roleService.checkRoleKeyUnique(role))
-        {
-            return error("新增角色'" + role.getRoleName() + "'失败，角色权限已存在");
-        }
+//        if (!roleService.checkRoleNameUnique(role))
+//        {
+//            return error("新增角色'" + role.getRoleName() + "'失败，角色名称已存在");
+//        }
+//        else if (!roleService.checkRoleKeyUnique(role))
+//        {
+//            return error("新增角色'" + role.getRoleName() + "'失败，角色权限已存在");
+//        }
+
         role.setCreateBy(getUsername());
         return toAjax(roleService.insertRole(role));
 
@@ -111,14 +112,14 @@ public class SysRoleController extends BaseController
     {
         roleService.checkRoleAllowed(role);
         roleService.checkRoleDataScope(role.getRoleId());
-        if (!roleService.checkRoleNameUnique(role))
-        {
-            return error("修改角色'" + role.getRoleName() + "'失败，角色名称已存在");
-        }
-        else if (!roleService.checkRoleKeyUnique(role))
-        {
-            return error("修改角色'" + role.getRoleName() + "'失败，角色权限已存在");
-        }
+//        if (!roleService.checkRoleNameUnique(role))
+//        {
+//            return error("修改角色'" + role.getRoleName() + "'失败，角色名称已存在");
+//        }
+//        else if (!roleService.checkRoleKeyUnique(role))
+//        {
+//            return error("修改角色'" + role.getRoleName() + "'失败，角色权限已存在");
+//        }
         role.setUpdateBy(getUsername());
         
         if (roleService.updateRole(role) > 0)
