@@ -5,7 +5,7 @@
       <p v-hasPermi="['cost:packprice:submit', 'cost:packprice:sure']">
         <span style="font-weight: 600;color: #ff4b4b;text-align: right; background: #fef3b7;padding:3px 10px;">
           内外包材成本上限
-          {{ (Number(packPriceList.info?.materialCostUp || 0).toFixed(2)) }} 元
+          {{ (Number(packPriceList.info?.packagingCostUp || 0).toFixed(2)) }} 元
         </span>
       </p>
       <div style="max-height: 60vh;min-height: 20vh; overflow-y: auto;overflow-x: hidden;">
@@ -60,7 +60,7 @@
                             :value="dict.materialCode"></el-option>
                         </el-select>
                         <el-input v-model.trim="scope.row[item.prop]" :placeholder="`请输入${item.label}`" clearable
-                          v-if="item.prop !== 'def3' && item.prop !== 'materialCode'"    maxlength="300" />
+                          v-if="item.prop !== 'def3' && item.prop !== 'materialCode'" maxlength="300" />
                         <el-select v-model.trim="scope.row[item.prop]" placeholder="请选择计量单位" clearable
                           v-if="item.prop === 'def3'">
                           <el-option v-for="dict in baseUnitList" :key="dict.value" :label="dict.label"
