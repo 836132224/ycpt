@@ -887,6 +887,7 @@ async function getInfo () {
       .finally(() => {
         loading.value = false;
       });
+    loading.value = false;
   } catch (err) {
     console.log(err);
     loading.value = false;
@@ -945,6 +946,9 @@ onUnmounted(() => {
   messageVisible.value = false;
   rejectVisible.value = false;
   tableVisible.value = false;
+  // 清理所有引用
+  approvalDetailsRef.value = null
+  proxy = null
 });
 function handleConfirm () {
   if (!selection.value) {
