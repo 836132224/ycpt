@@ -219,8 +219,8 @@ watch(() => queryParams.value, (newVal) => {
       { label: '需求场景', prop: 'scene', formatter: (v) => scene.value.find(item => item.value == v)?.label, width: 160 },
       { label: '历史测算链接', prop: 'parentId', formatter: (v) => v, width: 110 },
       { label: '产品备注', prop: 'remark', formatter: (v) => v, width: 160 },
-      { label: '预估成本总额', prop: 'estimatedCostDev', formatter: (v) => v, width: 160 },
-      { label: '预估成本备注', prop: 'estimatedCostDevRemark', formatter: (v) => v, width: 160 },
+      { label: '预估成本总额', prop: 'estimatedCost', formatter: (v) => v, width: 160 },
+      // { label: '预估成本备注', prop: 'estimatedCostDevRemark', formatter: (v) => v, width: 160 },
     ]
   }
 }, { immediate: true, deep: true })
