@@ -54,9 +54,15 @@ const iframeSrc = computed(() => {
   if (route.query.url) {
     return route.query.url
   }
-
+  let baseUrl = ''
   // 否则使用本地代理方式
-  const baseUrl = 'http://localhost:81'
+  if (import.meta.env.VITE_APP_ENV === 'development') {
+    baseUrl = 'http://localhost:81'
+  } else if (import.meta.env.VITE_APP_ENV === 'production') {
+    console.log(window.location, 'window.location.href');
+    if (window.location.href.includes('pricetest.xajuzi.com')) baseUrl = 'https://pricetest.xajuzi.com/flowabletest'
+    if (window.location.href.includes('yc.xajuzi.com')) baseUrl = 'https://yc.xajuzi.com/flowabletest'
+  }
   let fullPath = actualPath.value
 
   // 移除重复的baseUrl
