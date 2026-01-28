@@ -14,7 +14,7 @@
                 </div>
                 <div class="step-description" v-if="step.status == 7"> 流程被发起人撤回</div>
                 <div class="step-description" v-if="step.status != 7"> {{ commentType(step.status) }}</div>
-                <div class="step-description">{{ step.endTime ? step.endTime : step.status }}</div>
+                <div class="step-description">{{ step.endTime ? step.endTime : commentType(step.status) }}</div>
               </div>
             </div>
 
