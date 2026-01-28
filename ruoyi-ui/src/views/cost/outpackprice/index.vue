@@ -13,8 +13,8 @@
           </el-form-item>
         </el-col>
         <el-col :xs="24" :sm="24" :md="12" :lg="8" :xl="6">
-          <el-form-item label="需求场景" prop="scene" style="width: 100%;">
-            <el-input v-model="queryParams.scene" placeholder="请输入需求场景" clearable @keyup.enter="handleQuery" />
+          <el-form-item label="测算场景" prop="scene" style="width: 100%;">
+            <el-input v-model="queryParams.scene" placeholder="请输入测算场景" clearable @keyup.enter="handleQuery" />
           </el-form-item>
         </el-col> -->
         <el-col :xs="24" :sm="24" :md="12" :lg="8" :xl="6">
@@ -29,10 +29,12 @@
     <calculationTable v-model:queryParams="queryParams" v-model:apiName="apiNameTable"
       @selection-change="handleSelectionChange" ref="tableRef" @submission="handleReportOpen">
       <template #productColumn="{ innerRow, outerRow }">
-        <el-button link type="primary" @click="handleAddQuote(innerRow)"
-          v-if="outerRow.approvalStatus != 3 && outerRow.approvalStatus != 2">新增报价</el-button>
-        <el-button link type="primary" @click="handleViewQuote(innerRow)"
-          v-if="outerRow.approvalStatus != 3 && outerRow.approvalStatus != 2">查看报价</el-button>
+        <div>
+          <el-button link type="primary" @click="handleAddQuote(innerRow)"
+            v-if="outerRow.approvalStatus != 3 && outerRow.approvalStatus != 2">新增报价</el-button>
+          <el-button link type="primary" @click="handleViewQuote(innerRow)"
+            v-if="outerRow.approvalStatus != 3 && outerRow.approvalStatus != 2">查看报价</el-button>
+        </div>
       </template>
       <template #productItem>
         <el-table-column label="外包材采购员" align="center" fixed="right">
@@ -83,7 +85,7 @@
   </div>
 </template>
 
-<script setup>
+<script setup name="Outpackprice">
 import { listMain, } from "@/api/cost/calculation/main.js";
 import { getOutMaxdef1, POSTBatchOutpackprice, listNoPageOutpackprice } from "@/api/cost/outpackprice";
 import { approvePass, resetPackDef2 } from "@/api/cost/index.js";
@@ -123,7 +125,8 @@ const uploadLoading = ref(false)
 const packPriceList = ref({
   open: false,
   id: null,
-  title: null
+  title: null,
+  info: {},
 })
 const data = reactive({
   queryParams: {
@@ -147,11 +150,21 @@ const data = reactive({
   },
 });
 const { queryParams } = toRefs(data);
-
+const route = useRoute();
+watch(() => route.query.approvalNo, (newVal, oldVal) => {
+  console.log(route, route.query.approvalNo, 'watch');
+  if (newVal) {
+    queryParams.value.pageNum = 1;
+    queryParams.value.approvalNo = newVal;
+    queryParams.value.params.approvalNode = '3'
+    tableRef.value?.getList();
+  }
+  handleQuery()
+}, { deep: true, immediate: true })
 /** 搜索按钮操作 */
 function handleQuery () {
   queryParams.value.pageNum = 1;
-  tableRef.value.getList();
+  tableRef.value?.getList();
 }
 
 /** 重置按钮操作 */
@@ -196,27 +209,36 @@ async function handleReportOpen (row, outerRow) {
 }
 async function handleReport (row, outerRow) {
   submitBtnLoad.value = true
-  await approvePass(info.value).finally(() => {
-    submitBtnLoad.value = false
-  })
-  const idList = outerRow.costEstimationProductList.map(res => JSON.parse(res.def3).id)
-  idList.forEach(async id => {
-    await resetPackDef2({ id })
-  })
-  proxy.$modal.msgSuccess("操作成功");
-  dialogVisible.value = false
-  await tableRef.value.getList();
+  await approvePass(info.value)
+    .then(async () => {
+      const idList = outerRow.costEstimationProductList.map(res => JSON.parse(res.def3).id)
+      idList.forEach(async id => {
+        await resetPackDef2({ id })
+      })
+      proxy.$modal.msgSuccess("操作成功");
+      dialogVisible.value = false
+      await tableRef.value.getList();
+    })
+    .catch((err) => {
+      console.log(err);
+    })
+    .finally(() => {
+      submitBtnLoad.value = false
+    })
+
 }
 function handleAddQuote (row) {
   packPriceList.value.open = true;
   packPriceList.value.id = JSON.parse(row?.def3)?.id
   packPriceList.value.title = '新增外包材报价'
+  packPriceList.value.info = row
 }
 function handleViewQuote (row) {
   console.log(row.def3);
   packPriceList.value.open = true;
   packPriceList.value.id = JSON.parse(row?.def3)?.id
   packPriceList.value.title = '查看外包材报价'
+  packPriceList.value.info = row
 }
 function handleAddPackPrice (list) {
   console.log(list);

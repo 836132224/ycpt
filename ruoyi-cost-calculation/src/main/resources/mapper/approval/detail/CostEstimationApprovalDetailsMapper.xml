@@ -19,10 +19,13 @@
         <result property="def3"    column="def3"    />
         <result property="def4"    column="def4"    />
         <result property="def5"    column="def5"    />
+        <result property="estimatedCostDev"    column="estimated_cost_dev"    />
+        <result property="estimatedCostDevRemark"    column="estimated_cost_dev_remark"    />
+
     </resultMap>
 
     <sql id="selectCostEstimationApprovalDetailsVo">
-        select id, create_time, approval_id, product_id, product_code, create_by, update_by, update_time, del_flag, def1, def2, def3, def4, def5 from cost_estimation_approval_details
+        select id, create_time, approval_id, product_id, product_code, create_by, update_by, update_time, del_flag, def1, def2, def3, def4, def5, estimated_cost_dev, estimated_cost_dev_remark from cost_estimation_approval_details
     </sql>
 
     <select id="selectCostEstimationApprovalDetailsList" parameterType="CostEstimationApprovalDetails" resultMap="CostEstimationApprovalDetailsResult">
@@ -52,13 +55,13 @@
         select count(*) from sys_role
         left join sys_user_role
         on sys_role.role_id = sys_user_role.role_id
-        where sys_role.role_id IN (121, 122, 123, 124, 125);
+        where sys_role.role_id IN (119, 121, 122, 123, 124, 125);
     </select>
     <select id="countSJNumber" resultType="java.lang.Integer">
         select count(*) from sys_role
         left join sys_user_role
         on sys_role.role_id = sys_user_role.role_id
-        where sys_role.role_id IN (126, 127, 128, 129, 130);
+        where sys_role.role_id IN (119, 126, 127, 128, 129, 130);
     </select>
     <select id="selectUserDetails" resultType="com.ruoyi.approval.detail.vo.SysUserDetails">
         select
@@ -75,7 +78,8 @@
         on sys_role.role_id = sys_user_role.role_id
         left join sys_user
         on sys_user_role.user_id = sys_user.user_id
-        where sys_role.role_key IN ('cost_formula', 'in_pack_quotation', 'cost_out_pack_quotation', 'cost_production_hours', 'cost_result');
+        where sys_role.role_key IN ('cost_formula', 'in_pack_quotation', 'cost_out_pack_quotation', 'cost_production_hours','cost_result','yumi,product_leader')
+        OR FIND_IN_SET('yumi,product_leader', sys_role.role_key) > 0;
     </select>
     <select id="selectSJUserDetails" resultType="com.ruoyi.approval.detail.vo.SysUserDetails">
         select
@@ -92,11 +96,20 @@
         on sys_role.role_id = sys_user_role.role_id
         left join sys_user
         on sys_user_role.user_id = sys_user.user_id
-        where sys_role.role_key IN ('sj_cost_result', 'sj_cost_production_hours', 'sj_cost_out_pack_quotation', 'sj_in_pack_quotation', 'sj_cost_formula');
+        where sys_role.role_key IN ('sj_cost_result', 'sj_cost_production_hours', 'sj_cost_out_pack_quotation', 'sj_in_pack_quotation', 'sj_cost_formula',
+        'yumi,product_leader') OR FIND_IN_SET('yumi,product_leader', sys_role.role_key) > 0;
     </select>
     <select id="selectByMainId" resultMap="CostEstimationApprovalDetailsResult">
         <include refid="selectCostEstimationApprovalDetailsVo"/>
         where 1 = 1 and del_flag = 0 and approval_id = #{approvalId}
+        order by create_time desc
+    </select>
+    <select id="selectByMainIds" resultMap="CostEstimationApprovalDetailsResult">
+        <include refid="selectCostEstimationApprovalDetailsVo"/>
+        WHERE approval_id IN
+        <foreach collection="mainIds" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
     </select>
 
     <insert id="insertCostEstimationApprovalDetails" parameterType="CostEstimationApprovalDetails">
@@ -116,6 +129,8 @@
             <if test="def3 != null and def3 != ''">def3,</if>
             <if test="def4 != null and def4 != ''">def4,</if>
             <if test="def5 != null and def5 != ''">def5,</if>
+            <if test="estimatedCostDev != null and estimatedCostDev != ''">estimated_cost_dev,</if>
+            <if test="estimatedCostDevRemark != null and estimatedCostDevRemark != ''">estimated_cost_dev_remark,</if>
         </trim>
         <trim prefix="values (" suffix=")" suffixOverrides=",">
             <if test="id != null">#{id},</if>
@@ -132,10 +147,12 @@
             <if test="def3 != null and def3 != ''">#{def3},</if>
             <if test="def4 != null and def4 != ''">#{def4},</if>
             <if test="def5 != null and def5 != ''">#{def5},</if>
+            <if test="estimatedCostDev != null and estimatedCostDev != ''">#{estimatedCostDev},</if>
+            <if test="estimatedCostDevRemark != null and estimatedCostDevRemark != ''">#{estimatedCostDevRemark},</if>
         </trim>
     </insert>
     <insert id="addBatch">
-        insert into cost_estimation_approval_details (id, create_time, approval_id, product_id, product_code, create_by, update_by, update_time, def1, def2, def3, def4, def5) values
+        insert into cost_estimation_approval_details (id, create_time, approval_id, product_id, product_code, create_by, update_by, update_time, def1, def2, def3, def4, def5,estimated_cost_dev,estimated_cost_dev_remark) values
         <foreach collection="list" item="item" separator=",">
             (
             #{item.id}, #{item.createTime}, #{item.approvalId}, #{item.productId}, #{item.productCode}, #{item.createBy}, #{item.updateBy}, #{item.updateTime},
@@ -143,7 +160,9 @@
             ifnull(#{item.def2},''),
             ifnull(#{item.def3},''),
             ifnull(#{item.def4},''),
-            ifnull(#{item.def5},'')
+            ifnull(#{item.def5},''),
+            ifnull(#{item.estimatedCostDev},''),
+            ifnull(#{item.estimatedCostDevRemark},'')
             )
         </foreach>
     </insert>
@@ -151,7 +170,6 @@
     <update id="updateCostEstimationApprovalDetails" parameterType="CostEstimationApprovalDetails">
         update cost_estimation_approval_details
         <trim prefix="SET" suffixOverrides=",">
-            <if test="createTime != null">create_time = #{createTime},</if>
             <if test="approvalId != null">approval_id = #{approvalId},</if>
             <if test="productId != null">product_id = #{productId},</if>
             <if test="productCode != null">product_code = #{productCode},</if>
@@ -164,6 +182,8 @@
             <if test="def3 != null and def3 != ''">def3 = #{def3},</if>
             <if test="def4 != null and def4 != ''">def4 = #{def4},</if>
             <if test="def5 != null and def5 != ''">def5 = #{def5},</if>
+            <if test="estimatedCostDev != null and estimatedCostDev != ''">estimated_cost_dev = #{estimatedCostDev},</if>
+            <if test="estimatedCostDevRemark != null and estimatedCostDevRemark != ''">estimated_cost_dev_remark = #{estimatedCostDevRemark},</if>
         </trim>
         where id = #{id}
     </update>
@@ -182,5 +202,13 @@
         update cost_estimation_approval_details
         set del_flag = 1
         where approval_id = #{approvalId}
+    </update>
+    <update id="updateDevAndRemark">
+        update cost_estimation_approval_details
+        <set>
+            <if test="estimatedCostDev != null">estimated_cost_dev = #{estimatedCostDev},</if>
+            <if test="estimatedCostDevRemark != null">estimated_cost_dev_remark = #{estimatedCostDevRemark},</if>
+        </set>
+        where id = #{id}
     </update>
 </mapper>

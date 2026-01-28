@@ -22,10 +22,11 @@
         <result property="def3"    column="def3"    />
         <result property="def4"    column="def4"    />
         <result property="def5"    column="def5"    />
+        <result property="nickName"    column="nick_name"    />
+        <result property="openIds"    column="openIds"    />
     </resultMap>
 
     <sql id="selectCostEstimationApprovalMainVo">
-
         select cost_estimation_approval_main.id,
         cost_estimation_approval_main.create_time,
         cost_estimation_approval_main.approval_id,
@@ -42,9 +43,23 @@
         cost_estimation_approval_main.def2,
         cost_estimation_approval_main.def3,
         cost_estimation_approval_main.def4,
-        cost_estimation_approval_main.def5
+        cost_estimation_approval_main.def5,
+        COALESCE(task_summary.approval_openId,'') as openIds
         from
         cost_estimation_approval_main cost_estimation_approval_main
+        LEFT JOIN (
+            SELECT
+            instance_code,
+            GROUP_CONCAT(open_id) AS approval_openId
+            FROM
+            cost_estimation_approval_task
+            WHERE
+            `status` = 'PENDING'
+            GROUP BY
+            instance_code
+        ) task_summary
+        ON task_summary.instance_code = cost_estimation_approval_main.approval_id
+
     </sql>
 
     <select id="selectCostEstimationApprovalMainList" parameterType="CostEstimationApprovalMain" resultMap="CostEstimationApprovalMainResult">
@@ -64,6 +79,14 @@
         <where>
             1=1
             and cost_estimation_approval_main.del_flag = 0
+            <!-- 对于approvalStatus=3的数据，只有创建人才能查看
+            <if test="approvalStatus == null or approvalStatus == ''">
+                and (
+                cost_estimation_approval_main.approval_status != '3'
+                or (cost_estimation_approval_main.approval_status = '3' and cost_estimation_approval_main.create_by = #{params.loginName})
+                )
+            </if>
+            -->
             <if test="approvalId != null  and approvalId != ''"> and cost_estimation_approval_main.approval_id = #{approvalId}</if>
             <if test="approvalNo != null  and approvalNo != ''"> and cost_estimation_approval_main.approval_no = #{approvalNo}</if>
             <if test="subject != null  and subject != ''"> and cost_estimation_approval_main.subject = #{subject}</if>
@@ -88,8 +111,15 @@
                 and detail.del_flag = '0'
                 and flow.del_flag = '0'
                 where 1=1
-                and flow.approval_node = #{params.approvalNode}
+                and FIND_IN_SET(flow.approval_node,#{params.approvalNode})
                 and flow.login_name = #{params.loginName}
+                <if test="params.approvalNode != null and @org.apache.commons.lang3.StringUtils@contains(params.approvalNode, &quot;6&quot;)">
+            union all
+                select  m.id as approval_id  from cost_estimation_approval_main m
+                left join cost_estimation_approval_instance_detail d
+                on d.instance_code = m.approval_id
+                where d.approval_code = 'EF0F35CB-F074-4425-B00E-7A7E74832D3D'
+                </if>
                 )
                 <!-- 数据范围过滤 -->
                 ${params.dataScopeSelf}
@@ -103,6 +133,7 @@
                     and !@org.apache.commons.lang3.StringUtils@containsIgnoreCase(params.dataScopeRoles, 'quotation')
                     and !@org.apache.commons.lang3.StringUtils@containsIgnoreCase(params.dataScopeRoles, 'admin')
                     and !@org.apache.commons.lang3.StringUtils@containsIgnoreCase(params.dataScopeRoles, 'systemManager')">
+
                     and (
                     u.user_id = #{params.dataScopeUserId}
                     OR u.user_id IN (SELECT user_id FROM
@@ -117,6 +148,7 @@
                 <if test="  @org.apache.commons.lang3.StringUtils@containsIgnoreCase(params.dataScopeRoles, 'cost_result')
                     or @org.apache.commons.lang3.StringUtils@containsIgnoreCase(params.dataScopeRoles, 'product_leader')
                     or @org.apache.commons.lang3.StringUtils@containsIgnoreCase(params.dataScopeRoles, 'quotation')
+                    or @org.apache.commons.lang3.StringUtils@containsIgnoreCase(params.dataScopeRoles, 'formula')
                     or @org.apache.commons.lang3.StringUtils@containsIgnoreCase(params.dataScopeRoles, 'admin')
                     or @org.apache.commons.lang3.StringUtils@containsIgnoreCase(params.dataScopeRoles, 'systemManager')">
                     ${params.dataScope}
@@ -392,6 +424,7 @@
         a.create_by AS 'def16Name', -- pm上报
         c.nick_name AS 'def16',
 
+        ifnull(a.approval_id,'') AS 'approvalId',
         a.has_second,
         a.approval_status,
 
@@ -434,8 +467,12 @@
         i.raw_material_price_per AS 'def36',
         i.pack_material_price_per As 'def37',
         i.direct_labor_price_per AS 'def38',
-        d.msrp_range AS 'def40'
-
+        d.msrp_range AS 'def40',
+        b.def2 as 'packagingRatio',
+        b.def3 as 'laborRatio',
+        b.def4 as 'expensenRatio',
+        d.estimated_cost_dev AS 'estimatedCostDev',
+        d.estimated_cost_dev_remark AS 'estimatedCostDevRemark'
         from
         cost_estimation_approval_main a -- 审批主表
         left join cost_estimation_approval_details b -- 审批明细表
@@ -620,6 +657,26 @@
                 and b1.def4 like CONCAT('%', #{params.productCode},'%')
             </if>
 
+
+            <!--产品追溯-->
+            <if test="params.productIdLink != null and params.productIdLink != ''">
+                and find_in_set(b1.productId, (SELECT ancestors from cost_estimation_product
+                where 1=1
+                and FIND_IN_SET(#{params.productIdLink},ancestors)
+                ORDER BY LENGTH(ancestors) desc
+                limit 1))
+            </if>
+
+
+            <!--审批编号-->
+            <if test="params.def3 != null and params.def3 != ''">
+                and b1.def3 like CONCAT('%', #{params.def3},'%')
+            </if>
+            <!--产品简称-->
+            <if test="params.def6 != null and params.def6 != ''">
+                and b1.def6 like CONCAT('%', #{params.def6},'%')
+            </if>
+
             <if test="params.productName != null and params.productName != ''">
                 and b1.def5 like CONCAT('%', #{params.productName},'%')
             </if>
@@ -646,6 +703,7 @@
     <select id="selectBipDW" resultType="java.util.Map">
         select name,ename from oracle_bip_29.YONBIP.bd_measdoc
     </select>
+
     <select id="selectByInstanceCode" resultMap="CostEstimationApprovalMainResult">
         <include refid="selectCostEstimationApprovalMainVo"/>
         <where>
@@ -655,7 +713,57 @@
             AND cost_estimation_approval_main.approval_id = #{approvalId}
         </if>
         </where>
-
+    </select>
+    <select id="submitCount" resultType="java.lang.Integer">
+        select count(1) from cost_estimation_approval_main
+        <where>
+            cost_estimation_approval_main.del_flag = 0
+            <if test="createBy != null and createBy != ''">
+                AND cost_estimation_approval_main.create_by = #{username}
+            </if>
+        </where>
+    </select>
+    <select id="selectWaitingApproval" resultMap="CostEstimationApprovalMainResult">
+        select ceam.id,
+        ceam.create_time,
+        ceam.approval_id,
+        ceam.approval_no,
+        ceam.subject,
+        ceam.scene,
+        ceam.has_second,
+        ceam.approval_status,
+        ceam.create_by,
+        ceam.update_by,
+        ceam.update_time,
+        ceam.del_flag,
+        ceam.def1,
+        ceam.def2,
+        ceam.def3,
+        ceam.def4,
+        ceam.def5,
+        b.nick_name
+        from
+        cost_estimation_approval_main ceam
+        left join
+        mysql_38.price_calculation.sys_user b
+        on ceam.create_by = b.user_name
+        left join cost_estimation_approval_task cat
+        on ceam.approval_id = cat.instance_code
+        where ceam.del_flag = '0' and cat.open_id = #{openId}
+        and cat.status = 'PENDING'
+        order by ceam.create_time desc
+    </select>
+    <select id="selectAllData" resultType="com.ruoyi.approval.main.domain.CostEstimationApprovalMain">
+        select d.id as detailId, m.`subject` as subject from cost_estimation_approval_details  d
+        left join cost_estimation_approval_main m
+        on d.approval_id = m.id
+        where d.approval_id in
+        (
+        select id from cost_estimation_approval_main   m
+        left join cost_estimation_approval_instance_detail  d
+        on m.approval_id = d.instance_code
+        where d.approval_code = #{approvalCode}
+        )
     </select>
 
 
@@ -764,6 +872,21 @@
             <if test="approvalStatus != null">approval_status = #{approvalStatus},</if>
             <if test="updateTime != null">update_time = #{updateTime},</if>
         </trim>
+        where approval_id = #{approvalId}
+    </update>
+    <update id="updateByApprovalId">
+        update cost_estimation_approval_main
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="def2 != null">def2 = #{def2},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+        </trim>
+        where approval_id = #{approvalId}
+    </update>
+    <update id="updateStatusByInstanceCode">
+        update cost_estimation_approval_main
+        set approval_status = #{approvalStatus},
+        update_time = now()
         where approval_id = #{approvalId}
     </update>
 

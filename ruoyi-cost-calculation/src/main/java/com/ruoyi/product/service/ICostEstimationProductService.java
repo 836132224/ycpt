@@ -1,5 +1,6 @@
 package com.ruoyi.product.service;
 
+import com.ruoyi.approval.main.domain.CostEstimationApprovalMain;
 import com.ruoyi.product.domain.CostEstimationProduct;
 
 import java.util.List;
@@ -69,4 +70,19 @@ public interface ICostEstimationProductService
      * @return 结果
      */
     public int deleteCostEstimationProductById(Long id);
+
+    /**
+     * 根据标志查询料工费对应列表数据
+     * @param flag
+     * @return
+     */
+    List<String> getLGFList(String flag);
+
+    /**
+     * 修改产品状态
+     * @param costEstimationApprovalMain
+     * @return
+     */
+    int updateProductStatus(CostEstimationApprovalMain costEstimationApprovalMain);
+
 }

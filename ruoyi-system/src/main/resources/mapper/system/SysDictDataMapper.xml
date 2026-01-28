@@ -61,7 +61,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
 	</select>
     <select id="selectDictKeyByDictLabel" resultMap="SysDictDataResult">
 		<include refid="selectDictDataVo"/>
-		where  dict_label = #{dictLabel}
+		where  dict_label = #{dictLabel} and dict_type = 'brand_choice'
 	</select>
     <select id="getCommonField" resultMap="SysDictDataResult">
 		<include refid="selectDictDataVo"/>

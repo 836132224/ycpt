@@ -98,6 +98,134 @@ public class CostEstimationProduct extends BaseEntity
     /** 预留字段5 */
     private String def5;
 
+    /**
+     * 包材分摊比例
+     */
+    private String packagingRatio;
+
+    private String packagingValue;
+
+    /**
+     * 工时分摊比例
+     */
+    private String laborRatio;
+
+    private String laborValue;
+
+    /** 预估成本（开发阶段） */
+    private String estimatedCostDev;
+    /** 预估成本（开发阶段）备注 */
+    private String estimatedCostDevRemark;
+
+    /**
+     * 备注（业务填写）
+     */
+    private String remark;
+
+    /** 父id */
+    private String parentId;
+    /** 组层级 */
+    private String ancestors;
+
+
+
+    /**
+     * 费用分摊比例
+     */
+    private String expenseRatio;
+
+    private String expenseValue;
+
+    @Override
+    public String getRemark() {
+        return remark;
+    }
+
+    @Override
+    public void setRemark(String remark) {
+        this.remark = remark;
+    }
+
+    public String getParentId() {
+        return parentId;
+    }
+
+    public void setParentId(String parentId) {
+        this.parentId = parentId;
+    }
+
+    public String getAncestors() {
+        return ancestors;
+    }
+
+    public void setAncestors(String ancestors) {
+        this.ancestors = ancestors;
+    }
+
+    public String getEstimatedCostDev() {
+        return estimatedCostDev;
+    }
+
+    public void setEstimatedCostDev(String estimatedCostDev) {
+        this.estimatedCostDev = estimatedCostDev;
+    }
+
+    public String getEstimatedCostDevRemark() {
+        return estimatedCostDevRemark;
+    }
+
+    public void setEstimatedCostDevRemark(String estimatedCostDevRemark) {
+        this.estimatedCostDevRemark = estimatedCostDevRemark;
+    }
+
+    public String getPackagingValue() {
+        return packagingValue;
+    }
+
+    public void setPackagingValue(String packagingValue) {
+        this.packagingValue = packagingValue;
+    }
+
+    public String getLaborValue() {
+        return laborValue;
+    }
+
+    public void setLaborValue(String laborValue) {
+        this.laborValue = laborValue;
+    }
+
+    public String getExpenseValue() {
+        return expenseValue;
+    }
+
+    public void setExpenseValue(String expenseValue) {
+        this.expenseValue = expenseValue;
+    }
+
+    public String getPackagingRatio() {
+        return packagingRatio;
+    }
+
+    public void setPackagingRatio(String packagingRatio) {
+        this.packagingRatio = packagingRatio;
+    }
+
+    public String getLaborRatio() {
+        return laborRatio;
+    }
+
+    public void setLaborRatio(String laborRatio) {
+        this.laborRatio = laborRatio;
+    }
+
+    public String getExpenseRatio() {
+        return expenseRatio;
+    }
+
+    public void setExpenseRatio(String expenseRatio) {
+        this.expenseRatio = expenseRatio;
+    }
+
     /** 产品基本信息附件信息 */
     private List<CostEstimationProductFile> costEstimationProductFileList;
 

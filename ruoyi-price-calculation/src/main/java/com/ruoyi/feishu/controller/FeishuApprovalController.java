@@ -5,9 +5,11 @@ import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.ruoyi.common.annotation.Anonymous;
 import com.ruoyi.common.core.domain.AjaxResult;
 import com.ruoyi.common.core.domain.entity.SysUser;
 import com.ruoyi.common.core.domain.model.LoginUser;
+import com.ruoyi.common.utils.ApprovalNumberUtil;
 import com.ruoyi.common.utils.SecurityUtils;
 import com.ruoyi.common.utils.uuid.IdUtils;
 import com.ruoyi.feishu.config.FeishuConfig;
@@ -15,8 +17,11 @@ import com.ruoyi.feishu.dto.FeishuCallbackData;
 import com.ruoyi.feishu.service.FeishuApprovalService;
 import com.ruoyi.framework.web.service.SysPermissionService;
 import com.ruoyi.framework.web.service.TokenService;
+import com.ruoyi.pricemechanismfillingmain.domain.PriceMechanismActivity;
 import com.ruoyi.pricemechanismfillingmain.domain.PriceMechanismFillingMain;
+import com.ruoyi.pricemechanismfillingmain.dto.PriceMechanismActivityDto;
 import com.ruoyi.pricemechanismfillingmain.dto.PriceMechanismFillingRequestDto;
+import com.ruoyi.pricemechanismfillingmain.service.IPriceMechanismActivityService;
 import com.ruoyi.pricemechanismfillingmain.service.IPriceMechanismFillingMainService;
 import com.ruoyi.system.service.ISysUserService;
 import lombok.extern.slf4j.Slf4j;
@@ -31,7 +36,9 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.net.URLEncoder;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
+import java.util.stream.Collectors;
 
 
 @RestController
@@ -55,10 +62,7 @@ public class FeishuApprovalController {
     private SysPermissionService permissionService;
 
     @Autowired
-    private TokenService tokenService;
-
-    @Autowired
-    private RedisTemplate redisTemplate;
+    private IPriceMechanismActivityService priceMechanismActivityService;
 
 
     @PostMapping("/synApprovalStatus")
@@ -118,6 +122,7 @@ public class FeishuApprovalController {
 
 
     @GetMapping("/getApprovalStatus")
+    @Anonymous
     public AjaxResult getApprovalStatus(@RequestParam String instanceId) {
         JSONObject jsonObject = feishuApprovalService.getApprovalStatus(instanceId);
         AjaxResult ajaxResult = AjaxResult.success();
@@ -204,6 +209,22 @@ public class FeishuApprovalController {
             // 保存或更新数据
             String id = priceMechanismFillingRequestDto.getId();
             PriceMechanismFillingMain priceMechanismFillingMain = new PriceMechanismFillingMain();
+            List<PriceMechanismActivity> priceMechanismActivities = priceMechanismActivityService.calculatePriceMechanismActivity(priceMechanismFillingRequestDto);
+            List<PriceMechanismActivityDto> activities = priceMechanismFillingRequestDto.getActivities();
+            // 基于ID匹配的复制方式
+            Map<String, PriceMechanismActivity> activityMap = priceMechanismActivities.stream()
+                    .collect(Collectors.toMap(PriceMechanismActivity::getId, activity -> activity));
+
+            for (PriceMechanismActivityDto target : activities) {
+                PriceMechanismActivity source = activityMap.get(target.getId());
+                if (source != null) {
+                    target.setDef1(source.getDef1());
+                    target.setDef2(source.getDef2());
+                    target.setDef4(source.getDef4());
+                    target.setDef5(source.getDef5());
+                }
+            }
+            priceMechanismFillingRequestDto.setActivities(activities);
             if (Objects.isNull(id)) {
                 // 新增数据
                 priceMechanismFillingMain.setId(IdUtils.generateSnowflakeId());
@@ -213,7 +234,7 @@ public class FeishuApprovalController {
                 priceMechanismFillingMain.setMechanismStatus(0);
 
                 List<PriceMechanismFillingMain> priceMechanismFillingMains = priceMechanismFillingMainService.selectPriceMechanismFillingMainList(priceMechanismFillingMain);
-                if (priceMechanismFillingMains.size() >= 3) {
+                if (priceMechanismFillingMains.size() >= 3 && !SecurityUtils.isAdmin(SecurityUtils.getUserId()) ) {
                     return AjaxResult.error("您的填报暂存数量已经达到三次,请提交审批通过后重新填报");
                 }
                 BeanUtils.copyProperties(priceMechanismFillingRequestDto, priceMechanismFillingMain);
@@ -331,9 +352,6 @@ public class FeishuApprovalController {
     }
 
 
-
-
-
     /**
      * 查看指定审批定义
      *
@@ -373,6 +391,21 @@ public class FeishuApprovalController {
     public AjaxResult getInstance(@PathVariable String instanceId) {
         return AjaxResult.success(feishuApprovalService.getApprovalInstance(instanceId));
     }
+
+
+    /**
+     * 线下价格测算提交飞书审批
+     * @return
+     */
+    @PostMapping("/submitXx")
+    public AjaxResult submitXx(@RequestBody Map<String, Object> params){
+        JSONObject i = feishuApprovalService.submitFormData(params);
+        return AjaxResult.success("提交成功，请前往飞书审批流程查看详情",i);
+    }
+
+
+
+
 
 
 }

@@ -1,0 +1,171 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.approvallog.mapper.PriceApprovalLogMapper">
+
+    <resultMap type="PriceApprovalLog" id="PriceApprovalLogResult">
+        <result property="id"    column="id"    />
+        <result property="approvalNo"    column="approval_no"    />
+        <result property="detailId"    column="detail_id"    />
+        <result property="userId"    column="user_id"    />
+        <result property="judgmentResult"    column="judgment_result"    />
+        <result property="approvalComments"    column="approval_comments"    />
+        <result property="approvalId"    column="approval_id"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="delFlag"    column="del_flag"    />
+        <result property="def1"    column="def1"    />
+        <result property="def2"    column="def2"    />
+        <result property="def3"    column="def3"    />
+        <result property="def4"    column="def4"    />
+        <result property="def5"    column="def5"    />
+        <result property="def6"    column="def6"    />
+        <result property="def7"    column="def7"    />
+        <result property="def8"    column="def8"    />
+        <result property="def9"    column="def9"    />
+        <result property="def10"    column="def10"    />
+    </resultMap>
+
+    <sql id="selectPriceApprovalLogVo">
+        select id, approval_no, detail_id, user_id, judgment_result, approval_comments, approval_id, create_by, create_time, update_by, update_time, del_flag, def1, def2, def3, def4, def5, def6, def7, def8, def9, def10 from price_approval_log
+    </sql>
+
+    <select id="selectPriceApprovalLogList" parameterType="PriceApprovalLog" resultMap="PriceApprovalLogResult">
+        <include refid="selectPriceApprovalLogVo"/>
+        <where>
+            <if test="approvalNo != null  and approvalNo != ''"> and approval_no = #{approvalNo}</if>
+            <if test="detailId != null "> and detail_id = #{detailId}</if>
+            <if test="userId != null "> and user_id = #{userId}</if>
+            <if test="judgmentResult != null  and judgmentResult != ''"> and judgment_result = #{judgmentResult}</if>
+            <if test="approvalComments != null  and approvalComments != ''"> and approval_comments = #{approvalComments}</if>
+            <if test="approvalId != null  and approvalId != ''"> and approval_id = #{approvalId}</if>
+            <if test="def1 != null  and def1 != ''"> and def1 = #{def1}</if>
+            <if test="def2 != null  and def2 != ''"> and def2 = #{def2}</if>
+            <if test="def3 != null  and def3 != ''"> and def3 = #{def3}</if>
+            <if test="def4 != null  and def4 != ''"> and def4 = #{def4}</if>
+            <if test="def5 != null  and def5 != ''"> and def5 = #{def5}</if>
+            <if test="def6 != null  and def6 != ''"> and def6 = #{def6}</if>
+            <if test="def7 != null  and def7 != ''"> and def7 = #{def7}</if>
+            <if test="def8 != null  and def8 != ''"> and def8 = #{def8}</if>
+            <if test="def9 != null  and def9 != ''"> and def9 = #{def9}</if>
+            <if test="def10 != null  and def10 != ''"> and def10 = #{def10}</if>
+        </where>
+    </select>
+
+    <select id="selectPriceApprovalLogById" parameterType="Long" resultMap="PriceApprovalLogResult">
+        <include refid="selectPriceApprovalLogVo"/>
+        where id = #{id}
+    </select>
+    <select id="selectByLogId" resultMap="PriceApprovalLogResult">
+        <include refid="selectPriceApprovalLogVo"/>
+        where detail_id = #{detailId} and del_flag = '0'
+    </select>
+
+    <select id="batchSelectByLogId" resultMap="PriceApprovalLogResult">
+        <include refid="selectPriceApprovalLogVo"/>
+        where detail_id in
+        <foreach item="detailId" collection="list" open="(" separator="," close=")">
+            #{detailId}
+        </foreach>
+        and del_flag = '0'
+    </select>
+    <select id="selectByUserIdAndInstanceId" resultMap="PriceApprovalLogResult">
+        <include refid="selectPriceApprovalLogVo"/>
+        where user_id = #{userId} and approval_id = #{approvalId} and del_flag = '0'
+    </select>
+
+
+    <insert id="insertPriceApprovalLog" parameterType="PriceApprovalLog">
+        insert into price_approval_log
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="id != null">id,</if>
+            <if test="approvalNo != null and approvalNo != ''">approval_no,</if>
+            <if test="detailId != null">detail_id,</if>
+            <if test="userId != null">user_id,</if>
+            <if test="judgmentResult != null and judgmentResult != ''">judgment_result,</if>
+            <if test="approvalComments != null and approvalComments != ''">approval_comments,</if>
+            <if test="approvalId != null and approvalId != ''">approval_id,</if>
+            <if test="createBy != null and createBy != ''">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null and updateBy != ''">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="delFlag != null">del_flag,</if>
+            <if test="def1 != null and def1 != ''">def1,</if>
+            <if test="def2 != null and def2 != ''">def2,</if>
+            <if test="def3 != null and def3 != ''">def3,</if>
+            <if test="def4 != null and def4 != ''">def4,</if>
+            <if test="def5 != null and def5 != ''">def5,</if>
+            <if test="def6 != null and def6 != ''">def6,</if>
+            <if test="def7 != null and def7 != ''">def7,</if>
+            <if test="def8 != null and def8 != ''">def8,</if>
+            <if test="def9 != null and def9 != ''">def9,</if>
+            <if test="def10 != null and def10 != ''">def10,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="id != null">#{id},</if>
+            <if test="approvalNo != null and approvalNo != ''">#{approvalNo},</if>
+            <if test="detailId != null">#{detailId},</if>
+            <if test="userId != null">#{userId},</if>
+            <if test="judgmentResult != null and judgmentResult != ''">#{judgmentResult},</if>
+            <if test="approvalComments != null and approvalComments != ''">#{approvalComments},</if>
+            <if test="approvalId != null and approvalId != ''">#{approvalId},</if>
+            <if test="createBy != null and createBy != ''">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null and updateBy != ''">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="delFlag != null">#{delFlag},</if>
+            <if test="def1 != null and def1 != ''">#{def1},</if>
+            <if test="def2 != null and def2 != ''">#{def2},</if>
+            <if test="def3 != null and def3 != ''">#{def3},</if>
+            <if test="def4 != null and def4 != ''">#{def4},</if>
+            <if test="def5 != null and def5 != ''">#{def5},</if>
+            <if test="def6 != null and def6 != ''">#{def6},</if>
+            <if test="def7 != null and def7 != ''">#{def7},</if>
+            <if test="def8 != null and def8 != ''">#{def8},</if>
+            <if test="def9 != null and def9 != ''">#{def9},</if>
+            <if test="def10 != null and def10 != ''">#{def10},</if>
+        </trim>
+    </insert>
+
+    <update id="updatePriceApprovalLog" parameterType="PriceApprovalLog">
+        update price_approval_log
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="approvalNo != null and approvalNo != ''">approval_no = #{approvalNo},</if>
+            <if test="detailId != null">detail_id = #{detailId},</if>
+            <if test="userId != null">user_id = #{userId},</if>
+            <if test="judgmentResult != null and judgmentResult != ''">judgment_result = #{judgmentResult},</if>
+            <if test="approvalComments != null and approvalComments != ''">approval_comments = #{approvalComments},</if>
+            <if test="approvalId != null and approvalId != ''">approval_id = #{approvalId},</if>
+            <if test="createBy != null and createBy != ''">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null and updateBy != ''">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="delFlag != null">del_flag = #{delFlag},</if>
+            <if test="def1 != null and def1 != ''">def1 = #{def1},</if>
+            <if test="def2 != null and def2 != ''">def2 = #{def2},</if>
+            <if test="def3 != null and def3 != ''">def3 = #{def3},</if>
+            <if test="def4 != null and def4 != ''">def4 = #{def4},</if>
+            <if test="def5 != null and def5 != ''">def5 = #{def5},</if>
+            <if test="def6 != null and def6 != ''">def6 = #{def6},</if>
+            <if test="def7 != null and def7 != ''">def7 = #{def7},</if>
+            <if test="def8 != null and def8 != ''">def8 = #{def8},</if>
+            <if test="def9 != null and def9 != ''">def9 = #{def9},</if>
+            <if test="def10 != null and def10 != ''">def10 = #{def10},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deletePriceApprovalLogById" parameterType="Long">
+        delete from price_approval_log where id = #{id}
+    </delete>
+
+    <delete id="deletePriceApprovalLogByIds" parameterType="String">
+        delete from price_approval_log where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

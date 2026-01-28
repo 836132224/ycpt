@@ -7,16 +7,6 @@
             <el-input v-model="queryParams.approvalNo" placeholder="请输入审批编号" clearable @keyup.enter="handleQuery" />
           </el-form-item>
         </el-col>
-        <!-- <el-col :xs="24" :sm="24" :md="12" :lg="8" :xl="6">
-          <el-form-item label="主体" prop="subject" style="width: 100%;">
-            <el-input v-model="queryParams.subject" placeholder="请输入主体" clearable @keyup.enter="handleQuery" />
-          </el-form-item>
-        </el-col>
-        <el-col :xs="24" :sm="24" :md="12" :lg="8" :xl="6">
-          <el-form-item label="需求场景" prop="scene" style="width: 100%;">
-            <el-input v-model="queryParams.scene" placeholder="请输入需求场景" clearable @keyup.enter="handleQuery" />
-          </el-form-item>
-        </el-col> -->
         <el-col :xs="24" :sm="24" :md="12" :lg="8" :xl="6">
           <el-form-item>
             <el-button type="primary" icon="Search" @click="handleQuery">搜索</el-button>
@@ -40,45 +30,21 @@
       </el-col>
     </el-row>
     <calculationTable v-model:queryParams="queryParams" v-model:isEdit="isEdit" v-model:isApproval="isEdit"
-      v-model:apiName="apiNameTable" @selection-change="handleSelectionChange" @update="handleUpdate"
-      @revoke="handleRevoke" @delete="handleDelete" ref="tableRef">
+      v-model:apiName="apiNameTable" @selection-change="handleSelectionChange" @copy="handleCopy" @revoke="handleRevoke"
+      @delete="handleDelete" ref="tableRef">
     </calculationTable>
-    <!-- 添加或修改成本测算审批主对话框 -->
-    <el-dialog :title="title" v-model="open" width="90%" append-to-body draggable destroy-on-close>
-      <div style="display: flex;flex-direction: column;max-height: 30vh;">
-        <el-form ref="productRef" :model="productInfo.form" :rules="productInfo.rules" label-width="100px"
-          style="flex: 1;overflow-y: auto;overflow-x: hidden;">
-          <addProductVue v-model:title="productInfo.title" v-model:form="productInfo.form">
-          </addProductVue>
-        </el-form>
-        <div style="align-self: end;margin-top: 10px;">
-          <el-button type="primary" @click="submitForm" :loading="saveLoading">保存</el-button>
-          <el-button @click="cancelForm">清空</el-button>
-        </div>
-      </div>
-      <el-divider content-position="center">产品列表</el-divider>
-      <div style="display: flex;flex-direction: column;">
-        <productTable @selection-change="handleSelectionProd" ref="productTableRef"
-          v-model:queryParams="productInfo.queryParams" :isDelete="false" v-model:apiName="apiName"
-          @handleUpdate="handleUpdateProduct" @delete="handleDeleteProduct" v-model:height="height">
-        </productTable>
-        <div style="align-self: end;margin-top: 10px;">
-          <el-button type="primary" @click="saveForm" :loading="submitLoading">提 交</el-button>
-          <el-button @click="cancelBtn">取 消</el-button>
-        </div>
-      </div>
-    </el-dialog>
-
   </div>
 </template>
 
-<script setup name="Main">
+<script setup name="Calculation">
 import { listMain, updateMainBatch, listDetails, delDetailsBatch } from "@/api/cost/calculation/main.js";
 import { listProduct, getProduct, delProduct, addProduct, updateProduct, addApprovalDetails } from "@/api/cost/product";
-import addProductVue from "../componts/addProduct.vue";
+
 import productTable from "../componts/productTable.vue";
 import calculationTable from "../componts/calculationTable.vue";
-
+import { ref, onMounted, watch } from "vue";
+import router from "../../../router";
+const route = useRoute();
 const { proxy } = getCurrentInstance();
 const validateRoi = (rule, value, callback) => {
   const regex = /^(?:\d+(?:\.\d{1,2})?)?$/; // 正则表达式，匹配整数或两位小数
@@ -167,9 +133,9 @@ const productInfo = ref({
     createTime: [
       { required: true, message: "创建时间不能为空", trigger: "blur" }
     ],
-    productShotName: [
-      { required: true, message: "产品简称不能为空", trigger: "blur" }
-    ],
+    // productShotName: [
+    //   { required: true, message: "产品简称不能为空", trigger: "blur" }
+    // ],
     productName: [
       { required: true, message: "产品名称不能为空", trigger: "blur" }
     ],
@@ -196,6 +162,9 @@ const productInfo = ref({
     ],
     costEstimationProductFileList: [
       { required: true, message: "包装结构图不能为空", trigger: "change" }
+    ],
+    scene: [
+      { required: true, message: "测算场景不能为空", trigger: "change" }
     ]
   })
 });
@@ -210,6 +179,9 @@ const data = reactive({
     scene: null,
     hasSecond: null,
     approvalStatus: null,
+    params: {
+      approvalNode: null
+    },
     def1: null,
     def2: null,
     def3: null,
@@ -219,7 +191,16 @@ const data = reactive({
 });
 
 const { queryParams } = toRefs(data);
-
+watch(() => route.query.approvalNo, (newVal, oldVal) => {
+  console.log(route, route.query.approvalNo, 'watch');
+  if (newVal) {
+    queryParams.value.pageNum = 1;
+    queryParams.value.approvalNo = newVal;
+    queryParams.value.params.approvalNode = '1,2,3,4,5'
+    tableRef.value?.getList();
+  }
+  handleQuery();
+}, { deep: true, immediate: true })
 /** 搜索按钮操作 */
 function handleQuery () {
   queryParams.value.pageNum = 1;
@@ -246,19 +227,30 @@ function handleSelectionChange (selection) {
 
 /** 新增按钮操作 */
 function handleAdd () {
-  cancelBtn()
-  open.value = true;
-  productInfo.value.queryParams.approvalId = null
-  apiName.value = listProduct
-  title.value = "添加产品信息";
+  // cancelBtn()
+  // cancelForm()
+  // open.value = true;
+  // productInfo.value.queryParams.approvalId = null
+  // apiName.value = listProduct
+  // title.value = "添加产品信息";
+  // return
+  router.push({
+    path: '/cost/addResolve',
+    query: {
+      type: 'addresolve'
+    }
+  })
 }
 
 /** 修改按钮操作 */
-function handleUpdate (row) {
-  open.value = true;
-  title.value = "修改产品信息";
-  apiName.value = listDetails
-  productInfo.value.queryParams.approvalId = row.id
+function handleCopy (row) {
+  router.push({
+    path: '/cost/addResolve',
+    query: {
+      type: 'copyresolve',
+      id: row.id,
+    }
+  })
 }
 
 /** 删除按钮操作 */
@@ -341,9 +333,9 @@ function handleExport () {
 
 function submitForm () {
   console.log(productInfo.value.queryParams.approvalId);
-  saveLoading.value = true
   proxy.$refs["productRef"].validate(valid => {
     if (valid) {
+      saveLoading.value = true
       if (productInfo.value.form.id == null) {
         if (title.value == '添加产品信息') productInfo.value.form.def1 = 0
         else productInfo.value.form.def1 = productInfo.value.queryParams.approvalId
@@ -367,7 +359,7 @@ function submitForm () {
   });
 }
 function cancelForm () {
-  productInfo.value.form = {
+  const obj = {
     id: null,
     createTime: null,
     productCode: null,
@@ -383,7 +375,8 @@ function cancelForm () {
     scene: null,
     approveStatus: null,
     costEstimationProductFileList: []
-  };
+  }
+  Object.assign(productInfo.value.form, obj)
   proxy.resetForm("productRef");
 }
 function saveForm () {
@@ -417,6 +410,10 @@ function saveForm () {
     submitLoading.value = false
     cancelBtn()
   })
+    .finally(() => {
+      // 无论成功或失败都重置loading状态
+      submitLoading.value = false
+    })
 }
 function cancelBtn () {
   cancelForm()
@@ -460,6 +457,20 @@ function handleUpdateProduct (row) {
     productInfo.value.form = response.data;
   });
 }
-
+function handleCopyProduct (row) {
+  cancelForm();
+  getProduct(row.id).then(response => {
+    productInfo.value.form = response.data;
+    productInfo.value.form.createTime = null
+    productInfo.value.form.updateTime = null
+    productInfo.value.form.updateBy = null
+    productInfo.value.form.id = null
+    productInfo.value.form.createBy = null
+    productInfo.value.form.specs = null
+    productInfo.value.form.msrp = null
+    productInfo.value.form.msrpRange = null
+    productInfo.value.form.costEstimationProductFileList = []
+  });
+}
 
 </script>

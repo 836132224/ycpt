@@ -69,6 +69,8 @@ public class PriceControlRule extends BaseEntity
     @Excel(name = "非超头单支控价",sort = 80)
     private BigDecimal notSupeHeadPriceControl;
 
+
+
     /** 删除标识（0:正常 1：删除） */
     private Long delFlag;
 
@@ -91,6 +93,14 @@ public class PriceControlRule extends BaseEntity
     /** 预留字段5 */
     //@Excel(name = "预留字段5")
     private String def5;
+
+    /** 预留字段5 */
+    private String materialNameTy;
+
+    /** 最小生产单位 */
+    private BigDecimal minNumber;
+
+
 
     public void setId(Long id) 
     {
@@ -269,6 +279,23 @@ public class PriceControlRule extends BaseEntity
     public String getDef5()
     {
         return def5;
+    }
+
+    public String getMaterialNameTy() {
+        return materialNameTy;
+    }
+
+    public void setMaterialNameTy(String materialNameTy) {
+        this.materialNameTy = materialNameTy;
+    }
+
+
+    public BigDecimal getMinNumber() {
+        return minNumber;
+    }
+
+    public void setMinNumber(BigDecimal minNumber) {
+        this.minNumber = minNumber;
     }
 
     @Override

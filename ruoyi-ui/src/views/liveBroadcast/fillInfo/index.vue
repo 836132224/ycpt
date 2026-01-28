@@ -128,6 +128,9 @@
     </el-form>
 
     <el-button type="primary" plain icon="Plus" @click="onAddItem">添加机制</el-button>
+    <el-tag type="danger" style="margin-left: 20px;">
+      重要提示：若需随单配赠包材或周边物料，请务必在机制提交时一并填写，禁止派送未经审批的物料！
+    </el-tag>
 
     <tableItem v-model:activities="activities"></tableItem>
     <div style="float: right;">
@@ -323,6 +326,8 @@ const onAddItem = () => {
           id: res.data.id,
           def1: undefined,
           def2: undefined,
+          def4: undefined,
+          def5: undefined,
           secondHandStatus: undefined,
           aPriceStatus: undefined,
           singlePriceStatus: undefined,
@@ -389,7 +394,10 @@ const toCalculation = () => {
     proxy.$message.error('请添加机制')
     return
   }
-  const brandList = activities.value.tableData.map(activity => activity.materials.every(res => res.materialBrand === activities.value.formData.brandDictionaryName))
+  const brandList = activities.value.tableData.map(activity => activity.materials.every(res =>
+    res.materialBrand === "无" ||
+    res.materialBrand === activities.value.formData.brandDictionaryName
+  ))
   const isBrand = brandList.every(res => res)
   if (!isBrand) {
     proxy.$message.error('主品的品牌必须和表单填写的品牌一致')

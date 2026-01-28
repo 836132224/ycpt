@@ -51,6 +51,8 @@
         <result property="def3" column="def3"/>
         <result property="def4" column="def4"/>
         <result property="def5" column="def5"/>
+        <result property="nickName" column="nick_name"/>
+<!--        <result property="activityName" column="activity_name"/>-->
     </resultMap>
 
     <sql id="PriceMechanismFillingMainColumns">
@@ -164,6 +166,7 @@
         </if>
         sys_dept d ON u.dept_id = d.dept_id AND d.del_flag = '0'
         <where>
+            1 = 1 and price_mechanism_filling_main.del_flag = '0'
             <if test="id != null">
                 and price_mechanism_filling_main.id = #{id}
             </if>
@@ -357,6 +360,29 @@
                 and mechanism_status = #{mechanismStatus}
             </if>
         </where>
+    </select>
+    <select id="submitCount" resultType="java.lang.Integer">
+        select count(1) from price_mechanism_filling_main
+        where del_flag = '0'
+        and create_by = #{username}
+    </select>
+    <select id="selectWaitingApproval" resultMap="PriceMechanismFillingMainResult">
+        select a.id,
+        a.create_by,
+        a.create_time,
+        MAX(b.activity_name) as activity_name,
+        MAX(s.nick_name) as nick_name
+        from price_mechanism_filling_main a
+        left join price_mechanism_activity b on a.id = b.mechanism_id
+        left join mysql_38.price_calculation.sys_user s
+        on a.create_by = s.user_name
+        left join cost_estimation_approval_task ceat
+        on a.approval_process_id = ceat.instance_code
+        where a.del_flag = '0' and ceat.status = 'PENDING' and ceat.open_id = #{openId}
+        GROUP BY
+        a.id, a.create_by, a.create_time
+        ORDER BY
+        a.create_time DESC
     </select>
 
     <insert id="insertPriceMechanismFillingMain" useGeneratedKeys="true" keyProperty="id">

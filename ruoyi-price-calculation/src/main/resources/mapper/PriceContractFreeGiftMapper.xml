@@ -1,0 +1,172 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.pricecontractfreegift.mapper.PriceContractFreeGiftMapper">
+
+    <resultMap type="PriceContractFreeGift" id="PriceContractFreeGiftResult">
+        <result property="id"    column="id"    />
+        <result property="customerCode"    column="customer_code"    />
+        <result property="customerName"    column="customer_name"    />
+        <result property="productCategory"    column="product_category"    />
+        <result property="productBarcode"    column="product_barcode"    />
+        <result property="productName"    column="product_name"    />
+        <result property="productSpec"    column="product_spec"    />
+        <result property="retailPrice"    column="retail_price"    />
+        <result property="price"    column="price"    />
+        <result property="discountRate"    column="discount_rate"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="delFlag"    column="del_flag"    />
+        <result property="def1"    column="def1"    />
+        <result property="def2"    column="def2"    />
+        <result property="def3"    column="def3"    />
+        <result property="def4"    column="def4"    />
+        <result property="def5"    column="def5"    />
+        <result property="def6"    column="def6"    />
+        <result property="def7"    column="def7"    />
+        <result property="def8"    column="def8"    />
+        <result property="def9"    column="def9"    />
+        <result property="def10"    column="def10"    />
+    </resultMap>
+
+    <sql id="selectPriceContractFreeGiftVo">
+        select id, customer_code, customer_name, product_category, product_barcode, product_name, product_spec, retail_price, price, discount_rate, create_by, create_time, update_by, update_time, del_flag, def1, def2, def3, def4, def5, def6, def7, def8, def9, def10 from price_contract_free_gift
+    </sql>
+
+    <select id="selectPriceContractFreeGiftList" parameterType="PriceContractFreeGift" resultMap="PriceContractFreeGiftResult">
+        <include refid="selectPriceContractFreeGiftVo"/>
+        <where>
+            1 = 1
+            <if test="customerCode != null  and customerCode != ''"> and customer_code like concat('%', #{customerCode}, '%')</if>
+            <if test="customerName != null  and customerName != ''"> and customer_name like concat('%', #{customerName}, '%')</if>
+            <if test="productCategory != null  and productCategory != ''"> and product_category = #{productCategory}</if>
+            <if test="productBarcode != null  and productBarcode != ''"> and product_barcode like concat('%', #{productBarcode}, '%')</if>
+            <if test="productName != null  and productName != ''"> and product_name like concat('%', #{productName}, '%')</if>
+            <if test="productSpec != null  and productSpec != ''"> and product_spec = #{productSpec}</if>
+            <if test="retailPrice != null "> and retail_price = #{retailPrice}</if>
+            <if test="price != null "> and price = #{price}</if>
+            <if test="discountRate != null "> and discount_rate = #{discountRate}</if>
+            <if test="def1 != null  and def1 != ''"> and def1 = #{def1}</if>
+            <if test="def2 != null  and def2 != ''"> and def2 = #{def2}</if>
+            <if test="def3 != null  and def3 != ''"> and def3 = #{def3}</if>
+            <if test="def4 != null  and def4 != ''"> and def4 = #{def4}</if>
+            <if test="def5 != null  and def5 != ''"> and def5 = #{def5}</if>
+            <if test="def6 != null  and def6 != ''"> and def6 = #{def6}</if>
+            <if test="def7 != null  and def7 != ''"> and def7 = #{def7}</if>
+            <if test="def8 != null  and def8 != ''"> and def8 = #{def8}</if>
+            <if test="def9 != null  and def9 != ''"> and def9 = #{def9}</if>
+            <if test="def10 != null  and def10 != ''"> and def10 = #{def10}</if>
+        </where>
+        order by create_time desc
+    </select>
+
+    <select id="selectPriceContractFreeGiftById" parameterType="Long" resultMap="PriceContractFreeGiftResult">
+        <include refid="selectPriceContractFreeGiftVo"/>
+        where id = #{id}
+    </select>
+    <select id="selectPriceContractFreeGiftByCustomerCodeAndProductBarcode">
+        <include refid="selectPriceContractFreeGiftVo"/>
+        where customer_code = #{customerCode} and product_barcode = #{productBarcode}
+    </select>
+
+    <insert id="insertPriceContractFreeGift" parameterType="PriceContractFreeGift" useGeneratedKeys="true" keyProperty="id">
+        insert into price_contract_free_gift
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="customerCode != null and customerCode != ''">customer_code,</if>
+            <if test="customerName != null and customerName != ''">customer_name,</if>
+            <if test="productCategory != null and productCategory != ''">product_category,</if>
+            <if test="productBarcode != null and productBarcode != ''">product_barcode,</if>
+            <if test="productName != null and productName != ''">product_name,</if>
+            <if test="productSpec != null and productSpec != ''">product_spec,</if>
+            <if test="retailPrice != null">retail_price,</if>
+            <if test="price != null">price,</if>
+            <if test="discountRate != null">discount_rate,</if>
+            <if test="createBy != null and createBy != ''">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null and updateBy != ''">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="delFlag != null">del_flag,</if>
+            <if test="def1 != null and def1 != ''">def1,</if>
+            <if test="def2 != null and def2 != ''">def2,</if>
+            <if test="def3 != null and def3 != ''">def3,</if>
+            <if test="def4 != null and def4 != ''">def4,</if>
+            <if test="def5 != null and def5 != ''">def5,</if>
+            <if test="def6 != null and def6 != ''">def6,</if>
+            <if test="def7 != null and def7 != ''">def7,</if>
+            <if test="def8 != null and def8 != ''">def8,</if>
+            <if test="def9 != null and def9 != ''">def9,</if>
+            <if test="def10 != null and def10 != ''">def10,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="customerCode != null and customerCode != ''">#{customerCode},</if>
+            <if test="customerName != null and customerName != ''">#{customerName},</if>
+            <if test="productCategory != null and productCategory != ''">#{productCategory},</if>
+            <if test="productBarcode != null and productBarcode != ''">#{productBarcode},</if>
+            <if test="productName != null and productName != ''">#{productName},</if>
+            <if test="productSpec != null and productSpec != ''">#{productSpec},</if>
+            <if test="retailPrice != null">#{retailPrice},</if>
+            <if test="price != null">#{price},</if>
+            <if test="discountRate != null">#{discountRate},</if>
+            <if test="createBy != null and createBy != ''">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null and updateBy != ''">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="delFlag != null">#{delFlag},</if>
+            <if test="def1 != null and def1 != ''">#{def1},</if>
+            <if test="def2 != null and def2 != ''">#{def2},</if>
+            <if test="def3 != null and def3 != ''">#{def3},</if>
+            <if test="def4 != null and def4 != ''">#{def4},</if>
+            <if test="def5 != null and def5 != ''">#{def5},</if>
+            <if test="def6 != null and def6 != ''">#{def6},</if>
+            <if test="def7 != null and def7 != ''">#{def7},</if>
+            <if test="def8 != null and def8 != ''">#{def8},</if>
+            <if test="def9 != null and def9 != ''">#{def9},</if>
+            <if test="def10 != null and def10 != ''">#{def10},</if>
+        </trim>
+    </insert>
+
+    <update id="updatePriceContractFreeGift" parameterType="PriceContractFreeGift">
+        update price_contract_free_gift
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="customerCode != null and customerCode != ''">customer_code = #{customerCode},</if>
+            <if test="customerName != null and customerName != ''">customer_name = #{customerName},</if>
+            <if test="productCategory != null and productCategory != ''">product_category = #{productCategory},</if>
+            <if test="productBarcode != null and productBarcode != ''">product_barcode = #{productBarcode},</if>
+            <if test="productName != null and productName != ''">product_name = #{productName},</if>
+            <if test="productSpec != null and productSpec != ''">product_spec = #{productSpec},</if>
+            <if test="retailPrice != null">retail_price = #{retailPrice},</if>
+            <if test="price != null">price = #{price},</if>
+            <if test="discountRate != null">discount_rate = #{discountRate},</if>
+            <if test="createBy != null and createBy != ''">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null and updateBy != ''">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="delFlag != null">del_flag = #{delFlag},</if>
+            <if test="def1 != null and def1 != ''">def1 = #{def1},</if>
+            <if test="def2 != null and def2 != ''">def2 = #{def2},</if>
+            <if test="def3 != null and def3 != ''">def3 = #{def3},</if>
+            <if test="def4 != null and def4 != ''">def4 = #{def4},</if>
+            <if test="def5 != null and def5 != ''">def5 = #{def5},</if>
+            <if test="def6 != null and def6 != ''">def6 = #{def6},</if>
+            <if test="def7 != null and def7 != ''">def7 = #{def7},</if>
+            <if test="def8 != null and def8 != ''">def8 = #{def8},</if>
+            <if test="def9 != null and def9 != ''">def9 = #{def9},</if>
+            <if test="def10 != null and def10 != ''">def10 = #{def10},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deletePriceContractFreeGiftById" parameterType="Long">
+        delete from price_contract_free_gift where id = #{id}
+    </delete>
+
+    <delete id="deletePriceContractFreeGiftByIds" parameterType="String">
+        delete from price_contract_free_gift where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

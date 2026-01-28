@@ -1,5 +1,10 @@
-import { defineComponent, h } from 'vue'
-import { makeMap } from '@/utils/index'
+import {
+  defineComponent,
+  h
+} from 'vue'
+import {
+  makeMap
+} from '@/utils/index'
 
 const isAttr = makeMap(
   'accept,accept-charset,accesskey,action,align,alt,async,autocomplete,' +
@@ -28,7 +33,7 @@ function useVModel(props, emit) {
 }
 const componentChild = {
   'el-button': {
-    default(h, conf, key) {
+    default (h, conf, key) {
       return conf[key]
     },
   },
@@ -132,20 +137,18 @@ export default defineComponent({
         dataObject.props[key] = val
       }
     })
-    if(children.length > 0){
+    if (children.length > 0) {
       slot.default = () => children
     }
-    
-    return h(resolveComponent(this.conf.tag),
-      {
-        modelValue: this.$attrs.modelValue,
-        ...dataObject.props,
-        ...dataObject.attrs,
-        style: {
-          ...dataObject.style
-        },
-      }
-      , slot ?? null)
+
+    return h(resolveComponent(this.conf.tag), {
+      modelValue: this.$attrs.modelValue,
+      ...dataObject.props,
+      ...dataObject.attrs,
+      style: {
+        ...dataObject.style
+      },
+    }, slot ?? null)
   },
   props: {
     conf: {

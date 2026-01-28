@@ -14,17 +14,11 @@ import com.ruoyi.pricemechanismfillingmain.domain.PriceMechanismFillingMain;
 import com.ruoyi.pricemechanismfillingmain.service.IPriceMechanismFillingMainService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.ResponseEntity;
-import org.springframework.scheduling.annotation.Async;
-import org.springframework.util.LinkedMultiValueMap;
-import org.springframework.util.MultiValueMap;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.client.RestTemplate;
 
 import java.text.SimpleDateFormat;
 import java.util.Date;
-import java.util.HashMap;
-import java.util.Map;
 
 @RestController
 @RequestMapping("/web")
@@ -87,7 +81,6 @@ public class FeishuWebhookController {
                 log.info("处理URL验证: challenge={}", request.getChallenge());
                 return response;
             }
-
             log.info("处理飞书审批事件");
             String approvalCode = request.getEvent().getApproval_code();
             String instanceCode = request.getEvent().getInstance_code();
@@ -96,10 +89,15 @@ public class FeishuWebhookController {
             log.info("审批模版code {}, 审批单 {}, 状态变更为 {}, 操作人 {}", approvalCode, instanceCode, status, userId);
 
             if (approvalCode.equals(feishuConfig.getApprovalCode())) {
-                log.info("飞书审批流程11111111");
+
+                JSONObject jsonObject = feishuApprovalService.getApprovalStatus(instanceCode);
+                log.info("电商价格管理审批流:{}", jsonObject);
+                JSONObject data = jsonObject.getJSONObject("data");
+                String approvalStatu = data.getString("status");
+
                 int approvalStatus;
                 String approvalResult = "未发起";
-                switch (status) {
+                switch (approvalStatu) {
                     case "PENDING":
                         approvalStatus = 2;
                         approvalResult = "进行中";
@@ -125,7 +123,7 @@ public class FeishuWebhookController {
                         approvalResult = "未发起";
                         break;
                 }
-
+                approvalAsyncService.asynDS(request);
                 PriceMechanismFillingMain priceMechanismFillingMain = new PriceMechanismFillingMain();
                 priceMechanismFillingMain.setMechanismStatus(approvalStatus);
                 priceMechanismFillingMain.setApprovalResult(approvalResult);
@@ -140,40 +138,44 @@ public class FeishuWebhookController {
                 // 更新审批状态 审批状态  0:未发起 1:已取消 2:审批中 3:已通过 4:已拒绝
                 priceMechanismFillingMainService.updateApprovalStatus(priceMechanismFillingMain);
                 log.info("审批状态更新成功: approvalProcessId={}, mechanismStatus={}, approvalResult={}",
-                        instanceCode, approvalStatus, approvalResult);
+                        instanceCode, approvalStatu, approvalResult);
 
                 // 3. 返回成功（HTTP 200）
                 response.put("code", 200);
                 response.put("msg", "success");
                 return response;
-            } else if (approvalCode.equals(feishuConfig.getApprovalCodeNew())) {
+            }
+            else if (approvalCode.equals(feishuConfig.getApprovalCodeNew())) {
                 log.info("飞书审批流程222222");
                 // 异步处理新审批代码逻辑
                 approvalAsyncService.asyncProcessNewApprovalCode(request);
-//                String approvalCodeNew = feishuConfig.getApprovalCodeNew();
-//                String instanceId = request.getEvent().getInstance_code();
-//                // 构造请求参数
-//                MultiValueMap<String, String> params = new LinkedMultiValueMap<>();
-//                params.add("instanceCode", instanceId);
-//
-//                //正式环境
-//                String url = feishuConfig.getProdUrl();
-//                //测试环境
-//                String testUrl = feishuConfig.getTestUrl();
-////              log.info("延迟调用 saveApprovals 接口，将在10秒后执行");
-//
-//                ResponseEntity<String> result = restTemplate.postForEntity(url, params, String.class);
-//                log.info("调用正式环境接口返回：" + result.getBody());
-//                ResponseEntity<String> testResult = restTemplate.postForEntity(testUrl, params, String.class);
-//                log.info("调用测试环境接口返回：" + testResult.getBody());
-//
-//                // 异步延迟执行
-//
                 // 立即返回成功，避免飞书 webhook 超时
                 long el = System.currentTimeMillis();
                 log.info("内存处理飞书审批事件耗时: {}ms", el - sl);
                 response.put("code", 200);
                 response.put("msg", "success");
+                return response;
+            }
+            else if (approvalCode.equals(feishuConfig.getApprovalCodeNewCB())) {
+                log.info("成本测算新审批流");
+                // 异步处理新审批代码逻辑
+                approvalAsyncService.asyncProcessNewApprovalCodeNewCB(request);
+                // 立即返回成功，避免飞书 webhook 超时
+                long el = System.currentTimeMillis();
+                log.info("内存处理飞书审批事件耗时: {}ms", el - sl);
+                response.put("code", 200);
+                response.put("msg", "success");
+                return response;
+            } else if (approvalCode.equals(feishuConfig.getApprovalCodeXX())) {
+                log.info("线下价格管理系统审批事件:{}", request);
+                // 异步处理新审批代码逻辑
+                approvalAsyncService.asynXX(request);
+                // 立即返回成功，避免飞书 webhook 超时
+                long el = System.currentTimeMillis();
+                log.info("内存处理飞书审批事件耗时: {}ms", el - sl);
+                response.put("code", 200);
+                response.put("msg", "success");
+                // 立即返回成功，避免飞书 webhook 超时
                 return response;
             }
 
@@ -198,12 +200,30 @@ public class FeishuWebhookController {
 
 
 
+    /**
+     * 线下价格管理订阅审批
+     */
+    @PostMapping("/subscribeXx")
+    @Anonymous
+    public AjaxResult subscribeXx() {
+        return feishuNewApprovalService.subscribeXxApproval();
+    }
 
+
+    /**
+     * 取消订阅
+     */
+    @PostMapping("/unsubscribe")
+    @Anonymous
+    public AjaxResult unXxsubscribe() {
+        return feishuNewApprovalService.unXxsubscribeApproval();
+    }
 
     /**
      * 订阅审批
      */
     @PostMapping("/subscribe/{approvalCode}")
+    @Anonymous
     public AjaxResult subscribe() {
         return feishuNewApprovalService.subscribeApproval();
     }

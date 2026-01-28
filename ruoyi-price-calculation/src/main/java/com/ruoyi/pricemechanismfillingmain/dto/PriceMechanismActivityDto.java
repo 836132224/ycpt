@@ -119,6 +119,10 @@ public class PriceMechanismActivityDto {
     @Excel(name = "预留字段3")
     private String def3;
 
+    private String def4;
+
+    private String def5;
+
 
 
     /** 活动详情(来源实际活动拼接) */
@@ -147,6 +151,16 @@ public class PriceMechanismActivityDto {
      * 单支核算
      */
     private String singlePriceStatus;
+
+    private String single1PriceStatus;
+
+    public String getSingle1PriceStatus() {
+        return single1PriceStatus;
+    }
+
+    public void setSingle1PriceStatus(String single1PriceStatus) {
+        this.single1PriceStatus = single1PriceStatus;
+    }
 
     /** 机制货品列表 */
     private List<PriceMechanismActivityMaterialDto> materials;
@@ -390,5 +404,21 @@ public class PriceMechanismActivityDto {
 
     public void setMaterials(List<PriceMechanismActivityMaterialDto> materials) {
         this.materials = materials;
+    }
+
+    public String getDef5() {
+        return def5;
+    }
+
+    public void setDef5(String def5) {
+        this.def5 = def5;
+    }
+
+    public String getDef4() {
+        return def4;
+    }
+
+    public void setDef4(String def4) {
+        this.def4 = def4;
     }
 }

@@ -170,7 +170,7 @@ public class TaskServiceImpl {
             for (PriceControlRule priceControlRule : maps) {
                 priceControlRule.setId(IdUtil.getSnowflakeNextId());
                 priceControlRule.setDelFlag(0L);
-                priceControlRule.setDef1("");
+                // priceControlRule.setDef1("");
                 priceControlRule.setDef2("");
                 priceControlRule.setDef3("");
                 priceControlRule.setDef4("");

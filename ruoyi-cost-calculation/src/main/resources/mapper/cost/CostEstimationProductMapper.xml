@@ -31,6 +31,14 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <result property="def3" column="def3"/>
         <result property="def4" column="def4"/>
         <result property="def5" column="def5"/>
+        <result property="packagingRatio" column="packaging_ratio"/>
+        <result property="laborRatio" column="labor_ratio"/>
+        <result property="expenseRatio" column="expense_ratio"/>
+        <result property="estimatedCostDev" column="estimated_cost_dev"/>
+        <result property="estimatedCostDevRemark" column="estimated_cost_dev_remark"/>
+        <result property="remark" column="remark"/>
+        <result property="parentId" column="parent_id"/>
+        <result property="ancestors" column="ancestors"/>
         <collection property="costEstimationProductFileList"
                     javaType="java.util.List"
                     column="id"
@@ -94,7 +102,16 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         cost_estimation_product.def2,
         cost_estimation_product.def3,
         cost_estimation_product.def4,
-        cost_estimation_product.def5
+        cost_estimation_product.def5,
+        cost_estimation_product.packaging_ratio,
+        cost_estimation_product.labor_ratio,
+        cost_estimation_product.expense_ratio,
+        cost_estimation_product.estimated_cost_dev,
+        cost_estimation_product.estimated_cost_dev_remark,
+        cost_estimation_product.remark,
+        cost_estimation_product.parent_id,
+        cost_estimation_product.ancestors
+
         FROM
         cost_estimation_product
     </sql>
@@ -128,6 +145,8 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="scene != null  and scene != ''"> and cost_estimation_product.scene = #{scene}</if>
             <if test="params.createTimeStart != null  and params.createTimeStart != ''"> and cost_estimation_product.create_time >= str_to_date(#{params.createTimeStart},'%Y-%m-%d %H:%i:%s')</if>
             <if test="params.createTimeEnd != null  and params.createTimeEnd != ''"> and cost_estimation_product.create_time &lt;= str_to_date(#{params.createTimeEnd},'%Y-%m-%d %H:%i:%s')</if>
+            <if test="ancestors != null  and ancestors != ''"> and find_in_set(#{ancestors},cost_estimation_product.ancestors)</if>
+
         </where>
             <if test="@org.apache.commons.lang3.StringUtils@containsIgnoreCase(params.dataScopeRoles, 'pm')
                     and !@org.apache.commons.lang3.StringUtils@containsIgnoreCase(params.dataScopeRoles, 'cost_result')
@@ -157,11 +176,16 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
 
     
     <select id="selectCostEstimationProductById" parameterType="Long" resultMap="CostEstimationProductCostEstimationProductFileResult">
-        select id, create_time, product_code, product_shot_name, product_name, specs, base_unit, msrp, msrp_range, product_grade, main_control_channel, expected_time, estimated_cost, subject, scene, approve_status, create_by, update_by, update_time, del_flag, def1, def2, def3, def4, def5
+        select id, create_time, product_code, product_shot_name, product_name, specs,
+        base_unit, msrp, msrp_range, product_grade, main_control_channel, expected_time,
+        estimated_cost, subject, scene, approve_status, create_by, update_by, update_time,
+        del_flag, def1, def2, def3, def4, def5, packaging_ratio, labor_ratio, expense_ratio,
+        estimated_cost_dev, estimated_cost_dev_remark, remark, parent_id, ancestors
         from cost_estimation_product
         where 1=1
         and del_flag = '0'
         and id = #{id}
+        order by create_time desc
     </select>
 
 
@@ -200,7 +224,8 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         select id, create_time, product_code, product_shot_name,
         product_name, specs, base_unit, msrp, msrp_range, product_grade, main_control_channel,
         expected_time, estimated_cost, subject, scene, approve_status, create_by,
-        update_by, update_time, del_flag, def1, def2, def3, def4, def5
+        update_by, update_time, del_flag, def1, def2, def3, def4, def5,
+        estimated_cost_dev, estimated_cost_dev_remark, remark, parent_id, ancestors
         from cost_estimation_product
         where 1=1
         and del_flag = '0'
@@ -217,6 +242,34 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         where 1=1
         and del_flag = '0'
         and product_id = #{product_id}
+    </select>
+    <select id="getbc" resultType="java.lang.String">
+        select
+        packagingRatio
+        from cost_estimation_product
+        where 1=1
+        and del_flag = '0' and def2 is not null and def2 != ''
+    </select>
+    <select id="getgs" resultType="java.lang.String">
+        select
+        laborRatio
+        from cost_estimation_product
+        where 1=1
+        and del_flag = '0' and def3 is not null and def3 != ''
+    </select>
+    <select id="getFy" resultType="java.lang.String">
+        select
+        expenseRatio
+        from cost_estimation_product
+        where 1=1
+        and del_flag = '0' and def4 is not null and def4 != ''
+    </select>
+    <select id="selectCostEstimationProductsByIds" resultType="com.ruoyi.product.domain.CostEstimationProduct">
+        <include refid="selectCostEstimationProductVo"/>
+        WHERE id IN
+        <foreach collection="productIds" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
     </select>
 
 
@@ -248,6 +301,14 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="def3 != null">def3,</if>
             <if test="def4 != null">def4,</if>
             <if test="def5 != null">def5,</if>
+            <if test="packagingRatio != null">packaging_ratio,</if>
+            <if test="laborRatio != null">labor_ratio,</if>
+            <if test="expenseRatio != null">expense_ratio,</if>
+            <if test="estimatedCostDev != null">estimated_cost_dev,</if>
+            <if test="estimatedCostDevRemark != null">estimated_cost_dev_remark,</if>
+            <if test="remark != null">remark,</if>
+            <if test="parentId != null">parentId,</if>
+            <if test="ancestors != null">ancestors,</if>
          </trim>
         <trim prefix="values (" suffix=")" suffixOverrides=",">
             <if test="id != null">#{id},</if>
@@ -275,13 +336,20 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="def3 != null">#{def3},</if>
             <if test="def4 != null">#{def4},</if>
             <if test="def5 != null">#{def5},</if>
+            <if test="packagingRatio != null">#{packagingRatio},</if>
+            <if test="laborRatio != null">#{laborRatio},</if>
+            <if test="expenseRatio != null">#{expenseRatio},</if>
+            <if test="estimatedCostDev != null">#{estimatedCostDev},</if>
+            <if test="estimatedCostDevRemark != null">#{estimatedCostDevRemark},</if>
+            <if test="remark != null">#{remark},</if>
+            <if test="parentId != null">#{parentId},</if>
+            <if test="ancestors != null">#{ancestors},</if>
          </trim>
     </insert>
 
     <update id="updateCostEstimationProduct" parameterType="CostEstimationProduct">
         update cost_estimation_product
         <trim prefix="SET" suffixOverrides=",">
-            <if test="createTime != null">create_time = #{createTime},</if>
             <if test="productCode != null and productCode != ''">product_code = #{productCode},</if>
             <if test="productShotName != null and productShotName != ''">product_shot_name = #{productShotName},</if>
             <if test="productName != null and productName != ''">product_name = #{productName},</if>
@@ -305,6 +373,14 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="def3 != null">def3 = #{def3},</if>
             <if test="def4 != null">def4 = #{def4},</if>
             <if test="def5 != null">def5 = #{def5},</if>
+            <if test="packagingRatio != null">packaging_ratio = #{packagingRatio},</if>
+            <if test="laborRatio != null">labor_ratio = #{laborRatio},</if>
+            <if test="expenseRatio != null">expense_ratio = #{expenseRatio},</if>
+            <if test="estimatedCostDev != null">estimated_cost_dev = #{estimatedCostDev},</if>
+            <if test="estimatedCostDevRemark != null">estimated_cost_dev_remark = #{estimatedCostDevRemark},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            <if test="parentId != null">parent_id = #{parentId},</if>
+            <if test="ancestors != null">ancestors = #{ancestors},</if>
         </trim>
         where id = #{id}
     </update>

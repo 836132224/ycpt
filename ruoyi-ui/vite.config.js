@@ -42,7 +42,8 @@ export default defineConfig(({
           // target: 'http://172.16.13.142:8080',
           // target: 'http://172.16.13.9:8080',
           // target: 'http://172.16.200.38:8081',
-          target: 'http://127.0.0.1:8080',
+          // target: 'http://127.0.0.1:8080',
+          target: 'https://yc.xajuzi.com/prod-api',
           changeOrigin: true,
           rewrite: (p) => p.replace(/^\/dev-api/, '')
         }

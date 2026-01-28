@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.contractfile.mapper.PriceContractApplicationMainFileMapper">
+    
+    <resultMap type="PriceContractApplicationMainFile" id="PriceContractApplicationMainFileResult">
+        <result property="id"    column="id"    />
+        <result property="contractApplicationMainId"    column="contract_application_main_id"    />
+        <result property="fileSuffix"    column="file_suffix"    />
+        <result property="fileType"    column="file_type"    />
+        <result property="filePath"    column="file_path"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="delFlag"    column="del_flag"    />
+        <result property="def1"    column="def1"    />
+        <result property="def2"    column="def2"    />
+        <result property="def3"    column="def3"    />
+        <result property="def4"    column="def4"    />
+        <result property="def5"    column="def5"    />
+        <result property="def6"    column="def6"    />
+        <result property="def7"    column="def7"    />
+        <result property="def8"    column="def8"    />
+        <result property="def9"    column="def9"    />
+        <result property="def10"    column="def10"    />
+    </resultMap>
+
+    <sql id="selectPriceContractApplicationMainFileVo">
+        select id, contract_application_main_id, file_suffix, file_type, file_path, create_by, create_time, update_by, update_time, del_flag, def1, def2, def3, def4, def5, def6, def7, def8, def9, def10 from price_contract_application_main_file
+    </sql>
+
+    <select id="selectPriceContractApplicationMainFileList" parameterType="PriceContractApplicationMainFile" resultMap="PriceContractApplicationMainFileResult">
+        <include refid="selectPriceContractApplicationMainFileVo"/>
+        <where>
+            and del_flag = '0'
+            <if test="contractApplicationMainId != null "> and contract_application_main_id = #{contractApplicationMainId}</if>
+            <if test="fileSuffix != null  and fileSuffix != ''"> and file_suffix = #{fileSuffix}</if>
+            <if test="fileType != null  and fileType != ''"> and file_type = #{fileType}</if>
+            <if test="filePath != null  and filePath != ''"> and file_path = #{filePath}</if>
+            <if test="def1 != null  and def1 != ''"> and def1 = #{def1}</if>
+            <if test="def2 != null  and def2 != ''"> and def2 = #{def2}</if>
+            <if test="def3 != null  and def3 != ''"> and def3 = #{def3}</if>
+            <if test="def4 != null  and def4 != ''"> and def4 = #{def4}</if>
+            <if test="def5 != null  and def5 != ''"> and def5 = #{def5}</if>
+            <if test="def6 != null  and def6 != ''"> and def6 = #{def6}</if>
+            <if test="def7 != null  and def7 != ''"> and def7 = #{def7}</if>
+            <if test="def8 != null  and def8 != ''"> and def8 = #{def8}</if>
+            <if test="def9 != null  and def9 != ''"> and def9 = #{def9}</if>
+            <if test="def10 != null  and def10 != ''"> and def10 = #{def10}</if>
+        </where>
+    </select>
+    
+    <select id="selectPriceContractApplicationMainFileById" parameterType="Long" resultMap="PriceContractApplicationMainFileResult">
+        <include refid="selectPriceContractApplicationMainFileVo"/>
+        where id = #{id}
+        and del_flag = '0'
+    </select>
+
+    <insert id="insertPriceContractApplicationMainFile" parameterType="PriceContractApplicationMainFile">
+        insert into price_contract_application_main_file
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="id != null">id,</if>
+            <if test="contractApplicationMainId != null">contract_application_main_id,</if>
+            <if test="fileSuffix != null">file_suffix,</if>
+            <if test="fileType != null">file_type,</if>
+            <if test="filePath != null">file_path,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="delFlag != null">del_flag,</if>
+            <if test="def1 != null">def1,</if>
+            <if test="def2 != null">def2,</if>
+            <if test="def3 != null">def3,</if>
+            <if test="def4 != null">def4,</if>
+            <if test="def5 != null">def5,</if>
+            <if test="def6 != null">def6,</if>
+            <if test="def7 != null">def7,</if>
+            <if test="def8 != null">def8,</if>
+            <if test="def9 != null">def9,</if>
+            <if test="def10 != null">def10,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="id != null">#{id},</if>
+            <if test="contractApplicationMainId != null">#{contractApplicationMainId},</if>
+            <if test="fileSuffix != null">#{fileSuffix},</if>
+            <if test="fileType != null">#{fileType},</if>
+            <if test="filePath != null">#{filePath},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="delFlag != null">#{delFlag},</if>
+            <if test="def1 != null">#{def1},</if>
+            <if test="def2 != null">#{def2},</if>
+            <if test="def3 != null">#{def3},</if>
+            <if test="def4 != null">#{def4},</if>
+            <if test="def5 != null">#{def5},</if>
+            <if test="def6 != null">#{def6},</if>
+            <if test="def7 != null">#{def7},</if>
+            <if test="def8 != null">#{def8},</if>
+            <if test="def9 != null">#{def9},</if>
+            <if test="def10 != null">#{def10},</if>
+         </trim>
+    </insert>
+
+    <update id="updatePriceContractApplicationMainFile" parameterType="PriceContractApplicationMainFile">
+        update price_contract_application_main_file
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="contractApplicationMainId != null">contract_application_main_id = #{contractApplicationMainId},</if>
+            <if test="fileSuffix != null">file_suffix = #{fileSuffix},</if>
+            <if test="fileType != null">file_type = #{fileType},</if>
+            <if test="filePath != null">file_path = #{filePath},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <!--<if test="createTime != null">create_time = #{createTime},</if>-->
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="delFlag != null">del_flag = #{delFlag},</if>
+            <if test="def1 != null">def1 = #{def1},</if>
+            <if test="def2 != null">def2 = #{def2},</if>
+            <if test="def3 != null">def3 = #{def3},</if>
+            <if test="def4 != null">def4 = #{def4},</if>
+            <if test="def5 != null">def5 = #{def5},</if>
+            <if test="def6 != null">def6 = #{def6},</if>
+            <if test="def7 != null">def7 = #{def7},</if>
+            <if test="def8 != null">def8 = #{def8},</if>
+            <if test="def9 != null">def9 = #{def9},</if>
+            <if test="def10 != null">def10 = #{def10},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deletePriceContractApplicationMainFileById" parameterType="Long">
+        update price_contract_application_main_file
+        set del_flag = '1',
+        update_time = now()
+        where id = #{id}
+    </delete>
+
+    <delete id="deletePriceContractApplicationMainFileByIds" parameterType="String">
+        update price_contract_application_main_file
+        set del_flag = '1',
+        update_time = now()
+        where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

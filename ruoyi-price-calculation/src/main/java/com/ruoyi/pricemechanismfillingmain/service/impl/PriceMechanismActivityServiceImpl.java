@@ -234,6 +234,45 @@ public class PriceMechanismActivityServiceImpl implements IPriceMechanismActivit
         return priceMechanismActivityMapper.deletePriceMechanismActivityByIds(ids);
     }
 
+    @Override
+    public List<PriceMechanismActivity> calculatePriceMechanismActivity(PriceMechanismFillingRequestDto requestDto) throws JsonProcessingException {
+        String promotionLevelKey = requestDto.getPromotionLevelKey();
+        Integer mechanismType = requestDto.getMechanismType();
+        String expertLevelKey = requestDto.getExpertLevelKey();
+
+        List<PriceMechanismActivity> resultList = new ArrayList<>();
+
+        for (PriceMechanismActivityDto activityDto : requestDto.getActivities()) {
+            // 检查参数是否为null
+            if (activityDto.getPagePrice() == null) {
+                throw new RuntimeException("页面标价不能为null");
+            }
+            if (activityDto.getLivePrice() == null) {
+                throw new RuntimeException("直播价不能为null");
+            }
+            if (activityDto.getRetailTotalPrice() == null) {
+                throw new RuntimeException("零售总价不能为null");
+            }
+            if (activityDto.getType() == null) {
+                throw new RuntimeException("活动类型不能为null");
+            }
+
+            PriceMechanismActivity activity = new PriceMechanismActivity();
+            BeanUtils.copyProperties(activityDto, activity);
+
+            // 处理不同类型的数据
+            if (requestDto.getMechanismType() == 0) {
+                processExpertBroadcastActivity(activityDto, activity, promotionLevelKey, expertLevelKey,mechanismType);
+            } else {
+                processSelfBroadcastActivity(activityDto, activity,promotionLevelKey, mechanismType);
+            }
+            System.out.println(activity.toString());
+            resultList.add(activity);
+
+        }
+        return resultList;
+    }
+
 
     @Override
     public AjaxResult selectPriceMechanismActivity(PriceMechanismFillingRequestDto requestDto) throws JsonProcessingException {
@@ -336,7 +375,10 @@ public class PriceMechanismActivityServiceImpl implements IPriceMechanismActivit
         String secondHandStatus = map.get("secondHandStatus").toString();
         String aPriceStatus = map.get("aPriceStatus").toString();
         String singlePriceStatus = map.containsKey("singlePriceStatus") ? map.get("singlePriceStatus").toString() : "";
-
+        String singlePrice = String.valueOf(map.get("singlePrice"));
+        String secondHandAccountingSinglePrice = String.valueOf(map.get("secondHandAccountingSinglePrice"));
+        String single1PriceStatus = String.valueOf(map.get("single1PriceStatus"));
+        log.info("========================="+singlePrice+"========================="+secondHandAccountingSinglePrice);
 
 //        String secondHandStatus = priceMap.get("secondHandStatus").toString();
 //        String aPriceStatus = priceMap.get("aPriceStatus").toString();
@@ -391,6 +433,10 @@ public class PriceMechanismActivityServiceImpl implements IPriceMechanismActivit
         activity.setLowestFinalEvaluationResult(lowResult);
         activity.setDef1(liveGrossMargin);
         activity.setDef2(lowGrossMargin);
+        activity.setDef4(singlePrice);
+        activity.setSingle1PriceStatus(single1PriceStatus);
+        activity.setDef5(secondHandAccountingSinglePrice);
+
     }
 
     // 处理自播活动
@@ -462,8 +508,11 @@ public class PriceMechanismActivityServiceImpl implements IPriceMechanismActivit
         String secondHandStatus = map.get("secondHandStatus").toString();
         String aPriceStatus = map.get("aPriceStatus").toString();
         String singlePriceStatus = map.get("singlePriceStatus").toString();
+        String single1PriceStatus = map.get("single1PriceStatus").toString();
         String status = result.get("status").toString();
-
+        String singlePrice = String.valueOf(map.get("singlePrice"));
+        String secondHandAccountingSinglePrice = String.valueOf(map.get("secondHandAccountingSinglePrice"));
+        log.info("========================="+singlePrice+"========================="+secondHandAccountingSinglePrice);
         if(status.equals("error")){
             String msg = result.get("message").toString();
             throw new RuntimeException(msg);
@@ -497,6 +546,9 @@ public class PriceMechanismActivityServiceImpl implements IPriceMechanismActivit
         activity.setLowestFinalEvaluationResult(lowResult);
         activity.setDef1(liveGrossMargin);
         activity.setDef2(lowGrossMargin);
+        activity.setDef4(singlePrice);
+        activity.setSingle1PriceStatus(single1PriceStatus);
+        activity.setDef5(secondHandAccountingSinglePrice);
     }
 
 

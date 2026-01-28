@@ -1,0 +1,585 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.pricecontractgrandson.mapper.PriceContractApplicationGrandsonMapper">
+
+    <resultMap type="PriceContractApplicationGrandson" id="PriceContractApplicationGrandsonResult">
+        <result property="id"    column="id"    />
+        <result property="sonId"    column="son_id"    />
+        <result property="mainId"    column="main_id"    />
+        <result property="parentId"    column="parent_id"    />
+        <result property="productCode"    column="product_code"    />
+        <result property="productName"    column="product_name"    />
+        <result property="productSpec"    column="product_spec"    />
+        <result property="productNature"    column="product_nature"    />
+        <result property="retailPrice"    column="retail_price"    />
+        <result property="quantity"    column="quantity"    />
+        <result property="totalInventory"    column="total_inventory"    />
+        <result property="targetSalesVolume"    column="target_sales_volume"    />
+        <result property="priceA"    column="price_a"    />
+        <result property="secondHandPrice"    column="second_hand_price"    />
+        <result property="originalSupplyPrice"    column="original_supply_price"    />
+        <result property="originalSupplyDiscount"    column="original_supply_discount"    />
+        <result property="appliedSupplyPrice"    column="applied_supply_price"    />
+        <result property="appliedSupplyDiscount"    column="applied_supply_discount"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="delFlag"    column="del_flag"    />
+        <result property="def1"    column="def1"    />
+        <result property="def2"    column="def2"    />
+        <result property="def3"    column="def3"    />
+        <result property="def4"    column="def4"    />
+        <result property="def5"    column="def5"    />
+        <result property="def6"    column="def6"    />
+        <result property="def7"    column="def7"    />
+        <result property="def8"    column="def8"    />
+        <result property="def9"    column="def9"    />
+        <result property="def10"    column="def10"    />
+    </resultMap>
+
+    <sql id="selectPriceContractApplicationGrandsonVo">
+        select id, son_id, main_id, parent_id, product_code, product_name, product_spec, product_nature, retail_price, quantity, total_inventory, target_sales_volume, price_a, second_hand_price,original_supply_price, original_supply_discount, applied_supply_price, applied_supply_discount, create_by, create_time, update_by, update_time, del_flag, def1, def2, def3, def4, def5, def6, def7, def8, def9, def10 from price_contract_application_grandson
+    </sql>
+
+    <select id="selectPriceContractApplicationGrandsonList" parameterType="PriceContractApplicationGrandson" resultMap="PriceContractApplicationGrandsonResult">
+        <include refid="selectPriceContractApplicationGrandsonVo"/>
+        <where>
+            and del_flag = '0'
+            <if test="sonId != null "> and son_id = #{sonId}</if>
+            <if test="mainId != null "> and main_id = #{mainId}</if>
+            <if test="parentId != null "> and parent_id = #{parentId}</if>
+            <if test="productCode != null  and productCode != ''"> and product_code = #{productCode}</if>
+            <if test="productName != null  and productName != ''"> and product_name like concat('%', #{productName}, '%')</if>
+            <if test="productSpec != null  and productSpec != ''"> and product_spec = #{productSpec}</if>
+            <if test="productNature != null  and productNature != ''"> and product_nature = #{productNature}</if>
+            <if test="retailPrice != null "> and retail_price = #{retailPrice}</if>
+            <if test="quantity != null "> and quantity = #{quantity}</if>
+            <if test="totalInventory != null "> and total_inventory = #{totalInventory}</if>
+            <if test="targetSalesVolume != null "> and target_sales_volume = #{targetSalesVolume}</if>
+            <if test="priceA != null "> and price_a = #{priceA}</if>
+            <if test="secondHandPrice != null "> and second_hand_price = #{secondHandPrice}</if>
+            <if test="originalSupplyPrice != null "> and original_supply_price = #{originalSupplyPrice}</if>
+            <if test="originalSupplyDiscount != null "> and original_supply_discount = #{originalSupplyDiscount}</if>
+            <if test="appliedSupplyPrice != null "> and applied_supply_price = #{appliedSupplyPrice}</if>
+            <if test="appliedSupplyDiscount != null "> and applied_supply_discount = #{appliedSupplyDiscount}</if>
+            <if test="def1 != null  and def1 != ''"> and def1 = #{def1}</if>
+            <if test="def2 != null  and def2 != ''"> and def2 = #{def2}</if>
+            <if test="def3 != null  and def3 != ''"> and def3 = #{def3}</if>
+            <if test="def4 != null  and def4 != ''"> and def4 = #{def4}</if>
+            <if test="def5 != null  and def5 != ''"> and def5 = #{def5}</if>
+            <if test="def6 != null  and def6 != ''"> and def6 = #{def6}</if>
+            <if test="def7 != null  and def7 != ''"> and def7 = #{def7}</if>
+            <if test="def8 != null  and def8 != ''"> and def8 = #{def8}</if>
+            <if test="def9 != null  and def9 != ''"> and def9 = #{def9}</if>
+            <if test="def10 != null  and def10 != ''"> and def10 = #{def10}</if>
+        </where>
+        order by create_time, product_name desc
+    </select>
+
+    <select id="selectPriceContractApplicationGrandsonById" parameterType="Long" resultMap="PriceContractApplicationGrandsonResult">
+        <include refid="selectPriceContractApplicationGrandsonVo"/>
+        where id = #{id}
+        and del_flag = '0'
+    </select>
+    <select id="selectdetailList"  resultType="com.ruoyi.pricecontractgrandson.domain.PriceContractApplicationGrandson">
+        SELECT
+        pcag.main_id as mainId, -- 主表id
+        pcam.approve_no as approveNo, -- 审批编号
+        pcam.def1 as mainDef1,   -- 原始审批编号
+        pcag.son_id as sonId, -- 机制id
+        pcam.def4 as def4, -- 审批创建日期
+        pcam.def5 as def5, -- 审批结束日期
+        pcam.final_judgment_result as finalJudgmentResult, -- 机制审批结果
+        u.nick_name as nickName,  -- 填报人姓名
+        pcam.approve_dept_name as approveDeptName, -- 申请部门名称
+        pcam.channel as channel, -- 渠道
+        pcam.terminal_sales_area as terminalSalesArea, -- 终端销售区域
+        pcas.terminal_sales_channel as terminalSalesChannel, -- 终端销售渠道（修正了重复的别名）
+        pcas.customer_code as customerCode, -- 客户编码
+        pcas.customer_name as customerName, -- 客户名称
+        pcas.effective_start_time as effectiveStartTime, -- 执行开始时间
+        pcas.effective_end_time as effectiveEndTime, -- 执行结束时间
+        pcas.def1 as sonDef1, -- 毛利率审批意见
+        pcag.product_code as productCode, -- 产品编码
+        pcag.product_name as productName, -- 产品名称
+        pcag.product_spec as productSpec, -- 产品规格
+        pcag.product_nature as productNature, -- 产品性质
+        pcag.retail_price as retailPrice, -- 零售价
+        pcag.quantity as quantity, -- 数量
+        pcag.original_supply_price as originalSupplyPrice, -- 原供货价
+        pcag.original_supply_discount as originalSupplyDiscount, -- 原供货价折扣
+        pcag.applied_supply_price as appliedSupplyPrice, -- 申请单位供货价
+        pcag.applied_supply_discount as appliedSupplyDiscount, -- 申请单位供货折扣率
+        pcas.applied_supply_price as sonAppliedSupplyPrice, -- 申请供货价
+        pcas.applied_supply_discount as sonAppliedSupplyDiscount, -- 申请供货折扣率（修正了重复的别名）
+        pcas.incentive_type as incentiveType, -- 配赠类型
+        pcas.incentive_ratio as incentiveRatio, -- 配置比例
+        pcas.rebate_method as rebateMethod, -- 返利方式
+        pcas.rebate_goods_ratio as rebateGoodsRatio, -- 返货比例
+        pcas.annual_rebate_rate as annualRebateRate, -- 年框货返比例
+        pcas.rebate_cash_amount as rebateCashAmount, -- 返现金额
+        pcas.applied_terminal_policy as appliedTerminalPolicy, -- 申请终端销售政策
+        pcas.supply_floor_price as supplyFloorPrice, -- 供货底价
+        pcas.applied_supply_discount as supplyFloorDiscount, -- 供货底价折扣率（修正了重复的别名）
+        pcas.distributor_gross_margin_guarantee as distributorGrossMarginGuarantee, -- 经销商毛保比例
+        pcas.channel_partner_gross_margin_guarantee as channelPartnerGrossMarginGuarantee, -- 渠道商毛保比例
+        pcas.min_price_for_gmg as minPriceForGmg, -- 满足毛保比例要求的最低价格
+        pcas.applied_daily_retail_price as appliedDailyRetailPrice, -- 申请终端销售价-日常
+        pcas.applied_daily_mechanism as appliedDailyMechanism, -- 申请终端销售机制-日常
+        pcas.applied_promo_retail_price as appliedPromoRetailPrice, -- 申请终端销售价-大促
+        pcas.applied_promo_mechanism as appliedPromoMechanism, -- 申请终端销售机制-大促
+        pcag.price_a as priceA, -- A价
+        pcag.second_hand_price as secondHandPrice, -- 二手价
+        pcas.price_a_evaluation as priceAEvaluation, -- A价评估结果
+        pcas.second_hand_price_sum as secondHandPriceSum, -- 二手价合计
+        pcas.second_hand_price_evaluation as secondHandPriceEvaluation, -- 二手价评估结果
+        pcas.gross_margin as grossMargin, -- 毛利率
+        pcas.gross_margin_evaluation as grossMarginEvaluation, -- 毛利率评估结果
+        pcas.def3 as sonDef3, -- 货品类型
+        pcam.create_by as createBy  -- 创建人
+        FROM `price_contract_application_grandson` pcag
+        LEFT JOIN price_contract_application_son pcas
+        ON pcag.son_id = pcas.id
+        LEFT JOIN price_contract_application_main pcam
+        ON pcas.contract_application_main_id = pcam.id
+        LEFT JOIN
+        <if test="params.dataSourceAlias != null and params.dataSourceAlias != ''">
+            ${params.dataSourceAlias}
+        </if>
+        sys_dict_data sys_dict_data1 on sys_dict_data1.dict_value = pcam.channel and sys_dict_data1.dict_type = 'price_contract_channel'
+
+        LEFT JOIN
+        <if test="params.dataSourceAlias != null and params.dataSourceAlias != ''">
+            ${params.dataSourceAlias}
+        </if>
+        sys_dict_data sys_dict_data2 on sys_dict_data2.dict_value = pcam.terminal_sales_area and sys_dict_data2.dict_type = 'price_contract_terminal_sales_area'
+
+        LEFT JOIN
+        <if test="params.dataSourceAlias != null and params.dataSourceAlias != ''">
+            ${params.dataSourceAlias}
+        </if>
+        sys_user u
+        ON pcam.create_by = u.user_name AND u.del_flag = '0'
+        left join
+        <if test="params.dataSourceAlias != null and params.dataSourceAlias != ''">
+            ${params.dataSourceAlias}
+        </if>
+            sys_dept d ON u.dept_id = d.dept_id AND d.del_flag = '0'
+
+        <where>
+            1 = 1
+            and pcag.del_flag = '0'
+            and pcas.del_flag = '0'
+            and pcam.del_flag = '0'
+            <if test="channel != null  and channel != ''"> and pcam.channel = #{channel}</if>
+            <if test="terminalSalesArea != null  and terminalSalesArea != ''"> and pcam.terminal_sales_area = #{terminalSalesArea}</if>
+            <if test="sonId != null "> and pcag.son_id = #{sonId}</if>
+            <if test="mainId != null "> and pcag.main_id = #{mainId}</if>
+            <if test="approveNo != null and approveNo != ''"> and FIND_IN_SET(pcam.approve_no, #{approveNo})</if>
+            <if test="parentId != null "> and pcag.parent_id = #{parentId}</if>
+            <if test="finalJudgmentResult != null "> and pcam.final_judgment_result = #{finalJudgmentResult}</if>
+            <if test="productCode != null  and productCode != ''"> and pcag.product_code = #{productCode}</if>
+            <if test="customerName != null  and customerName != ''"> and pcas.customer_name = #{customerName}</if>
+            <if test="productName != null  and productName != ''"> and pcag.product_name like concat('%', #{productName}, '%')</if>
+            <if test="productSpec != null  and productSpec != ''"> and pcag.product_spec = #{productSpec}</if>
+            <if test="productNature != null  and productNature != ''"> and pcag.product_nature = #{productNature}</if>
+            <if test="retailPrice != null "> and pcag.retail_price = #{retailPrice}</if>
+            <if test="quantity != null "> and pcag.quantity = #{quantity}</if>
+            <if test="totalInventory != null "> and pcag.total_inventory = #{totalInventory}</if>
+            <if test="targetSalesVolume != null "> and pcag.target_sales_volume = #{targetSalesVolume}</if>
+            <if test="priceA != null "> and pcag.price_a = #{priceA}</if>
+            <if test="secondHandPrice != null "> and pcag.second_hand_price = #{secondHandPrice}</if>
+            <if test="originalSupplyPrice != null "> and pcag.original_supply_price = #{originalSupplyPrice}</if>
+            <if test="originalSupplyDiscount != null "> and pcag.original_supply_discount = #{originalSupplyDiscount}</if>
+            <if test="appliedSupplyPrice != null "> and pcag.applied_supply_price = #{appliedSupplyPrice}</if>
+            <if test="appliedSupplyDiscount != null "> and pcag.applied_supply_discount = #{appliedSupplyDiscount}</if>
+            <if test="def1 != null  and def1 != ''"> and pcag.def1 = #{def1}</if>
+            <if test="def2 != null  and def2 != ''"> and pcag.def2 = #{def2}</if>
+            <if test="def3 != null  and def3 != ''"> and pcag.def3 = #{def3}</if>
+            <if test="def4 != null  and def4 != ''"> and pcag.def4 = #{def4}</if>
+            <if test="def5 != null  and def5 != ''"> and pcag.def5 = #{def5}</if>
+            <if test="def6 != null  and def6 != ''"> and pcag.def6 = #{def6}</if>
+            <if test="def7 != null  and def7 != ''"> and pcag.def7 = #{def7}</if>
+            <if test="def8 != null  and def8 != ''"> and pcag.def8 = #{def8}</if>
+            <if test="def9 != null  and def9 != ''"> and pcag.def9 = #{def9}</if>
+            <if test="def10 != null  and def10 != ''"> and def10 = #{def10}</if>
+
+            <!--数据范围过滤-->
+            ${params.dataScope}
+            <!--实体字段数据范围过滤-->
+            ${params.entityDataScope}
+
+        </where>
+        order by pcag.create_time desc, pcag.product_name desc
+    </select>
+    <select id="selectBySonIdsAndNature"  resultMap="PriceContractApplicationGrandsonResult">
+        <include refid="selectPriceContractApplicationGrandsonVo"/>
+        WHERE son_id IN
+        <foreach item="sonId" collection="sonIds" open="(" separator="," close=")">
+                #{sonId}
+        </foreach>
+        AND product_nature = #{productNature}
+    </select>
+    <select id="selectSonIdList" resultType="java.lang.Long">
+        SELECT
+        pcag.son_id as sonId
+        FROM `price_contract_application_grandson` pcag
+        LEFT JOIN price_contract_application_son pcas
+        ON pcag.son_id = pcas.id
+        LEFT JOIN price_contract_application_main pcam
+        ON pcas.contract_application_main_id = pcam.id
+        LEFT JOIN
+        <if test="params.dataSourceAlias != null and params.dataSourceAlias != ''">
+            ${params.dataSourceAlias}
+        </if>
+        sys_dict_data sys_dict_data1 on sys_dict_data1.dict_value = pcam.channel and sys_dict_data1.dict_type = 'price_contract_channel'
+
+        LEFT JOIN
+        <if test="params.dataSourceAlias != null and params.dataSourceAlias != ''">
+            ${params.dataSourceAlias}
+        </if>
+        sys_dict_data sys_dict_data2 on sys_dict_data2.dict_value = pcam.terminal_sales_area and sys_dict_data2.dict_type = 'price_contract_terminal_sales_area'
+
+        LEFT JOIN
+        <if test="params.dataSourceAlias != null and params.dataSourceAlias != ''">
+            ${params.dataSourceAlias}
+        </if>
+        sys_user u
+        ON pcam.create_by = u.user_name AND u.del_flag = '0'
+        left join
+        <if test="params.dataSourceAlias != null and params.dataSourceAlias != ''">
+            ${params.dataSourceAlias}
+        </if>
+        sys_dept d ON u.dept_id = d.dept_id AND d.del_flag = '0'
+
+        <where>
+            1 = 1
+            and pcag.del_flag = '0'
+            and pcas.del_flag = '0'
+            and pcam.del_flag = '0'
+            <if test="channel != null  and channel != ''"> and pcam.channel = #{channel}</if>
+            <if test="terminalSalesArea != null  and terminalSalesArea != ''"> and pcam.terminal_sales_area = #{terminalSalesArea}</if>
+            <if test="sonId != null "> and pcag.son_id = #{sonId}</if>
+            <if test="finalJudgmentResult != null "> and pcam.final_judgment_result = #{finalJudgmentResult}</if>
+            <if test="mainId != null "> and pcag.main_id = #{mainId}</if>
+            <if test="parentId != null "> and pcag.parent_id = #{parentId}</if>
+            <if test="productCode != null  and productCode != ''"> and pcag.product_code = #{productCode}</if>
+            <if test="customerName != null  and customerName != ''"> and pcas.customer_name = #{customerName}</if>
+            <if test="productName != null  and productName != ''"> and pcag.product_name like concat('%', #{productName}, '%')</if>
+            <if test="productSpec != null  and productSpec != ''"> and pcag.product_spec = #{productSpec}</if>
+            <if test="productNature != null  and productNature != ''"> and pcag.product_nature = #{productNature}</if>
+            <if test="retailPrice != null "> and pcag.retail_price = #{retailPrice}</if>
+            <if test="quantity != null "> and pcag.quantity = #{quantity}</if>
+            <if test="totalInventory != null "> and pcag.total_inventory = #{totalInventory}</if>
+            <if test="targetSalesVolume != null "> and pcag.target_sales_volume = #{targetSalesVolume}</if>
+            <if test="priceA != null "> and pcag.price_a = #{priceA}</if>
+            <if test="secondHandPrice != null "> and pcag.second_hand_price = #{secondHandPrice}</if>
+            <if test="originalSupplyPrice != null "> and pcag.original_supply_price = #{originalSupplyPrice}</if>
+            <if test="originalSupplyDiscount != null "> and pcag.original_supply_discount = #{originalSupplyDiscount}</if>
+            <if test="appliedSupplyPrice != null "> and pcag.applied_supply_price = #{appliedSupplyPrice}</if>
+            <if test="appliedSupplyDiscount != null "> and pcag.applied_supply_discount = #{appliedSupplyDiscount}</if>
+            <if test="def1 != null  and def1 != ''"> and pcag.def1 = #{def1}</if>
+            <if test="def2 != null  and def2 != ''"> and pcag.def2 = #{def2}</if>
+            <if test="def3 != null  and def3 != ''"> and pcag.def3 = #{def3}</if>
+            <if test="def4 != null  and def4 != ''"> and pcag.def4 = #{def4}</if>
+            <if test="def5 != null  and def5 != ''"> and pcag.def5 = #{def5}</if>
+            <if test="def6 != null  and def6 != ''"> and pcag.def6 = #{def6}</if>
+            <if test="def7 != null  and def7 != ''"> and pcag.def7 = #{def7}</if>
+            <if test="def8 != null  and def8 != ''"> and pcag.def8 = #{def8}</if>
+            <if test="def9 != null  and def9 != ''"> and pcag.def9 = #{def9}</if>
+            <if test="def10 != null  and def10 != ''"> and def10 = #{def10}</if>
+
+            <!--数据范围过滤-->
+            ${params.dataScope}
+            <!--实体字段数据范围过滤-->
+            ${params.entityDataScope}
+
+        </where>
+        order by pcag.create_time desc, pcag.son_id desc
+    </select>
+    <select id="selectBySonIdBatch" resultMap="PriceContractApplicationGrandsonResult">
+        SELECT
+        pcag.main_id as mainId, -- 主表id
+        pcam.approve_no as approveNo, -- 审批编号
+        pcam.def1 as mainDef1,   -- 原始审批编号
+        pcag.son_id as sonId, -- 机制id
+        pcam.def4 as def4, -- 审批创建日期
+        pcam.def5 as def5, -- 审批结束日期
+        pcam.final_judgment_result as finalJudgmentResult, -- 机制审批结果
+        u.nick_name as nickName,  -- 填报人姓名
+        pcam.approve_dept_name as approveDeptName, -- 申请部门名称
+        pcam.channel as channel, -- 渠道
+        pcam.terminal_sales_area as terminalSalesArea, -- 终端销售区域
+        pcas.terminal_sales_channel as terminalSalesChannel, -- 终端销售渠道（修正了重复的别名）
+        pcas.customer_code as customerCode, -- 客户编码
+        pcas.customer_name as customerName, -- 客户名称
+        pcas.effective_start_time as effectiveStartTime, -- 执行开始时间
+        pcas.effective_end_time as effectiveEndTime, -- 执行结束时间
+        pcas.def1 as sonDef1, -- 毛利率审批意见
+        pcag.product_code as productCode, -- 产品编码
+        pcag.product_name as productName, -- 产品名称
+        pcag.product_spec as productSpec, -- 产品规格
+        pcag.product_nature as productNature, -- 产品性质
+        pcag.retail_price as retailPrice, -- 零售价
+        pcag.quantity as quantity, -- 数量
+        pcag.original_supply_price as originalSupplyPrice, -- 原供货价
+        pcag.original_supply_discount as originalSupplyDiscount, -- 原供货价折扣
+        pcag.applied_supply_price as appliedSupplyPrice, -- 申请单位供货价
+        pcag.applied_supply_discount as appliedSupplyDiscount, -- 申请单位供货折扣率
+        pcas.applied_supply_price as sonAppliedSupplyPrice, -- 申请供货价
+        pcas.applied_supply_discount as sonAppliedSupplyDiscount, -- 申请供货折扣率（修正了重复的别名）
+        pcas.incentive_type as incentiveType, -- 配赠类型
+        pcas.incentive_ratio as incentiveRatio, -- 配置比例
+        pcas.rebate_method as rebateMethod, -- 返利方式
+        pcas.rebate_goods_ratio as rebateGoodsRatio, -- 返货比例
+        pcas.rebate_cash_amount as rebateCashAmount, -- 返现金额
+        pcas.applied_terminal_policy as appliedTerminalPolicy, -- 申请终端销售政策
+        pcas.supply_floor_price as supplyFloorPrice, -- 供货底价
+        pcas.applied_supply_discount as supplyFloorDiscount, -- 供货底价折扣率（修正了重复的别名）
+        pcas.distributor_gross_margin_guarantee as distributorGrossMarginGuarantee, -- 经销商毛保比例
+        pcas.channel_partner_gross_margin_guarantee as channelPartnerGrossMarginGuarantee, -- 渠道商毛保比例
+        pcas.min_price_for_gmg as minPriceForGmg, -- 满足毛保比例要求的最低价格
+        pcas.applied_daily_retail_price as appliedDailyRetailPrice, -- 申请终端销售价-日常
+        pcas.applied_daily_mechanism as appliedDailyMechanism, -- 申请终端销售机制-日常
+        pcas.applied_promo_retail_price as appliedPromoRetailPrice, -- 申请终端销售价-大促
+        pcas.applied_promo_mechanism as appliedPromoMechanism, -- 申请终端销售机制-大促
+        pcag.price_a as priceA, -- A价
+        pcag.second_hand_price as secondHandPrice, -- 二手价
+        pcas.price_a_evaluation as priceAEvaluation, -- A价评估结果
+        pcas.second_hand_price_sum as secondHandPriceSum, -- 二手价合计
+        pcas.second_hand_price_evaluation as secondHandPriceEvaluation, -- 二手价评估结果
+        pcas.gross_margin as grossMargin, -- 毛利率
+        pcas.gross_margin_evaluation as grossMarginEvaluation, -- 毛利率评估结果
+        pcam.create_by as createBy  -- 创建人
+        FROM `price_contract_application_grandson` pcag
+        LEFT JOIN price_contract_application_son pcas
+        ON pcag.son_id = pcas.id
+        LEFT JOIN price_contract_application_main pcam
+        ON pcas.contract_application_main_id = pcam.id
+        LEFT JOIN
+        <if test="params.dataSourceAlias != null and params.dataSourceAlias != ''">
+            ${params.dataSourceAlias}
+        </if>
+        sys_dict_data sys_dict_data1 on sys_dict_data1.dict_value = pcam.channel and sys_dict_data1.dict_type = 'price_contract_channel'
+
+        LEFT JOIN
+        <if test="params.dataSourceAlias != null and params.dataSourceAlias != ''">
+            ${params.dataSourceAlias}
+        </if>
+        sys_dict_data sys_dict_data2 on sys_dict_data2.dict_value = pcam.terminal_sales_area and sys_dict_data2.dict_type = 'price_contract_terminal_sales_area'
+
+        LEFT JOIN
+        <if test="params.dataSourceAlias != null and params.dataSourceAlias != ''">
+            ${params.dataSourceAlias}
+        </if>
+        sys_user u
+        ON pcam.create_by = u.user_name AND u.del_flag = '0'
+        left join
+        <if test="params.dataSourceAlias != null and params.dataSourceAlias != ''">
+            ${params.dataSourceAlias}
+        </if>
+        sys_dept d ON u.dept_id = d.dept_id AND d.del_flag = '0'
+
+        <where>
+            1 = 1
+            and pcag.del_flag = '0'
+            and pcas.del_flag = '0'
+            and pcam.del_flag = '0'
+            <!-- 替换原来的第385行 -->
+            <if test="sonIds != null and sonIds.size() > 0">
+                and pcag.son_id IN
+                <foreach item="sonId" collection="sonIds" open="(" separator="," close=")">
+                    #{sonId}
+                </foreach>
+            </if>
+            <if test="mainId != null "> and pcag.main_id = #{mainId}</if>
+            <if test="parentId != null "> and pcag.parent_id = #{parentId}</if>
+            <if test="productCode != null  and productCode != ''"> and pcag.product_code = #{productCode}</if>
+            <if test="customerName != null  and customerName != ''"> and pcas.customer_name = #{customerName}</if>
+            <if test="productName != null  and productName != ''"> and pcag.product_name like concat('%', #{productName}, '%')</if>
+            <if test="productSpec != null  and productSpec != ''"> and pcag.product_spec = #{productSpec}</if>
+            <if test="productNature != null  and productNature != ''"> and pcag.product_nature = #{productNature}</if>
+            <if test="retailPrice != null "> and pcag.retail_price = #{retailPrice}</if>
+            <if test="quantity != null "> and pcag.quantity = #{quantity}</if>
+            <if test="totalInventory != null "> and pcag.total_inventory = #{totalInventory}</if>
+            <if test="targetSalesVolume != null "> and pcag.target_sales_volume = #{targetSalesVolume}</if>
+            <if test="priceA != null "> and pcag.price_a = #{priceA}</if>
+            <if test="secondHandPrice != null "> and pcag.second_hand_price = #{secondHandPrice}</if>
+            <if test="originalSupplyPrice != null "> and pcag.original_supply_price = #{originalSupplyPrice}</if>
+            <if test="originalSupplyDiscount != null "> and pcag.original_supply_discount = #{originalSupplyDiscount}</if>
+            <if test="appliedSupplyPrice != null "> and pcag.applied_supply_price = #{appliedSupplyPrice}</if>
+            <if test="appliedSupplyDiscount != null "> and pcag.applied_supply_discount = #{appliedSupplyDiscount}</if>
+            <if test="def1 != null  and def1 != ''"> and pcag.def1 = #{def1}</if>
+            <if test="def2 != null  and def2 != ''"> and pcag.def2 = #{def2}</if>
+            <if test="def3 != null  and def3 != ''"> and pcag.def3 = #{def3}</if>
+            <if test="def4 != null  and def4 != ''"> and pcag.def4 = #{def4}</if>
+            <if test="def5 != null  and def5 != ''"> and pcag.def5 = #{def5}</if>
+            <if test="def6 != null  and def6 != ''"> and pcag.def6 = #{def6}</if>
+            <if test="def7 != null  and def7 != ''"> and pcag.def7 = #{def7}</if>
+            <if test="def8 != null  and def8 != ''"> and pcag.def8 = #{def8}</if>
+            <if test="def9 != null  and def9 != ''"> and pcag.def9 = #{def9}</if>
+            <if test="def10 != null  and def10 != ''"> and def10 = #{def10}</if>
+
+            <!--数据范围过滤-->
+            ${params.dataScope}
+            <!--实体字段数据范围过滤-->
+            ${params.entityDataScope}
+
+        </where>
+        order by pcag.create_time desc, pcag.son_id desc
+    </select>
+
+    <insert id="insertPriceContractApplicationGrandson" parameterType="PriceContractApplicationGrandson">
+        insert into price_contract_application_grandson
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="id != null">id,</if>
+            <if test="sonId != null">son_id,</if>
+            <if test="mainId != null">main_id,</if>
+            <if test="parentId != null">parent_id,</if>
+            <if test="productCode != null and productCode != ''">product_code,</if>
+            <if test="productName != null and productName != ''">product_name,</if>
+            <if test="productSpec != null and productSpec != ''">product_spec,</if>
+            <if test="productNature != null and productNature != ''">product_nature,</if>
+            <if test="retailPrice != null">retail_price,</if>
+            <if test="quantity != null">quantity,</if>
+            <if test="totalInventory != null">total_inventory,</if>
+            <if test="targetSalesVolume != null">target_sales_volume,</if>
+            <if test="priceA != null">price_a,</if>
+            <if test="secondHandPrice != null">second_hand_price,</if>
+            <if test="originalSupplyPrice != null">original_supply_price,</if>
+            <if test="originalSupplyDiscount != null">original_supply_discount,</if>
+            <if test="appliedSupplyPrice != null">applied_supply_price,</if>
+            <if test="appliedSupplyDiscount != null">applied_supply_discount,</if>
+            <if test="createBy != null and createBy != ''">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null and updateBy != ''">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="delFlag != null">del_flag,</if>
+            <if test="def1 != null and def1 != ''">def1,</if>
+            <if test="def2 != null and def2 != ''">def2,</if>
+            <if test="def3 != null and def3 != ''">def3,</if>
+            <if test="def4 != null and def4 != ''">def4,</if>
+            <if test="def5 != null and def5 != ''">def5,</if>
+            <if test="def6 != null and def6 != ''">def6,</if>
+            <if test="def7 != null and def7 != ''">def7,</if>
+            <if test="def8 != null and def8 != ''">def8,</if>
+            <if test="def9 != null and def9 != ''">def9,</if>
+            <if test="def10 != null and def10 != ''">def10,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="id != null">#{id},</if>
+            <if test="sonId != null">#{sonId},</if>
+            <if test="mainId != null">#{mainId},</if>
+            <if test="parentId != null">#{parentId},</if>
+            <if test="productCode != null and productCode != ''">#{productCode},</if>
+            <if test="productName != null and productName != ''">#{productName},</if>
+            <if test="productSpec != null and productSpec != ''">#{productSpec},</if>
+            <if test="productNature != null and productNature != ''">#{productNature},</if>
+            <if test="retailPrice != null">#{retailPrice},</if>
+            <if test="quantity != null">#{quantity},</if>
+            <if test="totalInventory != null">#{totalInventory},</if>
+            <if test="targetSalesVolume != null">#{targetSalesVolume},</if>
+            <if test="priceA != null">#{priceA},</if>
+            <if test="secondHandPrice != null">#{secondHandPrice},</if>
+            <if test="originalSupplyPrice != null">#{originalSupplyPrice},</if>
+            <if test="originalSupplyDiscount != null">#{originalSupplyDiscount},</if>
+            <if test="appliedSupplyPrice != null">#{appliedSupplyPrice},</if>
+            <if test="appliedSupplyDiscount != null">#{appliedSupplyDiscount},</if>
+            <if test="createBy != null and createBy != ''">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null and updateBy != ''">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="delFlag != null">#{delFlag},</if>
+            <if test="def1 != null and def1 != ''">#{def1},</if>
+            <if test="def2 != null and def2 != ''">#{def2},</if>
+            <if test="def3 != null and def3 != ''">#{def3},</if>
+            <if test="def4 != null and def4 != ''">#{def4},</if>
+            <if test="def5 != null and def5 != ''">#{def5},</if>
+            <if test="def6 != null and def6 != ''">#{def6},</if>
+            <if test="def7 != null and def7 != ''">#{def7},</if>
+            <if test="def8 != null and def8 != ''">#{def8},</if>
+            <if test="def9 != null and def9 != ''">#{def9},</if>
+            <if test="def10 != null and def10 != ''">#{def10},</if>
+         </trim>
+    </insert>
+
+    <update id="updatePriceContractApplicationGrandson" parameterType="PriceContractApplicationGrandson">
+        update price_contract_application_grandson
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="sonId != null">son_id = #{sonId},</if>
+            <if test="mainId != null">main_id = #{mainId},</if>
+            <if test="parentId != null">parent_id = #{parentId},</if>
+            <if test="productCode != null and productCode != ''">product_code = #{productCode},</if>
+            <if test="productName != null and productName != ''">product_name = #{productName},</if>
+            <if test="productSpec != null and productSpec != ''">product_spec = #{productSpec},</if>
+            <if test="productNature != null and productNature != ''">product_nature = #{productNature},</if>
+            <if test="retailPrice != null">retail_price = #{retailPrice},</if>
+            <if test="quantity != null">quantity = #{quantity},</if>
+            <if test="totalInventory != null">total_inventory = #{totalInventory},</if>
+            <if test="targetSalesVolume != null">target_sales_volume = #{targetSalesVolume},</if>
+            <if test="priceA != null">price_a = #{priceA},</if>
+            <if test="secondHandPrice != null">second_hand_price = #{secondHandPrice},</if>
+            <if test="originalSupplyPrice != null">original_supply_price = #{originalSupplyPrice},</if>
+            <if test="originalSupplyDiscount != null">original_supply_discount = #{originalSupplyDiscount},</if>
+            <if test="appliedSupplyPrice != null">applied_supply_price = #{appliedSupplyPrice},</if>
+            <if test="appliedSupplyDiscount != null">applied_supply_discount = #{appliedSupplyDiscount},</if>
+            <!--<if test="createBy != null and createBy != ''">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>-->
+            <if test="updateBy != null and updateBy != ''">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="delFlag != null">del_flag = #{delFlag},</if>
+            <if test="def1 != null and def1 != ''">def1 = #{def1},</if>
+            <if test="def2 != null and def2 != ''">def2 = #{def2},</if>
+            <if test="def3 != null and def3 != ''">def3 = #{def3},</if>
+            <if test="def4 != null and def4 != ''">def4 = #{def4},</if>
+            <if test="def5 != null and def5 != ''">def5 = #{def5},</if>
+            <if test="def6 != null and def6 != ''">def6 = #{def6},</if>
+            <if test="def7 != null and def7 != ''">def7 = #{def7},</if>
+            <if test="def8 != null and def8 != ''">def8 = #{def8},</if>
+            <if test="def9 != null and def9 != ''">def9 = #{def9},</if>
+            <if test="def10 != null and def10 != ''">def10 = #{def10},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <update id="deletePriceContractApplicationGrandsonById" parameterType="Long">
+        update price_contract_application_grandson
+        set del_flag = '1',
+        update_time = now()
+        where id = #{id}
+    </update>
+    <update id="updateBatchByMainIds">
+        update price_contract_application_grandson
+        set del_flag = '1',
+        update_time = now()
+        where main_id in
+        <foreach item="mainId" collection="mainIds" open="(" separator="," close=")">
+            #{mainId}
+        </foreach>
+    </update>
+
+    <delete id="deletePriceContractApplicationGrandsonByIds" parameterType="String">
+        update price_contract_application_grandson
+        set del_flag = '1',
+        update_time = now()
+        where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <delete id="deletePriceContractApplicationGrandsonBySonId">
+        UPDATE price_contract_application_grandson
+        SET del_flag = '1'
+        WHERE son_id = #{sonId}
+    </delete>
+
+    <delete id="deletePriceContractApplicationGrandsonByParentId">
+        UPDATE price_contract_application_grandson
+        SET del_flag = '1'
+        WHERE parent_id = #{parentId}
+    </delete>
+</mapper>

@@ -1,11 +1,13 @@
 package com.ruoyi.approval.flow.mapper;
 
 import com.ruoyi.approval.flow.domain.CostEstimationApprovalDetailsFlow;
+import com.ruoyi.approval.main.domain.CostEstimationApprovalMain;
 import com.ruoyi.approval.main.dto.ApprovalRequestDto;
 import com.ruoyi.common.annotation.DataScope;
 import com.ruoyi.common.annotation.DataSource;
 import com.ruoyi.common.core.domain.BaseEntity;
 import com.ruoyi.common.enums.DataSourceType;
+import org.apache.ibatis.annotations.Param;
 
 import java.util.List;
 import java.util.Map;
@@ -83,4 +85,18 @@ public interface CostEstimationApprovalDetailsFlowMapper
     CostEstimationApprovalDetailsFlow selectDetailsFlow(CostEstimationApprovalDetailsFlow flow);
 
     int updateStatus(CostEstimationApprovalDetailsFlow flow);
+
+    int updateStatusByDetailIdAndLoginName(CostEstimationApprovalDetailsFlow flow);
+
+    CostEstimationApprovalDetailsFlow selectFlowByDetailIdAndLoginName(@Param("approvalDetailsId") String approvalDetailsId,
+                                                                       @Param("loginName") String loginName);
+
+    /**
+     * 批量更新填报状态
+     * @param flowList 需要更新的流程列表
+     * @return 更新结果
+     */
+    int batchUpdateFillStatusByDetailIdAndLoginName(List<CostEstimationApprovalDetailsFlow> flowList);
+
+    List<CostEstimationApprovalDetailsFlow> selectList();
 }

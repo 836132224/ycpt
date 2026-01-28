@@ -1,0 +1,323 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.pricecontractson.mapper.PriceContractApplicationSonMapper">
+    
+    <resultMap type="PriceContractApplicationSon" id="PriceContractApplicationSonResult">
+        <result property="id"    column="id"    />
+        <result property="contractApplicationMainId"    column="contract_application_main_id"    />
+        <result property="businessScenario"    column="business_scenario"    />
+        <result property="customerCode"    column="customer_code"    />
+        <result property="customerName"    column="customer_name"    />
+        <result property="terminalSalesChannel"    column="terminal_sales_channel"    />
+        <result property="originalSupplyPrice"    column="original_supply_price"    />
+        <result property="originalSupplyDiscount"    column="original_supply_discount"    />
+        <result property="appliedSupplyPrice"    column="applied_supply_price"    />
+        <result property="appliedSupplyDiscount"    column="applied_supply_discount"    />
+        <result property="incentiveType"    column="incentive_type"    />
+        <result property="incentiveRatio"    column="incentive_ratio"    />
+        <result property="rebateMethod"    column="rebate_method"    />
+        <result property="rebateGoodsRatio"    column="rebate_goods_ratio"    />
+        <result property="annualRebateRate"    column="annual_rebate_rate"    />
+        <result property="rebateCashAmount"    column="rebate_cash_amount"    />
+        <result property="appliedTerminalPolicy"    column="applied_terminal_policy"    />
+        <result property="supplyFloorPrice"    column="supply_floor_price"    />
+        <result property="supplyFloorDiscountRate"    column="supply_floor_discount_rate"    />
+        <result property="distributorGrossMarginGuarantee"    column="distributor_gross_margin_guarantee"    />
+        <result property="channelPartnerGrossMarginGuarantee"    column="channel_partner_gross_margin_guarantee"    />
+        <result property="minPriceForGmg"    column="min_price_for_gmg"    />
+        <result property="appliedDailyRetailPrice"    column="applied_daily_retail_price"    />
+        <result property="appliedDailyMechanism"    column="applied_daily_mechanism"    />
+        <result property="appliedPromoRetailPrice"    column="applied_promo_retail_price"    />
+        <result property="appliedPromoMechanism"    column="applied_promo_mechanism"    />
+        <result property="effectiveStartTime"    column="effective_start_time"    />
+        <result property="effectiveEndTime"    column="effective_end_time"    />
+        <result property="remarks"    column="remarks"    />
+        <result property="priceAEvaluation"    column="price_a_evaluation"    />
+        <result property="secondHandPriceSum"    column="second_hand_price_sum"    />
+        <result property="secondHandPriceEvaluation"    column="second_hand_price_evaluation"    />
+        <result property="grossMargin"    column="gross_margin"    />
+        <result property="grossMarginEvaluation"    column="gross_margin_evaluation"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="delFlag"    column="del_flag"    />
+        <result property="def1"    column="def1"    />
+        <result property="def2"    column="def2"    />
+        <result property="def3"    column="def3"    />
+        <result property="def4"    column="def4"    />
+        <result property="def5"    column="def5"    />
+        <result property="def6"    column="def6"    />
+        <result property="def7"    column="def7"    />
+        <result property="def8"    column="def8"    />
+        <result property="def9"    column="def9"    />
+        <result property="def10"    column="def10"    />
+    </resultMap>
+
+    <sql id="selectPriceContractApplicationSonVo">
+        select id, contract_application_main_id, business_scenario, customer_code, customer_name,
+        terminal_sales_channel, original_supply_price, original_supply_discount, applied_supply_price,
+        applied_supply_discount, incentive_type, incentive_ratio, rebate_method, rebate_goods_ratio,
+        annual_rebate_rate,rebate_cash_amount, applied_terminal_policy, supply_floor_price, supply_floor_discount_rate,
+        distributor_gross_margin_guarantee, channel_partner_gross_margin_guarantee, min_price_for_gmg,
+        applied_daily_retail_price, applied_daily_mechanism, applied_promo_retail_price, applied_promo_mechanism,
+        effective_start_time, effective_end_time, remarks, price_a_evaluation, second_hand_price_sum,
+        second_hand_price_evaluation, gross_margin, gross_margin_evaluation, create_by, create_time, update_by,
+        update_time, del_flag, def1, def2, def3, def4, def5, def6, def7, def8, def9, def10
+        from price_contract_application_son price_contract_application_son
+    </sql>
+
+    <select id="selectPriceContractApplicationSonList" parameterType="PriceContractApplicationSon" resultMap="PriceContractApplicationSonResult">
+        <include refid="selectPriceContractApplicationSonVo"/>
+        <where>
+            and del_flag = '0'
+            <if test="contractApplicationMainId != null "> and contract_application_main_id = #{contractApplicationMainId}</if>
+            <if test="businessScenario != null  and businessScenario != ''"> and business_scenario = #{businessScenario}</if>
+            <if test="customerCode != null  and customerCode != ''"> and customer_code = #{customerCode}</if>
+            <if test="customerName != null  and customerName != ''"> and customer_name like concat('%', #{customerName}, '%')</if>
+            <if test="terminalSalesChannel != null  and terminalSalesChannel != ''"> and terminal_sales_channel = #{terminalSalesChannel}</if>
+            <if test="originalSupplyPrice != null "> and original_supply_price = #{originalSupplyPrice}</if>
+            <if test="originalSupplyDiscount != null "> and original_supply_discount = #{originalSupplyDiscount}</if>
+            <if test="appliedSupplyPrice != null "> and applied_supply_price = #{appliedSupplyPrice}</if>
+            <if test="appliedSupplyDiscount != null "> and applied_supply_discount = #{appliedSupplyDiscount}</if>
+            <if test="incentiveType != null  and incentiveType != ''"> and incentive_type = #{incentiveType}</if>
+            <if test="incentiveRatio != null "> and incentive_ratio = #{incentiveRatio}</if>
+            <if test="rebateMethod != null  and rebateMethod != ''"> and rebate_method = #{rebateMethod}</if>
+            <if test="rebateGoodsRatio != null "> and rebate_goods_ratio = #{rebateGoodsRatio}</if>
+            <if test="annualRebateRate != null "> and annual_rebate_rate = #{annualRebateRate}</if>
+            <if test="rebateCashAmount != null "> and rebate_cash_amount = #{rebateCashAmount}</if>
+            <if test="appliedTerminalPolicy != null  and appliedTerminalPolicy != ''"> and applied_terminal_policy = #{appliedTerminalPolicy}</if>
+            <if test="supplyFloorPrice != null "> and supply_floor_price = #{supplyFloorPrice}</if>
+            <if test="supplyFloorDiscountRate != null "> and supply_floor_discount_rate = #{supplyFloorDiscountRate}</if>
+            <if test="distributorGrossMarginGuarantee != null "> and distributor_gross_margin_guarantee = #{distributorGrossMarginGuarantee}</if>
+            <if test="channelPartnerGrossMarginGuarantee != null "> and channel_partner_gross_margin_guarantee = #{channelPartnerGrossMarginGuarantee}</if>
+            <if test="minPriceForGmg != null "> and min_price_for_gmg = #{minPriceForGmg}</if>
+            <if test="appliedDailyRetailPrice != null "> and applied_daily_retail_price = #{appliedDailyRetailPrice}</if>
+            <if test="appliedDailyMechanism != null  and appliedDailyMechanism != ''"> and applied_daily_mechanism = #{appliedDailyMechanism}</if>
+            <if test="appliedPromoRetailPrice != null "> and applied_promo_retail_price = #{appliedPromoRetailPrice}</if>
+            <if test="appliedPromoMechanism != null  and appliedPromoMechanism != ''"> and applied_promo_mechanism = #{appliedPromoMechanism}</if>
+            <if test="effectiveStartTime != null "> and effective_start_time = #{effectiveStartTime}</if>
+            <if test="effectiveEndTime != null "> and effective_end_time = #{effectiveEndTime}</if>
+            <if test="remarks != null  and remarks != ''"> and remarks = #{remarks}</if>
+            <if test="priceAEvaluation != null  and priceAEvaluation != ''"> and price_a_evaluation = #{priceAEvaluation}</if>
+            <if test="secondHandPriceSum != null  and secondHandPriceSum != ''"> and second_hand_price_sum = #{secondHandPriceSum}</if>
+            <if test="secondHandPriceEvaluation != null  and secondHandPriceEvaluation != ''"> and second_hand_price_evaluation = #{secondHandPriceEvaluation}</if>
+            <if test="grossMargin != null "> and gross_margin = #{grossMargin}</if>
+            <if test="grossMarginEvaluation != null  and grossMarginEvaluation != ''"> and gross_margin_evaluation = #{grossMarginEvaluation}</if>
+            <if test="def1 != null  and def1 != ''"> and def1 = #{def1}</if>
+            <if test="def2 != null  and def2 != ''"> and def2 = #{def2}</if>
+            <if test="def3 != null  and def3 != ''"> and def3 = #{def3}</if>
+            <if test="def4 != null  and def4 != ''"> and def4 = #{def4}</if>
+            <if test="def5 != null  and def5 != ''"> and def5 = #{def5}</if>
+            <if test="def6 != null  and def6 != ''"> and def6 = #{def6}</if>
+            <if test="def7 != null  and def7 != ''"> and def7 = #{def7}</if>
+            <if test="def8 != null  and def8 != ''"> and def8 = #{def8}</if>
+            <if test="def9 != null  and def9 != ''"> and def9 = #{def9}</if>
+            <if test="def10 != null  and def10 != ''"> and def10 = #{def10}</if>
+
+            <!--实体字段数据范围过滤-->
+            ${params.entityDataScope}
+        </where>
+    </select>
+    
+    <select id="selectPriceContractApplicationSonById" parameterType="Long" resultMap="PriceContractApplicationSonResult">
+        <include refid="selectPriceContractApplicationSonVo"/>
+        where id = #{id}
+        and del_flag = '0'
+    </select>
+    <select id="selectByMainId" resultMap="PriceContractApplicationSonResult">
+        <include refid="selectPriceContractApplicationSonVo"/>
+        where contract_application_main_id = #{contractApplicationMainId}
+        and del_flag = '0'
+    </select>
+
+    <insert id="insertPriceContractApplicationSon" parameterType="PriceContractApplicationSon">
+        insert into price_contract_application_son
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="id != null">id,</if>
+            <if test="contractApplicationMainId != null">contract_application_main_id,</if>
+            <if test="businessScenario != null">business_scenario,</if>
+            <if test="customerCode != null">customer_code,</if>
+            <if test="customerName != null">customer_name,</if>
+            <if test="terminalSalesChannel != null">terminal_sales_channel,</if>
+            <if test="originalSupplyPrice != null">original_supply_price,</if>
+            <if test="originalSupplyDiscount != null">original_supply_discount,</if>
+            <if test="appliedSupplyPrice != null">applied_supply_price,</if>
+            <if test="appliedSupplyDiscount != null">applied_supply_discount,</if>
+            <if test="incentiveType != null">incentive_type,</if>
+            <if test="incentiveRatio != null">incentive_ratio,</if>
+            <if test="rebateMethod != null">rebate_method,</if>
+            <if test="rebateGoodsRatio != null">rebate_goods_ratio,</if>
+            <if test="annualRebateRate != null">annual_rebate_rate,</if>
+            <if test="rebateCashAmount != null">rebate_cash_amount,</if>
+            <if test="appliedTerminalPolicy != null">applied_terminal_policy,</if>
+            <if test="supplyFloorPrice != null">supply_floor_price,</if>
+            <if test="supplyFloorDiscountRate != null">supply_floor_discount_rate,</if>
+            <if test="distributorGrossMarginGuarantee != null">distributor_gross_margin_guarantee,</if>
+            <if test="channelPartnerGrossMarginGuarantee != null">channel_partner_gross_margin_guarantee,</if>
+            <if test="minPriceForGmg != null">min_price_for_gmg,</if>
+            <if test="appliedDailyRetailPrice != null">applied_daily_retail_price,</if>
+            <if test="appliedDailyMechanism != null">applied_daily_mechanism,</if>
+            <if test="appliedPromoRetailPrice != null">applied_promo_retail_price,</if>
+            <if test="appliedPromoMechanism != null">applied_promo_mechanism,</if>
+            <if test="effectiveStartTime != null">effective_start_time,</if>
+            <if test="effectiveEndTime != null">effective_end_time,</if>
+            <if test="remarks != null">remarks,</if>
+            <if test="priceAEvaluation != null">price_a_evaluation,</if>
+            <if test="secondHandPriceSum != null">second_hand_price_sum,</if>
+            <if test="secondHandPriceEvaluation != null">second_hand_price_evaluation,</if>
+            <if test="grossMargin != null">gross_margin,</if>
+            <if test="grossMarginEvaluation != null">gross_margin_evaluation,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="delFlag != null">del_flag,</if>
+            <if test="def1 != null">def1,</if>
+            <if test="def2 != null">def2,</if>
+            <if test="def3 != null">def3,</if>
+            <if test="def4 != null">def4,</if>
+            <if test="def5 != null">def5,</if>
+            <if test="def6 != null">def6,</if>
+            <if test="def7 != null">def7,</if>
+            <if test="def8 != null">def8,</if>
+            <if test="def9 != null">def9,</if>
+            <if test="def10 != null">def10,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="id != null">#{id},</if>
+            <if test="contractApplicationMainId != null">#{contractApplicationMainId},</if>
+            <if test="businessScenario != null">#{businessScenario},</if>
+            <if test="customerCode != null">#{customerCode},</if>
+            <if test="customerName != null">#{customerName},</if>
+            <if test="terminalSalesChannel != null">#{terminalSalesChannel},</if>
+            <if test="originalSupplyPrice != null">#{originalSupplyPrice},</if>
+            <if test="originalSupplyDiscount != null">#{originalSupplyDiscount},</if>
+            <if test="appliedSupplyPrice != null">#{appliedSupplyPrice},</if>
+            <if test="appliedSupplyDiscount != null">#{appliedSupplyDiscount},</if>
+            <if test="incentiveType != null">#{incentiveType},</if>
+            <if test="incentiveRatio != null">#{incentiveRatio},</if>
+            <if test="rebateMethod != null">#{rebateMethod},</if>
+            <if test="rebateGoodsRatio != null">#{rebateGoodsRatio},</if>
+            <if test="annualRebateRate != null">#{annualRebateRate},</if>
+            <if test="rebateCashAmount != null">#{rebateCashAmount},</if>
+            <if test="appliedTerminalPolicy != null">#{appliedTerminalPolicy},</if>
+            <if test="supplyFloorPrice != null">#{supplyFloorPrice},</if>
+            <if test="supplyFloorDiscountRate != null">#{supplyFloorDiscountRate},</if>
+            <if test="distributorGrossMarginGuarantee != null">#{distributorGrossMarginGuarantee},</if>
+            <if test="channelPartnerGrossMarginGuarantee != null">#{channelPartnerGrossMarginGuarantee},</if>
+            <if test="minPriceForGmg != null">#{minPriceForGmg},</if>
+            <if test="appliedDailyRetailPrice != null">#{appliedDailyRetailPrice},</if>
+            <if test="appliedDailyMechanism != null">#{appliedDailyMechanism},</if>
+            <if test="appliedPromoRetailPrice != null">#{appliedPromoRetailPrice},</if>
+            <if test="appliedPromoMechanism != null">#{appliedPromoMechanism},</if>
+            <if test="effectiveStartTime != null">#{effectiveStartTime},</if>
+            <if test="effectiveEndTime != null">#{effectiveEndTime},</if>
+            <if test="remarks != null">#{remarks},</if>
+            <if test="priceAEvaluation != null">#{priceAEvaluation},</if>
+            <if test="secondHandPriceSum != null">#{secondHandPriceSum},</if>
+            <if test="secondHandPriceEvaluation != null">#{secondHandPriceEvaluation},</if>
+            <if test="grossMargin != null">#{grossMargin},</if>
+            <if test="grossMarginEvaluation != null">#{grossMarginEvaluation},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="delFlag != null">#{delFlag},</if>
+            <if test="def1 != null">#{def1},</if>
+            <if test="def2 != null">#{def2},</if>
+            <if test="def3 != null">#{def3},</if>
+            <if test="def4 != null">#{def4},</if>
+            <if test="def5 != null">#{def5},</if>
+            <if test="def6 != null">#{def6},</if>
+            <if test="def7 != null">#{def7},</if>
+            <if test="def8 != null">#{def8},</if>
+            <if test="def9 != null">#{def9},</if>
+            <if test="def10 != null">#{def10},</if>
+         </trim>
+    </insert>
+
+    <update id="updatePriceContractApplicationSon" parameterType="PriceContractApplicationSon">
+        update price_contract_application_son
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="contractApplicationMainId != null">contract_application_main_id = #{contractApplicationMainId},</if>
+            <if test="businessScenario != null">business_scenario = #{businessScenario},</if>
+            <if test="customerCode != null">customer_code = #{customerCode},</if>
+            <if test="customerName != null">customer_name = #{customerName},</if>
+            <if test="terminalSalesChannel != null">terminal_sales_channel = #{terminalSalesChannel},</if>
+            <if test="originalSupplyPrice != null">original_supply_price = #{originalSupplyPrice},</if>
+            <if test="originalSupplyDiscount != null">original_supply_discount = #{originalSupplyDiscount},</if>
+            <if test="appliedSupplyPrice != null">applied_supply_price = #{appliedSupplyPrice},</if>
+            <if test="appliedSupplyDiscount != null">applied_supply_discount = #{appliedSupplyDiscount},</if>
+            <if test="incentiveType != null">incentive_type = #{incentiveType},</if>
+            <if test="incentiveRatio != null">incentive_ratio = #{incentiveRatio},</if>
+            <if test="rebateMethod != null">rebate_method = #{rebateMethod},</if>
+            <if test="rebateGoodsRatio != null">rebate_goods_ratio = #{rebateGoodsRatio},</if>
+            <if test="annualRebateRate != null">annual_rebate_rate = #{annualRebateRate},</if>
+            <if test="rebateCashAmount != null">rebate_cash_amount = #{rebateCashAmount},</if>
+            <if test="appliedTerminalPolicy != null">applied_terminal_policy = #{appliedTerminalPolicy},</if>
+            <if test="supplyFloorPrice != null">supply_floor_price = #{supplyFloorPrice},</if>
+            <if test="supplyFloorDiscountRate != null">supply_floor_discount_rate = #{supplyFloorDiscountRate},</if>
+            <if test="distributorGrossMarginGuarantee != null">distributor_gross_margin_guarantee = #{distributorGrossMarginGuarantee},</if>
+            <if test="channelPartnerGrossMarginGuarantee != null">channel_partner_gross_margin_guarantee = #{channelPartnerGrossMarginGuarantee},</if>
+            <if test="minPriceForGmg != null">min_price_for_gmg = #{minPriceForGmg},</if>
+            <if test="appliedDailyRetailPrice != null">applied_daily_retail_price = #{appliedDailyRetailPrice},</if>
+            <if test="appliedDailyMechanism != null">applied_daily_mechanism = #{appliedDailyMechanism},</if>
+            <if test="appliedPromoRetailPrice != null">applied_promo_retail_price = #{appliedPromoRetailPrice},</if>
+            <if test="appliedPromoMechanism != null">applied_promo_mechanism = #{appliedPromoMechanism},</if>
+            <if test="effectiveStartTime != null">effective_start_time = #{effectiveStartTime},</if>
+            <if test="effectiveEndTime != null">effective_end_time = #{effectiveEndTime},</if>
+            <if test="remarks != null">remarks = #{remarks},</if>
+            <if test="priceAEvaluation != null">price_a_evaluation = #{priceAEvaluation},</if>
+            <if test="secondHandPriceSum != null">second_hand_price_sum = #{secondHandPriceSum},</if>
+            <if test="secondHandPriceEvaluation != null">second_hand_price_evaluation = #{secondHandPriceEvaluation},</if>
+            <if test="grossMargin != null">gross_margin = #{grossMargin},</if>
+            <if test="grossMarginEvaluation != null">gross_margin_evaluation = #{grossMarginEvaluation},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <!--<if test="createTime != null">create_time = #{createTime},</if>-->
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="delFlag != null">del_flag = #{delFlag},</if>
+            <if test="def1 != null">def1 = #{def1},</if>
+            <if test="def2 != null">def2 = #{def2},</if>
+            <if test="def3 != null">def3 = #{def3},</if>
+            <if test="def4 != null">def4 = #{def4},</if>
+            <if test="def5 != null">def5 = #{def5},</if>
+            <if test="def6 != null">def6 = #{def6},</if>
+            <if test="def7 != null">def7 = #{def7},</if>
+            <if test="def8 != null">def8 = #{def8},</if>
+            <if test="def9 != null">def9 = #{def9},</if>
+            <if test="def10 != null">def10 = #{def10},</if>
+        </trim>
+        where id = #{id}
+    </update>
+    <update id="updateBatch">
+       update price_contract_application_son
+       set del_flag = '1',
+       update_time = now()
+       where contract_application_main_id in
+       <foreach item="contractApplicationMainId" collection="contractApplicationMainIds" separator="," open="(" close=")">
+           #{contractApplicationMainId}
+       </foreach>
+    </update>
+
+    <delete id="deletePriceContractApplicationSonById" parameterType="Long">
+        update price_contract_application_son
+        set del_flag = '1',
+        update_time = now()
+        where id = #{id}
+    </delete>
+
+    <delete id="deletePriceContractApplicationSonByIds" parameterType="String">
+        update price_contract_application_son
+        set del_flag = '1',
+        update_time = now()
+        where
+        id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

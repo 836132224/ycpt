@@ -41,4 +41,13 @@ public interface CostEstimationApprovalInstanceDetailMapper {
     CostEstimationApprovalTimeline selectTimeLineDetail(@Param("instanceCode") String instanceCode,
                                                         @Param("taskId") Long taskId);
 
+    List<CostEstimationApprovalTask> selectTaskList(String instanceCode);
+
+    /**
+     * 查询待审批任务
+     * @param openId
+     * @return
+     */
+    List<CostEstimationApprovalTask> selectApprovalTask(@Param("openId") String openId,
+                                                        @Param("instanceCode") String instanceCode);
 }

@@ -151,6 +151,17 @@ public class PriceMechanismActivity extends BaseEntity {
     @Excel(name = "单支核算")
     private String singlePriceStatus;
 
+    @Excel(name = "单支核算状态")
+    private String single1PriceStatus;
+
+    public String getSingle1PriceStatus() {
+        return single1PriceStatus;
+    }
+
+    public void setSingle1PriceStatus(String single1PriceStatus) {
+        this.single1PriceStatus = single1PriceStatus;
+    }
+
     public String getSecondHandStatus() {
         return secondHandStatus;
     }

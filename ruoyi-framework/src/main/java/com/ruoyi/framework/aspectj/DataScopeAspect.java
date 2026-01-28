@@ -94,7 +94,7 @@ public class DataScopeAspect
 
             for (SysRole sysRole : sysRoleList) {
                 String roleKey = sysRole.getRoleKey();
-                pmcaiwuStr += roleKey;
+                pmcaiwuStr += ","+roleKey;
             }
             Object params1 = joinPoint.getArgs()[0];
             if (StringUtils.isNotNull(params1) && params1 instanceof BaseEntity) {
@@ -109,7 +109,7 @@ public class DataScopeAspect
             if (StringUtils.isNotNull(currentUser) && !currentUser.isAdmin())
             {
                 String permission = StringUtils.defaultIfEmpty(controllerDataScope.permission(), PermissionContextHolder.getContext());
-                 dataScopeFilter(joinPoint, currentUser, controllerDataScope.deptAlias(), controllerDataScope.userAlias(), controllerDataScope.dataSourceAlias(),controllerDataScope.conditions(),permission);
+                dataScopeFilter(joinPoint, currentUser, controllerDataScope.deptAlias(), controllerDataScope.userAlias(), controllerDataScope.dataSourceAlias(),controllerDataScope.conditions(),permission);
             } else {
 
                 // 解析数据源别名
@@ -150,18 +150,20 @@ public class DataScopeAspect
         StringBuilder sqlString = new StringBuilder();
         List<String> conditions = new ArrayList<>();
         List<String> scopeCustomIds = collectCustomScopeRoleIds(user, permission);
+        boolean shouldBreak = false;
+
 
         for (SysRole role : user.getRoles())
         {
             if (shouldSkipRole(role, conditions, permission)) {
                 continue;
             }
-
             String dataScope = role.getDataScope();
-
             switch (dataScope) {
                 case DATA_SCOPE_ALL:
                     sqlString = new StringBuilder();
+                    // 设置标志位为true，用于跳出for循环
+                    shouldBreak = true;
                     break;
                 case DATA_SCOPE_CUSTOM:
                     handleCustomScope(deptAlias, dataSourceAlias, isSlave, sqlString, scopeCustomIds, role);
@@ -178,8 +180,13 @@ public class DataScopeAspect
                 default:
                     break;
             }
-
             conditions.add(dataScope);
+            // 在switch后检查标志位并跳出for循环
+            if (shouldBreak) {
+                break;
+            }
+
+
         }
         applyDataScopeCondition(user,userAlias,isSlave,joinPoint, deptAlias,paramConditions, sqlString, conditions, dataSourceAlias);
     }
@@ -213,8 +220,8 @@ public class DataScopeAspect
 
     private static boolean shouldSkipRole(SysRole role, List<String> conditions, String permission) {
         return conditions.contains(role.getDataScope())
-            || StringUtils.equals(role.getStatus(), UserConstants.ROLE_DISABLE)
-            || !StringUtils.containsAny(role.getPermissions(), Convert.toStrArray(permission));
+            || StringUtils.equals(role.getStatus(), UserConstants.ROLE_DISABLE);
+            //|| !StringUtils.containsAny(role.getPermissions(), Convert.toStrArray(permission));
     }
 
     private static void handleCustomScope(String deptAlias, String dataSourceAlias, boolean isSlave,

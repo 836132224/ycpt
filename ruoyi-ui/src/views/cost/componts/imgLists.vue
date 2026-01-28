@@ -1,6 +1,6 @@
 <template>
   <div>
-    <div class="imglist">
+    <div class="imglist" v-loading="loading">
       <div v-for="(picture, index) in fileListFamat" :key="index" class="imgbox">
         <el-image style="width: 146px;height: 146px;border-radius: 10px;" :src="picture.filePath" fit="cover"
           v-if="isImageFile(picture)" @click="handlePictureCardPreview(picture, index)">
@@ -44,18 +44,24 @@ const fileIcons = {
 const isImageFile = (picture) => {
   return picture?.fileType?.startsWith('image/')
 }
+const loading = ref(false)
 watch(() => fileList.value, async (newVal, oldVal) => {
   if (!newVal) {
     fileListFamat.value = [];
     return;
   }
+  loading.value = true
   const mappedItems = await Promise.all(
     newVal.map(async item => ({
       ...item,
       filePath: await proxy.createBlobUrl(item.filePath)
     }))
-  );
-  fileListFamat.value = mappedItems;
+  ).finally(() => {
+    loading.value = false
+  })
+  if (mappedItems.length > 0) {
+    fileListFamat.value = mappedItems;
+  }
 }, { deep: true, immediate: true })
 
 const getFileIcon = (fileType) => {
@@ -95,6 +101,7 @@ onUnmounted(() => {
 .imglist {
   display: flex;
   flex-wrap: wrap;
+  min-height: 20vh;
 }
 
 .imgbox {

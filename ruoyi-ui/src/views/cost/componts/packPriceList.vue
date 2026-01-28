@@ -2,7 +2,13 @@
   <div>
     <el-dialog v-model="packPriceList.open" :title="packPriceList.title" width="80%" :before-close="handleClose"
       append-to-body draggable destroy-on-close :close-on-click-modal="false">
-      <div style="max-height: 60vh; overflow-y: auto;overflow-x: hidden;">
+      <p v-hasPermi="['cost:packprice:submit', 'cost:packprice:sure']">
+        <span style="font-weight: 600;color: #ff4b4b;text-align: right; background: #fef3b7;padding:3px 10px;">
+          内外包材成本上限
+          {{ (Number(packPriceList.info?.packagingValue || 0).toFixed(2)) }} 元
+        </span>
+      </p>
+      <div style="max-height: 60vh;min-height: 20vh; overflow-y: auto;overflow-x: hidden;">
         <el-row :gutter="20">
           <el-col :span="1.5" v-if="packPriceList.title?.includes('新增')">
             <el-button @click="handleAddQuote" type="primary" icon="Plus"
@@ -11,6 +17,10 @@
           <el-col :span="1.5" v-if="packPriceList.title?.includes('新增')">
             <el-button @click="handleExportQuote" type="primary" icon="Plus"
               v-hasPermi="['cost:packprice:submit']">导入报价</el-button>
+          </el-col>
+          <el-col :span="1.5" v-if="packPriceList.title?.includes('新增')">
+            <el-button @click="handleCopyQuote" type="primary" icon="Plus"
+              v-hasPermi="['cost:packprice:submit']">复用上次报价</el-button>
           </el-col>
         </el-row>
         <p style="font-weight: 600;text-align: right;" v-if="packPriceList.title?.includes('新增')">
@@ -36,7 +46,7 @@
             <el-row :gutter="20">
               <el-col :span="packPriceList.title?.includes('新增') ? 24 : 20">
                 <el-table v-loading="loading" :data="quotationValue.value"
-                  @selection-change="rows => handleSelectionChange(rows, key)" row-key="id">
+                  @selection-change="rows => handleSelectionChange(rows, key)" row-key="id" border>
                   <el-table-column type="selection" width="55" v-if="packPriceList.title?.includes('查看')" />
                   <el-table-column :label="item.label" align="center" :prop="item.prop" v-for="item in columnList"
                     :key="item.prop" show-overflow-tooltip>
@@ -97,6 +107,7 @@ const emit = defineEmits(['selection-change', 'update', 'delete', 'addQuote', 'e
 const packPriceList = defineModel('packPriceList', { type: Object, default: () => ({ title: '', visible: false }) });
 const apiName = defineModel('apiName', { type: Function, default: () => { } });
 const queryMaxApi = defineModel('queryMaxApi', { type: Function, default: () => { } });
+console.log(packPriceList.value, 'info');
 
 const loading = ref(false)
 const quotationList = ref({})
@@ -135,6 +146,8 @@ const columnList = ref([
   // { label: '备注', prop: 'remark', show: true }
 ])
 watch(() => [apiName.value, packPriceList.value, queryMaxApi.value], ([newApi, newQuery, newQueryMaxApi], oldVal) => {
+  console.log(packPriceList.value);
+
   if (newApi && newQuery.id) {
     queryParams.value.approvalDetailsId = newQuery?.id
     quotationList.value = {
@@ -342,6 +355,20 @@ function changeCode (val, index) {
   quotationList.value[queryKey.value].value[index].materialName = null
   quotationList.value[queryKey.value].value[index].specs = null
   quotationList.value[queryKey.value].value[index].def3 = null
+}
+async function handleCopyQuote () {
+  const { data } = await apiName.value({ approvalDetailsId: queryParams.value.approvalDetailsId, def1: currKey.value })
+  const combinedArray = quotationList.value[queryKey.value].value.concat(data[currKey.value]);
+  const seen = new Map();
+  const result = [];
+  for (const item of combinedArray) {
+    const key = `${item.quotePrice}_${item.materialCode}`;
+    if (!seen.has(key)) {
+      seen.set(key, true);
+      result.push(item);
+    }
+  }
+  quotationList.value[queryKey.value].value = result
 }
 getBipDWList()
 </script>

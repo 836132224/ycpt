@@ -101,6 +101,9 @@
         <el-form-item label="A价控价" prop="aPriceControl">
           <el-input v-model="form.aPriceControl" placeholder="请输入A价控价" clearable />
         </el-form-item>
+        <el-form-item label="单支控价" prop="def1">
+          <el-input v-model="form.def1" placeholder="请输入单支控价" clearable />
+        </el-form-item>
         <el-form-item label="二手控价" prop="promotionPriceControl">
           <el-input v-model="form.promotionPriceControl" placeholder="请输入二手控价" clearable />
         </el-form-item>
@@ -184,6 +187,10 @@ const data = reactive({
       { required: true, message: "A价控价不能为空", trigger: "blur" },
       { validator: validateRoi, trigger: 'blur', message: '请输入数字且小数保留两位' }
     ],
+    def1: [
+      { required: true, message: "单支控价不能为空", trigger: "blur" },
+      { validator: validateRoi, trigger: 'blur', message: '请输入数字且小数保留两位' }
+    ],
     promotionPriceControl: [
       { required: true, message: "大促等级控价不能为空", trigger: "blur" },
       { validator: validateRoi, trigger: 'blur', message: '请输入数字且小数保留两位' }
@@ -207,6 +214,7 @@ const tableProps = ref([
   { props: 'promotionLevelName', label: '大促等级', formatter: (v) => v },
   { props: 'materialInventorySpec', label: '包装规格', formatter: (v) => v },
   { props: 'aPriceControl', label: 'A价控价', formatter: (v) => v },
+  { props: 'def1', label: '单支控价', width: 130, formatter: (v) => v },
   { props: 'promotionPriceControl', label: '二手控价', width: 130, formatter: (v) => v },
   { props: 'supeHeadPriceControl', label: '超头单支控价', formatter: (v) => v },
   { props: 'notSupeHeadPriceControl', label: '非超头单支控价', formatter: (v) => v },
@@ -257,6 +265,7 @@ function reset () {
     promotionPriceControl: 0,
     supeHeadPriceControl: 0,
     notSupeHeadPriceControl: 0,
+    def1: 0,
   };
   proxy.resetForm("pricecontrolruleRef");
 }

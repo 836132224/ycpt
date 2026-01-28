@@ -95,24 +95,48 @@ public class SqlCaptureInterceptor implements Interceptor {
     public static Map<String, String> extractDictTableAliases(String sql,String priceCalculationDataSourceName) {
         priceCalculationDataSourceName = priceCalculationDataSourceName.replace(".", "\\.") + "(?:\\s*)sys_dict_data";
         Map<String, String> aliasMap = new HashMap<>();
-        // 新增更灵活的正则表达式，匹配不同格式的JOIN条件
-        String regex = "(?i)(?:LEFT\\s+JOIN|JOIN|RIGHT\\s+JOIN|INNER\\s+JOIN)" +
-                "\\s+" + priceCalculationDataSourceName + "\\s+" +
-                "(\\w+)\\s+on\\s+" + // 别名捕获组1
-                "\\w+\\.dict_value\\s*=\\s*\\w+\\.([a-zA-Z0-9_]+_key)" + // 匹配 dict_value = xxx_key
-                "\\s+and\\s+" +
-                "\\w+\\.dict_type\\s*=\\s*['\"]([^'\"]+)['\"]"; // dict_type 捕获组3
 
-        // 使用正则表达式匹配
+        // 修复后的正则表达式，去除了错误的悬空元字符
+        String regex = "(?i)(?:LEFT\\s+JOIN|JOIN|RIGHT\\s+JOIN|INNER\\s+JOIN)" +
+                "\\s+" + priceCalculationDataSourceName +
+                "\\s+(\\w+)" +  // 捕获表别名
+                "(?:\\s+ON|\\s+on)" +  // ON关键字
+                "\\s*(?:[^']*dict_value\\s*=\\s*[^\\s]+\\s+and\\s+)?[^']*dict_type\\s*=\\s*['\"]([^'\"]+)['\"]";  // 匹配dict_value和dict_type
+
         Pattern pattern = Pattern.compile(regex, Pattern.CASE_INSENSITIVE | Pattern.DOTALL);
         Matcher matcher = pattern.matcher(sql);
 
         while (matcher.find()) {
-            String alias = matcher.group(1);       // 表别名，例如 sys_dict_data2
-            String keyField = matcher.group(2);   // 键字段名，例如 promotion_level_key
-            String dictType = matcher.group(3);    // dict_type 值，例如 'promotion_level'
-            aliasMap.put(dictType, alias);
+            String alias = matcher.group(1);       // 表别名，例如 sys_dict_data1
+            String dictType = matcher.group(2);    // dict_type 值，例如 'price_contract_channel'
+
+            // 确保别名和类型都不为空
+            if (alias != null && !alias.trim().isEmpty() && dictType != null && !dictType.trim().isEmpty()) {
+                aliasMap.put(dictType, alias);
+            }
         }
+
+        // 如果上面的正则没有匹配到，尝试使用更简单的正则表达式来捕获基本模式
+        if (aliasMap.isEmpty()) {
+            String simpleRegex = "(?i)(?:LEFT\\s+JOIN|JOIN|RIGHT\\s+JOIN|INNER\\s+JOIN)" +
+                    "\\s+" + priceCalculationDataSourceName +
+                    "\\s+(\\w+)" +  // 捕获表别名
+                    "(?:\\s+ON|\\s+on)" +  // ON关键字
+                    "[^']*dict_type\\s*=\\s*['\"]([^'\"]+)['\"]";  // dict_type 值
+
+            Pattern simplePattern = Pattern.compile(simpleRegex, Pattern.CASE_INSENSITIVE | Pattern.DOTALL);
+            Matcher simpleMatcher = simplePattern.matcher(sql);
+
+            while (simpleMatcher.find()) {
+                String alias = simpleMatcher.group(1);
+                String dictType = simpleMatcher.group(2);
+
+                if (alias != null && !alias.trim().isEmpty() && dictType != null && !dictType.trim().isEmpty()) {
+                    aliasMap.put(dictType, alias);
+                }
+            }
+        }
+
         return aliasMap;
     }
 
@@ -219,7 +243,15 @@ public class SqlCaptureInterceptor implements Interceptor {
 
             switch (replaceOperator) {
                 case "in":
-                    builder.append(replaceOperator).append(" ('").append(fieldValue).append("')");
+                    String[] values = fieldValue.split(",");
+                    builder.append(replaceOperator).append(" (");
+                    for (int i = 0; i < values.length; i++) {
+                        if (i > 0) {
+                            builder.append(",");
+                        }
+                        builder.append("'").append(values[i].trim()).append("'");
+                    }
+                    builder.append(")");
                     break;
                 case "like":
                     builder.append("like '%").append(fieldValue).append("%'");
@@ -246,7 +278,16 @@ public class SqlCaptureInterceptor implements Interceptor {
             builder.append(" ").append(logic).append(" ").append(priceCalculationDataSourceName).append(tableAlias).append(".dict_value ");
             switch (replaceOperator) {
                 case "in":
-                    builder.append(replaceOperator).append("('").append(fieldValue).append("')");
+                    // builder.append(replaceOperator).append("('").append(fieldValue).append("')");
+                    String[] values = fieldValue.split(",");
+                    builder.append(replaceOperator).append(" (");
+                    for (int i = 0; i < values.length; i++) {
+                        if (i > 0) {
+                            builder.append(",");
+                        }
+                        builder.append("'").append(values[i].trim()).append("'");
+                    }
+                    builder.append(")");
                     break;
                 case "like":
                     builder.append("like '%").append(fieldValue).append("%'");

@@ -29,9 +29,11 @@
     <calculationTable v-model:queryParams="queryParams" v-model:apiName="apiNameTable"
       @selection-change="handleSelectionChange" ref="tableRef" @submission="handleReportOpen">
       <template #productColumn="{ innerRow, outerRow }">
-        <el-button link type="primary" @click="handleAddQuote(innerRow)"
-          v-if="outerRow.approvalStatus == 0 && (innerRow.def3 ? JSON.parse(innerRow.def3).approvalStatus != 1 : false)"
-          v-hasPermi="['cost:flow:edit']">确认配方</el-button>
+        <div v-if="outerRow.def2 == 1">
+          <el-button link type="primary" @click="handleAddQuote(innerRow)"
+            v-if="outerRow.approvalStatus == 0 && (innerRow.def3 ? JSON.parse(innerRow.def3).approvalStatus != 1 : false)"
+            v-hasPermi="['cost:flow:edit']">确认配方</el-button>
+        </div>
       </template>
       <template #productItem>
         <el-table-column label="配方维护员" align="center" fixed="right">
@@ -63,8 +65,8 @@
       </el-row>
       <div>请确认BIP系统的产品BOM是否可用于成本计算</div>
       <el-radio-group v-model="packPriceList.hasSure" class="ml-4">
-        <el-radio label="0" size="large">是</el-radio>
-        <el-radio label="1" size="large">否</el-radio>
+        <el-radio value="0" size="large">是</el-radio>
+        <el-radio value="1" size="large">否</el-radio>
       </el-radio-group>
       <el-input v-model="packPriceList.reason" :rows="2" type="textarea" placeholder="请输入原因"
         v-if="packPriceList.hasSure == 1" />
@@ -91,7 +93,7 @@
   </div>
 </template>
 
-<script setup name="Inpackprice">
+<script setup name="Formula">
 import { listMain, } from "@/api/cost/calculation/main.js";
 import { updateCostFlow, approvePass } from "@/api/cost/index.js";
 import calculationTable from "../componts/calculationTable.vue";
@@ -131,11 +133,21 @@ const queryParams = ref({
   remark: null,
   approvalStatus: '0,1,2,4'
 });
-
+const route = useRoute();
+watch(() => route.query.approvalNo, (newVal, oldVal) => {
+  console.log(route, route.query.approvalNo, 'watch');
+  if (newVal) {
+    queryParams.value.pageNum = 1;
+    queryParams.value.approvalNo = newVal;
+    queryParams.value.params.approvalNode = '1'
+    tableRef.value?.getList();
+  }
+  handleQuery()
+}, { deep: true, immediate: true })
 /** 搜索按钮操作 */
 function handleQuery () {
   queryParams.value.pageNum = 1;
-  tableRef.value.getList();
+  tableRef.value?.getList();
 }
 
 /** 重置按钮操作 */

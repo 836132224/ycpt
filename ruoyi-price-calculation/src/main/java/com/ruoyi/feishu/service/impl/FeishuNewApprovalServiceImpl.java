@@ -99,6 +99,76 @@ public class FeishuNewApprovalServiceImpl implements FeishuNewApprovalService {
         }
     }
 
+    @Override
+    public AjaxResult subscribeXxApproval() {
+        String approvalCode = feishuConfig.getApprovalCodeNewCB();
+        // 1. 获取token
+        String token = getTenantAccessToken();
+        if (StringUtils.isEmpty(token)) {
+            return AjaxResult.error("获取飞书token失败");
+        }
+
+        // 2. 设置请求头和URL
+        String url = "https://open.feishu.cn/open-apis/approval/v4/approvals/" + approvalCode + "/subscribe";
+
+        // 3. 构建请求头
+        HttpHeaders headers = new HttpHeaders();
+        headers.set("Authorization", "Bearer " + token);
+        headers.setContentType(MediaType.APPLICATION_JSON);
+
+        // 4. 发送请求（空body用HttpEntity包装）
+        HttpEntity<String> requestEntity = new HttpEntity<>("{}", headers);
+        ResponseEntity<String> responseEntity = restTemplate.postForEntity(url, requestEntity, String.class);
+
+        // 5. 处理响应
+        String responseBody = responseEntity.getBody();
+        if (responseBody.contains("\"code\":0")) {
+            log.info("审批订阅成功 | approvalCode: {}", approvalCode);
+            return AjaxResult.success("订阅成功");
+        } else {
+            log.error("审批订阅失败 | approvalCode: {}, response: {}", approvalCode, responseBody);
+            return AjaxResult.error("订阅失败: " + responseBody);
+        }
+    }
+
+    @Override
+    public AjaxResult unXxsubscribeApproval() {
+        String token = getTenantAccessToken();
+        String approvalCodeXX = feishuConfig.getApprovalCodeXX();
+        if (StringUtils.isEmpty(token)) {
+            return AjaxResult.error("获取飞书token失败");
+        }
+
+        String url = "https://open.feishu.cn/open-apis/approval/v4/approvals/" + approvalCodeXX + "/unsubscribe";
+
+        HttpHeaders headers = new HttpHeaders();
+        headers.set("Authorization", "Bearer " + token);
+        headers.setContentType(MediaType.APPLICATION_JSON);
+
+        HttpEntity<String> requestEntity = new HttpEntity<>("{}", headers);
+
+        try {
+            ResponseEntity<String> responseEntity = restTemplate.exchange(
+                    url,
+                    HttpMethod.POST,
+                    requestEntity,
+                    String.class
+            );
+
+            if (responseEntity.getStatusCode().is2xxSuccessful() &&
+                    responseEntity.getBody().contains("\"code\":0")) {
+                log.info("取消订阅成功 | approvalCode: {}", approvalCodeXX);
+                return AjaxResult.success("取消订阅成功");
+            } else {
+                log.error("取消订阅失败 | approvalCode: {}, response: {}", approvalCodeXX, responseEntity.getBody());
+                return AjaxResult.error("取消订阅失败: " + responseEntity.getBody());
+            }
+        } catch (Exception e) {
+            log.error("取消订阅请求异常 | approvalCode: {}", approvalCodeXX, e);
+            return AjaxResult.error("取消订阅请求异常: " + e.getMessage());
+        }
+    }
+
     /**
      * 获取tenant_access_token（企业自建应用）
      */

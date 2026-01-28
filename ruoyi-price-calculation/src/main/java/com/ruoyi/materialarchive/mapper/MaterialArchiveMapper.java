@@ -1,12 +1,12 @@
 package com.ruoyi.materialarchive.mapper;
 
-import java.math.BigDecimal;
-import java.util.List;
-
 import com.ruoyi.common.annotation.DataSource;
 import com.ruoyi.common.enums.DataSourceType;
 import com.ruoyi.materialarchive.domain.MaterialArchive;
 import io.lettuce.core.dynamic.annotation.Param;
+
+import java.math.BigDecimal;
+import java.util.List;
 
 /**
  * 物料档案Mapper接口
@@ -85,6 +85,8 @@ public interface MaterialArchiveMapper
      * @return
      */
     List<MaterialArchive> selectAll(String inventoryCode);
+
+    List<MaterialArchive> selectAllByCode(String inventoryCode);
 
     /**
      * 查询旺店通所有物料档案信息

@@ -14,3 +14,11 @@ export function getUserApprovalInfo() {
     method: 'get'
   })
 }
+
+//approval/main/getIndexDetail
+export function getIndexDetail() {
+  return request({
+    url: '/approval/main/getIndexDetail',
+    method: 'get'
+  })
+}

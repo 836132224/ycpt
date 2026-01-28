@@ -50,29 +50,19 @@
           v-hasPermi="['approval:main:add2']">二次测算</el-button>
       </el-col>
     </el-row>
-    <productTable @selection-change="handleSelectionChange" ref="productTableRef" v-model:queryParams="queryParams"
-      @handleUpdate="handleUpdate" @delete="handleDelete" v-model:apiName="apiName">
+    <productTable @selection-change="handleSelectionChange" ref="productTableRef" @handleUpdate="handleUpdate"
+      @delete="handleDelete" @handleCopy="handleCopy" v-model:apiName="apiName">
     </productTable>
-    <el-dialog :title="title" v-model="open" width="90%" append-to-body draggable destroy-on-close>
-      <el-form ref="productRef" :model="form" :rules="rules" label-width="100px"
-        style="max-height: 70vh;overflow-y: auto;overflow-x: hidden;">
-        <addProductVue v-model:form="form" v-model:title="title"></addProductVue>
-      </el-form>
-      <template #footer>
-        <div class="dialog-footer">
-          <el-button type="primary" @click="submitForm" :loading="submitLoad">确 定</el-button>
-          <el-button @click="cancel">取 消</el-button>
-        </div>
-      </template>
-    </el-dialog>
   </div>
 </template>
 
 <script setup name="Product">
 import productTable from "../componts/productTable.vue";
-import addProductVue from "../componts/addProduct.vue";
 import { getProduct, delProduct, addProduct, updateProduct, addApprovalDetails, listProduct } from "@/api/cost/product";
-
+import { watch, watchEffect } from "vue";
+import { id } from "element-plus/es/locales.mjs";
+const route = useRoute();
+const router = useRouter();
 const { proxy } = getCurrentInstance();
 const { scene, subject } = proxy.useDict('scene', 'subject');
 
@@ -122,7 +112,6 @@ const validateVal = (rule, value, callback) => {
     callback()
   }
 }
-
 const rules = ref({
   createTime: [
     { required: true, message: "创建时间不能为空", trigger: "blur" }
@@ -130,9 +119,9 @@ const rules = ref({
   // productCode: [
   //   { required: true, message: "产品编码不能为空", trigger: "blur" }
   // ],
-  productShotName: [
-    { required: true, message: "产品简称不能为空", trigger: "blur" }
-  ],
+  // productShotName: [
+  //   { required: true, message: "产品简称不能为空", trigger: "blur" }
+  // ],
   productName: [
     { required: true, message: "产品名称不能为空", trigger: "blur" }
   ],
@@ -159,6 +148,9 @@ const rules = ref({
   ],
   costEstimationProductFileList: [
     { required: true, message: "包装结构图不能为空", trigger: "change" }
+  ],
+  scene: [
+    { required: true, message: "测算场景不能为空", trigger: "change" }
   ]
 })
 const data = reactive({
@@ -217,11 +209,15 @@ function reset () {
   };
   proxy.resetForm("productRef");
 }
-
+watch(() => route.path, (newPath, oldPath) => {
+  if (newPath) {
+    productTableRef.value?.getProductList();
+  }
+}, { immediate: true, deep: true })
 /** 搜索按钮操作 */
 function handleQuery () {
   queryParams.value.pageNum = 1;
-  productTableRef.value.getProductList();
+  productTableRef.value.getQueryParams(queryParams.value)
 }
 
 /** 重置按钮操作 */
@@ -247,20 +243,32 @@ function handleSelectionChange (selection) {
 
 /** 新增按钮操作 */
 function handleAdd () {
-  reset();
-  open.value = true;
-  title.value = "添加产品基本信息";
+  // reset();
+  // open.value = true;
+  // title.value = "添加产品基本信息";
+  router.push({
+    path: '/cost/addResolve',
+    query: {
+      type: 'addproduct'
+    }
+  })
 }
 
 /** 修改按钮操作 */
 function handleUpdate (row) {
-  reset();
-  const _id = row.id || ids.value
-  getProduct(_id).then(response => {
-    form.value = response.data;
-    open.value = true;
-    title.value = "修改产品基本信息";
-  });
+  // const _id = row.id || ids.value
+  // getProduct(_id).then(response => {
+  //   form.value = response.data;
+  //   // open.value = true;
+  //   // title.value = "修改产品基本信息";
+  // });
+  router.push({
+    path: '/cost/addResolve',
+    query: {
+      type: 'editproduct',
+      id: row.id
+    }
+  })
 }
 
 /** 提交按钮 */
@@ -288,7 +296,30 @@ function submitForm () {
     }
   });
 }
-
+function handleCopy (row) {
+  // reset();
+  // getProduct(row.id).then(response => {
+  //   form.value = response.data;
+  //   form.value.createTime = null
+  //   form.value.updateTime = null
+  //   form.value.updateBy = null
+  //   form.value.id = null
+  //   form.value.createBy = null
+  //   form.value.specs = null
+  //   form.value.msrp = null
+  //   form.value.msrpRange = null
+  //   form.value.costEstimationProductFileList = []
+  //   open.value = true;
+  //   title.value = "添加产品基本信息";
+  // });
+  router.push({
+    path: '/cost/addResolve',
+    query: {
+      type: 'copyproduct',
+      id: row.id
+    }
+  })
+}
 /** 删除按钮操作 */
 function handleDelete (row) {
   const isDel = ids.value.some(res => res.approveStatus == 1)

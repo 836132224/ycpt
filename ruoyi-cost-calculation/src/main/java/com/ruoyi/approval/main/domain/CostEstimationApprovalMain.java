@@ -2,6 +2,7 @@ package com.ruoyi.approval.main.domain;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.ruoyi.approval.detail.domain.CostEstimationApprovalDetails;
+import com.ruoyi.approval.flow.domain.CostEstimationApprovalDetailsFlow;
 import com.ruoyi.approval.instances.dto.InstanceNode;
 import com.ruoyi.product.domain.CostEstimationProduct;
 import org.apache.commons.lang3.builder.ToStringBuilder;
@@ -72,11 +73,85 @@ public class CostEstimationApprovalMain extends BaseEntity
     @Excel(name = "预留字段5")
     private String def5;
 
+    private String approvalCode;
+
+    private String flag;
+
+    private String nickName;
+
+    private String productName;
+
+    //审批类型（0-通过，1-拒绝）
+    private String type;
+
+    private String detailId;
+
+    public String getDetailId() {
+        return detailId;
+    }
+
+    public void setDetailId(String detailId) {
+        this.detailId = detailId;
+    }
+
+    public String getType() {
+        return type;
+    }
+
+    public void setType(String type) {
+        this.type = type;
+    }
+
+
+    private String openIds;
+
+    public String getProductName() {
+        return productName;
+    }
+
+    public void setProductName(String productName) {
+        this.productName = productName;
+    }
+
+    public String getNickName() {
+        return nickName;
+    }
+
+    public void setNickName(String nickName) {
+        this.nickName = nickName;
+    }
+
+    public String getApprovalCode() {
+        return approvalCode;
+    }
+
+    public void setApprovalCode(String approvalCode) {
+        this.approvalCode = approvalCode;
+    }
+
+    public String getFlag() {
+        return flag;
+    }
+
+    public void setFlag(String flag) {
+        this.flag = flag;
+    }
+
     private List<CostEstimationApprovalDetails>  costEstimationApprovalDetailsList;
 
     private List<CostEstimationProduct> costEstimationProductList;
 
+    private List<CostEstimationApprovalDetailsFlow> flowList;
+
     private List<InstanceNode> instanceDetails;
+
+    public List<CostEstimationApprovalDetailsFlow> getFlowList() {
+        return flowList;
+    }
+
+    public void setFlowList(List<CostEstimationApprovalDetailsFlow> flowList) {
+        this.flowList = flowList;
+    }
 
     public List<InstanceNode> getInstanceDetails() {
         return instanceDetails;
@@ -230,6 +305,15 @@ public class CostEstimationApprovalMain extends BaseEntity
     public String getDef5() 
     {
         return def5;
+    }
+
+
+    public String getOpenIds() {
+        return openIds;
+    }
+
+    public void setOpenIds(String openIds) {
+        this.openIds = openIds;
     }
 
     @Override

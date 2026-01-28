@@ -144,6 +144,7 @@
         type AS  type
         FROM cost_estimation_approval_task
         WHERE instance_code = #{instanceCode} and node_id = #{nodeId}
+        limit 1
     </select>
 
     <select id="findByInstance" resultType="com.ruoyi.approval.instances.domain.CostEstimationApprovalInstanceDetail">
@@ -182,6 +183,34 @@
         workhorse_node as workhorseNode
         from cost_estimation_approval_nodes
         where leader = #{leader}
+    </select>
+    <select id="selectTaskList" resultType="com.ruoyi.approval.instances.domain.CostEstimationApprovalTask">
+        SELECT
+        instance_code AS instanceCode,
+        task_id AS taskId,
+        node_id AS nodeId,
+        node_name AS nodeName,
+        open_id AS openId,
+        start_time AS startTime,
+        end_time  AS endTime,
+        status AS  status,
+        type AS  type
+        FROM cost_estimation_approval_task
+        WHERE instance_code = #{instanceCode}
+    </select>
+    <select id="selectApprovalTask" resultType="com.ruoyi.approval.instances.domain.CostEstimationApprovalTask">
+        SELECT
+        instance_code AS instanceCode,
+        task_id AS taskId,
+        node_id AS nodeId,
+        node_name AS nodeName,
+        open_id AS openId,
+        start_time AS startTime,
+        end_time  AS endTime,
+        status AS  status,
+        type AS  type
+        FROM cost_estimation_approval_task
+        WHERE instance_code = #{instanceCode} and open_id = #{openId} and status = 'PENDING'
     </select>
 
 </mapper>

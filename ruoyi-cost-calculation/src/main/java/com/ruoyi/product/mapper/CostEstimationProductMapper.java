@@ -5,6 +5,7 @@ import com.ruoyi.common.annotation.DataSource;
 import com.ruoyi.common.enums.DataSourceType;
 import com.ruoyi.product.domain.CostEstimationProduct;
 import com.ruoyi.product.domain.CostEstimationProductFile;
+import org.apache.ibatis.annotations.Param;
 
 import java.util.List;
 import java.util.Map;
@@ -122,4 +123,30 @@ public interface CostEstimationProductMapper
      * @return 结果
      */
     public int deleteCostEstimationProductFileByProductId(Long id);
+
+    /**
+     * 获取包材分摊比例列表
+     * @param flag
+     * @return
+     */
+    List<String> getbc(String flag);
+
+    /**
+     * 获取工数分摊比例列表
+     * @param flag
+     * @return
+     */
+    List<String> getgs(String flag);
+
+    /**
+     * 获取费用分摊列表
+     * @param flag
+     * @return
+     */
+    List<String> getFy(String flag);
+
+
+
+    List<CostEstimationProduct> selectCostEstimationProductsByIds(@Param("productIds") List<Long> productIds);
+
 }

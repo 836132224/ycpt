@@ -13,8 +13,8 @@
           </el-form-item>
         </el-col>
         <el-col :xs="24" :sm="24" :md="12" :lg="8" :xl="6">
-          <el-form-item label="需求场景" prop="scene" style="width: 100%;">
-            <el-input v-model="queryParams.scene" placeholder="请输入需求场景" clearable @keyup.enter="handleQuery" />
+          <el-form-item label="测算场景" prop="scene" style="width: 100%;">
+            <el-input v-model="queryParams.scene" placeholder="请输入测算场景" clearable @keyup.enter="handleQuery" />
           </el-form-item>
         </el-col> -->
         <el-col :xs="24" :sm="24" :md="12" :lg="8" :xl="6">
@@ -29,9 +29,11 @@
     <calculationTable v-model:queryParams="queryParams" v-model:apiName="apiNameTable"
       @selection-change="handleSelectionChange" ref="tableRef" @submission="handleReportOpen">
       <template #productColumn="{ innerRow, outerRow }">
-        <el-button link type="primary" @click="handleAddQuote(innerRow)"
-          v-if="outerRow.approvalStatus != 3 && outerRow.approvalStatus != 2 && JSON.parse(innerRow.def3).approvalStatus != 1"
-          v-hasPermi="['cost:flow:edit']">工时上报</el-button>
+        <div v-if="outerRow.def2 == 1">
+          <el-button link type="primary" @click="handleAddQuote(innerRow)"
+            v-if="outerRow.approvalStatus != 3 && outerRow.approvalStatus != 2 && innerRow.def3 && JSON.parse(innerRow.def3).approvalStatus != 1"
+            v-hasPermi="['cost:flow:edit']">工时上报</el-button>
+        </div>
       </template>
       <template #productItem>
         <el-table-column label="工时上报员" align="center" fixed="right">
@@ -57,8 +59,8 @@
         <el-col :span="12">计量单位&nbsp;&nbsp;&nbsp;&nbsp;{{ packPriceList.baseUnit }}</el-col>
       </el-row>
       <el-radio-group v-model="packPriceList.hasSure" class="ml-4">
-        <el-radio label="0" size="large">是</el-radio>
-        <el-radio label="1" size="large">否</el-radio>
+        <el-radio value="0" size="large">是</el-radio>
+        <el-radio value="1" size="large">否</el-radio>
       </el-radio-group>
       <template #footer>
         <span class="dialog-footer">
@@ -83,7 +85,7 @@
   </div>
 </template>
 
-<script setup name="Inpackprice">
+<script setup name="ProductionHours">
 import { listMain, } from "@/api/cost/calculation/main.js";
 import { updateCostFlow, approvePass } from "@/api/cost/index.js";
 import calculationTable from "../componts/calculationTable.vue";
@@ -125,10 +127,21 @@ const queryParams = ref({
   approvalStatus: '0,1,2,4'
 });
 
+const route = useRoute();
+watch(() => route.query.approvalNo, (newVal, oldVal) => {
+  console.log(route, route.query.approvalNo, 'watch');
+  if (newVal) {
+    queryParams.value.pageNum = 1;
+    queryParams.value.approvalNo = newVal;
+    queryParams.value.params.approvalNode = '4'
+    tableRef.value?.getList();
+  }
+  handleQuery()
+}, { deep: true, immediate: true })
 /** 搜索按钮操作 */
 function handleQuery () {
   queryParams.value.pageNum = 1;
-  tableRef.value.getList();
+  tableRef.value?.getList();
 }
 
 /** 重置按钮操作 */

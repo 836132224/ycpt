@@ -13,8 +13,8 @@
           </el-form-item>
         </el-col>
         <el-col :xs="24" :sm="24" :md="12" :lg="8" :xl="6">
-          <el-form-item label="需求场景" prop="scene" style="width: 100%;">
-            <el-input v-model="queryParams.scene" placeholder="请输入需求场景" clearable @keyup.enter="handleQuery" />
+          <el-form-item label="测算场景" prop="scene" style="width: 100%;">
+            <el-input v-model="queryParams.scene" placeholder="请输入测算场景" clearable @keyup.enter="handleQuery" />
           </el-form-item>
         </el-col>
         <el-col :xs="24" :sm="24" :md="12" :lg="8" :xl="6">
@@ -29,26 +29,61 @@
     <calculationTable v-model:queryParams="queryParams" v-model:apiName="apiNameTable"
       @selection-change="handleSelectionChange" ref="tableRef" v-model:isApproval="isApproval">
       <template #productColumn="{ innerRow, outerRow }">
-        <el-button link type="primary" @click="handleAddQuote(innerRow)"
-          v-if="outerRow.approvalStatus != 3 && !innerRow.def5">新增测算</el-button>
-        <el-button link type="primary" @click="handleEditQuote(innerRow)"
-          v-if="outerRow.approvalStatus != 3 && innerRow.def5 && outerRow.def4 != 2">编辑测算</el-button>
+        <div v-if="outerRow.def2 == 1">
+          <el-button link type="primary" @click="handleAddQuote(innerRow)"
+            v-if="outerRow.approvalStatus != 3 && !innerRow.def5">新增测算</el-button>
+          <el-button link type="primary" @click="handleEditQuote(innerRow)"
+            v-if="outerRow.approvalStatus != 3 && innerRow.def5 && outerRow.def4 != 2">编辑测算</el-button>
+        </div>
       </template>
       <template #tableColumn="{ outerRow }">
-        <el-popconfirm title="是否确认提交？" @confirm="handleSubmit(outerRow)">
-          <template #reference>
-            <el-button link type="primary" v-if="outerRow.approvalStatus != 3 && outerRow.def4 != 2"
-              v-hasPermi="['cost:calculation:submit']">提交</el-button>
-          </template>
-        </el-popconfirm>
-        <el-popconfirm title="是否确认退回？" @confirm="handleRecall(outerRow)">
-          <template #reference>
-            <el-button link type="primary" v-if="outerRow.def4 == 2"
-              v-hasPermi="['cost:calculation:recall']">退回</el-button>
-          </template>
-        </el-popconfirm>
+        <div v-if="outerRow.def2 == 1">
+          <el-popconfirm title="是否确认提交？" @confirm="handleSubmit(outerRow)">
+            <template #reference>
+              <el-button link type="primary" v-if="outerRow.approvalStatus != 3 && outerRow.def4 != 2"
+                v-hasPermi="['cost:calculation:submit']">提交</el-button>
+            </template>
+          </el-popconfirm>
+          <el-popconfirm title="是否确认退回？" @confirm="handleRecall(outerRow)">
+            <template #reference>
+              <el-button link type="primary" v-if="outerRow.def4 == 2"
+                v-hasPermi="['cost:calculation:recall']">退回</el-button>
+            </template>
+          </el-popconfirm>
+        </div>
       </template>
       <template #productItem>
+        <el-table-column label="原材料成本占比" align="center" width="120">
+          <template #default="innerScope">
+            {{ (Number(innerScope.row.expenseRatio * 100)?.toFixed(2)) }}%
+          </template>
+        </el-table-column>
+        <el-table-column label="包材成本占比" align="center" width="120">
+          <template #default="innerScope">
+            {{ (Number(innerScope.row.packagingRatio * 100)?.toFixed(2)) }}%
+          </template>
+        </el-table-column>
+        <el-table-column label="工费成本占比" align="center" width="120">
+          <template #default="innerScope">
+            {{ (Number(innerScope.row.laborRatio * 100)?.toFixed(2)) }}%
+          </template>
+        </el-table-column>
+
+        <el-table-column label="原材料成本上限" align="center" width="120">
+          <template #default="innerScope">
+            {{ (Number(innerScope.row.expenseValue)?.toFixed(2)) || '0.00' }}
+          </template>
+        </el-table-column>
+        <el-table-column label="包材成本上限" align="center" width="120">
+          <template #default="innerScope">
+            {{ (Number(innerScope.row.packagingValue)?.toFixed(2)) || '0.00' }}
+          </template>
+        </el-table-column>
+        <el-table-column label="工费成本上限" align="center" width="120">
+          <template #default="innerScope">
+            {{ (Number(innerScope.row.laborValue)?.toFixed(2)) || '0.00' }}
+          </template>
+        </el-table-column>
         <el-table-column label="原料成本" align="center" width="120">
           <template #default="innerScope">
             {{ innerScope.row.def5 ? JSON.parse(innerScope.row.def5).rawMaterialCost : '' }}
@@ -108,17 +143,17 @@
             {{ innerScope.row.def5 ? (JSON.parse(innerScope.row.def5).manufacturingPer).toFixed(1) + '%' : '' }}
           </template>
         </el-table-column>
-        <el-table-column label="原料占零售价比例" align="center" width="120">
+        <el-table-column label="原料占零售价比例" align="center" width="150">
           <template #default="innerScope">
             {{ innerScope.row.def5 ? (JSON.parse(innerScope.row.def5).rawMaterialPricePer).toFixed(1) + '%' : '' }}
           </template>
         </el-table-column>
-        <el-table-column label="包材占零售价比例" align="center" width="120">
+        <el-table-column label="包材占零售价比例" align="center" width="150">
           <template #default="innerScope">
             {{ innerScope.row.def5 ? (JSON.parse(innerScope.row.def5).packMaterialPricePer).toFixed(1) + '%' : '' }}
           </template>
         </el-table-column>
-        <el-table-column label="直接材料占零售价比例" align="center" width="120">
+        <el-table-column label="直接材料占零售价比例" align="center" width="160">
           <template #default="innerScope">
             <div :style="{ color: fixNanhai(innerScope.row.def5) }">
               {{ innerScope.row.def5 ? (JSON.parse(innerScope.row.def5).directLaborPricePer).toFixed(1) + '%' : '' }}
@@ -137,6 +172,8 @@
 </template>
 
 <script setup name="Resultprice">
+import { useRoute } from 'vue-router'
+import { getCurrentInstance, reactive, ref, toRefs, watch } from "vue";
 import { listMain, updateMain } from "@/api/cost/calculation/main.js";
 import { addResultprice, updateResultprice } from "@/api/cost/resultprice";
 import { kjSubmit } from "@/api/cost/index";
@@ -144,7 +181,7 @@ import calculationTable from "../componts/calculationTable.vue";
 import addPrice from "./itemvue.vue";
 const { proxy } = getCurrentInstance();
 
-
+const route = useRoute()
 const open = ref(false);
 const loading = ref(true);
 const showSearch = ref(true);
@@ -190,12 +227,20 @@ const data = reactive({
 });
 
 const { queryParams, form, rules } = toRefs(data);
-
+watch(() => route.query.approvalNo, (newVal, oldVal) => {
+  console.log(route, route.query.approvalNo, 'watch');
+  if (newVal) {
+    queryParams.value.pageNum = 1;
+    queryParams.value.approvalNo = newVal;
+    tableRef.value?.getList();
+  }
+  handleQuery()
+}, { deep: true, immediate: true })
 
 /** 搜索按钮操作 */
 function handleQuery () {
   queryParams.value.pageNum = 1;
-  tableRef.value.getList();
+  tableRef.value?.getList();
 }
 
 /** 重置按钮操作 */

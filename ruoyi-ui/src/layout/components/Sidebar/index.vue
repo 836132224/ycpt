@@ -34,18 +34,18 @@ const isCollapse = computed(() => !appStore.sidebar.opened);
 
 // 获取菜单背景色
 const getMenuBackground = computed(() => {
-  if (settingsStore.isDark) {
-    return 'var(--sidebar-bg)';
-  }
-  return sideTheme.value === 'theme-dark' ? variables.menuBg : variables.menuLightBg;
+  // if (settingsStore.isDark) {
+  return 'var(--sidebar-bg)';
+  // }
+  // return sideTheme.value === 'theme-dark' ? variables.menuBg : variables.menuLightBg;
 });
 
 // 获取菜单文字颜色
 const getMenuTextColor = computed(() => {
-  if (settingsStore.isDark) {
-    return 'var(--sidebar-text)';
-  }
-  return sideTheme.value === 'theme-dark' ? variables.menuText : variables.menuLightText;
+  // if (settingsStore.isDark) {
+  return 'var(--sidebar-text)';
+  // }
+  // return sideTheme.value === 'theme-dark' ? variables.menuText : variables.menuLightText;
 });
 
 const activeMenu = computed(() => {
@@ -90,5 +90,15 @@ const activeMenu = computed(() => {
       color: v-bind(getMenuTextColor);
     }
   }
+}
+
+::v-deep .el-scrollbar__view {
+  height: 100% !important;
+}
+
+::v-deep .el-menu-item,
+::v-deep .el-sub-menu__title {
+  height: 100%;
+  line-height: 6vh;
 }
 </style>

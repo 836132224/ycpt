@@ -33,11 +33,13 @@ const getStatus = (status) => {
 }
 const routerMpa = {
   "提交测算需求": '/cost/calculation',
+  "产品创新部总监审批": '/cost/apportion',
   "配方确认": '/cost/formula',
   "内包材报价": '/cost/inpackprice',
   "外包材确认": '/cost/outpackprice',
   "生产工时上报": '/cost/productionHours',
   "测算结果反馈": '/cost/resultprice',
+  "财务主管审批": '/cost/apportion',
 }
 function handleClick (step) {
   if (step.permissionPage == 0) {

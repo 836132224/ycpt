@@ -18,4 +18,10 @@ public interface FeishuNewApprovalService {
      * @return
      */
     public AjaxResult unsubscribeApproval(String approvalCode);
+
+    AjaxResult subscribeXxApproval();
+
+    AjaxResult unXxsubscribeApproval();
+
+
 }

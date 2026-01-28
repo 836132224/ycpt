@@ -49,8 +49,8 @@ spring:
                 allow:
                 url-pattern: /druid/*
                 # 控制台管理用户名和密码
-                login-username: ruoyi
-                login-password: 123456
+                login-username: jzsw
+                login-password: 17f58d05-f76e-11f0-bbb7-fefcfe2cbdb0
             filter:
                 stat:
                     enabled: true
@@ -139,9 +139,13 @@ app:
     appSecret: OnhtB20SMnTRFkiBjvE35cbo0Ku3behB
     approvalCode: 3679BEDB-F615-4998-A8A7-1CF22F1BBD01
     approvalCodeNew: 3D43E545-7892-4BF4-B9B3-A681F2EA83F4
+    approvalCodeNewCB: EF0F35CB-F074-4425-B00E-7A7E74832D3D
+    approvalCodeXX: 6F63C182-849E-402F-8F5D-DD53C7B61C01
     # 正式环境URL
     prod-url: https://yc.xajuzi.com/prod-api/cost/details/getInstance
     test-url: https://pricetest.xajuzi.com/prod-api/cost/details/getInstance
+    xxprod-url: https://yc.xajuzi.com/prod-api/cost/details/getInstanceData
+    xxtest-url: https://pricetest.xajuzi.com/prod-api/cost/details/getInstanceData
 
 # 数据源配置
 datasource:

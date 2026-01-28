@@ -3,6 +3,7 @@ package com.ruoyi.approval.main.service;
 import com.alibaba.fastjson2.JSONObject;
 import com.ruoyi.approval.flow.domain.CostEstimationApprovalDetailsFlow;
 import com.ruoyi.approval.instances.domain.CostEstimationApprovalInstanceDetail;
+import com.ruoyi.approval.instances.domain.CostEstimationApprovalTask;
 import com.ruoyi.approval.main.domain.CostEstimationApprovalMain;
 import com.ruoyi.approval.main.dto.ApprovalRequestDto;
 import com.ruoyi.approval.main.vo.ApprovalProcessVo;
@@ -63,6 +64,20 @@ public interface ICostEstimationApprovalMainService
     public int insertCostEstimationApprovalMain(CostEstimationApprovalMain costEstimationApprovalMain);
 
     /**
+     * 异步发送消息
+     */
+    public void sendRemindMessageAsync(String subject,String approvalNo);
+
+
+    /**
+     * 生成消息链接
+     * @param approvalNo
+     * @return
+     */
+    public String generateMsgUrl(String approvalNo);
+
+
+    /**
      * 定时发送推送消息
      */
     public void sendMsgByTime();
@@ -76,7 +91,7 @@ public interface ICostEstimationApprovalMainService
     public int updateCostEstimationApprovalMain(CostEstimationApprovalMain costEstimationApprovalMain);
 
 
-    public String generateFeishuOAuthUrl();
+    public String generateFeishuOAuthUrl(String approvalNo);
 
     int resetPackDef2(Map<String,Object> map);
     /**
@@ -105,13 +120,15 @@ public interface ICostEstimationApprovalMainService
     public void approveTask(@NotBlank String taskId, @NotBlank String operatorOpenId,
                             String approvalCode, String instanceCode );
 
+    public void rejectTask(@NotBlank String taskId, @NotBlank String operatorOpenId,
+                            String approvalCode, String instanceCode );
+
 
     ApprovalRequestDto selectApprovalParams(BaseEntity map);
 
     CostEstimationApprovalDetailsFlow approveTaskDetail(CostEstimationApprovalDetailsFlow costEstimationApprovalDetails);
 
     List<ApprovalProcessVo> getProcess(String instanceCode);
-    List<ApprovalProcessVo> getNewProcess(String instanceCode);
 
     int updateByInstanceCode(CostEstimationApprovalInstanceDetail instance);
 
@@ -123,4 +140,25 @@ public interface ICostEstimationApprovalMainService
 
     CostEstimationApprovalMain selectByInstanceCode(String instanceCode);
 
+    void sendMsgToKj(BaseEntity entity);
+
+    CostEstimationApprovalMain getApprovalDetail(String approvalNo);
+
+    CostEstimationApprovalTask yumiApproval(CostEstimationApprovalMain costEstimationApprovalMain);
+
+    CostEstimationApprovalTask zyxApproval(CostEstimationApprovalMain costEstimationApprovalMain);
+
+    int batchUpate(CostEstimationApprovalMain costEstimationApprovalMain);
+
+    void updateByApprovalId(CostEstimationApprovalMain costEstimationApprovalMain);
+
+    /**
+     * 获取首页数据
+     */
+    Map<String, Object> getIndexDetail();
+
+
+    List<ApprovalProcessVo> getNewProgress(String instanceCode);
+
+    String selectCostEstimationApprovalMainByApprovalNo(String approvalNo);
 }

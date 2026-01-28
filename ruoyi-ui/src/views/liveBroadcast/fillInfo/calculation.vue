@@ -1,6 +1,7 @@
 <template>
   <div>
-    <el-drawer v-model="activities.dialogVisible" :title="title" direction="rtl" :size="size" destroy-on-close>
+    <el-drawer v-model="activities.dialogVisible" :title="title" direction="rtl" :size="size" destroy-on-close
+      @close="handleClose">
       <div class="drawerBox">
         <div style="min-height: 60vh;margin-bottom: 20px;width: 100%;">
           <el-form ref="userRef" :model="activities" :rules="rules" label-width="110px">
@@ -118,6 +119,11 @@
                 </el-col>
                 <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="8">
                   <el-form-item label="单支核算">
+                    {{ item.single1PriceStatus }}
+                  </el-form-item>
+                </el-col>
+                <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="8">
+                  <el-form-item label="二手单支核算">
                     {{ item.singlePriceStatus }}
                   </el-form-item>
                 </el-col>
@@ -286,6 +292,7 @@ function handleView (item, index) {
     console.log(res.data);
   })
 }
+
 function handleSave (type) {
   proxy.$refs.userRef.validate(async valid => {
     activities.value.formData.mechanismType = route.meta.title == '达播' ? 0 : 1
@@ -333,9 +340,12 @@ function handleSave (type) {
                 tableItem.lowestFinalEvaluationResult = responseItem.lowestFinalEvaluationResult;
                 tableItem.def1 = responseItem.def1;
                 tableItem.def2 = responseItem.def2;
+                tableItem.def4 = responseItem.def4;
+                tableItem.def5 = responseItem.def5;
                 tableItem.secondHandStatus = responseItem.secondHandStatus;
                 tableItem.aPriceStatus = responseItem.aPriceStatus;
                 tableItem.singlePriceStatus = responseItem.singlePriceStatus;
+                tableItem.single1PriceStatus = responseItem.single1PriceStatus;
               }
             });
             proxy.$modal.msgSuccess("操作成功");
@@ -433,6 +443,11 @@ function handleSaveTime (type) {
       });
   }
 }
+
+function handleClose () {
+  isReport.value = 1
+}
+
 </script>
 
 <style scoped lang="scss">

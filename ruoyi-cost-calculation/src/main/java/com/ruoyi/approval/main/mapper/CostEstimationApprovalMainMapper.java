@@ -110,4 +110,23 @@ public interface CostEstimationApprovalMainMapper
 
     CostEstimationApprovalMain selectByInstanceCode(String approvalId);
 
+    void updateByApprovalId(CostEstimationApprovalMain costEstimationApprovalMain);
+
+    /**
+     * 获取成本测算已提交审批数
+     * @param username
+     * @return
+     */
+    int submitCount(String username);
+
+    /**
+     * 获取成本测算待审批数
+     * @param openId
+     * @return
+     */
+    List<CostEstimationApprovalMain> selectWaitingApproval(String openId);
+
+    int updateStatusByInstanceCode(CostEstimationApprovalMain costEstimationApprovalMain);
+
+    List<CostEstimationApprovalMain> selectAllData(String approvalCode);
 }

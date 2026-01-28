@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.bipcustomer.mapper.BipCustomerMapper">
+
+    <select id="selectByCustomerCode" resultType="java.util.Map">
+        select * from bip_db_warehouse.ods_bd_customer
+        <where>
+            <if test="customerName != null and customerName != ''">
+                and NAME like concat('%', #{customerName}, '%')
+            </if>
+        </where>
+    </select>
+    <select id="selectMaterList" resultType="java.util.Map">
+        select * from bip_db_warehouse.ods_bd_material
+        <where>
+            <if test="materialCode != null and materialCode != ''">
+                and CODE like concat('%', #{materialCode}, '%')
+            </if>
+        </where>
+    </select>
+
+
+</mapper>

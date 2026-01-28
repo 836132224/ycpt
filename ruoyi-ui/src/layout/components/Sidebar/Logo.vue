@@ -31,18 +31,18 @@ const sideTheme = computed(() => settingsStore.sideTheme);
 
 // 获取Logo背景色
 const getLogoBackground = computed(() => {
-  if (settingsStore.isDark) {
-    return 'var(--sidebar-bg)';
-  }
-  return sideTheme.value === 'theme-dark' ? variables.menuBg : variables.menuLightBg;
+  // if (settingsStore.isDark) {
+  return 'var(--sidebar-bg)';
+  // }
+  // return sideTheme.value === 'theme-dark' ? variables.menuBg : variables.menuLightBg;
 });
 
 // 获取Logo文字颜色
 const getLogoTextColor = computed(() => {
-  if (settingsStore.isDark) {
-    return 'var(--sidebar-text)';
-  }
-  return sideTheme.value === 'theme-dark' ? '#fff' : variables.menuLightText;
+  // if (settingsStore.isDark) {
+  return 'var(--sidebar-text)';
+  // }
+  // return sideTheme.value === 'theme-dark' ? '#fff' : variables.menuLightText;
 });
 </script>
 
