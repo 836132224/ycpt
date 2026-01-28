@@ -29,7 +29,7 @@
     <calculationTable v-model:queryParams="queryParams" v-model:apiName="apiNameTable"
       @selection-change="handleSelectionChange" ref="tableRef" @submission="handleReportOpen">
       <template #productColumn="{ innerRow, outerRow }">
-        <div v-if="outerRow.def2 == 1">
+        <div>
           <el-button link type="primary" @click="handleAddQuote(innerRow)"
             v-if="outerRow.approvalStatus != 3 && outerRow.approvalStatus != 2">新增报价</el-button>
           <el-button link type="primary" @click="handleViewQuote(innerRow)"
@@ -150,11 +150,21 @@ const data = reactive({
   },
 });
 const { queryParams } = toRefs(data);
-
+const route = useRoute();
+watch(() => route.query.approvalNo, (newVal, oldVal) => {
+  console.log(route, route.query.approvalNo, 'watch');
+  if (newVal) {
+    queryParams.value.pageNum = 1;
+    queryParams.value.approvalNo = newVal;
+    queryParams.value.params.approvalNode = '3'
+    tableRef.value?.getList();
+  }
+  handleQuery()
+}, { deep: true, immediate: true })
 /** 搜索按钮操作 */
 function handleQuery () {
   queryParams.value.pageNum = 1;
-  tableRef.value.getList();
+  tableRef.value?.getList();
 }
 
 /** 重置按钮操作 */
@@ -199,16 +209,23 @@ async function handleReportOpen (row, outerRow) {
 }
 async function handleReport (row, outerRow) {
   submitBtnLoad.value = true
-  await approvePass(info.value).finally(() => {
-    submitBtnLoad.value = false
-  })
-  const idList = outerRow.costEstimationProductList.map(res => JSON.parse(res.def3).id)
-  idList.forEach(async id => {
-    await resetPackDef2({ id })
-  })
-  proxy.$modal.msgSuccess("操作成功");
-  dialogVisible.value = false
-  await tableRef.value.getList();
+  await approvePass(info.value)
+    .then(async () => {
+      const idList = outerRow.costEstimationProductList.map(res => JSON.parse(res.def3).id)
+      idList.forEach(async id => {
+        await resetPackDef2({ id })
+      })
+      proxy.$modal.msgSuccess("操作成功");
+      dialogVisible.value = false
+      await tableRef.value.getList();
+    })
+    .catch((err) => {
+      console.log(err);
+    })
+    .finally(() => {
+      submitBtnLoad.value = false
+    })
+
 }
 function handleAddQuote (row) {
   packPriceList.value.open = true;

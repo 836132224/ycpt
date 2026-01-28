@@ -390,7 +390,6 @@ public class PriceContractApplicationMainController extends BaseController {
 
         // 3. 准备ID集合
         List<Long> mainIds = list.stream().map(PriceContractApplicationMain::getId).filter(Objects::nonNull).collect(Collectors.toList());
-
         // 4. 批量加载关联数据 (避免N+1，并行加载不相关的数据)
 
         // 4.1 审批任务信息 (非管理员)
@@ -526,7 +525,6 @@ public class PriceContractApplicationMainController extends BaseController {
         if (filteredSons.isEmpty()) {
             return Collections.emptyMap();
         }
-
         //获取所有的客户名称
         List<String> customerNames = filteredSons.stream()
                 .map(PriceContractApplicationSon::getCustomerName)
@@ -595,7 +593,6 @@ public class PriceContractApplicationMainController extends BaseController {
         List<PriceContractApplicationGrandson> filteredGrandsons = allGrandsons.stream()
                 .filter(g -> g.getSonId() != null && sonIds.contains(g.getSonId()))
                 .collect(Collectors.toList());
-
         // 分组：主商品和赠品
         Map<Long, List<PriceContractApplicationGrandson>> mainMap = new HashMap<>();
         Map<Long, List<PriceContractApplicationGrandson>> giftMap = new HashMap<>();
@@ -698,7 +695,6 @@ public class PriceContractApplicationMainController extends BaseController {
         SysUser sysUser = sysUserService.selectUserById(userId);
         String openId = sysUser.getFeishuUserId();
         boolean isAdmin = SecurityUtils.isAdmin(userId);
-
 
         //根据筛选条件查询其sonId
         List<Long> queryResult = priceContractApplicationGrandsonService.selectSonIdList(queryParam);
@@ -807,7 +803,7 @@ public class PriceContractApplicationMainController extends BaseController {
                 } else if (hasApproved) {
                     grandson.setMechainsmStatus("1"); // 通过状态
                 } else {
-                    grandson.setMechainsmStatus("0"); // 无审批记录或待审批状态
+                    grandson.setMechainsmStatus(""); // 无审批记录时显示为空值
                 }
 
             }
@@ -875,44 +871,140 @@ public class PriceContractApplicationMainController extends BaseController {
                 grandson.setDistributorGrossMarginGuaranteeOriginal(BigDecimal.ZERO);
             }
         }
+        String mechainsmStatus = queryParam.getMechainsmStatus();
+        // 最后根据机制审批结果进行筛选
+        if (mechainsmStatus != null && !mechainsmStatus.trim().isEmpty()) {
+            grandsonList = grandsonList.stream()
+                    .filter(grandson -> mechainsmStatus.equals(grandson.getMechainsmStatus()))
+                    .collect(Collectors.toList());
+        }
         return getDataTable(grandsonList);
     }
 
+
+//    @PreAuthorize("@ss.hasPermi('pricecontract:main:export')")
+//    @Log(title = "合同价格申请主表", businessType = BusinessType.EXPORT)
+//    @PostMapping("/export")
+//    public void export(HttpServletResponse response, PriceContractApplicationGrandson priceContractApplicationGrandson) {
+//        // startPage();
+//        List<PriceContractApplicationGrandson> grandsonList = priceContractApplicationGrandsonService.selectdetailList(priceContractApplicationGrandson);
+//        for (int i = 0; i < grandsonList.size(); i++) {
+//            PriceContractApplicationGrandson grandson = grandsonList.get(i);
+//            Long sonId = grandson.getSonId();
+//            //根据id查询所有孙表数据并过滤出所有主品的名称
+//            PriceContractApplicationGrandson sunzi = new PriceContractApplicationGrandson();
+//            sunzi.setSonId(sonId);
+//            sunzi.setProductNature("1");
+//            List<PriceContractApplicationGrandson> grandList = priceContractApplicationGrandsonService.selectPriceContractApplicationGrandsonList(sunzi);
+//
+//            // 获取所有主品名称并用&连接
+//            StringBuffer productNames = new StringBuffer();
+//            if (grandList != null && !grandList.isEmpty()) {
+//                for (int j = 0; j < grandList.size(); j++) {
+//                    PriceContractApplicationGrandson grandsons = grandList.get(j);
+//                    // 只处理主品（productNature为"1"表示主品）
+//                    if ("1".equals(grandsons.getProductNature())) {
+//                        if (productNames.length() > 0) {
+//                            productNames.append("&");
+//                        }
+//                        productNames.append(grandsons.getProductName());
+//                    }
+//                }
+//                String mainProductNames = productNames.toString();
+//                grandson.setActivityName(mainProductNames);
+//            }
+//        }
+//
+//        ExcelUtil<PriceContractApplicationGrandson> util = new ExcelUtil<PriceContractApplicationGrandson>(PriceContractApplicationGrandson.class);
+//        util.exportExcel(response, grandsonList, "合同价格申请主表数据");
+//    }
 
     @PreAuthorize("@ss.hasPermi('pricecontract:main:export')")
     @Log(title = "合同价格申请主表", businessType = BusinessType.EXPORT)
     @PostMapping("/export")
     public void export(HttpServletResponse response, PriceContractApplicationGrandson priceContractApplicationGrandson) {
-        // startPage();
         List<PriceContractApplicationGrandson> grandsonList = priceContractApplicationGrandsonService.selectdetailList(priceContractApplicationGrandson);
+
+        if (grandsonList == null || grandsonList.isEmpty()) {
+            ExcelUtil<PriceContractApplicationGrandson> util = new ExcelUtil<>(PriceContractApplicationGrandson.class);
+            util.exportExcel(response, new ArrayList<>(), "合同价格申请主表数据");
+            return;
+        }
+
         for (int i = 0; i < grandsonList.size(); i++) {
             PriceContractApplicationGrandson grandson = grandsonList.get(i);
-            Long sonId = grandson.getSonId();
-            //根据id查询所有孙表数据并过滤出所有主品的名称
-            PriceContractApplicationGrandson sunzi = new PriceContractApplicationGrandson();
-            sunzi.setSonId(sonId);
-            sunzi.setProductNature("1");
-            List<PriceContractApplicationGrandson> grandList = priceContractApplicationGrandsonService.selectPriceContractApplicationGrandsonList(sunzi);
+            //获取明细id
+            Long detailId = grandson.getSonId();
+            String finalJudgmentResult = grandson.getFinalJudgmentResult();
+            if (finalJudgmentResult != null && "0".equals(finalJudgmentResult)){
+                grandson.setMechainsmStatus("0");
+            }else {
+                //根据机制id查询审批日志表，如果机制的审批结果全部为已通过，则为通过，如果机制的审批结果包含已拒绝，则为拒绝。
+                PriceApprovalLog priceApprovalLog = new PriceApprovalLog();
+                priceApprovalLog.setDetailId(detailId);
+                List<PriceApprovalLog> approvalLogList = priceApprovalLogService.selectPriceApprovalLogList(priceApprovalLog);
+                // 这是机制的审批日志集合
+                boolean hasRejected = false;
+                boolean hasApproved = false;
 
-            // 获取所有主品名称并用&连接
-            StringBuffer productNames = new StringBuffer();
-            if (grandList != null && !grandList.isEmpty()) {
-                for (int j = 0; j < grandList.size(); j++) {
-                    PriceContractApplicationGrandson grandsons = grandList.get(j);
-                    // 只处理主品（productNature为"1"表示主品）
-                    if ("1".equals(grandsons.getProductNature())) {
-                        if (productNames.length() > 0) {
-                            productNames.append("&");
-                        }
-                        productNames.append(grandsons.getProductName());
+                for (PriceApprovalLog approvalLog : approvalLogList) {
+                    //机制审批结果
+                    String judgmentResult = approvalLog.getJudgmentResult();
+                    if ("2".equals(judgmentResult)) { // 假设"2"代表已拒绝
+                        hasRejected = true;
+                        break; // 发现拒绝结果，直接跳出循环
+                    } else if ("1".equals(judgmentResult)) { // 假设"1"代表已通过
+                        hasApproved = true;
                     }
                 }
-                String mainProductNames = productNames.toString();
-                grandson.setActivityName(mainProductNames);
+
+                // 设置机制状态：如果存在拒绝则为拒绝状态，否则为通过状态
+                if (hasRejected) {
+                    grandson.setMechainsmStatus("2"); // 拒绝状态
+                } else if (hasApproved) {
+                    grandson.setMechainsmStatus("1"); // 通过状态
+                } else {
+                    grandson.setMechainsmStatus("0"); // 无审批记录或待审批状态
+                }
+
             }
         }
 
-        ExcelUtil<PriceContractApplicationGrandson> util = new ExcelUtil<PriceContractApplicationGrandson>(PriceContractApplicationGrandson.class);
+        // 使用现有的查询方法，但只查询一次
+        List<Long> allSonIds = grandsonList.stream()
+                .map(PriceContractApplicationGrandson::getSonId)
+                .filter(Objects::nonNull)
+                .distinct()
+                .collect(Collectors.toList());
+
+        if (!allSonIds.isEmpty()) {
+            // 一次查询所有主品数据
+            PriceContractApplicationGrandson query = new PriceContractApplicationGrandson();
+            query.setProductNature("1");
+            List<PriceContractApplicationGrandson> allMainProducts =
+                    priceContractApplicationGrandsonService.selectPriceContractApplicationGrandsonList(query);
+
+            // 过滤出相关的数据并按sonId分组
+            Map<Long, List<String>> mainProductNamesBySonId = allMainProducts.stream()
+                    .filter(item -> allSonIds.contains(item.getSonId()) && item.getProductName() != null)
+                    .collect(Collectors.groupingBy(
+                            PriceContractApplicationGrandson::getSonId,
+                            Collectors.mapping(PriceContractApplicationGrandson::getProductName, Collectors.toList())
+                    ));
+
+            // 设置活动名称
+            for (PriceContractApplicationGrandson grandson : grandsonList) {
+                Long sonId = grandson.getSonId();
+                if (sonId != null) {
+                    List<String> productNames = mainProductNamesBySonId.get(sonId);
+                    if (productNames != null && !productNames.isEmpty()) {
+                        grandson.setActivityName(String.join("&", productNames));
+                    }
+                }
+            }
+        }
+
+        ExcelUtil<PriceContractApplicationGrandson> util = new ExcelUtil<>(PriceContractApplicationGrandson.class);
         util.exportExcel(response, grandsonList, "合同价格申请主表数据");
     }
 
@@ -1146,6 +1238,14 @@ public class PriceContractApplicationMainController extends BaseController {
             for (PriceContractApplicationSon son : sons) {
                 // 验证商品明细列表数据
                 List<PriceContractApplicationGrandson> grandsons = son.getPriceContractApplicationGrandsons();
+                String incentiveType = son.getIncentiveType();
+                //如果配赠类型为指定品配置，则必须添加赠品
+                if ("2".equals(incentiveType)){
+                    //grandsons中必须有产品性质为2的数据
+                    if (grandsons.stream().noneMatch(g -> "2".equals(g.getProductNature()))) {
+                        throw new RuntimeException("请添加赠品");
+                    }
+                }
                 if (grandsons != null && !grandsons.isEmpty()) {
                     for (PriceContractApplicationGrandson grandson : grandsons) {
                         BigDecimal secondHandPrice = grandson.getSecondHandPrice();
@@ -1632,6 +1732,14 @@ public class PriceContractApplicationMainController extends BaseController {
                 // 商品明细列表（主品+赠品）
                 List<PriceContractApplicationGrandson> allMaterials = new ArrayList<>();
                 List<PriceContractApplicationGrandson> grandsons = son.getPriceContractApplicationGrandsons();
+                String incentiveType = son.getIncentiveType();
+                //如果配赠类型为指定品配置，则必须添加赠品
+                if ("2".equals(incentiveType)){
+                    //grandsons中必须有产品性质为2的数据
+                    if (grandsons.stream().noneMatch(g -> "2".equals(g.getProductNature()))) {
+                        throw new RuntimeException("请添加赠品");
+                    }
+                }
                 if (grandsons != null && !grandsons.isEmpty()) {
                     allMaterials.addAll(grandsons);
                     grandsons.forEach(grandson -> {
@@ -1724,6 +1832,7 @@ public class PriceContractApplicationMainController extends BaseController {
                         returnOfgoodsMaterial.setQuantity(returnOfgoodsNum);
                     }
                 }
+
                 // 主品中零售价最高的物料
                 PriceContractApplicationGrandson maxPriceMaterial = mainMaterials.stream()
                         .filter(Objects::nonNull)
@@ -1766,9 +1875,6 @@ public class PriceContractApplicationMainController extends BaseController {
                 // 取各类参数
                 //原供货价
                 BigDecimal originalSupplyPrice = son.getOriginalSupplyPrice() == null ? BigDecimal.ZERO : son.getOriginalSupplyPrice();
-
-                // 配赠类型
-                String incentiveType = son.getIncentiveType();
 
                 //配赠比例
                 BigDecimal incentiveRatio = son.getIncentiveRatio() == null ? BigDecimal.ZERO : son.getIncentiveRatio();
@@ -2088,6 +2194,53 @@ public class PriceContractApplicationMainController extends BaseController {
                         throw new RuntimeException("当前渠道：" + mainChannel + "未维护二手价评估计算公式,请联系财务信息部李旗!");
                 }
                 son.setSecondHandPriceEvaluation(secondHandPriceEvaluation);
+
+                if (totalRetailPriceNum.compareTo(BigDecimal.ZERO) != 0) {
+                    son.setAppliedSupplyDiscount(appliedSupplyPrice.divide(totalRetailPriceNum, 4, RoundingMode.HALF_UP));
+                } else {
+                    son.setAppliedSupplyDiscount(BigDecimal.ZERO); // 当零售价总和为0时，设置折扣为0
+                }
+
+
+
+                // 京东新增货品类别场景
+                String def3 = son.getDef3();
+                // 礼盒
+                if(StringUtils.isNotEmpty(def3) && "1".equals(def3)) {
+                    // 申请供货价
+                    Object appliedSupplyPrice1 = son.getParams().get("appliedSupplyPrice");
+
+                    if(appliedSupplyPrice1 == null){
+                      throw new RuntimeException("货品类型为礼盒的机制,申请供货价不能为空!");
+                    }
+
+                    BigDecimal appliedSupplyPrice2  =  BigDecimal.valueOf(Double.parseDouble(appliedSupplyPrice1.toString()));
+                    // appliedSupplyPrice 格式转换为 BigDecimal
+
+                    // 申请供货价
+                    son.setAppliedSupplyPrice(appliedSupplyPrice2);
+                    // 供货底价
+                    son.setSupplyFloorPrice(appliedSupplyPrice2);
+                    if (totalRetailPriceNum.compareTo(BigDecimal.ZERO) != 0) {
+                        // 申请单位供货折扣率
+                        son.setAppliedSupplyDiscount(appliedSupplyPrice2.divide(totalRetailPriceNum, 4, RoundingMode.HALF_UP));
+                        // 供货底价折扣率
+                        son.setSupplyFloorDiscountRate(appliedSupplyPrice2.divide(totalRetailPriceNum, 4, RoundingMode.HALF_UP));
+                    } else {
+                        son.setAppliedSupplyDiscount(BigDecimal.ZERO);
+                        son.setSupplyFloorDiscountRate(BigDecimal.ZERO);
+                    }
+                    //满足毛保要求的最低价格
+                    son.setMinPriceForGmg(appliedSupplyPrice2.divide(BigDecimal.ONE.subtract(distributorGrossMarginGuarantee), 2, RoundingMode.HALF_UP));
+
+                    //最低价与二手价差额
+                    BigDecimal difference1 =  son.getMinPriceForGmg().subtract(sonSecondHandPriceSum).setScale(2, RoundingMode.HALF_UP);
+                    son.setDef2(String.valueOf(difference1));
+                    // 二手价评估结果
+                    secondHandPriceEvaluation = son.getMinPriceForGmg().compareTo(sonSecondHandPriceSum) >= 0 ? "1" : "2";
+                    son.setSecondHandPriceEvaluation(secondHandPriceEvaluation);
+
+                }
             }
         }
 

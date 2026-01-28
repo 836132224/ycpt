@@ -51,10 +51,12 @@ import com.ruoyi.flowable.utils.TaskUtils;
 import com.ruoyi.framework.web.service.SysPermissionService;
 import com.ruoyi.framework.web.service.TokenService;
 import com.ruoyi.materialarchive.service.IMaterialArchiveService;
+import com.ruoyi.packprice.domain.CostEstimationInPackPrice;
 import com.ruoyi.packprice.mapper.CostEstimationInPackPriceMapper;
 import com.ruoyi.packprice.mapper.CostEstimationOutPackPriceMapper;
 import com.ruoyi.pricecontract.domain.PriceContractApplicationMain;
 import com.ruoyi.pricecontract.mapper.PriceContractApplicationMainMapper;
+import com.ruoyi.pricemechanismfillingmain.domain.PriceMechanismFillingMain;
 import com.ruoyi.pricemechanismfillingmain.mapper.PriceMechanismActivityMapper;
 import com.ruoyi.pricemechanismfillingmain.mapper.PriceMechanismFillingMainMapper;
 import com.ruoyi.product.domain.CostEstimationProduct;
@@ -390,9 +392,9 @@ public class CostEstimationApprovalMainServiceImpl extends FlowServiceFactory im
             }
 
             List<CostEstimationApprovalDetails> detailsList = costEstimationApprovalDetailsMapper.selectDetailsListByApprovalNo(String.valueOf(id));
-//            if (detailsList == null || detailsList.isEmpty()) {
-//                throw new RuntimeException("审批产品明细数据为空！");
-//            }
+            if (detailsList == null || detailsList.isEmpty()) {
+                throw new RuntimeException("审批产品明细数据为空！");
+            }
             List<CostEstimationProduct> productList = new ArrayList<>();
             for (CostEstimationApprovalDetails detail : detailsList) {
                 Long productId = detail.getProductId();
@@ -559,6 +561,7 @@ public class CostEstimationApprovalMainServiceImpl extends FlowServiceFactory im
             roleStr += roleKey;
         }
 
+
         for (SysRole sysRole : sysRoleList) {
             String roleKey = sysRole.getRoleKey();
             if (roleKey.contains("admin") || roleKey.contains("systemManager") || roleKey.contains("cost_result") || roleKey.contains("product_leader")) {
@@ -592,6 +595,7 @@ public class CostEstimationApprovalMainServiceImpl extends FlowServiceFactory im
                 }
             }
         }
+
         return list;
     }
 
@@ -822,7 +826,7 @@ public class CostEstimationApprovalMainServiceImpl extends FlowServiceFactory im
 //            if (roleKey.contains("pm_leader")) {
 //                //权限SQL拼接
 //                map.put("isPmLeader", "true");
-
+//                // 获取当前登录用户下的飞书下级列表
 //                // sysUsers = sysUserMapper.selectFeishuSonListByUserId(SecurityUtils.getUserId());
 //
 //                //获取当前登录用户下的自定义下级列表
@@ -4337,6 +4341,37 @@ public class CostEstimationApprovalMainServiceImpl extends FlowServiceFactory im
     }
 
 
+//    public static String convertStatus(String status) {
+//        if (status == null) {
+//            return "无状态";
+//        }
+//
+//        switch (status.toUpperCase()) {
+//            case "PENDING":     // 待审批
+//                return "待审批";
+//            case "RUNNING":     // 审批中
+//                return "审批中";
+//            case "READ":        // 已读
+//                return "已读";
+//            case "TRANSFERRED": // 已转交
+//                return "已转交";
+//
+//            case "APPROVED":    // 已同意
+//                return "已通过";
+//            case "HIDDEN":      // 已隐藏
+//                return "已隐藏";
+//            case "REJECTED":    // 已拒绝或者已驳回
+//            case "ROLLBACK_SELECTED":    // 已拒绝或者已驳回
+//                return "已驳回";
+//            case "CANCELED":    // 已撤销
+//                return "已撤销";
+//            case "DELETED":     // 已删除
+//                return "已删除";
+//            default:
+//                return "未知状态(" + status + ")";
+//        }
+//    }
+
     @Override
     public int updateByInstanceCode(CostEstimationApprovalInstanceDetail instance) {
 //        CostEstimationApprovalMain costEstimationApprovalMain = new CostEstimationApprovalMain();
@@ -4971,6 +5006,7 @@ public class CostEstimationApprovalMainServiceImpl extends FlowServiceFactory im
         List<CostEstimationApprovalDetails> costEstimationApprovalDetailsList = costEstimationApprovalDetailsMapper.selectByMainId(mainId);
         List<CostEstimationProduct> costEstimationProductList = new ArrayList<>();
         List<CostEstimationApprovalDetailsFlow> flowList = new ArrayList<>();
+
         //判断当前登录人是否具备权限
         if (!feishuUserId.isEmpty() && openIds.contains(feishuUserId)) {
             // 具备审批权限
@@ -4981,6 +5017,7 @@ public class CostEstimationApprovalMainServiceImpl extends FlowServiceFactory im
         }
         // 清除openIds字段，避免泄露信息
         costEstimationApprovalMain.setOpenIds("");
+
         for (CostEstimationApprovalDetails costEstimationApprovalDetails : costEstimationApprovalDetailsList) {
             Long productId = costEstimationApprovalDetails.getProductId();
             Long detailsId = costEstimationApprovalDetails.getId();

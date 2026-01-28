@@ -234,12 +234,13 @@ watch(() => route.query.approvalNo, (newVal, oldVal) => {
     queryParams.value.approvalNo = newVal;
     tableRef.value?.getList();
   }
+  handleQuery()
 }, { deep: true, immediate: true })
 
 /** 搜索按钮操作 */
 function handleQuery () {
   queryParams.value.pageNum = 1;
-  tableRef.value.getList();
+  tableRef.value?.getList();
 }
 
 /** 重置按钮操作 */

@@ -49,8 +49,8 @@ spring:
                 allow:
                 url-pattern: /druid/*
                 # 控制台管理用户名和密码
-                login-username: ruoyi
-                login-password: 123456
+                login-username: jzsw
+                login-password: 17f58d05-f76e-11f0-bbb7-fefcfe2cbdb0
             filter:
                 stat:
                     enabled: true

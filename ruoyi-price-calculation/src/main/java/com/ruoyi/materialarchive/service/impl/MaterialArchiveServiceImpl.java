@@ -92,6 +92,11 @@ public class MaterialArchiveServiceImpl implements IMaterialArchiveService
         materialArchive.setCreateTime(DateUtils.getNowDate());
         BigDecimal unitPrice = materialArchiveMapper.selectUnitPrice(materialArchive.getInventoryCode());
         materialArchive.setUnitPrice(unitPrice);
+        //验证物料是否存在
+        List<MaterialArchive> materialArchives = materialArchiveMapper.selectAllByCode(materialArchive.getInventoryCode());
+        if (!CollectionUtils.isEmpty(materialArchives)) {
+            throw new ServiceException("物料编码已存在,请勿重复添加");
+        }
         return materialArchiveMapper.insertMaterialArchive(materialArchive);
     }
 

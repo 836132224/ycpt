@@ -228,6 +228,16 @@ const officePreview = ref({
   imageOpen: false,
   currprevImg: []
 })
+const product_category = ref([
+  {
+    label: '礼盒',
+    value: '1'
+  },
+  {
+    label: '单品',
+    value: '2'
+  }
+])
 // 导入相关变量
 const uploadFileRef = ref(null);
 const uploadRef = ref(null);
@@ -287,6 +297,10 @@ const allColumns = [
     formatter: (v) => v
   },
   {
+    label: '货品类别', width: '100px', prop: 'def3', visible: { 2: true, 3: false, 1: false },
+    formatter: (v) => product_category.value.find(item => item.value == v)?.label
+  },
+  {
     label: '终端销售渠道', width: '100px', prop: 'terminalSalesChannel', visible: { 2: true, 3: true, 1: true },
     formatter: (v) => v
   },
@@ -343,7 +357,7 @@ const allColumns = [
     formatter: (v) => Number(v * 100)?.toFixed(1) + '%'
   },
   {
-    label: '满足毛保要求的最低价格', width: '80px', prop: 'minPriceForGmg', visible: { 2: false, 3: true, 1: true },
+    label: '满足毛保要求的最低价格', width: '80px', prop: 'minPriceForGmg', visible: { 2: true, 3: true, 1: true },
     formatter: (v) => Number(v)?.toFixed(2)
   },
   {
@@ -596,8 +610,22 @@ function handleSubmitForm (type) {
         const isTrue = rebateMethod.every(item => item.priceContractApplicationGrandsons.filter(child => child.productNature == '3').length > 0)
         console.log(isTrue);
         if (!isTrue) {
-          proxy.$modal.msgError('当返利方式选了“返货/返货返现”，产品详情表必须添加产品性质为“货返品”的产品！');
+          proxy.$modal.msgError('当返利方式选了“返货/返货返现”，必须添加产品性质为“货返品”的产品！');
           return;
+        }
+      }
+      console.log(mainForm.value.channel == '1' || mainForm.value.channel == '3', 'sssssssssssssssssss');
+
+      if (mainForm.value.channel == '1' || mainForm.value.channel == '3') {
+        const rebateMethod = mechanismList.value.filter(item => item.incentiveType == '2')
+        console.log(rebateMethod, '配赠类型');
+        if (rebateMethod.length > 0) {
+          const isTrue = rebateMethod.every(item => item.priceContractApplicationGrandsons.filter(child => child.productNature == '2').length == 0)
+          console.log(isTrue, 'sssssssssssssssssss');
+          if (isTrue) {
+            proxy.$modal.msgError('当配赠类型选了“指定品配赠”，必须添加产品性质为“赠品”的产品！');
+            return;
+          }
         }
       }
       if (type == 'calculate') {
@@ -652,6 +680,9 @@ function getInfo (id, handleType) {
           id: null,
           contractApplicationMainId: null,
           createTime: null,
+          params: {
+            appliedSupplyPrice: item.appliedSupplyPrice
+          },
           // 清空毛利率评估结果字段
           grossMarginEvaluation: null,
           priceContractApplicationGrandsons: item.priceContractApplicationGrandsons.map(child => ({
@@ -683,6 +714,9 @@ function getInfo (id, handleType) {
       mechanismList.value = res.rows[0].priceContractApplicationSons.map(item => {
         return {
           ...item,
+          params: {
+            appliedSupplyPrice: item.appliedSupplyPrice,
+          },
           uniqueId: item.id
         }
       })

@@ -656,7 +656,6 @@ public class CostEstimationApprovalMainController extends BaseController {
      * @return
      */
     @GetMapping("/getProcess")
-    @Anonymous
     public AjaxResult getProcess(String instanceCode) {
         if (StringUtils.isEmpty(instanceCode)) {
             return AjaxResult.error("请输入审批实例编号");

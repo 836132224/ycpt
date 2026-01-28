@@ -46,10 +46,17 @@
             </el-select>
           </el-form-item>
         </el-col>
-        <el-form-item>
+        <!-- <el-col :xs="24" :sm="12" :md="12" :lg="6" :xl="6">
+          <el-form-item label="机制审批结果" prop="mechainsmStatus" style="width: 100%;">
+            <el-select v-model="queryParams.mechainsmStatus" placeholder="请选择审批状态" clearable>
+              <el-option v-for="dict in mechainsmStatus" :key="dict.value" :label="dict.label" :value="dict.value" />
+            </el-select>
+          </el-form-item>
+        </el-col> -->
+        <div style="margin-left: auto;">
           <el-button type="primary" icon="Search" @click="handleQuery">搜索</el-button>
           <el-button icon="Refresh" @click="resetQuery">重置</el-button>
-        </el-form-item>
+        </div>
       </el-row>
     </el-form>
 
@@ -211,8 +218,8 @@ const finalJudgmentResult = [
 ]
 const mechainsmStatus = [
   { value: '0', label: '进行中', color: 'primary' },
-  { value: '1', label: '已通过', color: 'success' },
-  { value: '2', label: '已拒绝', color: 'danger' },
+  { value: '1', label: '通过', color: 'success' },
+  { value: '2', label: '拒绝', color: 'danger' },
 ]
 const data = reactive({
   queryParams: {
@@ -239,6 +246,10 @@ const data = reactive({
 });
 
 const { queryParams } = toRefs(data);
+const product_category = ref([
+  { label: '礼盒', value: '1' },
+  { label: '单品', value: '2' }
+])
 const allColumns = [
   { label: '审批编号', prop: 'approveNo', width: '130px', visible: { 2: true, 3: true, 1: true }, formatter: (v) => v },
   { label: '序号', prop: 'serialNum', width: '50px', visible: { 2: true, 3: true, 1: true }, formatter: (v) => v },
@@ -273,6 +284,7 @@ const allColumns = [
     label: '客户名称', width: '170px', fixed: 'left', prop: 'customerName', visible: { 2: true, 3: true, 1: true },
     formatter: (v) => v
   },
+  { label: '货品类别', width: '100px', prop: 'sonDef3', visible: { 2: true, 3: false, 1: false }, formatter: (v) => product_category.value.find(item => item.value == v)?.label },
   {
     label: '终端销售渠道', width: '100px', prop: 'terminalSalesChannel', visible: { 2: true, 3: true, 1: true },
     formatter: (v) => v
@@ -556,7 +568,7 @@ function objectSpanMethod ({ row, column, rowIndex, columnIndex }) {
       rowspan: spanArr.value[rowIndex].approveNoSpan,
       colspan: spanArr.value[rowIndex].approveNoSpan > 0 ? 1 : 0
     }
-  } else if (column.property === 'sonId') {
+  } else if (column.property === 'sonId' || column.property === 'mechainsmStatus') {
     return {
       rowspan: spanArr.value[rowIndex].sonIdSpan,
       colspan: spanArr.value[rowIndex].sonIdSpan > 0 ? 1 : 0

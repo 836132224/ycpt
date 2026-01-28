@@ -53,10 +53,10 @@ public class PriceContractApplicationGrandson extends BaseEntity
     private String def5;
 
     /** 最终评判结果 */
-    @Excel(name = "机制审批结果",dictType = "approval_status")
+    @Excel(name = "审批状态",dictType = "approval_status")
     private String finalJudgmentResult;
 
-    @Excel(name = "填报人姓名")
+    @Excel(name = "申请人")
     private String nickName;
 
     /** 申请部门名称 */
@@ -66,28 +66,6 @@ public class PriceContractApplicationGrandson extends BaseEntity
     /** 渠道 */
     @Excel(name = "渠道",dictType = "price_contract_channel")
     private String channel;
-
-    /** 终端销售区域 */
-    @Excel(name = "终端销售区域", dictType = "price_contract_terminal_sales_area")
-    private String terminalSalesArea;
-
-    /** 终端销售渠道 */
-    @Excel(name = "终端销售渠道")
-    private String terminalSalesChannel;
-
-    /** 客户名称 */
-    @Excel(name = "客户名称")
-    private String customerName;
-
-    /** 执行开始时间 */
-    @JsonFormat(pattern = "yyyy-MM-dd")
-    @Excel(name = "执行开始时间", width = 30, dateFormat = "yyyy-MM-dd")
-    private Date effectiveStartTime;
-
-    /** 执行结束时间 */
-    @JsonFormat(pattern = "yyyy-MM-dd")
-    @Excel(name = "执行结束时间", width = 30, dateFormat = "yyyy-MM-dd")
-    private Date effectiveEndTime;
 
     /** 产品编码 */
     @Excel(name = "产品编码")
@@ -105,6 +83,9 @@ public class PriceContractApplicationGrandson extends BaseEntity
     @Excel(name = "产品性质", dictType = "price_contract_product_nature")
     private String productNature;
 
+    @Excel(name = "货品类别",readConverterExp = "1=礼盒,2=单品")
+    private String sonDef3;
+
     /** 零售价 */
     @Excel(name = "零售价")
     private BigDecimal retailPrice;
@@ -112,6 +93,14 @@ public class PriceContractApplicationGrandson extends BaseEntity
     /** 数量 */
     @Excel(name = "数量")
     private BigDecimal quantity;
+
+    /** A价 */
+    @Excel(name = "A价")
+    private BigDecimal priceA;
+
+    /** 二手价 */
+    @Excel(name = "二手价")
+    private BigDecimal secondHandPrice;
 
     /** 原供货价 */
     @Excel(name = "原供货价")
@@ -128,6 +117,31 @@ public class PriceContractApplicationGrandson extends BaseEntity
     /** 申请供货折扣 */
     @Excel(name = "申请单位供货折扣")
     private BigDecimal appliedSupplyDiscount;
+
+    /** 终端销售区域 */
+    @Excel(name = "终端销售区域", dictType = "price_contract_terminal_sales_area")
+    private String terminalSalesArea;
+
+    /** 客户名称 */
+    @Excel(name = "客户名称")
+    private String customerName;
+
+    /** 终端销售渠道 */
+    @Excel(name = "终端销售渠道")
+    private String terminalSalesChannel;
+
+
+
+    /** 执行开始时间 */
+    @JsonFormat(pattern = "yyyy-MM-dd")
+    @Excel(name = "执行开始时间", width = 30, dateFormat = "yyyy-MM-dd")
+    private Date effectiveStartTime;
+
+    /** 执行结束时间 */
+    @JsonFormat(pattern = "yyyy-MM-dd")
+    @Excel(name = "执行结束时间", width = 30, dateFormat = "yyyy-MM-dd")
+    private Date effectiveEndTime;
+
 
     /** 申请单位供货价 */
     @Excel(name = "申请供货价")
@@ -205,13 +219,7 @@ public class PriceContractApplicationGrandson extends BaseEntity
     @Excel(name = "申请终端销售机制-大促")
     private String appliedPromoMechanism;
 
-    /** A价 */
-    @Excel(name = "A价")
-    private BigDecimal priceA;
 
-    /** 二手价 */
-    @Excel(name = "二手价")
-    private BigDecimal secondHandPrice;
 
     /** A价评估结果 */
     @Excel(name = "A价评估结果",readConverterExp = "1=通过,2=不通过")
@@ -332,6 +340,7 @@ public class PriceContractApplicationGrandson extends BaseEntity
     private BigDecimal sonOriginalSupplyDiscount;
 
     /** 机制状态 （0-进行中，1-已通过，2-已拒绝） */
+    @Excel(name = "机制审批结果",readConverterExp = "0=进行中,1=通过,2=拒绝")
     private String mechainsmStatus;
 
 
@@ -354,8 +363,6 @@ public class PriceContractApplicationGrandson extends BaseEntity
 //    @Excel(name = "业务背景")
     private String businessBackground;
 
-
-
     private String sonDef1;
 
     private String mainDef1;
@@ -367,6 +374,14 @@ public class PriceContractApplicationGrandson extends BaseEntity
     private String mainDef4;
 
     private String mainDef5;
+
+    public String getSonDef3() {
+        return sonDef3;
+    }
+
+    public void setSonDef3(String sonDef3) {
+        this.sonDef3 = sonDef3;
+    }
 
     public String getMechainsmStatus() {
         return mechainsmStatus;

@@ -124,6 +124,17 @@
             </div>
             <div v-else> {{ value.formatter(scope.row[value.prop]) }} </div>
           </div>
+          <div v-else-if="value.prop == 'parent_commentList'">
+            <el-tag v-if="mainForm.finalJudgmentResult == '0'">进行中</el-tag>
+            <el-tag
+              v-else-if="mainForm.finalJudgmentResult != '0' && scope.row.parent_commentList && scope.row.parent_commentList.length > 0 && scope.row.parent_commentList[scope.row.parent_commentList.length - 1].includes('通过')"
+              type="success">
+              {{ value.formatter(scope.row[value.prop]) }}</el-tag>
+            <el-tag
+              v-else-if="mainForm.finalJudgmentResult != '0' && scope.row.parent_commentList && scope.row.parent_commentList.length > 0 && scope.row.parent_commentList[scope.row.parent_commentList.length - 1].includes('拒绝')"
+              type="danger">
+              {{ value.formatter(scope.row[value.prop]) }}</el-tag>
+          </div>
           <div v-else-if="value.prop == 'parent_customerName'"
             :class="{ 'text-red': !(scope.row.parent_customerCode != '' && scope.row.parent_customerCode != null && scope.row.parent_customerCode != undefined) }">
             {{ value.formatter(scope.row[value.prop]) }}
@@ -327,6 +338,15 @@ const finalJudgmentResult = [
   { value: '3', label: '已取消', color: 'warning' },
   { value: '4', label: '已删除', color: 'danger' },
 ]
+const mechainsmStatus = [
+  { value: '0', label: '进行中', color: 'primary' },
+  { value: '1', label: '已通过', color: 'success' },
+  { value: '2', label: '已拒绝', color: 'danger' },
+]
+const product_category = ref([
+  { label: '礼盒', value: '1' },
+  { label: '单品', value: '2' }
+])
 const allColumns = [
   {
     label: '业务场景', width: '170px', info: 'businessScenario', prop: 'parent_businessScenario', visible: { 2: true, 3: false, 1: false },
@@ -337,8 +357,16 @@ const allColumns = [
     formatter: (v) => v
   },
   {
+    label: '货品类别', width: '100px', info: 'def3', prop: 'parent_def3', visible: { 2: true, 3: false, 1: false },
+    formatter: (v) => product_category.value.find(item => item.value == v)?.label
+  },
+  {
     label: '终端销售渠道', width: '100px', info: 'terminalSalesChannel', prop: 'parent_terminalSalesChannel', visible: { 2: true, 3: true, 1: true },
     formatter: (v) => v
+  },
+  {
+    label: '机制审批结果', width: '170px', info: 'commentList', prop: 'parent_commentList', visible: { 2: true, 3: true, 1: true },
+    formatter: (v) => v?.length > 0 ? v[v.length - 1]?.split('】')[0].split('【')[1] : ''
   },
   { label: '产品编码', width: '130px', info: 'productCode', prop: 'productCode', visible: { 2: true, 3: true, 1: true }, formatter: (v) => v },
   { label: '产品名称', width: '150px', info: 'productName', isShow: true, fixed: 'left', prop: 'productName', visible: { 2: true, 3: true, 1: true }, formatter: (v) => v },
@@ -457,6 +485,10 @@ const allColumns = [
     label: '二手价评估结果', width: '100px', info: 'secondHandPriceEvaluation', prop: 'parent_secondHandPriceEvaluation', visible: { 2: true, 3: true, 1: true },
     formatter: (v) => offline_result.value.find(item => item.value == v)?.label
   },
+  // {
+  //   label: '机制审批结果', width: '100px', info: 'mechainsmStatus', prop: 'parent_mechainsmStatus', visible: { 2: true, 3: true, 1: true },
+  //   formatter: (v) => mechainsmStatus.find(item => item.value == v)?.label
+  // },
   {
     label: '毛利率', width: '90px', info: 'grossMargin', prop: 'parent_grossMargin', visible: { 2: true, 3: true, 1: true },
     formatter: (v) => Number(v)?.toFixed(2) + '%', fixed: 'right'
