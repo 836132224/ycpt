@@ -18,6 +18,7 @@ import com.ruoyi.packprice.vo.PriceMessageVo;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.io.UnsupportedEncodingException;
@@ -43,6 +44,9 @@ public class CostEstimationInPackPriceServiceImpl implements ICostEstimationInPa
     private IMaterialArchiveService materialArchiveService;
 
     private static final Logger logger = LoggerFactory.getLogger(CostEstimationInPackPriceServiceImpl.class);
+
+    @Value("${app.prefix-url}")
+    private String prefixUrl;
     /**
      * 查询内包材报价
      * 
@@ -148,16 +152,17 @@ public class CostEstimationInPackPriceServiceImpl implements ICostEstimationInPa
                         "https://applink.feishu.cn/client/web_url/open?app_id=cli_a76b450c2fe3100c&url=%s",
                         URLEncoder.encode(
                                 String.format(
-                                        "https://pricetest.xajuzi.com/cost/approval-item/approval/%s",
+                                        prefixUrl + "cost/approval-item/approval/%s",
                                         messageVo.getApprovalNo()
                                 ),
                                 StandardCharsets.UTF_8.toString()
                         )
                 );
 
-                String msg = "刘欢小伙伴,审批编号为:[" + messageVo.getApprovalNo() + "]的产品[" + messageVo.getProductName() +
+                String msg = "审批编号为:[" + messageVo.getApprovalNo() + "]的产品[" + messageVo.getProductName() +
                         "]提交了新的内包材报价，请点击链接：" + formatUrl + "进入系统查看。";
                 materialArchiveService.sendMessage(new TextMessage("98g632ed", msg));
+                materialArchiveService.sendMessage(new TextMessage("18cfe7a9", msg));
             }
         } catch (UnsupportedEncodingException e) {
             logger.error("飞书发送消息失败", e);
