@@ -201,6 +201,10 @@ onMounted(() => {
         }
         return acc;
       }, {});
+      if (!route.query.redirect) {
+        router.push({ path: '/index' || "/", });
+        return
+      }
       const queryString = route.query.redirect.split('?')
       if (queryString.length > 1) {
         const keyValuePairs = queryString[1].split('&');
