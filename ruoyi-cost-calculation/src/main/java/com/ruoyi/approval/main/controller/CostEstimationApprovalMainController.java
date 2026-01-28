@@ -785,7 +785,7 @@ public class CostEstimationApprovalMainController extends BaseController {
         // 2. 使用JSON.toJSONString将目标DTO列表转换为JSON字符串
         String jsonString = JSON.toJSONString(list);
         // 3. 反序列化为目标DTO列表
-        if ("0".equals(map.get("scence"))) {
+        if ("0".equals(map.get("scene"))) {
             List<ReportCbYgDto> targetList = JSON.parseObject(jsonString, new TypeReference<List<ReportCbYgDto>>() {
             });
             //使用ExcelUtil导出数据
