@@ -64,7 +64,7 @@
             </el-form-item>
           </el-col>
           <el-col :span="6" v-if="form.scene == '2'">
-            <el-form-item label="零售价区间" prop="msrpRange">
+            <el-form-item label="建议零售价区间" prop="msrpRange">
               <el-tooltip class="box-item" effect="customized" content="仅在无法确定建议零售价时填写。格式范例：650-700元" placement="top">
                 <el-input v-model.trim="form.msrpRange" placeholder="请输入建议零售价区间" clearable />
               </el-tooltip>
