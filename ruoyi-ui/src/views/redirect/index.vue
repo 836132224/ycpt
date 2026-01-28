@@ -59,7 +59,8 @@ const iframeSrc = computed(() => {
   if (import.meta.env.VITE_APP_ENV === 'development') {
     baseUrl = 'http://localhost:81'
   } else if (import.meta.env.VITE_APP_ENV === 'production') {
-    baseUrl = 'https://pricetest.xajuzi.com/flowabletest'
+    if (window.location.href.includes('pricetest.xajuzi.com')) baseUrl = 'https://pricetest.xajuzi.com/flowabletest'
+    if (window.location.href.includes('yc.xajuzi.com')) baseUrl = 'https://yc.xajuzi.com/flowabletest'
   }
   let fullPath = actualPath.value
 
