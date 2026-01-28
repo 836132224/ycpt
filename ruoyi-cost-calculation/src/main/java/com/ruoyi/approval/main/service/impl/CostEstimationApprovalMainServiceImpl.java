@@ -1295,8 +1295,9 @@ public class CostEstimationApprovalMainServiceImpl extends FlowServiceFactory im
      * 创建飞书三方审批实例
      */
     private void createFeishuInstance(CostEstimationApprovalMain main) {
+        String approvalName = "成本测算审批";
         InstanceDTO dto = new InstanceDTO();
-        dto.setTitle("成本测算审批");
+        dto.setTitle(approvalName);
         dto.setInstanceId(main.getApprovalId());
         dto.setUserId(TaskUtils.getUserId());
         dto.setUserName(TaskUtils.getNickName());
@@ -1326,7 +1327,7 @@ public class CostEstimationApprovalMainServiceImpl extends FlowServiceFactory im
         for (Task task : tasks) {
             InstanceDTO.TaskNode taskNode = new InstanceDTO.TaskNode();
             taskNode.setId(task.getId());
-            taskNode.setName("成本测算审批");
+            taskNode.setName(approvalName);
             taskNode.setNodeType("APPROVE");
             taskNode.setCustomNodeId(task.getTaskDefinitionKey());
             // 设置审批人
@@ -1340,7 +1341,7 @@ public class CostEstimationApprovalMainServiceImpl extends FlowServiceFactory im
         dto.setTaskNodes(taskNodes);
         feishulApprovalUtil.syncInstance(dto);
         //9、发送消息给第一个审批人
-        sendTaskNotifications(main.getApprovalId(),url);
+        sendTaskNotifications(main,url);
         //流程变量
         runtimeService.setVariable(main.getApprovalId(), "stratUserId", dto.getUserId());
         runtimeService.setVariable(main.getApprovalId(), "pcUrl", dto.getPcUrl());
@@ -1348,14 +1349,15 @@ public class CostEstimationApprovalMainServiceImpl extends FlowServiceFactory im
         runtimeService.setVariable(main.getApprovalId(), "productName", main.getProductName());
         runtimeService.setVariable(main.getApprovalId(), "submitTime", submitTime);
         runtimeService.setVariable(main.getApprovalId(), "uuid", IdUtil.fastSimpleUUID());
+        runtimeService.setVariable(main.getApprovalId(), "approvalName", approvalName);
     }
 
     /**
      * 发送任务通知
      */
-    private void sendTaskNotifications(String processInstanceId,String pcUrl) {
+    private void sendTaskNotifications(CostEstimationApprovalMain main,String pcUrl) {
         List<Task> tasks = taskService.createTaskQuery()
-                .processInstanceId(processInstanceId)
+                .processInstanceId(main.getApprovalId())
                 .active()
                 .list();
 
@@ -1365,9 +1367,9 @@ public class CostEstimationApprovalMainServiceImpl extends FlowServiceFactory im
                 BotMessageDTO messageDTO = new BotMessageDTO();
                 messageDTO.setUserId(assignee);
                 messageDTO.setTitle("成本测算审批");
-                messageDTO.setContent("您有新的成本测算审批需求，请及时处理！");
+                String msg = "您有一个新的审批任务需要处理!\r\n审批编号:" + main.getApprovalNo() + "\r\n产品名称:" + main.getProductName();
+                messageDTO.setContent(msg);
                 messageDTO.setTaskUrl(pcUrl);
-
                 feishulApprovalUtil.sendBotMessage(messageDTO);
             }
         }
@@ -4715,9 +4717,7 @@ public class CostEstimationApprovalMainServiceImpl extends FlowServiceFactory im
      * 获取处理人信息
      */
     private String getAssignee(Map<String, String> map,String approvalId) {
-        Set<String> userId = historyService.createHistoricTaskInstanceQuery().processInstanceId(approvalId)
-                .taskDefinitionKey(map.get("taskId")).list().stream()
-                .map(task -> task.getAssignee()).collect(Collectors.toSet());
+        Set<String> userId = new HashSet<>();
         String assignee = map.get("assignee");
         String ids = "${assignee}".equals(assignee) || StringUtils.isEmpty(assignee) ? map.get("candidateUsers") : assignee;
         for (String id : ids.split(",")) {
@@ -4725,6 +4725,7 @@ public class CostEstimationApprovalMainServiceImpl extends FlowServiceFactory im
                 userId.add(id);
             }
         }
+        userId.removeAll(Collections.singleton(null));
         return String.join(",",userId);
     }
 

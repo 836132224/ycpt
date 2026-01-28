@@ -181,6 +181,7 @@ public class WfTaskServiceImpl extends FlowServiceFactory implements IWfTaskServ
     private void buildRunVar(WfTaskBo taskBo) {
         taskBo.getVariables().put("stratUserId", runtimeService.getVariable(taskBo.getProcInsId(), "stratUserId"));
         taskBo.getVariables().put("approvalNo", runtimeService.getVariable(taskBo.getProcInsId(), "approvalNo"));
+        taskBo.getVariables().put("approvalName", runtimeService.getVariable(taskBo.getProcInsId(), "approvalName"));
         taskBo.getVariables().put("productName", runtimeService.getVariable(taskBo.getProcInsId(), "productName"));
         taskBo.getVariables().put("submitTime", runtimeService.getVariable(taskBo.getProcInsId(), "submitTime"));
         taskBo.getVariables().put("pcUrl", runtimeService.getVariable(taskBo.getProcInsId(), "pcUrl"));
@@ -199,6 +200,7 @@ public class WfTaskServiceImpl extends FlowServiceFactory implements IWfTaskServ
     private void updateFeishuInstance(Task task, WfTaskBo taskBo) {
         // 状态值初始化
         String status = taskBo.getStatus();
+        String approvalName = taskBo.getVariables().get("approvalName").toString();
         // 获取当前所有任务节点状态
         List<InstanceDTO.TaskNode> taskNodes = new ArrayList<>();
         //抄送用户
@@ -250,15 +252,22 @@ public class WfTaskServiceImpl extends FlowServiceFactory implements IWfTaskServ
         } else {
             //流程结束抄送发起人
             ccUsers.add(taskBo.getVariables().get("stratUserId").toString());
-            String msg = "审批编号为:[" + taskBo.getVariables().get("approvalNo").toString() + "]的产品[" + taskBo.getVariables().get("productName").toString() +
-                    "]审批完成,请及时查看！";
-            feishulApprovalUtil.sendCcNotification(ccUsers, "成本测算审批", msg,
+            Object productName = taskBo.getVariables().get("productName");
+            String msg;
+            if (Objects.nonNull(productName)) {
+                msg = "审批编号为:[" + taskBo.getVariables().get("approvalNo") + "]的产品:[" + taskBo.getVariables().get("productName") +
+                        "]审批完成,请及时查看！";
+            } else {
+                msg = "审批编号为:[" + taskBo.getVariables().get("approvalNo") + "]的审批流程已完成,请及时查看！";
+            }
+
+            feishulApprovalUtil.sendCcNotification(ccUsers, approvalName, msg,
                     taskBo.getVariables().get("pcUrl").toString());
         }
 
         // 构建实例DTO
         InstanceDTO instanceDTO = new InstanceDTO();
-        instanceDTO.setTitle("成本测算审批");
+        instanceDTO.setTitle(approvalName);
         instanceDTO.setUserId(taskBo.getVariables().get("stratUserId").toString());
         instanceDTO.setStatus(status);
         instanceDTO.setInstanceId(task.getProcessInstanceId());
@@ -270,7 +279,10 @@ public class WfTaskServiceImpl extends FlowServiceFactory implements IWfTaskServ
         // 表单数据
         Map<String, Object> formData = new TreeMap<>();
         formData.put("审批编号", taskBo.getVariables().get("approvalNo").toString());
-        formData.put("产品名称", taskBo.getVariables().get("productName").toString());
+        Object productName = taskBo.getVariables().get("productName");
+        if (Objects.nonNull(productName)) {
+            formData.put("产品名称", productName.toString());
+        }
         formData.put("需求提交时间", taskBo.getVariables().get("submitTime").toString());
         instanceDTO.setFormData(formData);
         // 同步到飞书
@@ -293,7 +305,8 @@ public class WfTaskServiceImpl extends FlowServiceFactory implements IWfTaskServ
                     messageDTO.setUserId(assignee);
                     messageDTO.setUuid(variables.get("uuid").toString());
                     messageDTO.setTitle("成本测算审批");
-                    messageDTO.setContent("您有一个新的审批任务需要处理!");
+                    String msg = "您有一个新的审批任务需要处理!\r\n审批编号:" + variables.get("approvalNo") + "\r\n产品名称:" + variables.get("productName");
+                    messageDTO.setContent(msg);
                     messageDTO.setStatus("待审批");
                     messageDTO.setTaskUrl(variables.get("pcUrl").toString());
 

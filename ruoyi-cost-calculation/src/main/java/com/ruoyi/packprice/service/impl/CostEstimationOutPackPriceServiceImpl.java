@@ -400,7 +400,7 @@ public class CostEstimationOutPackPriceServiceImpl implements ICostEstimationOut
 
                 String msg = "刘欢小伙伴,审批编号为:[" + messageVo.getApprovalNo() + "]的产品[" + messageVo.getProductName() +
                         "]提交了新的外包材报价，请点击链接：" + formatUrl + "进入系统查看。";
-                materialArchiveService.sendMessage(new TextMessage("639043061", msg));
+                materialArchiveService.sendMessage(new TextMessage("98g632ed", msg));
             }
         } catch (UnsupportedEncodingException e) {
             logger.error("飞书发送消息失败", e);
