@@ -115,7 +115,7 @@
           <el-col :span="6">
             <el-form-item label="历史测算链接" prop="parentId">
               <div style="display: flex;align-items: center;">
-                <el-input v-model.trim="form.parentId" clearable style="width: 240px;margin-right: 20px;" />
+                <el-input v-model.trim="form.parentId" clearable style="width: 240px;margin-right: 20px;" disabled />
                 <el-tooltip class="box-item" effect="customized" content="请仔细选择同SKU测算链接，若选错，影响后续成本测算，存在测算流程被退回风险，须谨慎选择！"
                   placement="top">
                   <el-button type="primary" @click="openLink">历史测算链接</el-button>
@@ -592,9 +592,9 @@ function handleInfo (id) {
       form.value.msrp = null
       form.value.msrpRange = null
       form.value.parentId = null
-      form.value.def2 = Number(form.value.def2 * 100 || 0).toFixed(0)
       form.value.costEstimationProductFileList = []
     }
+    form.value.def2 = Number(form.value.def2 * 100 || 0).toFixed(0)
   });
 }
 function handleUpdateProduct (row) {

@@ -199,7 +199,7 @@ public class FeishuStartMsExecutionListener implements ExecutionListener {
                     "https://applink.feishu.cn/client/web_url/open?app_id=cli_a76b450c2fe3100c&url=%s",
                     URLEncoder.encode(
                             String.format(
-                                    appConfig.getPrefixUrl()+"/cost/approval-item/approval/%s",
+                                    appConfig.getPrefixUrl()+"cost/approval-item/approval/%s",
                                     approvalNo1
                             ),
                             StandardCharsets.UTF_8.toString()
