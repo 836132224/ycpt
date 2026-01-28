@@ -887,6 +887,7 @@ async function getInfo () {
       .finally(() => {
         loading.value = false;
       });
+    loading.value = false;
   } catch (err) {
     console.log(err);
     loading.value = false;
@@ -945,6 +946,9 @@ onUnmounted(() => {
   messageVisible.value = false;
   rejectVisible.value = false;
   tableVisible.value = false;
+  // 清理所有引用
+  approvalDetailsRef.value = null
+  proxy = null
 });
 function handleConfirm () {
   if (!selection.value) {
@@ -1221,7 +1225,10 @@ async function handleTransmit (type) {
     proxy.$message.error('您没有权限操作,请联系财务信息部【李旗】开通权限');
     return
   }
-
+  if (userStore.permissions.includes('cost:pmeditbtn:mainItemInfo')) {
+    approvalDetailsRef.value?.handleSubmit(type)
+    return
+  }
   if (!userStore.permissions.includes('cost:costresult:mainItemInfo') && !userStore.permissions.includes('cost:newyumi:mainItemInfo') && !userStore.permissions.includes('cost:productionhours:mainItemInfo') && !userStore.permissions.includes('cost:formula:mainItemInfo') && userStore.permissions.includes('cost:inpackquotation:mainItemInfo') && userStore.permissions.includes('cost:outpackquotation:mainItemInfo') && !userStore.permissions.includes('cost:outsourcing:mainItemInfo')) {
     console.log('其他权限：', userStore.permissions.includes('cost:costresult:mainItemInfo'), userStore.permissions.includes('cost:newyumi:mainItemInfo'), userStore.permissions.includes('cost:productionhours:mainItemInfo'), userStore.permissions.includes('cost:formula:mainItemInfo'));
     proxy.$message.error('您没有权限操作,请联系财务信息部【李旗】开通权限');
@@ -1645,6 +1652,7 @@ function handleClickmainItem (item) {
     productName: item.productName,
     specs: item.specs,
     msrp: item.msrp,
+    msrpRange: item.msrpRange,
     productGrade: item.productGrade,
     mainControlChannel: item.mainControlChannel,
     expectedTime: item.expectedTime,
@@ -1655,6 +1663,7 @@ function handleClickmainItem (item) {
     parentId: item.parentId,
     remark: item.remark,
     baseUnit: item.baseUnit,
+    def2: (item.estimatedCendSalesDiscountRate * 100).toFixed(0),
     costEstimationProductFileList: item.costEstimationProductFileList.map(src => src)
   }
 

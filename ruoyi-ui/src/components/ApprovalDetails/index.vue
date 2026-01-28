@@ -10,7 +10,7 @@
         <pane size="25">
           <el-col>
             <el-tabs v-model="activeName" type="card" class="demo-tabs">
-              <el-tab-pane label="操作" name="first" v-if="approvalInfo.flag == 0">
+              <el-tab-pane label="操作" name="first" v-if="approvalInfo.flag == '0'">
                 <el-form :model="approvalForm" label-width="auto" ref="approvalFormRef">
                   <el-form-item label="审批意见">
                     <el-input v-model="approvalForm.comment" type="textarea" :autosize="{ minRows: 5, maxRows: 5 }" />
@@ -223,29 +223,42 @@ function handleOpenUser (type) {
   openDialog.value = true
   title.value = "选择用户"
 }
-function getApprovalList (formVal) {
+// 在 ApprovalDetails 组件中添加
+let isComponentMounted = false
+
+onMounted(() => {
+  isComponentMounted = true
+})
+
+onUnmounted(() => {
+  isComponentMounted = false
+  // 清理所有引用
+  proxy = null
+})
+async function getApprovalList (formVal) {
   console.log(formVal, 'approvalInfo.value');
+  if (!isComponentMounted) return
   approvalInfo.value = formVal
   approvalForm.value.procInsId = formVal.approvalId
   approvalForm.value.taskId = formVal.taskId || ''
   timelineLoading.value = true
   try {
-    getdetail({ procInsId: approvalForm.value.procInsId }).then(async res => {
-      if (res.code === 200) {
-        const arr = res.data.map(item => {
-          return {
-            ...item,
-            type: item.endTime ? 'success' : 'primary',
-            icon: item.endTime ? 'Check' : 'MoreFilled'
-          }
-        })
-        await nextTick()
-        detailList.value = arr.reverse()
-        timelineKey.value += 1
-      }
-    }).finally(() => {
-      timelineLoading.value = false
-    })
+    const res = await getdetail({ procInsId: approvalForm.value.procInsId })
+    if (!isComponentMounted) return
+    if (res.code === 200) {
+      const arr = res.data.map(item => {
+        return {
+          ...item,
+          type: item.endTime ? 'success' : 'primary',
+          icon: item.endTime ? 'Check' : 'MoreFilled'
+        }
+      })
+      await nextTick()
+      // 第三次检查组件是否已挂载
+      if (!isComponentMounted) return
+      detailList.value = arr.reverse()
+      timelineKey.value += 1
+    }
   } catch (err) {
     console.log(err, '获取审批详情失败');
   }
