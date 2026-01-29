@@ -108,6 +108,7 @@ import imgLists from "../componts/imgLists.vue";
 import viewProduct from "./viewProduct.vue";
 import stepItemOld from "../componts/stepItem.vue";
 import stepItem from "@/components/StepItem/index.vue";
+import { cbReport, getProcess } from "@/api/cost/index.js";
 import { parseTime } from "@/utils/ruoyi.js";
 import useUserStore from '@/store/modules/user'
 const userStore = useUserStore();
