@@ -136,7 +136,10 @@ public class CostEstimationApprovalMainController extends BaseController {
     @Anonymous
     public String handleFeishuCallback(@RequestParam("code") String code,
                                        @RequestParam("approvalNo") String approvalNo,
+                                       @RequestParam(required = false) String apRprovalNo,
                                        HttpServletResponse response) throws IOException {
+         approvalNo = StringUtils.isNotEmpty(approvalNo) ? approvalNo : apRprovalNo;
+
         // 1. 禁用浏览器缓存
         response.setHeader("Cache-Control", "no-store");
         response.setHeader("Pragma", "no-cache");
@@ -247,7 +250,7 @@ public class CostEstimationApprovalMainController extends BaseController {
                             URLEncoder.encode(
                                     //测算基本信息页面
                                     String.format(
-                                            "https://yc.xajuzi.com/cost/calculation?approvalNo=%s",
+                                            "https://yc.xajuzi.com/cost/costoldVersion/calculation?approvalNo=%s",
                                             approvalNo
                                     ),
                                     StandardCharsets.UTF_8.toString()
@@ -322,7 +325,7 @@ public class CostEstimationApprovalMainController extends BaseController {
                             URLEncoder.encode(
                                     //测算基本信息页面
                                     String.format(
-                                            "https://yc.xajuzi.com/cost/calculation?approvalNo=%s",
+                                            "https://yc.xajuzi.com/cost/costoldVersion/calculation?approvalNo=%s",
                                             approvalNo
                                     ),
                                     StandardCharsets.UTF_8.toString()
