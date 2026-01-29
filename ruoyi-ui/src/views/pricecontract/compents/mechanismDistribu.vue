@@ -193,15 +193,15 @@ const validateRoi = (rule, value, callback) => {
 }
 const validateRoiPrice = (rule, value, callback) => {
   const regex = /^(?:\d+(?:\.\d{1,2})?)?$/; // 正则表达式，匹配整数或两位小数
-  if (value <= 0) {
-    callback(new Error('请输入大于0的数字'));
+  // if (value <= 0) {
+  //   callback(new Error('请输入大于0的数字'));
+  // } else {
+  if (!regex.test(value)) {
+    callback(new Error('只能输入数字格式，小数保留2位'));
   } else {
-    if (!regex.test(value)) {
-      callback(new Error('只能输入数字格式，小数保留2位'));
-    } else {
-      callback()
-    }
+    callback()
   }
+  // }
 }
 const data = reactive({
   rules: {
