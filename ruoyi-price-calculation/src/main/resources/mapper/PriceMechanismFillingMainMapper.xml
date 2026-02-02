@@ -66,6 +66,10 @@
     </sql>
 
     <select id="selectPriceMechanismFillingMainList" resultMap="PriceMechanismFillingMainResult">
+
+
+        select * from
+        (
         SELECT
         ANY_VALUE(price_mechanism_filling_main.id) AS id,
         ANY_VALUE(price_mechanism_filling_main.create_time) AS create_time,
@@ -303,12 +307,19 @@
             <if test="def5 != null and def5 != ''">
                 and price_mechanism_filling_main.def5 = #{def5}
             </if>
+
             <!--数据范围过滤-->
-                    ${params.dataScope}
+            ${params.dataScope}
             <!--实体字段数据范围过滤-->
             ${params.entityDataScope}
         </where>
         GROUP BY price_mechanism_filling_main.id
+        ) a1
+        <where>
+        <if test="activityName != null and  activityName != ''">
+            and activityName like CONCAT('%', #{activityName}, '%')
+        </if>
+        </where>
     </select>
 
     <select id="selectPriceMechanismFillingMainById" resultMap="PriceMechanismFillingMainResult">
