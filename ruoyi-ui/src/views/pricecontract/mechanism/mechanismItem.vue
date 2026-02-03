@@ -781,9 +781,9 @@ const objectSpanMethod = ({ row, column, rowIndex, columnIndex }) => {
 
 function handleBatch (type) {
   tableRef.value.toggleRowSelection([...mechanismList.value], true)
-  mechanismList.value = mechanismList.value.filter(item => item.parent_flag != '0')
+  // mechanismList.value = mechanismList.value.filter(item => item.parent_flag != '0')
   mechanismList.value.forEach(item => {
-    item.parent_judgmentResult = type
+    if (item.parent_flag != '0') item.parent_judgmentResult = type
   })
   console.log(mechanismList.value);
 }
