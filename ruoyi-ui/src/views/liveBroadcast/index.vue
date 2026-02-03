@@ -33,11 +33,21 @@
             </el-select>
           </el-form-item>
         </el-col>
+        <!-- 手机号
         <el-col :xs="24" :sm="24" :md="12" :lg="8" :xl="6">
           <el-form-item label="手机号" prop="userPhone" class="form-item-responsive">
             <el-input v-model.trim="queryParams.userPhone" placeholder="请输入手机号" clearable @keyup.enter="handleQuery" />
           </el-form-item>
         </el-col>
+        -->
+
+        <el-col :xs="24" :sm="24" :md="12" :lg="8" :xl="6">
+          <el-form-item label="机制名称" prop="activityName" class="form-item-responsive">
+            <el-input v-model.trim="queryParams.activityName" placeholder="机制名称" clearable @keyup.enter="handleQuery" />
+          </el-form-item>
+        </el-col>
+
+
         <el-col :xs="24" :sm="24" :md="12" :lg="8" :xl="6">
           <el-form-item label="填报人" prop="userName" class="form-item-responsive">
             <el-input v-model.trim="queryParams.userName" placeholder="请输入填报人" clearable @keyup.enter="handleQuery" />

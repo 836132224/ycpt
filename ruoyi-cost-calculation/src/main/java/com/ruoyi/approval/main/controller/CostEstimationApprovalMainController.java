@@ -135,7 +135,7 @@ public class CostEstimationApprovalMainController extends BaseController {
     @GetMapping("/watchView")
     @Anonymous
     public String handleFeishuCallback(@RequestParam("code") String code,
-                                       @RequestParam(defaultValue = "approvalNo",required = false) String approvalNo,
+                                       @RequestParam(required = false) String approvalNo,
                                        @RequestParam(required = false) String apRprovalNo,
                                        HttpServletResponse response) throws IOException {
          approvalNo = StringUtils.isNotEmpty(approvalNo) ? approvalNo : apRprovalNo;
