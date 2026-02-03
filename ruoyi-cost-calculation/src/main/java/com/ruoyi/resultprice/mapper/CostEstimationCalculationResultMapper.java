@@ -115,6 +115,6 @@ public interface CostEstimationCalculationResultMapper
      * @return 测算结果列表
      */
     public List<CostEstimationCalculationResult> selectByApprovalDetailsIds(List<Long> approvalDetailsIds);
-
+    @DataSource(DataSourceType.MASTER)
     String selectModelIdByModelKey(String modelKey);
 }

@@ -238,15 +238,6 @@ function handleUpdate (_id) {
 function submitForm () {
   proxy.$refs["resultpriceRef"].validate(valid => {
     if (valid) {
-      formModel.value.totalCost = totalCost.value
-      formModel.value.packMaterialCost = packMaterialCost.value
-      formModel.value.rawMaterialPer = rawMaterialPer.value
-      formModel.value.packMaterialPer = packMaterialPer.value
-      formModel.value.directLaborPer = directLaborPer.value
-      formModel.value.manufacturingPer = manufacturingPer.value
-      formModel.value.rawMaterialPricePer = rawMaterialPricePer.value
-      formModel.value.packMaterialPricePer = packMaterialPricePer.value
-      formModel.value.directLaborPricePer = directLaborPricePer.value
       emit('submit', formModel.value);
     }
   });

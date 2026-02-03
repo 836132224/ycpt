@@ -93,6 +93,9 @@
     </el-dialog>
     <stepItem v-model:procInsId="stepprocInsId" v-model:stepListOpen="stepListOpen" v-model:title="stepItemTitle">
     </stepItem>
+    <!-- <stepItemOld v-model:procInsId="stepprocInsId" v-model:stepListOpen="stepListOpen" v-model:title="stepItemTitle">
+    </stepItemOld> -->
+    <stepItemOld v-model:stepList="stepNewList" v-model:stepListOpen="stepListNewOpen"></stepItemOld>
     <el-dialog title="历史测算链接" v-model="open" width="90%" append-to-body draggable destroy-on-close
       @close="open = false">
       <viewProduct ref="reportFormsRef" v-model:parentId="parentId" />
@@ -103,8 +106,9 @@
 import { watch } from "vue";
 import imgLists from "../componts/imgLists.vue";
 import viewProduct from "./viewProduct.vue";
-// import stepItem from "../componts/stepItem.vue";
+import stepItemOld from "../componts/stepItem.vue";
 import stepItem from "@/components/StepItem/index.vue";
+import { cbReport, getProcess } from "@/api/cost/index.js";
 import { parseTime } from "@/utils/ruoyi.js";
 import useUserStore from '@/store/modules/user'
 const userStore = useUserStore();
@@ -132,6 +136,8 @@ const tableRef = ref(null)
 const stepList = ref([])
 const stepListOpen = ref(false)
 const stepprocInsId = ref('')
+const stepNewList = ref([])
+const stepListNewOpen = ref(false)
 // 0:已提交未审批可以撤回,1:审批中不可撤回,2:已通过3:审批驳回
 const approvalStatusList = ref([
   { label: '审批中', value: '0', color: '#409EFF' },
@@ -272,9 +278,21 @@ function handleClose () {
   prevListVisible.value = false
 }
 function handleReport (row) {
-  stepprocInsId.value = row.approvalId
-  stepListOpen.value = true
-  stepItemTitle.value = '成本测算审批流程'
+  stepListOpen.value = false
+  stepListNewOpen.value = false
+  if (row.version != 1) {
+    stepListNewOpen.value = false
+    getProcess({ instanceCode: row.approvalId }).then(res => {
+      stepNewList.value = res.data
+      stepListNewOpen.value = true
+    })
+  } else {
+    stepprocInsId.value = row.approvalId
+    stepListOpen.value = true
+    stepItemTitle.value = '成本测算审批流程'
+  }
+
+
 }
 function handleHistory (row) {
   open.value = true

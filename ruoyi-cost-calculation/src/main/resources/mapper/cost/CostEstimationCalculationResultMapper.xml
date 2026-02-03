@@ -937,7 +937,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     <select id="selectModelIdByModelKey" resultType="java.lang.String">
         SELECT ID_
         FROM
-        mysql_38.price_calculation_test.act_re_model
+        act_re_model
         WHERE
         KEY_ = #{modelKey}
         ORDER BY VERSION_ DESC LIMIT 1
