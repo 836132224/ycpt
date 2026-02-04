@@ -91,7 +91,7 @@
           <el-col :xs="24" :sm="24" :md="12" :lg="12" :xl="12">
             <el-form-item label="经销商毛保比例" prop="distributorGrossMarginGuarantee">
               <el-input v-model.trim="form.distributorGrossMarginGuarantee" placeholder="请输入经销商毛保比例" type="number"
-                :min="0" :max="100">
+                :min="0" :max="100" disabled>
                 <template #suffix>
                   %
                 </template>
@@ -174,6 +174,7 @@
 </template>
 <script setup>
 import { getNameList, getCustomerList } from '@/api/mechanism'
+import { listRatioMap, getRatioMap, delRatioMap, addRatioMap, updateRatioMap } from "@/api/system/ratioMap";
 import { watch } from 'vue';
 const { proxy } = getCurrentInstance();
 const { offline_rebate_method, offline_gift_type } = proxy.useDict('offline_rebate_method', 'offline_gift_type');
@@ -363,8 +364,23 @@ const remoteMethod = (query) => {
     options.value = []
   }
 }
-function handleChange () {
-  form.value.customerCode = options.value.find(item => item.label == form.value.customerName)?.value
+async function handleChange () {
+  if (form.value.customerName) {
+    form.value.customerCode = options.value.find(item => item.label == form.value.customerName)?.value
+    const res = await listRatioMap({ pageNum: 1, pageSize: 10, customerName: form.value.customerName })
+    if (res.rows.length > 0) {
+      console.log(res.rows);
+      form.value.distributorGrossMarginGuarantee = (res.rows[0].dealerGrossPercent).toFixed(1)
+      form.value.channelPartnerGrossMarginGuarantee = 0
+    } else {
+      form.value.distributorGrossMarginGuarantee = null
+      form.value.channelPartnerGrossMarginGuarantee = 0
+      proxy.$message({
+        message: '请联系赵永霞维护经销商毛保比例',
+        type: 'warning'
+      })
+    }
+  }
 }
 function emiteditDate (val) {
   form.value = Object.assign({}, form.value, val)

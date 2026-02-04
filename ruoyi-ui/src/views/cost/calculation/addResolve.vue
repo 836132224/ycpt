@@ -110,13 +110,11 @@
 
           <el-col :span="6">
             <el-form-item label="历史测算链接" prop="parentId">
-              <div style="display: flex;align-items: center;">
-                <el-input v-model.trim="form.parentId" clearable style="width: 240px;margin-right: 20px;" disabled />
-                <el-tooltip class="box-item" effect="customized" content="请仔细选择同SKU测算链接，若选错，影响后续成本测算，存在测算流程被退回风险，须谨慎选择！"
-                  placement="top">
-                  <el-button type="primary" @click="openLink">历史测算链接</el-button>
-                </el-tooltip>
-              </div>
+              <el-input v-model.trim="form.parentId" clearable style="width: 240px;margin-right: 20px;" disabled />
+              <el-tooltip class="box-item" effect="customized" content="请仔细选择同SKU测算链接，若选错，影响后续成本测算，存在测算流程被退回风险，须谨慎选择！"
+                placement="top">
+                <el-button type="primary" @click="openLink" icon="Pointer" style="margin-top: 10px;"></el-button>
+              </el-tooltip>
             </el-form-item>
           </el-col>
           <el-col :span="6">
@@ -152,16 +150,14 @@
     <div
       v-if="route.query.type != 'addproduct' && route.query.type != 'editproduct' && route.query.type != 'copyproduct'">
       <el-divider content-position="center">产品列表</el-divider>
-      <div>
-        <productTable @selection-change="handleSelectionProd" ref="productTableRef"
-          v-model:queryParamsInfo="productInfo.queryParams" :isDelete="false" v-model:apiName="apiName"
-          @handleUpdate="handleUpdateProduct" @handleCopy="handleCopyProduct" v-model:height="height">
-        </productTable>
-        <div style="margin-top: 1vh;float: right;">
-          <el-button type="primary" @click="saveForm" :loading="submitLoading">提 交</el-button>
-          <el-button @click="cancelBtn">取 消</el-button>
-        </div>
-      </div>
+      <productTable @selection-change="handleSelectionProd" ref="productTableRef"
+        v-model:queryParamsInfo="productInfo.queryParams" :isDelete="false" v-model:apiName="apiName"
+        @handleUpdate="handleUpdateProduct" @handleCopy="handleCopyProduct" v-model:height="height">
+      </productTable>
+    </div>
+    <div style="position: fixed;right: 20px;bottom: 10px;z-index: 999;">
+      <el-button type="primary" @click="saveForm" :loading="submitLoading">提 交</el-button>
+      <el-button @click="cancelBtn">取 消</el-button>
     </div>
     <el-dialog title="历史测算链接关联列表" v-model="open" width="90%" append-to-body draggable destroy-on-close>
       <reportFormsCompents ref="reportFormsRef" @current-change="handleCurrentChange">

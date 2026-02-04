@@ -1,113 +1,88 @@
 <template>
   <div class="app-container">
     <el-form :model="queryParams" ref="queryRef" :inline="true" v-show="showSearch" label-width="68px">
-      <el-form-item label="客户名称" prop="customerName">
-        <el-input
-          v-model="queryParams.customerName"
-          placeholder="请输入客户名称"
-          clearable
-          @keyup.enter="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="终端渠道" prop="channel">
-        <el-input
-          v-model="queryParams.channel"
-          placeholder="请输入终端渠道"
-          clearable
-          @keyup.enter="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="分销商毛保比例(一级)" label-width="150px"  prop="dealerGrossPercent">
-        <el-input
-          v-model="queryParams.dealerGrossPercent"
-          placeholder="请输入分销商毛保比例(一级)"
-          clearable
-          @keyup.enter="handleQuery"
-        />
-      </el-form-item>
-
-      <el-form-item>
-        <el-button type="primary" icon="Search" @click="handleQuery">搜索</el-button>
-        <el-button icon="Refresh" @click="resetQuery">重置</el-button>
-      </el-form-item>
+      <el-row :gutter="20" class="mb8">
+        <el-col :xs="24" :sm="24" :md="12" :lg="8" :xl="6">
+          <el-form-item label="客户名称" prop="customerName" style="width: 100%;">
+            <el-input v-model="queryParams.customerName" placeholder="请输入客户名称" clearable @keyup.enter="handleQuery" />
+          </el-form-item>
+        </el-col>
+        <el-col :xs="24" :sm="24" :md="12" :lg="8" :xl="6">
+          <el-form-item label="终端渠道" prop="channel" style="width: 100%;">
+            <el-input v-model="queryParams.channel" placeholder="请输入终端渠道" clearable @keyup.enter="handleQuery" />
+          </el-form-item>
+        </el-col>
+        <el-col :xs="24" :sm="24" :md="12" :lg="8" :xl="6">
+          <el-form-item label="一级分销商毛保比例" label-width="150px" prop="dealerGrossPercent" style="width: 100%;">
+            <el-input v-model="queryParams.dealerGrossPercent" placeholder="请输入一级分销商毛保比例" clearable
+              @keyup.enter="handleQuery" />
+          </el-form-item>
+        </el-col>
+        <el-col :xs="24" :sm="24" :md="12" :lg="8" :xl="6">
+          <el-form-item>
+            <el-button type="primary" icon="Search" @click="handleQuery">搜索</el-button>
+            <el-button icon="Refresh" @click="resetQuery">重置</el-button>
+          </el-form-item>
+        </el-col>
+      </el-row>
     </el-form>
 
     <el-row :gutter="10" class="mb8">
       <el-col :span="1.5">
-        <el-button
-          type="primary"
-          plain
-          icon="Plus"
-          @click="handleAdd"
-          v-hasPermi="['system:ratioMap:add']"
-        >新增</el-button>
+        <el-button type="primary" plain icon="Plus" @click="handleAdd"
+          v-hasPermi="['system:ratioMap:add']">新增</el-button>
       </el-col>
       <el-col :span="1.5">
-        <el-button
-          type="success"
-          plain
-          icon="Edit"
-          :disabled="single"
-          @click="handleUpdate"
-          v-hasPermi="['system:ratioMap:edit']"
-        >修改</el-button>
+        <el-button type="success" plain icon="Edit" :disabled="single" @click="handleUpdate"
+          v-hasPermi="['system:ratioMap:edit']">修改</el-button>
       </el-col>
       <el-col :span="1.5">
-        <el-button
-          type="danger"
-          plain
-          icon="Delete"
-          :disabled="multiple"
-          @click="handleDelete"
-          v-hasPermi="['system:ratioMap:remove']"
-        >删除</el-button>
+        <el-button type="danger" plain icon="Delete" :disabled="multiple" @click="handleDelete"
+          v-hasPermi="['system:ratioMap:remove']">删除</el-button>
       </el-col>
       <el-col :span="1.5">
-        <el-button
-          type="warning"
-          plain
-          icon="Download"
-          @click="handleExport"
-          v-hasPermi="['system:ratioMap:export']"
-        >导出</el-button>
+        <el-button type="warning" plain icon="Download" @click="handleExport"
+          v-hasPermi="['system:ratioMap:export']">导出</el-button>
       </el-col>
       <right-toolbar v-model:showSearch="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
     <el-table v-loading="loading" :data="ratioMapList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="ID" align="center" prop="id" />
       <el-table-column label="客户名称" align="center" prop="customerName" />
       <el-table-column label="终端渠道" align="center" prop="channel" />
-      <el-table-column label="分销商毛保比例(一级)" align="center" prop="dealerGrossPercent" />
+      <el-table-column label="一级分销商毛保比例" align="center" prop="dealerGrossPercent">
+        <template #default="scope">
+          {{ scope.row.dealerGrossPercent }}%
+        </template>
+      </el-table-column>
       <el-table-column label="备注" align="center" prop="remark" />
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template #default="scope">
-          <el-button link type="primary" icon="Edit" @click="handleUpdate(scope.row)" v-hasPermi="['system:ratioMap:edit']">修改</el-button>
-          <el-button link type="primary" icon="Delete" @click="handleDelete(scope.row)" v-hasPermi="['system:ratioMap:remove']">删除</el-button>
+          <el-button link type="primary" icon="Edit" @click="handleUpdate(scope.row)"
+            v-hasPermi="['system:ratioMap:edit']">修改</el-button>
+          <el-button link type="primary" icon="Delete" @click="handleDelete(scope.row)"
+            v-hasPermi="['system:ratioMap:remove']">删除</el-button>
         </template>
       </el-table-column>
     </el-table>
-    
-    <pagination
-      v-show="total>0"
-      :total="total"
-      v-model:page="queryParams.pageNum"
-      v-model:limit="queryParams.pageSize"
-      @pagination="getList"
-    />
+
+    <pagination v-show="total > 0" :total="total" v-model:page="queryParams.pageNum"
+      v-model:limit="queryParams.pageSize" @pagination="getList" />
 
     <!-- 添加或修改分销毛保比例映射对话框 -->
-    <el-dialog :title="title" v-model="open" width="500px" append-to-body>
-      <el-form ref="ratioMapRef" :model="form" :rules="rules" label-width="80px">
+    <el-dialog :title="title" v-model="open" width="50%" append-to-body draggable destroy-on-close>
+      <el-form ref="ratioMapRef" :model="form" :rules="rules" label-width="150px">
         <el-form-item label="客户名称" prop="customerName">
           <el-input v-model="form.customerName" placeholder="请输入客户名称" />
         </el-form-item>
         <el-form-item label="终端渠道" prop="channel">
           <el-input v-model="form.channel" placeholder="请输入终端渠道" />
         </el-form-item>
-        <el-form-item label="分销商毛保比例(一级)" prop="dealerGrossPercent">
-          <el-input v-model="form.dealerGrossPercent" placeholder="请输入分销商毛保比例(一级)" />
+        <el-form-item label="一级分销商毛保比例" prop="dealerGrossPercent">
+          <el-input v-model="form.dealerGrossPercent" placeholder="请输入一级分销商毛保比例" type="number">
+            <template #append>%</template>
+          </el-input>
         </el-form-item>
         <el-form-item label="备注" prop="remark">
           <el-input v-model="form.remark" type="textarea" placeholder="请输入内容" />
@@ -171,7 +146,7 @@ const data = reactive({
 const { queryParams, form, rules } = toRefs(data);
 
 /** 查询分销毛保比例映射列表 */
-function getList() {
+function getList () {
   loading.value = true;
   listRatioMap(queryParams.value).then(response => {
     ratioMapList.value = response.rows;
@@ -181,13 +156,13 @@ function getList() {
 }
 
 // 取消按钮
-function cancel() {
+function cancel () {
   open.value = false;
   reset();
 }
 
 // 表单重置
-function reset() {
+function reset () {
   form.value = {
     id: null,
     customerName: null,
@@ -209,33 +184,33 @@ function reset() {
 }
 
 /** 搜索按钮操作 */
-function handleQuery() {
+function handleQuery () {
   queryParams.value.pageNum = 1;
   getList();
 }
 
 /** 重置按钮操作 */
-function resetQuery() {
+function resetQuery () {
   proxy.resetForm("queryRef");
   handleQuery();
 }
 
 // 多选框选中数据
-function handleSelectionChange(selection) {
+function handleSelectionChange (selection) {
   ids.value = selection.map(item => item.id);
   single.value = selection.length != 1;
   multiple.value = !selection.length;
 }
 
 /** 新增按钮操作 */
-function handleAdd() {
+function handleAdd () {
   reset();
   open.value = true;
   title.value = "添加分销毛保比例映射";
 }
 
 /** 修改按钮操作 */
-function handleUpdate(row) {
+function handleUpdate (row) {
   reset();
   const _id = row.id || ids.value
   getRatioMap(_id).then(response => {
@@ -246,7 +221,7 @@ function handleUpdate(row) {
 }
 
 /** 提交按钮 */
-function submitForm() {
+function submitForm () {
   proxy.$refs["ratioMapRef"].validate(valid => {
     if (valid) {
       if (form.value.id != null) {
@@ -267,18 +242,18 @@ function submitForm() {
 }
 
 /** 删除按钮操作 */
-function handleDelete(row) {
+function handleDelete (row) {
   const _ids = row.id || ids.value;
-  proxy.$modal.confirm('是否确认删除分销毛保比例映射编号为"' + _ids + '"的数据项？').then(function() {
+  proxy.$modal.confirm('是否确认删除分销毛保比例映射编号为"' + _ids + '"的数据项？').then(function () {
     return delRatioMap(_ids);
   }).then(() => {
     getList();
     proxy.$modal.msgSuccess("删除成功");
-  }).catch(() => {});
+  }).catch(() => { });
 }
 
 /** 导出按钮操作 */
-function handleExport() {
+function handleExport () {
   proxy.download('system/ratioMap/export', {
     ...queryParams.value
   }, `ratioMap_${new Date().getTime()}.xlsx`)
