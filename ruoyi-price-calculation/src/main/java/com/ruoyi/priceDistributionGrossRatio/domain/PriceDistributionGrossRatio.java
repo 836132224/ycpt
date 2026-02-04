@@ -35,10 +35,28 @@ public class PriceDistributionGrossRatio extends BaseEntity {
     private String channel;
 
     /**
+     * 分销综合毛保比例
+     */
+    @Excel(name = "分销综合毛保比例")
+    private BigDecimal def2;
+
+    /**
+     * （是否有二级渠道（0是，1否））
+     */
+    @Excel(name = "是否有二级渠道",readConverterExp = "0=是,1=否")
+    private BigDecimal def1;
+
+    /**
      * 分销商毛保比例(一级)
      */
     @Excel(name = "分销商毛保比例(一级)")
     private BigDecimal dealerGrossPercent;
+
+    /**
+     * 渠道商毛保比例（二级）
+     */
+    @Excel(name = "渠道商毛保比例（二级）")
+    private String def3;
 
     /** 备注 */
     @Excel(name = "备注")
@@ -49,23 +67,6 @@ public class PriceDistributionGrossRatio extends BaseEntity {
      */
     private Long delFlag;
 
-    /**
-     * 预留字段1
-     */
-    //@Excel(name = "预留字段1")
-    private String def1;
-
-    /**
-     * 预留字段2
-     */
-    //@Excel(name = "预留字段2")
-    private String def2;
-
-    /**
-     * 预留字段3
-     */
-    //@Excel(name = "预留字段3")
-    private String def3;
 
     /**
      * 预留字段4

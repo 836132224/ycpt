@@ -23,6 +23,8 @@ import com.ruoyi.flowable.config.SaveExecutionCmd;
 import com.ruoyi.flowable.domain.WfCopy;
 import com.ruoyi.flowable.domain.WfCurrentTaskInfo;
 import com.ruoyi.flowable.domain.WfTaskBo;
+import com.ruoyi.flowable.dto.BranchAnalysis;
+import com.ruoyi.flowable.dto.ParallelGatewayAnalysis;
 import com.ruoyi.flowable.factory.FlowServiceFactory;
 import com.ruoyi.flowable.flow.FlowableUtils;
 import com.ruoyi.flowable.mapper.WfCopyMapper;
@@ -121,15 +123,23 @@ public class WfTaskServiceImpl extends FlowServiceFactory implements IWfTaskServ
             // 设置当前用户为任务处理人
             taskService.setAssignee(taskBo.getTaskId(), TaskUtils.getUserId());
             Boolean rollbackFlag = (Boolean) runtimeService.getVariable(taskBo.getProcInsId(), "rollbackFlag");
-            if (rollbackFlag != null && rollbackFlag) {
+            String userId = (String) runtimeService.getVariable(taskBo.getProcInsId(), "userId");
+            if (rollbackFlag != null && rollbackFlag && userId.contains(TaskUtils.getUserId())) {
                 String sourceActivityId = (String) runtimeService.getVariable(taskBo.getProcInsId(), "rollbackSourceActivityId");
                 String targetActivityId = (String) runtimeService.getVariable(taskBo.getProcInsId(), "rollbackTargetActivityId");
+                Boolean parallelToBefore = (Boolean) runtimeService.getVariable(taskBo.getProcInsId(), "parallelToBefore");
+                if (parallelToBefore != null && parallelToBefore) {
+                    //  恢复暂停的并行任务
+                    resumeSuspendedTasks(task.getProcessInstanceId());
+                }
                 // 跳回源节点
                 runtimeService.createChangeActivityStateBuilder()
                         .processInstanceId(taskBo.getProcInsId())
                         .moveActivityIdTo(targetActivityId, sourceActivityId).changeState();
                 // 清除变量
+                runtimeService.removeVariable(task.getProcessInstanceId(), "parallelToBefore");
                 runtimeService.removeVariable(taskBo.getProcInsId(), "rollbackFlag");
+                runtimeService.removeVariable(taskBo.getProcInsId(), "userId");
                 runtimeService.removeVariable(taskBo.getProcInsId(), "rollbackSourceActivityId");
             } else {
                 // 检查是否有流程变量需要传递
@@ -144,7 +154,6 @@ public class WfTaskServiceImpl extends FlowServiceFactory implements IWfTaskServ
                     taskService.complete(taskBo.getTaskId());
                 }
             }
-
         }
 
         //添加任务监听器配置的抄送人员，可以根据预留字段及不同条件添加抄送人员
@@ -176,6 +185,28 @@ public class WfTaskServiceImpl extends FlowServiceFactory implements IWfTaskServ
         }
     }
 
+    /**
+     * 恢复暂停的任务
+     */
+    private void resumeSuspendedTasks(String processInstanceId) {
+        List<Task> allTasks = taskService.createTaskQuery()
+                .processInstanceId(processInstanceId)
+                .active()
+                .list();
+
+        for (Task task : allTasks) {
+            Boolean suspendedByRollback = (Boolean) taskService.getVariable(task.getId(), "suspendedByRollback");
+
+            if (Boolean.TRUE.equals(suspendedByRollback)) {
+                // 恢复正常优先级
+                taskService.setPriority(task.getId(), 50);
+
+                // 清除暂停标记
+                taskService.removeVariable(task.getId(), "suspendedByRollback");
+                taskService.removeVariable(task.getId(), "rollbackStateId");
+            }
+        }
+    }
 
     //获取运行时变量
     private void buildRunVar(WfTaskBo taskBo) {
@@ -536,16 +567,8 @@ public class WfTaskServiceImpl extends FlowServiceFactory implements IWfTaskServ
      */
     private void performTaskReturnOperation(WfTaskBo bo, Task task) {
         // 获取流程定义信息和模型
-        ProcessDefinition processDefinition = repositoryService.createProcessDefinitionQuery()
-                .processDefinitionId(task.getProcessDefinitionId())
-                .singleResult();
+        ProcessDefinition processDefinition = repositoryService.createProcessDefinitionQuery().processDefinitionId(task.getProcessDefinitionId()).singleResult();
         BpmnModel bpmnModel = repositoryService.getBpmnModel(processDefinition.getId());
-
-        // 检查当前节点的出节点是否为并行网关
-        FlowNode sourceNode = (FlowNode) bpmnModel.getFlowElement(task.getTaskDefinitionKey());
-        if (checkHasParallelGateway(sourceNode)) {
-            throw new RuntimeException("当前节点为并行节点，无法回退");
-        }
 
         // 检查目标节点的出节点是否为并行网关
         FlowNode targetNode = (FlowNode) bpmnModel.getFlowElement(bo.getTargetKey());
@@ -553,19 +576,34 @@ public class WfTaskServiceImpl extends FlowServiceFactory implements IWfTaskServ
         if (checkHasParallelGateway(targetNode)) {
             handleParallelGatewayRollback(task, bo.getTargetKey(), bpmnModel);
         }
-
+        // 检查当前节点的出节点是否为并行网关
+        FlowNode sourceNode = (FlowNode) bpmnModel.getFlowElement(task.getTaskDefinitionKey());
+        boolean checked = checkHasParallelGateway(sourceNode);
         if ("1".equals(bo.getReturnType())) {
             // 记录退回的源节点信息
             Map<String, Object> variables = new HashMap<>();
-            variables.put("rollbackSourceTaskId", task.getId());
+            UserTask userTask = (UserTask) bpmnModel.getFlowElement(bo.getTargetKey());
+            String assignee = userTask.getAssignee();
+            if ("${assignee}".equals(assignee) || StringUtils.isEmpty(assignee)) {
+                assignee = String.join(",", userTask.getCandidateUsers());
+            }
+            if ("${initiator}".equals(assignee)) {
+                assignee = bo.getVariables().get("stratUserId").toString();
+            }
+            variables.put("userId", assignee);
             variables.put("rollbackSourceActivityId", task.getTaskDefinitionKey());
             variables.put("rollbackTargetActivityId", bo.getTargetKey());
             variables.put("rollbackFlag", true);
             runtimeService.setVariables(task.getProcessInstanceId(), variables);
+            String comment = StringUtils.isNotBlank(bo.getComment()) ? bo.getComment() : "任务退回操作";
+            taskService.addComment(task.getId(), bo.getProcInsId(), FlowComment.REBACK.getType(), comment);
+            if (checked) {
+                executeParallelToBeforeRollback(task, bo.getTargetKey(), bpmnModel);
+            }
+        } else {
+            //执行标准退回操作
+            moveTaskToTargetNode(bo, bpmnModel,checked,task);
         }
-        //执行标准退回操作
-        moveTaskToTargetNode(bo, bpmnModel);
-
         // 设置任务节点名称
         bo.setTaskName(task.getName());
         log.debug("已设置任务节点名称: {}", task.getName());
@@ -576,8 +614,193 @@ public class WfTaskServiceImpl extends FlowServiceFactory implements IWfTaskServ
         }
     }
 
+    /**
+     * 执行并行网关退回网关前节点
+     */
+    private void executeParallelToBeforeRollback(Task currentTask, String targetNodeId,BpmnModel bpmnModel) {
+        try {
+            // 分析网关信息
+            ParallelGatewayAnalysis gatewayAnalysis = analyzeParallelGateway(currentTask, bpmnModel);
 
-    private void moveTaskToTargetNode(WfTaskBo bo, BpmnModel bpmnModel) {
+            // 暂停其他并行任务
+            suspendOtherParallelTasks(gatewayAnalysis,currentTask.getProcessInstanceId());
+            runtimeService.setVariable(currentTask.getProcessInstanceId(), "parallelToBefore",true);
+            //  执行跳转
+            runtimeService.createChangeActivityStateBuilder()
+                    .processInstanceId(currentTask.getProcessInstanceId())
+                    .moveActivityIdTo(currentTask.getTaskDefinitionKey(), targetNodeId)
+                    .changeState();
+
+        } catch (Exception e) {
+            log.error("并行网关节点退回失败: " + e.getMessage());
+        }
+    }
+
+    /**
+     * 暂停其他并行任务
+     */
+    private void suspendOtherParallelTasks(ParallelGatewayAnalysis analysis,
+                                           String processInstanceId) {
+        // 暂停其他分支的任务
+        for (BranchAnalysis branch : analysis.getBranches()) {
+            // 跳过当前分支
+            if (branch == analysis.getCurrentBranch()) {
+                continue;
+            }
+
+            for (UserTask userTask : branch.getUserTasks()) {
+                List<Task> tasks = taskService.createTaskQuery()
+                        .processInstanceId(processInstanceId)
+                        .taskDefinitionKey(userTask.getId())
+                        .active()
+                        .list();
+
+                for (Task task : tasks) {
+                    // 设置暂停标记
+                    Map<String, Object> taskVars = new HashMap<>();
+                    taskVars.put("suspendedByRollback", true);
+                    taskVars.put("suspendedTime", new Date());
+                    taskService.setVariables(task.getId(), taskVars);
+
+                    // 降低优先级
+                    taskService.setPriority(task.getId(), 0);
+                }
+            }
+        }
+    }
+
+    /**
+     * 分析并行网关
+     */
+    private ParallelGatewayAnalysis analyzeParallelGateway(Task task, BpmnModel bpmnModel) {
+        ParallelGatewayAnalysis analysis = new ParallelGatewayAnalysis();
+
+        // 获取当前节点
+        FlowElement currentElement = bpmnModel.getFlowElement(task.getTaskDefinitionKey());
+        analysis.setCurrentElement(currentElement);
+
+        // 查找上游并行网关
+        ParallelGateway forkGateway = findUpstreamParallelGateway(currentElement);
+        if (forkGateway == null) {
+            throw new RuntimeException("未找到并行网关");
+        }
+        analysis.setForkGateway(forkGateway);
+
+        // 分析所有分支
+        List<BranchAnalysis> branches = analyzeBranches(forkGateway, bpmnModel);
+        analysis.setBranches(branches);
+
+        // 找到当前分支
+        BranchAnalysis currentBranch = findCurrentBranch(task, branches);
+        analysis.setCurrentBranch(currentBranch);
+
+        return analysis;
+    }
+
+    /**
+     * 查找当前分支
+     */
+    private BranchAnalysis findCurrentBranch(Task task, List<BranchAnalysis> branches) {
+        String currentTaskId = task.getTaskDefinitionKey();
+
+        for (BranchAnalysis branch : branches) {
+            for (UserTask userTask : branch.getUserTasks()) {
+                if (userTask.getId().equals(currentTaskId)) {
+                    return branch;
+                }
+            }
+        }
+
+        throw new RuntimeException("未找到当前任务所在分支");
+    }
+
+    /**
+     * 查找上游并行网关
+     */
+    private ParallelGateway findUpstreamParallelGateway(FlowElement element) {
+        if (element == null) {
+            return null;
+        }
+
+        Queue<FlowElement> queue = new LinkedList<>();
+        Set<String> visited = new HashSet<>();
+
+        queue.add(element);
+
+        while (!queue.isEmpty()) {
+            FlowElement current = queue.poll();
+
+            if (visited.contains(current.getId())) {
+                continue;
+            }
+            visited.add(current.getId());
+
+            if (current instanceof ParallelGateway) {
+                return (ParallelGateway) current;
+            }
+
+            // 向上游查找
+            if (current instanceof FlowNode) {
+                FlowNode flowNode = (FlowNode) current;
+                for (SequenceFlow incoming : flowNode.getIncomingFlows()) {
+                    queue.add(incoming.getSourceFlowElement());
+                }
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * 分析所有分支
+     */
+    private List<BranchAnalysis> analyzeBranches(ParallelGateway forkGateway, BpmnModel bpmnModel) {
+        List<BranchAnalysis> branches = new ArrayList<>();
+
+        for (SequenceFlow branchFlow : forkGateway.getOutgoingFlows()) {
+            BranchAnalysis branch = new BranchAnalysis();
+            branch.setStartElement(branchFlow.getTargetFlowElement());
+
+            // 查找分支中的用户任务
+            List<UserTask> userTasks = findUserTasksInBranch(branchFlow.getTargetFlowElement(),
+                    bpmnModel, new HashSet<>());
+            branch.setUserTasks(userTasks);
+
+            branches.add(branch);
+        }
+
+        return branches;
+    }
+
+    /**
+     * 查找分支中的用户任务
+     */
+    private List<UserTask> findUserTasksInBranch(FlowElement start, BpmnModel bpmnModel,
+                                                 Set<String> visited) {
+        List<UserTask> userTasks = new ArrayList<>();
+
+        if (start == null || visited.contains(start.getId())) {
+            return userTasks;
+        }
+        visited.add(start.getId());
+
+        if (start instanceof UserTask) {
+            userTasks.add((UserTask) start);
+        }
+
+        if (start instanceof FlowNode) {
+            FlowNode flowNode = (FlowNode) start;
+
+            for (SequenceFlow outgoing : flowNode.getOutgoingFlows()) {
+                userTasks.addAll(findUserTasksInBranch(outgoing.getTargetFlowElement(), bpmnModel, visited));
+            }
+        }
+
+        return userTasks;
+    }
+
+
+    private void moveTaskToTargetNode(WfTaskBo bo, BpmnModel bpmnModel,boolean checked, Task currentTask) {
         // 获取所有正常进行的任务
         List<Task> runTaskList = taskService.createTaskQuery()
                 .processInstanceId(bo.getProcInsId())
@@ -618,10 +841,35 @@ public class WfTaskServiceImpl extends FlowServiceFactory implements IWfTaskServ
         try {
             // 执行退回操作：将当前任务回退到目标节点
             log.debug("执行退回操作，目标节点: {}, 需要退回的任务数量: {}", bo.getTargetKey(), currentIds.size());
-            runtimeService.createChangeActivityStateBuilder()
-                    .processInstanceId(bo.getProcInsId())
-                    .moveActivityIdsToSingleActivityId(currentIds, bo.getTargetKey())
-                    .changeState();
+            if (checked) {
+                /*currentTaskIds.remove(currentTask.getId());
+                for (String taskId : currentTaskIds) {
+                    taskService.complete(taskId);
+                }
+                runtimeService.createChangeActivityStateBuilder()
+                        .processInstanceId(bo.getProcInsId())
+                        .moveActivityIdTo(currentTask.getTaskDefinitionKey(), bo.getTargetKey())
+                        .changeState();*/
+
+                List<Execution> executions = runtimeService.createExecutionQuery()
+                        .parentId(currentTask.getProcessInstanceId())
+                        .list();
+                List<String> executionIds = executions.stream()
+                        .map(Execution::getId)
+                        .collect(Collectors.toList());
+                // 终止所有当前执行流
+                runtimeService.createChangeActivityStateBuilder()
+                        .processInstanceId(currentTask.getProcessInstanceId())
+                        .moveExecutionsToSingleActivityId(executionIds, bo.getTargetKey())
+                        .changeState();
+                taskService.deleteTasks(currentTaskIds, "Rollback to previous node");
+
+            }else{
+                runtimeService.createChangeActivityStateBuilder()
+                        .processInstanceId(currentTask.getProcessInstanceId())
+                        .moveActivityIdsToSingleActivityId(currentIds, bo.getTargetKey())
+                        .changeState();
+            }
             log.debug("退回操作执行成功");
 
         } catch (FlowableObjectNotFoundException e) {
@@ -665,7 +913,7 @@ public class WfTaskServiceImpl extends FlowServiceFactory implements IWfTaskServ
     private void handleParallelGatewayExecution(Task currentTask,
                                                 ParallelGateway parallelGateway,
                                                 String rollbackNodeId) {
-        // 1. 获取并行网关的所有入节点
+        // 获取并行网关的所有入节点
         List<SequenceFlow> incomingFlows = parallelGateway.getIncomingFlows();
         List<FlowNode> incomingNodes = new ArrayList<>();
 
@@ -676,7 +924,7 @@ public class WfTaskServiceImpl extends FlowServiceFactory implements IWfTaskServ
             }
         }
 
-        // 2. 查询当前已有的执行记录
+        // 查询当前已有的执行记录
         List<Execution> existingExecutions = runtimeService.createExecutionQuery()
                 .processInstanceId(currentTask.getProcessInstanceId())
                 .activityId(parallelGateway.getId())
@@ -686,7 +934,7 @@ public class WfTaskServiceImpl extends FlowServiceFactory implements IWfTaskServ
                 .map(Execution::getActivityId)
                 .collect(Collectors.toSet());
 
-        // 3. 为每个并行分支创建执行记录（除了回退的节点）
+        // 为每个并行分支创建执行记录（除了回退的节点）
         for (FlowNode incomingNode : incomingNodes) {
             // 排除回退的节点本身
             if (!incomingNode.getId().equals(rollbackNodeId)) {

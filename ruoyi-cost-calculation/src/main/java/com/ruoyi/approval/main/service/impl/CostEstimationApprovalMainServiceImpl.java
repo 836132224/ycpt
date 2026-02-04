@@ -4668,7 +4668,6 @@ public class CostEstimationApprovalMainServiceImpl extends FlowServiceFactory im
     private void setProcessNodeInfo(String approvalId,CostEstimationApprovalDetails detail, String currentUserId, boolean isAdmin, Map<String, String> userMap) {
         List<Map<String, String>> processList = getProcessNodeList();
         JSONArray array = new JSONArray();
-
         processList.stream()
                 .filter(map -> StringUtils.isNotBlank(getAssignee(map,approvalId)))
                 .forEach(map -> {
@@ -4696,8 +4695,21 @@ public class CostEstimationApprovalMainServiceImpl extends FlowServiceFactory im
                         }
                     }
                 });
-
-        detail.setApprovalArray(array);
+        JSONArray arrayNew = new JSONArray();
+        JSONArray arrayResult = new JSONArray();
+        JSONArray jsonArray = new JSONArray();
+        // 分离数据
+        for (int i = 0; i < array.size(); i++) {
+            JSONObject obj = array.getJSONObject(i);
+            if ("结果测算".equals(obj.get("name"))){
+                arrayResult.add(obj);
+            } else {
+                arrayNew.add(obj);
+            }
+        }
+        jsonArray.addAll(arrayNew);
+        jsonArray.addAll(arrayResult);
+        detail.setApprovalArray(jsonArray);
     }
 
 
@@ -4782,8 +4794,10 @@ public class CostEstimationApprovalMainServiceImpl extends FlowServiceFactory im
         if ("0".equals(subject)) {
             switch (taskId) {
                 case "Activity_1xeomna":
+                    name = "包装BOM确认";
+                    break;
                 case "Activity_09lc9n2":
-                    name = "确认配方";
+                    name = "配方确认";
                     break;
                 case "Activity_1eov58k":
                     name = "工时上报";
@@ -4803,8 +4817,10 @@ public class CostEstimationApprovalMainServiceImpl extends FlowServiceFactory im
         } else if ("1".equals(subject)) {
             switch (taskId) {
                 case "Activity_1dnke0v":
+                    name = "配方确认";
+                    break;
                 case "Activity_0tclukp":
-                    name = "确认配方";
+                    name = "包装BOM确认";
                     break;
                 case "Activity_06xb23o":
                     name = "工时上报";
