@@ -13,12 +13,6 @@
           </el-form-item>
         </el-col>
         <el-col :xs="24" :sm="24" :md="12" :lg="8" :xl="6">
-          <el-form-item label="一级分销商毛保比例" label-width="150px" prop="dealerGrossPercent" style="width: 100%;">
-            <el-input v-model="queryParams.dealerGrossPercent" placeholder="请输入一级分销商毛保比例" clearable
-              @keyup.enter="handleQuery" />
-          </el-form-item>
-        </el-col>
-        <el-col :xs="24" :sm="24" :md="12" :lg="8" :xl="6">
           <el-form-item>
             <el-button type="primary" icon="Search" @click="handleQuery">搜索</el-button>
             <el-button icon="Refresh" @click="resetQuery">重置</el-button>
@@ -56,6 +50,21 @@
           {{ scope.row.dealerGrossPercent }}%
         </template>
       </el-table-column>
+      <el-table-column label="是否有二级渠道" align="center" prop="def1">
+        <template #default="scope">
+          {{ scope.row.def1 == '0' ? '是' : scope.row.def1 == '1' ? '否' : '' }}
+        </template>
+      </el-table-column>
+      <el-table-column label="分销综合毛保比例" align="center" prop="def2">
+        <template #default="scope">
+          {{ (scope.row.def2 * 1).toFixed(0) }}%
+        </template>
+      </el-table-column>
+      <el-table-column label="二级渠道商毛保比例" align="center" prop="def3">
+        <template #default="scope">
+          {{ (scope.row.def3 * 1).toFixed(0) }}%
+        </template>
+      </el-table-column>
       <el-table-column label="备注" align="center" prop="remark" />
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template #default="scope">
@@ -81,6 +90,22 @@
         </el-form-item>
         <el-form-item label="一级分销商毛保比例" prop="dealerGrossPercent">
           <el-input v-model="form.dealerGrossPercent" placeholder="请输入一级分销商毛保比例" type="number">
+            <template #append>%</template>
+          </el-input>
+        </el-form-item>
+        <el-form-item label="是否有二级渠道" prop="def1">
+          <el-select v-model="form.def1" placeholder="请选择是否有二级渠道">
+            <el-option label="是" value="0" />
+            <el-option label="否" value="1" />
+          </el-select>
+        </el-form-item>
+        <el-form-item label="分销综合毛保比例" prop="def2">
+          <el-input v-model="form.def2" placeholder="请输入分销综合毛保比例" type="number">
+            <template #append>%</template>
+          </el-input>
+        </el-form-item>
+        <el-form-item label="二级渠道商毛保比例" prop="def3">
+          <el-input v-model="form.def3" placeholder="请输入二级渠道商毛保比例" type="number">
             <template #append>%</template>
           </el-input>
         </el-form-item>
@@ -215,6 +240,8 @@ function handleUpdate (row) {
   const _id = row.id || ids.value
   getRatioMap(_id).then(response => {
     form.value = response.data;
+    form.value.def2 = (form.value.def2 * 1).toFixed(0);
+    form.value.def3 = (form.value.def3 * 1).toFixed(0);
     open.value = true;
     title.value = "修改分销毛保比例映射";
   });
@@ -244,7 +271,7 @@ function submitForm () {
 /** 删除按钮操作 */
 function handleDelete (row) {
   const _ids = row.id || ids.value;
-  proxy.$modal.confirm('是否确认删除分销毛保比例映射编号为"' + _ids + '"的数据项？').then(function () {
+  proxy.$modal.confirm('是否确认删除此数据项？').then(function () {
     return delRatioMap(_ids);
   }).then(() => {
     getList();
