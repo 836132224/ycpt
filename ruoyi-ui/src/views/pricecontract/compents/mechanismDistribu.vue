@@ -384,10 +384,10 @@ async function handleChange () {
 }
 function emiteditDate (val) {
   form.value = Object.assign({}, form.value, val)
-  console.log();
+  console.log(form.value.distributorGrossMarginGuarantee, 'form.value.distributorGrossMarginGuarantee');
   form.value.rebateGoodsRatio = Number(form.value.rebateGoodsRatio * 100).toFixed(1)
   form.value.annualRebateRate = Number(form.value.annualRebateRate * 100).toFixed(1)
-  form.value.distributorGrossMarginGuarantee = Number(form.value.distributorGrossMarginGuarantee * 100).toFixed(1)
+  form.value.distributorGrossMarginGuarantee = form.value.distributorGrossMarginGuarantee ? Number(form.value.distributorGrossMarginGuarantee * 100).toFixed(1) : null
   form.value.channelPartnerGrossMarginGuarantee = Number(form.value.channelPartnerGrossMarginGuarantee * 100).toFixed(1)
 }
 function calculateIncentiveRatio () {

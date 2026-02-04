@@ -179,6 +179,7 @@
 
 <script setup name="Mechanism">
 import { getDetail, calculate, updateDetail, getCustomerList } from '@/api/mechanism'
+import { listRatioMap, getRatioMap, delRatioMap, addRatioMap, updateRatioMap } from "@/api/system/ratioMap";
 import { listMain, getMain, delMain, addMain, updateMain } from "@/api/pricecontract/main";
 import { listMapping } from "@/api/pricegrossprotect/pricegrossprotect.js";
 import mechanismCSKA from "@/views/pricecontract/compents/mechanismCSKA.vue";
@@ -698,7 +699,18 @@ function getInfo (id, handleType) {
       })
       mechanismList.value.forEach(async child => {
         if (res.rows[0].channel == '1') {
-          child.channelPartnerGrossMarginGuarantee = 0
+
+
+          const channelPartner = await listRatioMap({ pageNum: 1, pageSize: 10, customerName: child.customerName })
+          console.log('kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk', child.customerName, channelPartner);
+          if (channelPartner.rows.length > 0) {
+            console.log(channelPartner.rows);
+            child.distributorGrossMarginGuarantee = (channelPartner.rows[0].dealerGrossPercent).toFixed(1)
+            child.channelPartnerGrossMarginGuarantee = 0
+          } else {
+            child.distributorGrossMarginGuarantee = null
+            child.channelPartnerGrossMarginGuarantee = 0
+          }
         } else if (res.rows[0].channel == '3') {
           const channelPartner = await listMapping({ pageNum: 1, pageSize: 10, customerName: child.customerName })
           if (channelPartner.rows.length > 0) {
