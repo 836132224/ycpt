@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.priceDistributionGrossRatio.mapper.PriceDistributionGrossRatioMapper">
+
+    <resultMap type="PriceDistributionGrossRatio" id="PriceDistributionGrossRatioResult">
+        <result property="id" column="id"/>
+        <result property="customerName" column="customer_name"/>
+        <result property="channel" column="channel"/>
+        <result property="dealerGrossPercent" column="dealer_gross_percent"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="delFlag" column="del_flag"/>
+        <result property="remark" column="remark"/>
+        <result property="def1" column="def1"/>
+        <result property="def2" column="def2"/>
+        <result property="def3" column="def3"/>
+        <result property="def4" column="def4"/>
+        <result property="def5" column="def5"/>
+    </resultMap>
+
+    <sql id="selectPriceDistributionGrossRatioVo">
+        select id, customer_name, channel, dealer_gross_percent, create_by, create_time, update_by, update_time,
+        del_flag, remark, def1, def2, def3, def4, def5 from price_distribution_gross_ratio
+    </sql>
+
+    <select id="selectPriceDistributionGrossRatioList" parameterType="PriceDistributionGrossRatio"
+            resultMap="PriceDistributionGrossRatioResult">
+        <include refid="selectPriceDistributionGrossRatioVo"/>
+        <where>
+            del_flag=0
+            <if test="customerName != null  and customerName != ''">and customer_name like concat('%', #{customerName},
+                '%')
+            </if>
+            <if test="channel != null  and channel != ''">and channel = #{channel}</if>
+            <if test="dealerGrossPercent != null ">and dealer_gross_percent = #{dealerGrossPercent}</if>
+            <if test="def1 != null  and def1 != ''">and def1 = #{def1}</if>
+            <if test="def2 != null  and def2 != ''">and def2 = #{def2}</if>
+            <if test="def3 != null  and def3 != ''">and def3 = #{def3}</if>
+            <if test="def4 != null  and def4 != ''">and def4 = #{def4}</if>
+            <if test="def5 != null  and def5 != ''">and def5 = #{def5}</if>
+        </where>
+        order by create_time desc
+    </select>
+
+    <select id="selectPriceDistributionGrossRatioById" parameterType="Long"
+            resultMap="PriceDistributionGrossRatioResult">
+        <include refid="selectPriceDistributionGrossRatioVo"/>
+        where id = #{id}
+    </select>
+
+    <select id="selectPriceDistributionGrossRatioByCustomerName"
+            resultType="com.ruoyi.priceDistributionGrossRatio.domain.PriceDistributionGrossRatio">
+        <include refid="selectPriceDistributionGrossRatioVo"/>
+        where customer_name = #{customerName}
+    </select>
+
+    <insert id="insertPriceDistributionGrossRatio" parameterType="PriceDistributionGrossRatio" useGeneratedKeys="true"
+            keyProperty="id">
+        insert into price_distribution_gross_ratio
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="customerName != null and customerName != ''">customer_name,</if>
+            <if test="channel != null and channel != ''">channel,</if>
+            <if test="dealerGrossPercent != null">dealer_gross_percent,</if>
+            <if test="createBy != null and createBy != ''">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="delFlag != null">del_flag,</if>
+            <if test="remark != null">remark,</if>
+            <if test="def1 != null">def1,</if>
+            <if test="def2 != null">def2,</if>
+            <if test="def3 != null">def3,</if>
+            <if test="def4 != null">def4,</if>
+            <if test="def5 != null">def5,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="customerName != null and customerName != ''">#{customerName},</if>
+            <if test="channel != null and channel != ''">#{channel},</if>
+            <if test="dealerGrossPercent != null">#{dealerGrossPercent},</if>
+            <if test="createBy != null and createBy != ''">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="delFlag != null">#{delFlag},</if>
+            <if test="remark != null">#{remark},</if>
+            <if test="def1 != null">#{def1},</if>
+            <if test="def2 != null">#{def2},</if>
+            <if test="def3 != null">#{def3},</if>
+            <if test="def4 != null">#{def4},</if>
+            <if test="def5 != null">#{def5},</if>
+        </trim>
+    </insert>
+
+    <update id="updatePriceDistributionGrossRatio" parameterType="PriceDistributionGrossRatio">
+        update price_distribution_gross_ratio
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="customerName != null and customerName != ''">customer_name = #{customerName},</if>
+            <if test="channel != null and channel != ''">channel = #{channel},</if>
+            <if test="dealerGrossPercent != null">dealer_gross_percent = #{dealerGrossPercent},</if>
+            <if test="createBy != null and createBy != ''">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="delFlag != null">del_flag = #{delFlag},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            <if test="def1 != null">def1 = #{def1},</if>
+            <if test="def2 != null">def2 = #{def2},</if>
+            <if test="def3 != null">def3 = #{def3},</if>
+            <if test="def4 != null">def4 = #{def4},</if>
+            <if test="def5 != null">def5 = #{def5},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deletePriceDistributionGrossRatioById" parameterType="Long">
+        update price_distribution_gross_ratio set del_flag='1' where id = #{id}
+    </delete>
+
+    <delete id="deletePriceDistributionGrossRatioByIds" parameterType="String">
+        update price_distribution_gross_ratio set del_flag='1' where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>
