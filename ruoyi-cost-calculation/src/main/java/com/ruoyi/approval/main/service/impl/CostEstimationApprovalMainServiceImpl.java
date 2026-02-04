@@ -51,12 +51,10 @@ import com.ruoyi.flowable.utils.TaskUtils;
 import com.ruoyi.framework.web.service.SysPermissionService;
 import com.ruoyi.framework.web.service.TokenService;
 import com.ruoyi.materialarchive.service.IMaterialArchiveService;
-import com.ruoyi.packprice.domain.CostEstimationInPackPrice;
 import com.ruoyi.packprice.mapper.CostEstimationInPackPriceMapper;
 import com.ruoyi.packprice.mapper.CostEstimationOutPackPriceMapper;
 import com.ruoyi.pricecontract.domain.PriceContractApplicationMain;
 import com.ruoyi.pricecontract.mapper.PriceContractApplicationMainMapper;
-import com.ruoyi.pricemechanismfillingmain.domain.PriceMechanismFillingMain;
 import com.ruoyi.pricemechanismfillingmain.mapper.PriceMechanismActivityMapper;
 import com.ruoyi.pricemechanismfillingmain.mapper.PriceMechanismFillingMainMapper;
 import com.ruoyi.product.domain.CostEstimationProduct;
@@ -1424,11 +1422,6 @@ public class CostEstimationApprovalMainServiceImpl extends FlowServiceFactory im
 
         StringBuilder builder = new StringBuilder();
         for (CostEstimationApprovalDetails detail : detailsList) {
-            detail.setApprovalId(costEstimationApprovalMain.getId());
-            detail.setCreateTime(DateUtils.getNowDate());
-            detail.setCreateBy(SecurityUtils.getUsername());
-            detail.setUpdateTime(DateUtils.getNowDate());
-            detail.setUpdateBy(SecurityUtils.getUsername());
             Long productId = detail.getProductId();
             CostEstimationProduct product = new CostEstimationProduct();
             Optional<CostEstimationProduct> result = productList.stream().filter(p -> Objects.equals(productId, p.getId())).findFirst();
@@ -1460,6 +1453,11 @@ public class CostEstimationApprovalMainServiceImpl extends FlowServiceFactory im
             detail.setDef3(StringUtils.isNotEmpty(def3) ? def3 : "");
             detail.setDef4(StringUtils.isNotEmpty(def4) ? def4 : "");
             detail.setDef5(StringUtils.isNotEmpty(def5) ? def5 : "");
+            detail.setApprovalId(costEstimationApprovalMain.getId());
+            detail.setCreateTime(DateUtils.getNowDate());
+            detail.setCreateBy(SecurityUtils.getUsername());
+            detail.setUpdateTime(DateUtils.getNowDate());
+            detail.setUpdateBy(SecurityUtils.getUsername());
         }
         if (StringUtils.isNotBlank(builder)){
             costEstimationApprovalMain.setProductName(builder.substring(0,builder.length()-1));

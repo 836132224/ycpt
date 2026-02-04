@@ -350,7 +350,7 @@
         WHERE
         1 = 1
         AND a.approval_node = '2'
-
+        AND c.version = '0'
         UNION ALL
 
 
@@ -443,6 +443,7 @@
         on d.approval_details_id = a.id
         where 1=1
         and a.approval_node  = '3'
+        AND c.version = '0'
         ) a1
         left join
         <if test="params.dataSourceAlias != null and params.dataSourceAlias != ''">
@@ -879,6 +880,7 @@
         ) i
         on i.approval_details_id_1 = b.id
         where 1=1
+        AND a.version = '0'
         ) b1
         <where>
             and b1.productId is not null
