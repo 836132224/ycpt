@@ -1210,10 +1210,10 @@ function handleEditResultPrice (item, index, row) {
 }
 async function handleTransmit (type) {
   console.log('测试场景：：：', mainItemInfo.value.costEstimationApprovalDetailsList[0].scene);
-  if (userStore.permissions.includes('cost:viewCalcDate:mainItemInfo')) {
-    approvalDetailsRef.value?.handleSubmit(type)
-    return
-  }
+  // if (userStore.permissions.includes('cost:viewCalcDate:mainItemInfo')) {
+  //   approvalDetailsRef.value?.handleSubmit(type)
+  //   return
+  // }
   if (userStore.permissions.includes('cost:pmeditbtn:mainItemInfo')) {
     approvalDetailsRef.value?.handleSubmit(type)
     return
