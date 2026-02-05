@@ -270,7 +270,8 @@
                   <el-table-column prop="userName" label="审批人姓名" />
                   <el-table-column label="操作">
                     <template #default="scope">
-                      <div v-if="scope.row.name == '确认配方'">
+                      <!-- {{ mainItemInfo.flag == '0' && scope.row.userId.includes(userStore.id) }} -->
+                      <div v-if="scope.row.name == '包装BOM确认' || scope.row.name == '配方确认'">
                         是否确认：
                         <el-button type="primary" link @click="handleConfirmFormula(mainItem, scope.row, index)"
                           v-if="mainItemInfo.flag == '0' && scope.row.userId.includes(userStore.id)"
@@ -1319,9 +1320,11 @@ async function handleTransmit (type) {
     console.log(pointInfo, '节点信息');
     if (pointInfo.length > 0) {
       pointInfo.forEach(item => {
+        console.log(item.name, item.name == "配方确认" || item.name == '包装BOM确认', 'lllllllllllllllll');
+
         if (item.name == "外包材报价") {
           submitOutpack(type)
-        } else if (item.name == "配方确认") {
+        } else if (item.name == "配方确认" || item.name == '包装BOM确认') {
           submitFormulaCon(type)
         } else if (item.name == "工时上报") {
           submitHours(type)
@@ -1528,15 +1531,15 @@ function submitResult (type) {
 function submitFormulaCon (type) {
   const allProductChecked = mainItemInfo.value.costEstimationApprovalDetailsList.filter(item => {
     return item.approvalArray.some(approval => {
-      if (approval.name !== '确认配方') return false;
+      if (approval.name !== '配方确认' && approval.name !== '包装BOM确认') return false;
       const { status, remark } = approval;
       return status == null || status === '' || (status != 0 && status != 1) || (status == 1 && (!remark || remark.trim() === ''));
     });
   });
-  console.log(allProductChecked, '确认配方');
+  console.log(allProductChecked, '配方确认');
   if (allProductChecked && allProductChecked.length > 0) {
     const productNames = allProductChecked.map((item) => item.productName).join("、");
-    proxy.$message.error(`请检查 【${productNames}】 配方是否确认`);
+    proxy.$message.error(`请检查 【${productNames}】 是否确认`);
     return;
   }
   approvalDetailsRef.value?.handleSubmit(type)
