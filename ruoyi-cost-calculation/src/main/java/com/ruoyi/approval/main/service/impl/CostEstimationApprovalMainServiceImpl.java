@@ -1297,9 +1297,18 @@ public class CostEstimationApprovalMainServiceImpl extends FlowServiceFactory im
      * 创建飞书三方审批实例
      */
     private void createFeishuInstance(CostEstimationApprovalMain main) {
-        String approvalName = "成本测算审批";
+        StringBuffer approvalName = new StringBuffer("成本测算审批");
+        String scene = main.getScene();
+        if ("2".equals(scene)) {
+            approvalName.insert(0,"【开品阶段】");
+        }  else if ("3".equals(scene)){
+            approvalName.insert(0,"【中试阶段】");
+        }else{
+            approvalName.insert(0,"【老品升级】");
+        }
+
         InstanceDTO dto = new InstanceDTO();
-        dto.setTitle(approvalName);
+        dto.setTitle(approvalName.toString());
         dto.setInstanceId(main.getApprovalId());
         dto.setUserId(TaskUtils.getUserId());
         dto.setUserName(TaskUtils.getNickName());
@@ -1329,7 +1338,7 @@ public class CostEstimationApprovalMainServiceImpl extends FlowServiceFactory im
         for (Task task : tasks) {
             InstanceDTO.TaskNode taskNode = new InstanceDTO.TaskNode();
             taskNode.setId(task.getId());
-            taskNode.setName(approvalName);
+            taskNode.setName(approvalName.toString());
             taskNode.setNodeType("APPROVE");
             taskNode.setCustomNodeId(task.getTaskDefinitionKey());
             // 设置审批人
