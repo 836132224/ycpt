@@ -370,7 +370,7 @@ async function handleChange () {
     const res = await listRatioMap({ pageNum: 1, pageSize: 10, customerName: form.value.customerName })
     if (res.rows.length > 0) {
       console.log(res.rows);
-      form.value.distributorGrossMarginGuarantee = (res.rows[0].dealerGrossPercent).toFixed(1)
+      form.value.distributorGrossMarginGuarantee = (res.rows[0].dealerGrossPercent * 100).toFixed(1)
       form.value.channelPartnerGrossMarginGuarantee = 0
     } else {
       form.value.distributorGrossMarginGuarantee = null

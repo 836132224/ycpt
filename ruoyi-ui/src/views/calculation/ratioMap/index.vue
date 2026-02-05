@@ -47,7 +47,7 @@
       <el-table-column label="终端渠道" align="center" prop="channel" />
       <el-table-column label="一级分销商毛保比例" align="center" prop="dealerGrossPercent">
         <template #default="scope">
-          {{ scope.row.dealerGrossPercent }}%
+          {{ (scope.row.dealerGrossPercent * 100).toFixed(0) }}%
         </template>
       </el-table-column>
       <el-table-column label="是否有二级渠道" align="center" prop="def1">
@@ -57,12 +57,12 @@
       </el-table-column>
       <el-table-column label="分销综合毛保比例" align="center" prop="def2">
         <template #default="scope">
-          {{ (scope.row.def2 * 1).toFixed(0) }}%
+          {{ (scope.row.def2 * 100).toFixed(0) }}%
         </template>
       </el-table-column>
       <el-table-column label="二级渠道商毛保比例" align="center" prop="def3">
         <template #default="scope">
-          {{ (scope.row.def3 * 1).toFixed(0) }}%
+          {{ (scope.row.def3 * 100).toFixed(0) }}%
         </template>
       </el-table-column>
       <el-table-column label="备注" align="center" prop="remark" />
@@ -240,8 +240,9 @@ function handleUpdate (row) {
   const _id = row.id || ids.value
   getRatioMap(_id).then(response => {
     form.value = response.data;
-    form.value.def2 = (form.value.def2 * 1).toFixed(0);
-    form.value.def3 = (form.value.def3 * 1).toFixed(0);
+    form.value.dealerGrossPercent = Number(form.value.dealerGrossPercent * 100).toFixed(0)
+    form.value.def2 = Number(form.value.def2 * 100).toFixed(0);
+    form.value.def3 = Number(form.value.def3 * 100).toFixed(0);
     open.value = true;
     title.value = "修改分销毛保比例映射";
   });
@@ -251,6 +252,9 @@ function handleUpdate (row) {
 function submitForm () {
   proxy.$refs["ratioMapRef"].validate(valid => {
     if (valid) {
+      form.value.dealerGrossPercent = Number(form.value.dealerGrossPercent / 100).toFixed(2)
+      form.value.def2 = Number(form.value.def2 / 100).toFixed(2)
+      form.value.def3 = Number(form.value.def3 / 100).toFixed(2)
       if (form.value.id != null) {
         updateRatioMap(form.value).then(response => {
           proxy.$modal.msgSuccess("修改成功");

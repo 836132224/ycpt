@@ -699,8 +699,6 @@ function getInfo (id, handleType) {
       })
       mechanismList.value.forEach(async child => {
         if (res.rows[0].channel == '1') {
-
-
           const channelPartner = await listRatioMap({ pageNum: 1, pageSize: 10, customerName: child.customerName })
           console.log('kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk', child.customerName, channelPartner);
           if (channelPartner.rows.length > 0) {
