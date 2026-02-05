@@ -595,10 +595,12 @@ public class WfTaskServiceImpl extends FlowServiceFactory implements IWfTaskServ
             variables.put("rollbackTargetActivityId", bo.getTargetKey());
             variables.put("rollbackFlag", true);
             runtimeService.setVariables(task.getProcessInstanceId(), variables);
-            String comment = StringUtils.isNotBlank(bo.getComment()) ? bo.getComment() : "任务退回操作";
-            taskService.addComment(task.getId(), bo.getProcInsId(), FlowComment.REBACK.getType(), comment);
             if (checked) {
+                String comment = StringUtils.isNotBlank(bo.getComment()) ? bo.getComment() : "任务退回操作";
+                taskService.addComment(task.getId(), bo.getProcInsId(), FlowComment.REBACK.getType(), comment);
                 executeParallelToBeforeRollback(task, bo.getTargetKey(), bpmnModel);
+            }else {
+                moveTaskToTargetNode(bo, bpmnModel,checked,task);
             }
         } else {
             //执行标准退回操作
@@ -842,15 +844,6 @@ public class WfTaskServiceImpl extends FlowServiceFactory implements IWfTaskServ
             // 执行退回操作：将当前任务回退到目标节点
             log.debug("执行退回操作，目标节点: {}, 需要退回的任务数量: {}", bo.getTargetKey(), currentIds.size());
             if (checked) {
-                /*currentTaskIds.remove(currentTask.getId());
-                for (String taskId : currentTaskIds) {
-                    taskService.complete(taskId);
-                }
-                runtimeService.createChangeActivityStateBuilder()
-                        .processInstanceId(bo.getProcInsId())
-                        .moveActivityIdTo(currentTask.getTaskDefinitionKey(), bo.getTargetKey())
-                        .changeState();*/
-
                 List<Execution> executions = runtimeService.createExecutionQuery()
                         .parentId(currentTask.getProcessInstanceId())
                         .list();
