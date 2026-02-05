@@ -58,10 +58,12 @@
                   <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin-bottom: 10px;">
                     <el-form-item label="预估成本总额" prop="def5">
                       <div class="form-content">
-                        <el-input type="number" v-model.trim="mainItem.def5" :min="1" style="width: 60%;"
-                          :disabled="mainItemInfo.flag != 0" @input="handleInput(index, 'def5')">
-                          <template #append>元</template>
-                        </el-input>
+                        <el-input-number v-model="mainItem.def5" :controls="false" :disabled="mainItemInfo.flag != 0"
+                          @change="handleInput(index, 'def5')" style="width: 60%;">
+                          <template #suffix>
+                            <span>元</span>
+                          </template>
+                        </el-input-number>
                       </div>
                     </el-form-item>
                   </el-col>
@@ -137,10 +139,7 @@
                   <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin-bottom: 10px;">
                     <el-form-item label="预估成本总额" prop="def5">
                       <div class="form-content">
-                        <el-input type="number" v-model.trim="mainItem.def5" :min="1" style="width: 60%;"
-                          :disabled="mainItemInfo.flag != 0">
-                          <template #append>元</template>
-                        </el-input>
+                        <el-input-number v-model="mainItem.def5" :controls="false" disabled style="width: 60%;" />元
                       </div>
                     </el-form-item>
                   </el-col>
@@ -1139,7 +1138,7 @@ function handleInput (index, prop) {
   console.log('inoputssssssssssssss', prop);
 
   if (prop == 'laborCostUp' || prop == 'packagingCostUp' || prop == 'materialCostUp') {
-    mainItemInfo.value.costEstimationApprovalDetailsList[index].def5 = Number(mainItemInfo.value.costEstimationApprovalDetailsList[index].laborCostUp || 0) + Number(mainItemInfo.value.costEstimationApprovalDetailsList[index].packagingCostUp || 0) + Number(mainItemInfo.value.costEstimationApprovalDetailsList[index].materialCostUp || 0)
+    mainItemInfo.value.costEstimationApprovalDetailsList[index].def5 = (Number(mainItemInfo.value.costEstimationApprovalDetailsList[index].laborCostUp || 0) + Number(mainItemInfo.value.costEstimationApprovalDetailsList[index].packagingCostUp || 0) + Number(mainItemInfo.value.costEstimationApprovalDetailsList[index].materialCostUp || 0)).toFixed(1)
     mainItemInfo.value.costEstimationApprovalDetailsList[index].laborCostUpRatio = (Number(mainItemInfo.value.costEstimationApprovalDetailsList[index].laborCostUp || 0) / Number(mainItemInfo.value.costEstimationApprovalDetailsList[index].def5 || 0) * 100).toFixed(0)
     mainItemInfo.value.costEstimationApprovalDetailsList[index].packagingCostUpRatio = (Number(mainItemInfo.value.costEstimationApprovalDetailsList[index].packagingCostUp || 0) / Number(mainItemInfo.value.costEstimationApprovalDetailsList[index].def5 || 0) * 100).toFixed(0)
     mainItemInfo.value.costEstimationApprovalDetailsList[index].materialCostUpRatio = (Number(mainItemInfo.value.costEstimationApprovalDetailsList[index].materialCostUp || 0) / Number(mainItemInfo.value.costEstimationApprovalDetailsList[index].def5 || 0) * 100).toFixed(0)
@@ -1215,96 +1214,14 @@ async function handleTransmit (type) {
     approvalDetailsRef.value?.handleSubmit(type)
     return
   }
-  if (mainItemInfo.value.costEstimationApprovalDetailsList[0].scene == 2 && userStore.permissions.includes('cost:newyumi:mainItemInfo')) {
-    approvalDetailsRef.value?.handleSubmit(type)
-    return
-  }
-  if (mainItemInfo.value.costEstimationApprovalDetailsList[0].scene == 2 && !userStore.permissions.includes('cost:newmanagerment:mainItemInfo')) {
-    console.log(mainItemInfo.value.costEstimationApprovalDetailsList[0].scene == 2 && !userStore.permissions.includes('cost:newmanagerment:mainItemInfo'), '赵永霞权限');
-
-    proxy.$message.error('您没有权限操作,请联系财务信息部【李旗】开通权限');
-    return
-  }
   if (userStore.permissions.includes('cost:pmeditbtn:mainItemInfo')) {
     approvalDetailsRef.value?.handleSubmit(type)
     return
   }
-  if (!userStore.permissions.includes('cost:costresult:mainItemInfo') && !userStore.permissions.includes('cost:newyumi:mainItemInfo') && !userStore.permissions.includes('cost:productionhours:mainItemInfo') && !userStore.permissions.includes('cost:formula:mainItemInfo') && userStore.permissions.includes('cost:inpackquotation:mainItemInfo') && userStore.permissions.includes('cost:outpackquotation:mainItemInfo') && !userStore.permissions.includes('cost:outsourcing:mainItemInfo')) {
-    console.log('其他权限：', userStore.permissions.includes('cost:costresult:mainItemInfo'), userStore.permissions.includes('cost:newyumi:mainItemInfo'), userStore.permissions.includes('cost:productionhours:mainItemInfo'), userStore.permissions.includes('cost:formula:mainItemInfo'));
-    proxy.$message.error('您没有权限操作,请联系财务信息部【李旗】开通权限');
-    return
+  // 预估
+  if (mainItemInfo.value.costEstimationApprovalDetailsList[0].scene == 2) {
+    submitUpperLimit(type)
   }
-  // if (mainItemInfo.value.costEstimationApprovalDetailsList[0].subject == 2 && mainItemInfo.value.costEstimationApprovalDetailsList[0].scene != 2 && !userStore.permissions.includes('cost:outsourcing:mainItemInfo')) {
-  //   console.log(mainItemInfo.value.costEstimationApprovalDetailsList[0].subject == 2 && mainItemInfo.value.costEstimationApprovalDetailsList[0].scene == 2 && !userStore.permissions.includes('cost:outsourcing:mainItemInfo'), '委外权限');
-  //   proxy.$message.error('您没有权限操作,请联系财务信息部【李旗】开通权限');
-  //   return
-  // }
-  if (mainItemInfo.value.costEstimationApprovalDetailsList[0].scene != 2) {
-    // yumi 
-    if (userStore.permissions.includes('cost:newyumi:mainItemInfo')) {
-      const arrestimatedCost = mainItemInfo.value.costEstimationApprovalDetailsList.filter((item) => (item.def5 * 1) == 0);
-      console.log(mainItemInfo.value?.costEstimationApprovalDetailsList?.[0].scene);
-      if (arrestimatedCost.length > 0) {
-        const productNames = arrestimatedCost.map((item) => item.productName).join("、");
-        proxy.$message.error(`请检查 【${productNames}】 预估成本总额,预估成本总额不为0`);
-        return;
-      }
-      const arrexpenseRatio = mainItemInfo.value.costEstimationApprovalDetailsList.filter((item) => Number(item.packagingCostUpRatio) + Number(item.laborCostUpRatio) + Number(item.materialCostUpRatio) != 100);
-      if (arrexpenseRatio.length > 0) {
-        console.log(arrexpenseRatio);
-        const productNames = arrexpenseRatio.map((item) => item.productName).join("、");
-        proxy.$message.error(`请检查 【${productNames}】 成本占比,合计应为100%`);
-        return;
-      }
-      let queryParams = mainItemInfo.value.costEstimationApprovalDetailsList.map(mainItem => {
-        return {
-          id: mainItem.id,
-          productId: mainItem.productId,
-          def5: mainItem.def5,
-          packagingCostUpRatio: (mainItem.packagingCostUpRatio / 100).toFixed(2),
-          laborCostUpRatio: (mainItem.laborCostUpRatio / 100).toFixed(2),
-          materialCostUpRatio: (mainItem.materialCostUpRatio / 100).toFixed(2),
-          laborCostUp: Number(mainItem.def5 * mainItem.laborCostUpRatio / 100).toFixed(2),
-          materialCostUp: Number(mainItem.def5 * mainItem.materialCostUpRatio / 100).toFixed(2),
-          packagingCostUp: Number(mainItem.def5 * mainItem.packagingCostUpRatio / 100).toFixed(2),
-        }
-      })
-      if (queryParams && queryParams.length > 0) {
-        console.log(queryParams, 'rrrrrrrrrrrrrrrrr');
-        putApprovalDetails(queryParams).then(res => {
-          proxy.$modal.msgSuccess("操作成功");
-          console.log(mainItemInfo.value);
-          approvalDetailsRef.value?.handleSubmit(type)
-          // setTimeout(() => {
-          //   if (type == 'pass') {
-          //     getInfo();
-          //   }
-          // }, 500);
-        })
-      }
-    }
-
-    // 测算结果
-    if (userStore.permissions.includes('cost:costresult:mainItemInfo')) {
-      const incompleteCostData = mainItemInfo.value.costEstimationApprovalDetailsList.filter(item =>
-        item.calculationResult == null
-      );
-      console.log(incompleteCostData, '测算结果');
-      if (incompleteCostData.length > 0) {
-        const productNames = incompleteCostData.map((item) => item.productName).join("、");
-        proxy.$message.error(`请检查 【${productNames}】 测算结果,请填写完整`);
-        return;
-      }
-
-      approvalDetailsRef.value?.handleSubmit(type)
-      // setTimeout(() => {
-      //   if (type == 'pass') {
-      //     getInfo();
-      //   }
-      // }, 500);
-    }
-  }
-
   // 委外
   if (mainItemInfo.value.costEstimationApprovalDetailsList[0].scene != 2 && mainItemInfo.value.costEstimationApprovalDetailsList[0].subject == 2) {
     // 加工费 && 原材料报价
@@ -1398,212 +1315,251 @@ async function handleTransmit (type) {
 
 
   if (mainItemInfo.value.costEstimationApprovalDetailsList[0].scene != 2 && mainItemInfo.value.costEstimationApprovalDetailsList[0].subject != 2) {
-    // 配方确认
-    if (userStore.permissions.includes('cost:formula:mainItemInfo')) {
-      const allProductChecked = mainItemInfo.value.costEstimationApprovalDetailsList.filter(item => {
-        return item.approvalArray.some(approval => {
-          if (approval.name !== '确认配方') return false;
-          const { status, remark } = approval;
-          return status == null || status === '' || (status != 0 && status != 1) || (status == 1 && (!remark || remark.trim() === ''));
-        });
-      });
-      console.log(allProductChecked, '确认配方');
-      if (allProductChecked && allProductChecked.length > 0) {
-        const productNames = allProductChecked.map((item) => item.productName).join("、");
-        proxy.$message.error(`请检查 【${productNames}】 配方是否确认`);
-        return;
-      }
-      approvalDetailsRef.value?.handleSubmit(type)
-      // setTimeout(() => {
-      //   if (type == 'pass') {
-      //     getInfo();
-      //   }
-      // }, 500);
-    }
-    // 生产工时是否上报
-    if (userStore.permissions.includes('cost:productionhours:mainItemInfo')) {
-      const allManhourChecked = mainItemInfo.value.costEstimationApprovalDetailsList.filter(item => {
-        return item.approvalArray.some(approval => {
-          if (approval.name !== '工时上报') return false;
-          const status = approval.status;
-          return status != '0' && status != '1';
-        });
-      });
-      console.log(allManhourChecked);
-
-      if (allManhourChecked && allManhourChecked.length > 0) {
-        const productNames = allManhourChecked.map((item) => item.productName).join("、");
-        proxy.$message.error(`请检查 【${productNames}】 生产工时是否确认`);
-        return;
-      }
-      approvalDetailsRef.value?.handleSubmit(type)
-      // setTimeout(() => {
-      //   if (type == 'pass') {
-      //     getInfo();
-      //   }
-      // }, 500);
-    }
-    // 内包材
-    if (userStore.permissions.includes('cost:inpackquotation:mainItemInfo') && userStore.roles.some(item => item.includes('in_pack_quotation'))) {
-      console.log(userStore.roles.some(item => item.includes('in_pack_quotation')), '内包材角色的校验');
-      console.log("内包材：", userStore.permissions.includes('cost:inpackquotation:mainItemInfo'));
-      // 获取所有项目的内包材数据
-      const itemChecks = await Promise.all(
-        mainItemInfo.value.costEstimationApprovalDetailsList.map(async (item) => {
-          const response = await listNoPageInpackprice({ approvalDetailsId: item.id });
-          console.log(response.data, Object.keys(response.data).length == 0, '内包材');
-          const isEmpty = Object.keys(response.data).length == 0;
-          return { item, isEmpty };
-        })
-      );
-      console.log(itemChecks, '筛选内包材');
-
-      // 过滤出内包材为空的项
-      const allInpackPriceEmpty = itemChecks.filter(check => check.isEmpty).map(check => check.item);
-      console.log(allInpackPriceEmpty, '内包材为空的项');
-      if (allInpackPriceEmpty && allInpackPriceEmpty.length > 0) {
-        const productNames = allInpackPriceEmpty.filter((item) => !item.isEmpty).map((item) => item.productName).join("、");
-        proxy.$modal.msgError(`请检查【${productNames}】内包材报价是否提交`);
-        return;
-      }
-      const emptyPackDef2 = await Promise.all(
-        mainItemInfo.value.costEstimationApprovalDetailsList.map(async item => {
-          const response = await resetPackDef2({ id: item.id })
-          return { ...item, code: response.code }
-        })
-      )
-      const allEmpty = emptyPackDef2.every(item => item.code == 200);
-      if (!allEmpty) {
-        const productNames = emptyPackDef2.filter((item) => !item.isEmpty).map((item) => item.productName).join("、");
-        proxy.$modal.msgError(`请检查【${productNames}】内包材报价是否提交`);
-        return
-      }
-      approvalDetailsRef.value?.handleSubmit(type)
-      // setTimeout(() => {
-      //   if (type == 'pass') {
-      //     getInfo();
-      //   }
-      // }, 500);
-    }
-    // 外包材
-    if (userStore.permissions.includes('cost:outpackquotation:mainItemInfo') && userStore.roles.some(item => item.includes('out_pack_quotation'))) {
-      console.log(userStore.permissions.includes('cost:outpackquotation:mainItemInfo') && userStore.roles.some(item => item.includes('out_pack_quotation')), '外包材角色确认');
-
-      console.log("外包材：" + userStore.permissions.includes('cost:outpackquotation:mainItemInfo'));
-      const itemChecks = await Promise.all(
-        mainItemInfo.value.costEstimationApprovalDetailsList.map(async (item) => {
-          const response = await listNoPageOutpackprice({ approvalDetailsId: item.id });
-          console.log(response.data, Object.keys(response.data).length == 0, '外包材');
-          const isEmpty = Object.keys(response.data).length == 0;
-          return { item, isEmpty };
-        })
-      );
-      console.log(itemChecks, '筛选外包材');
-      // 过滤出外包材为空的项
-      const allInpackPriceEmpty = itemChecks.filter(check => check.isEmpty).map(check => check.item);
-      console.log(allInpackPriceEmpty, '外包材为空的项');
-      if (allInpackPriceEmpty && allInpackPriceEmpty.length > 0) {
-        const productNames = allInpackPriceEmpty.filter((item) => !item.isEmpty).map((item) => item.productName).join("、");
-        proxy.$modal.msgError(`请检查【${productNames}】外包材报价是否提交`);
-        return;
-      }
-      const emptyPackDef2 = await Promise.all(
-        mainItemInfo.value.costEstimationApprovalDetailsList.map(async item => {
-          const response = await resetPackDef2({ id: item.id })
-          return { ...item, code: response.code }
-        })
-      )
-      const allEmpty = emptyPackDef2.every(item => item.code == 200);
-      if (!allEmpty) {
-        const productNames = emptyPackDef2.filter((item) => !item.isEmpty).map((item) => item.productName).join("、");
-        proxy.$modal.msgError(`请检查【${productNames}】外包材报价是否提交`);
-        return
-      }
-      approvalDetailsRef.value?.handleSubmit(type)
-      // setTimeout(() => {
-      //   if (type == 'pass') {
-      //     getInfo();
-      //   }
-      // }, 500);
-
-    }
-  }
-  // 赵永霞
-  if (mainItemInfo.value.costEstimationApprovalDetailsList[0].scene == 2) {
-    if (userStore.permissions.includes('cost:newmanagerment:mainItemInfo')) {
-      const arrestimatedCost = mainItemInfo.value.costEstimationApprovalDetailsList.filter(item => {
-        const labor = Number(item.laborCostUp);
-        const material = Number(item.materialCostUp);
-        const packaging = Number(item.packagingCostUp);
-        return isNaN(labor) || labor <= 0 || isNaN(material) || material <= 0 || isNaN(packaging) || packaging <= 0;
-      });
-      if (arrestimatedCost.length > 0) {
-        const productNames = arrestimatedCost.map((item) => item.productName).join("、");
-        proxy.$message.error(`请检查 【${productNames}】 的成本各项上限值,成本各项上限值不能为空`);
-        return;
-      }
-      mainItemInfo.value.costEstimationApprovalDetailsList.forEach(item => {
-        item.def5 = ((Number(item.laborCostUp) + Number(item.materialCostUp) + Number(item.packagingCostUp)) * 1)
-        console.log(item.def5, item.packagingCostUpRatio, item.laborCostUpRatio, item.materialCostUpRatio);
-        const sum = Number(item.packagingCostUpRatio) + Number(item.laborCostUpRatio) + Number(item.materialCostUpRatio);
-        if (sum - 100 != 0) {
-          const packagingCostUpRatio = Number(item.packagingCostUpRatio || 0);
-          const laborCostUpRatio = Number(item.laborCostUpRatio || 0);
-          const materialCostUpRatio = Number(item.materialCostUpRatio || 0);
-
-          // 找出最大值
-          const max = Math.max(packagingCostUpRatio, laborCostUpRatio, materialCostUpRatio);
-
-          // 找出所有等于最大值的字段索引
-          const maxIndices = [];
-          if (packagingCostUpRatio === max) maxIndices.push('packagingCostUpRatio');
-          if (laborCostUpRatio === max) maxIndices.push('laborCostUpRatio');
-          if (materialCostUpRatio === max) maxIndices.push('materialCostUpRatio');
-
-          // 计算其他两个值的和
-          const otherSum = sum - max;
-
-          // 根据规则进行调整
-          if (maxIndices.length === 1) {
-            // 只有一个最大值
-            const targetField = maxIndices[0];
-            item[targetField] = 100 - otherSum;
-          } else if (maxIndices.length === 2) {
-            // 有两个最大值，取任意一个（这里取第二个）
-            item[maxIndices[1]] = 100 - (sum - max);
-          } else {
-            // 三个值都相等，调整packagingCostUpRatio
-            item.packagingCostUpRatio = 100 - laborCostUpRatio - materialCostUpRatio;
-          }
+    const pointInfo = mainItemInfo.value.costEstimationApprovalDetailsList[0].approvalArray.filter(item => item.isNow == 1 && item.userId.includes(userStore.userInfo.userId))
+    console.log(pointInfo, '节点信息');
+    if (pointInfo.length > 0) {
+      pointInfo.forEach(item => {
+        if (item.name == "外包材报价") {
+          submitOutpack(type)
+        } else if (item.name == "配方确认") {
+          submitFormulaCon(type)
+        } else if (item.name == "工时上报") {
+          submitHours(type)
+        } else if (item.name == "内包材报价") {
+          submitInpack(type)
+        } else if (item.name == "结果测算") {
+          submitResult(type)
         }
       })
-      console.log(mainItemInfo.value.costEstimationApprovalDetailsList);
-      let queryParams = mainItemInfo.value.costEstimationApprovalDetailsList.map(mainItem => {
-        return {
-          id: mainItem.id,
-          productId: mainItem.productId,
-          laborCostUp: mainItem.laborCostUp,
-          materialCostUp: mainItem.materialCostUp,
-          packagingCostUp: mainItem.packagingCostUp,
-          def5: mainItem.def5,
-          packagingCostUpRatio: (mainItem.packagingCostUpRatio / 100).toFixed(2),
-          laborCostUpRatio: (mainItem.laborCostUpRatio / 100).toFixed(2),
-          materialCostUpRatio: (mainItem.materialCostUpRatio / 100).toFixed(2),
-        }
-      })
-      if (queryParams && queryParams.length > 0) {
-        console.log(queryParams, 'rrrrrrrrrrrrrrrrr');
-        putApprovalDetails(queryParams).then(res => {
-          proxy.$modal.msgSuccess("操作成功");
-          console.log(mainItemInfo.value);
-          approvalDetailsRef.value?.handleSubmit(type)
-        })
-      }
+    }
+    const isAllEmpty = mainItemInfo.value.costEstimationApprovalDetailsList[0].approvalArray.length > 0 && mainItemInfo.value.costEstimationApprovalDetailsList[0].approvalArray.every(item => item.isNow == 0);
+    if (isAllEmpty) {
+      submitRatio(type)
     }
   }
-
-
 }
+// 内包材
+async function submitInpack (type) {
+  const itemChecks = await Promise.all(
+    mainItemInfo.value.costEstimationApprovalDetailsList.map(async (item) => {
+      const response = await listNoPageInpackprice({ approvalDetailsId: item.id });
+      console.log(response.data, Object.keys(response.data).length == 0, '内包材');
+      const isEmpty = Object.keys(response.data).length == 0;
+      return { item, isEmpty };
+    })
+  );
+  console.log(itemChecks, '筛选内包材');
+
+  // 过滤出内包材为空的项
+  const allInpackPriceEmpty = itemChecks.filter(check => check.isEmpty).map(check => check.item);
+  console.log(allInpackPriceEmpty, '内包材为空的项');
+  if (allInpackPriceEmpty && allInpackPriceEmpty.length > 0) {
+    const productNames = allInpackPriceEmpty.filter((item) => !item.isEmpty).map((item) => item.productName).join("、");
+    proxy.$modal.msgError(`请检查【${productNames}】内包材报价是否提交`);
+    return;
+  }
+  const emptyPackDef2 = await Promise.all(
+    mainItemInfo.value.costEstimationApprovalDetailsList.map(async item => {
+      const response = await resetPackDef2({ id: item.id })
+      return { ...item, code: response.code }
+    })
+  )
+  const allEmpty = emptyPackDef2.every(item => item.code == 200);
+  if (!allEmpty) {
+    const productNames = emptyPackDef2.filter((item) => !item.isEmpty).map((item) => item.productName).join("、");
+    proxy.$modal.msgError(`请检查【${productNames}】内包材报价是否提交`);
+    return
+  }
+  approvalDetailsRef.value?.handleSubmit(type)
+}
+// 外包材
+async function submitOutpack (type) {
+  const itemChecks = await Promise.all(
+    mainItemInfo.value.costEstimationApprovalDetailsList.map(async (item) => {
+      const response = await listNoPageOutpackprice({ approvalDetailsId: item.id });
+      console.log(response.data, Object.keys(response.data).length == 0, '外包材');
+      const isEmpty = Object.keys(response.data).length == 0;
+      return { item, isEmpty };
+    })
+  );
+  console.log(itemChecks, '筛选外包材');
+  // 过滤出外包材为空的项
+  const allInpackPriceEmpty = itemChecks.filter(check => check.isEmpty).map(check => check.item);
+  console.log(allInpackPriceEmpty, '外包材为空的项');
+  if (allInpackPriceEmpty && allInpackPriceEmpty.length > 0) {
+    const productNames = allInpackPriceEmpty.filter((item) => !item.isEmpty).map((item) => item.productName).join("、");
+    proxy.$modal.msgError(`请检查【${productNames}】外包材报价是否提交`);
+    return;
+  }
+  const emptyPackDef2 = await Promise.all(
+    mainItemInfo.value.costEstimationApprovalDetailsList.map(async item => {
+      const response = await resetPackDef2({ id: item.id })
+      return { ...item, code: response.code }
+    })
+  )
+  const allEmpty = emptyPackDef2.every(item => item.code == 200);
+  if (!allEmpty) {
+    const productNames = emptyPackDef2.filter((item) => !item.isEmpty).map((item) => item.productName).join("、");
+    proxy.$modal.msgError(`请检查【${productNames}】外包材报价是否提交`);
+    return
+  }
+  approvalDetailsRef.value?.handleSubmit(type)
+}
+// 成本占比
+function submitRatio (type) {
+  const arrestimatedCost = mainItemInfo.value.costEstimationApprovalDetailsList.filter((item) => (item.def5 * 1) == 0);
+  console.log(mainItemInfo.value?.costEstimationApprovalDetailsList?.[0].scene);
+  if (arrestimatedCost.length > 0) {
+    const productNames = arrestimatedCost.map((item) => item.productName).join("、");
+    proxy.$message.error(`请检查 【${productNames}】 预估成本总额,预估成本总额不为0`);
+    return;
+  }
+  const arrexpenseRatio = mainItemInfo.value.costEstimationApprovalDetailsList.filter((item) => Number(item.packagingCostUpRatio) + Number(item.laborCostUpRatio) + Number(item.materialCostUpRatio) != 100);
+  if (arrexpenseRatio.length > 0) {
+    console.log(arrexpenseRatio);
+    const productNames = arrexpenseRatio.map((item) => item.productName).join("、");
+    proxy.$message.error(`请检查 【${productNames}】 成本占比,合计应为100%`);
+    return;
+  }
+  let queryParams = mainItemInfo.value.costEstimationApprovalDetailsList.map(mainItem => {
+    return {
+      id: mainItem.id,
+      productId: mainItem.productId,
+      def5: mainItem.def5,
+      packagingCostUpRatio: (mainItem.packagingCostUpRatio / 100).toFixed(2),
+      laborCostUpRatio: (mainItem.laborCostUpRatio / 100).toFixed(2),
+      materialCostUpRatio: (mainItem.materialCostUpRatio / 100).toFixed(2),
+      laborCostUp: Number(mainItem.def5 * mainItem.laborCostUpRatio / 100).toFixed(2),
+      materialCostUp: Number(mainItem.def5 * mainItem.materialCostUpRatio / 100).toFixed(2),
+      packagingCostUp: Number(mainItem.def5 * mainItem.packagingCostUpRatio / 100).toFixed(2),
+    }
+  })
+  if (queryParams && queryParams.length > 0) {
+    console.log(queryParams, 'rrrrrrrrrrrrrrrrr');
+    putApprovalDetails(queryParams).then(res => {
+      proxy.$modal.msgSuccess("操作成功");
+      console.log(mainItemInfo.value);
+      approvalDetailsRef.value?.handleSubmit(type)
+    })
+  }
+}
+// 成本上限
+function submitUpperLimit (type) {
+  const arrestimatedCost = mainItemInfo.value.costEstimationApprovalDetailsList.filter(item => {
+    const labor = Number(item.laborCostUp);
+    const material = Number(item.materialCostUp);
+    const packaging = Number(item.packagingCostUp);
+    return isNaN(labor) || labor <= 0 || isNaN(material) || material <= 0 || isNaN(packaging) || packaging <= 0;
+  });
+  if (arrestimatedCost.length > 0) {
+    const productNames = arrestimatedCost.map((item) => item.productName).join("、");
+    proxy.$message.error(`请检查 【${productNames}】 的成本各项上限值,成本各项上限值不能为空`);
+    return;
+  }
+  mainItemInfo.value.costEstimationApprovalDetailsList.forEach(item => {
+    item.def5 = ((Number(item.laborCostUp) + Number(item.materialCostUp) + Number(item.packagingCostUp)) * 1)
+    console.log(item.def5, item.packagingCostUpRatio, item.laborCostUpRatio, item.materialCostUpRatio);
+    const sum = Number(item.packagingCostUpRatio) + Number(item.laborCostUpRatio) + Number(item.materialCostUpRatio);
+    if (sum - 100 != 0) {
+      const packagingCostUpRatio = Number(item.packagingCostUpRatio || 0);
+      const laborCostUpRatio = Number(item.laborCostUpRatio || 0);
+      const materialCostUpRatio = Number(item.materialCostUpRatio || 0);
+      // 找出最大值
+      const max = Math.max(packagingCostUpRatio, laborCostUpRatio, materialCostUpRatio);
+      // 找出所有等于最大值的字段索引
+      const maxIndices = [];
+      if (packagingCostUpRatio === max) maxIndices.push('packagingCostUpRatio');
+      if (laborCostUpRatio === max) maxIndices.push('laborCostUpRatio');
+      if (materialCostUpRatio === max) maxIndices.push('materialCostUpRatio');
+      // 计算其他两个值的和
+      const otherSum = sum - max;
+      // 根据规则进行调整
+      if (maxIndices.length === 1) {
+        // 只有一个最大值
+        const targetField = maxIndices[0];
+        item[targetField] = 100 - otherSum;
+      } else if (maxIndices.length === 2) {
+        // 有两个最大值，取任意一个（这里取第二个）
+        item[maxIndices[1]] = 100 - (sum - max);
+      } else {
+        // 三个值都相等，调整packagingCostUpRatio
+        item.packagingCostUpRatio = 100 - laborCostUpRatio - materialCostUpRatio;
+      }
+    }
+  })
+  console.log(mainItemInfo.value.costEstimationApprovalDetailsList);
+  let queryParams = mainItemInfo.value.costEstimationApprovalDetailsList.map(mainItem => {
+    return {
+      id: mainItem.id,
+      productId: mainItem.productId,
+      laborCostUp: mainItem.laborCostUp,
+      materialCostUp: mainItem.materialCostUp,
+      packagingCostUp: mainItem.packagingCostUp,
+      def5: mainItem.def5,
+      packagingCostUpRatio: (mainItem.packagingCostUpRatio / 100).toFixed(2),
+      laborCostUpRatio: (mainItem.laborCostUpRatio / 100).toFixed(2),
+      materialCostUpRatio: (mainItem.materialCostUpRatio / 100).toFixed(2),
+    }
+  })
+  if (queryParams && queryParams.length > 0) {
+    console.log(queryParams, 'rrrrrrrrrrrrrrrrr');
+    putApprovalDetails(queryParams).then(res => {
+      proxy.$modal.msgSuccess("操作成功");
+      console.log(mainItemInfo.value);
+      approvalDetailsRef.value?.handleSubmit(type)
+    })
+  }
+}
+// 成本结果
+function submitResult (type) {
+  const incompleteCostData = mainItemInfo.value.costEstimationApprovalDetailsList.filter(item =>
+    item.calculationResult == null
+  );
+  console.log(incompleteCostData, '测算结果');
+  if (incompleteCostData.length > 0) {
+    const productNames = incompleteCostData.map((item) => item.productName).join("、");
+    proxy.$message.error(`请检查 【${productNames}】 测算结果,请填写完整`);
+    return;
+  }
+
+  approvalDetailsRef.value?.handleSubmit(type)
+}
+// 配方确认
+function submitFormulaCon (type) {
+  const allProductChecked = mainItemInfo.value.costEstimationApprovalDetailsList.filter(item => {
+    return item.approvalArray.some(approval => {
+      if (approval.name !== '确认配方') return false;
+      const { status, remark } = approval;
+      return status == null || status === '' || (status != 0 && status != 1) || (status == 1 && (!remark || remark.trim() === ''));
+    });
+  });
+  console.log(allProductChecked, '确认配方');
+  if (allProductChecked && allProductChecked.length > 0) {
+    const productNames = allProductChecked.map((item) => item.productName).join("、");
+    proxy.$message.error(`请检查 【${productNames}】 配方是否确认`);
+    return;
+  }
+  approvalDetailsRef.value?.handleSubmit(type)
+}
+// 工时
+function submitHours (type) {
+  const allManhourChecked = mainItemInfo.value.costEstimationApprovalDetailsList.filter(item => {
+    return item.approvalArray.some(approval => {
+      if (approval.name !== '工时上报') return false;
+      const status = approval.status;
+      return status != '0' && status != '1';
+    });
+  });
+  console.log(allManhourChecked);
+
+  if (allManhourChecked && allManhourChecked.length > 0) {
+    const productNames = allManhourChecked.map((item) => item.productName).join("、");
+    proxy.$message.error(`请检查 【${productNames}】 生产工时是否确认`);
+    return;
+  }
+  approvalDetailsRef.value?.handleSubmit(type)
+}
+
 function submitForm (formval) {
   console.log(formval);
   let queryParams = [{}]
