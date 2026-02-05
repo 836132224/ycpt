@@ -56,7 +56,7 @@ public class PriceDistributionGrossRatio extends BaseEntity {
      * 渠道商毛保比例（二级）
      */
     @Excel(name = "渠道商毛保比例（二级）")
-    private String def3;
+    private BigDecimal def3;
 
     /** 备注 */
     @Excel(name = "备注")
