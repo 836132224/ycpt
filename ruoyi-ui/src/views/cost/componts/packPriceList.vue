@@ -82,7 +82,7 @@
                 </el-table>
               </el-col>
               <el-col :span="4" v-if="packPriceList.title?.includes('查看')">
-                {{ "第" + key + "次报价选中包材总价合计: " + proxy.$formatNumber(quotationValue.totalPrice?.toFixed(2)) }}
+                {{ "第" + key + "次报价选中包材总价合计: " + quotationValue.totalPrice?.toFixed(4) }}
               </el-col>
             </el-row>
           </div>
@@ -138,6 +138,7 @@ const quotationList = ref({})
 const currKey = ref(null)
 const queryKey = ref(null)
 const regex = /^(?:\d+(?:\.\d{1,2})?)$/
+const regexPrice = /^(?:\d+(?:\.\d{1,4})?)$/
 const baseUnitList = ref([])
 const keyList = ref([])
 const codeList = ref([])
@@ -179,7 +180,7 @@ const columnList = ref([
   { label: '起订量 *', prop: 'minMum', show: true, formatter: (v) => v },
   { label: '阶梯量起 *', prop: 'purchasePrice', show: true, formatter: (v) => v },
   { label: '阶梯量止 *', prop: 'stepQuantity', show: true, formatter: (v) => v },
-  { label: '报价 *', prop: 'quotePrice', show: true, formatter: (v) => proxy.$formatNumber(v?.toFixed(2)) },
+  { label: '报价 *', prop: 'quotePrice', show: true, formatter: (v) => Number(v || 0)?.toFixed(4) },
   { label: '报价背景 *', prop: 'quotePriceBackground', show: true, formatter: (v) => v },
   // { label: '备注', prop: 'remark', show: true }
 ])
@@ -218,6 +219,9 @@ function handleClose () {
 }
 const validateRege = (val) => {
   return regex.test(val)
+}
+const validatePrice = (val) => {
+  return regexPrice.test(val)
 }
 const validateVal = (val) => {
   return val === null || val === ""
@@ -308,8 +312,8 @@ function validateRow (row) {
     proxy.$message.error('阶梯量止只能填写数字，小数保留两位')
     return false
   }
-  if (!validateRege(row.quotePrice)) {
-    proxy.$message.error('报价只能填写数字，小数保留两位')
+  if (!validatePrice(row.quotePrice)) {
+    proxy.$message.error('报价只能填写数字，小数保留四位')
     return false
   }
   return true
