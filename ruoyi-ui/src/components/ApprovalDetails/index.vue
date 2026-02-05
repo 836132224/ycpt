@@ -232,8 +232,6 @@ onMounted(() => {
 
 onUnmounted(() => {
   isComponentMounted = false
-  // 清理所有引用
-  proxy = null
 })
 async function getApprovalList (formVal) {
   console.log(formVal, 'approvalInfo.value');

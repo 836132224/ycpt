@@ -948,7 +948,7 @@ onUnmounted(() => {
   tableVisible.value = false;
   // 清理所有引用
   approvalDetailsRef.value = null
-  proxy = null
+  // proxy = null
 });
 function handleConfirm () {
   if (!selection.value) {

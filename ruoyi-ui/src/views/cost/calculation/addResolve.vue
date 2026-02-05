@@ -110,11 +110,13 @@
 
           <el-col :span="6">
             <el-form-item label="历史测算链接" prop="parentId">
-              <el-input v-model.trim="form.parentId" clearable style="width: 240px;margin-right: 20px;" disabled />
-              <el-tooltip class="box-item" effect="customized" content="请仔细选择同SKU测算链接，若选错，影响后续成本测算，存在测算流程被退回风险，须谨慎选择！"
-                placement="top">
-                <el-button type="primary" @click="openLink" icon="Pointer" style="margin-top: 10px;"></el-button>
-              </el-tooltip>
+              <div style="display: flex;align-items: center;">
+                <el-tooltip class="box-item" effect="customized" content="请仔细选择同SKU测算链接，若选错，影响后续成本测算，存在测算流程被退回风险，须谨慎选择！"
+                  placement="top">
+                  <el-button type="primary" @click="openLink" icon="Pointer">选择</el-button>
+                </el-tooltip>
+                <div style="min-width: 100px;margin-left: 10px;">{{ form.parentId }}</div>
+              </div>
             </el-form-item>
           </el-col>
           <el-col :span="6">
