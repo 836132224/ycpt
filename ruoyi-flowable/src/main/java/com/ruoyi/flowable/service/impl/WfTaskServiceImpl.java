@@ -249,7 +249,7 @@ public class WfTaskServiceImpl extends FlowServiceFactory implements IWfTaskServ
         comNode.setStartTime(task.getCreateTime().getTime());
         comNode.setEndTime(System.currentTimeMillis());
         comNode.setStatus(status);
-        if (FlowableStatus.CANCELED.equals(status)) {
+        if (FlowableStatus.CANCELED.equals(status)||FlowableStatus.BACK.equals(status)) {
             comNode.setStatus(FlowableStatus.DONE);
         }
         taskNodes.add(comNode);
@@ -476,7 +476,7 @@ public class WfTaskServiceImpl extends FlowServiceFactory implements IWfTaskServ
 
         try {
             //提前获取流程变量
-            bo.setStatus(FlowableStatus.PENDING);
+            bo.setStatus(FlowableStatus.BACK);
             buildRunVar(bo);
             // 1. 参数验证
             validateTaskReturnParams(bo);

@@ -51,4 +51,9 @@ public class FlowableStatus {
      * 审批终止
      */
     public static final String TERMINATED = "TERMINATED";
+
+    /**
+     * 审批退回
+     */
+    public static final String BACK = "BACK";
 }

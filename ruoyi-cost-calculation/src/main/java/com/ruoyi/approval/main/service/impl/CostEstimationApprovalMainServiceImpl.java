@@ -4583,14 +4583,23 @@ public class CostEstimationApprovalMainServiceImpl extends FlowServiceFactory im
         // 判断是否管理员
         boolean isAdmin = isCurrentUserAdmin();
         Map<String, String> userMap = getSysUserInfo();
+        List<Task> tasks = taskService.createTaskQuery()
+                .processInstanceId(main.getApprovalId())
+                .active()
+                .list();
+        Set<String> set =new HashSet<>();
+        if (CollectionUtil.isNotEmpty(tasks)){
+            set = tasks.stream().map(t -> t.getTaskDefinitionKey()).collect(Collectors.toSet());
+        }
         // 处理每个明细
+        Set<String> finalSet = set;
         detailsList.forEach(detail -> {
             if (StringUtils.isEmpty(detail.getDef5())){
                 findApprovalDetail(detail.getProductName(), detail.getSpecs())
                         .ifPresent(approvalDetail -> setCostFields(approvalDetail, detail));
             }
             // 设置流程节点信息
-            setProcessNodeInfo(main.getApprovalId(),detail, currentUserId, isAdmin, userMap);
+            setProcessNodeInfo(main.getApprovalId(),detail, currentUserId, isAdmin, userMap, finalSet);
         });
 
         // 填充文件附件
@@ -4674,7 +4683,7 @@ public class CostEstimationApprovalMainServiceImpl extends FlowServiceFactory im
     /**
      * 设置流程节点信息
      */
-    private void setProcessNodeInfo(String approvalId,CostEstimationApprovalDetails detail, String currentUserId, boolean isAdmin, Map<String, String> userMap) {
+    private void setProcessNodeInfo(String approvalId,CostEstimationApprovalDetails detail, String currentUserId, boolean isAdmin, Map<String, String> userMap,Set<String> set) {
         List<Map<String, String>> processList = getProcessNodeList();
         JSONArray array = new JSONArray();
         processList.stream()
@@ -4683,11 +4692,15 @@ public class CostEstimationApprovalMainServiceImpl extends FlowServiceFactory im
                     String nodeName = getNodeName(detail.getSubject(), map.get("taskId"));
                     if (StringUtils.isEmpty(nodeName)) return;
                     String assignee = getAssignee(map,approvalId);
-
+                    String isNow="0";
+                    if (CollectionUtil.isNotEmpty(set) && set.contains(map.get("taskId"))) {
+                        isNow = "1";
+                    }
                     if ("委外".equals(nodeName)) {
-                        setWwArray(detail, assignee, array, userMap);
+                        setWwArray(detail, assignee, array, userMap,isNow);
                     } else {
                         JSONObject jsonObj = new JSONObject();
+                        jsonObj.put("isNow", isNow);
                         jsonObj.put("name", nodeName);
                         jsonObj.put("userId", assignee);
                         Map<String, String> statusMap = getProcessStatus(detail, map.get("taskId"), assignee);
@@ -4725,7 +4738,7 @@ public class CostEstimationApprovalMainServiceImpl extends FlowServiceFactory im
     /**
      * 构建委外返回审批信息
      */
-    private void setWwArray(CostEstimationApprovalDetails detail, String assignee, JSONArray array, Map<String, String> userMap) {
+    private void setWwArray(CostEstimationApprovalDetails detail, String assignee, JSONArray array, Map<String, String> userMap,String isNow) {
         Map<String, String> statusMap = getWwProcessStatus(detail);
         String userId = statusMap.get("userId");
         StringJoiner joiner = new StringJoiner(",");
@@ -4741,6 +4754,7 @@ public class CostEstimationApprovalMainServiceImpl extends FlowServiceFactory im
         jsonObjYcl.put("name", "原材料报价");
         jsonObjYcl.put("userId", assignee);
         jsonObjYcl.put("userName", nickName);
+        jsonObjYcl.put("isNow", isNow);
         jsonObjYcl.put("status1", statusMap.get("2"));
         jsonObjYcl.put("status2", statusMap.get("3"));
         array.add(jsonObjYcl);
@@ -4749,18 +4763,21 @@ public class CostEstimationApprovalMainServiceImpl extends FlowServiceFactory im
         jsonObjNb.put("name", "外包材报价");
         jsonObjNb.put("userId", assignee);
         jsonObjNb.put("userName", nickName);
+        jsonObjNb.put("isNow", isNow);
         array.add(jsonObjNb);
 
         JSONObject jsonObjWb = new JSONObject();
         jsonObjWb.put("name", "内包材报价");
         jsonObjWb.put("userId", assignee);
         jsonObjWb.put("userName", nickName);
+        jsonObjWb.put("isNow", isNow);
         array.add(jsonObjWb);
 
         JSONObject jsonObjJgf = new JSONObject();
         jsonObjJgf.put("name", "加工费（含运费）报价");
         jsonObjJgf.put("userId", assignee);
         jsonObjJgf.put("userName", nickName);
+        jsonObjJgf.put("isNow", isNow);
         jsonObjJgf.put("status", statusMap.get("4"));
         jsonObjJgf.put("price", statusMap.get("price"));
         array.add(jsonObjJgf);
