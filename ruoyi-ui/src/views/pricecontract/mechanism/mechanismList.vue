@@ -578,22 +578,20 @@ function objectSpanMethod ({ row, column, rowIndex, columnIndex }) {
     rowspan: 1,
     colspan: 1
   }
-} const rowClasses = computed(() => {
+}
+const rowClasses = computed(() => {
   const classes = []
   let currentColor = 'success-row'
-
   if (mainList.value.length > 0) {
     classes[0] = currentColor
-
     for (let i = 1; i < mainList.value.length; i++) {
-      if (mainList.value[i].approveNo !== mainList.value[i - 1].approveNo) {
+      if (mainList.value[i].sonId !== mainList.value[i - 1].sonId) {
         // 如果不同，切換顏色
         currentColor = currentColor === 'success-row' ? 'warning-row' : 'success-row'
       }
       classes[i] = currentColor
     }
   }
-
   return classes
 })
 const tableRowClassName = ({
