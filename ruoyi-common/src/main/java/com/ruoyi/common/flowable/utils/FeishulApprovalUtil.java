@@ -121,7 +121,7 @@ public class FeishulApprovalUtil {
             String token = getTenantAccessToken();
 
             Map<String, Object> request = new HashMap<>();
-            request.put("approval_code", instanceDTO.getApprovalCode());
+            request.put("approval_code", "FCDDA8B1-3663-4B25-A737-1C9E6E79AD87");
             request.put("status", instanceDTO.getStatus());
             request.put("instance_id", instanceDTO.getInstanceId());
             request.put("user_id", instanceDTO.getUserId());
