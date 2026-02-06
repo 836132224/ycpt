@@ -4890,7 +4890,7 @@ public class CostEstimationApprovalMainServiceImpl extends FlowServiceFactory im
         if ("0".equals(subject)) {
             return "Activity_1xeomna".equals(taskId) || "Activity_09lc9n2".equals(taskId);
         }
-        return "Activity_1dnke0v".equals(taskId);
+        return "Activity_1dnke0v".equals(taskId) || "Activity_0tclukp".equals(taskId);
     }
 
     /**
