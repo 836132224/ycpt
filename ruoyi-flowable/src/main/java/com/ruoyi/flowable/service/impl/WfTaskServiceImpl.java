@@ -303,7 +303,7 @@ public class WfTaskServiceImpl extends FlowServiceFactory implements IWfTaskServ
 
         // 构建实例DTO
         InstanceDTO instanceDTO = new InstanceDTO();
-        instanceDTO.setApprovalCode(variables.get("approvalCode").toString());
+        //instanceDTO.setApprovalCode(variables.get("approvalCode").toString());
         instanceDTO.setTitle(approvalName);
         instanceDTO.setUserId(variables.get("stratUserId").toString());
         instanceDTO.setStatus(status);
