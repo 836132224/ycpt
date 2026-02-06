@@ -73,7 +73,7 @@
     </el-row>
 
     <el-table v-loading="loading" :data="mainList" @selection-change="handleSelectionChange"
-      :span-method="objectSpanMethod" border height="60vh">
+      :span-method="objectSpanMethod" border height="60vh" :row-class-name="tableRowClassName">
       <el-table-column v-for="item in filteredColumns" :key="item.prop" :label="item.label" :prop="item.prop"
         :width="item.width" show-overflow-tooltip :align="item.align || 'center'">
         <template #default="scope">
@@ -579,6 +579,41 @@ function objectSpanMethod ({ row, column, rowIndex, columnIndex }) {
     colspan: 1
   }
 }
+const tableRowClassName = ({
+  row,
+  rowIndex,
+}) => {
+  // 第一行特殊处理
+  if (rowIndex === 0) {
+    return 'success-row'
+  }
+
+  const currentSonId = row.sonId
+  const prevRow = mainList.value[rowIndex - 1]
+  const isSame = prevRow && prevRow.sonId === currentSonId
+
+  console.log(`第${rowIndex}行与第${rowIndex - 1}行sonId是否一致:`, isSame);
+
+  // 如果和上一行一致，使用相同颜色
+  if (isSame) {
+    // 获取上一行的颜色
+    const prevRowElement = document.querySelector(`.el-table__row:nth-child(${rowIndex})`)
+    if (prevRowElement) {
+      const hasSuccess = prevRowElement.classList.contains('success-row')
+      return hasSuccess ? 'success-row' : 'warning-row'
+    }
+    return 'success-row'
+  } else {
+    // 不一致时，切换颜色
+    // 获取上一行的颜色，然后取反
+    const prevRowElement = document.querySelector(`.el-table__row:nth-child(${rowIndex})`)
+    if (prevRowElement) {
+      const hasSuccess = prevRowElement.classList.contains('success-row')
+      return hasSuccess ? 'warning-row' : 'success-row'
+    }
+    return rowIndex % 2 === 0 ? 'success-row' : 'warning-row'
+  }
+}
 getList();
 </script>
 <style scoped lang="scss">
@@ -602,5 +637,23 @@ getList();
     line-height: 15px;
     text-align: center;
   }
+}
+
+/* 使用深度选择器确保样式生效 */
+::v-deep .el-table .warning-row {
+  background-color: var(--el-color-warning-light-9);
+}
+
+::v-deep .el-table .success-row {
+  background-color: var(--el-color-success-light-9);
+}
+
+/* 或者直接使用background-color */
+::v-deep .el-table .warning-row {
+  background-color: #fdf6ec;
+}
+
+::v-deep .el-table .success-row {
+  background-color: #f0f9eb;
 }
 </style>

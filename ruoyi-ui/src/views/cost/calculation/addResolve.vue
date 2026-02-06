@@ -87,8 +87,11 @@
           </el-col>
           <el-col :span="6" v-if="form.scene == '2'">
             <el-form-item label="预计C端销售折扣率" prop="def2">
-              <el-input-number v-model="form.def2" :min="0" :max="100" :precision="0"
-                @input="form.def2 = form.def2 > 100 ? 100 : form.def2 < 0 ? 0 : form.def2" />%
+              <el-input-number v-model="form.def2" :controls="false">
+                <template #suffix>
+                  <span>%</span>
+                </template>
+              </el-input-number>
             </el-form-item>
           </el-col>
           <el-col :span="6">
@@ -457,7 +460,7 @@ function submitForm () {
   proxy.$refs["productRef"].validate(valid => {
     if (valid) {
       saveLoading.value = true
-      form.value.def2 = Number(form.value.def2 / 100 || 0).toFixed(2)
+      form.value.def2 = Number(Number(form.value.def2 / 100 || 0).toFixed(2))
       if (form.value.id == null) {
         if (title.value == '添加产品信息') form.value.def1 = 0
         else form.value.def1 = productInfo.value.queryParams.approvalId
@@ -585,14 +588,14 @@ function handleInfo (id) {
       form.value.parentId = null
       form.value.costEstimationProductFileList = []
     }
-    form.value.def2 = Number(form.value.def2 * 100 || 0).toFixed(0)
+    form.value.def2 = Number(Number(form.value.def2 * 100 || 0).toFixed(0))
   });
 }
 function handleUpdateProduct (row) {
   cancelForm();
   getProduct(row.id).then(response => {
     form.value = response.data;
-    form.value.def2 = Number(form.value.def2 * 100 || 0).toFixed(0)
+    form.value.def2 = Number(Number(form.value.def2 * 100 || 0).toFixed(0))
   });
 }
 function handleCopyProduct (row) {

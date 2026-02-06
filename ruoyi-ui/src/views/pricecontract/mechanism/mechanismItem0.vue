@@ -1,271 +1,278 @@
 <template>
   <div class="app-container" v-loading="pageLoading">
-    <el-form ref="mainRef" :model="mainForm" label-width="120px">
-      <el-row :gutter="20">
-        <el-col :xs="12" :sm="12" :md="12" :lg="4" :xl="4">
-          <el-form-item label="申请人">
-            {{ mainForm.nickName }}
-          </el-form-item>
-        </el-col>
-        <el-col :xs="12" :sm="12" :md="12" :lg="4" :xl="4">
-          <el-form-item label="申请部门">
-            {{ mainForm.approveDeptName }}
-          </el-form-item>
-        </el-col>
-        <el-col :xs="12" :sm="12" :md="12" :lg="4" :xl="4">
-          <el-form-item label="渠道">
-            {{price_contract_channel.find(item => item.value == mainForm.channel)?.label}}
-          </el-form-item>
-        </el-col>
-        <el-col :xs="12" :sm="12" :md="12" :lg="4" :xl="4">
-          <el-form-item label="终端销售区域">
-            {{price_contract_terminal_sales_area.find(item => item.value == mainForm.terminalSalesArea)?.label}}
-          </el-form-item>
-        </el-col>
-        <el-col :xs="12" :sm="12" :md="12" :lg="4" :xl="4">
-          <el-form-item label="审批编号">
-            {{ mainForm.approveNo }}
-          </el-form-item>
-        </el-col>
-        <el-col :xs="12" :sm="12" :md="12" :lg="4" :xl="4">
-          <el-form-item label="审批状态">
-            <el-tag :type="finalJudgmentResult.find(item => item.value == mainForm.finalJudgmentResult)?.color"
-              v-if="finalJudgmentResult.find(item => item.value == mainForm.finalJudgmentResult)?.label.length > 0">
-              {{finalJudgmentResult.find(item => item.value == mainForm.finalJudgmentResult).label}}</el-tag>
-          </el-form-item>
-        </el-col>
-        <el-col :xs="24" :sm="24" :md="24" :lg="24" :xl="24">
-          <el-form-item label="业务背景" prop="businessBackground">
-            <div style="width: 100%;max-height: 5vh;overflow-y: auto;">
-              {{ mainForm.businessBackground }}
-            </div>
-          </el-form-item>
-        </el-col>
-      </el-row>
-      <el-col :xs="24" :sm="24" :md="24" :lg="24" :xl="24">
-        <el-form-item label="附件">
-          <div style="width: 100%;border: 1px solid #e4e7ed;margin-left: 10px;min-height: 5vh;">
-            <div style="display: flex;flex-wrap: wrap;max-height: 10vh;overflow-y: auto;font-size: 12px;">
-              <div v-for="(value, index) in mainForm.priceContractApplicationMainFiles" style="margin:5px  10px;">
-                <div class="preview">
-                  <div class="preview-file">
-                    <img :src="FileIcon" alt="" style="width: 20px;height: 20px;">
-                    <span style=" font-size: 12px;">{{ value.def1 }}</span>
-                  </div>
-                  <div class="preview-button">
-                    <el-icon @click="handlePreview(value)" class="preview-button-item">
-                      <View />
-                    </el-icon>
-                    <el-icon @click="handleDownload(value)" class="preview-button-item">
-                      <Download />
-                    </el-icon>
+    <ApprovalDetails v-model:approvalInfo="mainForm" ref="approvalDetailsRef" @transmit="handleTransmit"
+      @reLoad="getDetailInfo">
+      <template #approvalDetails>
+        <el-form ref="mainRef" :model="mainForm" label-width="120px">
+          <el-row :gutter="20">
+            <el-col :xs="12" :sm="12" :md="12" :lg="4" :xl="4">
+              <el-form-item label="申请人">
+                {{ mainForm.nickName }}
+              </el-form-item>
+            </el-col>
+            <el-col :xs="12" :sm="12" :md="12" :lg="4" :xl="4">
+              <el-form-item label="申请部门">
+                {{ mainForm.approveDeptName }}
+              </el-form-item>
+            </el-col>
+            <el-col :xs="12" :sm="12" :md="12" :lg="4" :xl="4">
+              <el-form-item label="渠道">
+                {{price_contract_channel.find(item => item.value == mainForm.channel)?.label}}
+              </el-form-item>
+            </el-col>
+            <el-col :xs="12" :sm="12" :md="12" :lg="4" :xl="4">
+              <el-form-item label="终端销售区域">
+                {{price_contract_terminal_sales_area.find(item => item.value == mainForm.terminalSalesArea)?.label}}
+              </el-form-item>
+            </el-col>
+            <el-col :xs="12" :sm="12" :md="12" :lg="4" :xl="4">
+              <el-form-item label="审批编号">
+                {{ mainForm.approveNo }}
+              </el-form-item>
+            </el-col>
+            <el-col :xs="12" :sm="12" :md="12" :lg="4" :xl="4">
+              <el-form-item label="审批状态">
+                <el-tag :type="finalJudgmentResult.find(item => item.value == mainForm.finalJudgmentResult)?.color"
+                  v-if="finalJudgmentResult.find(item => item.value == mainForm.finalJudgmentResult)?.label.length > 0">
+                  {{finalJudgmentResult.find(item => item.value == mainForm.finalJudgmentResult).label}}</el-tag>
+              </el-form-item>
+            </el-col>
+            <el-col :xs="24" :sm="24" :md="24" :lg="24" :xl="24">
+              <el-form-item label="业务背景" prop="businessBackground">
+                <div style="width: 100%;max-height: 5vh;overflow-y: auto;">
+                  {{ mainForm.businessBackground }}
+                </div>
+              </el-form-item>
+            </el-col>
+          </el-row>
+          <el-col :xs="24" :sm="24" :md="24" :lg="24" :xl="24">
+            <el-form-item label="附件">
+              <div style="width: 100%;border: 1px solid #e4e7ed;margin-left: 10px;min-height: 5vh;">
+                <div style="display: flex;flex-wrap: wrap;max-height: 10vh;overflow-y: auto;font-size: 12px;">
+                  <div v-for="(value, index) in mainForm.priceContractApplicationMainFiles" style="margin:5px  10px;">
+                    <div class="preview">
+                      <div class="preview-file">
+                        <img :src="FileIcon" alt="" style="width: 20px;height: 20px;">
+                        <span style=" font-size: 12px;">{{ value.def1 }}</span>
+                      </div>
+                      <div class="preview-button">
+                        <el-icon @click="handlePreview(value)" class="preview-button-item">
+                          <View />
+                        </el-icon>
+                        <el-icon @click="handleDownload(value)" class="preview-button-item">
+                          <Download />
+                        </el-icon>
+                      </div>
+                    </div>
                   </div>
                 </div>
               </div>
-            </div>
-          </div>
-        </el-form-item>
-      </el-col>
-    </el-form>
-    <el-row :gutter="10" class="mb8" style="margin-top: 10px;justify-content: flex-end;" v-if="isShowSubmitButton">
-      <el-col :span="1.5" v-if="userStore.roles.includes('tob_offline_managerment')">
-        <el-button type="primary" plain icon="CircleCheck" @click="handleGrossMarginBatch('1')">毛利率批量同意</el-button>
-      </el-col>
-      <el-col :span="1.5" v-if="userStore.roles.includes('tob_offline_managerment')">
-        <el-button type="danger" plain icon="CircleClose" @click="handleGrossMarginBatch('2')">毛利率批量拒绝</el-button>
-      </el-col>
-      <el-col :span="1.5">
-        <el-button type="primary" plain icon="CircleCheck" @click="handleBatch('1')">批量同意</el-button>
-      </el-col>
-      <el-col :span="1.5">
-        <el-button type="danger" plain icon="CircleClose" @click="handleBatch('2')">批量拒绝</el-button>
-      </el-col>
-      <el-col :span="1.5">
-        <el-button type="primary" icon="CircleCheck" @click="handleSubmitForm('resolve')"
-          v-if="!isRejected">提交审批</el-button>
-      </el-col>
-      <el-col :span="1.5">
-        <el-button type="danger" icon="CircleClose" @click="handleSubmitForm('reject')">驳回审批</el-button>
-      </el-col>
-    </el-row>
-    <el-form :model="queryParams" ref="queryRef" :inline="true" label-width="100px">
-      <el-row :gutter="20" style="margin-top: 10px;">
-        <el-col :xs="24" :sm="12" :md="12" :lg="6" :xl="6">
-          <el-form-item label="客户" prop="customerName" style="width: 100%;">
-            <el-input v-model.trim="queryParams.customerName" placeholder="请输入客户名称" clearable></el-input>
-          </el-form-item>
-        </el-col>
-        <el-col :xs="24" :sm="12" :md="12" :lg="6" :xl="6">
-          <el-form-item label="产品编码" prop="productCode" style="width: 100%;">
-            <el-input v-model.trim="queryParams.productCode" placeholder="请输入产品编码" clearable></el-input>
-          </el-form-item>
-        </el-col>
-        <el-col :xs="24" :sm="12" :md="12" :lg="6" :xl="6">
-          <el-form-item label="产品名称" prop="productName" style="width: 100%;">
-            <el-input v-model.trim="queryParams.productName" placeholder="请输入产品名称" clearable></el-input>
-          </el-form-item>
-        </el-col>
-        <el-form-item>
-          <el-button type="primary" icon="Search" @click="handleQuery">搜索</el-button>
-          <el-button icon="Refresh" @click="resetQuery">重置</el-button>
-        </el-form-item>
-      </el-row>
-    </el-form>
-    <el-table :data="mechanismList" row-key="id" ref="tableRef" height="50vh" style="margin-top: 10px;"
-      :span-method="objectSpanMethod">
-      <el-table-column label="序号" width="50px" type="index" align="center" fixed="left" />
-      <el-table-column v-for="value in filteredColumns" :label="value.label" :prop="value.prop" :width="value.width"
-        :show-overflow-tooltip="!value.isShow" align="center" :fixed="windowWidth > 767 ? value.fixed : false">
-        <template #default="scope">
-          <div v-if="value.prop == 'parent_grossMargin'">
-            <div v-if="isShowSubmitButton && !(userStore.permissions.includes(`disable:PriceContractApplicationSon:grossMargin`) ||
-              userStore.permissions.includes(`disable:PriceContractApplicationExportDTO:grossMargin`))">
-              <el-input v-model="scope.row.parent_grossMargin" @input="handleGrossMarginChange(scope.row)" />%
-            </div>
-            <div v-else> {{ value.formatter(scope.row[value.prop]) }} </div>
-          </div>
-          <div v-else-if="value.prop == 'parent_commentList'">
-            <el-tag v-if="mainForm.finalJudgmentResult == '0'">进行中</el-tag>
-            <el-tag
-              v-else-if="mainForm.finalJudgmentResult != '0' && scope.row.parent_commentList && scope.row.parent_commentList.length > 0 && scope.row.parent_commentList[scope.row.parent_commentList.length - 1].includes('通过')"
-              type="success">
-              {{ value.formatter(scope.row[value.prop]) }}</el-tag>
-            <el-tag
-              v-else-if="mainForm.finalJudgmentResult != '0' && scope.row.parent_commentList && scope.row.parent_commentList.length > 0 && scope.row.parent_commentList[scope.row.parent_commentList.length - 1].includes('拒绝')"
-              type="danger">
-              {{ value.formatter(scope.row[value.prop]) }}</el-tag>
-          </div>
-          <div v-else-if="value.prop == 'parent_customerName'"
-            :class="{ 'text-red': !(scope.row.parent_customerCode != '' && scope.row.parent_customerCode != null && scope.row.parent_customerCode != undefined) }">
-            {{ value.formatter(scope.row[value.prop]) }}
-          </div>
-          <div v-else-if="value.prop == 'parent_secondHandPriceEvaluation' || value.prop == 'parent_priceAEvaluation'">
-            <dict-tag :options="offline_result" :value="scope.row[value.prop]" />
-          </div>
-          <!-- 毛利率评估结果 -->
-          <div v-else-if="value.prop == 'parent_grossMarginEvaluation'">
-            <div v-if="isShowSubmitButton && !(userStore.permissions.includes(`disable:PriceContractApplicationSon:grossMargin`) ||
-              userStore.permissions.includes(`disable:PriceContractApplicationExportDTO:grossMargin`))">
-              <el-radio-group v-model="scope.row.parent_grossMarginEvaluation"
-                @change="handleEvaluationChange(scope.row)">
-                <el-radio value="1" size="small"></el-radio>
-                <el-radio value="2" size="small"></el-radio>
-              </el-radio-group>
-              <!-- <el-switch v-model="scope.row.parent_grossMarginEvaluation" size="small" active-value="1"
-                inactive-value="2" @change="handleEvaluationChange(scope.row)" /> -->
-            </div>
-            <dict-tag :options="offline_result" :value="scope.row[value.prop]" />
-          </div>
-          <!-- 毛利率审批意见 -->
-          <div v-else-if="value.prop == 'parent_def1'" style="max-height: 10vh;overflow-y: auto;">
-            <div v-if="!(userStore.roles.includes('tob_offline_managerment'))">
-              {{ scope.row.parent_def1 }}
-            </div>
-            <div v-else-if="userStore.roles.includes('tob_offline_managerment')">
-              <el-button type="primary" icon="Edit" @click="handleOpen(scope.row)"
-                v-if="(scope.row.parent_def1 == '' || scope.row.parent_def1 == null)"></el-button>
-              <span v-else @click="handleOpen(scope.row)" style="cursor: pointer;color:#409eff ;">{{
-                scope.row.parent_def1 }}</span>
-            </div>
-          </div>
-          <!-- 经销商毛保比例 -->
-          <div v-else-if="value.prop == 'parent_distributorGrossMarginGuarantee'">
-            <div v-if="mainForm.channel == '3'">
-              <span
-                v-if="scope.row.parent_distributorGrossMarginGuarantee != scope.row.parent_distributorGrossMarginGuaranteeOriginal">
-                <span style="  color: #999;text-decoration: line-through;">
-                  {{ (scope.row.parent_distributorGrossMarginGuaranteeOriginal * 100 || 0).toFixed(1) }}%
-                </span>
-                /
-                <span style="color: #409eff;"> {{ value.formatter(scope.row[value.prop]) }}</span>
-              </span>
-              <span :style="{ color: getGrossMarginColor(scope.row.parent_distributorGrossMarginGuarantee) }" v-else>
-                {{ value.formatter(scope.row[value.prop]) }}
-              </span>
-            </div>
-            <div v-if="mainForm.channel != '3'">
-              <span :style="{ color: getGrossMarginColor(scope.row.parent_distributorGrossMarginGuarantee) }">
-                {{ value.formatter(scope.row[value.prop]) }}
-              </span>
-            </div>
-          </div>
-          <!-- 渠道商毛保比例 -->
-          <div v-else-if="value.prop == 'parent_channelPartnerGrossMarginGuarantee'">
-            <div v-if="mainForm.channel == '3'">
-              <span
-                v-if="scope.row.parent_channelPartnerGrossMarginGuarantee != scope.row.parent_channelPartnerGrossMarginGuaranteeOriginal">
-                <span style="  color: #999;text-decoration: line-through;">
-                  {{ (scope.row.parent_channelPartnerGrossMarginGuaranteeOriginal * 100 || 0).toFixed(1) }}%
-                </span>
-                /
-                <span style="color: #409eff;"> {{ value.formatter(scope.row[value.prop]) }}</span>
-              </span>
-              <span :style="{ color: getGrossMarginColor(scope.row.parent_channelPartnerGrossMarginGuarantee) }" v-else>
-                {{ value.formatter(scope.row[value.prop]) }}
-              </span>
-            </div>
-            <div v-if="mainForm.channel != '3'">
-              <span :style="{ color: getGrossMarginColor(scope.row.parent_channelPartnerGrossMarginGuarantee) }">
-                {{ value.formatter(scope.row[value.prop]) }}
-              </span>
-            </div>
-          </div>
-          <div v-else>
-            {{ value.formatter(scope.row[value.prop]) }}
-          </div>
-        </template>
-      </el-table-column>
-      <el-table-column label="是否同意" align="center" width="100" :fixed="windowWidth > 767 ? 'right' : false"
-        v-if="isShowSubmitButton" prop="parent_judgmentResult">
-        <template #default="scope">
-          <div v-if="scope.row.parent_flag == '1' || scope.row.parent_flag == ''">
-            <el-radio-group v-model="scope.row.parent_judgmentResult" @change="handleChange(scope.row)">
-              <el-radio value="1" size="small"></el-radio>
-              <el-radio value="2" size="small"></el-radio>
-            </el-radio-group>
-            <el-tag type="success" v-if="scope.row.parent_judgmentResult == 1">同意</el-tag>
-            <el-tag type="danger" v-if="scope.row.parent_judgmentResult == 2">拒绝</el-tag>
-          </div>
-          <div v-else></div>
-        </template>
-      </el-table-column>
-      <el-table-column label="意见" align="center" width="100" :fixed="windowWidth > 767 ? 'right' : false"
-        v-if="isShowSubmitButton" prop="parent_approvalComments">
-        <template #default="scope">
-          <div v-if="scope.row.parent_flag == 1 || scope.row.parent_flag == ''"
-            style="max-height: 10vh;overflow-y: auto;">
-            <el-button type="primary" icon="Edit" @click="handleOpenComments(scope.row)"
-              v-if="!scope.row.parent_approvalComments"></el-button>
-            <span v-else @click="handleOpenComments(scope.row)" style="cursor: pointer;color:#409eff ;">{{
-              scope.row.parent_approvalComments }}</span>
-          </div>
-          <!-- <el-input v-model="scope.row.parent_approvalComments" type="textarea" maxlength="280" show-word-limit
-            word-limit-position="outside" placeholder="请输入意见"
-            v-if="scope.row.parent_flag == 1 || scope.row.parent_flag == ''" @input="handleCommentChange(scope.row)" /> -->
-        </template>
-      </el-table-column>
-      <el-table-column label="意见汇总" align="left" width="100" :fixed="windowWidth > 767 ? 'right' : false"
-        prop="parent_commentList">
-        <template #default="scope">
-          <div style="max-height: 10vh;overflow-y: auto;">
-            <el-tooltip placement="top">
-              <template #content>
-                <p v-for="(item, index) in scope.row.parent_commentList" :key="index">
-                <div>{{ item.split(' ')[0] }}</div>
-                <div>{{ item.split(' ')[1] }} {{ item.split(' ')[2] }} {{ item.split(' ')[3] }}</div>
-                </p>
-              </template>
-              <div>
-                <p v-for="(item, index) in scope.row.parent_commentList" :key="index" style="font-size: 10px;">
-                <div>{{ item.split(' ')[0] }}</div>
-                <div>{{ item.split(' ')[1] }} {{ item.split(' ')[2] }} {{ item.split(' ')[3] }}</div>
-                </p>
+            </el-form-item>
+          </el-col>
+        </el-form>
+        <el-row :gutter="10" class="mb8" style="margin-top: 10px;justify-content: flex-end;" v-if="isShowSubmitButton">
+          <el-col :span="1.5" v-if="userStore.roles.includes('tob_offline_managerment')">
+            <el-button type="primary" plain icon="CircleCheck" @click="handleGrossMarginBatch('1')">毛利率批量同意</el-button>
+          </el-col>
+          <el-col :span="1.5" v-if="userStore.roles.includes('tob_offline_managerment')">
+            <el-button type="danger" plain icon="CircleClose" @click="handleGrossMarginBatch('2')">毛利率批量拒绝</el-button>
+          </el-col>
+          <el-col :span="1.5">
+            <el-button type="primary" plain icon="CircleCheck" @click="handleBatch('1')">批量同意</el-button>
+          </el-col>
+          <el-col :span="1.5">
+            <el-button type="danger" plain icon="CircleClose" @click="handleBatch('2')">批量拒绝</el-button>
+          </el-col>
+          <el-col :span="1.5">
+            <el-button type="primary" icon="CircleCheck" @click="handleSubmitForm('resolve')"
+              v-if="!isRejected">提交审批</el-button>
+          </el-col>
+          <el-col :span="1.5">
+            <el-button type="danger" icon="CircleClose" @click="handleSubmitForm('reject')">驳回审批</el-button>
+          </el-col>
+        </el-row>
+        <el-form :model="queryParams" ref="queryRef" :inline="true" label-width="100px">
+          <el-row :gutter="20" style="margin-top: 10px;">
+            <el-col :xs="24" :sm="12" :md="12" :lg="6" :xl="6">
+              <el-form-item label="客户" prop="customerName" style="width: 100%;">
+                <el-input v-model.trim="queryParams.customerName" placeholder="请输入客户名称" clearable></el-input>
+              </el-form-item>
+            </el-col>
+            <el-col :xs="24" :sm="12" :md="12" :lg="6" :xl="6">
+              <el-form-item label="产品编码" prop="productCode" style="width: 100%;">
+                <el-input v-model.trim="queryParams.productCode" placeholder="请输入产品编码" clearable></el-input>
+              </el-form-item>
+            </el-col>
+            <el-col :xs="24" :sm="12" :md="12" :lg="6" :xl="6">
+              <el-form-item label="产品名称" prop="productName" style="width: 100%;">
+                <el-input v-model.trim="queryParams.productName" placeholder="请输入产品名称" clearable></el-input>
+              </el-form-item>
+            </el-col>
+            <el-form-item>
+              <el-button type="primary" icon="Search" @click="handleQuery">搜索</el-button>
+              <el-button icon="Refresh" @click="resetQuery">重置</el-button>
+            </el-form-item>
+          </el-row>
+        </el-form>
+        <el-table :data="mechanismList" row-key="id" ref="tableRef" height="50vh" style="margin-top: 10px;"
+          default-expand-all>
+          <el-table-column type="expand" fixed="left">
+            <template #default="props">
+              <el-table :data="props.row.priceContractApplicationGrandsons"
+                style="width: 97vw;position: sticky;left: 10px;">
+                <el-table-column v-for="value in children" :label="value.label" :prop="value.info" :width="value.width"
+                  :show-overflow-tooltip="!value.isShow" align="center">
+                  <template #default="scope">
+                    {{ value.formatter(scope.row[value.info]) }}
+                  </template>
+                </el-table-column>
+              </el-table>
+            </template>
+          </el-table-column>
+          <el-table-column v-for="value in filteredColumns" :label="value.label" :prop="value.info" :width="value.width"
+            :show-overflow-tooltip="!value.isShow" align="center" :fixed="windowWidth > 767 ? value.fixed : false">
+            <template #default="scope">
+              <div v-if="value.prop == 'grossMargin'">
+                <div v-if="isShowSubmitButton && !(userStore.permissions.includes(`disable:PriceContractApplicationSon:grossMargin`) ||
+                  userStore.permissions.includes(`disable:PriceContractApplicationExportDTO:grossMargin`))">
+                  <el-input v-model="scope.row.grossMargin" @input="handleGrossMarginChange(scope.row)" />%
+                </div>
+                <div v-else> {{ value.formatter(scope.row[value.prop]) }} </div>
               </div>
-            </el-tooltip>
-          </div>
-        </template>
-      </el-table-column>
-    </el-table>
+              <div v-else-if="value.prop == 'commentList'">
+                <el-tag v-if="mainForm.finalJudgmentResult == '0'">进行中</el-tag>
+                <el-tag
+                  v-else-if="mainForm.finalJudgmentResult != '0' && scope.row.commentList && scope.row.commentList.length > 0 && scope.row.commentList[scope.row.commentList.length - 1].includes('通过')"
+                  type="success">
+                  {{ value.formatter(scope.row[value.prop]) }}</el-tag>
+                <el-tag
+                  v-else-if="mainForm.finalJudgmentResult != '0' && scope.row.commentList && scope.row.commentList.length > 0 && scope.row.commentList[scope.row.commentList.length - 1].includes('拒绝')"
+                  type="danger">
+                  {{ value.formatter(scope.row[value.prop]) }}</el-tag>
+              </div>
+              <div v-else-if="value.prop == 'customerName'"
+                :class="{ 'text-red': !(scope.row.customerCode != '' && scope.row.customerCode != null && scope.row.customerCode != undefined) }">
+                {{ value.formatter(scope.row[value.prop]) }}
+              </div>
+              <div v-else-if="value.prop == 'secondHandPriceEvaluation' || value.prop == 'priceAEvaluation'">
+                <dict-tag :options="offline_result" :value="scope.row[value.prop]" />
+              </div>
+              <div v-else-if="value.prop == 'grossMarginEvaluation'">
+                <div v-if="isShowSubmitButton && !(userStore.permissions.includes(`disable:PriceContractApplicationSon:grossMargin`) ||
+                  userStore.permissions.includes(`disable:PriceContractApplicationExportDTO:grossMargin`))">
+                  <el-radio-group v-model="scope.row.grossMarginEvaluation" @change="handleEvaluationChange(scope.row)">
+                    <el-radio value="1" size="small"></el-radio>
+                    <el-radio value="2" size="small"></el-radio>
+                  </el-radio-group>
+                </div>
+                <dict-tag :options="offline_result" :value="scope.row[value.prop]" />
+              </div>
+              <div v-else-if="value.prop == 'def1'" style="max-height: 10vh;overflow-y: auto;">
+                <div v-if="!(userStore.roles.includes('tob_offline_managerment'))">
+                  {{ scope.row.def1 }}
+                </div>
+                <div v-else-if="userStore.roles.includes('tob_offline_managerment')">
+                  <el-button type="primary" icon="Edit" @click="handleOpen(scope.row)"
+                    v-if="(scope.row.def1 == '' || scope.row.def1 == null)"></el-button>
+                  <span v-else @click="handleOpen(scope.row)" style="cursor: pointer;color:#409eff ;">{{
+                    scope.row.def1 }}</span>
+                </div>
+              </div>
+              <div v-else-if="value.prop == 'distributorGrossMarginGuarantee'">
+                <div v-if="mainForm.channel == '3'">
+                  <span
+                    v-if="scope.row.distributorGrossMarginGuarantee != scope.row.distributorGrossMarginGuaranteeOriginal">
+                    <span style="  color: #999;text-decoration: line-through;">
+                      {{ (scope.row.distributorGrossMarginGuaranteeOriginal * 100 || 0).toFixed(1) }}%
+                    </span>
+                    /
+                    <span style="color: #409eff;"> {{ value.formatter(scope.row[value.prop]) }}</span>
+                  </span>
+                  <span :style="{ color: getGrossMarginColor(scope.row.distributorGrossMarginGuarantee) }" v-else>
+                    {{ value.formatter(scope.row[value.prop]) }}
+                  </span>
+                </div>
+                <div v-if="mainForm.channel != '3'">
+                  <span :style="{ color: getGrossMarginColor(scope.row.distributorGrossMarginGuarantee) }">
+                    {{ value.formatter(scope.row[value.prop]) }}
+                  </span>
+                </div>
+              </div>
+              <div v-else-if="value.prop == 'channelPartnerGrossMarginGuarantee'">
+                <div v-if="mainForm.channel == '3'">
+                  <span
+                    v-if="scope.row.channelPartnerGrossMarginGuarantee != scope.row.channelPartnerGrossMarginGuaranteeOriginal">
+                    <span style="  color: #999;text-decoration: line-through;">
+                      {{ (scope.row.channelPartnerGrossMarginGuaranteeOriginal * 100 || 0).toFixed(1) }}%
+                    </span>
+                    /
+                    <span style="color: #409eff;"> {{ value.formatter(scope.row[value.prop]) }}</span>
+                  </span>
+                  <span :style="{ color: getGrossMarginColor(scope.row.channelPartnerGrossMarginGuarantee) }" v-else>
+                    {{ value.formatter(scope.row[value.prop]) }}
+                  </span>
+                </div>
+                <div v-if="mainForm.channel != '3'">
+                  <span :style="{ color: getGrossMarginColor(scope.row.channelPartnerGrossMarginGuarantee) }">
+                    {{ value.formatter(scope.row[value.prop]) }}
+                  </span>
+                </div>
+              </div>
+              <div v-else>
+                {{ value.formatter(scope.row[value.info]) }}
+              </div>
+            </template>
+          </el-table-column>
+          <el-table-column label="是否同意" align="center" width="100" :fixed="windowWidth > 767 ? 'right' : false"
+            v-if="isShowSubmitButton" prop="judgmentResult">
+            <template #default="scope">
+              <div v-if="scope.row.flag == '1' || scope.row.flag == ''">
+                <el-radio-group v-model="scope.row.judgmentResult" @change="handleChange(scope.row)">
+                  <el-radio value="1" size="small"></el-radio>
+                  <el-radio value="2" size="small"></el-radio>
+                </el-radio-group>
+                <el-tag type="success" v-if="scope.row.judgmentResult == 1">同意</el-tag>
+                <el-tag type="danger" v-if="scope.row.judgmentResult == 2">拒绝</el-tag>
+              </div>
+              <div v-else></div>
+            </template>
+          </el-table-column>
+          <el-table-column label="意见" align="center" width="100" :fixed="windowWidth > 767 ? 'right' : false"
+            v-if="isShowSubmitButton" prop="approvalComments">
+            <template #default="scope">
+              <div v-if="scope.row.flag == 1 || scope.row.flag == ''" style="max-height: 10vh;overflow-y: auto;">
+                <el-button type="primary" icon="Edit" @click="handleOpenComments(scope.row)"
+                  v-if="!scope.row.approvalComments"></el-button>
+                <span v-else @click="handleOpenComments(scope.row)" style="cursor: pointer;color:#409eff ;">{{
+                  scope.row.approvalComments }}</span>
+              </div>
+            </template>
+          </el-table-column>
+          <el-table-column label="意见汇总" align="left" width="100" :fixed="windowWidth > 767 ? 'right' : false"
+            prop="parent_commentList">
+            <template #default="scope">
+              <div style="max-height: 10vh;overflow-y: auto;">
+                <el-tooltip placement="top">
+                  <template #content>
+                    <p v-for="(item, index) in scope.row.commentList" :key="index">
+                    <div>{{ item.split(' ')[0] }}</div>
+                    <div>{{ item.split(' ')[1] }} {{ item.split(' ')[2] }} {{ item.split(' ')[3] }}</div>
+                    </p>
+                  </template>
+                  <div>
+                    <p v-for="(item, index) in scope.row.commentList" :key="index" style="font-size: 10px;">
+                    <div>{{ item.split(' ')[0] }}</div>
+                    <div>{{ item.split(' ')[1] }} {{ item.split(' ')[2] }} {{ item.split(' ')[3] }}</div>
+                    </p>
+                  </div>
+                </el-tooltip>
+              </div>
+            </template>
+          </el-table-column>
+        </el-table>
+      </template>
+    </ApprovalDetails>
+
     <vueOffice v-model:officePreview="officePreview"></vueOffice>
     <el-dialog title="修改毛利率审批意见" v-model="updateOpen" width="400px" append-to-body draggable destroy-on-close
       :close-on-click-modal="false" :before-close="handleClose">
@@ -293,6 +300,7 @@
 </template>
 
 <script setup name="MechanismItem">
+import ApprovalDetails from "@/components/ApprovalDetails/index.vue";
 import { listMain, getMain, delMain, addMain, updateMain } from "@/api/pricecontract/main";
 import { detailApprovalTask, rejectApprovalTask } from '@/api/mechanism'
 import FileIcon from '@/assets/icons/file.png';
@@ -331,6 +339,7 @@ const queryParams = ref({
 })
 const updateOpen = ref(false)
 const updateOpenComment = ref(false)
+const approvalDetailsRef = ref(null);
 const finalJudgmentResult = [
   { value: '0', label: '审批中', color: 'primary' },
   { value: '1', label: '已通过', color: 'success' },
@@ -368,22 +377,7 @@ const allColumns = [
     label: '机制审批结果', width: '170px', info: 'commentList', prop: 'parent_commentList', visible: { 2: true, 3: true, 1: true },
     formatter: (v) => v?.length > 0 ? v[v.length - 1]?.split('】')[0].split('【')[1] : ''
   },
-  { label: '产品编码', width: '130px', info: 'productCode', prop: 'productCode', visible: { 2: true, 3: true, 1: true }, formatter: (v) => v },
-  { label: '产品名称', width: '150px', info: 'productName', isShow: true, fixed: 'left', prop: 'productName', visible: { 2: true, 3: true, 1: true }, formatter: (v) => v },
-  { label: '产品规格', width: '110px', info: 'productSpec', prop: 'productSpec', visible: { 2: true, 3: true, 1: true }, formatter: (v) => v },
-  {
-    label: '产品性质', info: 'productNature', prop: 'productNature', visible: { 2: true, 3: true, 1: true }, formatter: (v) => price_contract_product_nature.value.find(item => item.value == v)?.label
-  },
-  { label: '零售价', info: 'retailPrice', prop: 'retailPrice', visible: { 2: true, 3: true, 1: true }, formatter: (v) => Number(v)?.toFixed(2) },
-  { label: '数量', info: 'quantity', prop: 'quantity', visible: { 2: true, 3: true, 1: true }, formatter: (v) => Number(v)?.toFixed(2) },
-  { label: '原供货价', info: 'originalSupplyPrice', prop: 'originalSupplyPrice', visible: { 2: true, 3: false, 1: false }, formatter: (v) => Number(v)?.toFixed(2) },
-  { label: '原供货折扣', info: 'originalSupplyDiscount', prop: 'originalSupplyDiscount', visible: { 2: true, 3: false, 1: false }, formatter: (v) => Number(v * 100)?.toFixed(1) + '%' },
-  { label: '申请单位供货价', info: 'appliedSupplyPrice', prop: 'appliedSupplyPrice', visible: { 2: true, 3: true, 1: true }, formatter: (v) => Number(v)?.toFixed(2) },
-  { label: '申请单位供货折扣率', info: 'appliedSupplyDiscount', prop: 'appliedSupplyDiscount', visible: { 2: true, 3: true, 1: true }, formatter: (v) => Number(v * 100)?.toFixed(1) + '%' },
-  { label: '库存总量', info: 'totalInventory', prop: 'totalInventory', visible: { 2: true, 3: false, 1: false }, formatter: (v) => v },
-  { label: '目标销售量', info: 'targetSalesVolume', prop: 'targetSalesVolume', visible: { 2: true, 3: false, 1: false }, formatter: (v) => v, },
-  { label: 'A价', info: 'priceA', prop: 'priceA', visible: { 2: true, 3: false, 1: true }, formatter: (v) => Number(v)?.toFixed(2) },
-  { label: '二手价', info: 'secondHandPrice', prop: 'secondHandPrice', visible: { 2: true, 3: true, 1: true }, formatter: (v) => Number(v)?.toFixed(2) },
+
   {
     label: '申请供货价', info: 'appliedSupplyPrice', width: '80px', prop: 'parent_appliedSupplyPrice', visible: { 2: true, 3: true, 1: true },
     formatter: (v) => Number(v)?.toFixed(2)
@@ -485,10 +479,6 @@ const allColumns = [
     label: '二手价评估结果', width: '100px', info: 'secondHandPriceEvaluation', prop: 'parent_secondHandPriceEvaluation', visible: { 2: true, 3: true, 1: true },
     formatter: (v) => offline_result.value.find(item => item.value == v)?.label
   },
-  // {
-  //   label: '机制审批结果', width: '100px', info: 'mechainsmStatus', prop: 'parent_mechainsmStatus', visible: { 2: true, 3: true, 1: true },
-  //   formatter: (v) => mechainsmStatus.find(item => item.value == v)?.label
-  // },
   {
     label: '毛利率', width: '90px', info: 'grossMargin', prop: 'parent_grossMargin', visible: { 2: true, 3: true, 1: true },
     formatter: (v) => Number(v)?.toFixed(2) + '%', fixed: 'right'
@@ -502,6 +492,24 @@ const allColumns = [
     formatter: (v) => v, fixed: 'right'
   },
 ];
+const children = ref([
+  { label: '产品编码', width: '130px', info: 'productCode', prop: 'productCode', visible: { 2: true, 3: true, 1: true }, formatter: (v) => v },
+  { label: '产品名称', width: '150px', info: 'productName', isShow: true, fixed: 'left', prop: 'productName', visible: { 2: true, 3: true, 1: true }, formatter: (v) => v },
+  { label: '产品规格', width: '110px', info: 'productSpec', prop: 'productSpec', visible: { 2: true, 3: true, 1: true }, formatter: (v) => v },
+  {
+    label: '产品性质', info: 'productNature', prop: 'productNature', visible: { 2: true, 3: true, 1: true }, formatter: (v) => price_contract_product_nature.value.find(item => item.value == v)?.label
+  },
+  { label: '零售价', info: 'retailPrice', prop: 'retailPrice', visible: { 2: true, 3: true, 1: true }, formatter: (v) => Number(v)?.toFixed(2) },
+  { label: '数量', info: 'quantity', prop: 'quantity', visible: { 2: true, 3: true, 1: true }, formatter: (v) => Number(v)?.toFixed(2) },
+  { label: '原供货价', info: 'originalSupplyPrice', prop: 'originalSupplyPrice', visible: { 2: true, 3: false, 1: false }, formatter: (v) => Number(v)?.toFixed(2) },
+  { label: '原供货折扣', info: 'originalSupplyDiscount', prop: 'originalSupplyDiscount', visible: { 2: true, 3: false, 1: false }, formatter: (v) => Number(v * 100)?.toFixed(1) + '%' },
+  { label: '申请单位供货价', info: 'appliedSupplyPrice', prop: 'appliedSupplyPrice', visible: { 2: true, 3: true, 1: true }, formatter: (v) => Number(v)?.toFixed(2) },
+  { label: '申请单位供货折扣率', info: 'appliedSupplyDiscount', prop: 'appliedSupplyDiscount', visible: { 2: true, 3: true, 1: true }, formatter: (v) => Number(v * 100)?.toFixed(1) + '%' },
+  { label: '库存总量', info: 'totalInventory', prop: 'totalInventory', visible: { 2: true, 3: false, 1: false }, formatter: (v) => v },
+  { label: '目标销售量', info: 'targetSalesVolume', prop: 'targetSalesVolume', visible: { 2: true, 3: false, 1: false }, formatter: (v) => v, },
+  { label: 'A价', info: 'priceA', prop: 'priceA', visible: { 2: true, 3: false, 1: true }, formatter: (v) => Number(v)?.toFixed(2) },
+  { label: '二手价', info: 'secondHandPrice', prop: 'secondHandPrice', visible: { 2: true, 3: true, 1: true }, formatter: (v) => Number(v)?.toFixed(2) },
+])
 
 // 根据当前渠道筛选可见列
 const filteredColumns = computed(() => {
@@ -519,7 +527,9 @@ const getGrossMarginColor = (value) => {
   return percentageValue > 20 ? '#f56c6c' : 'inherit';
 }
 
+function handleTransmit () {
 
+}
 getDetailInfo()
 function getDetailInfo () {
   pageLoading.value = true
@@ -527,38 +537,10 @@ function getDetailInfo () {
   listMain(queryParams.value).then(res => {
     console.log(res.rows[0]);
     mainForm.value = res.rows[0];
-    expandedKeys.value = res.rows[0].priceContractApplicationSons.map(item => item.id)
-    mechanismList.value = res.rows[0].priceContractApplicationSons.flatMap(parent => {
-      return parent.priceContractApplicationGrandsons.map(grandson => {
-        const merged = {};
-        Object.keys(parent).forEach(key => {
-          if (key !== 'priceContractApplicationGrandsons') {
-            merged[`parent_${key}`] = parent[key];
-          }
-        });
-        Object.assign(merged, grandson);
-        return merged;
-      });
-    });
-    mechanismList.value.forEach(item => {
-      item.parent_grossMargin = Number(item.parent_grossMargin * 100).toFixed(1)
-      if (item.parent_priceApprovalLogs.length > 0) {
-        item.parent_judgmentResult = item.parent_priceApprovalLogs[item.parent_priceApprovalLogs.length - 1].judgmentResult
-      } else {
-        item.parent_judgmentResult = item.parent_judgmentResult ? item.parent_judgmentResult : '1'
-      }
-      if (item.parent_flag == '1' || item.parent_flag == '') {
-        if (userStore.roles.includes('tob_offline_managerment')) {
-          item.parent_grossMarginEvaluation = item.parent_grossMarginEvaluation ? item.parent_grossMarginEvaluation : '1'
-        } else {
-          item.parent_grossMarginEvaluation = item.parent_grossMarginEvaluation ? item.parent_grossMarginEvaluation : null
-        }
-      } else {
-        item.parent_grossMarginEvaluation = item.parent_grossMarginEvaluation ? item.parent_grossMarginEvaluation : null
-      }
-    })
+    mechanismList.value = res.rows[0].priceContractApplicationSons.map(item => item)
+    // expandedKeys.value = res.rows[0].priceContractApplicationSons.map(item => item.id)
+    approvalDetailsRef.value?.getApprovalList(mainForm.value)
     console.log(mechanismList.value, 'main');
-    computeSpanMethod()
   }).finally(() => {
     pageLoading.value = false
   })

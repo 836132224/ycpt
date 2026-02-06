@@ -70,36 +70,47 @@
                   <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin-bottom: 10px;">
                     <el-form-item label="预估原料成本上限">
                       <div class="form-content">
-                        <el-input v-model.trim="mainItem.materialCostUp" style="width: 60%;" disabled>
-                          <template #append>元</template>
-                        </el-input>
+                        <el-input-number v-model="mainItem.materialCostUp" :controls="false" disabled
+                          style="width: 60%;" :min="0" :precision="1">
+                          <template #suffix>
+                            <span>元</span>
+                          </template>
+                        </el-input-number>
                       </div>
                     </el-form-item>
                   </el-col>
                   <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin-bottom: 10px;">
                     <el-form-item label="预估包材成本上限">
                       <div class="form-content">
-                        <el-input v-model.trim="mainItem.packagingCostUp" style="width: 60%;" disabled>
-                          <template #append>元</template>
-                        </el-input>
+                        <el-input-number v-model="mainItem.packagingCostUp" :controls="false" disabled
+                          style="width: 60%;" :min="0" :precision="1">
+                          <template #suffix>
+                            <span>元</span>
+                          </template>
+                        </el-input-number>
                       </div>
                     </el-form-item>
                   </el-col>
                   <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin-bottom: 10px;">
                     <el-form-item label="预估工费成本上限">
-                      <el-input v-model.trim="mainItem.laborCostUp" style="width: 60%;" disabled>
-                        <template #append>元</template>
-                      </el-input>
+                      <el-input-number v-model="mainItem.laborCostUp" :controls="false" disabled style="width: 60%;"
+                        :min="0" :precision="1">
+                        <template #suffix>
+                          <span>元</span>
+                        </template>
+                      </el-input-number>
                     </el-form-item>
                   </el-col>
                   <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin-bottom: 10px;">
                     <el-form-item label="预估原料成本占比" prop="materialCostUpRatio">
                       <div class="form-content">
-                        <el-input v-model.trim="mainItem.materialCostUpRatio" style="width: 60%;"
-                          :disabled="mainItemInfo.flag != 0" @input="handleInput(index, 'materialCostUpRatio')" :min="0"
-                          :max="100">
-                          <template #append>%</template>
-                        </el-input>
+                        <el-input-number v-model="mainItem.materialCostUpRatio" :controls="false"
+                          :disabled="mainItemInfo.flag != 0" @change="handleInput(index, 'materialCostUpRatio')"
+                          style="width: 100%;" :min="0" :max="100" :precision="0">
+                          <template #suffix>
+                            <span>%</span>
+                          </template>
+                        </el-input-number>
                       </div>
                     </el-form-item>
                   </el-col>
@@ -107,11 +118,13 @@
                   <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin-bottom: 10px;">
                     <el-form-item label="预估包材成本占比" prop="packagingCostUpRatio">
                       <div class="form-content">
-                        <el-input v-model.trim="mainItem.packagingCostUpRatio" style="width: 60%;"
-                          :disabled="mainItemInfo.flag != 0" @input="handleInput(index, 'packagingCostUpRatio')"
-                          :min="0" :max="100">
-                          <template #append>%</template>
-                        </el-input>
+                        <el-input-number v-model="mainItem.packagingCostUpRatio" :controls="false"
+                          :disabled="mainItemInfo.flag != 0" @change="handleInput(index, 'packagingCostUpRatio')"
+                          style="width: 100%;" :min="0" :max="100" :precision="0">
+                          <template #suffix>
+                            <span>%</span>
+                          </template>
+                        </el-input-number>
                       </div>
                     </el-form-item>
                   </el-col>
@@ -119,11 +132,13 @@
                   <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin-bottom: 10px;">
                     <el-form-item label="预估工费成本占比" prop="laborCostUpRatio">
                       <div class="form-content">
-                        <el-input v-model.trim="mainItem.laborCostUpRatio" style="width: 60%;"
-                          :disabled="mainItemInfo.flag != 0" @input="handleInput(index, 'laborCostUpRatio')" :min="0"
-                          :max="100">
-                          <template #append>%</template>
-                        </el-input>
+                        <el-input-number v-model="mainItem.laborCostUpRatio" :controls="false"
+                          :disabled="mainItemInfo.flag != 0" @change="handleInput(index, 'laborCostUpRatio')"
+                          style="width: 100%;" :min="0" :max="100" :precision="0">
+                          <template #suffix>
+                            <span>%</span>
+                          </template>
+                        </el-input-number>
                       </div>
                     </el-form-item>
                   </el-col>
@@ -139,44 +154,60 @@
                   <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin-bottom: 10px;">
                     <el-form-item label="预估成本总额" prop="def5">
                       <div class="form-content">
-                        <el-input-number v-model="mainItem.def5" :controls="false" disabled style="width: 60%;" />元
+                        <el-input-number v-model="mainItem.def5" :controls="false" disabled style="width: 100%;">
+                          <template #suffix>
+                            <span>元</span>
+                          </template>
+                        </el-input-number>
                       </div>
                     </el-form-item>
                   </el-col>
                   <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin-bottom: 10px;">
                     <el-form-item label="预估原料成本上限">
                       <div class="form-content">
-                        <el-input v-model.trim="mainItem.materialCostUp" style="width: 60%;"
-                          :disabled="mainItemInfo.flag != 0" @input="handleInput(index, 'materialCostUp')">
-                          <template #append>元</template>
-                        </el-input>
+                        <el-input-number v-model="mainItem.materialCostUp" :controls="false"
+                          :disabled="mainItemInfo.flag != 0" style="width: 100%;"
+                          @change="handleInput(index, 'materialCostUp')" :min="0" :precision="1">
+                          <template #suffix>
+                            <span>元</span>
+                          </template>
+                        </el-input-number>
                       </div>
                     </el-form-item>
                   </el-col>
                   <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin-bottom: 10px;">
                     <el-form-item label="预估包材成本上限">
                       <div class="form-content">
-                        <el-input v-model.trim="mainItem.packagingCostUp" style="width: 60%;"
-                          :disabled="mainItemInfo.flag != 0" @input="handleInput(index, 'packagingCostUp')">
-                          <template #append>元</template>
-                        </el-input>
+                        <el-input-number v-model="mainItem.packagingCostUp" :controls="false"
+                          :disabled="mainItemInfo.flag != 0" style="width: 100%;"
+                          @change="handleInput(index, 'packagingCostUp')" :min="0" :precision="1">
+                          <template #suffix>
+                            <span>元</span>
+                          </template>
+                        </el-input-number>
                       </div>
                     </el-form-item>
                   </el-col>
                   <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin-bottom: 10px;">
                     <el-form-item label="预估工费成本上限">
-                      <el-input v-model.trim="mainItem.laborCostUp" style="width: 60%;"
-                        :disabled="mainItemInfo.flag != 0" @input="handleInput(index, 'laborCostUp')">
-                        <template #append>元</template>
-                      </el-input>
+                      <el-input-number v-model="mainItem.laborCostUp" :controls="false"
+                        :disabled="mainItemInfo.flag != 0" style="width: 100%;"
+                        @change="handleInput(index, 'laborCostUp')" :min="0" :precision="1">
+                        <template #suffix>
+                          <span>元</span>
+                        </template>
+                      </el-input-number>
                     </el-form-item>
                   </el-col>
                   <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin-bottom: 10px;">
                     <el-form-item label="预估原料成本占比" prop="materialCostUpRatio">
                       <div class="form-content">
-                        <el-input v-model.trim="mainItem.materialCostUpRatio" style="width: 60%;" disabled>
-                          <template #append>%</template>
-                        </el-input>
+                        <el-input-number v-model="mainItem.materialCostUpRatio" :controls="false" disabled
+                          style="width: 100%;">
+                          <template #suffix>
+                            <span>%</span>
+                          </template>
+                        </el-input-number>
                       </div>
                     </el-form-item>
                   </el-col>
@@ -184,9 +215,12 @@
                   <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin-bottom: 10px;">
                     <el-form-item label="预估包材成本占比" prop="packagingCostUpRatio">
                       <div class="form-content">
-                        <el-input v-model.trim="mainItem.packagingCostUpRatio" style="width: 60%;" disabled>
-                          <template #append>%</template>
-                        </el-input>
+                        <el-input-number v-model="mainItem.packagingCostUpRatio" :controls="false" disabled
+                          style="width: 100%;">
+                          <template #suffix>
+                            <span>%</span>
+                          </template>
+                        </el-input-number>
                       </div>
                     </el-form-item>
                   </el-col>
@@ -194,9 +228,12 @@
                   <el-col :xs="24" :sm="12" :md="12" :lg="8" :xl="6" style="margin-bottom: 10px;">
                     <el-form-item label="预估工费成本占比" prop="laborCostUpRatio">
                       <div class="form-content">
-                        <el-input v-model.trim="mainItem.laborCostUpRatio" style="width: 60%;" disabled>
-                          <template #append>%</template>
-                        </el-input>
+                        <el-input-number v-model="mainItem.laborCostUpRatio" :controls="false" disabled
+                          style="width: 100%;">
+                          <template #suffix>
+                            <span>%</span>
+                          </template>
+                        </el-input-number>
                       </div>
                     </el-form-item>
                   </el-col>
@@ -871,10 +908,13 @@ async function getInfo () {
       .then((response) => {
         mainItemInfo.value = response.data;
         mainItemInfo.value.costEstimationApprovalDetailsList.forEach((item) => {
-          item.def5 = Number(item.def5 || 0);
-          item.packagingCostUpRatio = Number((item.packagingCostUpRatio * 100 || 0).toFixed(2));
-          item.laborCostUpRatio = Number((item.laborCostUpRatio * 100 || 0).toFixed(2));
-          item.materialCostUpRatio = Number((item.materialCostUpRatio * 100 || 0).toFixed(2));
+          item.def5 = Number(Number(item.def5 || 0));
+          item.packagingCostUpRatio = Number(Number((item.packagingCostUpRatio * 100 || 0).toFixed(2)));
+          item.laborCostUpRatio = Number(Number((item.laborCostUpRatio * 100 || 0).toFixed(2)));
+          item.materialCostUpRatio = Number(Number((item.materialCostUpRatio * 100 || 0).toFixed(2)));
+          item.laborCostUp = Number(item.laborCostUp || 0)
+          item.packagingCostUp = Number(item.packagingCostUp || 0)
+          item.materialCostUp = Number(item.materialCostUp || 0)
         });
         console.log(mainItemInfo.value.costEstimationApprovalDetailsList, 'llllllllllllllllllllllllll');
         console.log(mainItemInfo.value, '刷新数据');
@@ -1136,29 +1176,63 @@ function handleViewOutPackageQuote (row) {
   packPriceList.value.title = '查看外包材报价'
 }
 function handleInput (index, prop) {
-  console.log('inoputssssssssssssss', prop);
-
-  if (prop == 'laborCostUp' || prop == 'packagingCostUp' || prop == 'materialCostUp') {
-    mainItemInfo.value.costEstimationApprovalDetailsList[index].def5 = (Number(mainItemInfo.value.costEstimationApprovalDetailsList[index].laborCostUp || 0) + Number(mainItemInfo.value.costEstimationApprovalDetailsList[index].packagingCostUp || 0) + Number(mainItemInfo.value.costEstimationApprovalDetailsList[index].materialCostUp || 0)).toFixed(1)
-    mainItemInfo.value.costEstimationApprovalDetailsList[index].laborCostUpRatio = (Number(mainItemInfo.value.costEstimationApprovalDetailsList[index].laborCostUp || 0) / Number(mainItemInfo.value.costEstimationApprovalDetailsList[index].def5 || 0) * 100).toFixed(0)
-    mainItemInfo.value.costEstimationApprovalDetailsList[index].packagingCostUpRatio = (Number(mainItemInfo.value.costEstimationApprovalDetailsList[index].packagingCostUp || 0) / Number(mainItemInfo.value.costEstimationApprovalDetailsList[index].def5 || 0) * 100).toFixed(0)
-    mainItemInfo.value.costEstimationApprovalDetailsList[index].materialCostUpRatio = (Number(mainItemInfo.value.costEstimationApprovalDetailsList[index].materialCostUp || 0) / Number(mainItemInfo.value.costEstimationApprovalDetailsList[index].def5 || 0) * 100).toFixed(0)
+  console.log('inoputssssssssssssss', index, prop);
+  if (mainItemInfo.value.costEstimationApprovalDetailsList[index][prop] == 0) {
+    return
   }
-  if (prop == 'materialCostUpRatio' || prop == 'laborCostUpRatio' || prop == 'packagingCostUpRatio' || prop == 'def5') {
-    console.log(mainItemInfo.value.costEstimationApprovalDetailsList[index].def5, 'def5', prop);
-    if (Number(mainItemInfo.value.costEstimationApprovalDetailsList[index].def5 * 1) <= 0) {
-      mainItemInfo.value.costEstimationApprovalDetailsList[index][prop] = 0
-      proxy.$message.warning("请先输入预估成本总额");
-      return;
+  try {
+
+    if (prop == 'laborCostUp' || prop == 'packagingCostUp' || prop == 'materialCostUp') {
+      mainItemInfo.value.costEstimationApprovalDetailsList[index].def5 = Number(
+        (Number(mainItemInfo.value.costEstimationApprovalDetailsList[index].laborCostUp || 0) + Number(mainItemInfo.value.costEstimationApprovalDetailsList[index].packagingCostUp || 0) + Number(mainItemInfo.value.costEstimationApprovalDetailsList[index].materialCostUp || 0)).toFixed(1)
+      )
+      mainItemInfo.value.costEstimationApprovalDetailsList[index].laborCostUpRatio = Number(
+        (Number(mainItemInfo.value.costEstimationApprovalDetailsList[index].laborCostUp || 0) / Number(mainItemInfo.value.costEstimationApprovalDetailsList[index].def5 || 0) * 100).toFixed(0)
+      )
+      mainItemInfo.value.costEstimationApprovalDetailsList[index].packagingCostUpRatio = Number(
+        (Number(mainItemInfo.value.costEstimationApprovalDetailsList[index].packagingCostUp || 0) / Number(mainItemInfo.value.costEstimationApprovalDetailsList[index].def5 || 0) * 100).toFixed(0)
+      )
+      mainItemInfo.value.costEstimationApprovalDetailsList[index].materialCostUpRatio = Number(
+        (Number(mainItemInfo.value.costEstimationApprovalDetailsList[index].materialCostUp || 0) / Number(mainItemInfo.value.costEstimationApprovalDetailsList[index].def5 || 0) * 100).toFixed(0)
+      )
     }
-    changeUpRatio(index)
+    if (prop == 'materialCostUpRatio' || prop == 'laborCostUpRatio' || prop == 'packagingCostUpRatio' || prop == 'def5') {
+      console.log(mainItemInfo.value.costEstimationApprovalDetailsList[index].def5, 'def5', prop);
+      if (Number(mainItemInfo.value.costEstimationApprovalDetailsList[index].def5 * 1) <= 0) {
+        mainItemInfo.value.costEstimationApprovalDetailsList[index][prop] = 0
+        proxy.$message.warning("请先输入预估成本总额");
+        return;
+      }
+      changeUpRatio(index)
+    }
+  } catch (error) {
+    console.log(error);
   }
 }
 function changeUpRatio (index) {
-  console.log(mainItemInfo.value.costEstimationApprovalDetailsList[index].def5, 'def5');
-  mainItemInfo.value.costEstimationApprovalDetailsList[index].laborCostUp = (Number(mainItemInfo.value.costEstimationApprovalDetailsList[index].def5) * Number(mainItemInfo.value.costEstimationApprovalDetailsList[index].laborCostUpRatio / 100 || 0)).toFixed(0)
-  mainItemInfo.value.costEstimationApprovalDetailsList[index].packagingCostUp = (Number(mainItemInfo.value.costEstimationApprovalDetailsList[index].def5) * Number(mainItemInfo.value.costEstimationApprovalDetailsList[index].packagingCostUpRatio / 100 || 0)).toFixed(0)
-  mainItemInfo.value.costEstimationApprovalDetailsList[index].materialCostUp = (Number(mainItemInfo.value.costEstimationApprovalDetailsList[index].def5) * Number(mainItemInfo.value.costEstimationApprovalDetailsList[index].materialCostUpRatio / 100 || 0)).toFixed(0)
+  try {
+    console.log(mainItemInfo.value.costEstimationApprovalDetailsList[index].def5, 'def5');
+    if (mainItemInfo.value.costEstimationApprovalDetailsList[index].laborCostUpRatio > 0) {
+      mainItemInfo.value.costEstimationApprovalDetailsList[index].laborCostUp = Number(
+        (Number(mainItemInfo.value.costEstimationApprovalDetailsList[index].def5) * Number(mainItemInfo.value.costEstimationApprovalDetailsList[index].laborCostUpRatio / 100 || 0)).toFixed(0)
+      )
+      console.log(typeof (mainItemInfo.value.costEstimationApprovalDetailsList[index].laborCostUp));
+    }
+    if (mainItemInfo.value.costEstimationApprovalDetailsList[index].packagingCostUpRatio > 0) {
+      mainItemInfo.value.costEstimationApprovalDetailsList[index].packagingCostUp = Number(
+        (Number(mainItemInfo.value.costEstimationApprovalDetailsList[index].def5) * Number(mainItemInfo.value.costEstimationApprovalDetailsList[index].packagingCostUpRatio / 100 || 0)).toFixed(0)
+      )
+      console.log(typeof (mainItemInfo.value.costEstimationApprovalDetailsList[index].packagingCostUp));
+    }
+    if (mainItemInfo.value.costEstimationApprovalDetailsList[index].materialCostUpRatio > 0) {
+      mainItemInfo.value.costEstimationApprovalDetailsList[index].materialCostUp = Number(
+        (Number(mainItemInfo.value.costEstimationApprovalDetailsList[index].def5) * Number(mainItemInfo.value.costEstimationApprovalDetailsList[index].materialCostUpRatio / 100 || 0)).toFixed(0)
+      )
+      console.log(typeof (mainItemInfo.value.costEstimationApprovalDetailsList[index].materialCostUp));
+    }
+  } catch (error) {
+    console.log(error);
+  }
 }
 function handleAddPackPrice (list) {
   console.log(list);

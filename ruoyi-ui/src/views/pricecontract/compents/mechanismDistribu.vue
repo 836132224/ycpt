@@ -216,7 +216,7 @@ const data = reactive({
     rebateCashAmount: [{ required: true, message: '请输入返现金额', trigger: 'blur' }, { validator: validateRoi, message: '只能输入数字格式，小数保留2位', trigger: 'blur' }],
     supplyFloorPrice: [{ required: true, message: '请输入供货底价', trigger: 'blur' }],
     supplyFloorDiscountRate: [{ required: true, message: '请输入供货底价折扣率', trigger: 'blur' }],
-    distributorGrossMarginGuarantee: [{ required: true, message: '请输入经销商毛保比例', trigger: 'blur' }, { validator: validateRoi, message: '只能输入数字格式，小数保留2位', trigger: 'blur' }],
+    distributorGrossMarginGuarantee: [{ required: true, message: '请联系赵永霞维护经销商毛保比例,此项必填', trigger: 'blur' }, { validator: validateRoi, message: '只能输入数字格式，小数保留2位', trigger: 'blur' }],
     // channelPartnerGrossMarginGuarantee: [{ required: true, message: '请输入渠道商毛保比例', trigger: 'blur' }, { validator: validateRoi, message: '只能输入数字格式，小数保留2位', trigger: 'blur' }],
     minPriceForGmg: [{ required: true, message: '请输入最小价格保障', trigger: 'blur' }],
     appliedDailyRetailPrice: [{ required: true, message: '请输入申请终端销售价-日常', trigger: 'blur' }, { validator: validateRoiPrice, message: '只能输入数字格式，小数保留2位', trigger: 'blur' }],
@@ -366,19 +366,31 @@ const remoteMethod = (query) => {
 }
 async function handleChange () {
   if (form.value.customerName) {
-    form.value.customerCode = options.value.find(item => item.label == form.value.customerName)?.value
-    const res = await listRatioMap({ pageNum: 1, pageSize: 10, customerName: form.value.customerName })
-    if (res.rows.length > 0) {
-      console.log(res.rows);
-      form.value.distributorGrossMarginGuarantee = (res.rows[0].dealerGrossPercent * 100).toFixed(1)
-      form.value.channelPartnerGrossMarginGuarantee = 0
-    } else {
+    console.log(options.value, 'lllllllllllllllllllllllllllllll');
+    form.value.customerCode = options.value.length > 0 ? options.value?.find(item => item.label == form.value.customerName)?.value : null
+    try {
+      const res = await listRatioMap({ pageNum: 1, pageSize: 10, customerName: form.value.customerName })
+      console.log(res.code);
+      if (res.code == 200 && res.rows.length > 0) {
+        console.log(res.rows);
+        form.value.distributorGrossMarginGuarantee = (res.rows[0].dealerGrossPercent * 100).toFixed(1)
+        form.value.channelPartnerGrossMarginGuarantee = 0
+      } else {
+        form.value.distributorGrossMarginGuarantee = null
+        form.value.channelPartnerGrossMarginGuarantee = 0
+        proxy.$message({
+          message: '请联系赵永霞维护经销商毛保比例',
+          type: 'warning'
+        })
+      }
+    } catch (error) {
       form.value.distributorGrossMarginGuarantee = null
       form.value.channelPartnerGrossMarginGuarantee = 0
       proxy.$message({
-        message: '请联系赵永霞维护经销商毛保比例',
+        message: '请联系财务信息部李旗添加查询商品权限',
         type: 'warning'
       })
+      console.log(error);
     }
   }
 }
