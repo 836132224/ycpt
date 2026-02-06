@@ -1352,7 +1352,7 @@ public class CostEstimationApprovalMainServiceImpl extends FlowServiceFactory im
         dto.setTaskNodes(taskNodes);
         feishulApprovalUtil.syncInstance(dto);
         //9、发送消息给第一个审批人
-        sendTaskNotifications(main,url);
+        sendTaskNotifications(main,url,approvalName.toString());
         //流程变量
         runtimeService.setVariable(main.getApprovalId(), "stratUserId", dto.getUserId());
         runtimeService.setVariable(main.getApprovalId(), "pcUrl", dto.getPcUrl());
@@ -1366,7 +1366,7 @@ public class CostEstimationApprovalMainServiceImpl extends FlowServiceFactory im
     /**
      * 发送任务通知
      */
-    private void sendTaskNotifications(CostEstimationApprovalMain main,String pcUrl) {
+    private void sendTaskNotifications(CostEstimationApprovalMain main,String pcUrl,String approvalName) {
         List<Task> tasks = taskService.createTaskQuery()
                 .processInstanceId(main.getApprovalId())
                 .active()
@@ -1377,7 +1377,7 @@ public class CostEstimationApprovalMainServiceImpl extends FlowServiceFactory im
             if (StringUtils.isNotBlank(assignee)) {
                 BotMessageDTO messageDTO = new BotMessageDTO();
                 messageDTO.setUserId(assignee);
-                messageDTO.setTitle("成本测算审批");
+                messageDTO.setTitle(approvalName);
                 String msg = "您有一个新的审批任务需要处理!\r\n审批编号:" + main.getApprovalNo() + "\r\n产品名称:" + main.getProductName();
                 messageDTO.setContent(msg);
                 messageDTO.setTaskUrl(pcUrl);
