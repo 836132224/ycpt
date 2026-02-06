@@ -28,6 +28,11 @@ public class FlowableStatus {
     public static final String TRANSFERRED = "TRANSFERRED";
 
     /**
+     * 任务加签
+     */
+    public static final String COUNTERSIGN = "COUNTERSIGN";
+
+    /**
      * 任务通过但审批人未操作。审批人看不到该任务时，如需查看可抄送至该审批人
      */
     public static final String DONE = "DONE";

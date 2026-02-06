@@ -7,6 +7,7 @@ import java.util.Map;
 
 @Data
 public class InstanceDTO {
+    private String approvalCode;     // 实例编号
     private String instanceId;     // 实例编号
     private String title;     // 实例编号
     private String status;         //状态
