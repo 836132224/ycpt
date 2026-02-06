@@ -55,7 +55,7 @@
               </el-tooltip>
             </el-form-item>
           </el-col>
-          <el-col :span="6" v-if="form.scene != '2'">
+          <el-col :span="6">
             <el-form-item label="建议零售价" prop="msrp">
               <el-tooltip class="box-item" effect="customized" content="如有确定的官方零售价，请填写该价格；如无，则填写最接近的预估零售价。"
                 placement="top">
@@ -63,13 +63,13 @@
               </el-tooltip>
             </el-form-item>
           </el-col>
-          <el-col :span="6" v-if="form.scene == '2'">
+          <!-- <el-col :span="6" >
             <el-form-item label="建议零售价区间" prop="msrpRange">
               <el-tooltip class="box-item" effect="customized" content="仅在无法确定建议零售价时填写。格式范例：650-700元" placement="top">
                 <el-input v-model.trim="form.msrpRange" placeholder="请输入建议零售价区间" clearable />
               </el-tooltip>
             </el-form-item>
-          </el-col>
+          </el-col> -->
           <el-col :span="6">
             <el-form-item label="产品等级" prop="productGrade">
               <el-tooltip class="box-item" effect="customized" content="根据内部评定标准，选择产品等级：S/A/B" placement="top">
@@ -264,20 +264,15 @@ const validateSalesRate = (rule, value, callback) => {
   }
 }
 const validateMsrpVal = (rule, value, callback) => {
-  console.log(value, form.value.msrpRange);
-  if (!form.value.msrpRange && !value) {
-    callback(new Error('建议零售价和零售价区间任填一项'))
-  } else {
-    const regex = /^(?:\d+(?:\.\d{1,2})?)?$/
-    if (!regex.test(value)) {
-      if (form.value.msrpRange) {
-        callback()
-      } else {
-        callback(new Error('只能输入数字格式，小数保留2位'));
-      }
-    } else {
+  const regex = /^(?:\d+(?:\.\d{1,2})?)?$/
+  if (!regex.test(value)) {
+    if (form.value.msrpRange) {
       callback()
+    } else {
+      callback(new Error('只能输入数字格式，小数保留2位'));
     }
+  } else {
+    callback()
   }
 }
 const validateVal = (rule, value, callback) => {
@@ -574,6 +569,8 @@ function handleSelectionProd (selection) {
 }
 function handleInfo (id) {
   cancelForm();
+
+
   getProduct(id).then(response => {
     form.value = response.data;
     if (route.query.type == 'copyproduct') {
@@ -611,7 +608,13 @@ function handleCopyProduct (row) {
     form.value.msrp = null
     form.value.msrpRange = null
     form.value.parentId = null
-    form.value.def2 = Number(form.value.def2 * 100 || 0).toFixed(0)
+    form.value.materialCostUp = null
+    form.value.packagingCostUp = null
+    form.value.laborCostUp = null
+    form.value.def2 = null
+    form.value.def3 = null
+    form.value.def4 = null
+    form.value.def5 = null
     form.value.costEstimationProductFileList = []
   });
 }
