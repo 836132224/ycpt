@@ -145,8 +145,12 @@ app:
     test-url: https://pricetest.xajuzi.com/prod-api/cost/details/getInstance
     xxprod-url: https://yc.xajuzi.com/prod-api/cost/details/getInstanceData
     xxtest-url: https://pricetest.xajuzi.com/prod-api/cost/details/getInstanceData
-    #成本测算跳转测试地址前缀
+    #成本测算跳转地址前缀
     prefix-url: https://yc.xajuzi.com/
+    #成本测算审批飞书code
+    costCalculationCode: FCDDA8B1-3663-4B25-A737-1C9E6E79AD87
+    #ToB测算审批飞书code
+    tobCode: B7E9EDA2-2D9D-4D04-BA44-D5FE8EF8AFA6
 # 数据源配置
 datasource:
     aliases:

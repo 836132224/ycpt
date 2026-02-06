@@ -28,8 +28,6 @@ public class FeishulApprovalUtil {
     @Value("${app.appSecret}")
     private String appSecret;
 
-    private String approvalCode="FCDDA8B1-3663-4B25-A737-1C9E6E79AD87";
-
     private static final String FEISHU_API = "https://open.feishu.cn/open-apis";
 
     // 缓存租户令牌
@@ -82,12 +80,13 @@ public class FeishulApprovalUtil {
     /**
      * 创建三方审批定义（只需调用一次）
      */
-    public String createApprovalCode() {
+    public String createApprovalCode(String approvalCode) {
         try {
             String token = getTenantAccessToken();
 
             Map<String, Object> request = new HashMap<>();
-            request.put("approval_name", "成本测算审批流测试");
+            //名称根据审批流确定
+            request.put("approval_name", "成本测算审批流");
             request.put("approval_code", approvalCode);
             request.put("group_code", "work_group");
             request.put("external", new JSONObject());
@@ -122,7 +121,7 @@ public class FeishulApprovalUtil {
             String token = getTenantAccessToken();
 
             Map<String, Object> request = new HashMap<>();
-            request.put("approval_code", approvalCode);
+            request.put("approval_code", instanceDTO.getApprovalCode());
             request.put("status", instanceDTO.getStatus());
             request.put("instance_id", instanceDTO.getInstanceId());
             request.put("user_id", instanceDTO.getUserId());

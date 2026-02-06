@@ -196,6 +196,9 @@ public class CostEstimationApprovalMainServiceImpl extends FlowServiceFactory im
     @Value("${app.prefix-url}")
     private String prefixUrl;
 
+    @Value("${app.costCalculationCode}")
+    private String costCalculationCode;
+
     /**
      * 查询成本测算审批主
      *
@@ -1308,6 +1311,7 @@ public class CostEstimationApprovalMainServiceImpl extends FlowServiceFactory im
         }
 
         InstanceDTO dto = new InstanceDTO();
+        dto.setApprovalCode(costCalculationCode);
         dto.setTitle(approvalName.toString());
         dto.setInstanceId(main.getApprovalId());
         dto.setUserId(TaskUtils.getUserId());
@@ -1357,6 +1361,7 @@ public class CostEstimationApprovalMainServiceImpl extends FlowServiceFactory im
         runtimeService.setVariable(main.getApprovalId(), "stratUserId", dto.getUserId());
         runtimeService.setVariable(main.getApprovalId(), "pcUrl", dto.getPcUrl());
         runtimeService.setVariable(main.getApprovalId(), "approvalNo", main.getApprovalNo());
+        runtimeService.setVariable(main.getApprovalId(), "approvalCode", costCalculationCode);
         runtimeService.setVariable(main.getApprovalId(), "productName", main.getProductName());
         runtimeService.setVariable(main.getApprovalId(), "submitTime", submitTime);
         runtimeService.setVariable(main.getApprovalId(), "uuid", IdUtil.fastSimpleUUID());
@@ -4885,7 +4890,7 @@ public class CostEstimationApprovalMainServiceImpl extends FlowServiceFactory im
         if ("0".equals(subject)) {
             return "Activity_1xeomna".equals(taskId) || "Activity_09lc9n2".equals(taskId);
         }
-        return "Activity_1dnke0v".equals(taskId);
+        return "Activity_1dnke0v".equals(taskId) || "Activity_0tclukp".equals(taskId);
     }
 
     /**
