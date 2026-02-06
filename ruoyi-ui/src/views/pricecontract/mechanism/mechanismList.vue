@@ -578,41 +578,40 @@ function objectSpanMethod ({ row, column, rowIndex, columnIndex }) {
     rowspan: 1,
     colspan: 1
   }
-}
+} const rowClasses = computed(() => {
+  const classes = []
+  let currentColor = 'success-row'
+
+  if (mainList.value.length > 0) {
+    classes[0] = currentColor
+
+    for (let i = 1; i < mainList.value.length; i++) {
+      if (mainList.value[i].approveNo !== mainList.value[i - 1].approveNo) {
+        // 如果不同，切換顏色
+        currentColor = currentColor === 'success-row' ? 'warning-row' : 'success-row'
+      }
+      classes[i] = currentColor
+    }
+  }
+
+  return classes
+})
 const tableRowClassName = ({
   row,
   rowIndex,
 }) => {
-  // 第一行特殊处理
-  if (rowIndex === 0) {
-    return 'success-row'
-  }
+  return rowClasses.value[rowIndex] || ''
+  // if (rowIndex === 0) {
+  //   return 'success-row'
+  // } else {
+  //   const currentSonId = row.approveNo
+  //   const prevRow = mainList.value[rowIndex - 1]
+  //   const isSame = prevRow && prevRow.approveNo === currentSonId
+  //   console.log(`第${rowIndex}行与第${rowIndex - 1}行sonId是否一致:`, isSame);
+  //   if (isSame) {
 
-  const currentSonId = row.sonId
-  const prevRow = mainList.value[rowIndex - 1]
-  const isSame = prevRow && prevRow.sonId === currentSonId
-
-  console.log(`第${rowIndex}行与第${rowIndex - 1}行sonId是否一致:`, isSame);
-
-  // 如果和上一行一致，使用相同颜色
-  if (isSame) {
-    // 获取上一行的颜色
-    const prevRowElement = document.querySelector(`.el-table__row:nth-child(${rowIndex})`)
-    if (prevRowElement) {
-      const hasSuccess = prevRowElement.classList.contains('success-row')
-      return hasSuccess ? 'success-row' : 'warning-row'
-    }
-    return 'success-row'
-  } else {
-    // 不一致时，切换颜色
-    // 获取上一行的颜色，然后取反
-    const prevRowElement = document.querySelector(`.el-table__row:nth-child(${rowIndex})`)
-    if (prevRowElement) {
-      const hasSuccess = prevRowElement.classList.contains('success-row')
-      return hasSuccess ? 'warning-row' : 'success-row'
-    }
-    return rowIndex % 2 === 0 ? 'success-row' : 'warning-row'
-  }
+  //   }
+  // }
 }
 getList();
 </script>
