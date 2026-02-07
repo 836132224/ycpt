@@ -1289,7 +1289,7 @@ async function handleTransmit (type) {
   //   approvalDetailsRef.value?.handleSubmit(type)
   //   return
   // }
-  if (userStore.permissions.includes('cost:pmeditbtn:mainItemInfo')) {
+  if (userStore.userInfo.userName == mainItemInfo.value.createBy) {
     approvalDetailsRef.value?.handleSubmit(type)
     return
   }
@@ -1387,7 +1387,13 @@ async function handleTransmit (type) {
       approvalDetailsRef.value?.handleSubmit(type)
     }
   }
-
+  if (mainItemInfo.value.costEstimationApprovalDetailsList[0].scene != 2 && mainItemInfo.value.costEstimationApprovalDetailsList[0].subject == 2) {
+    const pointInfo = mainItemInfo.value.costEstimationApprovalDetailsList[0].approvalArray.filter(item => item.isNow == 1 && item.userId.includes(userStore.userInfo.userId))
+    console.log(pointInfo, '节点信息');
+    if (pointInfo.length == 0) {
+      submitRatio(type)
+    }
+  }
 
   if (mainItemInfo.value.costEstimationApprovalDetailsList[0].scene != 2 && mainItemInfo.value.costEstimationApprovalDetailsList[0].subject != 2) {
     const pointInfo = mainItemInfo.value.costEstimationApprovalDetailsList[0].approvalArray.filter(item => item.isNow == 1 && item.userId.includes(userStore.userInfo.userId))
@@ -1699,12 +1705,6 @@ function handleClickmainItem (item) {
     def2: (item.estimatedCendSalesDiscountRate * 100).toFixed(0),
     costEstimationProductFileList: item.costEstimationProductFileList.map(src => src)
   }
-
-
-
-
-
-
 }
 function submitProuduct () {
   saveLoading.value = true
