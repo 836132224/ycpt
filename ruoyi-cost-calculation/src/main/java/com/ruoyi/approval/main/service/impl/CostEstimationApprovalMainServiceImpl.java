@@ -4595,6 +4595,18 @@ public class CostEstimationApprovalMainServiceImpl extends FlowServiceFactory im
         Set<String> set =new HashSet<>();
         if (CollectionUtil.isNotEmpty(tasks)){
             set = tasks.stream().map(t -> t.getTaskDefinitionKey()).collect(Collectors.toSet());
+
+            // 将 tasks 转换为 List<Map<String, String>>
+            List<Map<String, String>> taskList = tasks.stream()
+                    .map(task -> {
+                        Map<String, String> taskMap = new HashMap<>();
+                        taskMap.put("name", task.getName());                     // 存储任务名称
+                        taskMap.put("taskDefinitionKey", task.getTaskDefinitionKey()); // 存储任务定义键
+                        return taskMap;
+                    })
+                    .collect(Collectors.toList());
+            // 将 List<Map<String, String>> 设置到 main 对象中
+            main.getParams().put("approveNodes",taskList);
         }
         // 处理每个明细
         Set<String> finalSet = set;
