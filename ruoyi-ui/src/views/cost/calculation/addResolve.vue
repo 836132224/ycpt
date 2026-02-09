@@ -159,11 +159,12 @@
         v-model:queryParamsInfo="productInfo.queryParams" :isDelete="false" v-model:apiName="apiName"
         @handleUpdate="handleUpdateProduct" @handleCopy="handleCopyProduct" v-model:height="height">
       </productTable>
+      <div style="position: fixed;right: 20px;bottom: 10px;z-index: 999;">
+        <el-button type="primary" @click="saveForm" :loading="submitLoading">提 交</el-button>
+        <el-button @click="cancelBtn">取 消</el-button>
+      </div>
     </div>
-    <div style="position: fixed;right: 20px;bottom: 10px;z-index: 999;">
-      <el-button type="primary" @click="saveForm" :loading="submitLoading">提 交</el-button>
-      <el-button @click="cancelBtn">取 消</el-button>
-    </div>
+
     <el-dialog title="历史测算链接关联列表" v-model="open" width="90%" append-to-body draggable destroy-on-close>
       <reportFormsCompents ref="reportFormsRef" @current-change="handleCurrentChange">
       </reportFormsCompents>
