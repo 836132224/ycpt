@@ -45,6 +45,8 @@
         <result property="packagingCostUp"    column="packaging_cost_up"    />
         <result property="laborCostUp"    column="labor_cost_up"    />
         <result property="estimatedCendSalesDiscountRate"    column="estimated_cend_Sales_discount_rate"    />
+        <result property="basicAssumptionsEstimation"    column="basic_assumptions_estimation"    />
+        <result property="fiCalculationGuidancePrice"    column="fi_calculation_guidance_price"    />
     </resultMap>
 
     <resultMap id="CostEstimationApprovallDetailsProcessResult"
@@ -58,7 +60,8 @@
         def1, def2, def3, def4, def5, estimated_cost_dev, estimated_cost_dev_remark, recipe_status, recipe_reason,
         production_hours_status, production_hours_reason, product_shot_name, product_name, specs, base_unit, msrp,
         msrp_range, product_grade, main_control_channel, expected_time,estimated_cost, subject, scene,material_cost_up_ratio,
-        packaging_cost_up_ratio,labor_cost_up_ratio,material_cost_up,packaging_cost_up,labor_cost_up,estimated_cend_Sales_discount_rate
+        packaging_cost_up_ratio,labor_cost_up_ratio,material_cost_up,packaging_cost_up,labor_cost_up,estimated_cend_Sales_discount_rate,
+        basic_assumptions_estimation,fi_calculation_guidance_price
         from cost_estimation_approval_details
     </sql>
 
@@ -217,6 +220,8 @@
             <if test="materialCostUp != null">material_cost_up,</if>
             <if test="packagingCostUp != null">packaging_cost_up,</if>
             <if test="laborCostUp != null">labor_cost_up,</if>
+            <if test="basicAssumptionsEstimation != null and basicAssumptionsEstimation !=''">basic_assumptions_estimation,</if>
+            <if test="fiCalculationGuidancePrice != null and fiCalculationGuidancePrice !=''">fi_calculation_guidance_price,</if>
         </trim>
         <trim prefix="values (" suffix=")" suffixOverrides=",">
             <if test="id != null">#{id},</if>
@@ -258,6 +263,8 @@
             <if test="materialCostUp != null">#{materialCostUp},</if>
             <if test="packagingCostUp != null">#{packagingCostUp},</if>
             <if test="laborCostUp != null">#{laborCostUp},</if>
+            <if test="basicAssumptionsEstimation != null and basicAssumptionsEstimation !=''">#{basicAssumptionsEstimation},</if>
+            <if test="fiCalculationGuidancePrice != null and fiCalculationGuidancePrice !=''">#{fiCalculationGuidancePrice},</if>
         </trim>
     </insert>
     <insert id="addBatch">
@@ -866,6 +873,36 @@
                     </choose>
                 </foreach>
                 ELSE labor_cost_up
+            </trim>
+
+        <!--测算基本假设-->
+            <trim prefix="basic_assumptions_estimation = CASE" suffix="END,">
+                <foreach collection="list" item="item">
+                    <choose>
+                        <when test="item.basicAssumptionsEstimation != null and item.basicAssumptionsEstimation != ''">
+                            WHEN id = #{item.id} THEN #{item.basicAssumptionsEstimation}
+                        </when>
+                        <otherwise>
+                            WHEN id = #{item.id} THEN basic_assumptions_estimation
+                        </otherwise>
+                    </choose>
+                </foreach>
+                ELSE basic_assumptions_estimation
+            </trim>
+
+        <!--财务测算指导价-->
+            <trim prefix="fi_calculation_guidance_price = CASE" suffix="END,">
+                <foreach collection="list" item="item">
+                    <choose>
+                        <when test="item.fiCalculationGuidancePrice != null and item.fiCalculationGuidancePrice != ''">
+                            WHEN id = #{item.id} THEN #{item.fiCalculationGuidancePrice}
+                        </when>
+                        <otherwise>
+                            WHEN id = #{item.id} THEN fi_calculation_guidance_price
+                        </otherwise>
+                    </choose>
+                </foreach>
+                ELSE fi_calculation_guidance_price
             </trim>
 
         </trim>

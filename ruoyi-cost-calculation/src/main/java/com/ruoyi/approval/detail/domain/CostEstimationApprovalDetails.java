@@ -155,6 +155,11 @@ public class CostEstimationApprovalDetails extends BaseEntity {
     /** 预计C端销售折扣率*/
     private String estimatedCendSalesDiscountRate;
 
+    /** 测算基本假设 */
+    private String basicAssumptionsEstimation;
+    /** 财务测算指导价 */
+    private String fiCalculationGuidancePrice;
+
 
     //用于接收前端传参
     /** 是否自供原料（0：是 1:否） */
